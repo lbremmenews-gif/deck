@@ -95,7 +95,7 @@ namespace Deck.Rules.Flow
                 GrandMapRules small = m.ForFloor(0), last = m.ForFloor(m.Floors - 1);
                 return new List<HowToV>
                 {
-                    P("Le but", "Montez les " + m.Floors + " étages du Paradis.\nÀ chaque étage, trouvez la Porte et battez son gardien.\nTout en haut, battez Melchisédech, ou tombez tous.\nMais l'un de vous est possédé par lui, en secret."),
+                    P("Le but", "Montez les " + m.Floors + " étages du Paradis.\nÀ chaque étage, trouvez la Porte et battez son gardien.\nTout en haut, battez Melchisedec, ou tombez tous.\nMais l'un de vous est possédé par lui, en secret."),
                     P("Ton tour", turn),
                     P("Les anges", "Ils annoncent leur coup, puis frappent toute la table.\nChacun pare pour soi.\nL'Armure ne tient qu'un tour.\nPlus la table a marché, plus ils sont forts."),
                     P("Les Marques et les états", marks),
@@ -115,14 +115,14 @@ namespace Deck.Rules.Flow
                     eyes ? P("Le possédé", "Il voit toute la carte. On voit ses effets, jamais qui les fait.\nUne fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.\nDès l'étage 2, il peut se révéler.") :
                     P("Le possédé", "Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule " + (BallSabotages == 2 ? "deux" : BallSabotages.ToString()) + " fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place " + new DevilRules().Price + " pièces."),
                     // un tribunal à chaque fin d'étage (demande de Loïc du 14 décembre, GrandMapRules.TribunalEveryFloor)
-                    eyes && m.TribunalEveryFloor ? P("L'enquête et le tribunal", "Après un combat, la Taupe donne une piste.\nUne fois par étage, le possédé la remplace par une fausse.\nLes vraies pistes laissent toujours 2 suspects.\nÀ chaque Porte, le tribunal vote.\nDémasqué, il coûte un œil à Melchisédech, qu'il joue à la fin.") :
-                    eyes ? P("L'enquête et le tribunal", "Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.") :
-                    P("L'enquête et le tribunal", "Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous."),
+                    eyes && m.TribunalEveryFloor ? P("L'enquête et le tribunal", "Après un combat, la Taupe donne une piste.\nUne fois par étage, le possédé la remplace par une fausse.\nLes vraies pistes laissent toujours 2 suspects.\nÀ chaque Porte, le tribunal vote.\nDémasqué, il coûte un œil à Melchisedec, qu'il joue à la fin.") :
+                    eyes ? P("L'enquête et le tribunal", "Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.") :
+                    P("L'enquête et le tribunal", "Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous."),
                 };
             }
             return new List<HowToV>
             {
-                P("Le but", "Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisédech : il joue comme les autres, et il travaille en secret à faire tomber la table."),
+                P("Le but", "Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisedec : il joue comme les autres, et il travaille en secret à faire tomber la table."),
                 P("Ton tour", turn),
                 P("Les anges", "Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant."),
                 P("Les Marques et les états", marks),
@@ -130,7 +130,7 @@ namespace Deck.Rules.Flow
                 P("Les événements", "Les combats sont durs. Ce qui fait gagner la table, ce sont les événements votés : coffres de reliques, soins, souvenirs rares. Votez bien, ils paient fort. Le possédé peut les gâcher sans se montrer."),
                 P("Le possédé", "Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'où ils viennent. Tant qu'il reste caché, il amasse de la Dîme et s'en sert pour renforcer le Paradis. Si c'est toi : aide juste assez pour qu'on te croie."),
                 P("L'enquête", "Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la Taupe glisse une piste à un seul joueur, vraie sauf si le possédé l'a échangée. Elle dit un fait, jamais un nom : à toi de trouver qui dans le procès-verbal. Note qui tu écartes, épingle ton soupçon. La nuit, une piste de plus : celle-là peut mentir, le possédé peut la falsifier."),
-                P("Le Conseil, le tribunal et la fin", "Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech : la table gagne si elle le bat, lui si tous les héros tombent."),
+                P("Le Conseil, le tribunal et la fin", "Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent."),
             };
         }
 

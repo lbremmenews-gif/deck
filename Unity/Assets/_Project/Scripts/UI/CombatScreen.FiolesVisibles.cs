@@ -472,7 +472,7 @@ namespace Deck.UI
                 F.FioleV best = usable.OrderByDescending(GuardianScore).FirstOrDefault();
                 if (best != null && GuardianScore(best) > 0)
                 {
-                    string who = c.final ? "Melchisédech" : c.duel ? "le révélé" : "un gardien";
+                    string who = c.final ? "Melchisedec" : c.duel ? "le révélé" : "un gardien";
                     hint = new FioleHint { fv = best, word = WordFor(best), why = who + " : c'est le moment", said = "gardien" };
                     return true;
                 }

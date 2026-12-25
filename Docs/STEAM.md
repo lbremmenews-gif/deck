@@ -31,7 +31,7 @@
 | Nom d'API | Nom affiché | Comment l'obtenir |
 | --- | --- | --- |
 | PREMIERE_PARTIE | Première page | Finir une partie. |
-| VICTOIRE_RESTES | Les Restes l'emportent | Battre Melchisédech avec la table. |
+| VICTOIRE_RESTES | Les Restes l'emportent | Battre Melchisedec avec la table. |
 | VICTOIRE_POSSEDE | Le pain est servi | Gagner en étant le possédé. |
 | EXORCISTE | Délivrance | Démasquer le possédé au tribunal. |
 | POISSON | Le bocal | Débloquer le Poisson. |

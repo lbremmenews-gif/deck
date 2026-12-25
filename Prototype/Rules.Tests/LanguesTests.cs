@@ -12,7 +12,7 @@ namespace Deck.Rules.Tests
     /// Espagnol, italien, allemand, russe et chinois (Loïc, 24 décembre). Une phrase absente d'une table s'affiche en anglais : ce n'est pas une erreur,
     /// sauf pour les cartes, les reliques, les fioles, les événements et « Comment jouer ». Voir Docs/anglais/README.md.
     [Collection("Langue")]
-    public class LanguesTests
+    public partial class LanguesTests
     {
         private static readonly string Root = Find();
         private static readonly Dictionary<string, List<(string Fr, string To)>> Tables = new[] { "es", "it", "de", "ru", "zh" }.ToDictionary(l => l, Read);
@@ -36,6 +36,41 @@ namespace Deck.Rules.Tests
             var l = bad.Distinct().ToList();
             Assert.True(l.Count == 0, l.Count + " à corriger dans Resources/Loc/" + lang + ".txt (mode d'emploi : Docs/anglais/README.md) :\n" + string.Join("\n", l.Take(40)));
         }
+
+        /// Met le jeu dans une langue, le temps d'un essai : l'anglais en secours, comme en vrai.
+        private static void In(string lang, Action what)
+        {
+            Loc.Load(File.ReadAllText(FileOf(lang)), lang, lang == Loc.English ? null : File.ReadAllText(FileOf(Loc.English)));
+            Loc.SetLanguage(lang);
+            try { what(); }
+            finally { Loc.SetLanguage(Loc.French); Loc.Clear(); }
+        }
+
+        private static List<string> CardsAndEvents()
+        {
+            ArcanaCatalog c = ArcanaContent.Build();
+            var texts = c.Cards.Values.SelectMany(x => new[] { x.Name, x.Text }).Concat(c.BossCards.Values.SelectMany(x => new[] { x.Name, x.Text }))
+                .Concat(c.Relics.Values.SelectMany(x => new[] { x.Name, x.Text })).Concat(c.Fioles.Values.SelectMany(x => new[] { x.Name, x.Text })).ToList();
+            foreach (VoteEvent e in GridFlowTests.NewGame(1).Cat.Events.Values)
+            {
+                texts.AddRange(new[] { e.Name, e.Text, e.Rules, e.WhisperLoyal, e.WhisperPossessed });
+                foreach (VoteOption o in e.Options.Concat(e.Tiers).Concat(new[] { e.Extra, e.Spoiled, e.Success, e.Failure }).Where(o => o != null))
+                    texts.AddRange(new[] { o.Label, o.Text, o.Result });
+            }
+            foreach (var p in ArcanaGame.CodexOf().howTo) { texts.Add(p.title); texts.Add(p.text); }
+            return texts.Where(t => !string.IsNullOrEmpty(t)).Distinct().ToList();
+        }
+
+        /// Des lignes du Journal, telles que les règles les écrivent (« de Le Blanc » compris).
+        private static readonly string[] Journal =
+        {
+            "Le Rat joue Dard sur Chérubin Jardinier.", "Loïc joue Pénitence Partagée+ sur Le Crapaud.", "La Brûlure ronge Le Blanc : 7 (3 parés).", "Le Hibou se renforce (+7).",
+            "Un héros t'a glissé Braise+.", "La Couleuvre prend le coup à la place de Loïc : 7 (12 PV restants).", "Le Reflet de Loïc est soulevé du sol : il perd son prochain coup.",
+            "Déjà-vu : Pénitence Partagée+ est jouée deux fois.", "Melchisedec : « La Peau du Poisson ».", "Le Guichetier défausse La Colle à Hosties+.",
+            "Loïc et Le Hibou échangent leurs PV : Loïc en a 7, Le Hibou en a 9.", "Un héros est Affaibli (2).", "Loïc empoche le Gage de Le Blanc.",
+            "Un héros ferme la porte : ce tour, ses alliés ne peuvent rien jouer sur lui.", "La Sonde montre la main de Loïc : Le Rat, Le Crapaud.",
+            "La Taupe regarde par-dessus l'épaule de Le Blanc : sa main se joue à découvert jusqu'à la fin du combat.",
+        };
 
         [Fact]
         public void Chaque_langue_du_jeu_a_sa_table()
@@ -99,31 +134,114 @@ namespace Deck.Rules.Tests
                 Assert.Contains(Loc.T("Cape et Babiole"), Loc.T("Va avec : Cape et Babiole, Le Boa."));
                 Assert.Contains(Loc.T("Ventre Dur"), Loc.T("Tu reçois Ventre Dur, Vague de Vase, Écrasement."));
                 Assert.DoesNotContain("Crapaud", Loc.T("Le Crapaud, révélé"));
-                Assert.DoesNotContain("nourri", Loc.T("La Couleuvre est nourri : +4 PV (14 PV, Morsure 9)."));
+                Assert.DoesNotContain("mangé", Loc.T("La Couleuvre a mangé : +4 PV (14 PV, Morsure 9)."));
             }
             finally { Loc.SetLanguage(Loc.French); Loc.Clear(); }
+        }
+
+        /// Une phrase qui en attend une autre finit par une espace : sans elle, les deux se touchent. Le chinois, lui, n'en met pas.
+        [Theory, MemberData(nameof(All))]
+        public void Une_phrase_qui_en_attend_une_autre_garde_son_espace(string lang)
+        {
+            if (lang == Loc.Chinese) return;
+            None(lang, Tables[lang].Where(r => r.Fr.Length > 20 && r.Fr.EndsWith(". ") && !r.To.EndsWith(" ")).Select(r => r.Fr + " : l'espace de la fin manque"));
+        }
+
+        /// « The Toad, the Rat and the Dog » : dans une liste, l'article ne garde sa majuscule que devant le premier nom ; et « le Rat » reste un nom.
+        [Theory]
+        [InlineData("en", "The Toad, the Rat and the Dog", "the Rat")]
+        [InlineData("es", "El Sapo, la Rata y el Perro", "la Rata")]
+        [InlineData("it", "Il Rospo, il Ratto e il Cane", "il Ratto")]
+        [InlineData("de", "Kröte, Ratte und Hund", "Ratte")]
+        [InlineData("ru", "Жаба, Крыса и Пёс", "Крыса")]
+        [InlineData("zh", "蟾蜍、老鼠和狗", "老鼠")]
+        public void Les_noms_au_milieu_d_une_phrase(string lang, string list, string rat)
+            => In(lang, () =>
+            {
+                Assert.Equal(list, Loc.T("Le Crapaud, Le Rat et Le Chien"));
+                Assert.Contains(rat, Loc.T("Fumée blanche : le Rat reste Chef."));
+            });
+
+        /// Les règles collent un nom derrière « à » ou « de » ; à l'écran, le français contracte. Rien d'autre ne change.
+        [Fact]
+        public void Le_francais_se_lit_sans_faute_d_article()
+        {
+            Assert.Equal("Elle va au Rat.", Loc.T("Elle va à Le Rat."));
+            Assert.Equal("Réquisition : du Chien aux Restes.", Loc.T("Réquisition : de Le Chien à Les Restes."));
+            Assert.Equal("Au Rat, une carte <b><color=#fff>du</color></b> <i>du <b>Crapaud</b></i> !", Loc.T("À Le Rat, une carte <b><color=#fff>du</color></b> <i>de <b>Le Crapaud</b></i> !"));
+            Assert.Equal("Le Pendu marque le Rat : 1 Stigmate dans sa pioche.", Loc.T("Le Pendu marque le Rat : 1 Stigmate(s) dans sa pioche."));
+            Assert.Equal("2 Membres fantômes, 3 (1 paré), 4 (2 parés), 7 (1 PV restant)", Loc.T("2 Membre(s) fantôme(s), 3 (1 parés), 4 (2 parés), 7 (1 PV restants)"));
+            foreach (string s in new[] { "Voilà Le Rat.", "Essaie de le soigner.", "Le Monde Le Rat", "de La Lune à L'Épouvantail", "À LE RAT", "", " ", "Hum...", "Bis !", "On attend le Chien.<alpha=#00>..", "On attend le Chien..<alpha=#00>." }) Assert.Same(s, Loc.T(s));
+        }
+
+        /// Un nom qui finit déjà par un signe, puis le point de la phrase : « Le Rat joue Bis !. », « +20 PV max.. ».
+        [Theory, InlineData("fr"), InlineData("en"), MemberData(nameof(All))]
+        public void Jamais_deux_ponctuations_collees(string lang)
+        {
+            void Check()
+            {
+                foreach (string s in new[] { "Le Rat joue Bis !.", "Le Chien joue Sus ! sur La Lune.", "Le Chien améliore une carte : <b>Pas Bouger !</b>.", "Le Chien prend « La Rotule du Portier ». +8 PV max.", "Le Rat a tout mangé : +20 PV max." })
+                    Assert.DoesNotMatch(@"[!?…！？.。](?:<[^<>]+>)*[.。]", Loc.T(s));
+            }
+            if (lang == Loc.French) Check(); else In(lang, Check);
         }
 
         [Theory, MemberData(nameof(All))]
         public void Cartes_et_evenements_sont_traduits(string lang)
         {
-            var texts = new List<string>();
-            ArcanaCatalog c = ArcanaContent.Build();
-            texts.AddRange(c.Cards.Values.SelectMany(x => new[] { x.Name, x.Text }).Concat(c.BossCards.Values.SelectMany(x => new[] { x.Name, x.Text })));
-            texts.AddRange(c.Relics.Values.SelectMany(x => new[] { x.Name, x.Text }).Concat(c.Fioles.Values.SelectMany(x => new[] { x.Name, x.Text })));
-            foreach (VoteEvent e in GridFlowTests.NewGame(1).Cat.Events.Values)
-            {
-                texts.AddRange(new[] { e.Name, e.Text, e.Rules, e.WhisperLoyal, e.WhisperPossessed });
-                foreach (VoteOption o in e.Options.Concat(e.Tiers).Concat(new[] { e.Extra, e.Spoiled, e.Success, e.Failure }).Where(o => o != null))
-                    texts.AddRange(new[] { o.Label, o.Text, o.Result });
-            }
-            foreach (var p in ArcanaGame.CodexOf().howTo) { texts.Add(p.title); texts.Add(p.text); }
             Loc.Load(File.ReadAllText(FileOf(lang)), lang);
-            var said = texts.Where(s => !string.IsNullOrEmpty(s)).Distinct().Select(s => (Fr: s, To: Loc.TryT(s))).ToList();
+            var said = CardsAndEvents().Select(s => (Fr: s, To: Loc.TryT(s))).ToList();
             None(lang, said.Where(x => x.To == null).Select(x => x.Fr));
             // les mêmes cadres pour tous : au plus une fois et demie le français, sinon l'écriture rapetisse trop
             None(lang, said.Where(x => x.Fr.Length > 40 && x.To.Length > x.Fr.Length * 1.5).Select(x => x.Fr + "  →  " + x.To));
         }
+
+        /// Des mots qui n'existent qu'en français : s'il en reste un, la phrase est à moitié traduite.
+        private static readonly Regex LeftRx = new Regex(@"\b(?:avec|dans|chaque|vous|leurs?|deux|tous|toutes|quand|sinon|cette|être|fois|pas|visé|dieu|toi|révélé|joue|gagne|héros|cartes)\b", RegexOptions.IgnoreCase);
+
+        /// « Sinon, No one gets anything », « à 1 steps », « VISÉ ×2 » : vus en filmant le jeu en anglais (25 décembre).
+        [Theory, InlineData("en"), MemberData(nameof(All))]
+        public void Aucune_phrase_ne_reste_a_moitie_en_francais(string lang) => In(lang, () =>
+        {
+            var screen = new[]
+            {
+                "VISÉ ×2", "DIEU !", "ENCORE 1 FOIS", "ENCORE 7 FOIS", "Le Crapaud, révélé", "LOÏC (TOI)", "Tu votes blanc. On attend Loïc.", "Il y a 5 bulletins pour 4 votants.",
+                "<b>à 1 pas</b><size=85%><color=#888><i>   Le Rat, au pas 1</i></color></size>", "<b>à 5 pas</b><size=85%><color=#888><i>   Loïc, au pas 12  (sûre)</i></color></size>",
+                "Loïc : Le Crapaud, Marie : blanc", "Le Rat 2 · Loïc 1",
+            };
+            None(lang, screen.Concat(Journal).Concat(CardsAndEvents()).Select(s => (Fr: s, To: Loc.T(s))).Where(x => LeftRx.IsMatch(Regex.Replace(x.To, "<[^>]+>", ""))).Select(x => x.Fr + "  →  " + x.To));
+        });
+
+        /// Le Journal aligne seize lignes dans un seul texte : chacune se traduit comme si elle était seule, sans rien prendre à sa voisine.
+        [Theory, InlineData("en"), MemberData(nameof(All))]
+        public void Le_Journal_se_traduit_ligne_par_ligne(string lang) => In(lang, () =>
+        {
+            Assert.Equal(string.Join("\n", Journal.Select(Loc.T)), Loc.T(string.Join("\n", Journal)));
+            None(lang, from a in Journal from b in Journal where Loc.T(a + "\n" + b) != Loc.T(a) + "\n" + Loc.T(b) select a + " / " + b + "  →  " + Loc.T(a + "\n" + b));
+        });
+
+        /// Une traduction ne dépend pas des textes affichés avant elle.
+        [Theory, InlineData("en"), MemberData(nameof(All))]
+        public void L_ordre_d_affichage_ne_change_rien(string lang)
+        {
+            List<string> texts = CardsAndEvents().Concat(Journal).ToList();
+            var first = new Dictionary<string, string>();
+            In(lang, () => { foreach (string s in texts) first[s] = Loc.T(s); });
+            texts.Reverse();
+            In(lang, () => None(lang, texts.Where(s => Loc.T(s) != first[s]).Select(s => s + "  →  " + first[s] + "  ou  " + Loc.T(s))));
+        }
+
+        /// Les votes et les listes mêlent les noms des héros et ceux des joueurs, que la table ne connaît pas ; le chinois a sa virgule à lui pour les listes.
+        [Theory]
+        [InlineData("en", "Loïc : Le Crapaud, Marie : blanc", "Loïc: The Toad, Marie: blank")]
+        [InlineData("es", "On attend Le Rat, Loïc et Le Hibou.", "Esperando a la Rata, Loïc y el Búho.")]
+        [InlineData("it", "On attend Le Rat, Loïc et Le Hibou.", "Si aspetta il Ratto, Loïc e il Gufo.")]
+        [InlineData("de", "Loïc : Marie, Marie : personne", "Loïc: Marie, Marie: Niemand")]
+        [InlineData("ru", "Loïc : Le Crapaud, Marie : blanc", "Loïc: Жаба, Marie: воздержание")]
+        [InlineData("zh", "Loïc : Le Crapaud, Marie : blanc", "Loïc：蟾蜍，Marie：空白票")]
+        [InlineData("zh", "On attend Le Rat, Loïc et Le Hibou.", "等待老鼠、Loïc和猫头鹰。")]
+        [InlineData("zh", "Le Crapaud, révélé", "蟾蜍，已现身")]
+        public void Les_votes_et_les_listes_gardent_les_noms(string lang, string fr, string to) => In(lang, () => Assert.Equal(to, Loc.T(fr)));
 
         [Theory]
         [InlineData("es", "Le Rat joue Dard sur le Crapaud.", "La Rata juega")]
@@ -131,6 +249,13 @@ namespace Deck.Rules.Tests
         [InlineData("de", "LE TRIBUNAL", "DAS TRIBUNAL")]
         [InlineData("ru", "La table est à 2 pas de la Porte. Détourne-la vers l'est : elle ira, quel que soit le vote.", "2 шага.")]
         [InlineData("zh", "12 <b>Armure</b>.", "<b>")]
+        [InlineData("de", "Personne ne sait ce que La Lune prépare. Seul le Hibou le voit (Œil de Nuit).", "was der Mond vorhat")]
+        [InlineData("de", "Le Rat joue La Braise sur La Lune.", "„Die Glut“. Ziel: Der Mond.")]
+        [InlineData("de", "La Main de Dieu replie l'Index. Son coup est annulé.", "krümmt den Zeigefinger.")]
+        [InlineData("ru", "Le Crapaud : 1258 dégâts en tout.", "Жаба: всего урона 1258.")]
+        [InlineData("zh", "Le Serpent : 112 PV laissés aux anges.", "蛇：给天使留下112点生命。")]
+        [InlineData("zh", "La Sonde montre la main du Poisson : Plongeon, Frétiller+.", "鱼的手牌：")]
+        [InlineData("zh", "Le Reflet du Poisson frappe Le Crapaud : 1 (2 parés).", "鱼的倒影攻击蟾蜍：1（格挡2）。")]
         public void Les_phrases_composees_se_traduisent(string lang, string fr, string part)
         {
             Loc.Load(File.ReadAllText(FileOf(lang)), lang);
@@ -144,6 +269,29 @@ namespace Deck.Rules.Tests
             Loc.Load(File.ReadAllText(FileOf("de")), "de", only);
             Assert.Equal("Zorglub eats 12 fries.", Loc.TryT("Zorglub mange 12 frites."));
             Assert.Equal("Kröte", Loc.TryT("Le Crapaud"));
+        }
+
+        /// Loïc, 25 décembre : « On garde le nom du jeu partout ». Le boss s'écrit comme le titre, en français et dans les six langues.
+        /// Les commentaires, les noms de fichiers et la diction de la voix (« Melkisédek ») ne comptent pas : le joueur ne les lit pas.
+        [Fact]
+        public void Le_boss_porte_le_nom_du_jeu_partout()
+        {
+            var old = new Regex("Melchis[ée]de(?:ch|k)|Melqu?isedec|Мелхиседек|麦基洗德", RegexOptions.IgnoreCase);
+            var bad = new List<string>();
+            void Look(string file, IEnumerable<string> lines) => bad.AddRange(lines.Where(l => old.IsMatch(l)).Select(l => file + " : " + l.Trim()));
+            foreach (string f in Loc.Codes.Where(c => c != Loc.French).Select(c => "Unity/Assets/_Project/Resources/Loc/" + c + ".txt")
+                .Concat(new[] { "Docs/anglais/pas-affiches.txt", "Docs/outils/langue/peints/mots.txt", "Docs/COMMENT_JOUER.txt" }))
+                Look(f, File.ReadAllLines(Path.Combine(Root, f)));
+            foreach (string f in new[] { "Audio/voix_off.json", "Unity/Assets/_Project/Resources/Audio/voix_off.json" })
+                Look(f, File.ReadAllLines(Path.Combine(Root, f)).Where(l => l.Contains("\"texte\"")));
+            var said = new Regex("Melchisédech", RegexOptions.IgnoreCase);
+            var code = new Regex(@"(\$?@""(?:[^""]|"""")*""|\$?""(?:\\.|[^""\\\n])*""|'(?:\\.|[^'\\\n])')|//[^\n]*|/\*[\s\S]*?\*/");
+            foreach (string f in new[] { "Unity/Assets/_Project/Scripts", "Prototype/Rules" }.SelectMany(d => Directory.GetFiles(Path.Combine(Root, d), "*.cs", SearchOption.AllDirectories)))
+            {
+                string all = File.ReadAllText(f);
+                if (said.IsMatch(all)) bad.AddRange(code.Replace(all, "$1").Split('\n').Where(l => said.IsMatch(l)).Select(l => Path.GetFileName(f) + " : " + l.Trim()));
+            }
+            Assert.True(bad.Count == 0, bad.Count + " fois l'ancien nom du boss : il s'écrit « Melchisedec », comme le titre du jeu, dans toutes les langues.\n" + string.Join("\n", bad.Take(40)));
         }
 
         /// Des mots tenus ensemble pour l'écran (espace insécable, nobr) se traduisent comme les autres.
@@ -162,7 +310,7 @@ namespace Deck.Rules.Tests
             var bad = new List<string>();
             foreach (string t in ArcanaContent.Build().Cards.Values.Select(c => c.Text))
             {
-                Match first = Regex.Match(t ?? "", @"^(\p{Lu})(\p{L}+)(\.| \d)");   // « Veille. », « Forge 3 »
+                Match first = Regex.Match(t ?? "", @"^(\p{Lu})(['’]?\p{L}+)(\.| \d| revient)");   // « Veille. », « Forge 3 », « L'Épée revient »
                 if (!first.Success) continue;
                 string word = first.Groups[1].Value + first.Groups[2].Value;
                 string shown = Loc.TryT("<b><font=\"Lettrine SDF\"><size=165%><color=#a00>" + t[0] + "</color></size></font>" + first.Groups[2].Value + "</b>" + t.Substring(word.Length));
@@ -180,6 +328,11 @@ namespace Deck.Rules.Tests
         [InlineData("24 décembre", "December 24")]
         [InlineData("QUELQUE CHOSE D'HORRIBLE VA SE PASSER", "SOMETHING HORRIBLE IS ABOUT TO HAPPEN")]
         [InlineData("3 cartes de base retirées", "3 basic cards removed")]
+        [InlineData("VISÉ ×2", "TARGETED ×2")]
+        [InlineData("DIEU !", "GOD!")]
+        [InlineData("ENCORE 1 FOIS", "1 TIME LEFT")]
+        [InlineData("ENCORE 7 FOIS", "7 TIMES LEFT")]
+        [InlineData("<b>à 1 pas</b><size=85%><color=#888><i>   Le Rat, au pas 1</i></color></size>", "<b>1 step away</b><size=85%><color=#888><i>   The Rat, at step 1</i></color></size>")]
         public void Les_petits_mots_de_l_ecran_se_traduisent(string fr, string en)
         {
             Loc.Load(File.ReadAllText(FileOf(Loc.English)));

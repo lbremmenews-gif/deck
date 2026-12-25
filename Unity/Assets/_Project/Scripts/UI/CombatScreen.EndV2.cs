@@ -141,7 +141,7 @@ namespace Deck.UI
         {
             F.OverV o = f.over;
             bool restes = o.winner == "restes";
-            string head = restes ? "LES RESTES L'EMPORTENT" : "MELCHISÉDECH L'EMPORTE";
+            string head = restes ? "LES RESTES L'EMPORTENT" : "MELCHISEDEC L'EMPORTE";
             Juice.ClearStamps(); Juice.StampsOn = false; // ni mot ni tampon du dernier combat (« TRIPLÉ ») sur le bandeau, ni sur la feuille de fin
             if (_hpTopT != null) _hpTopT.text = f.hp + "/" + f.maxHp; // mes PV de la fin, pas ceux de la carte restée en scène
             UnlockCheck(o); // le héros que cette fin ouvre est écrit dans le fichier du joueur, dès maintenant

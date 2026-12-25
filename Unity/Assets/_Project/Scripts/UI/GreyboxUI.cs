@@ -26,7 +26,7 @@ namespace Deck.UI
         public event Action LengthToggled;
         public event Action<int> ReaderFrequencyChanged;
 
-        public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.";
+        public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisedec.";
 
         private RectTransform _root, _seatBar, _state, _actions, _logBox, _overlay, _fxLayer, _cinemaLayer;
         private RectTransform _top;
@@ -564,6 +564,7 @@ namespace Deck.UI
                 _cinemaMat.mainTexture = tableAtlas;
                 if (plan.Reveal > 0.5f && mySlot >= 0) { plan = plan.WithChosen(mySlot); CinematicPlan = plan; }
             }
+            else _cinemaMat.mainTexture = LocArt.Of(_cinemaMat.mainTexture as Texture2D);
             img.material = _cinemaMat;
             UpdateCinemaAspect();
 
@@ -571,8 +572,8 @@ namespace Deck.UI
             _cinemaPlayer.playOnEnable = false;
             _cinemaPlayer.materialTarget = _cinemaMat;
             _cinemaPlayer.slots = tableAtlas != null ? _cinemaSlots : null; // les yeux suivent le héros de la carte, pas sa place sur la planche
-            _cinemaPlayer.traitorText = _art.possessionTextTraitor;
-            _cinemaPlayer.loyalText = _art.possessionTextLoyal;
+            _cinemaPlayer.traitorText = LocArt.Of(_art.possessionTextTraitor);
+            _cinemaPlayer.loyalText = LocArt.Of(_art.possessionTextLoyal);
             bool traitor = plan.Reveal > 0.5f;
             if (play)
             {

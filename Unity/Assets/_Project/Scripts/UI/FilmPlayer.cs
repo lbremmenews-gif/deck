@@ -49,6 +49,8 @@ namespace Deck.UI
         /// <summary>Pour les essais et le journal : le dernier film lancé, et combien depuis le démarrage.</summary>
         public static string LastStarted { get; private set; } = "";
         public static int Started { get; private set; }
+        /// <summary>Pour les essais : où en est le film à l'écran, en secondes.</summary>
+        public static float DebugTime => Playing ? (float)_instance._vp.time : 0f;
 
         public static string Folder => Path.Combine(Application.streamingAssetsPath, "Cinematiques");
         public static string PathOf(string name) => Path.Combine(Folder, name + ".mp4");
@@ -117,6 +119,7 @@ namespace Deck.UI
         private VideoPlayer _vp;
         private AudioSource _audio;
         private RenderTexture _rt;
+        private FilmWords _words;   // les mots du film dans la langue du jeu (rien en français)
 
         private static FilmPlayer Instance
         {
@@ -217,6 +220,8 @@ namespace Deck.UI
             _image.enabled = false;
             _hint.SetActive(false);
             _skip.Reset();
+            _words?.Remove();
+            _words = FilmWords.For(_image.rectTransform, name);
             _group.alpha = 0f;
             _group.blocksRaycasts = true;
             _canvas.enabled = true;
@@ -269,6 +274,7 @@ namespace Deck.UI
                     _audio.volume = Volume;
                     if (!_image.enabled && _vp.isPlaying && _vp.frame > 0) _image.enabled = true; // pas d'image blanche avant la première
                     double t = _vp.time;
+                    _words?.At(_vp.frame > 0 && _vp.frameRate > 0f ? _vp.frame / (double)_vp.frameRate : t); // l'image qu'on voit, pas l'horloge
                     if (t > _lastTime + 0.001) { _lastTime = t; _stall = 0f; }
                     else _stall += dt;
                     if (_stall > StallLimit) { Finish("vidéo bloquée"); break; }
@@ -311,6 +317,8 @@ namespace Deck.UI
                 if (_audio != null) _audio.Stop();
             }
             catch (Exception e) { Debug.LogWarning("[FILM] arrêt : " + e.Message); }
+            _words?.Remove();
+            _words = null;
             if (_image != null) _image.enabled = false;
             if (_group != null) { _group.alpha = 0f; _group.blocksRaycasts = false; }
             if (_canvas != null) _canvas.enabled = false;

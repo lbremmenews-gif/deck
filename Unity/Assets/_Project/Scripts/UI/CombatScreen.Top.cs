@@ -49,13 +49,13 @@ namespace Deck.UI
             // Avec les trois yeux de Melchisédech (refonte du possédé, 13 décembre), il n'y a plus de Dîme : le même cadre montre les trois yeux.
             TipOn(dime.rectTransform, () =>
             {
-                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText + " Il peut aussi déplacer la Porte et détourner la table, une fois par étage." } };
+                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisedec", text = EyesTopText + " Il peut aussi déplacer la Porte et détourner la table, une fois par étage." } };
                 KW k = Glossary.Get("dime"); return k != null ? new List<KW> { k } : new List<KW>();
             }, false);
             Image eye = Img(_banner, "picto_oeil", "Œil de la Dîme");
             Place(eye.rectTransform, 392, 32, 34, 34);
             _dimeEye = eye;
-            _eyesTop = UiKit.Rect("Yeux de Melchisédech", _banner);
+            _eyesTop = UiKit.Rect("Yeux de Melchisedec", _banner);
             UiKit.Stretch(_eyesTop);
             _corrTrack = UiKit.Rect("Jauge de la Dîme", _banner);
             PlaceTL(_corrTrack, 424, 23, 150, 18);
@@ -247,7 +247,7 @@ namespace Deck.UI
         private RectTransform _eyesTop;
         private string _eyesTopSig = "";
 
-        private const string EyesTopText = "Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, "
+        private const string EyesTopText = "Melchisedec a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, "
             + "l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Démasquer le possédé lui en fait perdre un pour le combat final.";
 
         /// <summary>Pour le test : les yeux dessinés dans la barre du haut (« ouvert », « ferme », « perdu », dans l'ordre), vide sans les yeux.</summary>
@@ -278,7 +278,7 @@ namespace Deck.UI
                     string state = e.lost ? "Cet œil est perdu, car le possédé a été démasqué."
                         : e.used ? "Déjà ouvert à cet étage. Il se rouvre à l'étage suivant."
                         : "Pas encore ouvert à cet étage.";
-                    if (e.noFinal && !e.lost) state += " Melchisédech ne l'aura pas au combat final.";
+                    if (e.noFinal && !e.lost) state += " Melchisedec ne l'aura pas au combat final.";
                     TipOnText(im.rectTransform, e.name, state + " " + e.text);
                 }
             DebugTopEyes = string.Join(",", drawn);

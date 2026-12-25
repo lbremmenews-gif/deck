@@ -122,7 +122,7 @@ namespace Deck.UI
                 }
                 if (scr != null && scr.DebugFusedSheet.Length > 0 && !FilmPlayer.Playing && _fused.Add(scr.DebugFusedSheet))
                 {
-                    Debug.Log("[SOLO] combat final : Melchisédech fusionné, planche « " + scr.DebugFusedSheet + " »");
+                    Debug.Log("[SOLO] combat final : Melchisedec fusionné, planche « " + scr.DebugFusedSheet + " »");
                     for (int k = 0; k < 3; k++) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("melchisedech_" + scr.DebugFusedSheet + "_" + k + ".png"); }
                 }
                 yield return new WaitForSecondsRealtime(0.1f);
@@ -248,7 +248,7 @@ namespace Deck.UI
                     if (cb.final && !_finalEyesSeen && v.flow.eyesOn)
                     {
                         _finalEyesSeen = true;
-                        Debug.Log("[SOLO] combat final : yeux de Melchisédech restants " + v.flow.eyes.Count(e => !e.lost) + " sur " + v.flow.eyes.Count + " (" + string.Join(", ", v.flow.eyes.Select(e => e.id + (e.lost ? " perdu" : ""))) + ")" + (cb.iAmBoss ? " ; je tiens Melchisédech" : ""));
+                        Debug.Log("[SOLO] combat final : yeux de Melchisedec restants " + v.flow.eyes.Count(e => !e.lost) + " sur " + v.flow.eyes.Count + " (" + string.Join(", ", v.flow.eyes.Select(e => e.id + (e.lost ? " perdu" : ""))) + ")" + (cb.iAmBoss ? " ; je tiens Melchisedec" : ""));
                     }
                     if (cb.final && cb.iAmBoss)
                     {

@@ -50,7 +50,7 @@ namespace Deck.UI
                 RectTransform still = UiKit.Rect("Carte", card);
                 still.anchorMin = Vector2.zero; still.anchorMax = Vector2.one; still.offsetMin = still.offsetMax = Vector2.zero;
                 var ri = still.gameObject.AddComponent<RawImage>();
-                ri.texture = _art != null ? _art.possede : null;
+                ri.texture = _art != null ? LocArt.Of(_art.possede) : null;
                 ri.raycastTarget = false;
             }
 
@@ -70,7 +70,7 @@ namespace Deck.UI
             At(rule.rectTransform, 1310, 440, 400, 3);
 
             string[] pictos = { "picto_oeil", "picto_crane", "picto_couronne" };
-            string[] lines = { "Personne d'autre ne le sait.", "Fais tomber la table sans te faire prendre au tribunal.", "Au combat final, c'est toi qui tiendras Melchisédech." };
+            string[] lines = { "Personne d'autre ne le sait.", "Fais tomber la table sans te faire prendre au tribunal.", "Au combat final, c'est toi qui tiendras Melchisedec." };
             for (int i = 0; i < 3; i++)
             {
                 float y = 520f + i * 84f;
@@ -80,7 +80,7 @@ namespace Deck.UI
                 l.alignment = TextAlignmentOptions.MidlineLeft;
                 At(l.rectTransform, 1012 + 380, y, 760, 40);
             }
-            Label(stage, "Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisédech te prête.", 21, UiKit.Hex(0xb9ac8f), false, 1310 - 960, 798 - 540, 860, 32, 0f);
+            Label(stage, "Ton onglet secret s'ouvre en haut à droite : tout ce que Melchisedec te prête.", 21, UiKit.Hex(0xb9ac8f), false, 1310 - 960, 798 - 540, 860, 32, 0f);
 
             Image tab = Pic(stage, "languette_valider", "J'accepte");
             At(tab.rectTransform, 1920 - 95 + 10, 950, 190, 120);

@@ -155,7 +155,7 @@ namespace Deck.Authority
             new Trigger { id = "combat_final", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "combat_final_1", four = true, text = "Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent." },
-                new Line { id = "combat_final_2", four = false, text = "Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter." },
+                new Line { id = "combat_final_2", four = false, text = "Melchisedec. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter." },
                 new Line { id = "combat_final_3", four = false, text = "Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé." },
                 new Line { id = "combat_final_4", four = false, text = "Je ne vous souhaite pas bonne chance. Ce n'est pas écrit." },
             } },
@@ -850,7 +850,7 @@ namespace Deck.Authority
             } },
             new Trigger { id = "revelation_vaincue", priority = 4, chance = 100, lines = new[]
             {
-                new Line { id = "revelation_vaincue_1", four = false, text = "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise." },
+                new Line { id = "revelation_vaincue_1", four = false, text = "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisedec n'est pas parti. Il a changé de chaise." },
                 new Line { id = "revelation_vaincue_2", four = false, text = "Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle." },
             } },
             new Trigger { id = "oeil_frappe", priority = 2, chance = 60, lines = new[]

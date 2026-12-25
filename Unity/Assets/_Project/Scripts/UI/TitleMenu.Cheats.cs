@@ -33,8 +33,8 @@ namespace Deck.UI
             Stretch(bt.rectTransform); bt.margin = new Vector4(10, 0, 16, 10);
             if (!all) Clickable(big, () => { Sfx.Play("butin"); Profile.CheatAll(); CheatsChanged(); });
 
-            CheatRow(panel, 0, ArcanaContent.Poisson, "LE POISSON", "se gagne en battant Melchisédech");
-            CheatRow(panel, 1, ArcanaContent.Chien, "LE CHIEN", "se gagne quand Melchisédech l'emporte");
+            CheatRow(panel, 0, ArcanaContent.Poisson, "LE POISSON", "se gagne en battant Melchisedec");
+            CheatRow(panel, 1, ArcanaContent.Chien, "LE CHIEN", "se gagne quand Melchisedec l'emporte");
             CheatRow(panel, 2, Cheats.PagesKey, "LES PAGES DU LIVRE", Profile.Pages + " sur " + ArcanaPages.Count + " : cartes, reliques, événements");
 
             TextMeshProUGUI hint = Txt(panel, "En ligne, les Pages s'ouvrent pour toute la table.", 19, UiKit.Hex(0x4f463b), false, TextAlignmentOptions.Center);

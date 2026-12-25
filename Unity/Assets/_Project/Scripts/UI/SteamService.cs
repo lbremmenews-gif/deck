@@ -185,7 +185,7 @@ namespace Deck.UI
         public static readonly Def[] All =
         {
             new Def("PREMIERE_PARTIE", "Première page", "Finir une partie."),
-            new Def("VICTOIRE_RESTES", "Les Restes l'emportent", "Battre Melchisédech avec la table."),
+            new Def("VICTOIRE_RESTES", "Les Restes l'emportent", "Battre Melchisedec avec la table."),
             new Def("VICTOIRE_POSSEDE", "Le pain est servi", "Gagner en étant le possédé."),
             new Def("EXORCISTE", "Délivrance", "Démasquer le possédé au tribunal."),
             new Def("POISSON", "Le bocal", "Débloquer le Poisson."),

@@ -9,7 +9,7 @@ namespace Deck.Rules.Arcana
     {
         public const int BreakInUses = 4;
         /// Le mot « Gober », pour les bulles d'explication.
-        public const string GobbleRule = "Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.";
+        public const string GobbleRule = "Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.";
         public const string SkinRule = "La peau repousse : quand le Serpent n'a plus rien à piocher (pioche et défausse vides), ses cartes Muées reviennent dans sa défausse. Les jetons et les pouvoirs ne reviennent pas.";
         public const string BellyRule = "Ventre : 1 point par Bouchée avalée, gardé toute la partie (12 au plus). Crochet et Le Boa frappent plus fort avec lui.";
 

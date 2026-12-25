@@ -128,13 +128,13 @@ Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par
 Le gardien est vaincu. Le ciel suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.
 Bien. Un ciel de moins. Ne comptez pas ceux qui restent. Ça gâche.
 
-@ combat_final | 3 | 100 | Début du combat final : le possédé joue Melchisédech, à trois contre un.
+@ combat_final | 3 | 100 | Début du combat final : le possédé joue Melchisedec, à trois contre un.
 ④ Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.
-Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter. || Melkisédek. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.
+Melchisedec. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter. || Melkisédek. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.
 Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.
 Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.
 
-@ gardien_emballe | 2 | 100 | Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisédech).
+@ gardien_emballe | 2 | 100 | Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisedec).
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.
@@ -464,7 +464,7 @@ La paupière est presque ouverte. Je vous conseillerais bien de vous dépêcher,
 
 ## Fins et à-côtés
 
-@ fin_restes | 3 | 100 | Les alliés battent Melchisédech.
+@ fin_restes | 3 | 100 | Les alliés battent Melchisedec.
 Vous avez gagné. C'est écrit. Je l'ai relu trois fois. Je ne comprends pas, mais c'est écrit.
 Fin. Vous êtes arrivés en haut. Je n'ai plus de page. Je ne sais pas quoi faire de mes mains.
 Bravo. Sincèrement. Ne le répétez pas.

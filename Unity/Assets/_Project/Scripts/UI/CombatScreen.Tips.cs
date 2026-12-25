@@ -182,7 +182,7 @@ namespace Deck.UI
         private void ShowTips(List<KW> list, Rect area, bool card, float wide = TipW, float under = 0f)
         {
             _tipShown = true;
-            _tipWNow = wide;
+            _tipWNow = Mathf.Max(wide, TitleRoom(list));
             if (list.Count > 0 && list[0] != null) { DebugTipLastTitle = list[0].name ?? ""; DebugTipLastText = list[0].text ?? ""; }
             UiKit.Clear(_tipLayer);
             var boxes = new List<(RectTransform rt, float h)>();
@@ -226,6 +226,19 @@ namespace Deck.UI
                 PlaceTL(b.rt, x, y, _tipWNow, b.h);
                 y += b.h + TipGap;
             }
+        }
+
+        /// <summary>
+        /// La largeur qu'il faut pour que le plus long titre tienne sur sa ligne sans devenir minuscule. Seulement dans une autre langue :
+        /// « COMBATTIMENTO D'ÉLITE (ATTRAVERSATA)  ·  IL GIARDINO » sortait du papier, même en petites lettres.
+        /// </summary>
+        private float TitleRoom(List<KW> list)
+        {
+            if (Deck.Rules.Loc.IsFrench) return 0f;
+            float need = 0f;
+            TextMeshProUGUI probe = Txt(_tipLayer, "", 15, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2); // effacé avec les bulles d'avant
+            foreach (KW k in list) if (k != null && !string.IsNullOrEmpty(k.name)) need = Mathf.Max(need, probe.Measure(Caps(k.name)).x);
+            return Mathf.Min(need + 46f, 480f);
         }
 
         /// <summary>Une bulle : papier clair, bord à l'encre, liseré à la couleur de la classe, titre en capitales, filet, texte.</summary>

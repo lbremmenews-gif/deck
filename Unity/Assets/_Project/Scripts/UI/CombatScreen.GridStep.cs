@@ -87,7 +87,7 @@ namespace Deck.UI
                 case 3: return "Une haie taillée au cordeau. Tout est à la même hauteur.";
                 case 4: return "Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.";
                 case 5: return "Des guichets, des tampons, une file d'attente. Prenez un numéro.";
-                case 6: return "Une table immense, déjà mise. Melchisédech garde la dernière Porte.";
+                case 6: return "Une table immense, déjà mise. Melchisedec garde la dernière Porte.";
                 default: return "";
             }
         }
@@ -139,7 +139,7 @@ namespace Deck.UI
             line.enableAutoSizing = true; line.fontSizeMin = 16; line.fontSizeMax = 27;
             line.textWrappingMode = TextWrappingModes.NoWrap;
             Local(line.rectTransform, 0f, 40f, 1100f, 42f);
-            TextMeshProUGUI rule = Txt(sign, last ? "Melchisédech garde la Porte de cet étage." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 24, WsGold, true);
+            TextMeshProUGUI rule = Txt(sign, last ? "Melchisedec garde la Porte de cet étage." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 24, WsGold, true);
             Local(rule.rectTransform, 0f, 96f, 1100f, 36f);
             int df = DebugGridFloorBoxes, dn = DebugGridFloorNow;
             GridFloors(layer, g, StageW * 0.5f - 430f, 500f + 156f, 860f);

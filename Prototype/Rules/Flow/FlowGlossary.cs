@@ -68,7 +68,7 @@ namespace Deck.Rules.Flow
             Add(l, "familier", "Familier", "Il se tient aux pieds du Serpent. En fin de tour, il mord l'ange le plus blessé. Il prend les coups à la place du Serpent. Un seul à la fois : le nouveau garde la Morsure de l'ancien.", "familier|Familier|familiers", -1, "serpent");
             Add(l, "morsure_familier", "Morsure", "Les dégâts du familier quand il mord, pour tout le combat.", "Morsure", -1, "serpent");
             // La Gueule du Serpent et le Rodage (cartes du 9 décembre)
-            Add(l, "gober", "Gober", "Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : il donne seulement une Bouchée, une par tour.", "Gobe|Gober|Gobé|gobe|gober", -1, "serpent");
+            Add(l, "gober", "Gober", "Un ange au tiers de sa vie ou moins est avalé : il tombe, et le Serpent reçoit une Bouchée. Un gardien ou Melchisedec est trop gros : il donne seulement une Bouchée, une par tour.", "Gobe|Gober|Gobé|gobe|gober", -1, "serpent");
             Add(l, "bouchee", "Bouchée", "Une carte à 0 énergie : elle donne +1 énergie et +1 Ventre, et ton familier gagne 2 Morsure.", "Bouchée|Bouchées", -1, "serpent");
             Add(l, "ventre", "Ventre", "1 point par Bouchée avalée, gardé toute la partie (" + b.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.", "Ventre", -1, "serpent");
             Add(l, "rodage", "Rodage", "Après " + ArcanaContent.BreakInUses + " utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.", "Rodage");
@@ -97,10 +97,10 @@ namespace Deck.Rules.Flow
             Add(l, "proie", "Proie", "L'ange que traque le Chien. Les coups et morsures du Chien lui font +" + b.PreyBonus + ". Quand elle tombe, il pioche " + b.PreyKillDraw + (b.PreyKillDraw > 1 ? " cartes" : " carte") + " et gagne " + b.PreyKillEnergy + " énergie.", "Proie", -1, "chien");
             // ----- Le possédé -----
             Add(l, "voix", "Voix", "Un coup en douce du possédé en combat. Personne ne voit d'où il vient.", "Voix");
-            Add(l, "dime", "Dîme", "Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.", "Dîme");
+            Add(l, "dime", "Dîme", "Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisedec est fort au dernier combat.", "Dîme");
             // ----- Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, ArcanaGame.Eyes.cs) -----
             Add(l, "yeux", "Les trois yeux", "Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. "
-                + "S'il est démasqué, Melchisédech en aura un de moins au combat final.", "trois yeux|yeux de Melchisédech");
+                + "S'il est démasqué, Melchisedec en aura un de moins au combat final.", "trois yeux|yeux de Melchisedec");
             Add(l, "oeil_frappe", "L'Œil qui frappe", "En combat : ce tour-ci, les anges font à un héros " + (b.EvilEyePercent == 100 ? "double dégâts" : "+" + b.EvilEyePercent + " % de dégâts") + ".", "Œil qui frappe");
             Add(l, "oeil_reveil", "L'Œil qui réveille", "En combat, un ange blessé regagne " + (b.WakePercent == 50 ? "la moitié" : b.WakePercent + " %") + " des PV qu'il a perdus.", "Œil qui réveille");
             Add(l, "oeil_piege", "L'Œil qui piège", "Sur la carte, un mystère voisin (ou le Trésor) est gâché. Personne ne sait lequel.", "Œil qui piège");

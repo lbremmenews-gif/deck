@@ -115,7 +115,7 @@ namespace Deck.UI
             return low;
         }
 
-        private static readonly string[] ProperNames = { "Salem", "Carole Hotel", "Melchisédech", "Napoléon", "Dieu", "Paradis" };
+        private static readonly string[] ProperNames = { "Salem", "Carole Hotel", "Melchisedec", "Napoléon", "Dieu", "Paradis" };
 
         /// <summary>
         /// Un décor de lieu, posé exactement sur la scène (1920 x 1080, sans le débord du papier) : Art/Decors ou Resources/Decors/nom.png.
@@ -644,7 +644,7 @@ namespace Deck.UI
                 HoverLift.Add(tab, tab.rectTransform, new Vector2(-8f, 0f));
             }
             TextMeshProUGUI w = Txt(parent, word, 19, dark ? UiKit.Cream : UiKit.Ink, false);
-            Place(w.rectTransform, 1846, 1028, 160, 30);
+            Place(w.rectTransform, 1846, 1028, Deck.Rules.Loc.IsFrench ? 160 : 138, 30); // un mot traduit plus long rapetisse au lieu de sortir de l'écran
             return tab;
         }
     }

@@ -222,9 +222,9 @@ namespace Deck.UI
         /// <summary>Ce que fait le contrat, pour moi, en deux phrases sans jargon.</summary>
         private static string DevilExplain(F.DevilV d)
         {
-            if (d.boughtHere) return "Melchisédech est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.";
-            if (d.soldMe) return "Ta place est vendue : Melchisédech est sorti de toi. Ta part, " + d.share + " pièces, est dans ta bourse.";
-            if (d.possessed) return "C'est ta place qu'il vend. Si quelqu'un pose " + d.price + " pièces, Melchisédech sort de toi, et tu touches " + d.share + " pièces.";
+            if (d.boughtHere) return "Melchisedec est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.";
+            if (d.soldMe) return "Ta place est vendue : Melchisedec est sorti de toi. Ta part, " + d.share + " pièces, est dans ta bourse.";
+            if (d.possessed) return "C'est ta place qu'il vend. Si quelqu'un pose " + d.price + " pièces, Melchisedec sort de toi, et tu touches " + d.share + " pièces.";
             if (d.turnedAway) return "Quelqu'un a déjà signé à ce passage. Un seul contrat à la fois : reviens au prochain hôtel.";
             return "Signe, et tu deviens le possédé : l'ancien est délivré et reçoit " + d.share + " pièces. La table saura qu'un pacte a été signé, jamais par qui.";
         }

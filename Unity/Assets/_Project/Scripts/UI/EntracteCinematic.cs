@@ -24,7 +24,6 @@ namespace Deck.UI
         private CanvasGroup _group;
         private TextMeshProUGUI _over, _title, _hint;
         private readonly SkipHold _skip = new SkipHold();
-        private string _titleText = "";
         private bool _done;
 
         public static EntracteCinematic Create(RectTransform layer, GreyboxArt art, string over, string title)
@@ -63,8 +62,7 @@ namespace Deck.UI
             else img.color = UiKit.Cream;
 
             _over = Label(root, art, over, 26, false, 0.13f, 9f);
-            _title = Label(root, art, "", 54, true, 0.07f, 14f);
-            _titleText = title ?? "";
+            _title = Label(root, art, title ?? "", 54, true, 0.07f, 14f); // posé entier, découvert lettre à lettre (Apply) : un début de nom n'est dans aucune table de langue
             _hint = Label(root, art, SkipHold.Hint, 18, false, 0.035f, 0f);
             _hint.fontStyle = FontStyles.Italic;
             _hint.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.85f); // il faut la lire : on ne passe plus d'un clic
@@ -118,8 +116,7 @@ namespace Deck.UI
             if (_mat != null) _mat.SetFloat(TId, Mathf.Min(t * 1.25f, 5.0f));
             // Le chapitre s'écrit d'abord, puis le titre lettre à lettre, comme à la plume.
             _over.alpha = Mathf.Clamp01((t - 1.4f) / 0.35f);
-            int n = Mathf.Clamp(Mathf.FloorToInt((t - 2.0f) * 18f), 0, _titleText.Length);
-            _title.text = _titleText.Substring(0, n);
+            _title.maxVisibleCharacters = Mathf.Max(0, Mathf.FloorToInt((t - 2.0f) * 18f));
             float tremble = Mathf.Sin(t * 37f) * 1.2f;
             _title.rectTransform.anchoredPosition = new Vector2(tremble, 0f);
             _hint.gameObject.SetActive(t >= SkipDelay);

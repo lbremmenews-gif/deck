@@ -266,9 +266,9 @@ namespace Deck.UI
             if (_finalShot) yield break;
             if (!_c.AdvanceUntil(0, x => x.phase == "Combat" && x.flow.combat.final, 200000)) { Debug.LogWarning("[SHOTS] combat final non atteint (graine " + _c.seed + ")"); yield break; }
             int boss = auth.ViewFor(0).flow.combat.bossPlayer;
-            Debug.Log("[SHOTS] combat final, Melchisédech tenu par le siège " + boss + " (graine " + _c.seed + ")");
+            Debug.Log("[SHOTS] combat final, Melchisedec tenu par le siège " + boss + " (graine " + _c.seed + ")");
             if (boss < 0 || !_c.AdvanceUntil(boss, x => x.phase == "Combat" && x.flow.combat.final && x.flow.combat.iAmBoss && x.flow.combat.announcing))
-            { Debug.LogWarning("[SHOTS] annonce de Melchisédech non atteinte"); yield break; }
+            { Debug.LogWarning("[SHOTS] annonce de Melchisedec non atteinte"); yield break; }
             yield return Settle(6f);
             yield return Shot("final_possede.png");
             int hero = auth.Players.First(p => p != boss);

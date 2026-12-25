@@ -26,7 +26,9 @@ namespace Deck.UI
                 LocBoot.Ensure();
                 _src = value;
                 _ver = Loc.Version;
+                _cut = false;
                 base.text = Typo.Keep(Loc.T(value));
+                LocFit.Ask(this);
             }
         }
 
@@ -35,7 +37,9 @@ namespace Deck.UI
         {
             _src = french;
             _ver = Loc.Version;
+            _cut = true;
             base.text = Typo.Keep(shown);
+            LocFit.Ask(this);
         }
 
         /// <summary>Le même sur n'importe quel texte de l'écran : une phrase déjà traduite, à ne pas traduire une seconde fois
@@ -48,11 +52,99 @@ namespace Deck.UI
         /// <summary>Le texte réellement affiché (traduit).</summary>
         public string Shown => base.text;
 
+        // ------------------------------------------------------------------ la place d'un mot traduit
+
+        private bool _cut;                  // posé par Put : « text » n'est pas la phrase française entière, on ne peut pas la mesurer
+        private float _full, _fitted;       // la taille voulue par le code, et celle que la place impose (0 : aucune)
+        private float _least, _lowered;     // un texte qui choisit seul sa taille : la plus petite permise par le code, et celle que la place impose
+        private Vector2 _box;               // la boîte au moment de la mesure
+        internal bool Asked;                // déjà dans la file de LocFit
+
+        /// <summary>Une traduction plus longue que sa boîte rapetisse, sans jamais descendre sous 60 % ; ce qui débordait déjà en français reste comme il était.</summary>
+        internal void Fit()
+        {
+            if (_fitted > 0f && Mathf.Abs(fontSize - _fitted) < 0.01f) fontSize = _full;
+            if (_lowered > 0f && Mathf.Abs(fontSizeMin - _lowered) < 0.01f) fontSizeMin = _least;
+            _fitted = _lowered = 0f;
+            string shown = Shown;
+            if (Loc.IsFrench || font == null || string.IsNullOrEmpty(shown) || !_cut && shown == _src) return;
+            _box = rectTransform.rect.size;
+            float w = _box.x - margin.x - margin.z, h = _box.y - margin.y - margin.w;
+            if (w < 2f) return; // pas encore placé, ou sans boîte
+            if (enableAutoSizing) { Lower(shown, w, h); return; }
+            float full = fontSize, k = textWrappingMode == TextWrappingModes.NoWrap ? OneLine(shown, w) : Lines(shown, w, h, full);
+            if (k > 0.99f) return;
+            _full = full;
+            fontSize = _fitted = full * Mathf.Max(LocFit.Least, k);
+            LocFit.Note(shown, k);
+        }
+
+        private float OneLine(string shown, float w)
+        {
+            float need = GetPreferredValues(shown).x;
+            if (need <= w + 1f) return 1f;
+            float french = _cut ? 0f : GetPreferredValues(_src).x;
+            float room = french > w + 1f ? french * 1.1f : w; // le français dépassait déjà : la boîte n'est pas la vraie limite
+            return room / need;
+        }
+
+        private float Lines(string shown, float w, float h, float full)
+        {
+            string word = LocFit.Longest(shown);
+            float widest = word.Length > 0 ? GetPreferredValues(word).x : 0f, k = widest > w ? w / widest : 1f;
+            float french = _cut ? 0f : GetPreferredValues(_src, w, 0f).y, room = Mathf.Max(h, french) + full * 0.4f;
+            while (k > LocFit.Least)
+            {
+                fontSize = full * k;
+                if (GetPreferredValues(shown, w, 0f).y <= room) break;
+                k -= 0.04f;
+            }
+            fontSize = full;
+            return k;
+        }
+
+        /// <summary>
+        /// Un texte qui choisit seul sa taille s'arrête à la plus petite permise, puis déborde. Une traduction qui n'y tient pas encore a le droit
+        /// de descendre un peu plus bas, jamais sous 10. Tout se mesure à la plus grande taille : à moitié moins grand, un texte prend moitié moins de place.
+        /// </summary>
+        private void Lower(string shown, float w, float h)
+        {
+            float min = fontSizeMin, max = fontSizeMax, floor = Mathf.Max(10f, min * LocFit.Least), size = min;
+            if (max < 1f || min <= floor) return;
+            if (textWrappingMode == TextWrappingModes.NoWrap)
+            {
+                float need = GetPreferredValues(shown).x * min / max;
+                if (need <= w + 1f) return;
+                float french = _cut ? 0f : GetPreferredValues(_src).x * min / max;
+                size = min * Mathf.Max(w, french) / need;
+            }
+            else
+            {
+                string word = LocFit.Longest(shown);
+                float widest = word.Length > 0 ? GetPreferredValues(word).x * min / max : 0f;
+                if (widest > w) size = min * w / widest;
+                float french = _cut ? 0f : GetPreferredValues(_src, w * max / min, 0f).y * min / max, room = Mathf.Max(h, french) + 1f;
+                while (size > floor && GetPreferredValues(shown, w * max / size, 0f).y * size / max > room) size -= min * 0.04f;
+            }
+            if (size > min * 0.99f) return;
+            _least = min;
+            fontSizeMin = _lowered = Mathf.Max(floor, size);
+            LocFit.Note(shown, size / min);
+        }
+
+        /// La boîte a changé de taille après coup (le code place souvent un texte après l'avoir écrit).
+        protected override void OnRectTransformDimensionsChange()
+        {
+            base.OnRectTransformDimensionsChange();
+            if (_src != null && (rectTransform.rect.size - _box).sqrMagnitude > 4f) LocFit.Ask(this);
+        }
+
         protected override void OnEnable()
         {
             base.OnEnable();
             Live.Add(this);
             if (_src != null && _ver != Loc.Version) text = _src;
+            else if (_src != null) LocFit.Ask(this);
         }
 
         protected override void OnDestroy()
@@ -67,6 +159,71 @@ namespace Deck.UI
             foreach (LocText t in new List<LocText>(Live))
                 if (t != null && t._src != null) t.text = t._src;
         }
+    }
+
+    /// <summary>
+    /// La place des mots traduits (25 décembre) : juste avant de dessiner l'écran, chaque texte changé est mesuré dans sa boîte. En français, rien ne se passe.
+    /// Pour trouver ces textes sans lancer le jeu : dotnet run --project Docs/outils/langue -- place es.
+    /// </summary>
+    public static class LocFit
+    {
+        public const float Least = 0.6f;
+        public static bool On = true;
+        private static readonly List<LocText> Waiting = new List<LocText>();
+        private static readonly Dictionary<string, float> Tight = new Dictionary<string, float>();
+
+        public static void Start() => Canvas.preWillRenderCanvases += All;
+
+        internal static void Ask(LocText t)
+        {
+            if (t.Asked || !On) return;
+            t.Asked = true;
+            Waiting.Add(t);
+        }
+
+        private static void All()
+        {
+            if (Waiting.Count == 0) return;
+            LocText[] now = Waiting.ToArray();
+            Waiting.Clear();
+            foreach (LocText t in now)
+            {
+                if (t == null) continue;
+                t.Asked = false;
+                if (!t.isActiveAndEnabled) continue; // il redemande quand on le rallume
+                try { t.Fit(); }
+                catch (Exception e) { On = false; Debug.LogWarning("LocFit arrêté : " + e.Message); return; }
+            }
+        }
+
+        internal static void Note(string shown, float k) { if (Tight.Count < 2000) Tight[shown] = k; }
+
+        /// <summary>Les textes serrés depuis la dernière fois, du plus petit au plus grand : « 72 TAB texte ».</summary>
+        public static List<string> Report()
+        {
+            var l = new List<string>();
+            foreach (KeyValuePair<string, float> p in Tight) l.Add(Mathf.RoundToInt(p.Value * 100f).ToString("00") + "\t" + Loc.Escape(p.Key));
+            l.Sort(StringComparer.Ordinal);
+            Tight.Clear();
+            return l;
+        }
+
+        /// <summary>
+        /// Le plus long mot d'un texte : un mot allemand ne se coupe pas au milieu, il doit tenir sur sa ligne. Vide s'il est court, ou en
+        /// chinois : là, les mots se suivent sans espace et la ligne se coupe où elle veut (une phrase entière passait pour un mot trop large).
+        /// </summary>
+        internal static string Longest(string shown)
+        {
+            string word = "";
+            foreach (string part in Plain(shown)) if (part.Length > word.Length) word = part;
+            if (word.Length <= 6) return "";
+            foreach (char c in word) if (c >= '\u2E80') return "";
+            return word;
+        }
+
+        /// Les mots d'un texte, sans ses balises.
+        internal static string[] Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, "<[^>]*>", "").Split(Gaps, StringSplitOptions.RemoveEmptyEntries);
+        private static readonly char[] Gaps = { ' ', '\n', '\u00A0', '-', '/' };
     }
 
     /// <summary>
@@ -119,6 +276,7 @@ namespace Deck.UI
             _done = true;
             LocFonts.Ready();
             Use(Chosen());
+            LocFit.Start();
             Application.quitting += DumpMissing;
         }
 
@@ -181,11 +339,13 @@ namespace Deck.UI
             PlayerPrefs.SetString("langue", Loc.Lang);
             PlayerPrefs.Save();
             LocText.RefreshAll();
+            LocArt.Refresh();
         }
 
         /// <summary>Les textes restés en français pendant une partie dans une autre langue, pour compléter la table (fichier à côté des réglages).</summary>
         public static void DumpMissing()
         {
+            DumpTight();
             if (Loc.IsFrench || Loc.Missing.Count == 0) return;
             try
             {
@@ -194,6 +354,15 @@ namespace Deck.UI
                 foreach (string s in Loc.Missing) old.Add(Loc.Lang + "\t" + Loc.Escape(s));
                 File.WriteAllLines(path, old);
             }
+            catch (Exception) { }
+        }
+
+        /// <summary>Les textes qu'il a fallu rapetisser, pour leur trouver une traduction plus courte (langue_serres_xx.txt, au même endroit).</summary>
+        private static void DumpTight()
+        {
+            List<string> l = Loc.IsFrench ? null : LocFit.Report();
+            if (l == null || l.Count == 0) return;
+            try { File.WriteAllLines(Path.Combine(Application.persistentDataPath, "langue_serres_" + Loc.Lang + ".txt"), l); }
             catch (Exception) { }
         }
     }

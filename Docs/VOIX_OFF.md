@@ -11,7 +11,7 @@ Le monde du jeu est un Livre. Quelqu'un le lit à voix haute : **le Lecteur**. C
 - Il est **pince-sans-rire** : ton plat, phrases courtes, jamais de point d'exclamation. Il ne crie pas, il constate.
 - Il **vouvoie la table** et parle des héros à la troisième personne (« Le Crapaud hésite »), comme on lit un texte.
 - Il se moque des joueurs, jamais du jeu, jamais de la foi. Ses rares compliments lui coûtent.
-- Il n'est **ni Dieu, ni un ange, ni Melchisédech**. La Voix s'est tue (c'est le Silence) : lui n'est qu'un lecteur de service. Qui l'a mis là, et pour qui il lit, on ne le dit jamais.
+- Il n'est **ni Dieu, ni un ange, ni Melchisedec**. La Voix s'est tue (c'est le Silence) : lui n'est qu'un lecteur de service. Qui l'a mis là, et pour qui il lit, on ne le dit jamais.
 - L'inspiration donnée par Loïc est un *principe* (un narrateur qui commente et se moque). Aucune réplique, aucun nom et aucune situation d'un autre jeu n'est repris. La voix est une voix de synthèse, elle n'imite aucun comédien.
 
 ## 2. Ce qu'il ne fait jamais
@@ -38,7 +38,7 @@ Loïc a demandé une voix qui intervient de temps en temps. Les réglages propos
 | Par tour de combat | une réplique au plus | Sinon il fatigue. |
 | Option du joueur | Voix off : souvent, parfois, jamais | « Parfois » divise les chances par deux. |
 
-Chaque réplique s'affiche aussi en **sous-titre**, dans la marge de la page, en écriture penchée. Le sous-titre de Melchisédech peut changer d'orthographe d'une fois à l'autre, comme dans le reste du jeu.
+Chaque réplique s'affiche aussi en **sous-titre**, dans la marge de la page, en écriture penchée. Le nom s'écrit « Melchisedec », comme le titre du jeu, dans toutes les langues ; la voix dit « Melkisédek ».
 
 ## 4. Les fichiers
 
@@ -225,15 +225,15 @@ Chaque déclencheur est une clé du jeu ; chaque réplique a son fichier `<clé>
 - `gardien_vaincu_4` Bien. Un ciel de moins. Ne comptez pas ceux qui restent. Ça gâche.
 
 **`combat_final`** · priorité 3 · chance 100 %  
-*Début du combat final : le possédé joue Melchisédech, à trois contre un.*
+*Début du combat final : le possédé joue Melchisedec, à trois contre un.*
 
 - `combat_final_1` ④ Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.
-- `combat_final_2` Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.
+- `combat_final_2` Melchisedec. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.
 - `combat_final_3` Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.
 - `combat_final_4` Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.
 
 **`gardien_emballe`** · priorité 2 · chance 100 %  
-*Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisédech).*
+*Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisedec).*
 
 - `gardien_emballe_1` Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.
 - `gardien_emballe_2` Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.
@@ -691,7 +691,7 @@ Chaque déclencheur est une clé du jeu ; chaque réplique a son fichier `<clé>
 ### Fins et à-côtés
 
 **`fin_restes`** · priorité 3 · chance 100 %  
-*Les alliés battent Melchisédech.*
+*Les alliés battent Melchisedec.*
 
 - `fin_restes_1` Vous avez gagné. C'est écrit. Je l'ai relu trois fois. Je ne comprends pas, mais c'est écrit.
 - `fin_restes_2` Fin. Vous êtes arrivés en haut. Je n'ai plus de page. Je ne sais pas quoi faire de mes mains.

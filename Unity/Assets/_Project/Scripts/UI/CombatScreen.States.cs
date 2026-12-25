@@ -134,12 +134,13 @@ namespace Deck.UI
             }
             float pw = PillW * scale, ph = PillH * scale, gap = PillGap * Mathf.Max(0.5f, scale);
             float rowH = ph + (names ? PillNameH * scale : 0f);
+            float spread = names ? NameSpread(holder, list, 11f * scale, pw - 2f, (slotW - perRow * pw - (perRow - 1) * gap) / perRow) : 0f;
             for (int i = 0; i < n; i++)
             {
                 F.StatusV s = list[i];
                 int row = i / perRow, col = i % perRow;
                 int inRow = Mathf.Min(perRow, n - row * perRow);
-                float x = (col - (inRow - 1) * 0.5f) * (pw + gap);
+                float x = (col - (inRow - 1) * 0.5f) * (pw + gap + spread);
                 float y = row * (rowH + PillRowGap) + ph * 0.5f;
                 RectTransform cell = UiKit.Rect("État " + s.id, holder);
                 Local(cell, x, y, pw, ph);
@@ -164,7 +165,7 @@ namespace Deck.UI
                 if (names)
                 {
                     TextMeshProUGUI nm = Txt(cell, StateLabel(s), 12f * scale, s.bad ? PillBadInk : PillGoodInk, true, TextAlignmentOptions.Center, 1);
-                    Local(nm.rectTransform, 0f, ph * 0.5f + PillNameH * scale * 0.5f, pw - 2f, PillNameH * scale); // un peu plus étroit que la pastille : deux noms voisins (ENTAILLE, BRÛLURE) ne se touchent plus
+                    Local(nm.rectTransform, 0f, ph * 0.5f + PillNameH * scale * 0.5f, pw - 2f + spread, PillNameH * scale); // un peu plus étroit que la pastille : deux noms voisins (ENTAILLE, BRÛLURE) ne se touchent plus
                     nm.enableAutoSizing = true; nm.fontSizeMin = 6f; nm.fontSizeMax = 12f * scale;
                     nm.textWrappingMode = TextWrappingModes.NoWrap;
                     nm.raycastTarget = false;
@@ -187,6 +188,20 @@ namespace Deck.UI
                 DebugStatePills++;
             }
             return rowsUsed * rowH + (rowsUsed - 1) * PillRowGap;
+        }
+
+        /// <summary>
+        /// Dans une autre langue, le nom d'un état est souvent bien plus long que sa pastille (« BESCHATTET », « CONFESSIONE ») et s'écrivait en sept
+        /// pixels : les pastilles s'écartent de ce qu'il lui manque, tant que la rangée tient dans sa place. En français, rien ne bouge.
+        /// </summary>
+        private float NameSpread(RectTransform holder, List<F.StatusV> list, float size, float have, float room)
+        {
+            if (Deck.Rules.Loc.IsFrench || room <= 0f) return 0f;
+            TextMeshProUGUI probe = Txt(holder, "", size, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+            float need = have;
+            foreach (F.StatusV s in list) need = Mathf.Max(need, probe.Measure(StateLabel(s)).x + 2f);
+            UiKit.Clear(holder); // seul le mètre y est : les pastilles viennent après
+            return Mathf.Min(need - have, room);
         }
 
         /// <summary>Compare les états d'une unité à ceux du dernier affichage : ceux qui arrivent ou grossissent s'écrivent sur sa carte.</summary>

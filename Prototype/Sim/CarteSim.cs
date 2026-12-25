@@ -61,7 +61,7 @@ namespace Deck.Sim
             Console.WriteLine("  Porte trouvée " + (100 * found / G).ToString("0") + " %, Nuit tombée " + (100 * night / G).ToString("0") + " %, pas en moyenne " + (steps / G).ToString("0.0"));
             Console.WriteLine("  par partie : combats " + (fights / G).ToString("0.0") + " (dont Gardiens " + (gard / G).ToString("0.00") + "), Autels " + (traps / G).ToString("0.00") + ", élections " + (elections / G).ToString("0.0") + ", annonces fausses " + (lies / G).ToString("0.0") + ", brouillages " + (fogs / G).ToString("0.0") + ", Porte déplacée " + (moved / G).ToString("0.00"));
             Console.WriteLine("  le possédé est Chef " + (100.0 * possChief / Math.Max(1, elections)).ToString("0") + " % des fois ; au tribunal le plus suspect est le possédé " + (100 * topIsPoss / G).ToString("0") + " %, un innocent " + (100 * topWrong / G).ToString("0") + " %, personne " + (100 * (games - topIsPoss - topWrong) / G).ToString("0") + " %");
-            Console.WriteLine("  Melchisédech : +" + (boss / G).ToString("0") + " % de PV en moyenne");
+            Console.WriteLine("  Melchisedec : +" + (boss / G).ToString("0") + " % de PV en moyenne");
             Console.WriteLine("  Porte trouvée au pas : " + string.Join(" ", hist.Select((h, i) => h > 0 ? i + ":" + (100 * h / G).ToString("0") + "%" : null).Where(x => x != null)));
         }
     }

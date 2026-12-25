@@ -379,7 +379,7 @@ namespace Deck.UI
             {
                 yield return new WaitForSecondsRealtime(2.5f);
                 yield return Shot("invite_final_" + _fusedShots + ".png");
-                Log("combat final : Melchisédech fusionné, planche « " + Screen.DebugFusedSheet + " »");
+                Log("combat final : Melchisedec fusionné, planche « " + Screen.DebugFusedSheet + " »");
                 _fusedShots++;
             }
             // la grande carte : un trait de feutre à la souris par étage (clic maintenu), et une fois dans la partie le clic droit qui l'efface

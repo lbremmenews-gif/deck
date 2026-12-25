@@ -336,7 +336,7 @@ Voix off
 Vol vers le deck
 Volutes retournées
 Vrai : partie complète (6 chapitres). Faux : partie courte (2 chapitres).
-Yeux de Melchisédech
+Yeux de Melchisedec
 Zoe 12b
 Zone de clic
 Zone de la Suite
@@ -358,7 +358,7 @@ clic droit (sans effet)
 clic droit efface
 clic sans effet : {0} ({1} a={2} b={3}) ; le robot le fait
 clic sans effet : {0} ({1} a={2} b={3}) ; main de {4} cartes, rang {5}, survol {6} ; {7} ; le robot le fait
-combat final : Melchisédech fusionné, planche « {0} »
+combat final : Melchisedec fusionné, planche « {0} »
 combat à Salem (le dernier est le combat final), vu de l'invité ; pas {0} ; anges tombés en plein combat : {1}, dont avant le dernier coup de leur lot : {2}
 conseil : vote
 conseil : vu
@@ -417,7 +417,7 @@ souvenir choisi
 trait de feutre
 trait de feutre (sans effet)
 tri:carte{0}
-trois yeux|yeux de Melchisédech
+trois yeux|yeux de Melchisedec
 trop long
 un joueur arrive : la case descend d'une ligne et garde tout (texte « {0} »)
 une demi-seconde après, la case ne retient plus le clavier
@@ -632,3 +632,51 @@ En l'air
 Couleur du dessin
 Mesure de fluidité
 Rythme des images
+LocFit arrêté : {0}
+Celle {0}
+Case {0}
+Pastille {0}
+Lieu {0}
+Signe {0}
+Billet {0}
+Onglet {0}
+Écriteau {0}
+Mort {0}
+Trait {0}
+Souvenir {0}
+Carton {0}
+Trou {0}
+Plaque {0}
+Cran {0}
+Survol {0}
+Doigt {0}
+Affiche {0}
+Pancarte {0}
+Portrait {0}
+Couloir {0}
+Caméra {0}
+Lampe {0}
+Chiffre {0}
+Paquet {0}
+Bouton {0}
+Cadeau {0}
+Feuille pour moi
+Bilan {0}
+Chose {0}
+Lueur {0}
+Décor {0}
+Roue {0}
+Gain {0}
+Pour qui
+Colonne {0}
+Tache {0}
+glissé {0}
+Encre {0}
+Mot {0}
+Yeux {0}
+Rond pour passer
+Triche {0}
+Lignes {0}
+planche absente
+copie impossible
+la copie ne ressemble pas à l'image

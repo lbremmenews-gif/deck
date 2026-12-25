@@ -142,7 +142,7 @@
   const figX = t => lerp(lerp(CX, PICKX, E.io2(seg(t, T.out + 0.95, T.out + 1.7))), NEWX, E.io2(seg(t, T.go, T.hop)));
   // la carte restée derrière lui : le cadre, le ciel, le sol
   const shell = () => CN.still('coquille', 512, 800, x => { U(() => { const a0 = G.amp, s0 = G.step; G.amp = 1.5; G.step = 14; x.fillStyle = C.CREAM; x.fillRect(0, 0, 512, 800); x.fillStyle = '#f1e7cf'; x.fillRect(40, 96, 432, 592);
-    x.save(); x.beginPath(); x.rect(40, 96, 432, 592); x.clip(); begin(370); shape([[30, 652], [150, 646], [300, 654], [490, 644], [490, 700], [30, 700]], C.YELLOW, 4); x.restore(); Fu.frame('MELCHISEDECH'); G.amp = a0; G.step = s0; }); });
+    x.save(); x.beginPath(); x.rect(40, 96, 432, 592); x.clip(); begin(370); shape([[30, 652], [150, 646], [300, 654], [490, 644], [490, 700], [30, 700]], C.YELLOW, 4); x.restore(); Fu.frame('MELCHISEDEC'); G.amp = a0; G.step = s0; }); });
   // l'éventail des cartes ramassées, dans sa main (repère de sa carte)
   function fan(flip, nb, grey) { const c = G.ctx, hx = flip ? 378 : 134; for (let j = 0; j < nb; j++) { c.save(); c.translate(hx, 512); c.rotate((j - 1) * 0.32 + (flip ? 0.12 : -0.12)); c.scale(0.2, 0.2); c.translate(-256, -800); cardBack(c); c.restore(); } }
   const handPt = (x, drop, flip) => [x + ((flip ? 378 : 134) - 256) * CS, drop + (512 - 800) * CS];

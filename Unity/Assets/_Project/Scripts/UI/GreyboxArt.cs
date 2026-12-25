@@ -30,20 +30,20 @@ namespace Deck.UI
         [Tooltip("Ancienne table sombre sous la main (par défaut : la scène au fusain, sol hachuré).")]
         public bool tableSombre;
 
-        /// <summary>Une pièce d'interface par son nom (Art/UI/nom.png), ou null.</summary>
+        /// <summary>Une pièce d'interface par son nom (Art/UI/nom.png), ses mots dans la langue du jeu (LocArt), ou null.</summary>
         public Sprite Ui(string name)
         {
             if (uiSprites != null)
-                foreach (Sprite s in uiSprites) if (s != null && s.name == name) return s;
+                foreach (Sprite s in uiSprites) if (s != null && s.name == name) return LocArt.Of(s);
             // Pièces ajoutées sans refaire la scène (cadres et écussons du Poisson et du Chien) : Resources/Ui/nom.png, importées en sprite.
             if (string.IsNullOrEmpty(name)) return null;
-            if (!UiExtras.TryGetValue(name, out Sprite extra)) { extra = Resources.Load<Sprite>("Ui/" + name); UiExtras[name] = extra; }
+            if (!UiExtras.TryGetValue(name, out Sprite extra)) { extra = LocArt.LoadSprite("Ui/" + name); UiExtras[name] = extra; }
             return extra;
         }
 
-        private static readonly System.Collections.Generic.Dictionary<string, Sprite> UiExtras = new System.Collections.Generic.Dictionary<string, Sprite>();
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> UiExtras = LocArt.Cache<string, Sprite>();
 
-        /// <summary>La carte fixe d'un nom (carte_nom), ou null.</summary>
+        /// <summary>La carte fixe d'un nom (carte_nom), ou null. Son nom est écrit en français : pour la montrer, LocArt.Of.</summary>
         public Texture2D Card(string name)
         {
             if (cardArt == null) return null;
@@ -112,7 +112,7 @@ namespace Deck.UI
             if (string.IsNullOrEmpty(chapterId)) return null;
             string want = "decor_" + kind + "_" + chapterId;
             if (decors != null)
-                foreach (Texture2D t in decors) if (t != null && t.name == want) return t;
+                foreach (Texture2D t in decors) if (t != null && t.name == want) return LocArt.Of(t);
             return Extra("Decors/" + want);
         }
 
@@ -123,7 +123,7 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(id)) return null;
             if (events != null)
-                foreach (Texture2D t in events) if (t != null && t.name == "evt_" + id) return t;
+                foreach (Texture2D t in events) if (t != null && t.name == "evt_" + id) return LocArt.Of(t);
             // Planches rangées dans Resources/CardFlips (13 décembre) ; cartes ajoutées sans refaire la scène (Les Backrooms) :
             // Resources/CardArt/evt_<id>.png
             return Extra("CardFlips/evt_" + id) ?? Extra("CardArt/evt_" + id);
@@ -137,17 +137,17 @@ namespace Deck.UI
         {
             if (card == null || flips == null) return null;
             string key = "flip_" + card.name.Replace("carte_", "");
-            foreach (Texture2D f in flips) if (f != null && f.name == key) return f;
+            foreach (Texture2D f in flips) if (f != null && f.name == key) return LocArt.Of(f);
             // les héros à débloquer : leurs planches sont dans Resources/CardFlips (aucune scène à refaire)
             return Extra("CardFlips/" + key);
         }
 
-        private static readonly System.Collections.Generic.Dictionary<string, Texture2D> Extras = new System.Collections.Generic.Dictionary<string, Texture2D>();
+        private static readonly System.Collections.Generic.Dictionary<string, Texture2D> Extras = LocArt.Cache<string, Texture2D>();
 
-        /// <summary>Une image chargée par son nom dans Resources (gardée en mémoire), ou null.</summary>
+        /// <summary>Une image chargée par son nom dans Resources (gardée en mémoire), ses mots dans la langue du jeu (LocArt), ou null.</summary>
         public static Texture2D Extra(string path)
         {
-            if (!Extras.TryGetValue(path, out Texture2D t)) { t = Resources.Load<Texture2D>(path); Extras[path] = t; }
+            if (!Extras.TryGetValue(path, out Texture2D t)) { t = LocArt.Load(path); Extras[path] = t; }
             return t;
         }
 
@@ -160,10 +160,10 @@ namespace Deck.UI
             string c = (className ?? "").ToLowerInvariant();
             if (c.StartsWith("le ")) c = c.Substring(3);
             if (c.StartsWith("rat")) c = "bouffon"; else if (c.StartsWith("crapaud")) c = "guerrier"; else if (c.StartsWith("hibou")) c = "pretre"; else if (c.StartsWith("serpent")) c = "mage";
-            if (c.StartsWith("bouffon")) { vfxKind = 0; return rat; }
-            if (c.StartsWith("guerrier")) { vfxKind = 1; return crapaud; }
-            if (c.StartsWith("pr")) { vfxKind = 2; return hibou; }
-            if (c.StartsWith("mage")) { vfxKind = 3; return serpent; }
+            if (c.StartsWith("bouffon")) { vfxKind = 0; return LocArt.Of(rat); }
+            if (c.StartsWith("guerrier")) { vfxKind = 1; return LocArt.Of(crapaud); }
+            if (c.StartsWith("pr")) { vfxKind = 2; return LocArt.Of(hibou); }
+            if (c.StartsWith("mage")) { vfxKind = 3; return LocArt.Of(serpent); }
             // les héros à débloquer (demande de Loïc du 9 décembre) : le Poisson et le Chien
             if (c.StartsWith("poisson")) { vfxKind = 4; return Extra("Heroes/carte_poisson"); }
             if (c.StartsWith("chien")) { vfxKind = 5; return Extra("Heroes/carte_chien"); }

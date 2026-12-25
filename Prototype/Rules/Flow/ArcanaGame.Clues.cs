@@ -266,7 +266,7 @@ namespace Deck.Rules.Flow
                 case "tronc":
                     return "Un tronc d'église. Chacun y glisse en secret de 0 à " + TroncMaxPains + " pains (" + TroncPainPrice
                         + " pièces le pain). À " + TroncGoal + " pains ou plus, chacun gagne " + TroncHeal
-                        + " PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisédech se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche.";
+                        + " PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisedec se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche.";
                 case "corde":
                     return _trialStage == 0
                         ? "Un puits, une corde, un sac au fond. Désignez deux volontaires : les deux plus nommés descendent."
@@ -345,7 +345,7 @@ namespace Deck.Rules.Flow
             else
             {
                 TableSlip();
-                lines.Add("Pas assez. Le tronc garde tout, et " + (EyesOn ? "un œil de Melchisédech se rouvre." : "la Dîme monte d'un cran."));
+                lines.Add("Pas assez. Le tronc garde tout, et " + (EyesOn ? "un œil de Melchisedec se rouvre." : "la Dîme monte d'un cran."));
                 Narrate("dime_monte");
             }
             lines.Add("Chacun a vu la patte de son voisin de gauche. À lui de dire ce qu'il a vu.");
@@ -395,7 +395,7 @@ namespace Deck.Rules.Flow
                 if (da && db)
                 {
                     TableSlip();
-                    lines.Add("Les deux ont lâché. Le sac est resté au fond, et " + (EyesOn ? "un œil de Melchisédech se rouvre." : "la Dîme monte d'un cran."));
+                    lines.Add("Les deux ont lâché. Le sac est resté au fond, et " + (EyesOn ? "un œil de Melchisedec se rouvre." : "la Dîme monte d'un cran."));
                 }
                 else
                 {

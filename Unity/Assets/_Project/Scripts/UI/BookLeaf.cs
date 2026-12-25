@@ -27,6 +27,9 @@ namespace Deck.UI
 
         public override Texture mainTexture => _tex != null ? _tex : Texture2D.whiteTexture;
 
+        /// <summary>Son dessin, à changer seul (la langue vient de changer).</summary>
+        public Texture Tex { get => _tex; set { _tex = value; SetMaterialDirty(); } }
+
         /// <summary>La texture, et ce qu'on en prend : u au dos, u au bord libre, v en bas, v en haut (repère des textures d'Unity). back : au revers.</summary>
         public void Setup(Texture tex, float uSpine, float uEdge, float vBottom, float vTop, bool back)
         {

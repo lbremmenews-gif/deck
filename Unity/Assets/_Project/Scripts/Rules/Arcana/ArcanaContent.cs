@@ -637,11 +637,11 @@ namespace Deck.Rules.Arcana
             c.Add(new PossessedBuy { Id = "renfort", Name = "Appeler un Choriste", Cost = 3, Kind = BuyKind.Renfort, Text = "Au prochain combat, un Choriste de plus attend la table." });
             c.Add(new PossessedBuy { Id = "sacre", Name = "Sacrer le gardien", Cost = 3, Kind = BuyKind.Sacre, Text = "Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure." });
             c.Add(new PossessedBuy { Id = "voix", Name = "Une Voix de plus", Cost = 1, Kind = BuyKind.Voix, Text = "Au prochain combat, tu as une Voix de plus." });
-            c.Add(new PossessedBuy { Id = "sceau_chair", Name = "Sceau de Chair", Cost = 3, Kind = BuyKind.SceauChair, Seal = true, Text = "Au combat final, Melchisédech a 10 % de PV en plus." });
-            c.Add(new PossessedBuy { Id = "sceau_colere", Name = "Sceau de Colère", Cost = 3, Kind = BuyKind.SceauColere, Seal = true, Text = "Au combat final, Melchisédech commence avec +1 Force." });
+            c.Add(new PossessedBuy { Id = "sceau_chair", Name = "Sceau de Chair", Cost = 3, Kind = BuyKind.SceauChair, Seal = true, Text = "Au combat final, Melchisedec a 10 % de PV en plus." });
+            c.Add(new PossessedBuy { Id = "sceau_colere", Name = "Sceau de Colère", Cost = 3, Kind = BuyKind.SceauColere, Seal = true, Text = "Au combat final, Melchisedec commence avec +1 Force." });
             c.Add(new PossessedBuy { Id = "sceau_hate", Name = "Sceau de Hâte", Cost = 3, Kind = BuyKind.SceauHate, Seal = true, Text = "Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour." });
-            c.Add(new PossessedBuy { Id = "sceau_trone", Name = "Sceau du Trône", Cost = 4, Kind = BuyKind.SceauTrone, Seal = true, Text = "Au combat final, Le Greffier se tient à côté de Melchisédech." });
-            c.Add(new PossessedBuy { Id = "sceau_silence", Name = "Sceau du Silence", Cost = 3, Kind = BuyKind.SceauSilence, Seal = true, Text = "Au combat final, les 4 premières Marques posées sur Melchisédech ne prennent pas." });
+            c.Add(new PossessedBuy { Id = "sceau_trone", Name = "Sceau du Trône", Cost = 4, Kind = BuyKind.SceauTrone, Seal = true, Text = "Au combat final, Le Greffier se tient à côté de Melchisedec." });
+            c.Add(new PossessedBuy { Id = "sceau_silence", Name = "Sceau du Silence", Cost = 3, Kind = BuyKind.SceauSilence, Seal = true, Text = "Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas." });
 
             // ----- Les objectifs secrets du possédé (un par combat, +1 Dîme) -----
             c.Add(new Objective { Id = "chute", Name = "La Chute", Kind = ObjectiveKind.Chute, Text = "Qu'un autre que toi tombe à terre pendant ce combat." });
@@ -722,7 +722,7 @@ namespace Deck.Rules.Arcana
                 Spoiled = Opt("Vide", "Personne ne reçoit rien.", "Il ouvre. Des mites, un cintre : le reliquaire est vide.") });
             c.Add(new VoteEvent { Id = "couronnement", Name = "Le Couronnement", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
                 Text = "Sur un coussin, quelque chose de trop beau pour vous. Il ne veut qu'une tête.",
-                Why = "Une relique insigne pour un seul. Donnée au possédé, elle est perdue pour la table et rend Melchisédech plus solide au combat final.",
+                Why = "Une relique insigne pour un seul. Donnée au possédé, elle est perdue pour la table et rend Melchisedec plus solide au combat final.",
                 Options = { Opt("Désigner qui la reçoit", "Il choisit une relique insigne parmi trois.", "Il la prend. Elle était à sa taille.", Ev(EvOp.InsigneOne)) } });
             var off = new VoteEvent { Id = "offrande", Name = "L'Offrande", Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 30, KeepGold = 25,
                 Text = "Un tronc, une enveloppe chacun. « Donnez, ou gardez. Personne ne regarde. »",
@@ -780,7 +780,7 @@ namespace Deck.Rules.Arcana
             c.Add(new VoteEvent { Id = "fez", Name = "Le Fez", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 60, Unique = true,
                 Text = "Un fez rouge sur un portemanteau. « Ne se rend pas. » Griffé dessous : « IL M'ALLAIT BIEN. »",
                 WhisperLoyal = "Il ne tombe pas sur tes yeux. Enfin quelque chose à ta taille.", WhisperPossessed = "Il te va. Garde-le pour le jour où tu changeras d'habits.",
-                Why = "Une seule fois par partie. La table coiffe un joueur, qui garde le fez jusqu'au bout. Rien ne se passe sur le moment, quel que soit son camp. Au combat final, le fez sert le camp de celui qui le porte : s'il est à la table, toute la table est aidée ; s'il tient Melchisédech, c'est Melchisédech qui est aidé. Comme la possession peut changer de tête au tribunal, le porteur devient l'enjeu de toute la fin de partie.",
+                Why = "Une seule fois par partie. La table coiffe un joueur, qui garde le fez jusqu'au bout. Rien ne se passe sur le moment, quel que soit son camp. Au combat final, le fez sert le camp de celui qui le porte : s'il est à la table, toute la table est aidée ; s'il tient Melchisedec, c'est Melchisedec qui est aidé. Comme la possession peut changer de tête au tribunal, le porteur devient l'enjeu de toute la fin de partie.",
                 Options = { Opt("Désigner qui porte le fez", "Le désigné le garde jusqu'au combat final : le fez aide alors son camp.", "Il le coiffe. Il lui va très bien. C'est ce qui inquiète.", Ev(EvOp.Fez)) } });
             c.Add(new VoteEvent { Id = "fouille", Name = "La Fouille", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
                 Text = "Un portique sans mur. Il ne laisse passer qu'un seul d'entre vous, et vide ses poches.",
@@ -792,8 +792,8 @@ namespace Deck.Rules.Arcana
             c.Add(new VoteEvent { Id = "jugement", Name = "Le Jugement", Mode = VoteMode.Designate, Judgement = true, Vocal = true, DiscussSeconds = 90,
                 // Enseigne courte (Loïc, 12 déc. : « ce genre d'écran avec que du texte est illisible »).
                 Text = "Cent bancs vides. Le juge est une robe sans personne dedans. Il lui faut un nom.",
-                Rules = "À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisédech change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.",
-                Why = "La délibération demandée par Loïc. Juger juste rapporte gros (trois reliques) mais remet la possession en jeu ; juger faux maudit un innocent et nourrit Melchisédech. Le possédé pousse vers un innocent sans en avoir l'air.",
+                Rules = "À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et la Dîme monte.",
+                Why = "La délibération demandée par Loïc. Juger juste rapporte gros (trois reliques) mais remet la possession en jeu ; juger faux maudit un innocent et nourrit Melchisedec. Le possédé pousse vers un innocent sans en avoir l'air.",
                 Options = { Opt("Désigner qui l'on juge", "Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et la Dîme monte.", "") } });
             // ----- Les Curiosités (demande de Loïc du 19 décembre 2026 : « que toutes les cases conclaves soient remplacées par d'autres
             // événements aléatoires très cool »). Six événements qui ne sortent que sur les anciennes cases de Conclave, chacun une fois par
@@ -900,7 +900,7 @@ namespace Deck.Rules.Arcana
             c.Add(new VoteEvent { Id = "illuminati", Name = "La Pyramide à l'Œil", Mode = VoteMode.Secret, Personal = true, Vocal = true, DiscussSeconds = 30,
                 Text = "Une pyramide en carton. « Rejoignez la société la plus secrète du monde. Horaires au dos. »",
                 Rules = "Chacun choisit pour soi, en secret. On saura combien, jamais qui.",
-                Why = "De l'argent facile contre un cadeau à Melchisédech. Le possédé signe volontiers, mais un loyal fauché aussi : le compte ne dit rien de plus.",
+                Why = "De l'argent facile contre un cadeau à Melchisedec. Le possédé signe volontiers, mais un loyal fauché aussi : le compte ne dit rien de plus.",
                 Options = {
                     Opt("Signer", "Tu gagnes 40 pièces. La Dîme monte de 1.", "", Ev(EvOp.GoldOne, 40), Ev(EvOp.Dime, 1)),
                     Opt("Refuser", "Tu améliores une carte.", "", Ev(EvOp.UpgradeOne, 1)) } });
@@ -951,7 +951,7 @@ namespace Deck.Rules.Arcana
             c.Add(new VoteEvent { Id = "chapeau_alu", Name = "Le Chapeau d'Alu", Mode = VoteMode.Secret, Personal = true, Vocal = true, DiscussSeconds = 30,
                 Text = "Le vendeur en porte trois : « Avec ça, plus rien n'entre dans votre tête. »",
                 Rules = "Chacun choisit pour soi, en secret. On saura combien, jamais qui.",
-                Why = "Un petit choix personnel, pour rire. Le chapeau ne protège évidemment pas de Melchisédech.",
+                Why = "Un petit choix personnel, pour rire. Le chapeau ne protège évidemment pas de Melchisedec.",
                 Options = {
                     Opt("Le mettre", "Tu as 1 énergie de plus au premier tour de tes 2 prochains combats.", "", Ev(EvOp.EnergyOne, 2)),
                     Opt("Le revendre", "Tu gagnes 25 pièces.", "", Ev(EvOp.GoldOne, 25)) } });

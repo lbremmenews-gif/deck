@@ -112,10 +112,10 @@ namespace Deck.Rules.Arcana
         }
 
         /// Ce que la table lit quand Melchisédech perd un œil (e : l'œil ; -1 : il n'en avait plus).
-        public static string BurstLine(int e) => e < 0 ? "Melchisédech n'avait déjà plus d'yeux à perdre." : "Melchisédech perd un œil : il n'aura pas " + EyeNames[e] + " au combat final.";
+        public static string BurstLine(int e) => e < 0 ? "Melchisedec n'avait déjà plus d'yeux à perdre." : "Melchisedec perd un œil : il n'aura pas " + EyeNames[e] + " au combat final.";
         /// Ce que la table lit quand un innocent est condamné (e : l'œil rendu ou rouvert ; -1 : rien).
-        public string RegainLine(int e) => e < 0 ? "Melchisédech sourit : il avait déjà tous ses yeux ouverts."
-            : "Melchisédech rit : " + EyeNames[e] + (LastRegainWasLost ? " lui revient pour le combat final." : " se rouvre.");
+        public string RegainLine(int e) => e < 0 ? "Melchisedec sourit : il avait déjà tous ses yeux ouverts."
+            : "Melchisedec rit : " + EyeNames[e] + (LastRegainWasLost ? " lui revient pour le combat final." : " se rouvre.");
         private bool LastRegainWasLost;
 
         /// Les yeux qui entrent dans la main de Melchisédech au combat final : tous ceux qu'il n'a pas perdus.
@@ -145,7 +145,7 @@ namespace Deck.Rules.Arcana
             if (VoiceShieldRound == Round)
             {
                 EyeLog.Add((op, targetId, Round, true));
-                Emit(AEvent.Voice, vfx: "silence_rangs", text: "Un œil de Melchisédech a voulu s'ouvrir. Le silence l'a gardé fermé.");
+                Emit(AEvent.Voice, vfx: "silence_rangs", text: "Un œil de Melchisedec a voulu s'ouvrir. Le silence l'a gardé fermé.");
                 Emit(AEvent.Voice, actor: h.Id, text: "Ton œil ne s'est pas ouvert : le silence l'a gardé fermé. Il est perdu pour cet étage.", vis: Visibility.Private, forPlayer: h.Id);
                 return true;
             }

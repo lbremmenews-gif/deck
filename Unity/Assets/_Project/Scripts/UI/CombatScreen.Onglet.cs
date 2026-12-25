@@ -184,21 +184,21 @@ namespace Deck.UI
             OngletScene();
             bool jailed = _v != null && f.seats.Any(x => x.player == _v.playerId && x.prison);
             RectTransform know = OngletSheet("CE QUE SAIT LA TABLE", -OsSideDx, OsSideW, UiKit.Hex(0x2f548f));
-            OngletLines(know, OsSideW, new[] { "En combat, elle voit l'œil s'ouvrir, jamais qui l'a voulu.", "Si elle te démasque, Melchisédech perd un œil." });
+            OngletLines(know, OsSideW, new[] { "En combat, elle voit l'œil s'ouvrir, jamais qui l'a voulu.", "Si elle te démasque, Melchisedec perd un œil." });
             if (f.seats.Count >= 3)
             {
                 RectTransform mid = OngletSheet("LA RÉVÉLATION", 0f, OsMidW, UiKit.Hex(0xa8321f));
                 // le détail (le trophée des vainqueurs, la réserve de PV) reste dans la bulle du bouton SE RÉVÉLER
                 OngletStep(mid, 0, "oeil_ciel_rouge", "Tu te révèles", "Toi contre la table, une seule fois, avec ton propre deck.");
                 OngletStep(mid, 1, "picto_couronne", "Si tu gagnes", "La partie est à toi.");
-                OngletStep(mid, 2, "oeil_ferme_encre", "Si tu perds", "Tu reprends ton premier deck, et Melchisédech change d'hôte.");
+                OngletStep(mid, 2, "oeil_ferme_encre", "Si tu perds", "Tu reprends ton premier deck, et Melchisedec change d'hôte.");
                 TextMeshProUGUI where = Txt(mid, jailed ? "pas depuis la prison" : f.grid != null && f.grid.canReveal ? "le bouton rouge, en combat" : f.grid != null && f.grid.revealUsed ? "à l'étage suivant" : "en combat, à partir du 2e étage", 21, UiKit.Hex(0x5a5048), false, TextAlignmentOptions.Center);
                 where.fontStyle = FontStyles.Italic;
                 Local(where.rectTransform, 0f, OsRuleH * 0.5f - 46f, OsMidW - 60f, 34f);
                 OngletFit(where, 14f, 21f, false);
             }
             RectTransform last = OngletSheet("LE DERNIER COMBAT", OsSideDx, OsSideW, UiKit.Hex(0x5d4585));
-            OngletLines(last, OsSideW, s.finalShort.Count > 0 ? s.finalShort.Take(4).ToArray() : new[] { "Reste caché : tu y joueras Melchisédech." });
+            OngletLines(last, OsSideW, s.finalShort.Count > 0 ? s.finalShort.Take(4).ToArray() : new[] { "Reste caché : tu y joueras Melchisedec." });
             KitButton(_popup, "bouton_sombre", "MES POUVOIRS", 960f - 135f, OsFootY, 330f, 68f, 21, UiKit.Cream, () => OngletPowers(f, s));
             KitButton(_popup, "bouton_creme", "FERMER", 960f + 185f, OsFootY, 230f, 68f, 21, UiKit.Ink, ClosePopup);
         }

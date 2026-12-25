@@ -1,5 +1,6 @@
 # Glossaire des langues (français | es | it | de | ru | zh)
 Tutoiement partout (tú, tu, du, ты, 你). Phrases courtes, humour noir. Héros en allemand et en russe sans article, invariables : jamais de nom de joueur décliné, verbe au présent.
+En espagnol, en italien et en russe, un héros peut être féminin (La Rata) ou masculin (El Sapo), et un joueur porte n'importe quel nom : quand le sujet change, choisir une tournure qui ne s'accorde pas. En espagnol, jamais « coger » (vulgaire en Amérique) : tomar, llevarse, robar.
 Pluriel après un nombre : « [carta|cartas] » (un|plusieurs), en russe « [карта|карты|карт] ».
 
 | Français | es | it | de | ru | zh |
@@ -36,12 +37,21 @@ Pluriel après un nombre : « [carta|cartas] » (un|plusieurs), en russe « [к�
 | Proie | Presa | Preda | Beute | Добыча | 猎物 |
 | Éphémère | Efímera | Effimera | Flüchtig | Мимолётная | 消逝 |
 | possédé | el Poseído | il Posseduto | der Besessene | Одержимый | 附身者 |
+| la Révélation (le possédé se montre) | la Revelación | la Rivelazione | die Enthüllung | Раскрытие | 现身 |
+| le révélé | el revelado | il rivelato | der Enthüllte | раскрытый | 现身者 |
 | Dîme | Diezmo | Decima | Zehnt | Десятина | 什一税 |
 | Porte | Puerta | Porta | Tür | Дверь | 门 |
 | étage | piso | piano | Stockwerk | этаж | 层 |
 | case | casilla | casella | Feld | клетка | 格子 |
 | Chef | Jefe | Capo | Anführer | Вожак | 首领 |
+| boss, sous-boss (jamais le mot du Chef) | boss, miniboss | boss, mini-boss | Boss, Zwischenboss | босс, мини-босс | 头目, 小头目 |
+| gardien (de la Porte) | guardián | guardiano | Wächter | страж | 守卫 |
+| Basilic | Basilisco | Basilisco | Basilisk | Василиск | 蛇怪 |
 | tribunal | tribunal | tribunale | Tribunal | трибунал | 审判 |
+| bulletin (de vote) | papeleta | scheda | Stimmzettel | бюллетень | 选票 |
+| voter blanc | votar en blanco | votare scheda bianca | sich enthalten | воздержаться | 投空白票 |
+| visé | en el punto de mira | nel mirino | im Visier | на мушке | 被瞄准 |
+| pas (sur la carte) | paso | passo | Schritt | шаг | 步 |
 | Conseil | Consejo | Consiglio | Rat | Совет | 议会 |
 | Conclave | Cónclave | Conclave | Konklave | Конклав | 秘密会议 |
 | Atouts | Triunfos | Briscole | Trümpfe | Козыри | 王牌 |
@@ -69,7 +79,7 @@ Pluriel après un nombre : « [carta|cartas] » (un|plusieurs), en russe « [к�
 | le Livre | el Libro | il Libro | das Buch | Книга | 圣书 |
 | le Lecteur | el Lector | il Lettore | der Vorleser | Чтец | 朗读者 |
 | boule de voyance | bola de cristal | sfera di cristallo | Kristallkugel | хрустальный шар | 水晶球 |
-| Melchisédech | Melquisedec | Melchisedec | Melchisedek | Мелхиседек | 麦基洗德 |
+| Melchisedec | = | = | = | = | = |
 | Paradis | Paraíso | Paradiso | Paradies | Рай | 天堂 |
 | Forge | Forja | Forgia | Schmiede | Кузница | 锻造 |
 | étourdi/Sonné | Aturdido | Stordito | Betäubt | Оглушён | 眩晕 |

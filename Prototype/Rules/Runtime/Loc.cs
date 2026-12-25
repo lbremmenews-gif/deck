@@ -26,7 +26,7 @@ namespace Deck.Rules
         /// Les petits mots et la ponctuation que le code colle entre deux morceaux traduits.
         private sealed class Speech
         {
-            public string And = " and ", Open = "\"", Close = "\"", Colon = ": ", Semi = "; ", Comma = ", ", Stop = ".";
+            public string And = " and ", Open = "\"", Close = "\"", Colon = ": ", Semi = "; ", Comma = ", ", Stop = ".", Shout = "{0}!", Ask = "{0}?", Between = ", ";
             public string[] Articles = new string[0];   // au milieu d'une phrase, l'article d'un nom perd sa majuscule
             public string[] Joined = new string[0];     // « de El » → « del » : avant, après, avant, après…
             public bool Cjk, KeepCase;                  // pas d'espace entre les mots ; les noms gardent leur majuscule
@@ -35,11 +35,11 @@ namespace Deck.Rules
         private static readonly Dictionary<string, Speech> Speeches = new Dictionary<string, Speech>
         {
             [English] = new Speech { Articles = new[] { "The " } },
-            [Spanish] = new Speech { And = " y ", Open = "«", Close = "»", Articles = new[] { "El ", "La ", "Los ", "Las " }, Joined = new[] { "de el ", "del ", "a el ", "al ", "De el ", "Del ", "A el ", "Al " } },
+            [Spanish] = new Speech { And = " y ", Shout = "¡{0}!", Ask = "¿{0}?", Open = "«", Close = "»", Articles = new[] { "El ", "La ", "Los ", "Las " }, Joined = new[] { "de el ", "del ", "a el ", "al ", "De el ", "Del ", "A el ", "Al " } },
             [Italian] = new Speech { And = " e ", Open = "«", Close = "»", Articles = new[] { "Il ", "Lo ", "La ", "L'", "I ", "Gli ", "Le " }, Joined = ItalianJoined() },
-            [German] = new Speech { And = " und ", Open = "„", Close = "“", KeepCase = true },
+            [German] = new Speech { And = " und ", Open = "„", Close = "“", KeepCase = true, Articles = new[] { "Der ", "Die ", "Das " } },
             [Russian] = new Speech { And = " и ", Open = "«", Close = "»" },
-            [Chinese] = new Speech { And = "和", Open = "“", Close = "”", Colon = "：", Semi = "；", Comma = "，", Stop = "。", Cjk = true, KeepCase = true },
+            [Chinese] = new Speech { And = "和", Open = "“", Close = "”", Colon = "：", Semi = "；", Comma = "，", Between = "、", Stop = "。", Shout = "{0}！", Ask = "{0}？", Cjk = true, KeepCase = true },
         };
 
         /// « di il Rospo » → « del Rospo », « a la Civetta » → « alla Civetta »…
@@ -58,6 +58,7 @@ namespace Deck.Rules
         }
 
         private static string Capital(string s) => char.ToUpperInvariant(s[0]) + s.Substring(1);
+        private static string Lowered(string s) => char.ToLowerInvariant(s[0]) + s.Substring(1);
 
         private static Speech _speech = Speeches[English];
         private static string _table = English;
@@ -69,10 +70,13 @@ namespace Deck.Rules
         private static GramIndex _index, _indexUp;
         /// Phrases où chaque nombre (ou trou) est remplacé par une même marque : « Inflige 12 dégâts. » retrouve « Inflige 8 dégâts. ».
         private static readonly Dictionary<string, Numbered> Numbers = new Dictionary<string, Numbered>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, Numbered> NumbersUp = new Dictionary<string, Numbered>(StringComparer.Ordinal); // les mêmes, écrites en majuscules
         private static readonly List<KeyValuePair<string, string>> Pieces = new List<KeyValuePair<string, string>>();
         private static readonly Dictionary<string, string> Cache = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> Memo = new Dictionary<string, string>(StringComparer.Ordinal);   // morceaux déjà cherchés 
         private static readonly Dictionary<string, int> Unknown = new Dictionary<string, int>(StringComparer.Ordinal);   // morceaux sans traduction, et la profondeur où on les a cherchés
+        private static readonly List<Template> Dressed = new List<Template>();   // les modèles écrits avec leurs balises (« <b>à {0} pas</b>… »)
+        private static readonly HashSet<string> FrenchWords = new HashSet<string>(StringComparer.Ordinal);
         private static readonly object Gate = new object();
 
         /// <summary>Textes affichés en anglais sans traduction trouvée (pour compléter la table).</summary>
@@ -93,8 +97,13 @@ namespace Deck.Rules
             public string Target;
             public int Holes;
             public bool Pointed;     // la phrase entière, avec son point
+            public bool Dressed;     // écrit avec ses balises
+            public bool Lines;       // écrit sur plusieurs lignes ; les autres ne mordent jamais sur la ligne d'à côté (le Journal en aligne seize)
+            public int Order;        // son tour d'arrivée
+            public bool Bare;        // une phrase à espaces, prise sans eux : après la même écrite telle quelle dans la table
             public int Rank;
             public int Fixed;        // nombre de lettres fixes : les modèles les plus précis passent d'abord
+            public int Still;        // et de signes fixes : « Événement : {0} » avant « Événement {0} »
             private Regex _rx, _rxUp, _rxLong;
             public Regex Pattern => _rx ??= new Regex(Source, RegexOptions.Singleline | RegexOptions.CultureInvariant);
             /// Le même, trous au plus long : « Fil du Rasoir du Crapaud » se coupe au dernier « du ».
@@ -130,24 +139,31 @@ namespace Deck.Rules
 
             private static ulong Gram(string s, int i) => (ulong)s[i] << 48 | (ulong)s[i + 1] << 32 | (ulong)s[i + 2] << 16 | s[i + 3];
 
-            /// Les modèles possibles pour ce texte, du plus précis au plus vague.
-            public List<Template> For(string s)
+            /// Les modèles possibles pour ce texte (ou pour son autre écriture), du plus précis au plus vague.
+            public List<Template> For(string s, string also = null)
             {
                 var r = new List<Template>(_short);
                 _seen.Clear();
+                Gather(s, r);
+                if (also != null) Gather(also, r);
+                r.Sort((x, y) => x.Rank.CompareTo(y.Rank));
+                return r;
+            }
+
+            private void Gather(string s, List<Template> r)
+            {
                 for (int i = 0; i + 4 <= s.Length; i++)
                 {
                     ulong g = Gram(s, i);
                     if (_by.TryGetValue(g, out var list) && _seen.Add(g)) r.AddRange(list);
                 }
-                r.Sort((x, y) => x.Rank.CompareTo(y.Rank));
-                return r;
             }
         }
 
         private sealed class Numbered
         {
             public string Target;    // {0}, {1}… = le nombre à cette place dans le français
+            public int Holes;        // combien de ces nombres étaient déjà des trous dans la table
         }
 
         public static void SetLanguage(string lang)
@@ -182,17 +198,22 @@ namespace Deck.Rules
                     string en = Unescape(line.Substring(tab + 1));
                     if (en.Length == 0) continue;
                     Add(fr, en);
+                    Learn(fr);
                     whole.Add(new KeyValuePair<string, string>(fr, en));
                 }
                 AddMolts(whole);
                 foreach (var pair in whole) AddParts(pair.Key, pair.Value);
+                AddShort(whole);
                 if (spare != null) AddSpare(spare, new HashSet<string>(whole.Select(p => p.Key), StringComparer.Ordinal));
                 Templates.Sort(BySharpness);
                 for (int i = 0; i < Templates.Count; i++) Templates[i].Rank = i;
+                Dressed.Clear();
+                Dressed.AddRange(Templates.FindAll(t => t.Dressed));
                 _index = new GramIndex(Templates, false);
                 _indexUp = new GramIndex(Templates, true);
                 _sortedPieces = null;
                 Memo.Clear();
+                Hasty.Clear();
                 Unknown.Clear();
                 Cache.Clear();
                 Version++;
@@ -226,7 +247,7 @@ namespace Deck.Rules
         {
             lock (Gate)
             {
-                Exact.Clear(); Folded.Clear(); Numbers.Clear(); Templates.Clear(); _index = _indexUp = null; Memo.Clear(); Unknown.Clear(); Pieces.Clear(); Cache.Clear(); Missing.Clear();
+                Exact.Clear(); Folded.Clear(); Numbers.Clear(); NumbersUp.Clear(); Templates.Clear(); Dressed.Clear(); FrenchWords.Clear(); _index = _indexUp = null; Memo.Clear(); Hasty.Clear(); Unknown.Clear(); Pieces.Clear(); Cache.Clear(); Missing.Clear();
                 Version++;
             }
         }
@@ -253,6 +274,21 @@ namespace Deck.Rules
         private static readonly Regex HoleRx = new Regex(@"\{(\w+)\}", RegexOptions.Compiled);
         private static readonly Regex NumHoleRx = new Regex(@"\{(\d+)\}", RegexOptions.Compiled);
 
+        private static readonly Regex TailRx = new Regex(@"[\w.!?…»)](?<! x)(\{\w+\})$", RegexOptions.Compiled);
+
+        /// Un bout qui peut manquer, collé à la fin (« Ton Armure tient{0} ») : la phrase vaut aussi sans lui.
+        private static void AddShort(List<KeyValuePair<string, string>> whole)
+        {
+            foreach (var pair in whole)
+            {
+                if (pair.Key[pair.Key.Length - 1] != '}') continue;
+                Match m = TailRx.Match(pair.Key);
+                string hole = m.Groups[1].Value;
+                if (m.Success && pair.Value.EndsWith(hole, StringComparison.Ordinal))
+                    AddPart(pair.Key.Substring(0, pair.Key.Length - hole.Length), pair.Value.Substring(0, pair.Value.Length - hole.Length));
+            }
+        }
+
         /// Les écrans coupent parfois un texte (une phrase sur deux, ce qui suit les deux-points) : chaque phrase vaut aussi seule,
         /// quand le français et l'anglais en ont le même nombre.
         private static void AddParts(string fr, string en)
@@ -277,12 +313,14 @@ namespace Deck.Rules
             if (fr.Length < 4 || en.Length < 2 || !HasLetters(fr) || Folded.ContainsKey(Fold(fr))) return;
             var holes = new HashSet<string>();
             foreach (Match m in HoleRx.Matches(fr)) holes.Add(m.Value);
+            int need = 1 + 2 * holes.Count;   // « {0} pour {1} », coupé d'une phrase, dirait n'importe quoi ailleurs
             foreach (Match m in HoleRx.Matches(en)) if (!holes.Remove(m.Value)) return;
             if (holes.Count > 0) return;
             string bare = HoleRx.Replace(fr, "");
             int letters = 0;
             foreach (char c in bare) if (char.IsLetter(c)) letters++;
-            if (letters < 4) return;
+            if (letters < Math.Max(4, need)) return;
+            if (char.IsUpper(fr[0]) && char.IsLower(en[0])) en = Capital(en);   // seule, elle commence une phrase
             _part = true;
             AddOne(fr, en);
             _part = false;
@@ -293,7 +331,11 @@ namespace Deck.Rules
         private static int BySharpness(Template a, Template b)
         {
             int d = b.Fixed.CompareTo(a.Fixed);
-            return d != 0 ? d : string.CompareOrdinal(a.Source, b.Source);
+            if (d == 0) d = b.Still.CompareTo(a.Still);
+            if (d == 0) d = a.Bare.CompareTo(b.Bare);
+            if (d == 0) d = a.Holes.CompareTo(b.Holes);
+            if (d == 0) d = string.CompareOrdinal(a.Source, b.Source);
+            return d != 0 ? d : a.Order.CompareTo(b.Order);   // deux fois la même phrase : la première de la table
         }
 
         private static readonly Regex NumOrHoleRx = new Regex(@"\{\w+\}|\d+", RegexOptions.Compiled);
@@ -305,8 +347,9 @@ namespace Deck.Rules
             var from = new List<string>();
             foreach (Match m in NumOrHoleRx.Matches(fr)) from.Add(m.Value);
             if (from.Count == 0) return;
+            int holes = from.FindAll(x => x[0] == '{').Count;   // « encore {0} fois » passe avant « encore 1 fois »
             string key = NumOrHoleRx.Replace(fr, "\u0001");
-            if (Numbers.ContainsKey(key)) return;
+            if (Numbers.TryGetValue(key, out var first) && first.Holes >= holes) return;
             var used = new bool[from.Count];
             string target = NumOrHoleRx.Replace(en, m =>
             {
@@ -315,17 +358,33 @@ namespace Deck.Rules
                 return again >= 0 ? "{" + again + "}" : m.Value;
             });
             foreach (bool u in used) if (!u) return; // un nombre s'écrit en lettres en anglais : la phrase ne vaut que telle quelle
-            Numbers[key] = new Numbered { Target = target };
+            Numbers[key] = new Numbered { Target = target, Holes = holes };
+            if (HasLetters(key)) NumbersUp[Fold(key)] = Numbers[key];
         }
 
         private static string MatchNumbered(string s)
         {
             if (!DigitsRx.IsMatch(s)) return null;
-            if (!Numbers.TryGetValue(DigitsRx.Replace(s, "\u0001"), out var n)) return null;
+            string key = DigitsRx.Replace(s, "\u0001");
+            bool shout = false; // « LA BOUÉE N° 1 » : la table dit « La bouée n° 3 »
+            if (!Numbers.TryGetValue(key, out var n) && !(shout = IsUpper(s) && NumbersUp.TryGetValue(Fold(key), out n))) return null;
             var values = new List<string>();
             foreach (Match m in DigitsRx.Matches(s)) values.Add(m.Value);
-            return Fill(n.Target, values);
+            return Fill(shout ? n.Target.ToUpperInvariant() : n.Target, values);
         }
+
+        private static bool HasArticle(string name)
+        {
+            foreach (string the in _speech.Articles)
+                if (name.Length > the.Length && char.ToUpperInvariant(name[0]) == the[0] && string.CompareOrdinal(name, 1, the, 1, the.Length - 1) == 0) return true;
+            return false;
+        }
+
+        private static readonly Regex MidNameRx = new Regex(@"^(?:(?:le|la|les) |l')\p{Lu}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        /// « le Rat » : un nom, dont l'article a perdu sa majuscule au milieu d'une phrase. Traduit sans article (« Крыса », « Justice »), il garde la sienne ;
+        /// avec le sien, il la perd aussi, même en allemand (« was der Mond vorhat »).
+        private static bool StaysUp(string fr, string said) => MidNameRx.IsMatch(fr) ? !HasArticle(said) : _speech.KeepCase;
 
         private static string Fill(string target, IList<string> values)
         {
@@ -336,17 +395,16 @@ namespace Deck.Rules
                 if (n >= values.Count) return x.Value;
                 string v = values[n];
                 // « in the hand of the Toad » : l'article perd sa majuscule au milieu d'une phrase.
-                if (x.Index >= 2 && target[x.Index - 1] == ' ' && (char.IsLetter(target[x.Index - 2]) || target[x.Index - 2] == ','))
-                    foreach (string the in _speech.Articles)
-                        if (v.StartsWith(the, StringComparison.Ordinal)) { article = true; return char.ToLowerInvariant(v[0]) + v.Substring(1); }
-                return v;
+                if (x.Index < 2 || target[x.Index - 1] != ' ' || !char.IsLetter(target[x.Index - 2]) && target[x.Index - 2] != ',' || !HasArticle(v)) return v;
+                article = true;
+                return Lowered(v);
             });
             if (article)
                 for (int i = 0; i + 1 < _speech.Joined.Length; i += 2)
                 {
                     string two = _speech.Joined[i];
-                    int at = r.IndexOf(two, StringComparison.Ordinal);
-                    if (at == 0 || at > 0 && !char.IsLetter(r[at - 1])) r = r.Substring(0, at) + _speech.Joined[i + 1] + r.Substring(at + two.Length);
+                    for (int at = 0; (at = r.IndexOf(two, at, StringComparison.Ordinal)) >= 0; at++)
+                        if (at == 0 || !char.IsLetter(r[at - 1])) r = r.Substring(0, at) + _speech.Joined[i + 1] + r.Substring(at + two.Length);
                 }
             return r;
         }
@@ -371,7 +429,7 @@ namespace Deck.Rules
         private static void Add(string fr, string en)
         {
             // Un bout de phrase collé derrière un autre (« Pioche 1. » + « Chaque morsure fait 2 dégâts. ») doit aussi se trouver seul.
-            if (HoleRx.IsMatch(fr) && fr.Trim().Length != fr.Length && fr.Trim().Length > 0) AddOne(fr.Trim(), en.Trim());
+            if (HoleRx.IsMatch(fr) && fr.Trim().Length != fr.Length && fr.Trim().Length > 0) AddOne(fr.Trim(), en.Trim(), true);
             AddOne(fr, en);
         }
 
@@ -384,7 +442,7 @@ namespace Deck.Rules
                     AddOne(p.Key.Substring(0, p.Key.Length - 5), p.Value.Substring(0, p.Value.Length - molt.Length).TrimEnd());
         }
 
-        private static void AddOne(string fr, string en)
+        private static void AddOne(string fr, string en, bool bare = false)
         {
             AddNumbered(fr, en);
             if (!HoleRx.IsMatch(fr))
@@ -428,7 +486,7 @@ namespace Deck.Rules
                 if (part.Length > anchor.Length) anchor = part;
                 foreach (char c in part) if (char.IsLetter(c)) letters++;
             }
-            var tpl = new Template { Source = rx.ToString(), Anchor = anchor, AnchorUp = anchor.ToUpperInvariant(), Target = target, Holes = holes, Fixed = letters, Pointed = fr[fr.Length - 1] == '.' };
+            var tpl = new Template { Source = rx.ToString(), Anchor = anchor, AnchorUp = anchor.ToUpperInvariant(), Target = target, Holes = holes, Fixed = letters, Still = still.Length, Pointed = fr[fr.Length - 1] == '.', Dressed = fr.IndexOf('<') >= 0, Lines = fr.IndexOf('\n') >= 0, Bare = bare, Order = Templates.Count };
             Templates.Add(tpl);
         }
 
@@ -455,19 +513,63 @@ namespace Deck.Rules
         /// <summary>Le texte à afficher dans la langue choisie.</summary>
         public static string T(string s)
         {
-            if (_lang == French || string.IsNullOrEmpty(s) || !HasLetters(s)) return s;
+            if (string.IsNullOrEmpty(s)) return s;
+            if (_lang == French) return Meld(s);
+            if (!HasLetters(s)) return s;
             s = Plain(s);
             lock (Gate)
             {
                 if (Cache.TryGetValue(s, out string hit)) return hit;
-                string r = Tidy(Translate(s, 0) ?? Fallback(s));
+                string r = Tidy(Translate(s, 0) ?? Loosely(s) ?? Fallback(s));
                 if (Cache.Count > 20000) Cache.Clear();
                 Cache[s] = r;
                 return r;
             }
         }
 
-        /// <summary>Traduction stricte : null si rien ne correspond (sert aux essais).</summary>
+        private static readonly Regex MeldRx = new Regex(@"(?<!\w)([Àà]|[Dd]e) ((?:<[^<>]+>)*)(Les?) (?=(?:<[^<>]+>)*\p{Lu})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        /// Le français ne reçoit que des retouches : les règles collent un nom derrière « à » ou « de » (« elle va à Le Rat »), et on lit « elle va au Rat ».
+        private static string Meld(string s) => Once(Agreed(s.IndexOf("Le", StringComparison.Ordinal) < 0 ? s : MeldRx.Replace(s, m =>
+        {
+            bool to = m.Groups[1].Length == 1, many = m.Groups[3].Length == 3;
+            string word = to ? many ? "aux" : "au" : many ? "des" : "du";
+            return (char.IsUpper(m.Value[0]) ? Capital(word) : word) + " " + m.Groups[2].Value;
+        })));
+
+        private static readonly Regex ManyRx = new Regex(@"(?<!\d)(\d+)((?: \p{L}+\(s\))+)|(?<=\(1 (?:paré|PV restant))s(?=\))", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        /// « 1 Stigmate(s) » se lit « 1 Stigmate », « 2 Membre(s) fantôme(s) » « 2 Membres fantômes », et « (1 parés) » « (1 paré) ».
+        private static string Agreed(string s) => s.IndexOf("s)", StringComparison.Ordinal) < 0 ? s
+            : ManyRx.Replace(s, m => m.Groups[1].Value + m.Groups[2].Value.Replace("(s)", m.Groups[1].Value == "1" || m.Groups[1].Value == "0" ? "" : "s"));
+
+        private static readonly char[] Points = { '.', '。' };
+
+        /// Un nom ou un effet qui finit déjà par un signe (« Bis ! », « +20 PV max. »), puis le point de la phrase : le point de trop s'en va.
+        private static string Once(string s)
+        {
+            if (s.IndexOf("<alpha", StringComparison.Ordinal) >= 0) return s;   // WaitDots : ses trois points, dont certains transparents
+            for (int i = s.IndexOfAny(Points); i >= 0; i = i < s.Length ? s.IndexOfAny(Points, i) : -1)
+            {
+                int k = i - 1;
+                while (k > 0 && s[k] == '>' && s.LastIndexOf('<', k) >= 0) k = s.LastIndexOf('<', k) - 1;   // « <b>Bis !</b>. »
+                bool twice = k >= 0 && s[k] == s[i] && (k == 0 || s[k - 1] != s[i]) && (i + 1 == s.Length || s[i + 1] != s[i]);   // « ... » reste
+                if (twice || k >= 0 && "!?…！？".IndexOf(s[k]) >= 0) s = s.Remove(i, 1); else i++;
+            }
+            return s;
+        }
+
+        private static bool _loose;
+
+        /// Un joueur peut s'appeler « Chat » ou « Pas » : si rien ne va autrement, un mot français inconnu passe pour son nom.
+        private static string Loosely(string s)
+        {
+            _loose = true;
+            try { return Translate(s, 0); }
+            finally { _loose = false; }
+        }
+
+        /// <summary>Traduction stricte : null si rien ne correspond, ou si un mot français resterait au milieu (sert aux essais).</summary>
         public static string TryT(string s)
         {
             lock (Gate) return Tidy(Translate(Plain(s), 0));
@@ -484,7 +586,7 @@ namespace Deck.Rules
         private static readonly Regex WideGapRx = new Regex(@"(?<=[。，：！？；、”])((?:<[^<>]+>)*) +", RegexOptions.Compiled);
 
         /// Le chinois ne met pas d'espace après sa ponctuation.
-        private static string Tidy(string s) => s == null || !_speech.Cjk ? s : WideGapRx.Replace(ThinStopRx.Replace(s, "。"), "$1");
+        private static string Tidy(string s) => s == null ? null : Once(!_speech.Cjk ? s : WideGapRx.Replace(ThinStopRx.Replace(s, "。"), "$1"));
 
         /// Un point français resté après un mot chinois.
         private static readonly Regex ThinStopRx = new Regex(@"(?<=[\u3400-\u9fff）”])\.(?!\w)", RegexOptions.Compiled);
@@ -519,18 +621,37 @@ namespace Deck.Rules
         {
             if (string.IsNullOrEmpty(s) || !HasLetters(s)) return s;
             string key = whole ? "\u0002" + s : s;
-            if (Memo.TryGetValue(key, out string hit)) return hit;
+            if (_loose)
+            {
+                // le nom inconnu n'est que dans un morceau : les autres gardent leur traduction stricte
+                _loose = false;
+                string firm = Translate(s, depth, whole);
+                _loose = true;
+                if (firm != null) return firm;
+                key = "\u0003" + key;
+            }
+            if (Memo.TryGetValue(key, out string hit))
+            {
+                if (!Hasty.TryGetValue(key, out int from)) return hit;
+                if (from <= depth) { _cuts++; return hit; }
+            }
             if (Unknown.TryGetValue(key, out int tried) && tried <= depth) return null; // déjà cherché d'aussi haut : rien de neuf plus bas
+            int cuts = _cuts;
             string r = Plural(Seek(s, depth, whole));
-            if (Memo.Count + Unknown.Count > 40000) { Memo.Clear(); Unknown.Clear(); }
-            if (r != null) Memo[key] = r; else Unknown[key] = depth;
+            if (Memo.Count + Unknown.Count > 40000) { Memo.Clear(); Unknown.Clear(); Hasty.Clear(); }
+            if (r == null) { Unknown[key] = depth; return null; }
+            Memo[key] = r;
+            if (_cuts == cuts) Hasty.Remove(key); else Hasty[key] = depth;
             return r;
         }
+
+        /// Trouvé trop bas, là où la recherche s'arrête : plus haut, on cherche encore. Sans cela, un texte dépendrait de ceux affichés avant lui.
+        private static readonly Dictionary<string, int> Hasty = new Dictionary<string, int>(StringComparer.Ordinal);
+        private static int _cuts;
 
         private static string Seek(string s, int depth, bool whole)
         {
             if (string.IsNullOrEmpty(s) || !HasLetters(s)) return s;
-            if (depth > 6) return null;
             if (Exact.TryGetValue(s, out string en)) return en;
 
             // Espaces autour : on les garde.
@@ -548,14 +669,32 @@ namespace Deck.Rules
 
             // Majuscules (« QUITTER ») : on cherche sans tenir compte de la casse et on remet en majuscules.
             if (Folded.TryGetValue(Fold(s), out en))
-                return IsUpper(s) ? en.ToUpperInvariant() : !_speech.KeepCase && IsUpper(en) && en.Length > 3 ? en.Substring(0, 1) + en.Substring(1).ToLowerInvariant() : en;
+            {
+                en = en.Trim();
+                if (en.Length == 0) return en;
+                if (IsUpper(s)) return en.ToUpperInvariant();
+                if (!_speech.KeepCase && IsUpper(en) && en.Length > 3) en = en.Substring(0, 1) + en.Substring(1).ToLowerInvariant().Replace("melchisedec", "Melchisedec");
+                int first = 0; // « ¿QUÉ CARTA? » : la première lettre n'est pas toujours le premier signe
+                while (first < en.Length - 1 && !char.IsLetter(en[first])) first++;
+                return char.IsUpper(s[0]) ? en.Substring(0, first) + char.ToUpperInvariant(en[first]) + en.Substring(first + 1) : char.IsLower(s[0]) && !StaysUp(s, en) ? Lowered(en) : en;
+            }
+            if (depth > 6) { _cuts++; return null; }
+
+            // « • La bonne âme : Le Hibou. » : la puce d'une liste se garde, sa ligne se traduit.
+            if (s.Length > 2 && s[0] == '•' && s[1] == ' ' && s.IndexOf('\n') < 0)
+            {
+                string item = Translate(s.Substring(2), depth + 1, whole);
+                if (item != null) return "• " + item;
+            }
 
             bool tags = s.IndexOf('<') >= 0 && TagRx.IsMatch(s);
-            string counted = MatchNumbered(s);
+            // « du Rat », « au Rat » : les phrases de la table disent « de {0} », « à {0} ».
+            string open = tags ? null : Uncontract(s);
+            string counted = MatchNumbered(s) ?? (open == null ? null : MatchNumbered(open));
             if (counted != null) return counted;
 
             // Une liste de noms de la table (« Cape et Babiole, Ventre Dur ») passe avant les modèles, qui la couperaient au milieu d'un nom.
-            string names = KnownList(s);
+            string names = KnownList(s) ?? (tags ? null : Ballots(s, depth));
             if (names != null) return names;
 
             // Des lignes toutes connues telles quelles : un modèle ne doit pas en avaler deux d'un coup.
@@ -580,10 +719,17 @@ namespace Deck.Rules
             }
 
             char end = s[s.Length - 1];
+            // « 6 dégâts. [Vive] » : la mention tamponnée sur une carte, après son texte.
+            int stamp = end == ']' && !tags ? s.LastIndexOf(" [", StringComparison.Ordinal) : -1;
+            if (stamp > 0)
+            {
+                string card = Translate(s.Substring(0, stamp), depth + 1, whole), mention = Translate(s.Substring(stamp + 2, s.Length - stamp - 3), depth + 1, true);
+                if (card != null && mention != null) return card + " [" + mention + "]";
+            }
             // Une phrase de la table qui porte son point passe avant la même coupée de son point.
             if (end == '.' && !tags && _index != null && s.IndexOf(". ", StringComparison.Ordinal) < 0)
             {
-                string pointed = TryList(_index.For(s).FindAll(t => t.Pointed), s, depth, false);
+                string pointed = TryList(_index.For(s, open).FindAll(t => t.Pointed), s, depth, false, false, null, open);
                 if (pointed != null) return pointed;
             }
             // « Le Rat+ » : la carte améliorée. « Phrase. » : la phrase sans son point.
@@ -595,32 +741,35 @@ namespace Deck.Rules
             int space = s.LastIndexOf(' ');
             if (space > 0 && char.IsDigit(end) && s.IndexOf(", ", StringComparison.Ordinal) < 0 && DigitsRx.Match(s, space + 1).Length == s.Length - space - 1)
             {
-                string named = s.Substring(0, space); // « Le Rat 78 »
-                if (Exact.TryGetValue(named, out en) || NameLike(named) && named.IndexOf('.') < 0 && (en = named) != null) return en + s.Substring(space);
+                string named = s.Substring(0, space); // « Le Rat 78 » ; en majuscules, « AVEU 2 », le titre d'une bulle
+                if (Exact.TryGetValue(named, out en) || IsUpper(named) && (Folded.ContainsKey(Fold(named)) || Folded.ContainsKey(Fold(named + "."))) && (en = Translate(named, depth + 1, true)) != null || NameLike(named) && named.IndexOf('.') < 0 && (en = named) != null) return en + s.Substring(space);
             }
             if (char.IsLetterOrDigit(end) && s.Length > 6)
             {
                 string dotted = s + ".";
-                if (Exact.TryGetValue(dotted, out en) || (en = MatchNumbered(dotted)) != null || !tags && (en = MatchTemplate(dotted, depth)) != null)
-                    if (en.EndsWith(_speech.Stop, StringComparison.Ordinal)) return en.Substring(0, en.Length - 1);
+                if ((Exact.TryGetValue(dotted, out en) || (en = MatchNumbered(dotted)) != null) && en.EndsWith(_speech.Stop, StringComparison.Ordinal)) return en.Substring(0, en.Length - 1);
+                // « LE SÉRAPHIN », en majuscules : la table ne l'a que dans « Le Séraphin. Il se couvre le visage… »
+                if (IsUpper(s) && Folded.TryGetValue(Fold(dotted), out en) && en.EndsWith(_speech.Stop, StringComparison.Ordinal)) return en.Substring(0, en.Length - 1).ToUpperInvariant();
             }
             if (s[0] == '«' && end == '»' && s.IndexOf('«', 1) < 0 && s.Length > 4)
             {
-                string quoted = Translate(s.Substring(1, s.Length - 2).Trim(), depth + 1);
+                string inner = s.Substring(1, s.Length - 2).Trim(), quoted = inner.Length == 1 ? inner : Translate(inner, depth + 1);   // « A » : une lettre de la planche Ouija
                 if (quoted != null) return _speech.Open + quoted + _speech.Close;
             }
 
+            bool several = !tags && s.IndexOf(". ", StringComparison.Ordinal) > 0;
             if (!tags)
             {
-                string viaTemplate = MatchTemplate(s, depth);
+                string viaTemplate = MatchTemplate(s, depth, several, open);
                 if (viaTemplate != null) return viaTemplate;
             }
 
-            // Plusieurs lignes : chacune à part.
+            // Plusieurs lignes : un paragraphe connu d'un bloc, sinon chaque ligne à part.
             if (s.IndexOf('\n') >= 0)
             {
-                if (tags) { string block = MatchTemplate(s, depth); if (block != null) return block; }
-                return Join(s.Split('\n'), "\n", depth);
+                string block = tags ? TryList(Dressed, s, depth, false) ?? MatchTemplate(s, depth) : null;
+                if (block == null && s.IndexOf("\n\n", StringComparison.Ordinal) > 0) block = Join(s.Split(new[] { "\n\n" }, StringSplitOptions.None), "\n\n", depth - 1);
+                return block ?? Join(s.Split('\n'), "\n", depth - 1) ?? (tags ? BetweenTags(s, depth) : several ? MatchTemplate(s, depth) : null);
             }
 
             // Des comptes côte à côte, séparés par du vide : « 12 attaques   5 parades ».
@@ -631,20 +780,29 @@ namespace Deck.Rules
             }
 
             // Mots mis en gras, en couleur, en grand : on traduit la phrase entière, puis on remet la mise en forme sur les mêmes mots.
-            if (tags) return Styled(s, depth) ?? BetweenTags(s, depth) ?? MatchTemplate(s, depth);
+            // La table peut aussi donner la phrase avec ses balises : elle passe d'abord.
+            if (tags) return TryList(Dressed, s, depth, false) ?? Styled(s, depth) ?? BetweenTags(s, depth) ?? MatchTemplate(s, depth);
 
-            // « du Rat », « au Rat » : les phrases de la table disent « de {0} », « à {0} ».
-            string open = Uncontract(s);
-            if (open != null && !tags)
+            // Plusieurs phrases : l'une après l'autre, avant que « et » ou « : » ne coupe au milieu de l'une d'elles.
+            if (!whole)
             {
-                string viaOpen = MatchNumbered(open) ?? MatchTemplate(open, depth);
-                if (viaOpen != null) return viaOpen;
+                string bits = BySentences(s, depth);
+                if (bits != null) return bits;
+            }
+
+            // « DIEU ! », « Le Rat… » : les mots sont connus, chaque langue met sa ponctuation.
+            if (s.Length > 2 && !tags && (end == '…' ? char.IsLetterOrDigit(s[s.Length - 2]) : (end == '!' || end == '?') && s[s.Length - 2] == ' ' && char.IsLetterOrDigit(s[s.Length - 3])))
+            {
+                string word = Translate(s.Substring(0, s.Length - 1).TrimEnd(), depth + 1, true);
+                if (word != null) return (end == '!' ? _speech.Shout : end == '?' ? _speech.Ask : "{0}…").Replace("{0}", word);
             }
 
             // Une longue liste : « Aile Repliée, Aube+, Miracle ».
             if (s.IndexOf(", ", StringComparison.Ordinal) != s.LastIndexOf(", ", StringComparison.Ordinal))
             {
-                string items = Join(s.Split(new[] { ", " }, StringSplitOptions.None), _speech.Comma, depth);
+                string[] parts = s.Split(new[] { ", " }, StringSplitOptions.None);
+                bool all = Array.TrueForAll(parts, Capitalized);
+                string items = Join(parts, all ? _speech.Between : _speech.Comma, depth, all && parts[parts.Length - 1].IndexOf(" et ", StringComparison.Ordinal) > 0);
                 if (items != null) return items;
             }
             if (s.IndexOf(" ; ", StringComparison.Ordinal) > 0)
@@ -660,23 +818,24 @@ namespace Deck.Rules
                 if (at > 0 && at + sep.Length < s.Length)
                 {
                     string left = s.Substring(0, at), right = s.Substring(at + sep.Length);
-                    bool list = sep == ", " || sep == " et ";
-                    string a = Translate(left, depth + 1) ?? (list && NameLike(left) ? left : null);
-                    string b = a == null ? null : Translate(right, depth + 1) ?? (list && NameLike(right) ? right : null);
-                    if (a != null && b != null && (a != left || b != right || !list)) return a + (sep == " et " ? _speech.And : sep == " : " ? _speech.Colon : sep == " ; " ? _speech.Semi : sep == ", " ? _speech.Comma : sep) + b;
+                    bool named = !_loose || sep == ", " || sep == " et ";   // « Loïc : blanc » : le nom d'un joueur reste tel quel
+                    string ta = Translate(left, depth + 1), a = ta ?? (named && NameLike(left) ? left : null);
+                    string tb = a == null ? null : Translate(right, depth + 1), b = a == null ? null : tb ?? (named && NameLike(right) ? right : null);
+                    if (tb != null && sep == ", " && right.IndexOf(" et ", StringComparison.Ordinal) > 0 && Listed(left, right) && HasArticle(b)) b = Lowered(b);   // « The Toad, the Rat and the Dog »
+                    if (a != null && b != null && (ta != null || tb != null) && (a != left || b != right || !named || !HasLetters(left) || !HasLetters(right))) return a + (sep == " et " ? _speech.And : sep == " : " ? _speech.Colon : sep == " ; " ? _speech.Semi : sep == ", " ? Listed(left, right) ? _speech.Between : _speech.Comma : sep) + b;
                 }
             }
 
             // Une majuscule mise ou ôtée après une coupe : « un ange au choix… » / « Un ange au choix… ».
-            if (depth <= 1 && char.IsLetter(s[0]) && s.Length > 3)
+            if (char.IsLetter(s[0]) && s.Length > 3)
             {
                 bool low = char.IsLower(s[0]);
                 string flip = (low ? char.ToUpperInvariant(s[0]) : char.ToLowerInvariant(s[0])) + s.Substring(1);
-                string f = MatchNumbered(flip) ?? (tags ? null : MatchTemplate(flip, depth));
-                if (!string.IsNullOrEmpty(f)) return low && _speech.KeepCase ? f : (low ? char.ToLowerInvariant(f[0]) : char.ToUpperInvariant(f[0])) + f.Substring(1);
+                string f = MatchNumbered(flip) ?? (tags ? null : MatchTemplate(flip, depth, several));
+                if (!string.IsNullOrEmpty(f)) return !low ? Capital(f) : StaysUp(s, f) ? f : Lowered(f);
             }
 
-            // « +3 BRÛLURE » : l'état qui grossit au-dessus d'une carte ; le mot est connu, le nombre se garde.
+            // « +3 BRÛLURE », « 2 Braise », « ✋ Le Rat » : le mot est connu ; le nombre, ou le signe, se garde.
             Match gain = GainRx.Match(s);
             if (gain.Success && !tags)
             {
@@ -684,10 +843,11 @@ namespace Deck.Rules
                 if (word != null) return gain.Groups[1].Value + word;
             }
 
-            return whole ? null : BySentences(s, depth);
+            // Une phrase d'un bloc ne se laisse pas avaler avec sa voisine ; le texte entier, en dernier, si.
+            return !whole && several ? MatchTemplate(s, depth) : null;
         }
 
-        private static readonly Regex GainRx = new Regex(@"^(\+\d+ )([^.]+)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex GainRx = new Regex(@"^(\+?\d+ |[\p{So}·]+ +)([\p{L}«][^.]*)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
         private static readonly string[] Seps = { " — ", " · ", " : ", " • ", " | ", " / ", " ; ", ", ", " et " };
 
         private static readonly Regex DuRx = new Regex(@"\bdu (?=[A-ZÀ-Ý])", RegexOptions.Compiled), AuRx = new Regex(@"\bau (?=[A-ZÀ-Ý])", RegexOptions.Compiled),
@@ -710,27 +870,57 @@ namespace Deck.Rules
         {
             if (s.IndexOf(", ", StringComparison.Ordinal) < 0) return null;
             string[] parts = s.Split(new[] { ", " }, StringSplitOptions.None);
+            string sep = parts.Length > 2 ? Array.TrueForAll(parts, Capitalized) ? _speech.Between : _speech.Comma : Listed(parts[0], parts[1]) ? _speech.Between : _speech.Comma;
             for (int i = 0; i < parts.Length; i++)
             {
                 bool plus = parts[i].EndsWith("+", StringComparison.Ordinal);
                 if (!Exact.TryGetValue(plus ? parts[i].Substring(0, parts[i].Length - 1) : parts[i], out string t)) return null;
                 parts[i] = plus ? t + "+" : t;
             }
+            return string.Join(sep, parts);
+        }
+
+        /// Une liste de noms (« Le Rat, Loïc et Zorglub »), pas une phrase (« Sinon, personne n'a rien ») : le chinois ne met pas la même virgule.
+        private static bool Listed(string left, string right) => Capitalized(left) && Capitalized(right) && (ArticleRx.IsMatch(left) || ArticleRx.IsMatch(right) || NameLike(left) && !Exact.ContainsKey(left));
+        private static bool Capitalized(string s) => s.Length > 0 && char.IsUpper(s[0]);
+        private static readonly Regex ArticleRx = new Regex(@"^(?:Le|La|Les) |^L'", RegexOptions.Compiled);
+
+        private static readonly Regex VoteRx = new Regex(@", (?=\d+ pour « )", RegexOptions.Compiled);
+
+        /// Les votes. Dans l'urne : « 2 pour « Fouiller les poches », 1 pour « Attendre » ». Qui a voté pour qui : « Loïc : Marie, Marie : blanc »,
+        /// rien que des noms, de joueurs ou de la table, deux par deux.
+        private static string Ballots(string s, int depth)
+        {
+            if (s.IndexOf(", ", StringComparison.Ordinal) < 0) return null;
+            if (char.IsDigit(s[0]) && VoteRx.IsMatch(s)) return Join(VoteRx.Split(s), _speech.Comma, depth);
+            if (s.IndexOf(" : ", StringComparison.Ordinal) < 0) return null;
+            string[] parts = s.Split(new[] { ", " }, StringSplitOptions.None);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string[] two = parts[i].Split(new[] { " : " }, StringSplitOptions.None);
+                if (two.Length != 2) return null;
+                for (int k = 0; k < 2; k++)
+                    if (Exact.TryGetValue(two[k], out string t)) two[k] = t;
+                    else if (!NameLike(two[k])) return null;
+                parts[i] = two[0] + _speech.Colon + two[1];
+            }
             return string.Join(_speech.Comma, parts);
         }
 
-        private static string Join(string[] parts, string sep, int depth)
+        /// names : « Le Crapaud, Le Rat, Le Serpent et Le Chien » ; l'article ne garde sa majuscule que devant le premier.
+        private static string Join(string[] parts, string sep, int depth, bool names = false)
         {
             var b = new StringBuilder();
-            bool ok = true;
+            bool known = false;
             for (int i = 0; i < parts.Length; i++)
             {
                 if (i > 0) b.Append(sep);
                 string t = Translate(parts[i], depth + 1);
-                if (t == null) { ok = false; t = parts[i]; }
-                b.Append(t);
+                if (t != null) known |= HasLetters(t);
+                else if (_loose || !NameLike(parts[i].Trim())) return null;
+                b.Append(t == null ? parts[i] : names && i > 0 && HasArticle(t) ? Lowered(t) : t);   // un nom de joueur parmi des morceaux connus
             }
-            return ok ? b.ToString() : null;
+            return known ? b.ToString() : null;
         }
 
         private static List<string> SplitSentences(string s)
@@ -740,14 +930,15 @@ namespace Deck.Rules
             for (int i = 0; i < s.Length - 1; i++)
             {
                 char c = s[i];
-                if ((c == '。' || c == '！' || c == '？') && s[i + 1] != '”' || c == '”' && i > 0 && "。！？".IndexOf(s[i - 1]) >= 0)
+                if ((c == '。' || c == '！' || c == '？') && s[i + 1] != '”' || c == '”' && i > 0 && "。！？".IndexOf(s[i - 1]) >= 0 && "。，、；：）".IndexOf(s[i + 1]) < 0)
                 {
                     list.Add(s.Substring(start, i + 1 - start)); // en chinois, pas d'espace entre deux phrases
                     start = i + 1;
                     continue;
                 }
                 bool stop = c == '.' || c == '!' || c == '?' || c == '…';
-                if (c == '»' && i >= 2) stop = ".!?…".IndexOf(s[s[i - 1] == ' ' ? i - 2 : i - 1]) >= 0; // « Personne ne regarde. » puis la suite
+                // « Personne ne regarde. » puis la suite, si elle commence une phrase (« Crie « Ici ! » là où est ta patte » n'en fait qu'une)
+                if (c == '»' && i >= 2) stop = ".!?…".IndexOf(s[s[i - 1] == ' ' ? i - 2 : i - 1]) >= 0 && i + 2 < s.Length && !char.IsLower(s[i + 2]);
                 if (stop && s[i + 1] == ' ' && i + 2 < s.Length && s[i + 2] != '»')
                 {
                     list.Add(s.Substring(start, i + 2 - start));
@@ -760,7 +951,7 @@ namespace Deck.Rules
 
         private static readonly Regex TagRx = new Regex(@"<[^<>]+>", RegexOptions.Compiled);
 
-        private static readonly Regex DropCapRx = new Regex(@"^<b>(<font=[^<>]+><size=[^<>]+><color=[^<>]+>)(\p{L})(</color></size></font>)(?=\p{L})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex DropCapRx = new Regex(@"^<b>(<font=[^<>]+><size=[^<>]+><color=[^<>]+>)(\p{L})(</color></size></font>)(?=['’]?\p{L})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private sealed class Span { public string Open, Close; public int Start, End; }
 
@@ -801,7 +992,7 @@ namespace Deck.Rules
                     string name = m.Value.Substring(2, m.Value.Length - 3);
                     string opener = open[open.Count - 1].Key;
                     if (string.CompareOrdinal(opener, 1, name, 0, name.Length) != 0) return null;
-                    if (closing.Length > 0 && plain.Length != spans[spans.Count - 1].End) return null;
+                    if (closing.Length > 0 && plain.Length != spans[spans.Count - 1].End || plain.Length == spanStart) return null;
                     if (closing.Length == 0) spans.Add(new Span { Open = "", Start = spanStart, End = plain.Length });
                     closing += m.Value;
                     Span sp = spans[spans.Count - 1];
@@ -912,47 +1103,99 @@ namespace Deck.Rules
             return any ? b.ToString() : s;
         }
 
-        private static string MatchTemplate(string s, int depth)
+        /// calm : aucun trou n'avale la fin d'une phrase et le début d'une autre. open : la phrase, avec « de Le Rat » pour « du Rat ».
+        private static string MatchTemplate(string s, int depth, bool calm = false, string open = null)
         {
             if (_index == null) return null;
-            string r = TryList(_index.For(s), s, depth, false);
+            // Une phrase coupée de son point essaie aussi les modèles qui portent le leur, à leur rang.
+            string dotted = s.Length > 6 && char.IsLetterOrDigit(s[s.Length - 1]) ? s + "." : null;
+            string r = TryList(_index.For(dotted ?? s, open == null || dotted == null ? open : open + "."), s, depth, false, calm, dotted, open);
             // Titre mis en majuscules après coup : « IL TE MANQUE 12 PIÈCES ».
-            return r != null || !IsUpper(s) ? r : TryList(_indexUp.For(s), s, depth, true);
+            return r != null || !IsUpper(s) ? r : TryList(_indexUp.For(dotted ?? s), s, depth, true, calm, dotted);
         }
 
-        private static string TryList(List<Template> list, string s, int depth, bool upper)
+        private static string TryList(List<Template> list, string text, int depth, bool upper, bool calm = false, string dotted = null, string open = null)
         {
             foreach (var tpl in list)
             {
-                if (s.IndexOf(upper ? tpl.AnchorUp : tpl.Anchor, StringComparison.Ordinal) < 0) continue;
-                string t = Filled(tpl, (upper ? tpl.Upper : tpl.Pattern).Match(s), depth)
-                    ?? (upper || tpl.Holes < 2 ? null : Filled(tpl, tpl.Longest.Match(s), depth));
-                if (t != null) return upper ? t.ToUpperInvariant() : t;
+                bool cut = dotted != null && tpl.Pointed;
+                string t = TryOne(tpl, cut ? dotted : text, depth, upper, calm) ?? (open == null ? null : TryOne(tpl, cut ? open + "." : open, depth, upper, calm));
+                if (t == null || cut && !t.EndsWith(_speech.Stop, StringComparison.Ordinal)) continue;
+                if (cut) t = t.Substring(0, t.Length - 1);
+                return upper ? t.ToUpperInvariant() : t;
             }
             return null;
         }
 
-        private static string Filled(Template tpl, Match m, int depth)
+        private static string TryOne(Template tpl, string s, int depth, bool upper, bool calm)
+            => s.IndexOf(upper ? tpl.AnchorUp : tpl.Anchor, StringComparison.Ordinal) < 0 ? null
+                : Filled(tpl, (upper ? tpl.Upper : tpl.Pattern).Match(s), depth, calm) ?? (upper || tpl.Holes < 2 ? null : Filled(tpl, tpl.Longest.Match(s), depth, calm));
+
+        private static readonly Regex CountedRx = new Regex(@"^[^:]+ : \d+$", RegexOptions.Compiled);
+
+        private static string Filled(Template tpl, Match m, int depth, bool calm)
         {
             if (!m.Success) return null;
             var values = new string[tpl.Holes];
             for (int i = 0; i < tpl.Holes; i++)
             {
                 string v = m.Groups[i + 1].Value;
-                // un modèle presque vide (« Combat n° {0} ») n'avale pas toute une phrase
-                if (tpl.Fixed < 12 && (v.IndexOf(" : ", StringComparison.Ordinal) >= 0 || v.IndexOf(". ", StringComparison.Ordinal) >= 0)) return null;
+                // un modèle presque vide (« Combat n° {0} ») n'avale pas toute une phrase, ni « Le {0} » toute une liste
+                if (calm && v.IndexOf(". ", StringComparison.Ordinal) >= 0 || !tpl.Lines && v.IndexOf('\n') >= 0 || Overflows(v) || v == "Le" || v == "La" || v == "Les") return null;
+                if (tpl.Fixed < 12 && (v.IndexOf(" : ", StringComparison.Ordinal) >= 0 || v.IndexOf(" — ", StringComparison.Ordinal) >= 0 || v.IndexOf(". ", StringComparison.Ordinal) >= 0 || v.IndexOf("  ·  ", StringComparison.Ordinal) >= 0)) return null;
+                if (tpl.Fixed < 5 && v.IndexOf(", ", StringComparison.Ordinal) >= 0 && !Exact.ContainsKey(v)) return null;
+                if (m.Groups[i + 1].Index == 0 && CountedRx.IsMatch(v)) return null;   // « Le Serpent : 112 PV laissés aux anges » se coupe aux deux-points, pas après le nombre
+                // « LE DÉPART (TRAVERSÉE) » : la parenthèse d'abord, sinon l'article passe avant le nom
+                if (tpl.Fixed < 4 && (v.IndexOf(" · ", StringComparison.Ordinal) >= 0 || "…!?".IndexOf(v[v.Length - 1]) >= 0 || v[v.Length - 1] == ')' && v.IndexOf(" (", StringComparison.Ordinal) > 0)) return null;
                 values[i] = HasLetters(v) ? Translate(v, depth + 1) ?? (Contract(v) is string c ? Translate(c, depth + 1) : null) : v;
                 if (values[i] != null) continue;
-                if (!NameLike(v) || tpl.Fixed <= 3 && tpl.Holes == 1 && tpl.Anchor.IndexOf('(') < 0) return null;   // « LOÏC (TOI) » : la parenthèse suffit
+                // « LOÏC (TOI) » : la parenthèse suffit ; « sur Loïc », mais pas « Le Seuil », un titre inconnu
+                if (!NameLike(v) || tpl.Fixed <= 3 && tpl.Holes == 1 && tpl.Anchor.IndexOf('(') < 0 && (_loose || tpl.Anchor.Length > 0 && (tpl.Anchor[0] == 'L' || tpl.Anchor[0] == 'l'))) return null;
                 values[i] = v;
             }
-            return Fill(tpl.Target, values);
+            string r = Fill(tpl.Target, values);
+            // « Encore un sabotage. » → « One sabotage left. » : le trou passé en tête prend la majuscule de la phrase.
+            if (tpl.Target[0] == '{' && r.Length > 0 && char.IsLower(r[0]) && char.IsUpper(m.Value[0]) && m.Groups[1].Index > 0 && Array.IndexOf(values, m.Groups[1].Value) < 0) r = Capital(r);
+            return r;
+        }
+
+        /// « A », 2 pour « B » : un trou écrit entre guillemets ne va pas chercher la fin d'un autre.
+        private static bool Overflows(string v)
+        {
+            int open = 0;
+            foreach (char c in v)
+                if (c == '«') open++;
+                else if (c == '»' && --open < 0) return true;
+            return false;
+        }
+
+        /// Les mots écrits en minuscules dans les phrases françaises ; « Loïc » ou « Salem », toujours avec leur majuscule, restent des noms.
+        private static void Learn(string fr)
+        {
+            for (int i = 0; i < fr.Length; i++)
+            {
+                int from = i;
+                while (i < fr.Length && char.IsLetter(fr[i])) i++;
+                if (i - from > 1 && char.IsLower(fr[from])) FrenchWords.Add(fr.Substring(from, i - from));
+            }
+        }
+
+        /// « Sinon », « pas 5 », « À 1 » : un mot des phrases du jeu, pas un nom de joueur.
+        private static bool HasFrenchWord(string v)
+        {
+            for (int i = 0; i < v.Length; i++)
+            {
+                int from = i;
+                while (i < v.Length && char.IsLetter(v[i])) i++;
+                if (i - from > 1 && FrenchWords.Contains(v.Substring(from, i - from).ToLowerInvariant()) || i - from == 1 && (v[from] == 'à' || v[from] == 'À')) return true;
+            }
+            return false;
         }
 
         /// Un nom de joueur (14 signes au plus) reste tel quel ; un morceau de phrase inconnu fait chercher un autre modèle.
         private static bool NameLike(string v)
         {
-            if (v.Length > 16) return false;
+            if (v.Length > 16 || !_loose && HasFrenchWord(v)) return false;
             if (char.IsLower(v[0]) && (v.IndexOf(' ') >= 0 || v.IndexOf('\'') >= 0)) return false;
             for (int i = 0; i < v.Length; i++)
             {
@@ -969,6 +1212,9 @@ namespace Deck.Rules
             if (Array.IndexOf(Names, s) >= 0) return s;
             // un nom de joueur au-dessus d'une phrase connue : la phrase est traduite, le nom reste
             if (s.IndexOf('\n') >= 0) return string.Join("\n", s.Split('\n').Select(l => HasLetters(l) ? Translate(l, 1) ?? Fallback(l) : l));
+            // une phrase inconnue parmi d'autres : les autres sont traduites
+            var parts = SplitSentences(s);
+            if (parts.Count > 1) return string.Concat(parts.Select(p => HasLetters(p) ? Translate(p, 1) ?? Fallback(p) : p));
             if (Missing.Count < 5000) Missing.Add(s);
             if (Pieces.Count == 0) return s;
             if (_sortedPieces == null)

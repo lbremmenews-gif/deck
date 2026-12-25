@@ -35,7 +35,7 @@ namespace Deck.UI
 
         /// <summary>Les héros en cellule dans ce combat : unité → classe.</summary>
         private readonly Dictionary<int, string> _cells = new Dictionary<int, string>();
-        private static readonly Dictionary<string, Texture2D> PrisonSheets = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, Texture2D> PrisonSheets = LocArt.Cache<string, Texture2D>();
 
         private void SyncCells(PlayerView v)
         {
@@ -50,7 +50,7 @@ namespace Deck.UI
         private static Texture2D PrisonSheet(string cls)
         {
             if (string.IsNullOrEmpty(cls)) return null;
-            if (!PrisonSheets.TryGetValue(cls, out Texture2D t) || t == null) { t = Resources.Load<Texture2D>("CardFlips/flip_" + cls + "_prison"); PrisonSheets[cls] = t; }
+            if (!PrisonSheets.TryGetValue(cls, out Texture2D t) || t == null) { t = LocArt.Load("CardFlips/flip_" + cls + "_prison"); PrisonSheets[cls] = t; }
             return t;
         }
 
@@ -58,7 +58,7 @@ namespace Deck.UI
         private static void ReleasePrisonSheets()
         {
             if (PrisonSheets.Count == 0) return;
-            foreach (Texture2D t in PrisonSheets.Values) if (t != null) Resources.UnloadAsset(t);
+            foreach (Texture2D t in PrisonSheets.Values) LocArt.Free(t);
             PrisonSheets.Clear();
         }
 

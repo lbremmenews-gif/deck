@@ -949,6 +949,7 @@ namespace Deck.UI
                 uw.card = cr.gameObject.AddComponent<RawImage>();
                 uw.card.raycastTarget = false;
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
+                if (flip == null) still = LocArt.Of(still);
                 // en prison, le pyjama rayé passe avant tout : le chapeau gagné et le bras de fer-blanc l'attendent dehors
                 Texture2D pv = cell.Length > 0 && flip != null ? PrisonSheet(cell) : null;
                 Texture2D bv = pv == null && bicorneOn && flip != null ? BicorneVariant(flip) : null;
@@ -3271,7 +3272,7 @@ namespace Deck.UI
             bool eyes = Flow != null && Flow.eyesOn;
             string sub = !_v.canUsePower ? "Indisponible ce tour." : eyes ? "Chacun s'ouvre une fois par étage. Choisis-en un, puis vise."
                 : _v.traitorCharges + (_v.traitorCharges > 1 ? " charges. " : " charge. ") + "Choisis un pouvoir, puis vise.";
-            RectTransform panel = OpenShadowPopup(eyes ? "Les yeux de Melchisédech" : "Pouvoirs maudits", "ombre_feuille", 1000, 640, sub);
+            RectTransform panel = OpenShadowPopup(eyes ? "Les yeux de Melchisedec" : "Pouvoirs maudits", "ombre_feuille", 1000, 640, sub);
             float y = -118f;
             foreach (OptionView o in _v.powers)
             {
@@ -3338,7 +3339,7 @@ namespace Deck.UI
                 case "PathChoice": DrawMap(v); break;
                 case "Event": DrawChoicePanel(v.eventTitle, v.eventText, v.eventPending, "Choix secret envoyé. En attente des autres…", v.eventOptions, o => PlayerIntent.Of(v.playerId, IntentKind.ChooseEvent, o.index)); break;
                 case "Camp": DrawChoicePanel("Le camp", "La nuit tombe sur le campement. Que fais-tu ?", v.campPending, "Choix fait. En attente des autres…", v.campOptions, o => PlayerIntent.Of(v.playerId, IntentKind.ChooseCamp, o.index)); break;
-                case "Vote": DrawChoicePanel("Le tribunal", "Désignez celui que Melchisédech habite.", v.votePending, "Vote secret envoyé. En attente des autres…", v.voteCandidates, o => PlayerIntent.Of(v.playerId, IntentKind.Vote, o.index)); break;
+                case "Vote": DrawChoicePanel("Le tribunal", "Désignez celui que Melchisedec habite.", v.votePending, "Vote secret envoyé. En attente des autres…", v.voteCandidates, o => PlayerIntent.Of(v.playerId, IntentKind.Vote, o.index)); break;
                 default: PanelMessage(Caps(v.phaseLabel), "En attente…"); break;
             }
             if (v.phase != "PathChoice") DrawReadyPastilles(v);

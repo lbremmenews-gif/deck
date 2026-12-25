@@ -30,7 +30,7 @@ namespace Deck.UI
         private float _revealArmedAt = -10f;
         private const float RevealArm = 4f;
         private string _demonClass = "";
-        private static readonly Dictionary<string, Texture2D> DemonSheets = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, Texture2D> DemonSheets = LocArt.Cache<string, Texture2D>();
 
         /// <summary>Pour le test : le bouton est-il à l'écran, son texte, les clics reçus, les bandeaux joués, la planche démoniaque posée.</summary>
         public bool DebugRevealButton => _revealBtn != null;
@@ -89,7 +89,7 @@ namespace Deck.UI
             return "Une seule fois, tu combats la table seul, avec ton propre deck" + (pool > 0 ? " et " + pool + " PV" : "") + "."
                 + "\n\nSi tu gagnes, la partie est à toi."
                 + "\n\nSi tu perds, tu reviens avec ton jeu du premier jour, "
-                + (stake.Length > 0 ? stake + ", " : "") + "et Melchisédech entre dans l'un de vous.";
+                + (stake.Length > 0 ? stake + ", " : "") + "et Melchisedec entre dans l'un de vous.";
         }
 
         /// <summary>Le texte du bouton : « SE RÉVÉLER », et la réserve de PV qu'il aurait s'il se révélait maintenant (duel du 12 décembre).</summary>
@@ -266,7 +266,7 @@ namespace Deck.UI
         private static Texture2D DemonSheet(string cls)
         {
             if (string.IsNullOrEmpty(cls)) return null;
-            if (!DemonSheets.TryGetValue(cls, out Texture2D t) || t == null) { t = Resources.Load<Texture2D>("CardFlips/flip_" + cls + "_demon"); DemonSheets[cls] = t; }
+            if (!DemonSheets.TryGetValue(cls, out Texture2D t) || t == null) { t = LocArt.Load("CardFlips/flip_" + cls + "_demon"); DemonSheets[cls] = t; }
             return t;
         }
     }

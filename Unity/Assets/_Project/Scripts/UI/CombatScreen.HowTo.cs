@@ -284,7 +284,7 @@ namespace Deck.UI
                     }
                     case "c":
                     {
-                        Texture2D tex = HowToCard(p[1]);
+                        Texture2D tex = LocArt.Of(HowToCard(p[1]));
                         if (tex == null) { DebugHowToMissing += " " + p[1]; break; }
                         float w = N(p[4]);
                         RectTransform r = UiKit.Rect("Carte " + p[1], band); At(r, p, w, w * 1.5625f, N(p[5]));

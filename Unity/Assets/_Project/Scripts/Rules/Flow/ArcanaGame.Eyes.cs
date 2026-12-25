@@ -61,7 +61,7 @@ namespace Deck.Rules.Flow
             "Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. "
             + "Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. "
             + "La table voit l'effet, jamais qui. "
-            + "Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.";
+            + "Démasqué, tu fais perdre un œil à Melchisedec pour le combat final ; un innocent condamné le lui rend.";
 
         private bool EyesOn => Run.Eyes;
         /// Pour les mesures : yeux de combat gardés fermés par le silence.
@@ -74,7 +74,7 @@ namespace Deck.Rules.Flow
         {
             if (!EyesOn) return;
             EyesReword();
-            if (Run.Possessed >= 0) Say("yeux", "Tu portes Melchisédech. " + EyesRules(), 1, Run.Possessed, "yeux_regle");
+            if (Run.Possessed >= 0) Say("yeux", "Tu portes Melchisedec. " + EyesRules(), 1, Run.Possessed, "yeux_regle");
         }
 
         /// Les événements écrits pour la Dîme parlent maintenant des yeux (le catalogue est propre à cette partie).
@@ -85,18 +85,18 @@ namespace Deck.Rules.Flow
 
         private static readonly (string, string)[] EyesSwap =
         {
-            ("S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). ", ""),
+            ("S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). ", ""),
             ("et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.", "et la table ne sait pas pourquoi. Le malus ne désigne donc personne."),
             ("Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme", "Possédé, il peut le trouver « vide », et comme"),
-            ("chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech", "si quelqu'un signe, un œil de Melchisédech se rouvre"),
+            ("chaque signature fait monter la Dîme de 1, ce qui sert Melchisedec", "si quelqu'un signe, un œil de Melchisedec se rouvre"),
             ("Lâcher coûte de la Dîme au possédé, et un honnête", "Le possédé peut lâcher exprès, et un honnête"),
             (" (1 Dîme)", ""),
-            ("La Dîme monte de 1.", "Un œil de Melchisédech se rouvre."),
-            ("la Dîme monte de 1", "un œil de Melchisédech se rouvre"),
-            ("Opprobre, et la Dîme monte.", "Opprobre, et Melchisédech retrouve un œil."),
-            ("Un innocent ? Il est maudit, et la Dîme monte.", "Un innocent ? Il est maudit, et Melchisédech retrouve un œil."),
-            ("et la Dîme monte.", "et un œil de Melchisédech se rouvre."),
-            ("la Dîme monte", "un œil de Melchisédech se rouvre"),
+            ("La Dîme monte de 1.", "Un œil de Melchisedec se rouvre."),
+            ("la Dîme monte de 1", "un œil de Melchisedec se rouvre"),
+            ("Opprobre, et la Dîme monte.", "Opprobre, et Melchisedec retrouve un œil."),
+            ("Un innocent ? Il est maudit, et la Dîme monte.", "Un innocent ? Il est maudit, et Melchisedec retrouve un œil."),
+            ("et la Dîme monte.", "et un œil de Melchisedec se rouvre."),
+            ("la Dîme monte", "un œil de Melchisedec se rouvre"),
         };
 
         /// Un événement (du catalogue, ou la zone secrète fabriquée à la volée) : plus un mot sur la Dîme, qui n'existe plus avec les yeux.
@@ -137,7 +137,7 @@ namespace Deck.Rules.Flow
         {
             if (!EyesOn) { Run.DimeGauge++; if (Run.Possessed >= 0) Run.Dime++; return; }
             int e = Run.ReopenEye();
-            if (e >= 0) Say("yeux", ArcanaRun.EyeNames[e] + " se rouvre : Melchisédech pourra s'en servir encore une fois à cet étage.", 0, -1, "oeil_rouvert");
+            if (e >= 0) Say("yeux", ArcanaRun.EyeNames[e] + " se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.", 0, -1, "oeil_rouvert");
         }
 
         /// Un nouveau possédé : il lit, lui seul, que tout lui revient (ArcanaRun.NewHost, SabSync, RevealCan).
@@ -153,7 +153,7 @@ namespace Deck.Rules.Flow
         {
             if (!EyesOn) return;
             Run.EyesNewFloor();
-            Say("yeux", "Nouvel étage : Melchisédech rouvre ses trois yeux.", 0, -1, "yeux_rouverts");
+            Say("yeux", "Nouvel étage : Melchisedec rouvre ses trois yeux.", 0, -1, "yeux_rouverts");
             if (Run.Possessed >= 0) Say("yeux", "Tes yeux se rouvrent. Un œil qui n'a pas servi avant la Porte sera perdu pour cet étage.", 1, Run.Possessed, "yeux_rouverts");
         }
 

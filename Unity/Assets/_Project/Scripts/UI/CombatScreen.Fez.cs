@@ -110,12 +110,12 @@ namespace Deck.UI
 
         // Les planches robot (Resources/RobotFlips, 12 planches, ~140 Mo) ne sont plus dans la bibliothèque toujours chargée :
         // lues à la demande quand un héros a vraiment un membre robot, relâchées quand plus personne n'en a (fin de partie).
-        private readonly Dictionary<string, Texture2D> _robotCache = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, Texture2D> _robotCache = LocArt.Cache<string, Texture2D>();
 
         private Texture2D RobotSheet(string name)
         {
             if (_robotCache.TryGetValue(name, out Texture2D t)) return t;
-            t = Resources.Load<Texture2D>("RobotFlips/" + name);
+            t = LocArt.Load("RobotFlips/" + name);
             _robotCache[name] = t;
             return t;
         }
@@ -129,7 +129,7 @@ namespace Deck.UI
         private void ReleaseRobotSheets()
         {
             if (_robotCache.Count == 0) return;
-            foreach (Texture2D t in _robotCache.Values) if (t != null) Resources.UnloadAsset(t);
+            foreach (Texture2D t in _robotCache.Values) LocArt.Free(t);
             _robotCache.Clear();
         }
 

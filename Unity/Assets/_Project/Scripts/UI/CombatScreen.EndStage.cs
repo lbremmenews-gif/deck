@@ -58,7 +58,7 @@ namespace Deck.UI
             KitButton(_phase, "bouton_creme", "QUITTER", EsButtonX, EsQuitY, 200, 54, 21, UiKit.Ink, QuitToTitle);
             if (!_seats.LocalSeats && !string.IsNullOrEmpty(_seats.ReplayNote))
             {
-                EndSlip(_seats.ReplayNote, EsButtonX, EsNoteY, 390, 44, 1f, true);
+                EndSlip(Deck.Rules.Loc.T(_seats.ReplayNote), EsButtonX, EsNoteY, 390, 44, 1f, true);
             }
             StageOpens(_phase, hue, 52f, _overShownAt);
         }
@@ -76,17 +76,20 @@ namespace Deck.UI
             if (stamp.sprite == null) stamp.color = UiKit.Red;
             F.AwardV pretre = o.awards.FirstOrDefault(a => a.key == "pretre");
             if (pretre == null) return;
-            int cut = pretre.text.IndexOf(" : ", StringComparison.Ordinal);
-            string line = cut > 0 ? pretre.text.Substring(cut + 3) : pretre.text;
+            // « Le Rat : 3 yeux ouverts, jamais pris. » : traduite entière, puis sans le nom (le chinois met « ： »)
+            string line = Deck.Rules.Loc.T(pretre.text);
+            int cut = line.IndexOfAny(new[] { ':', '：' });
+            if (cut > 0) line = line.Substring(cut + 1).Trim();
             if (line.Length > 0) line = char.ToUpperInvariant(line[0]) + line.Substring(1);
             EndSlip(line, EsHostX, EsHostLineY, 390, 66, -1f, false);
         }
 
-        /// <summary>Un mot sur un billet de papier : à même la scène, il passait sur le bord du rideau.</summary>
-        private void EndSlip(string text, float cx, float cy, float w, float h, float tilt, bool green)
+        /// <summary>Un mot, déjà traduit, sur un billet de papier : à même la scène, il passait sur le bord du rideau.</summary>
+        private void EndSlip(string said, float cx, float cy, float w, float h, float tilt, bool green)
         {
             RectTransform paper = Ticket(_phase, "", "", "", cx, cy, w, h, tilt, null);
-            TextMeshProUGUI t = Txt(paper, text, 21, green ? UiKit.Hex(0x2f6b45) : UiKit.Ink, green, TextAlignmentOptions.Center);
+            TextMeshProUGUI t = Txt(paper, "", 21, green ? UiKit.Hex(0x2f6b45) : UiKit.Ink, green, TextAlignmentOptions.Center);
+            LocText.PutShown(t, said);
             Local(t.rectTransform, 0f, 0f, w - 28f, h - 8f);
             t.textWrappingMode = TextWrappingModes.Normal; t.raycastTarget = false;
             t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 21;

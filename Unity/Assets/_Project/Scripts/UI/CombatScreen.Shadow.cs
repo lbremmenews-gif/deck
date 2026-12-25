@@ -74,14 +74,18 @@ namespace Deck.UI
         public bool DebugShadowTitleSplit;
 
         /// <summary>Une ligne de tête : centrée sur une feuille simple ; sur la double page, coupée à l'espace le plus proche du milieu,
-        /// la moitié gauche calée à droite contre la pliure, la moitié droite calée à gauche, 34 px de chaque côté du pli, à la même hauteur.</summary>
+        /// la moitié gauche calée à droite contre la pliure, la moitié droite calée à gauche, 34 px de chaque côté du pli, à la même hauteur.
+        /// Dans une autre langue, on traduit la ligne entière avant de la couper (« cette page. » seul n'est dans aucune table) ; le chinois,
+        /// sans espace, se coupe entre deux signes.</summary>
         private void ShadowTitleLine(RectTransform panel, string s, float size, Color c, bool bold, float spacing, float y, float lineH, float w, bool spread, bool italic)
         {
-            int cut = -1;
+            int cut = -1, next = 0;
+            string said = Deck.Rules.Loc.T(s);
             if (spread)
             {
                 float best = float.MaxValue;
-                for (int i = 0; i < s.Length; i++) if (s[i] == ' ') { float d = Mathf.Abs(i - (s.Length - 1) * 0.5f); if (d < best) { best = d; cut = i; } }
+                for (int i = 0; i < said.Length; i++) if (said[i] == ' ') { float d = Mathf.Abs(i - (said.Length - 1) * 0.5f); if (d < best) { best = d; cut = i; next = i + 1; } }
+                if (cut < 0 && said != s) cut = next = said.Length / 2;
             }
             if (cut <= 0)
             {
@@ -93,9 +97,11 @@ namespace Deck.UI
             }
             const float gap = 34f;
             float half = w * 0.5f - 60f - gap;
-            TextMeshProUGUI a = Txt(panel, s.Substring(0, cut), size, c, bold, TextAlignmentOptions.MidlineRight, spacing);
+            TextMeshProUGUI a = Txt(panel, "", size, c, bold, TextAlignmentOptions.MidlineRight, spacing);
+            LocText.PutShown(a, said.Substring(0, cut));
             Local(a.rectTransform, -gap - half * 0.5f, y, half, lineH);
-            TextMeshProUGUI b = Txt(panel, s.Substring(cut + 1), size, c, bold, TextAlignmentOptions.MidlineLeft, spacing);
+            TextMeshProUGUI b = Txt(panel, "", size, c, bold, TextAlignmentOptions.MidlineLeft, spacing);
+            LocText.PutShown(b, said.Substring(next));
             Local(b.rectTransform, gap + half * 0.5f, y, half, lineH);
             if (italic) { a.fontStyle = FontStyles.Italic; b.fontStyle = FontStyles.Italic; }
             else DebugShadowTitleSplit = true;
@@ -177,8 +183,8 @@ namespace Deck.UI
             TextMeshProUGUI dn = Txt(panel, s.dime.ToString(), 54, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
             Local(dn.rectTransform, lx + 108f + 40f, 134f, 80f, 64f);
             string dimeText = grid
-                ? "Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisédech plus fort au dernier combat."
-                : "Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisédech plus fort au dernier combat.";
+                ? "Elle monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Dépense-en 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisedec plus fort au dernier combat."
+                : "Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de l'ombre, hors combat. Ce que tu gardes rend Melchisedec plus fort au dernier combat.";
             ShadowText(panel, dimeText, 15, UiKit.Cream, lx + 190f, 88f, lw - 190f, 92f);
 
             ShadowRule(panel, lx, 196f, lw);
@@ -192,7 +198,7 @@ namespace Deck.UI
                 low.Add("<color=#c2412b><b><cspace=0.04em>TA FAUSSE PISTE</cspace></b></color>");
                 low.Add(PlantLine(f));
             }
-            if (low.Count == 0) low.Add("<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisédech plus fort à la fin.</color></i>");
+            if (low.Count == 0) low.Add("<i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisedec plus fort à la fin.</color></i>");
             ShadowText(panel, string.Join("\n", low), 15, UiKit.Cream, lx, 214f, lw, f.clues && f.plantsLeft > 0 ? 128f : 176f);
             PlantButton(panel, f, H * 0.5f - 62f);
 
