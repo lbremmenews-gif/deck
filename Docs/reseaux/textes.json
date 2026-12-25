@@ -1,0 +1,60 @@
+{
+  "nom": "Melchisedec",
+  "pseudo": "melchisedecgame",
+  "secours": "playmelchisedec",
+  "youtube": {
+    "limites": {
+      "description": 1000,
+      "mots_cles": 500
+    },
+    "description_en": "Four beasts climb to Heaven to tear it down. One of them is lying to you.\n\nMelchisedec is a co-op deckbuilder for 1 to 4 players, with a traitor at the table. Build your tarot deck, fight angels covered in eyes, accuse your best friend at the trial. In the final battle, the traitor becomes the boss.\n\nOn this channel: trailers, deranged angels and friendships falling apart.\n\nComing to PC, Q1 2027.",
+    "description_fr": "Quatre bêtes montent au Paradis pour l'abattre. L'une d'elles te ment.\n\nMelchisedec est un deckbuilder coopératif de 1 à 4 joueurs, avec un traître à table. Construis ton deck de tarot, affronte des anges couverts d'yeux, accuse ton meilleur ami au tribunal. Au dernier combat, le traître devient le boss.\n\nSur cette chaîne : des trailers, des anges dérangés et des amitiés qui finissent mal.\n\nSur PC au 1er trimestre 2027.",
+    "mots_cles": "Melchisedec, Melchisedec game, co-op deckbuilder, roguelike deckbuilder, deckbuilding game, social deduction game, traitor game, hidden traitor, card game, tarot, indie game, 4 player co-op, PC game, jeu de cartes, jeu indépendant, jeu coopératif, jeu de traître"
+  },
+  "tiktok": {
+    "limites": {
+      "bio_en": 80,
+      "bio_fr": 80
+    },
+    "bio_en": "4 beasts vs Heaven. One of them is lying. Co-op deckbuilder, PC, Q1 2027",
+    "bio_fr": "4 bêtes contre le Paradis. L'une d'elles te ment. Deckbuilder coop, PC, 2027"
+  },
+  "instagram": {
+    "limites": {
+      "bio_en": 150,
+      "bio_fr": 150
+    },
+    "bio_en": "Four beasts climb to Heaven to tear it down.\nOne of them is lying to you. 👁️\nCo-op deckbuilder, 1 against 3\nPC, Q1 2027",
+    "bio_fr": "Quatre bêtes montent au Paradis pour l'abattre.\nL'une d'elles te ment. 👁️\nDeckbuilder coopératif, 1 contre 3\nPC, 1er trimestre 2027"
+  },
+  "x": {
+    "limites": {
+      "bio_en": 160,
+      "bio_fr": 160,
+      "lieu": 30
+    },
+    "bio_en": "Four beasts climb to Heaven to tear it down. One of them is lying to you. A co-op deckbuilder, 1 against 3. Coming to PC, Q1 2027.",
+    "bio_fr": "Quatre bêtes montent au Paradis pour l'abattre. L'une d'elles te ment. Deckbuilder coopératif, 1 contre 3. Sur PC au 1er trimestre 2027.",
+    "lieu": "Carole Hotel, Room 145"
+  },
+  "titre_page": "Tes pages, prêtes à ouvrir",
+  "chapeau_page": "Voici ce que verront les joueurs. Le pseudo est le même partout : <code>melchisedecgame</code>. Les images sont déjà sur ton PC, dans Documents, dossier <span class=\"nw\">« Melchisedec - pages »</span>.",
+  "etat": {
+    "youtube": {
+      "adresse": "",
+      "a_faire": "Après ton inscription, tu n'as rien à faire : je pose la bannière, la photo et les textes."
+    },
+    "tiktok": {
+      "adresse": "",
+      "a_faire": "Après ton inscription, je remplis le nom et la bio. Il te reste à choisir la photo de profil dans Documents."
+    },
+    "instagram": {
+      "adresse": "",
+      "a_faire": "Après ton inscription, je remplis le nom et la bio. Il te reste à choisir la photo de profil dans Documents."
+    },
+    "x": {
+      "adresse": "",
+      "a_faire": "X interdit à un programme de toucher à son site. Clique sur « Éditer le profil », choisis banniere-x et photo-de-profil dans Documents, puis colle ces trois textes."
+    }
+  }
+}

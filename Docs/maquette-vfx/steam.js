@@ -42,6 +42,8 @@ const JOBS = {
     cards: [['rat', 0.26, 0.86, 0.36, -8], ['crapaud', 0.42, 0.88, 0.36, -3], ['hibou', 0.58, 0.88, 0.36, 3], ['serpent', 0.74, 0.86, 0.36, 8]] },
   icone_communaute_184x184: { w: 184, h: 184, s: 4, icon: true },
   icone_client_256: { w: 256, h: 256, s: 4, icon: true },
+  // photo de profil des réseaux et du Discord : l'œil plus serré, pour se lire dans un rond de 40 px
+  photo_de_profil_1024: { w: 1024, h: 1024, s: 2, icon: 0.354 },
 };
 
 (async () => {
@@ -135,7 +137,7 @@ const JOBS = {
       page(x, W, H, J);
       const u = Math.min(W / 1920, H / 1080) * 1.6;   // épaisseur du trait proportionnée à l'image
       if (J.icon) {
-        eye(x, r, W / 2, H / 2, W * 0.29);
+        eye(x, r, W / 2, H / 2, W * (J.icon === true ? 0.29 : J.icon));
       } else {
         (J.clouds || (J.faint ? [] : [[0.16, 0.33, 0.9], [0.86, 0.42, 0.75]])).forEach(q => cloud(x, r, q[0] * W, q[1] * H, q[2] * u));
         if (J.angels) J.angels.forEach(a => { x.save(); x.globalAlpha = 0.92; card(x, a[0], a[1] * W, a[2] * H, a[3] * H, a[4]); x.restore(); });
