@@ -367,7 +367,7 @@ va engourdir toute la table ({0} énergie de moins chacun)	вызовет оне
 {0} termine son tour.	{0} завершает ход.
 {0} reprend son tour.	{0} возобновляет ход.
 La Brûlure ronge {0} : {1}.	Ожог гложет: {0}, {1}.
-{0} est saisi : ses PV sont descendus à son Gage.	{0}: имущество изъято. ОЗ опустились до Залога.
+Saisie ! {0} tombe : ses PV sont descendus à son Gage.	{0}: имущество изъято. ОЗ опустились до Залога.
 -{0} : {1} alliés ont déjà attaqué ce tour.	-{0}: союзников уже атаковало в этот ход: {1}.
 -{0} : {1} allié a déjà attaqué ce tour.	-{0}: союзников уже атаковало в этот ход: {1}.
 -{0} : cartes Muées par la table dans ce combat.	-{0}: карты, слинявшие у стола в этом бою.
@@ -940,7 +940,7 @@ La fiole de droite	Правый флакон
 Le Tour de Garde	Ночной дозор
 La nuit tombe d'un coup. L'un veille, les autres dorment. Choisissez à qui tourner le dos.	Ночь падает разом. Один сторожит, остальные спят. Выберите, к кому повернуться спиной.
 Désigner qui monte la garde	Выбрать часового
-Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	Остальные спят и получают по 20 ОЗ. Он не получает ничего.
+Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	Остальные спят и получают по 20 ОЗ. Сторож не получает ничего.
 Au matin, rien n'a l'air d'avoir bougé.	Утром всё как будто на своих местах.
 Le Reliquaire	Реликварий
 Un reliquaire énorme, un loquet d'enfant. Une seule patte y passe.	Огромный реликварий, детская защёлка. Пролезет только одна лапа.
@@ -1303,7 +1303,7 @@ La table boit « {0} » ({1} patte levée).	Стол пьёт «{0}» (подн�
 C'était la bonne. Ça sent le pain chaud : chacun a 1 énergie de plus au premier tour des {0} prochains combats.	Это был верный. Пахнет свежим хлебом: у каждого на 1 энергию больше в первый ход следующих боёв: {0}.
 C'était la mauvaise. Ça brûle : chacun perd {0} PV. La bonne était « {1} ».	Это был неверный. Жжёт: каждый теряет {0} ОЗ. Верный был «{1}».
 {0} cartes	{0} [карта|карты|карт]
-{0} revient au matin, posé au milieu du chemin comme un colis. Il lui manque {1} ; à la place, quelque chose en fer-blanc qui bourdonne.	{0} возвращается утром, оставленный посреди дороги, как посылка. Не хватает: {1}; вместо этого жужжит что-то жестяное.
+{0} revient au matin, posé au milieu du chemin comme un colis. Il lui manque {1} ; à la place, quelque chose en fer-blanc qui bourdonne.	{0} возвращается утром: лежит посреди дороги, как посылка. Не хватает: {1}; вместо этого жужжит что-то жестяное.
 Dans son deck : {0}, et un « Membre fantôme ».	В его колоде: {0} и «Фантомная конечность».
 {0} saisit {1} pièces à {2}.	{0} изымает монеты: {1}. Пострадавший: {2}.
 {0} fouille {1}, qui n'a rien qu'on puisse confisquer.	{0} проводит обыск. {1}: отбирать нечего.
@@ -1342,15 +1342,15 @@ La Couleuvre	Уж
 12 PV. Elle mord TOUS les anges : 3 dégâts et 1 Brûlure chacun.	12 ОЗ. Кусает ВСЕХ ангелов: по 3 урона и 1 Ожогу каждому.
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 ОЗ. Кусает самого раненого ангела: 7 урона и 2 Ожога, и добыча Ослаблена.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} призывает: {1} ({2} ОЗ, Укус {3}).
-{0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} получает еду: +{1} ОЗ: +{2} Укус ({3} ОЗ, Укус {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0}: сыт, +{1} ОЗ ({2} ОЗ, Укус {3}).
-{0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} получает еду, +{1} Укус ({2} ОЗ, Укус {3}).
-{0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} получает еду: +{1} Укус ({2} ОЗ, Укус {3}).
-{0} est nourri ({1} PV, Morsure {2}).	{0} получает еду ({1} ОЗ, Укус {2}).
+{0} a mangé : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0}: сыт, +{1} ОЗ, +{2} к Укусу ({3} ОЗ, Укус {4}).
+{0} a mangé : +{1} PV ({2} PV, Morsure {3}).	{0}: сыт, +{1} ОЗ ({2} ОЗ, Укус {3}).
+{0} a mangé, +{1} Morsure ({2} PV, Morsure {3}).	{0}: сыт, +{1} к Укусу ({2} ОЗ, Укус {3}).
+{0} a mangé : +{1} Morsure ({2} PV, Morsure {3}).	{0}: сыт, +{1} к Укусу ({2} ОЗ, Укус {3}).
+{0} a mangé ({1} PV, Morsure {2}).	{0}: сыт ({1} ОЗ, Укус {2}).
 {0} mord tous les anges.	{0} кусает всех ангелов.
 {0} mord {1}.	{0} кусает. Цель: {1}.
 {0} ravale {1}.	{0} снова глотает: {1}.
-{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	{0} не проглотить: {1} отрывает Кусок.
+{0} ne passe pas dans la gueule : {1} lui arrache une Bouchée.	{0}: целиком не проглотить. {1} отрывает Кусок.
 {0} avale {1} tout rond.	{0} глотает целиком: {1}.
 Une Bouchée arrive dans la main de {0}.	Кусок попадает в руку. Кто ест: {0}.
 {0} avale une Bouchée : Ventre {1}.	{0} глотает Кусок: Брюхо {1}.
@@ -1473,7 +1473,7 @@ La Pesée	Взвешивание
 Le Flair	Нюх
 La Piste	Зацепка
 Le Témoin	Свидетель
-Un billet glissé sous ta porte, sans signature. 	Записка под твоей дверью, без подписи.
+Un billet glissé sous ta porte, sans signature. 	Записка под твоей дверью, без подписи. 
 Retoucher	Подправить
 Choisis un joueur : cette nuit, ses fiches mentiront pour t'écarter. La table saura qu'une fiche est retouchée, pas laquelle.	Выбери игрока: этой ночью его досье солгут, чтобы снять с тебя подозрения. Стол узнает, что досье подправлено, но не какое.
 Pain	Хлеб
@@ -1658,7 +1658,7 @@ Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans
 # ArcanaGame.Eyes.cs
 Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien.	На карте: соседняя тайна (или Сокровище) испорчена, стол теряет там ОЗ. Он ничего не видит.
 Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.	На карте: на соседней клетке ловушка. В ней лишний старший ангел в бою или испорченная тайна (или Сокровище). Стол ничего не видит.
-S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	Если он правда одержим, его тайный кошель теряет 1 Десятину (хорошо для стола). Если невиновен, кошель одержимого получает 1 Десятину (хорошо для Melchisedec).
+S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	Если он правда одержим, его тайный кошель теряет 1 Десятину (хорошо для стола). Если невиновен, кошель одержимого получает 1 Десятину (хорошо для Melchisedec). 
 et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	и стол читает лишь «Кто-то заплатил Десятину», точно как при обычной покупке одержимого. Так что штраф никого не выдаёт.
 et la table ne sait pas pourquoi. Le malus ne désigne donc personne.	и стол не знает почему. Так что штраф никого не выдаёт.
 Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme	Одержимый может найти его «пустым»: это стоит ему 1 Десятину, и поскольку
@@ -1960,7 +1960,7 @@ Chacun paie {0} pièces. Les anges s'écartent.	Каждый платит {0} [�
 Payer {0} pièces chacun	Заплатить по {0} [монету|монеты|монет]
 Le fardeau pour {0}	Бремя: {0}
 Des anges barrent la case. Le passage coûte {0} pièces chacun, ou {1} cartes mortes à un volontaire. Sinon, on se bat.	Ангелы преграждают клетку. Проход стоит по {0} [монету|монеты|монет] с каждого или мёртвых карт добровольцу: {1}. Иначе бой.
-{0} se révèle. C'était lui. Il prend la place des anges, avec ses cartes.	{0} раскрывается. Это был он. Он занимает место ангелов со своими картами.
+{0} se révèle. C'était lui. Il prend la place des anges, avec ses cartes.	{0} раскрывается. Вот кто это был! Теперь на месте ангелов одержимый, со своими картами.
 Tu combats la table avec ton deck. Elle joue d'abord, puis toi. Tu as {0} PV. Fais tomber les {1} autres.	Ты сражаешься со столом своей колодой. Сначала ходит он, потом ты. У тебя {0} ОЗ. Повали остальных, их {1}.
 Chacun des vainqueurs de {0} reçoit « {1} ». {2}	{0}: каждый из победителей получает «{1}». {2}
 {0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} терпит поражение. Душа свободна и возвращается к вам с колодой первого дня.
@@ -1990,7 +1990,7 @@ trois fioles	три флакона
 trois pains	три хлеба
 trois lézards	три ящерицы
 Un lézard dans le Manchot : le prochain qui tire le bras sera mordu. Pas toi.	Ящерица в Одноруком: укусит следующего, кто дёрнет за руку. Но не тебя.
-Tu tires de la patte qui te reste. 	Ты дёргаешь оставшейся лапой.
+Tu tires de la patte qui te reste. 	Ты дёргаешь оставшейся лапой. 
 Trois pains. Une tartine tiède. Tu n'avais pas faim, tu la manges quand même.	Три хлеба. Тёплый ломоть. Ты не был голоден, но всё равно съел.
 Deux yeux. Le troisième regardait ailleurs. Il te rend ta pièce.	Два глаза. Третий смотрел в сторону. Он возвращает монету.
 Deux pareils. Il te rend ta pièce. Elle est tiède.	Два одинаковых. Он возвращает монету. Она тёплая.
@@ -2143,7 +2143,7 @@ La table : {0} dégâts en un seul tour.	Стол: {0} урона за один 
 {0} : Dîme à {1}, jamais pris.	{0}: Десятина {1}, поймать так и не удалось.
 Plus gros coup : {0}, par {1}.	Самый сильный удар: {0}. Чей: {1}.
 Plus long enchaînement : ×{0}, par {1}.	Самая длинная серия: ×{0}. Чья: {1}.
-Un souvenir te revient : « {0} ». {1}	Тебе достаётся сувенир: «{0}». {1}
+Un souvenir te revient : « {0} ». {1}	К тебе вернулось воспоминание: «{0}». {1}
 Chacun ramasse {0} pièces.	Каждый подбирает {0} [монету|монеты|монет].
 {0} trouve une fiole : « {1} ». {2}	{0} находит флакон: «{1}». {2}
 {0} trouve « {1} », ses poches sont pleines : elle va à {2}. {3}	{0} находит «{1}», но карманы полны. Получает: {2}. {3}
@@ -2174,7 +2174,7 @@ Mention « {0} »	Штамп «{0}»
 La Taupe te garde ta chambre : tu gagnes {0} PV, une fois par passage.	Крот держит для тебя номер: получаешь {0} ОЗ, раз за визит.
 Ne garde que {0} cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.	Оставь в колоде лишь {0} [карту|карты|карт] по своему выбору. Остальные забыты навсегда.
 Melchisedec tombe et lâche {0}. Le Paradis se referme comme un livre.	Melchisedec падает и выпускает из рук: {0}. Рай закрывается, как книга.
-Les Restes sont tombés. {0} portait Melchisedec, et s'assoit à table. Le pain est servi.	Останки пали. {0}: в нём был Melchisedec, и он садится за стол. Хлеб подан.
+Les Restes sont tombés. {0} portait Melchisedec, et s'assoit à table. Le pain est servi.	Останки пали. {0}: вот где прятался Melchisedec, и теперь он садится за стол. Хлеб подан.
 Tu le sais, toi : c'est la bonne. {0}	Ты-то знаешь: это верный выбор. {0}
 
 # ArcanaGueule.cs
@@ -2260,7 +2260,7 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
 {0} dort. Il ne fera rien tant que personne ne le touche.	{0} спит. Ничего не сделает, пока его не тронут.
 {0} secoue ses doigts : son coup de ce tour est annulé.	{0} трясёт пальцами: удар этого хода отменён.
 {0} ne fera rien ce tour.	{0} ничего не сделает в этот ход.
-{0} va fermer l'écluse devant {1} : au prochain tour, ses alliés ne pourront rien jouer sur lui.	{0} закроет шлюз. Жертва: {1}. В следующий ход союзники не смогут играть на него карты.
+{0} va fermer l'écluse devant {1} : au prochain tour, ses alliés ne pourront rien jouer sur lui.	{0} закроет шлюз. Жертва: {1}. В следующий ход союзники ничего не смогут туда сыграть.
 {0} va braquer sa lumière sur {1} : sa main sera montrée à tous, et au prochain tour les coups visés seront pour lui, moitié plus forts.	{0} направит свет. Цель: {1}. Его руку увидят все, а в следующий ход прицельные удары достанутся ему и будут в полтора раза сильнее.
 {0} va tamponner « REFUSÉ » sur une carte de {1} : elle coûtera 1 énergie de plus jusqu'à la fin du combat.	{0} поставит на карту штамп «ОТКАЗАНО». Владелец: {1}. До конца боя она стоит на 1 энергию дороже.
 {0} va rayer une carte de {1} : elle sera perdue pour ce combat.	{0} вычеркнет карту. Владелец: {1}. В этом бою она потеряна.
@@ -2271,15 +2271,15 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
  tant que {0} est debout	, пока {0} на ногах
 Personne ne sait ce que {0} prépare{1}. Seul le Hibou le voit (Œil de Nuit).	Никто не знает, что готовит {0}{1}. Видит только Сова (Ночной глаз).
 Le préféré de {0}	Любимчик: {0}
-{0} s'est épris de {1}. Seul debout, {2} le blesse normalement.	{0} влюбился: {1}. На ногах остался один {2}, и он ранит его как обычно.
-{0} s'est épris de {1} : il frappe {2} moitié plus fort, et {3} ne le blesse plus qu'à moitié. Il change de préféré quand un autre le blesse davantage.	{0} влюбился: {1}. По любимчику ({2}) он бьёт в полтора раза сильнее, а {3} ранит его лишь вполовину. Он сменит любимчика, когда другой ранит его сильнее.
+{0} s'est épris de {1}. Seul debout, {2} le blesse normalement.	{0} выбрал любимчика: {1}. На ногах остался один {2}, и он ранит его как обычно.
+{0} s'est épris de {1} : il frappe {2} moitié plus fort, et {3} ne le blesse plus qu'à moitié. Il change de préféré quand un autre le blesse davantage.	{0} выбрал любимчика: {1}. По нему ({2}) он бьёт в полтора раза сильнее, а {3} ранит его лишь вполовину. Он сменит любимчика, когда другой ранит его сильнее.
 Le modèle de {0}	Образец: {0}
 {0} est le reflet de {1}.	{0}: отражение героя {1}.
-{0} est le reflet de {1} : il frappe {2} moitié plus fort, et seul {3} le blesse pleinement (les autres, à moitié).	{0} — отражение, образец: {1}. По нему ({2}) он бьёт в полтора раза сильнее, и лишь {3} ранит его в полную силу (остальные вполовину).
+{0} est le reflet de {1} : il frappe {2} moitié plus fort, et seul {3} le blesse pleinement (les autres, à moitié).	{0}. Образец: {1}. По нему ({2}) Отражение бьёт в полтора раза сильнее, и только {3} ранит его в полную силу (остальные вполовину).
 Sous le regard de {0}	Под взглядом: {0}
 {0} a joué la première carte de ce tour : {1} frappera {2} moitié plus fort.	Первая карта хода: {0}. {1} ударит в полтора раза сильнее. Цель: {2}.
 L'écho de {0}	Эхо: {0}
-{0} a porté le plus gros coup de ce tour à {1} ({2}) : la moitié reviendra sur {3} à la fin du tour, soit {4}. Un coup plus gros prend sa place.	{0} нанёс самый сильный удар хода. Цель: {1} ({2}). В конце хода половина вернётся обратно, {3} получит {4}. Более сильный удар займёт его место.
+{0} a porté le plus gros coup de ce tour à {1} ({2}) : la moitié reviendra sur {3} à la fin du tour, soit {4}. Un coup plus gros prend sa place.	Самый сильный удар хода наносит {0}. Цель: {1} ({2}). В конце хода половина вернётся обратно, {3} получит {4}. Более сильный удар займёт его место.
 
 # ArcanaHost.cs
 Le Dos du Crapaud	Спина Жабы
@@ -2688,7 +2688,7 @@ L'Épée revient dans la main de {0}.	Меч возвращается в рук�
 {0} reçoit une copie de {1} : elle coûte 0 et disparaît à la fin du tour.	{0} получает копию карты {1}: она стоит 0 и исчезает в конце хода.
 {0} allume un cierge {1}.	{0} зажигает свечу: {1}.
 {0} souffle un cierge {1}.	{0} задувает свечу: {1}.
-{0} plante son couteau dans {1} : {2} dégâts à chaque carte qu'il joue.	{0} вонзает нож. Цель: {1}, {2} урона за каждую сыгранную им карту.
+{0} plante son couteau dans {1} : {2} dégâts à chaque carte qu'il joue.	{0} вонзает нож. Цель: {1}, {2} урона за каждую сыгранную карту.
 La prochaine carte de {0} sera jouée deux fois.	{0}: следующая карта сыграет дважды.
 {0} glisse une carte à {1}.	{0} подсовывает карту. Получает: {1}.
 {0} t'a glissé {1}.	{0} подсовывает тебе: {1}.
@@ -2764,7 +2764,7 @@ Le Diable par la Queue	Чёрт за хвост
 Il ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout.	Его можно получить только одним способом: победить одержимого, когда он раскроется. Каждый победитель хранит кусочек.
 {0} gagne {1} Force ({2}).	{0} получает {1} Силы ({2}).
 La première carte de {0} sera jouée deux fois ({1}).	{0}: первая карта сыграет дважды ({1}).
-{0} de {1} sonne : une Malédiction se glisse dans la pioche de {2}.	{0} звонит. Владелец: {1}. Проклятие проскальзывает в стопку добора, чья она: {2}.
+{0} de {1} sonne : une Malédiction se glisse dans la pioche de {2}.	{0} звонит. Владелец: {1}. Проклятие проскальзывает в чужую стопку добора: {2}.
 {0} gagne {1} énergie ({2}).	{0} получает {1} энергии ({2}).
 {0} de {1} coupe dans le mauvais pain : {2} perd {3} PV.	{0} режет не тот хлеб. Владелец: {1}. {2} теряет {3} ОЗ.
 
@@ -3789,7 +3789,7 @@ Une fiole arrive · {0}	Прибыл флакон · {0}
 
 # CombatScreen.Flow.cs
 UN SOUVENIR TE REVIENT	К ТЕБЕ ВЕРНУЛОСЬ ВОСПОМИНАНИЕ
-Un souvenir te revient : 	К тебе вернулся сувенир: 
+Un souvenir te revient : 	К тебе вернулось воспоминание: 
 Intention	Намерение
 Gueule	Пасть
 Intentions	Намерения
@@ -5908,6 +5908,14 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+{0} est Chef.	{0} становится Вожаком.
+{0} : {1} PV laissés aux anges.	{0}: ангелам осталось {1} ОЗ.
+{0} : {1} dégâts en tout.	{0}: всего урона {1}.
+Un souvenir te revient	К тебе вернулось воспоминание
+{0} souffle une bulle de {1} sur tous les anges : elle éclatera au début de son prochain tour.	{0} пускает пузырь ({1}) над всеми ангелами. Он лопнет в начале следующего хода.
+{0} pièces pour chacun.	Каждому {0} [монета|монеты|монет].
+Deux fois : {0} pièces pour chacun.	Дважды: каждому {0} [монета|монеты|монет].
+{0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0}: сыт, +{1} ОЗ, +{2} к Укусу ({3} ОЗ, Укус {4}).
 Chambre 145	Комната 145
 Dernier étage	Последний этаж
 Il reste toujours un reste	Всегда остаётся остаток

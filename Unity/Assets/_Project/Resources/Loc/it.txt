@@ -179,7 +179,7 @@ Avant de frapper, il ramène l'Armure de tous les héros à celle du moins prot�
 Le Raccrocheur	Il Riappenditore
 Les fruits tombent. Il les raccroche. Les anges aussi.	I frutti cadono. Lui li riappende. Anche gli angeli.
 Rien n'est arrivé	Non è successo niente
-À chaque tour, il relève un ange tombé avec 40 % de ses PV.	A ogni turno rialza un angelo caduto con il 40 % dei suoi PV.
+À chaque tour, il relève un ange tombé avec 40 % de ses PV.	A ogni turno rialza un angelo caduto con il 40% dei suoi PV.
 Le Piquet	Il Paletto
 Un écriteau planté dans l'allée. Sous le nom, un autre, gratté.	Un cartello piantato nel viale. Sotto il nome, un altro, grattato via.
 L'Étiquette	L'Etichetta
@@ -340,8 +340,8 @@ Entaille	Taglio
 Brûlure	Bruciatura
 Aveu	Confessione
 Le Sceau du Silence étouffe l'Assaut général. Il ne servira qu'une fois.	Il Sigillo del Silenzio soffoca l'Assalto generale. Servirà una volta sola.
-Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	La Scommessa è accettata: gli angeli hanno {0} % PV in più e colpiscono {1} % più forte.
-{0} : les anges ont {1} % de PV en plus.	{0}: gli angeli hanno {1} % PV in più.
+Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	La Scommessa è accettata: gli angeli hanno {0}% PV in più e colpiscono {1}% più forte.
+{0} : les anges ont {1} % de PV en plus.	{0}: gli angeli hanno {1}% PV in più.
 {0} : les anges frappent plus fort (+{1} Force).	{0}: gli angeli colpiscono più forte (+{1} Forza).
 {0} : un ange de plus vous attendait.	{0}: un angelo in più vi aspettava.
 {0} : le gardien est sacré ({1} Armure).	{0}: il guardiano è sacro ({1} Armatura).
@@ -367,7 +367,7 @@ va engourdir toute la table ({0} énergie de moins chacun)	intorpidirà tutto il
 {0} termine son tour.	{0} termina il suo turno.
 {0} reprend son tour.	{0} riprende il suo turno.
 La Brûlure ronge {0} : {1}.	La Bruciatura rode {0}: {1}.
-{0} est saisi : ses PV sont descendus à son Gage.	Pignoramento per {0}: i suoi PV sono scesi al suo Pegno.
+Saisie ! {0} tombe : ses PV sont descendus à son Gage.	Pignoramento per {0}: i suoi PV sono scesi al suo Pegno.
 -{0} : {1} alliés ont déjà attaqué ce tour.	-{0}: {1} alleati hanno già attaccato in questo turno.
 -{0} : {1} allié a déjà attaqué ce tour.	-{0}: {1} alleato ha già attaccato in questo turno.
 -{0} : cartes Muées par la table dans ce combat.	-{0}: carte in Muta del tavolo in questo combattimento.
@@ -428,7 +428,7 @@ Ce qui était écrit sur {0} change de ligne : ses Marques sautent sur {1}.	Ciò
 {0} n'a pas de blessure de ce combat à refermer.	{0} non ha ferite di questo combattimento da richiudere.
 Le Sceau du Silence avale la Marque ({0}). Encore {1}.	Il Sigillo del Silenzio ingoia il Marchio ({0}). Ancora {1}.
 Les Marques de {0} sont effacées.	I Marchi di {0} sono cancellati.
-Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	Assalto generale: appena un angelo è stato marchiato da tutti gli eroi in piedi, perde {0} % dei suoi PV ({1} % per un boss), è stordito per un turno, e ogni eroe pesca {2} carta e ottiene {3} energia. Poi bisogna marchiarlo di nuovo.
+Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	Assalto generale: appena un angelo è stato marchiato da tutti gli eroi in piedi, perde {0}% dei suoi PV ({1}% per un boss), è stordito per un turno, e ogni eroe pesca {2} carta e ottiene {3} energia. Poi bisogna marchiarlo di nuovo.
 ASSAUT GÉNÉRAL sur {0} : {1} dégâts. Chaque héros pioche {2} carte et gagne {3} énergie.	ASSALTO GENERALE su {0}: {1} danni. Ogni eroe pesca {2} carta e ottiene {3} energia.
 
 # ArcanaComplots.cs
@@ -678,7 +678,7 @@ Retire les Malédictions de la main d'un allié. {1} Armure, +5 par carte retir�
 Denier du Culte	Obolo del Culto
 TOUS les héros gagnent {0} Armure, +1 par carte que toute la table a jouée ce tour.	TUTTI gli eroi ottengono {0} Armatura, +1 per ogni carta giocata da tutto il tavolo in questo turno.
 Extrême-Onction	Estrema Unzione
-Veille. Relève un héros tombé avec 30 % de ses PV. Mue.	Veglia. Rialza un eroe caduto con il 30 % dei suoi PV. Muta.
+Veille. Relève un héros tombé avec 30 % de ses PV. Mue.	Veglia. Rialza un eroe caduto con il 30% dei suoi PV. Muta.
 Ferveur	Fervore
 Un allié gagne {0} Force pour le combat. Mue.	Un alleato ottiene {0} Forza per il combattimento. Muta.
 Silence dans les Rangs	Silenzio nei Ranghi
@@ -846,17 +846,17 @@ Les Roues du Trône	Le Ruote del Trono
 Sans Père ni Mère	Senza Padre né Madre
 Efface toutes les Marques et ton Affaibli. Mue.	Cancella tutti i Marchi e il tuo Indebolito. Muta.
 Bénir les anges	Benedire gli angeli
-Au prochain combat, les anges ont 15 % de PV en plus.	Al prossimo combattimento, gli angeli hanno il 15 % di PV in più.
+Au prochain combat, les anges ont 15 % de PV en plus.	Al prossimo combattimento, gli angeli hanno il 15% di PV in più.
 Aiguiser les plumes	Affilare le piume
 Au prochain combat, chaque ange frappe plus fort (+1 Force).	Al prossimo combattimento, ogni angelo colpisce più forte (+1 Forza).
 Appeler un Choriste	Chiamare un Corista
 Au prochain combat, un Choriste de plus attend la table.	Al prossimo combattimento, un Corista in più aspetta il tavolo.
 Sacrer le gardien	Consacrare il guardiano
-Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	Il prossimo élite o boss ha il 20 % di PV in più e inizia con 25 Armatura.
+Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	Il prossimo élite o boss ha il 20% di PV in più e inizia con 25 Armatura.
 Une Voix de plus	Una Voce in più
 Au prochain combat, tu as une Voix de plus.	Al prossimo combattimento, hai una Voce in più.
 Sceau de Chair	Sigillo di Carne
-Au combat final, Melchisedec a 10 % de PV en plus.	Al combattimento finale, Melchisedec ha il 10 % di PV in più.
+Au combat final, Melchisedec a 10 % de PV en plus.	Al combattimento finale, Melchisedec ha il 10% di PV in più.
 Sceau de Colère	Sigillo di Collera
 Au combat final, Melchisedec commence avec +1 Force.	Al combattimento finale, Melchisedec inizia con +1 Forza.
 Sceau de Hâte	Sigillo di Fretta
@@ -872,7 +872,7 @@ Que ce combat dure au moins 7 tours (9 contre un élite ou un boss).	Che questo 
 La Sourdine	La Sordina
 Qu'aucun Assaut général n'éclate pendant ce combat.	Che nessun Assalto generale scoppi in questo combattimento.
 La Saignée	Il Salasso
-Que la table perde au moins 30 % de ses PV pendant ce combat.	Che il tavolo perda almeno il 30 % dei suoi PV in questo combattimento.
+Que la table perde au moins 30 % de ses PV pendant ce combat.	Che il tavolo perda almeno il 30% dei suoi PV in questo combattimento.
 L'Indemne	L'Illeso
 Finis ce combat en meilleur état que tous les autres.	Finisci questo combattimento in condizioni migliori di tutti gli altri.
 Une balance géante. Un écriteau : « Un caillou chacun. Je n'aime que la justice. »	Una bilancia gigante. Un cartello: «Un sasso a testa. Amo solo la giustizia.»
@@ -933,7 +933,7 @@ La fiole de droite	La fiala di destra
 Le Tour de Garde	Il Turno di Guardia
 La nuit tombe d'un coup. L'un veille, les autres dorment. Choisissez à qui tourner le dos.	La notte cade di colpo. Uno veglia, gli altri dormono. Scegliete a chi voltare le spalle.
 Désigner qui monte la garde	Designare chi monta la guardia
-Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	Gli altri dormono e ottengono 20 PV a testa. Lui non ottiene nulla.
+Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	Gli altri dormono e ottengono 20 PV a testa. Chi veglia non ottiene nulla.
 Au matin, rien n'a l'air d'avoir bougé.	Al mattino, nulla sembra essersi mosso.
 Le Reliquaire	Il Reliquiario
 Un reliquaire énorme, un loquet d'enfant. Une seule patte y passe.	Un reliquiario enorme, un chiavistello da bambino. Ci passa una zampa sola.
@@ -964,7 +964,7 @@ Le tronc reste fermé. Quelque part, une paupière s'ouvre.	La cassetta resta ch
 Le Pari	La Scommessa
 Devant la porte, un chat tient les paris : « Je dis que vous n'y arriverez pas. »	Davanti alla porta, un gatto raccoglie scommesse: «Io dico che non ce la fate.»
 Tenir le Pari	Accettare la Scommessa
-Les anges du prochain combat ont +25 % de PV et +15 % de dégâts. Si vous gagnez, chacun gagne 20 pièces et de meilleurs souvenirs.	Gli angeli del prossimo combattimento hanno +25 % PV e +15 % danni. Se vincete, ognuno ottiene 20 monete e souvenir migliori.
+Les anges du prochain combat ont +25 % de PV et +15 % de dégâts. Si vous gagnez, chacun gagne 20 pièces et de meilleurs souvenirs.	Gli angeli del prossimo combattimento hanno +25% PV e +15% danni. Se vincete, ognuno ottiene 20 monete e souvenir migliori.
 Le chat note quelque chose et sourit.	Il gatto annota qualcosa e sorride.
 Passer	Passare
 Le chat range son carnet.	Il gatto ripone il taccuino.
@@ -1225,7 +1225,7 @@ Il ne trouve qu'une boîte de pâté, et un code secret qui ouvre la boîte.	Tro
 À la fin de ton tour, gagne {0} Armure.	Alla fine del tuo turno, ottieni {0} Armatura.
 À la fin de ton tour, gagne une Armure égale à ta Forge.	Alla fine del tuo turno, ottieni Armatura pari alla tua Forgia.
 À la fin de ton tour, gagne une Armure égale à la moitié de ta Forge.	Alla fine del tuo turno, ottieni Armatura pari alla metà della tua Forgia.
-À la fin de ton tour, gagne une Armure égale à {0} % de ta Forge.	Alla fine del tuo turno, ottieni Armatura pari al {0} % della tua Forgia.
+À la fin de ton tour, gagne une Armure égale à {0} % de ta Forge.	Alla fine del tuo turno, ottieni Armatura pari al {0}% della tua Forgia.
 En secret, chacun tend son pain à un autre, qui gagne {0} PV. Le possédé peut empoisonner le sien : il fait perdre {1} PV. On saura qui l'a mangé, jamais qui l'a tendu.	In segreto, ognuno porge il suo pane a un altro, che ottiene {0} PV. Il posseduto può avvelenare il suo: fa perdere {1} PV. Si saprà chi l'ha mangiato, mai chi l'ha porto.
 Celui qui le reçoit perd {0} PV au lieu d'en gagner {1}.	Chi lo riceve perde {0} PV invece di ottenerne {1}.
 
@@ -1315,13 +1315,13 @@ L'œil s'est ouvert. Personne ne sait que c'était toi.	L'occhio si è aperto. N
 double dégâts	danni doppi
 Ce tour-ci, tes coups et ceux de tes anges font double dégâts au héros visé. C'est gratuit, une seule fois.	In questo turno, i tuoi colpi e quelli dei tuoi angeli fanno danni doppi all'eroe scelto. È gratis, una volta sola.
 Il les a regardés pendant toute la partie. Il sait lequel il veut.	Li ha guardati per tutta la partita. Sa quale vuole.
-Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la vie perdue. C'est gratuit, une seule fois.	Dopo il turno degli eroi, il tuo angelo più ferito, o tu, recupera il {0} % della vita persa. È gratis, una volta sola.
+Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la vie perdue. C'est gratuit, une seule fois.	Dopo il turno degli eroi, il tuo angelo più ferito, o tu, recupera il {0}% della vita persa. È gratis, una volta sola.
 On ne tue pas ce qui a encore les yeux ouverts.	Non si uccide ciò che ha ancora gli occhi aperti.
 Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.	Dopo il turno degli eroi, un angelo maggiore viene a battersi al tuo fianco. È gratis, una volta sola.
 Le dernier piège. Vous étiez déjà dedans.	L'ultima trappola. C'eravate già dentro.
 Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec perde un occhio: non avrà {0} nel combattimento finale.
 Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec ride: {0} gli torna per il combattimento finale.
-{0} % de dégâts en plus	{0} % di danni in più
+{0} % de dégâts en plus	{0}% di danni in più
 {0} tourne les yeux vers {1}.	{0} volge gli occhi verso {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	L'Occhio che colpisce si apre su {0}: in questo turno, gli angeli gli fanno {1}. Qualcuno, a questo tavolo, l'ha voluto.
 L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	L'Occhio che risveglia si apre su {0}: recupera {1} PV. Qualcuno, a questo tavolo, l'ha voluto.
@@ -1336,15 +1336,15 @@ La Couleuvre	La Biscia
 12 PV. Elle mord TOUS les anges : 3 dégâts et 1 Brûlure chacun.	12 PV. Morde TUTTI gli angeli: 3 danni e 1 Bruciatura ciascuno.
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 PV. Morde l'angelo più ferito: 7 danni e 2 Bruciature, e la sua preda è Indebolita.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} evoca {1} ({2} PV, Morso {3}).
-{0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} è nutrito: +{1} PV: +{2} Morso ({3} PV, Morso {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} ha mangiato: +{1} PV ({2} PV, Morso {3}).
-{0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} è nutrito, +{1} Morso ({2} PV, Morso {3}).
-{0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} è nutrito: +{1} Morso ({2} PV, Morso {3}).
-{0} est nourri ({1} PV, Morsure {2}).	{0} è nutrito ({1} PV, Morso {2}).
+{0} a mangé : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} ha mangiato: +{1} PV, +{2} Morso ({3} PV, Morso {4}).
+{0} a mangé : +{1} PV ({2} PV, Morsure {3}).	{0} ha mangiato: +{1} PV ({2} PV, Morso {3}).
+{0} a mangé, +{1} Morsure ({2} PV, Morsure {3}).	{0} ha mangiato, +{1} Morso ({2} PV, Morso {3}).
+{0} a mangé : +{1} Morsure ({2} PV, Morsure {3}).	{0} ha mangiato: +{1} Morso ({2} PV, Morso {3}).
+{0} a mangé ({1} PV, Morsure {2}).	{0} ha mangiato ({1} PV, Morso {2}).
 {0} mord tous les anges.	{0} morde tutti gli angeli.
 {0} mord {1}.	{0} morde {1}.
 {0} ravale {1}.	{0} ringoia {1}.
-{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	Impossibile ingoiare {0}: {1} gli strappa un Boccone.
+{0} ne passe pas dans la gueule : {1} lui arrache une Bouchée.	Impossibile ingoiare {0}: {1} ne strappa un Boccone.
 {0} avale {1} tout rond.	{0} ingoia {1} tutto intero.
 Une Bouchée arrive dans la main de {0}.	Un Boccone arriva nella mano di {0}.
 {0} avale une Bouchée : Ventre {1}.	{0} ingoia un Boccone: Ventre {1}.
@@ -1381,7 +1381,7 @@ Tous les ennemis perdent 4 Force ce tour.	Tutti i nemici perdono 4 Forza in ques
 Le Bouillon d'Onze Heures	Il Brodo delle Undici
 Pose 7 Brûlures sur un ennemi.	Mette 7 Bruciature a un nemico.
 L'Eau-de-Vie	L'Acquavite
-Relève un héros tombé à 30 % de ses PV. S'il est debout, il récupère 15 % de ses PV.	Rialza un eroe caduto al 30 % dei suoi PV. Se è in piedi, recupera il 15 % dei suoi PV.
+Relève un héros tombé à 30 % de ses PV. S'il est debout, il récupère 15 % de ses PV.	Rialza un eroe caduto al 30% dei suoi PV. Se è in piedi, recupera il 15% dei suoi PV.
 Le Fond de Calice	Il Fondo di Calice
 Pose 2 de chacune des quatre Marques sur un ennemi : Entaille, Brûlure, Aveu et Gage.	Mette 2 di ognuno dei quattro Marchi a un nemico: Taglio, Bruciatura, Confessione e Pegno.
 Le Bis Repetita	Il Bis Repetita
@@ -1427,7 +1427,7 @@ On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour.	S
 On élit le Chef de l'étage, jusqu'à la Porte.	Si elegge il Capo del piano, fino alla Porta.
 Le mandat de {0} est fini. On élit un nouveau Chef.	Il mandato di {0} è finito. Si elegge un nuovo Capo.
 Nouvel étage : on élit son Chef, jusqu'à la Porte. {0} a été Chef de l'étage d'avant : il ne peut pas l'être tout de suite.	Nuovo piano: si elegge il suo Capo, fino alla Porta. {0} era Capo del piano prima: non può esserlo subito.
-Le Conclave : on revote pour le Chef de l'étage. {0} reste Chef si vous votez pour lui, ou en cas d'égalité.	Il Conclave: si rivota per il Capo del piano. {0} resta Capo se votate per lui, o in caso di parità.
+Le Conclave : on revote pour le Chef de l'étage. {0} reste Chef si vous votez pour lui, ou en cas d'égalité.	Il Conclave: si rivota per il Capo del piano. {0} resta in carica se votate così, o in caso di parità.
 Les votes : {0}.	I voti: {0}.
 Fumée blanche. {0} tombe : {1} est Chef de l'étage, jusqu'à la Porte.	Fumata bianca. {0} cade: {1} è Capo del piano, fino alla Porta.
 Fumée blanche : {0} tombe, {1} est Chef de l'étage jusqu'à la Porte.	Fumata bianca: {0} cade, {1} è Capo del piano fino alla Porta.
@@ -1468,7 +1468,7 @@ La Pesée	La Pesata
 Le Flair	Il Fiuto
 La Piste	La Pista
 Le Témoin	Il Testimone
-Un billet glissé sous ta porte, sans signature. 	Un biglietto infilato sotto la tua porta, senza firma.
+Un billet glissé sous ta porte, sans signature. 	Un biglietto infilato sotto la tua porta, senza firma. 
 Retoucher	Ritoccare
 Choisis un joueur : cette nuit, ses fiches mentiront pour t'écarter. La table saura qu'une fiche est retouchée, pas laquelle.	Scegli un giocatore: stanotte le sue schede mentiranno per scagionarti. Il tavolo saprà che una scheda è ritoccata, non quale.
 Pain	Pane
@@ -1652,7 +1652,7 @@ Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans
 # ArcanaGame.Eyes.cs
 Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien.	Sulla mappa: un mistero vicino (o il Tesoro) è rovinato, il tavolo ci perde dei PV. Non vede nulla.
 Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.	Sulla mappa: una casella vicina ha una trappola. Nasconde un angelo maggiore in più nel combattimento, o un mistero (o il Tesoro) rovinato. Il tavolo non vede nulla.
-S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	Se era davvero posseduto, la sua borsa segreta perde 1 Decima (bene per il tavolo). Se era innocente, la borsa del posseduto guadagna 1 Decima (bene per Melchisedec).
+S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	Se era davvero posseduto, la sua borsa segreta perde 1 Decima (bene per il tavolo). Se era innocente, la borsa del posseduto guadagna 1 Decima (bene per Melchisedec). 
 et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	e il tavolo legge solo «Qualcuno ha pagato la Decima», proprio come per un acquisto normale del posseduto. Il malus non indica quindi nessuno.
 et la table ne sait pas pourquoi. Le malus ne désigne donc personne.	e il tavolo non sa perché. Il malus non indica quindi nessuno.
 Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme	Posseduto, può trovarlo «vuoto»: gli costa 1 Decima, e siccome
@@ -1686,9 +1686,9 @@ Tu n'hérites pas des restes : trois yeux, la Porte, tout est à toi, comme au p
 aucun œil ouvert	nessun occhio aperto
 un œil ouvert	un occhio aperto
 En combat : ce tour-ci, les anges font double dégâts au héros choisi. La table le voit, sans savoir qui l'a voulu.	In combattimento: in questo turno, gli angeli fanno danni doppi all'eroe scelto. Il tavolo lo vede, senza sapere chi l'ha voluto.
-En combat : ce tour-ci, les anges font {0} % de dégâts en plus au héros choisi. La table le voit, sans savoir qui l'a voulu.	In combattimento: in questo turno, gli angeli fanno il {0} % di danni in più all'eroe scelto. Il tavolo lo vede, senza sapere chi l'ha voluto.
+En combat : ce tour-ci, les anges font {0} % de dégâts en plus au héros choisi. La table le voit, sans savoir qui l'a voulu.	In combattimento: in questo turno, gli angeli fanno il {0}% di danni in più all'eroe scelto. Il tavolo lo vede, senza sapere chi l'ha voluto.
 En combat : un ange au choix regagne la moitié de la vie qu'il a perdue.	In combattimento: un angelo a scelta recupera metà della vita che ha perso.
-En combat : un ange au choix regagne {0} % de la vie qu'il a perdue.	In combattimento: un angelo a scelta recupera il {0} % della vita che ha perso.
+En combat : un ange au choix regagne {0} % de la vie qu'il a perdue.	In combattimento: un angelo a scelta recupera il {0}% della vita che ha perso.
 Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisedec aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	I tuoi tre occhi, ognuno una volta per piano: l'Occhio che colpisce e l'Occhio che risveglia in combattimento, l'Occhio che intrappola sulla mappa. Il tavolo vede l'effetto, mai chi. Un occhio rimasto chiuso alla Porta è perso per il piano. Se sei smascherato, Melchisedec avrà un occhio in meno nel combattimento finale; se un innocente è condannato, lo ritrova. Una volta, puoi spostare la Porta.
 Tu portes Melchisedec. {0}	Porti Melchisedec. {0}
 {0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0} si riapre: Melchisedec potrà usarlo ancora una volta su questo piano.
@@ -1914,9 +1914,9 @@ Tu regagnes {0} PV.	Recuperi {0} PV.
 Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Ognuno sceglie per sé, in segreto. A chi crede, lui giura una distanza al tavolo, vera una volta su due. Si saprà quanti hanno creduto, mai chi.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Il Paradiso ha {0} piani. Ognuno ha la sua Porta sorvegliata. In cima, Melchisedec.
 Étage {0} sur {1} : {2}.	Piano {0} di {1}: {2}.
-Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Davanti alla Porta del piano: {0}. La Notte l'ha nutrito: +{1} % di PV.
+Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Davanti alla Porta del piano: {0}. La Notte l'ha nutrito: +{1}% di PV.
 Le Gardien tombé dit vrai : la Porte est à {0} d'ici.	Il Guardiano caduto dice il vero: la Porta è a {0} da qui.
-Il a eu le temps de se préparer : +{0} % de PV.	Ha avuto il tempo di prepararsi: +{0} % di PV.
+Il a eu le temps de se préparer : +{0} % de PV.	Ha avuto il tempo di prepararsi: +{0}% di PV.
 {0} pas	{0} [passo|passi]
 {0}. {1} est Chef.	{0}. {1} è il Capo.
 {0} se penche sur la boule de voyance.	{0} si china sulla sfera di cristallo.
@@ -1935,17 +1935,17 @@ Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} ca
 Le bras de {0}	Il braccio di {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Un ceppo. Chi dà il braccio non ha più energia un turno su due. In cambio, ognuno riceve una reliquia e {0} carte migliorate.
 La cloche sonne : la Porte a bougé de {0} cases.	Suona la campana: la Porta si è spostata di {0} caselle.
-Chacun perd {0} PV. Melchisedec aura {1} % de PV en plus au combat final.	Ognuno perde {0} PV. Melchisedec avrà il {1} % di PV in più nel combattimento finale.
+Chacun perd {0} PV. Melchisedec aura {1} % de PV en plus au combat final.	Ognuno perde {0} PV. Melchisedec avrà il {1}% di PV in più nel combattimento finale.
 Le possédé avait gâté cette case. {0}	Il posseduto aveva rovinato questa casella. {0}
 Un coffre ! Chacun gagne {0} PV, et la table reçoit une relique.	Un forziere! Ognuno ottiene {0} PV, e il tavolo riceve una reliquia.
 Une source tiède. {0} y plonge l'épaule.	Una sorgente tiepida. {0} ci immerge la spalla.
 Ton objectif secret : {0}. {1}	Il tuo obiettivo segreto: {0}. {1}
-Les Autels et la Nuit : Melchisedec a {0} % de PV en plus.	Gli Altari e la Notte: Melchisedec ha il {0} % di PV in più.
-Les AutelsLa Nuit : Melchisedec a {0} % de PV en plus.	Gli Altari, la Notte: Melchisedec ha il {0} % di PV in più.
-Les Autels : Melchisedec a {0} % de PV en plus.	Gli Altari: Melchisedec ha il {0} % di PV in più.
- et la Nuit : Melchisedec a {0} % de PV en plus.	 e la Notte: Melchisedec ha il {0} % di PV in più.
-La Nuit : Melchisedec a {0} % de PV en plus.	La Notte: Melchisedec ha il {0} % di PV in più.
- : Melchisedec a {0} % de PV en plus.	: Melchisedec ha il {0} % di PV in più.
+Les Autels et la Nuit : Melchisedec a {0} % de PV en plus.	Gli Altari e la Notte: Melchisedec ha il {0}% di PV in più.
+Les AutelsLa Nuit : Melchisedec a {0} % de PV en plus.	Gli Altari, la Notte: Melchisedec ha il {0}% di PV in più.
+Les Autels : Melchisedec a {0} % de PV en plus.	Gli Altari: Melchisedec ha il {0}% di PV in più.
+ et la Nuit : Melchisedec a {0} % de PV en plus.	 e la Notte: Melchisedec ha il {0}% di PV in più.
+La Nuit : Melchisedec a {0} % de PV en plus.	La Notte: Melchisedec ha il {0}% di PV in più.
+ : Melchisedec a {0} % de PV en plus.	: Melchisedec ha il {0}% di PV in più.
 {0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} porta la corona: +{1} PV max, una cura completa e un pacchetto di carte.
 La table fouille la malle : une carte pour chacun, au choix.	Il tavolo fruga nel baule: una carta per ognuno, a scelta.
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0} dà il suo braccio: non avrà più energia un turno su due. Una casella nascosta fa ricrescere le braccia.
@@ -1984,7 +1984,7 @@ trois fioles	tre fiale
 trois pains	tre pani
 trois lézards	tre lucertole
 Un lézard dans le Manchot : le prochain qui tire le bras sera mordu. Pas toi.	Una lucertola nel Monco: il prossimo che tira il braccio sarà morso. Non tu.
-Tu tires de la patte qui te reste. 	Tiri con la zampa che ti resta.
+Tu tires de la patte qui te reste. 	Tiri con la zampa che ti resta. 
 Trois pains. Une tartine tiède. Tu n'avais pas faim, tu la manges quand même.	Tre pani. Una fetta tiepida. Non avevi fame, la mangi lo stesso.
 Deux yeux. Le troisième regardait ailleurs. Il te rend ta pièce.	Due occhi. Il terzo guardava altrove. Ti rende la moneta.
 Deux pareils. Il te rend ta pièce. Elle est tiède.	Due uguali. Ti rende la moneta. È tiepida.
@@ -2136,7 +2136,7 @@ La table : {0} dégâts en un seul tour.	Il tavolo: {0} danni in un solo turno.
 {0} : Dîme à {1}, jamais pris.	{0}: Decima a {1}, senza farsi beccare.
 Plus gros coup : {0}, par {1}.	Colpo più forte: {0}, di {1}.
 Plus long enchaînement : ×{0}, par {1}.	Concatenazione più lunga: ×{0}, di {1}.
-Un souvenir te revient : « {0} ». {1}	Ti spetta un souvenir: «{0}». {1}
+Un souvenir te revient : « {0} ». {1}	Un ricordo ti ritorna: «{0}». {1}
 Chacun ramasse {0} pièces.	Ognuno raccoglie {0} monete.
 {0} trouve une fiole : « {1} ». {2}	{0} trova una fiala: «{1}». {2}
 {0} trouve « {1} », ses poches sont pleines : elle va à {2}. {3}	{0} trova «{1}», le sue tasche sono piene: va a {2}. {3}
@@ -2351,7 +2351,7 @@ va souffler une bulle de {0} sur {1}	soffierà una bolla da {0} su {1}
 va devenir Glissant ({0})	diventerà Scivoloso ({0})
 va faire de {0} sa Proie (+{1} par coup)	farà di {0} la sua Preda (+{1} a colpo)
 ouvre l'Œil qui frappe sur {0} : ses coups lui font double dégâts ce tour	apre l'Occhio che colpisce su {0}: i suoi colpi gli fanno danni doppi in questo turno
-va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera {0} % de la vie perdue	aprirà l'Occhio che risveglia: lui, o l'angelo più ferito al suo fianco, recupererà il {0} % della vita persa
+va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera {0} % de la vie perdue	aprirà l'Occhio che risveglia: lui, o l'angelo più ferito al suo fianco, recupererà il {0}% della vita persa
 {0} va gagner {1} d'Armure et {2} Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend {3} à son auteur.	{0} otterrà {1} Armatura e {2} Aculei. Fino al suo prossimo turno, ogni Attacco che lo tocca rende {3} al suo autore.
 {0} va frapper {1} : {2}. L'Armure encaisse d'abord. Puis il gagne {3} de Force pour tout le combat.	{0} colpirà {1}: {2}. L'Armatura assorbe per prima. Poi ottiene {3} Forza per tutto il combattimento.
 {0} va frapper {1} : {2}. Le coup est doublé si {3} n'a aucune Armure quand il tombe : même un peu d'Armure le ramène à {4}.	{0} colpirà {1}: {2}. Il colpo raddoppia se {3} non ha Armatura quando cade: anche solo un po' di Armatura lo riporta a {4}.
@@ -2365,8 +2365,8 @@ va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, 
 {0} va faire de {1} sa Proie : chacun de ses coups lui fera +{2} dégâts, jusqu'à ce qu'il en choisisse une autre.	{0} farà di {1} la sua Preda: ogni suo colpo gli farà +{2} danni, finché non ne sceglie un'altra.
 {0} va rejouer la carte qu'il a posée juste avant celle-ci, sur la même cible.	{0} rigiocherà la carta che ha posato subito prima di questa, sullo stesso bersaglio.
 {0} a ouvert l'Œil qui frappe sur {1} : ce tour-ci, ses coups et ceux de ses anges lui font double dégâts.	{0} ha aperto l'Occhio che colpisce su {1}: in questo turno, i suoi colpi e quelli dei suoi angeli gli fanno danni doppi.
-{0} a ouvert l'Œil qui frappe sur {1} : ce tour-ci, ses coups et ceux de ses anges lui font {2} % de dégâts en plus.	{0} ha aperto l'Occhio che colpisce su {1}: in questo turno, i suoi colpi e quelli dei suoi angeli gli fanno il {2} % di danni in più.
-{0} va ouvrir l'Œil qui réveille après votre tour : lui, ou son ange le plus blessé, regagnera {1} % de la vie perdue.	{0} aprirà l'Occhio che risveglia dopo il vostro turno: lui, o il suo angelo più ferito, recupererà il {1} % della vita persa.
+{0} a ouvert l'Œil qui frappe sur {1} : ce tour-ci, ses coups et ceux de ses anges lui font {2} % de dégâts en plus.	{0} ha aperto l'Occhio che colpisce su {1}: in questo turno, i suoi colpi e quelli dei suoi angeli gli fanno il {2}% di danni in più.
+{0} va ouvrir l'Œil qui réveille après votre tour : lui, ou son ange le plus blessé, regagnera {1} % de la vie perdue.	{0} aprirà l'Occhio che risveglia dopo il vostro turno: lui, o il suo angelo più ferito, recupererà il {1}% della vita persa.
 Dès qu'il lui reste {0} PV ou moins, il est saisi : il tombe.	Appena gli restano {0} PV o meno, è pignorato: cade.
 À la fin de son tour, il prend {0} dégâts (l'Armure encaisse d'abord), puis la Brûlure baisse de 1.	Alla fine del suo turno, subisce {0} danni (l'Armatura assorbe per prima), poi la Bruciatura cala di 1.
 À la fin de son tour, il prend {0} dégât (l'Armure encaisse d'abord), puis la Brûlure baisse de 1.	Alla fine del suo turno, subisce {0} danno (l'Armatura assorbe per prima), poi la Bruciatura cala di 1.
@@ -2579,7 +2579,7 @@ Peau de Chagrin	La Pelle di Zigrino
 Lové	Acciambellata
 {0} Armure. Ton familier gagne {1} PV. Sans familier, invoque une Couleuvre.	{0} Armatura. Il tuo famiglio ottiene {1} PV. Senza famiglio, evoca una Biscia.
 L'Encensoir	Il Turibolo
-Chaque carte que tu Mues pose {p} Brûlures sur TOUS les anges.	Ogni carta che fai Mutare mette {p} Bruciature su TUTTI gli angeli.
+Chaque carte que tu Mues pose {p} Brûlures sur TOUS les anges.	Ogni carta di cui fai la Muta mette {p} Bruciature su TUTTI gli angeli.
 Faux-Fuyant	Scappatoia
 {0} dégâts, +4 par Glissant.	{0} danni, +4 per Scivoloso.
 Coin de Pêche	Angolo di Pesca
@@ -2739,7 +2739,7 @@ L'Allumette Mouillée	Il Fiammifero Bagnato
 Au début de chaque combat, pose 2 Brûlures sur chaque ennemi.	All'inizio di ogni combattimento, metti 2 Bruciature su ogni nemico.
 La Vieille Peau	La Vecchia Pelle
 L'Œuf de Coq	L'Uovo di Gallo
-La première carte que tu Mues à chaque tour te fait piocher 1 carte de plus.	La prima carta che fai Mutare a ogni turno ti fa pescare 1 carta in più.
+La première carte que tu Mues à chaque tour te fait piocher 1 carte de plus.	La prima carta di cui fai la Muta a ogni turno ti fa pescare 1 carta in più.
 La Cloche Fêlée	La Campana Incrinata
 +1 énergie à chaque tour. À chaque combat, un Stigmate va dans la pioche d'un allié au hasard.	+1 energia a ogni turno. In ogni combattimento, uno Stigma va nel mazzo di pesca di un alleato a caso.
 La Part du Lion	La Parte del Leone
@@ -3767,7 +3767,7 @@ Une fiole arrive · {0}	Arriva una fiala · {0}
 
 # CombatScreen.Flow.cs
 UN SOUVENIR TE REVIENT	UN RICORDO TI RITORNA
-Un souvenir te revient : 	Ti torna in mente un souvenir: 
+Un souvenir te revient : 	Un ricordo ti ritorna: 
 Intention	Intenzione
 Gueule	Fauci
 Intentions	Intenzioni
@@ -5883,6 +5883,17 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+{0} est Chef.	{0} è il Capo.
+{0} : {1} PV laissés aux anges.	{0}: {1} PV lasciati agli angeli.
+{0} : {1} dégâts en tout.	{0}: {1} danni in tutto.
+{0} subit {1} ({2} parés).	{0} subisce {1} ({2} [parato|parati]).
+{0} frappe {1} : {2} ({3} parés).	{0} colpisce {1}: {2} ({3} [parato|parati]).
+{0} se pique sur {1} : {2} ({3} parés).	{0} si punge su {1}: {2} ({3} [parato|parati]).
+Un souvenir te revient	Un ricordo ti ritorna
+{0} souffle une bulle de {1} sur tous les anges : elle éclatera au début de son prochain tour.	{0} soffia una bolla da {1} su tutti gli angeli: scoppierà all'inizio del suo prossimo turno.
+{0} pièces pour chacun.	{0} monete per ognuno.
+Deux fois : {0} pièces pour chacun.	Due volte: {0} monete per ognuno.
+{0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} ha mangiato: +{1} PV, +{2} Morso ({3} PV, Morso {4}).
 Chambre 145	Camera 145
 Dernier étage	Ultimo piano
 Il reste toujours un reste	Resta sempre un resto
@@ -6345,7 +6356,7 @@ Bêta {0}	Beta {0}
 Assiette Volante	Piatto Volante
 Concert de Barreaux	Concerto di Sbarre
 Le Parloir	Il Parlatorio
-TOUS tes alliés gagnent {0} Armure.	TUTTI i tuoi alleati guadagnano {0} Armatura.
+TOUS tes alliés gagnent {0} Armure.	TUTTI i tuoi alleati ottengono {0} Armatura.
 Il se bat depuis sa cellule avec les cartes de la prison. Rien ne l'atteint, ni ange ni allié. Il sort avec la clé, ou à l'étage suivant.	Combatte dalla sua cella con le carte della prigione. Niente lo raggiunge, né angeli né alleati. Esce con la chiave, o al piano successivo.
 En prison	In prigione
 La prison de Guantanamen	La prigione di Guantanamen

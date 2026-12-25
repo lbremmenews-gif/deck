@@ -367,7 +367,7 @@ va engourdir toute la table ({0} énergie de moins chacun)	将使全桌麻木（
 {0} termine son tour.	{0}结束回合。
 {0} reprend son tour.	{0}继续回合。
 La Brûlure ronge {0} : {1}.	灼烧啃噬{0}：{1}。
-{0} est saisi : ses PV sont descendus à son Gage.	{0}被收押：生命已降至其抵押值。
+Saisie ! {0} tombe : ses PV sont descendus à son Gage.	{0}被收押：生命已降至其抵押值。
 -{0} : {1} alliés ont déjà attaqué ce tour.	-{0}：本回合已有{1}位盟友攻击过。
 -{0} : {1} allié a déjà attaqué ce tour.	-{0}：本回合已有{1}位盟友攻击过。
 -{0} : cartes Muées par la table dans ce combat.	-{0}：本场战斗全桌蜕皮的牌。
@@ -376,7 +376,7 @@ La Brûlure ronge {0} : {1}.	灼烧啃噬{0}：{1}。
 +1 : {0} (les Attaques coûtent 1 de plus ce tour).	+1：{0}（本回合攻击费用+1）。
 +1 : {0} (les Parades coûtent 1 de plus ce tour).	+1：{0}（本回合防御费用+1）。
  sur {0}	，目标{0}
-{0} joue {1}.	{0}打出{1}。
+{0} joue {1}.	{0}打出“{1}”。
 {0} gagne un pouvoir : {1}.	{0}获得一项能力：{1}。
 {0} est rodée : elle est améliorée pour le reste de la partie.	{0}已磨合：在本局余下时间内升级。
 {0} passe dans la main de {1}.	{0}传到{1}手中。
@@ -402,11 +402,11 @@ Au prochain tour, on piochera {0} carte(s) de plus.	下回合多抽{0}张牌。
 {0} perd {1} PV : le rayon passe à travers son Armure.	{0}失去{1}点生命：光束穿透护甲。
 {0} est trop lourd pour le rayon : il est Affaibli ({1}).	{0}太重，光束抬不动：陷入虚弱（{1}）。
 {0} est soulevé du sol : il perd son prochain coup.	{0}被抬离地面：失去下一次攻击。
-La Sonde montre la main de {0} : rien.	探测器展示{0}的手牌：空空如也。
+La Sonde montre la main de {0} : rien.	探针显示{0}的手牌：空空如也。
 La Sonde montre la main de {0} : {1}.	探针显示{0}的手牌：{1}。
 Le Signal : {0} reçoit les quatre Marques d'un coup.	信号：{0}一次受到四种印记。
 {0} se relève.	{0}重新站起。
-{0} défausse {1}.	{0}弃掉{1}。
+{0} défausse {1}.	{0}弃掉“{1}”。
 Ruse : {0} se joue toute seule.	诡计：{0}自动打出。
 La peau repousse : {0} cartes Muées reviennent dans le jeu de {1}.	皮又长出来了：{0}张蜕皮的牌回到{1}的牌组。
 La peau repousse : {0} cartes Muées revient dans le jeu de {1}.	皮又长出来了：{0}张蜕皮的牌回到{1}的牌组。
@@ -931,7 +931,7 @@ La fiole de droite	右边那瓶
 Le Tour de Garde	守夜轮值
 La nuit tombe d'un coup. L'un veille, les autres dorment. Choisissez à qui tourner le dos.	夜幕骤降。一人守夜，其余睡觉。选好把后背交给谁。
 Désigner qui monte la garde	选出守夜人
-Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	其他人睡觉，各获得20点生命。他什么也得不到。
+Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	其他人睡觉，各获得20点生命。守夜的人什么也得不到。
 Au matin, rien n'a l'air d'avoir bougé.	早上，一切似乎都没动过。
 Le Reliquaire	圣物箱
 Un reliquaire énorme, un loquet d'enfant. Une seule patte y passe.	巨大的圣物箱，孩子用的小插销。只伸得进一只爪子。
@@ -995,7 +995,7 @@ La porte au néon	霓虹灯门
 Le néon grésille. C'est la seule lumière qui tremble.	霓虹灯滋滋作响。只有这盏灯在闪。
 La porte entrouverte	虚掩的门
 Quelqu'un l'a laissée comme ça. Ou quelque chose.	有人把它留成这样。或者是别的什么。
-La porte SORTIE	“出口”之门
+La porte SORTIE	出口之门
 Un panneau vert. La flèche montre le mur.	绿色指示牌。箭头指着墙。
 L'Enlèvement	绑架
 La nuit devient verte. Une lumière descend, large comme un seul d'entre vous.	夜色变绿。一道光降下来，只够罩住你们中的一个。
@@ -1333,15 +1333,15 @@ La Couleuvre	游蛇
 12 PV. Elle mord TOUS les anges : 3 dégâts et 1 Brûlure chacun.	12点生命。撕咬所有天使：各受3点伤害和1层灼烧。
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18点生命。撕咬受伤最重的天使：7点伤害和2层灼烧，并使猎物虚弱。
 {0} invoque {1} ({2} PV, Morsure {3}).	{0}召唤{1}（{2}点生命，撕咬{3}）。
-{0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0}得到喂养：+{1}生命，+{2}撕咬（{3}点生命，撕咬{4}）。
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0}得到喂养：+{1}生命（{2}点生命，撕咬{3}）。
-{0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0}得到喂养，+{1}撕咬（{2}点生命，撕咬{3}）。
-{0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0}得到喂养：+{1}撕咬（{2}点生命，撕咬{3}）。
-{0} est nourri ({1} PV, Morsure {2}).	{0}得到喂养（{1}点生命，撕咬{2}）。
+{0} a mangé : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0}得到喂养：+{1}生命，+{2}撕咬（{3}点生命，撕咬{4}）。
+{0} a mangé : +{1} PV ({2} PV, Morsure {3}).	{0}得到喂养：+{1}生命（{2}点生命，撕咬{3}）。
+{0} a mangé, +{1} Morsure ({2} PV, Morsure {3}).	{0}得到喂养，+{1}撕咬（{2}点生命，撕咬{3}）。
+{0} a mangé : +{1} Morsure ({2} PV, Morsure {3}).	{0}得到喂养：+{1}撕咬（{2}点生命，撕咬{3}）。
+{0} a mangé ({1} PV, Morsure {2}).	{0}得到喂养（{1}点生命，撕咬{2}）。
 {0} mord tous les anges.	{0}撕咬所有天使。
 {0} mord {1}.	{0}撕咬{1}。
 {0} ravale {1}.	{0}把{1}吞了回去。
-{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	{0}太大，吞不下：{1}撕下一口。
+{0} ne passe pas dans la gueule : {1} lui arrache une Bouchée.	{0}太大，吞不下：{1}撕下一口。
 {0} avale {1} tout rond.	{0}把{1}整个吞下。
 Une Bouchée arrive dans la main de {0}.	“一口”进入{0}的手牌。
 {0} avale une Bouchée : Ventre {1}.	{0}吞下一口：肚子{1}。
@@ -1392,7 +1392,7 @@ Un héros gagne 3 Force pour ce combat et perd 7 PV.	一名英雄在本场战斗
 L'Eau du Bain	洗澡水
 Chaque héros gagne 10 Armure. Les ennemis gagnent 1 Force pour ce combat.	每名英雄获得10点护甲。敌人在本场战斗获得1点力量。
 Fiole inutilisable.	药瓶无法使用。
-{0} lance {1} sur {2}.	{0}把{1}扔向{2}。
+{0} lance {1} sur {2}.	{0}向{2}扔出“{1}”。
 {0} fait boire {1} à {2}.	{0}让{2}喝下{1}。
 {0} boit {1}.	{0}喝下{1}。
 {0} débouche {1}.	{0}打开{1}。
@@ -2129,7 +2129,7 @@ La table : {0} dégâts en un seul tour.	全桌：一回合造成{0}点伤害。
 {0} : Dîme à {1}, jamais pris.	{0}：什一税{1}，从未被抓到。
 Plus gros coup : {0}, par {1}.	最强一击：{0}，来自{1}。
 Plus long enchaînement : ×{0}, par {1}.	最长连击：×{0}，来自{1}。
-Un souvenir te revient : « {0} ». {1}	一件纪念品归你：“{0}”。{1}
+Un souvenir te revient : « {0} ». {1}	一段回忆回到你身边：“{0}”。{1}
 Chacun ramasse {0} pièces.	每人捡到{0}枚金币。
 {0} trouve une fiole : « {1} ». {2}	{0}找到一瓶药：“{1}”。{2}
 {0} trouve « {1} », ses poches sont pleines : elle va à {2}. {3}	{0}找到“{1}”，但口袋满了：转给{2}。{3}
@@ -2234,14 +2234,14 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
 {0} va glisser {1} Membres fantôme dans la défausse de chaque héros : une carte injouable qui encombre la main, puis disparaît.	{0}将把{1}张幻肢塞进每名英雄的弃牌堆：一种无法打出、占着手牌、随后消失的牌。
 {0} va glisser {1} Membre fantômes dans la défausse de chaque héros : une carte injouable qui encombre la main, puis disparaît.	{0}将把{1}张幻肢塞进每名英雄的弃牌堆：一种无法打出、占着手牌、随后消失的牌。
 {0} va glisser {1} Membre fantôme dans la défausse de chaque héros : une carte injouable qui encombre la main, puis disparaît.	{0}将把{1}张幻肢塞进每名英雄的弃牌堆：一种无法打出、占着手牌、随后消失的牌。
-{0} va gagner {1} de Force : chacun de ses coups fera {2} de plus.	{0}将获得{1}点力量：每次攻击伤害+{2}。
+{0} va gagner {1} de Force : chacun de ses coups fera {2} de plus.	{0}将获得{1}点力量：每次攻击多{2}。
 {0} va mettre {1} Stigmates dans la pioche de {2} : une carte injouable qui fait perdre 2 PV si elle est en main en fin de tour.	{0}将把{1}张圣痕放入{2}的抽牌堆：一种无法打出的牌，回合结束时若在手中则失去2点生命。
 {0} va mettre {1} Stigmate dans la pioche de {2} : une carte injouable qui fait perdre 2 PV si elle est en main en fin de tour.	{0}将把{1}张圣痕放入{2}的抽牌堆：一种无法打出的牌，回合结束时若在手中则失去2点生命。
 {0} va engourdir {1} : {2} énergie de moins au prochain tour.	{0}将使{1}麻木：下回合少{2}点能量。
 {0} va engourdir toute la table : {1} énergie de moins pour chaque héros au prochain tour.	{0}将麻痹全桌：每名英雄下回合少{1}点能量。
 {0} va perdre la moitié de sa plus grosse Marque, et il ne sera plus Affaibli ni Sapé.	{0}将失去自己最多的印记的一半，并不再虚弱或破防。
 {0} va effacer la moitié de la Marque la plus avancée posée sur lui.	{0}将清除自己身上层数最高的印记的一半。
-{0} dort. Il ne fera rien tant que personne ne le touche.	{0}在睡觉。只要没人碰他，他什么也不会做。
+{0} dort. Il ne fera rien tant que personne ne le touche.	{0}在睡觉。只要没人碰它，它什么也不会做。
 {0} secoue ses doigts : son coup de ce tour est annulé.	{0}甩了甩手指：本回合的攻击取消。
 {0} ne fera rien ce tour.	{0}本回合什么也不做。
 {0} va fermer l'écluse devant {1} : au prochain tour, ses alliés ne pourront rien jouer sur lui.	{0}将在{1}面前关上闸门：下回合盟友无法对其打出任何牌。
@@ -2258,11 +2258,11 @@ Le préféré de {0}	{0}的最爱
 {0} s'est épris de {1}. Seul debout, {2} le blesse normalement.	{0}迷上了{1}。由于只剩{2}站着，可以对他造成正常伤害。
 {0} s'est épris de {1} : il frappe {2} moitié plus fort, et {3} ne le blesse plus qu'à moitié. Il change de préféré quand un autre le blesse davantage.	{0}迷上了{1}：他对{2}的攻击强一半，而{3}只能对他造成一半伤害。若别人伤他更多，他就移情别恋。
 Le modèle de {0}	{0}的原型
-{0} est le reflet de {1} : il frappe {2} moitié plus fort, et seul {3} le blesse pleinement (les autres, à moitié).	{0}是{1}的倒影：他对{2}的攻击强一半，只有{3}能造成全额伤害（其他人减半）。
+{0} est le reflet de {1} : il frappe {2} moitié plus fort, et seul {3} le blesse pleinement (les autres, à moitié).	{0}模仿{1}：对{2}的攻击强一半，只有{3}能造成全额伤害（其他人减半）。
 Sous le regard de {0}	在{0}的注视下
 {0} a joué la première carte de ce tour : {1} frappera {2} moitié plus fort.	{0}打出了本回合第一张牌：{1}对{2}的攻击将强一半。
 L'écho de {0}	{0}的回声
-{0} a porté le plus gros coup de ce tour à {1} ({2}) : la moitié reviendra sur {3} à la fin du tour, soit {4}. Un coup plus gros prend sa place.	{0}对{1}打出了本回合最强一击（{2}）：回合结束时一半会反弹给{3}，即{4}。更强的一击会取代它。
+{0} a porté le plus gros coup de ce tour à {1} ({2}) : la moitié reviendra sur {3} à la fin du tour, soit {4}. Un coup plus gros prend sa place.	{0}对{1}打出了本回合最强一击（{2}）：回合结束时一半会反弹给{3}（{4}）。更强的一击会取代它。
 
 # ArcanaHost.cs
 Le Dos du Crapaud	蟾蜍的背
@@ -2331,7 +2331,7 @@ coupe en deux sa Marque « {0} »	将自己的“{0}”印记减半
 {0} lance la balle. Personne ne la rapporte : il n'y avait pas de carte avant elle.	{0}扔出了球。没人捡回来：之前没有牌。
 {0} lance la balle : « {1} » revient.	{0}扔出了球：“{1}”回来了。
 {0} se pique sur {1} : {2}.	{0}被{1}刺伤：{2}。
-La Brûlure ronge {0} : {1} ({2} parés).	灼烧侵蚀{0}：{1}（格挡{2}）。
+La Brûlure ronge {0} : {1} ({2} parés).	灼烧啃噬{0}：{1}（格挡{2}）。
 La bulle au-dessus de {0} éclate : {1}.	{0}头上的泡泡爆裂：{1}。
 se protège ({0}) et se couvre de Piquants ({1})	防御（{0}）并长出尖刺（{1}）
 attaque {0} pour {1} et gagne {2} Force	攻击{0}造成{1}并获得{2}点力量
@@ -2664,7 +2664,7 @@ Le Buisson Ardent : {0} agit depuis la main de {1}.	燃烧的荆棘：{0}在{1}�
 {0} forge : L'Épée gagne {1} dégâts ({2}).	{0}锻造：巨剑伤害+{1}（{2}）。
 {0} atteint la Forge maximale : « La Cuirasse » arrive dans sa main.	{0}达到最高锻造：“胸甲”加入其手牌。
 L'Épée revient dans la main de {0}.	巨剑回到{0}手中。
-{0} reçoit une copie de {1} : elle coûte 0 et disparaît à la fin du tour.	{0}获得一张{1}的复制品：费用为0，回合结束时消失。
+{0} reçoit une copie de {1} : elle coûte 0 et disparaît à la fin du tour.	{0}获得一张“{1}”的复制品：费用为0，回合结束时消失。
 {0} allume un cierge {1}.	{0}点燃一支蜡烛（{1}）。
 {0} souffle un cierge {1}.	{0}吹灭一支蜡烛（{1}）。
 {0} plante son couteau dans {1} : {2} dégâts à chaque carte qu'il joue.	{0}把刀插进{1}：其每打出一张牌造成{2}点伤害。
@@ -2787,7 +2787,7 @@ Une voix engourdit {0} : 1 énergie de moins au prochain tour.	有个声音使{0
 Une voix marque {0} : un Stigmate dans sa pioche.	有个声音烙印{0}：一张圣痕进入其抽牌堆。
 {0} va rejouer « {1} », la carte posée juste avant : {2}.	{0}将再次打出刚放下的“{1}”：{2}。
 {0} Les héros ne voient pas ce coup.	{0}英雄们看不见这一击。
-{0} Les héros sans l'Œil de Nuit ne le voient pas.	{0}没有夜眼的英雄看不见它。
+{0} Les héros sans l'Œil de Nuit ne le voient pas.	{0}没有夜眼的英雄看不见。
 Coûte {0}, moins 1 par carte Muée par la table ce combat ({1} pour l'instant).	费用为{0}，本场战斗全桌每有一张牌蜕皮-1（目前{1}张）。
 1 Entaille sur la cible par {0} Armure que tu as	你每有{0}点护甲，对目标施加1层割伤
 {0} Entailles sur la cible (1 par {1} Armure que tu as)	对目标施加{0}层割伤（你每有{1}点护甲1层）
@@ -2959,7 +2959,7 @@ La roue a fait son tour : plus personne ne peut jouer de carte ce tour.	轮子�
 Le Pendu, à l'envers	倒吊人，倒悬
 la face du Lion	狮之面
 la Braise	余烬
-{0} tamponne « REFUSÉ » sur {1} de {2} : elle coûte 1 de plus jusqu'à la fin du combat.	{0}在{2}的{1}上盖了“驳回”：直到战斗结束费用+1。
+{0} tamponne « REFUSÉ » sur {1} de {2} : elle coûte 1 de plus jusqu'à la fin du combat.	{0}在{2}的“{1}”上盖了“驳回”：直到战斗结束费用+1。
  et à 	和
 secoue ses doigts : son coup est annulé	甩了甩手指：攻击取消
 ne fait rien	什么也不做
@@ -2982,7 +2982,7 @@ Doigts levés : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3
 Poing fermé. Ce tour : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tours au plus)	握拳。本回合：{0}。{1}被囚禁：再造成{2}点伤害即可解救（最多{3}回合）
 Poing fermé. Ce tour : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tour au plus)	握拳。本回合：{0}。{1}被囚禁：再造成{2}点伤害即可解救（最多{3}回合）
 {0} a bougé le premier : les Deltas le regardent.	{0}先动了：三角们盯着看。
-Le Greffier raye {0} : elle ne reviendra pas de ce combat.	书记官划掉{0}：本场战斗不会再回来。
+Le Greffier raye {0} : elle ne reviendra pas de ce combat.	书记官划掉“{0}”：本场战斗不会再回来。
 Un œil de {0} se ferme. Il en reste {1}.	{0}的一只眼睛闭上了。还剩{1}只。
 Le dernier œil de {0} se ferme : frappez.	{0}的最后一只眼睛闭上了：动手吧。
 {0} ouvre l'œil. Il ne fallait pas.	{0}睁开了眼睛。真不该惹它的。
@@ -3007,7 +3007,7 @@ Une voix a parlé : {0} reprend du pain (+{1} Force).	有个声音说话了：{0
 {0} ferme l'écluse devant {1} : au prochain tour, il sera seul de son côté.	{0}在{1}面前关上闸门：下回合，那一侧只剩其一人。
 {0} braque sa lumière sur {1}. Sa main, à la vue de tous : rien.	{0}把灯光对准{1}。其手牌展示给所有人：空空如也。
 {0} braque sa lumière sur {1}. Sa main, à la vue de tous : {2}.	{0}把灯光对准{1}。手牌公开给所有人看：{2}。
-{0} raye une ligne à la page de {1} : {2} est perdue pour ce combat.	{0}在{1}的书页上划掉一行：{2}在本场战斗中失去。
+{0} raye une ligne à la page de {1} : {2} est perdue pour ce combat.	{0}在{1}的书页上划掉一行：“{2}”在本场战斗中失去。
 {0} tend une braise à {1}. Il faudra l'éteindre, ou toute la table brûlera.	{0}把一块炭火递给{1}。必须把它熄灭，否则全桌都会烧起来。
 {0} cherche qui désigner, et ne trouve personne.	{0}在找可以指认的人，却一个也找不到。
 {0} désigne {1} de l'Index et referme les doigts sur lui : enfermé, il ne joue plus aucune carte et ne reçoit plus aucun coup. Blessez la Main de {2} pour le libérer ; sinon elle le garde {3} tours.	{0}用食指指向{1}并合拢手指：被囚禁者不能出牌，也不会受到攻击。对神之手造成{2}点伤害即可解救；否则囚禁{3}回合。
@@ -3039,7 +3039,7 @@ sans tampon	未盖章
 Compétence	技能
 
 # Combat.cs
-{0} joue {1} sur {2}.	{0}对{2}打出{1}。
+{0} joue {1} sur {2}.	{0}对{2}打出“{1}”。
 Tour {0}.	第{0}回合。
 
 # CombatScreen.Abduction.cs
@@ -3761,7 +3761,7 @@ Une fiole arrive · {0}	药瓶到了 · {0}
 
 # CombatScreen.Flow.cs
 UN SOUVENIR TE REVIENT	一段回忆回到你身边
-Un souvenir te revient : 	一件纪念品回到你身边：
+Un souvenir te revient : 	一段回忆回到你身边：
 Intention	意图
 Gueule	血口
 Intentions	意图
@@ -5875,6 +5875,17 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+{0} est Chef.	{0}成为首领。
+{0} : {1} PV laissés aux anges.	{0}：给天使留下{1}点生命。
+{0} : {1} dégâts en tout.	{0}：共造成{1}点伤害。
+{0} subit {1} ({2} parés).	{0}受到{1}点伤害（格挡{2}）。
+{0} frappe {1} : {2} ({3} parés).	{0}攻击{1}：{2}（格挡{3}）。
+{0} se pique sur {1} : {2} ({3} parés).	{0}被{1}刺伤：{2}（格挡{3}）。
+Un souvenir te revient	一段回忆回到你身边
+{0} souffle une bulle de {1} sur tous les anges : elle éclatera au début de son prochain tour.	{0}向所有天使吹出一个{1}点的泡泡：它会在其下回合开始时爆裂。
+{0} pièces pour chacun.	每人{0}枚金币。
+Deux fois : {0} pièces pour chacun.	两次：每人{0}枚金币。
+{0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0}得到喂养：+{1}生命，+{2}撕咬（{3}点生命，撕咬{4}）。
 Chambre 145	145号房
 Dernier étage	最后一层
 Il reste toujours un reste	总有剩下的

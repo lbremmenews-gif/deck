@@ -261,7 +261,7 @@ namespace Deck.Rules.Arcana
         private void HeroSeize(HeroUnit h)
         {
             if (h == null || !h.Alive || h.Gage <= 0 || h.Hp > h.Gage) return;
-            Emit(AEvent.Seized, target: h.Id, amount: h.Gage, vfx: "saisie_heros", text: h.Name + " est saisi : ses PV sont descendus à son Gage.");
+            Emit(AEvent.Seized, target: h.Id, amount: h.Gage, vfx: "saisie_heros", text: "Saisie ! " + h.Name + " tombe : ses PV sont descendus à son Gage.");
             h.Hp = 0;
             Down(h);
         }

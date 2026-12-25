@@ -265,7 +265,7 @@ Le Blanc	The Blank
 Un coup de gomme qui marche. Derrière lui, la page est propre.	A walking eraser stroke. Behind it, the page is clean.
 Page blanche	Blank page
 Tant qu'il est debout, les intentions de tous les anges sont effacées. Seul le Hibou les lit encore.	While it stands, all angels' intents are erased. Only the Owl can still read them.
-La Tablée	The Table Guests
+La Tablée	The Dinner Party
 Élite. Les anciens possédés, assis, le couvert mis. Personne ne dit ce qu'il va faire.	Elite. The former Possessed, seated, places set. No one says what they will do.
 On se pousse	Shove over
 Chaque Voix sans auteur lui donne 2 Force. À chaque tiers de ses PV perdu, un Convive se lève de table.	Each Voice without an author gives it 2 Strength. Each time it loses a third of its HP, a Guest gets up from the table.
@@ -443,8 +443,8 @@ Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort
 Le Ciel s'impatiente : à chaque tour, chaque ange gagne {0} Force, jusqu'à la fin du combat.	Heaven grows impatient: every turn, each angel gains {0} Strength, until the end of combat.
 {0} s'impatiente (+{1} Force).	{0} grows impatient (+{1} Strength).
 Tour {0}	Turn {0}
-{0} garde {1} Armure ({2} : la moitié reste).	{0} guards {1} Block ({2}: half remains).
-{0} garde {1} Armure ({2} : tout reste).	{0} guards {1} Block ({2}: all of it remains).
+{0} garde {1} Armure ({2} : la moitié reste).	{0} keeps {1} Block ({2}: half remains).
+{0} garde {1} Armure ({2} : tout reste).	{0} keeps {1} Block ({2}: all of it remains).
 {0} n'a qu'un bras : il n'a aucune énergie ce tour.	{0} has only one arm: they have no energy this turn.
 {0} gagne {1} énergie (Chandelier : 2 cartes Veille gardées).	{0} gains {1} energy (Candelabrum: 2 Vigil cards kept).
 {0} cache ses intentions.	{0} hides its intents.
@@ -463,7 +463,7 @@ va engourdir toute la table ({0} énergie de moins chacun)	will numb the whole t
 {0} termine son tour.	{0} ends its turn.
 {0} reprend son tour.	{0} takes back their turn.
 La Brûlure ronge {0} : {1}.	The Burn gnaws at {0}: {1}.
-{0} est saisi : ses PV sont descendus à son Gage.	{0} is seized: its HP have dropped to its Pledge.
+Saisie ! {0} tombe : ses PV sont descendus à son Gage.	{0} is seized: its HP have dropped to its Pledge.
 -{0} : {1} alliés ont déjà attaqué ce tour.	-{0}: {1} allies have already attacked this turn.
 -{0} : {1} allié a déjà attaqué ce tour.	-{0}: {1} ally has already attacked this turn.
 -{0} : cartes Muées par la table dans ce combat.	-{0}: cards Molted by the table this combat.
@@ -473,7 +473,7 @@ La Brûlure ronge {0} : {1}.	The Burn gnaws at {0}: {1}.
 +1 : {0} (les Parades coûtent 1 de plus ce tour).	+1: {0} (Blocks cost 1 more this turn).
  sur {0}	 out of {0}
 {0} joue {1}.	{0} plays {1}.
-Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} is played twice.
+Déjà-vu : {0} est jouée deux fois.	Déjà Vu: {0} is played twice.
 Bis : {0} est jouée deux fois.	Encore: {0} is played twice.
 {0} gagne un pouvoir : {1}.	{0} gains a power: {1}.
 {0} est rodée : elle est améliorée pour le reste de la partie.	{0} is broken in: it is upgraded for the rest of the game.
@@ -492,7 +492,7 @@ Les Attaques de {0} posent {1} Brûlures ce tour.	The Attacks of {0} lay {1} Bur
 La Brûlure de {0} se déclenche : {1}.	The Burn on {0} triggers: {1}.
 La Brûlure de {0} part en fumée.	The Burn on {0} goes up in smoke.
 {0} empoche le Gage de {1}.	{0} pockets the Pledge of {1}.
-Au prochain tour, on piochera {0} carte(s) de plus.	Next turn, you will draw {0} more card(s).
+Au prochain tour, on piochera {0} carte(s) de plus.	Next turn, you will draw {0} more [card|cards].
 {0} est soigné de {1}.	{0} is healed for {1}.
 {0} ferme la porte : ce tour, ses alliés ne peuvent rien jouer sur lui.	{0} shuts the door: this turn, their allies cannot play anything on them.
 {0} tient la main de {1} : ce tour, il ne peut pas tomber.	{0} holds the hand of {1}: this turn, they cannot fall.
@@ -1176,7 +1176,7 @@ Le Tour de Garde	The Night Watch
 La nuit tombe d'un coup. L'un veille, les autres dorment. Choisissez à qui tourner le dos.	Night falls all at once. One keeps watch, the others sleep. Choose whom to turn your back on.
 La table accorde sa confiance à un joueur. S'il est loyal, tout va bien. Si c'est le possédé, il ouvre la porte : les anges du prochain combat sont plus forts, et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	The table places its trust in one player. If they are loyal, all is well. If it is the Possessed, they open the door: the next combat's angels are stronger, and the table only reads "Someone paid the Tithe", exactly as for an ordinary purchase by the Possessed. So the penalty points at no one.
 Désigner qui monte la garde	Choose who keeps watch
-Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	The others sleep and gain 20 HP each. They gain nothing.
+Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	The others sleep and gain 20 HP each. The one on watch gains nothing.
 Au matin, rien n'a l'air d'avoir bougé.	In the morning, nothing seems to have moved.
 Le Reliquaire	The Reliquary
 Un reliquaire énorme, un loquet d'enfant. Une seule patte y passe.	A huge reliquary, a child's latch. Only one paw fits inside.
@@ -1598,7 +1598,7 @@ C'était la bonne. Ça sent le pain chaud : chacun a 1 énergie de plus au premi
 La bonne était « {0} ».	The good one was "{0}".
 C'était la mauvaise. Ça brûle : chacun perd {0} PV. La bonne était « {1} ».	It was the bad one. It burns: each loses {0} HP. The good one was "{1}".
 {0} cartes	{0} cards
-{0} revient au matin, posé au milieu du chemin comme un colis. Il lui manque {1} ; à la place, quelque chose en fer-blanc qui bourdonne.	{0} comes back in the morning, set in the middle of the path like a parcel. They are missing {1}; in its place, something made of tin that hums.
+{0} revient au matin, posé au milieu du chemin comme un colis. Il lui manque {1} ; à la place, quelque chose en fer-blanc qui bourdonne.	{0} comes back in the morning, set in the middle of the path like a parcel. It is missing {1}; in its place, something made of tin that hums.
 Dans son deck : {0}, et un « Membre fantôme ».	In their deck: {0}, and a "Phantom Limb".
 {0} saisit {1} pièces à {2}.	{0} seizes {1} coins from {2}.
 {0} fouille {1}, qui n'a rien qu'on puisse confisquer.	{0} searches {1}, who has nothing worth confiscating.
@@ -1642,17 +1642,17 @@ Trois têtes sur un seul corps emmêlé, chacune tournée vers un ange différen
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 HP. It bites the most wounded angel: 7 damage and 2 Burns, and its prey is Weakened.
 Un gros serpent couronné d'une crête de coq, un œil fermé ; l'autre, ouvert, fait peur même au Serpent.	A big serpent crowned with a cock's crest, one eye closed; the other, open, frightens even the Snake.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} summons {1} ({2} HP, Bite {3}).
-{0} est nourri : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} is fed: +{1} HP, +{2} Bite ({3} HP, Bite {4}).
-{0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} is fed: +{1} HP, +{2} Bite ({3} HP, Bite {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} is fed: +{1} HP ({2} HP, Bite {3}).
-{0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} is fed, +{1} Bite ({2} HP, Bite {3}).
-{0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} is fed: +{1} Bite ({2} HP, Bite {3}).
-{0} est nourri ({1} PV, Morsure {2}).	{0} is fed ({1} HP, Bite {2}).
+{0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} is fed: +{1} HP, +{2} Bite ({3} HP, Bite {4}).
+{0} a mangé : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} is fed: +{1} HP, +{2} Bite ({3} HP, Bite {4}).
+{0} a mangé : +{1} PV ({2} PV, Morsure {3}).	{0} is fed: +{1} HP ({2} HP, Bite {3}).
+{0} a mangé, +{1} Morsure ({2} PV, Morsure {3}).	{0} is fed, +{1} Bite ({2} HP, Bite {3}).
+{0} a mangé : +{1} Morsure ({2} PV, Morsure {3}).	{0} is fed: +{1} Bite ({2} HP, Bite {3}).
+{0} a mangé ({1} PV, Morsure {2}).	{0} is fed ({1} HP, Bite {2}).
 {0} mord tous les anges.	{0} bites all the angels.
 {0} mord {1}.	{0} bites {1}.
 {0} est Affaibli.	{0} is Weakened.
 {0} ravale {1}.	{0} swallows back {1}.
-{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	{0} is too big to be swallowed: {1} tears a Mouthful from it.
+{0} ne passe pas dans la gueule : {1} lui arrache une Bouchée.	{0} is too big to be swallowed: {1} tears a Mouthful from it.
 {0} avale {1} tout rond.	{0} swallows {1} whole.
 Une Bouchée arrive dans la main de {0}.	A Mouthful arrives in the hand of {0}.
 {0} avale une Bouchée : Ventre {1}.	{0} swallows a Mouthful: Belly {1}.
@@ -1754,16 +1754,16 @@ Attention : une fois par étage, le possédé peut l'échanger contre une fausse
 Rien ne le signale, même à celui qui la reçoit. Comparez vos pistes avant d'accuser.	Nothing gives it away, not even to whoever receives it. Compare your leads before accusing.
 Le Chef de l'étage	The Floor Chief
 On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour.	A Chief is elected. Only they will read the crystal ball and see the tiles around.
-On élit le Chef de l'étage, jusqu'à la Porte.	The Floor Chief is elected, until the Door.
+On élit le Chef de l'étage, jusqu'à la Porte.	A Floor Chief is elected, until the Door.
 Le Conclave	The Conclave
 Le mandat de {0} est fini. On élit un nouveau Chef.	The term of {0} is over. A new Chief is elected.
 Nouvel étage : on élit son Chef, jusqu'à la Porte. {0} a été Chef de l'étage d'avant : il ne peut pas l'être tout de suite.	New floor: its Chief is elected, until the Door. {0} was Chief of the previous floor: they can't be Chief right away.
-Le Conclave : on revote pour le Chef de l'étage. {0} reste Chef si vous votez pour lui, ou en cas d'égalité.	The Conclave: you vote again for the floor Chief. {0} stays Chief if you vote for them, or on a tie.
+Le Conclave : on revote pour le Chef de l'étage. {0} reste Chef si vous votez pour lui, ou en cas d'égalité.	The Conclave: you vote again for Floor Chief. {0} stays Chief if you vote for them, or on a tie.
 Les votes : {0}.	The votes: {0}.
-Fumée blanche. {0} tombe : {1} est Chef de l'étage, jusqu'à la Porte.	White smoke. {0} falls: {1} is the floor Chief, until the Door.
-Fumée blanche : {0} tombe, {1} est Chef de l'étage jusqu'à la Porte.	White smoke: {0} falls, {1} is the floor Chief until the Door.
-Fumée blanche. {0} reste Chef de l'étage.	White smoke. {0} stays the floor Chief.
-Fumée blanche : {0} reste Chef de l'étage.	White smoke: {0} stays the floor Chief.
+Fumée blanche. {0} tombe : {1} est Chef de l'étage, jusqu'à la Porte.	White smoke. {0} falls: {1} is Floor Chief, until the Door.
+Fumée blanche : {0} tombe, {1} est Chef de l'étage jusqu'à la Porte.	White smoke: {0} falls, {1} is Floor Chief until the Door.
+Fumée blanche. {0} reste Chef de l'étage.	White smoke. {0} stays Floor Chief.
+Fumée blanche : {0} reste Chef de l'étage.	White smoke: {0} stays Floor Chief.
 
 # ArcanaGame.Clues.cs
 De l'encre fraîche : cette nuit, le possédé a retouché une fiche. Une des pistes est fausse.	Fresh ink: last night, the Possessed doctored a record. One of the leads is false.
@@ -1771,7 +1771,7 @@ Qui a frappé les anges le plus fort depuis la dernière nuit au Carole ?	Who hi
 Qui a le plus donné aux autres (armure, soins) ?	Who gave the most to the others (block, heals)?
 Qui a laissé le plus d'énergie sur la table ?	Who left the most energy on the table?
 Qui a laissé le plus de PV aux anges ?	Who left the angels the most HP?
-Le Tronc	The Poor Box
+Le Tronc	The Alms Box
 La Corde	The Rope
 Le Garde-Manger	The Pantry
 L'Établi	The Workbench
@@ -1816,19 +1816,19 @@ Le sac est pour toi seul. La corde brûle les deux.	The bag is for you alone. Th
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée, {4} carte louche.	{0}: {1} damage, {2} given to the others, {3} energy left over, {4} shady card.
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée.	{0}: {1} damage, {2} given to the others, {3} energy left over.
 {0} pièces pour chacun	{0} coins each
-Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisedec se rouvre. Chacun verra la patte de son voisin de gauche.	A church poor box. Each secretly slips in 0 to {0} loaves ({1} coins per loaf). At {2} loaves or more, everyone gains {3} HP and the most generous gets a voucher for the Mole. Otherwise, all is lost and an eye of Melchisedec reopens. Each will see the paw of their left-hand neighbor.
-Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche.	A church poor box. Each secretly slips in 0 to {0} loaves ({1} coins per loaf). At {2} loaves or more, everyone gains {3} HP and the most generous gets a voucher for the Mole. Otherwise, all is lost and the Tithe rises. Each will see the paw of their left-hand neighbor.
+Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisedec se rouvre. Chacun verra la patte de son voisin de gauche.	A church alms box. Each secretly slips in 0 to {0} loaves ({1} coins per loaf). At {2} loaves or more, everyone gains {3} HP and the most generous gets a voucher for the Mole. Otherwise, all is lost and an eye of Melchisedec reopens. Each will see the paw of their left-hand neighbor.
+Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche.	A church alms box. Each secretly slips in 0 to {0} loaves ({1} coins per loaf). At {2} loaves or more, everyone gains {3} HP and the most generous gets a voucher for the Mole. Otherwise, all is lost and the Tithe rises. Each will see the paw of their left-hand neighbor.
 Si les deux tiennent, chacun à la table gagne {0} pièces et les deux reçoivent un bon. Si tu lâches, tu gagnes {1} pièces et vous perdez {2} PV tous les deux. La table ne saura pas qui a lâché.	If both hold, everyone at the table gains {0} coins and both get a voucher. If you let go, you gain {1} coins and you both lose {2} HP. The table won't know who let go.
 {0} Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Avec le Pain, {1}. Avec la Cendre, {2}. On verra les jetons, pas qui a posé lequel.	{0} Name two envoys. Each draws two tokens in secret and lays one. With the Bread, {1}. With the Ash, {2}. Everyone will see the tokens, not who laid which.
 Pose un de tes deux jetons. Avec le Pain, {0}. Avec la Cendre, {1}.	Lay one of your two tokens. With the Bread, {0}. With the Ash, {1}.
 La Taupe compte tout. « {0} » Chacun écrit un nom en secret. Le bon nom rapporte un bon.	The Mole counts everything. "{0}" Each writes a name in secret. The right name earns a voucher.
-Dans le tronc : {0} pains (il en fallait {1}).	In the poor box: {0} loaves (it needed {1}).
-Dans le tronc : {0} pain (il en fallait {1}).	In the poor box: {0} loaf (it needed {1}).
+Dans le tronc : {0} pains (il en fallait {1}).	In the alms box: {0} loaves (it needed {1}).
+Dans le tronc : {0} pain (il en fallait {1}).	In the alms box: {0} loaf (it needed {1}).
 Le pain est partagé : chacun récupère {0} PV.	The bread is shared: each recovers {0} HP.
 Le plus généreux : {0}. Un bon pour la Taupe.	The most generous: {0}. A voucher for the Mole.
 Les plus généreux : {0}. Un bon pour la Taupe.	The most generous: {0}. A voucher for the Mole.
-Pas assez. Le tronc garde tout, et un œil de Melchisedec se rouvre.	Not enough. The poor box keeps everything, and an eye of Melchisedec reopens.
-Pas assez. Le tronc garde tout, et la Dîme monte d'un cran.	Not enough. The poor box keeps everything, and the Tithe rises a notch.
+Pas assez. Le tronc garde tout, et un œil de Melchisedec se rouvre.	Not enough. The alms box keeps everything, and an eye of Melchisedec reopens.
+Pas assez. Le tronc garde tout, et la Dîme monte d'un cran.	Not enough. The alms box keeps everything, and the Tithe rises a notch.
 À patte levée. {0}. {1} et {2} y vont.	Show of paws. {0}. {1} and {2} go.
 À patte levée. {0}. {1} et {2} descendent.	Show of paws. {0}. {1} and {2} go down.
 Dans le sac, tu tires : {0} et {1}.	In the bag, you draw: {0} and {1}.
@@ -1850,8 +1850,8 @@ Entre {0} et {1} : autant de miettes chez l'un que chez l'autre.	Between {0} and
 Entre {0} et {1} : c'est {2} qui a laissé le plus de miettes.	Between {0} and {1}: it is {2} who left the most crumbs.
 {0} ou {1} : l'un des deux sent le pain.	{0} or {1}: one of the two smells of bread.
 Ni {0} ni {1} ne sent le pain.	Neither {0} nor {1} smells of bread.
-Au Tronc, {0} a glissé sa patte vide.	At the Poor Box, {0} slipped in an empty paw.
-Au Tronc, {0} a glissé {1}.	At the Poor Box, {0} slipped in {1}.
+Au Tronc, {0} a glissé sa patte vide.	At the Alms Box, {0} slipped in an empty paw.
+Au Tronc, {0} a glissé {1}.	At the Alms Box, {0} slipped in {1}.
 {0} pièces	{0} coins
 
 # ArcanaGame.Codex.cs
@@ -2283,14 +2283,14 @@ Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Before the
 Devant la Porte de l'étage : {0}.	Before the floor's Door: {0}.
 Le Gardien tombé dit vrai : la Porte est à {0} d'ici.	The fallen Guardian tells the truth: the Door is {0} from here.
 Il a eu le temps de se préparer : +{0} % de PV.	He had time to prepare: +{0}% HP.
-{0} pas	{0} steps
+{0} pas	{0} [step|steps]
 {0}. {1} est Chef.	{0}. {1} is Chief.
 {0} se penche sur la boule de voyance.	{0} leans over the crystal ball.
 {0} n'a pas choisi la direction à temps.	{0} did not choose the direction in time.
 {0} n'a pas donné le nombre de pas à temps.	{0} did not give the number of steps in time.
 {0} n'a pas touché la boule à temps.	{0} did not touch the ball in time.
 {0} Il est Chef à vie : la boule parle à sa place. La Porte est à {1}.	{0} They are Chief for life: the ball speaks in their place. The Door is {1} away.
-{0} {1} devient Chef de l'étage.	{0} {1} becomes Chief of the floor.
+{0} {1} devient Chef de l'étage.	{0} {1} becomes Floor Chief.
 {0} {1} devient Chef.	{0} {1} becomes Chief.
 {0} On élit un autre Chef pour l'étage. {1} ne vote pas cette fois.	{0} Another Chief is elected for the floor. {1} does not vote this time.
 {0} On élit un autre Chef. {1} ne vote pas cette fois.	{0} Another Chief is elected. {1} does not vote this time.
@@ -2339,7 +2339,7 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Ev
 {0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0} received his hands and regains {1} HP. {2} looked through the skylight. He doesn't say who.
 {0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} received his hands and regains {1} HP. {2} looked through the skylight. He doesn't say who.
 {0} a reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0} received his hands and regains {1} HP. {2} looked through the skylight. He doesn't say who.
-Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	They swear the Door is {0} from here. They're right one time in two.
+Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	He swears the Door is {0} from here. He's right one time in two.
 Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Through the skylight, you alone saw it: the Door is {0} from here. It's certain.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	The ball is clouded: the next Chief will read it wrong by {0} steps.
 Il lui reste {0} yeux à ouvrir à cet étage.	He has {0} eyes left to open on this floor.
@@ -2403,7 +2403,7 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	Why pay so much to
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	Under your door: "Your seat has been sold. Your golden parachute: {0} coins."
 {0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0} paid {1} coins to Napoleon, who put his bicorne on their head: they are now Chief for life.
 Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	There will be no more elections: they will read the ball until the end of the game. {0} gets {1} coins of golden parachute.
-{0} a payé {1} pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	{0} paid {1} coins to Napoleon: they become the floor's Chief, up to the Door.
+{0} a payé {1} pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	{0} paid {1} coins to Napoleon: they become Floor Chief, until the Door.
 {0} perd sa couronne, et touche un parachute doré de {1} pièces.	{0} loses their crown, and gets a golden parachute of {1} coins.
 « Votre place ? Vendue. Voici votre parachute doré : {0} pièces. »	"Your seat? Sold. Here is your golden parachute: {0} coins."
 « {0} pièces, l'ami. Un trône à vie a un prix. Essayez le Manchot, en bas. »	"{0} coins, my friend. A throne for life has a price. Try the One-Armed Bandit, downstairs."
@@ -2555,7 +2555,7 @@ Dans ses poches : {0}.	In their pockets: {0}.
 La Taupe lit à voix haute : « {0} »	The Mole reads out loud: "{0}"
 La Taupe n'a rien de neuf à dire. Elle paie le dérangement : {0} pièces chacun.	The Mole has nothing new to say. It pays for the trouble: {0} coins each.
 La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : {0} pièces.	The Mole has nothing new to tell you. It pays you for the trouble: {0} coins.
-Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	Salem takes {0} cards and puts them at the back of his wardrobe. You have left: {1}.
+Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	Salem takes {0} cards and puts them at the back of his wardrobe. You have {1} left.
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	The trial. Everyone slips a ballot under the door: a name, or nothing. {0}
 La Taupe compte au toucher. {0}. Fiches blanches : {1}.	The Mole counts by touch. {0}. Blank ballots: {1}.
 La Taupe compte au toucher. {0}.	The Mole counts by touch. {0}.
@@ -2793,7 +2793,7 @@ va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, 
 {0} va frapper {1} : {2}. L'Armure encaisse d'abord. Puis il gagne {3} de Force pour tout le combat.	{0} will strike {1}: {2}. Block absorbs it first. Then it gains {3} Strength for the whole combat.
 {0} va frapper {1} : {2}. Le coup est doublé si {3} n'a aucune Armure quand il tombe : même un peu d'Armure le ramène à {4}.	{0} will strike {1}: {2}. The blow is doubled if {3} has no Block when it lands: even a little Block brings it back to {4}.
 {0} va prendre toute l'Armure de {1} avant ses autres coups, et la garder.	{0} will take all the Block of {1} before its other blows, and keep it.
-{0} va prendre un Gage de {1} sur {2} : dès que ses PV descendent à son Gage, il tombe. Les Gages s'ajoutent.	{0} will take a Pledge of {2} on {1}: as soon as their HP drop to their Pledge, they fall. Pledges add up.
+{0} va prendre un Gage de {1} sur {2} : dès que ses PV descendent à son Gage, il tombe. Les Gages s'ajoutent.	{0} will take a Pledge of {1} on {2}: as soon as their HP drop to their Pledge, they fall. Pledges add up.
 {0} va retirer {1} d'Armure à chaque héros, juste avant les coups posés après cette carte.	{0} will remove {1} Block from each hero, just before the blows laid after this card.
 {0} va poser {1} Brûlures sur chaque héros : en fin de tour, chaque Brûlure fait 1 dégât, puis elles baissent de 1.	{0} will lay {1} Burns on each hero: at end of turn, each Burn deals 1 damage, then they drop by 1.
 {0} va doubler les Brûlures de chaque héros.	{0} will double each hero's Burns.
@@ -3355,7 +3355,7 @@ La première carte de {0} sera jouée deux fois ({1}).	The first card of {0} wil
 
 # ArcanaResolve.cs
 Les anges agissent.	The angels act.
-{0} glisse {1} Membre(s) fantôme(s) dans la défausse de {2}.	{0} slips {1} Phantom Limb(s) into the discard pile of {2}.
+{0} glisse {1} Membre(s) fantôme(s) dans la défausse de {2}.	{0} slips {1} Phantom [Limb|Limbs] into the discard pile of {2}.
 Une Voix s'est levée. Le silence l'a couverte.	A Voice rose. The silence drowned it out.
 va rejouer la carte cachée posée juste avant	will replay the hidden card laid just before
  Mue.	 Molt.
@@ -3377,7 +3377,7 @@ elle ne se Mue plus	it no longer Molts
 {0} se protège ({1}).	{0} shields itself ({1}).
 {0} gomme. Dessous, on lit encore la moitié des Marques, mais il faut marquer à nouveau.	{0} erases. Underneath, half the Marks can still be read, but they must be laid again.
 {0} se renforce (+{1}).	{0} grows stronger (+{1}).
-{0} marque {1} : {2} Stigmate(s) dans sa pioche.	{0} marks {1}: {2} Stigma(s) in their draw pile.
+{0} marque {1} : {2} Stigmate(s) dans sa pioche.	{0} marks {1}: {2} [Stigma|Stigmas] in their draw pile.
 {0} engourdit {1} : {2} énergie de moins au prochain tour.	{0} numbs {1}: {2} less energy next turn.
 {0} engourdit toute la table : {1} énergie de moins au prochain tour.	{0} numbs the whole table: {1} less energy next turn.
 {0} efface sa Marque « {1} » ({2} en moins).	{0} erases its Mark "{1}" ({2} less).
@@ -3388,7 +3388,7 @@ elle ne se Mue plus	it no longer Molts
 {0} se pique : {1}.	{0} pricks itself: {1}.
 {0} se brûle les doigts sur la Peau de Crapaud : {1}.	{0} burns its fingers on the Toad Skin: {1}.
 {0} gagne {1} Force (Rancune).	{0} gains {1} Strength (Grudge).
-Déjà-vu : {0} reçoit ce coup une seconde fois.	Déjà-vu: {0} takes this blow a second time.
+Déjà-vu : {0} reçoit ce coup une seconde fois.	Déjà Vu: {0} takes this blow a second time.
 Ta voix n'a pas porté. Il t'en reste {0}.	Your voice did not carry. You have {0} left.
 Ta voix a porté. Il t'en reste {0}.	Your voice carried. You have {0} left.
 Une voix murmure : {0} gagne {1} Armure.	A voice whispers: {0} gains {1} Block.
@@ -3437,7 +3437,7 @@ Le Fez : vous êtes venus coiffés. C'est poli. {0} le porte, et il est resté l
 Les reliques de l'hôte rentrent au Paradis ({0}) : +{1} % de PV.	The host's relics return to Paradise ({0}): +{1}% HP.
 Tes {0} reliques : +{1} % de PV.	Your {0} relics: +{1}% HP.
 Ta relique : +{0} % de PV.	Your relic: +{0}% HP.
-Il porte {0} : {1} entrent dans son jeu.	They wear {0}: {1} enter their deck.
+Il porte {0} : {1} entrent dans son jeu.	He wears {0}: {1} enter his deck.
 En plus : {0}.	In addition: {0}.
 {0}, révélé	{0}, revealed
 
@@ -3450,7 +3450,7 @@ Couteau planté	Planted knife
 Sapé	Sapped
 Enfermé	Locked Up
 Ventre	Belly
-Déjà-vu	Déjà-vu
+Déjà-vu	Déjà Vu
 Un bras en moins	One arm short
 Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.	It has no energy every other turn (even turns), until the Regrowth.
 Derrière la Porte	Behind the Door
@@ -3574,8 +3574,8 @@ Il piochera {0} carte de plus au prochain tour.	They will draw {0} more card nex
 Le Reflet de {0}	The Reflection of {0}
 le Pouce	the Thumb
 l'Index	the Index
-le Majeur	the Middle
-l'Annulaire	the Ring
+le Majeur	the Middle Finger
+l'Annulaire	the Ring Finger
 l'Auriculaire	the Pinky
 L'Index se replie : {0} est libre.	The Index folds: {0} is free.
 La prise cède : {0} est libre, et il peut jouer.	The grip gives way: {0} is free, and can play.
@@ -3670,9 +3670,9 @@ va rayer une carte de {0}	will strike out a card of {0}
 va tendre {0} braises	will hand out {0} embers
 va tendre une braise	will hand out an ember
 l'Index va enfermer {0} (il ne jouera plus tant que la table n'aura pas blessé la Main de {1} ; {2} tours au plus)	the Index will lock up {0} (they will not play until the table has wounded the Hand by {1}; {2} turns at most)
-l'Annulaire serre son anneau : {0} Armure et +1 Force	the Ring tightens its band: {0} Block and +1 Strength
+l'Annulaire serre son anneau : {0} Armure et +1 Force	the Ring Finger tightens its band: {0} Block and +1 Strength
 le Pouce écrase {0} : {1}	the Thumb crushes {0}: {1}
-le Majeur balaie toute la table : {0}	the Middle sweeps the whole table: {0}
+le Majeur balaie toute la table : {0}	the Middle Finger sweeps the whole table: {0}
 l'Auriculaire donne {0} pichenettes à {1} : {2} x{3}	the Pinky flicks {1} {0} times: {2} x{3}
 abat le poing sur toute la table : {0}	brings its fist down on the whole table: {0}
 l'Index pique {0} : {1}	the Index pokes {0}: {1}
@@ -3796,7 +3796,7 @@ Numéro	Number
 En attente des autres…	Waiting for the others…
 Micros ouverts	Mics open
 Épreuve	Trial
-Combien de pains glisses-tu dans le tronc ?	How many loaves do you slip into the poor box?
+Combien de pains glisses-tu dans le tronc ?	How many loaves do you slip into the alms box?
 Ta réponse : clique sur une carte.	Your answer: click on a card.
 Qui envoies-tu à la cave ? Clique sur une carte.	Whom do you send to the cellar? Click on a card.
 Qui encordes-tu ? Clique sur une carte.	Whom do you rope up? Click on a card.
@@ -4671,7 +4671,7 @@ Un piège : chacun y perd des PV et Melchisedec se renforce pour le combat final
 Melchisedec la garde. Y entrer lance le combat final.	Melchisedec guards it. Entering starts the final combat.
 La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.	The table can give the arm of one of its own here, for a relic and upgraded cards.
 Une source tiède : le bras donné y repousse.	A warm spring: the given arm grows back here.
-Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.	The Conclave: the floor's Chief is voted again here. On a tie, the current Chief keeps their seat.
+Le Conclave : on y revote pour le Chef de l'étage. En cas d'égalité, le Chef actuel garde sa place.	The Conclave: here you vote again for Floor Chief. On a tie, the current Chief keeps their seat.
 La Fête foraine du Diable : des mini-jeux, et des dents à gagner puis à échanger. Elle est loin : chaque pas rend les anges plus forts.	The Devil's Funfair: mini-games, and teeth to win then trade. It's far: each step makes the angels stronger.
 De source sûre	From a reliable source
 Toi seul l'as vu	You alone saw it
@@ -4691,7 +4691,7 @@ Toi seul vois les cases autour : dis-le à la table. Chacun montre une direction
 Tu vois toute la carte : ne te trahis pas. Chacun montre une direction.	You see the whole map: don't give yourself away. Everyone points a direction.
 Seul le Chef voit les cases autour. Chacun montre une direction ; la majorité l'emporte.	Only the Chief sees the tiles around. Everyone points a direction; the majority wins.
 LE CONCLAVE	THE CONCLAVE
-On revote pour le Chef de l'étage. Votez pour lui pour le garder. Les votes seront lus.	The floor's Chief is voted again. Vote for them to keep them. The votes will be read.
+On revote pour le Chef de l'étage. Votez pour lui pour le garder. Les votes seront lus.	You vote again for Floor Chief. Vote for them to keep them. The votes will be read out.
 QUI SERA CHEF ?	WHO WILL BE CHIEF?
 Qui sera Chef ?	Who will be Chief?
 Il sera Chef pour tout l'étage, jusqu'à la Porte. Lui seul verra les cases autour. Vote secret.	They will be Chief for the whole floor, up to the Door. They alone will see the tiles around. Secret vote.
@@ -5336,17 +5336,17 @@ COMPLET	SOLD OUT
 Tu es Chef à vie : plus d'élection ni de Conclave jusqu'à la fin de la partie, et tu portes son bicorne. En revenant sur la carte, toute la table le saura.	You are Chief for life: no more elections or Conclaves until the end of the game, and you wear his bicorne. Back on the map, the whole table will know.
 Tu es Chef à vie. Personne ne peut plus acheter ta place.	You are Chief for life. No one can buy your seat anymore.
 Napoléon a vendu son bicorne : il y a un Chef à vie, et plus rien à acheter ici de toute la partie.	Napoleon sold his bicorne: there is a Chief for life, and nothing left to buy here for the whole game.
-Tu es Chef de l'étage, jusqu'à la Porte. La table saura que tu l'as achetée.	You are the floor's Chief, up to the Door. The table will know you bought it.
+Tu es Chef de l'étage, jusqu'à la Porte. La table saura que tu l'as achetée.	You are Floor Chief, until the Door. The table will know you bought the seat.
 La couronne est déjà partie à ce passage : une seule par hôtel.	The crown is already gone on this visit: only one per hotel.
 Napoléon vend la place de Chef pour toute la partie : {0} pièces. La table saura qui l'a achetée, et le Chef déchu touche {1} pièces.	Napoleon sells the Chief's seat for the whole game: {0} coins. The table will know who bought it, and the deposed Chief gets {1} coins.
-Napoléon vend la place de Chef de l'étage : {0} pièces. La table saura qui l'a achetée, et le Chef déchu touche {1} pièces.	Napoleon sells the floor Chief's seat: {0} coins. The table will know who bought it, and the deposed Chief gets {1} coins.
+Napoléon vend la place de Chef de l'étage : {0} pièces. La table saura qui l'a achetée, et le Chef déchu touche {1} pièces.	Napoleon sells the Floor Chief's seat: {0} coins. The table will know who bought it, and the deposed Chief gets {1} coins.
 CHEF À VIE  ·  {0}	CHIEF FOR LIFE  ·  {0}
 SE COURONNER  ·  {0}	CROWN YOURSELF  ·  {0}
 Ta place de Chef est vendue. Ton parachute doré, {0} pièces, est dans ta bourse.	Your Chief's seat is sold. Your golden parachute, {0} coins, is in your purse.
 C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, il devient Chef à vie, et tu touches {1} pièces.	It's your seat he's selling. If someone puts down {0} coins, they become Chief for life, and you get {1} coins.
 Paie {0} pièces : tu deviens Chef tout de suite, pour toute la partie, sans élection ni Conclave. Tu portes son bicorne : toute la table saura que c'est toi.	Pay {0} coins: you become Chief right away, for the whole game, with no election or Conclave. You wear his bicorne: the whole table will know it's you.
 C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, il devient Chef à ta place, et tu touches {1} pièces.	It's your seat he's selling. If someone puts down {0} coins, they become Chief in your place, and you get {1} coins.
-Paie {0} pièces : tu deviens Chef de l'étage, jusqu'à la Porte. L'ancien Chef touche {1} pièces. La table saura que c'est toi.	Pay {0} coins: you become the floor's Chief, up to the Door. The former Chief gets {1} coins. The table will know it's you.
+Paie {0} pièces : tu deviens Chef de l'étage, jusqu'à la Porte. L'ancien Chef touche {1} pièces. La table saura que c'est toi.	Pay {0} coins: you become Floor Chief, until the Door. The former Chief gets {1} coins. The table will know it's you.
 
 # CombatScreen.Tiles.cs
 {0} dents sur {1}	{0} teeth out of {1}
@@ -5730,7 +5730,7 @@ En combat : ce tour-ci, les anges font à un héros double dégâts.	In combat: 
 En combat : ce tour-ci, les anges font à un héros +{0} % de dégâts.	In combat: this turn, the angels deal a hero +{0}% damage.
 En combat, un ange blessé regagne la moitié des PV qu'il a perdus.	In combat, a wounded angel regains half of the HP it lost.
 En combat, un ange blessé regagne {0} % des PV qu'il a perdus.	In combat, a wounded angel regains {0}% of the HP it lost.
-Au Carole Hotel, Napoléon vend la place de Chef de l'étage : {0} pièces. La table saura qui l'a achetée, et le Chef déchu touche {1} pièces.	At the Carole Hotel, Napoleon sells the floor Chief's seat: {0} coins. The table will know who bought it, and the deposed Chief gets {1} coins.
+Au Carole Hotel, Napoléon vend la place de Chef de l'étage : {0} pièces. La table saura qui l'a achetée, et le Chef déchu touche {1} pièces.	At the Carole Hotel, Napoleon sells the Floor Chief's seat: {0} coins. The table will know who bought it, and the deposed Chief gets {1} coins.
 Une fois par étage : la boule s'affiche pour tous. Si le Chef a menti, il perd sa place ; sinon, celui qui conteste perd {0} PV.	Once per floor: the ball is shown to all. If the Chief lied, they lose their seat; otherwise, the one who objects loses {0} HP.
 
 # Game.cs
@@ -7088,6 +7088,13 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+{0} est Chef.	{0} is Chief.
+{0} : {1} PV laissés aux anges.	{0}: {1} HP left to the angels.
+{0} : {1} dégâts en tout.	{0}: {1} damage in all.
+Un souvenir te revient	A keepsake comes back to you
+{0} souffle une bulle de {1} sur tous les anges : elle éclatera au début de son prochain tour.	{0} blows a bubble of {1} over all the angels: it will burst at the start of their next turn.
+{0} pièces pour chacun.	{0} coins each.
+Deux fois : {0} pièces pour chacun.	Twice: {0} coins each.
 Chambre 145	Room 145
 Dernier étage	Last floor
 Il reste toujours un reste	There is always a remnant
@@ -8463,7 +8470,8 @@ Une relique, pour toute la partie : 	A relic, for the whole game:
  dégâts.	 damage.
 Toi seul le vois. 	Only you see it. 
  parés)	 blocked)
- est saisi : ses PV sont descendus à son Gage.	 is seized: its HP have dropped to its Pledge.
+Saisie ! 	Seized! 
+ tombe : ses PV sont descendus à son Gage.	 falls: its HP have dropped to its Pledge.
 La Brûlure ronge 	The Burn gnaws at 
 se protège (	shields itself (
  Force).	 Strength).
@@ -8505,7 +8513,7 @@ va engourdir toute la table (	will numb the whole table (
 les Attaques	Attacks
 les Parades	Blocks
  coûtent 1 de plus ce tour).	 cost 1 more this turn).
-Déjà-vu : 	Déjà-vu: 
+Déjà-vu : 	Déjà Vu: 
  est jouée deux fois.	 is played twice.
 Bis : 	Encore: 
  gagne un pouvoir : 	 gains a power: 
@@ -8631,7 +8639,7 @@ C'était la bonne. Ça sent le pain chaud : chacun a 1 énergie de plus au premi
 La bonne était « 	The good one was "
 C'était la mauvaise. Ça brûle : chacun perd 	It was the bad one. It burns: each loses 
  PV. La bonne était « 	 HP. The good one was "
- revient au matin, posé au milieu du chemin comme un colis. Il lui manque 	 comes back in the morning, set in the middle of the path like a parcel. They are missing 
+ revient au matin, posé au milieu du chemin comme un colis. Il lui manque 	 comes back in the morning, set in the middle of the path like a parcel. It is missing 
  ; à la place, quelque chose en fer-blanc qui bourdonne.	; in its place, something made of tin that hums.
 Dans son deck : 	In their deck: 
 , et un « Membre fantôme ».	, and a "Phantom Limb".
@@ -8650,10 +8658,10 @@ L'Œil qui réveille s'ouvre sur 	The Waking Eye opens on
  ouvre l'Œil qui réveille, mais personne n'est blessé.	 opens the Waking Eye, but no one is wounded.
  ouvre l'Œil qui réveille : 	 opens the Waking Eye: 
  PV, Morsure 	 HP, Bite 
- est nourri	 is fed
+ a mangé	 is fed
  tous les anges.	 all the angels.
  est Affaibli.	 is Weakened.
- est trop gros pour être avalé : 	 is too big to be swallowed: 
+ ne passe pas dans la gueule : 	 is too big to be swallowed: 
  lui arrache une Bouchée.	 tears a Mouthful from it.
  tout rond.	 whole.
 Une Bouchée arrive dans la main de 	A Mouthful arrives in the hand of 
@@ -8921,7 +8929,7 @@ Le Fez : vous êtes venus coiffés. C'est poli. 	The Fez: you came wearing a hat
  énergie et 	 energy and 
  carte de plus au premier tour.	 more card on the first turn.
 Les reliques de l'hôte rentrent au Paradis (	The host's relics return to Paradise (
-Il porte 	They wear 
+Il porte 	He wears 
  entrent dans son jeu.	 enter its deck.
 Ses coups font 	Its blows deal 
  au plus). Crochet et Le Boa frappent plus fort avec lui.	 at most). Hook and The Boa hit harder with it.
@@ -9054,10 +9062,10 @@ va tendre 	will hand
 l'Index va enfermer 	the Index will lock up 
  (il ne jouera plus tant que la table n'aura pas blessé la Main de 	 (they will not play until the table has wounded the Hand by 
  tours au plus)	 turns at most)
-l'Annulaire serre son anneau : 	the Ring tightens its band: 
+l'Annulaire serre son anneau : 	the Ring Finger tightens its band: 
  Armure et +1 Force	 Block and +1 Strength
 le Pouce écrase 	the Thumb crushes 
-le Majeur balaie toute la table : 	the Middle sweeps the whole table: 
+le Majeur balaie toute la table : 	the Middle Finger sweeps the whole table: 
 l'Auriculaire donne 	the Pinky gives 
  pichenettes à 	 flicks to 
 abat le poing sur toute la table : 	brings its fist down on the whole table: 
@@ -9086,19 +9094,19 @@ Fumée blanche : 	White smoke:
  donnés aux autres, 	 given to the others, 
  énergie laissée	 energy left over
  pièces pour chacun	 coins each
-Un tronc d'église. Chacun y glisse en secret de 0 à 	A church poor box. Each secretly slips in 0 to 
+Un tronc d'église. Chacun y glisse en secret de 0 à 	A church alms box. Each secretly slips in 0 to 
  pains (	 loaves (
 . Chacun verra la patte de son voisin de gauche.	. Each will see the paw of their left-hand neighbor.
 . On verra les jetons, pas qui a posé lequel.	. Everyone will see the tokens, not who laid which.
 La Taupe compte tout. « 	The Mole counts everything. "
  » Chacun écrit un nom en secret. Le bon nom rapporte un bon.	" Each writes a name in secret. The right name earns a voucher.
-Dans le tronc : 	In the poor box: 
+Dans le tronc : 	In the alms box: 
  (il en fallait 	 (it needed 
 Le pain est partagé : chacun récupère 	The bread is shared: each recovers 
 Le plus généreux : 	The most generous: 
 Les plus généreux : 	The most generous: 
 . Un bon pour la Taupe.	. A voucher for the Mole.
-Pas assez. Le tronc garde tout, et 	Not enough. The poor box keeps everything, and 
+Pas assez. Le tronc garde tout, et 	Not enough. The alms box keeps everything, and 
 un œil de Melchisedec se rouvre.	an eye of Melchisedec reopens.
 la Dîme monte d'un cran.	the Tithe rises a notch.
 À patte levée. 	Show of paws. 
@@ -9125,7 +9133,7 @@ Ils avaient regardé : 	They had looked:
  qui a laissé le plus de miettes.	 who left the most crumbs.
  : l'un des deux sent le pain.	: one of the two smells of bread.
  ne sent le pain.	 smells of bread.
-Au Tronc, 	At the Poor Box, 
+Au Tronc, 	At the Alms Box, 
  a glissé 	 slipped in 
 sa patte vide	an empty paw
  pièces	 coins
@@ -9320,7 +9328,7 @@ Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : «
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne 	Everyone believes in him. He lays hands on you: each regains 
  reçu ses mains et regagne	 received his hands and regain
  regardé par la lucarne. Il ne dit pas qui.	 looked through the skylight. He doesn't say who.
-Il jure que la Porte est à 	They swear the Door is 
+Il jure que la Porte est à 	He swears the Door is 
  d'ici. Il a raison une fois sur deux.	 from here. They're right one time in two.
 Par la lucarne, toi seul l'as vu : la Porte est à 	Through the skylight, you alone saw it: the Door is 
  d'ici. C'est sûr.	 from here. It's certain.
@@ -9868,13 +9876,13 @@ Tirages : 	Pulls:
 même carte 	same card 
 deux ennemis 	two enemies 
 Napoléon vend la place de Chef pour toute la partie : 	Napoleon sells the Chief's seat for the whole game: 
-Napoléon vend la place de Chef de l'étage : 	Napoleon sells the floor Chief's seat: 
+Napoléon vend la place de Chef de l'étage : 	Napoleon sells the Floor Chief's seat: 
 CHEF À VIE  ·  	CHIEF FOR LIFE  ·  
 SE COURONNER  ·  	CROWN YOURSELF  ·  
 Ta place de Chef est vendue. Ton parachute doré, 	Your Chief's seat is sold. Your golden parachute, 
  pièces, il devient Chef à vie, et tu touches 	 coins, they become Chief for life, and you get 
  pièces, il devient Chef à ta place, et tu touches 	 coins, they become Chief in your place, and you get 
- pièces : tu deviens Chef de l'étage, jusqu'à la Porte. L'ancien Chef touche 	 coins: you become the floor's Chief, up to the Door. The former Chief gets 
+ pièces : tu deviens Chef de l'étage, jusqu'à la Porte. L'ancien Chef touche 	 coins: you become Floor Chief, until the Door. The former Chief gets 
  pièces. La table saura que c'est toi.	 coins. The table will know it's you.
 PAS 	STEP 
 Melchisedec a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, 	Melchisedec has three eyes. Each opens once per floor: the Striking Eye and the Waking Eye in combat, 
@@ -10165,7 +10173,7 @@ Là-bas, chacun gagnera 	There, everyone will gain
  pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	 coins to Napoleon, who put his bicorne on their head: they are now Chief for life.
 Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. 	There will be no more elections: they will read the ball until the end of the game. 
  touche 	 gets 
- pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	 coins to Napoleon: they become the floor's Chief, up to the Door.
+ pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	 coins to Napoleon: they become Floor Chief, until the Door.
  points.	 points.
  déplacements, il choisira seul la route.	 moves, they alone will choose the route.
 Il n'aura pas 	He won't have 
@@ -10194,7 +10202,7 @@ L'ange que traque le Chien. Les coups et morsures du Chien lui font +	The angel 
 Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. 	These are three powers of the Possessed, each usable once per floor. The table sees the effect, never who. 
 S'il est démasqué, Melchisedec en aura un de moins au combat final.	If they're unmasked, Melchisedec will have one less in the final combat.
 En combat, un ange blessé regagne 	In combat, a wounded angel regains 
-Au Carole Hotel, Napoléon vend la place de Chef de l'étage : 	At the Carole Hotel, Napoleon sells the floor Chief's seat: 
+Au Carole Hotel, Napoléon vend la place de Chef de l'étage : 	At the Carole Hotel, Napoleon sells the Floor Chief's seat: 
  pièces. La table saura qui l'a achetée, et le Chef déchu touche 	 coins. The table will know who bought it, and the deposed Chief gets 
  vers 	 to 
  bouclier.	 shield.

@@ -241,7 +241,7 @@ Le Blanc	El Blanco
 Un coup de gomme qui marche. Derrière lui, la page est propre.	Un borrón de goma que camina. Tras él, la página queda limpia.
 Page blanche	Página en blanco
 Tant qu'il est debout, les intentions de tous les anges sont effacées. Seul le Hibou les lit encore.	Mientras siga en pie, las intenciones de todos los ángeles quedan borradas. Solo el Búho sigue leyéndolas.
-La Tablée	Los Comensales
+La Tablée	El Ágape
 Élite. Les anciens possédés, assis, le couvert mis. Personne ne dit ce qu'il va faire.	Élite. Los antiguos poseídos, sentados, con la mesa puesta. Nadie dice lo que va a hacer.
 On se pousse	Hagan sitio
 Chaque Voix sans auteur lui donne 2 Force. À chaque tiers de ses PV perdu, un Convive se lève de table.	Cada Voz sin autor le da 2 de Fuerza. Por cada tercio de sus PV perdido, un Comensal se levanta de la mesa.
@@ -367,7 +367,7 @@ va engourdir toute la table ({0} énergie de moins chacun)	va a entumecer a toda
 {0} termine son tour.	{0} termina su turno.
 {0} reprend son tour.	{0} retoma su turno.
 La Brûlure ronge {0} : {1}.	La Quemadura roe a {0}: {1}.
-{0} est saisi : ses PV sont descendus à son Gage.	Embargo para {0}: sus PV han bajado hasta su Prenda.
+Saisie ! {0} tombe : ses PV sont descendus à son Gage.	Embargo para {0}: sus PV han bajado hasta su Prenda.
 -{0} : {1} alliés ont déjà attaqué ce tour.	-{0}: {1} aliados ya han atacado este turno.
 -{0} : {1} allié a déjà attaqué ce tour.	-{0}: {1} aliado ya ha atacado este turno.
 -{0} : cartes Muées par la table dans ce combat.	-{0}: cartas Mudadas por la mesa en este combate.
@@ -377,7 +377,7 @@ La Brûlure ronge {0} : {1}.	La Quemadura roe a {0}: {1}.
 +1 : {0} (les Parades coûtent 1 de plus ce tour).	+1: {0} (las Defensas cuestan 1 más este turno).
  sur {0}	 sobre {0}
 {0} joue {1}.	{0} juega {1}.
-Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} se juega dos veces.
+Déjà-vu : {0} est jouée deux fois.	Déjà vu: {0} se juega dos veces.
 Bis : {0} est jouée deux fois.	Bis: {0} se juega dos veces.
 {0} gagne un pouvoir : {1}.	{0} gana un poder: {1}.
 {0} est rodée : elle est améliorée pour le reste de la partie.	{0} está rodada: queda mejorada para el resto de la partida.
@@ -933,7 +933,7 @@ La fiole de droite	El frasco de la derecha
 Le Tour de Garde	El Turno de Guardia
 La nuit tombe d'un coup. L'un veille, les autres dorment. Choisissez à qui tourner le dos.	La noche cae de golpe. Uno vela, los demás duermen. Elegid a quién dar la espalda.
 Désigner qui monte la garde	Elegir quién monta guardia
-Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	Los demás duermen y ganan 20 PV cada uno. Él no gana nada.
+Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	Los demás duermen y ganan 20 PV cada uno. Quien hace guardia no gana nada.
 Au matin, rien n'a l'air d'avoir bougé.	Por la mañana, nada parece haberse movido.
 Le Reliquaire	El Relicario
 Un reliquaire énorme, un loquet d'enfant. Une seule patte y passe.	Un relicario enorme, un pestillo de niño. Solo cabe una pata.
@@ -1336,16 +1336,16 @@ La Couleuvre	La Culebra
 12 PV. Elle mord TOUS les anges : 3 dégâts et 1 Brûlure chacun.	12 PV. Muerde a TODOS los ángeles: 3 de daño y 1 Quemadura cada uno.
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 PV. Muerde al ángel más herido: 7 de daño y 2 Quemaduras, y su presa queda Debilitada.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} invoca a {1} ({2} PV, Mordisco {3}).
-{0} est nourri : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} ha comido: +{1} PV, +{2} de Mordisco ({3} PV, Mordisco {4}).
-{0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} recibe comida: +{1} PV: +{2} Mordisco ({3} PV, Mordisco {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} come: +{1} PV ({2} PV, Mordisco {3}).
-{0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} recibe comida, +{1} Mordisco ({2} PV, Mordisco {3}).
-{0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} recibe comida: +{1} Mordisco ({2} PV, Mordisco {3}).
-{0} est nourri ({1} PV, Morsure {2}).	{0} recibe comida ({1} PV, Mordisco {2}).
+{0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} ha comido: +{1} PV, +{2} de Mordisco ({3} PV, Mordisco {4}).
+{0} a mangé : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} ha comido: +{1} PV, +{2} de Mordisco ({3} PV, Mordisco {4}).
+{0} a mangé : +{1} PV ({2} PV, Morsure {3}).	{0} ha comido: +{1} PV ({2} PV, Mordisco {3}).
+{0} a mangé, +{1} Morsure ({2} PV, Morsure {3}).	{0} ha comido, +{1} de Mordisco ({2} PV, Mordisco {3}).
+{0} a mangé : +{1} Morsure ({2} PV, Morsure {3}).	{0} ha comido: +{1} de Mordisco ({2} PV, Mordisco {3}).
+{0} a mangé ({1} PV, Morsure {2}).	{0} ha comido ({1} PV, Mordisco {2}).
 {0} mord tous les anges.	{0} muerde a todos los ángeles.
 {0} mord {1}.	{0} muerde a {1}.
 {0} ravale {1}.	{0} se traga de nuevo a {1}.
-{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	Imposible tragarse a {0}: {1} le arranca un Bocado.
+{0} ne passe pas dans la gueule : {1} lui arrache une Bouchée.	Imposible tragarse a {0}: {1} le arranca un Bocado.
 {0} avale {1} tout rond.	{0} se traga a {1} entero.
 Une Bouchée arrive dans la main de {0}.	Un Bocado llega a la mano de {0}.
 {0} avale une Bouchée : Ventre {1}.	{0} se traga un Bocado: Vientre {1}.
@@ -1428,7 +1428,7 @@ On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour.	S
 On élit le Chef de l'étage, jusqu'à la Porte.	Se elige al Jefe del piso, hasta la Puerta.
 Le mandat de {0} est fini. On élit un nouveau Chef.	El mandato de {0} ha terminado. Se elige un nuevo Jefe.
 Nouvel étage : on élit son Chef, jusqu'à la Porte. {0} a été Chef de l'étage d'avant : il ne peut pas l'être tout de suite.	Piso nuevo: se elige a su Jefe, hasta la Puerta. {0} fue Jefe del piso anterior: no puede serlo enseguida.
-Le Conclave : on revote pour le Chef de l'étage. {0} reste Chef si vous votez pour lui, ou en cas d'égalité.	El Cónclave: se vuelve a votar al Jefe del piso. {0} sigue siendo Jefe si votáis por él, o en caso de empate.
+Le Conclave : on revote pour le Chef de l'étage. {0} reste Chef si vous votez pour lui, ou en cas d'égalité.	El Cónclave: se vuelve a votar al Jefe del piso. {0} sigue en el cargo si así lo votáis, o en caso de empate.
 Les votes : {0}.	Los votos: {0}.
 Fumée blanche. {0} tombe : {1} est Chef de l'étage, jusqu'à la Porte.	Fumata blanca. {0} cae: {1} es Jefe del piso, hasta la Puerta.
 Fumée blanche : {0} tombe, {1} est Chef de l'étage jusqu'à la Porte.	Fumata blanca: {0} cae, {1} es Jefe del piso hasta la Puerta.
@@ -1469,7 +1469,7 @@ La Pesée	El Pesaje
 Le Flair	El Olfato
 La Piste	La Pista
 Le Témoin	El Testigo
-Un billet glissé sous ta porte, sans signature. 	Una nota deslizada bajo tu puerta, sin firma.
+Un billet glissé sous ta porte, sans signature. 	Una nota deslizada bajo tu puerta, sin firma. 
 Retoucher	Retocar
 Choisis un joueur : cette nuit, ses fiches mentiront pour t'écarter. La table saura qu'une fiche est retouchée, pas laquelle.	Elige a un jugador: esta noche, sus fichas mentirán para descartarte. La mesa sabrá que una ficha está retocada, no cuál.
 Pain	Pan
@@ -1653,7 +1653,7 @@ Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans
 # ArcanaGame.Eyes.cs
 Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien.	En el mapa: un misterio vecino (o el Tesoro) se estropea, la mesa pierde PV en él. Ella no ve nada.
 Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.	En el mapa: una casilla vecina tiene trampa. Esconde un ángel mayor de más en el combate, o un misterio (o el Tesoro) estropeado. La mesa no ve nada.
-S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	Si de verdad era el poseído, su bolsa secreta pierde 1 de Diezmo (bueno para la mesa). Si era inocente, la bolsa del poseído gana 1 de Diezmo (bueno para Melchisedec).
+S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	Si de verdad era el poseído, su bolsa secreta pierde 1 de Diezmo (bueno para la mesa). Si era inocente, la bolsa del poseído gana 1 de Diezmo (bueno para Melchisedec). 
 et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	y la mesa solo lee «Alguien ha pagado el Diezmo», igual que en una compra normal del poseído. La pérdida no señala, pues, a nadie.
 et la table ne sait pas pourquoi. Le malus ne désigne donc personne.	y la mesa no sabe por qué. La pérdida no señala, pues, a nadie.
 Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme	Poseído, puede encontrarlo «vacío»: le cuesta 1 de Diezmo, y como
@@ -1985,7 +1985,7 @@ trois fioles	tres frascos
 trois pains	tres panes
 trois lézards	tres lagartos
 Un lézard dans le Manchot : le prochain qui tire le bras sera mordu. Pas toi.	Un lagarto en el Manco: el próximo que tire del brazo recibirá un mordisco. Tú no.
-Tu tires de la patte qui te reste. 	Tiras con la pata que te queda.
+Tu tires de la patte qui te reste. 	Tiras con la pata que te queda. 
 Trois pains. Une tartine tiède. Tu n'avais pas faim, tu la manges quand même.	Tres panes. Una tostada tibia. No tenías hambre, pero te la comes igual.
 Deux yeux. Le troisième regardait ailleurs. Il te rend ta pièce.	Dos ojos. El tercero miraba a otra parte. Te devuelve la moneda.
 Deux pareils. Il te rend ta pièce. Elle est tiède.	Dos iguales. Te devuelve la moneda. Está tibia.
@@ -2137,7 +2137,7 @@ La table : {0} dégâts en un seul tour.	La mesa: {0} de daño en un solo turno.
 {0} : Dîme à {1}, jamais pris.	{0}: Diezmo a {1}, sin dejarse atrapar.
 Plus gros coup : {0}, par {1}.	Golpe más fuerte: {0}, de {1}.
 Plus long enchaînement : ×{0}, par {1}.	Encadenamiento más largo: ×{0}, de {1}.
-Un souvenir te revient : « {0} ». {1}	Te corresponde un recuerdo: «{0}». {1}
+Un souvenir te revient : « {0} ». {1}	Un recuerdo vuelve a ti: «{0}». {1}
 Chacun ramasse {0} pièces.	Cada uno recoge {0} monedas.
 {0} trouve une fiole : « {1} ». {2}	{0} encuentra un frasco: «{1}». {2}
 {0} trouve « {1} », ses poches sont pleines : elle va à {2}. {3}	{0} encuentra «{1}», sus bolsillos están llenos: pasa a {2}. {3}
@@ -2340,7 +2340,7 @@ coupe en deux sa Marque « {0} »	corta por la mitad su Marca «{0}»
 {0} lance la balle. Personne ne la rapporte : il n'y avait pas de carte avant elle.	{0} lanza la pelota. Nadie la trae: no había carta antes que ella.
 {0} lance la balle : « {1} » revient.	{0} lanza la pelota: vuelve «{1}».
 {0} se pique sur {1} : {2}.	{0} se pincha con {1}: {2}.
-La Brûlure ronge {0} : {1} ({2} parés).	La Quemadura corroe a {0}: {1} ({2} [parado|parados]).
+La Brûlure ronge {0} : {1} ({2} parés).	La Quemadura roe a {0}: {1} ({2} [bloqueado|bloqueados]).
 La bulle au-dessus de {0} éclate : {1}.	La burbuja sobre {0} estalla: {1}.
 se protège ({0}) et se couvre de Piquants ({1})	se protege ({0}) y se cubre de Púas ({1})
 attaque {0} pour {1} et gagne {2} Force	ataca a {0} por {1} y gana {2} de Fuerza
@@ -2796,7 +2796,7 @@ Une voix engourdit {0} : 1 énergie de moins au prochain tour.	Una voz entumece 
 Une voix marque {0} : un Stigmate dans sa pioche.	Una voz marca a {0}: un Estigma en su mazo de robo.
 {0} va rejouer « {1} », la carte posée juste avant : {2}.	{0} va a volver a jugar «{1}», la carta puesta justo antes: {2}.
 {0} Les héros ne voient pas ce coup.	{0} Los héroes no ven este golpe.
-{0} Les héros sans l'Œil de Nuit ne le voient pas.	{0} Los héroes sin el Ojo de Noche no lo ven.
+{0} Les héros sans l'Œil de Nuit ne le voient pas.	{0} Los héroes sin Ojo de Noche no lo ven.
 Coûte {0}, moins 1 par carte Muée par la table ce combat ({1} pour l'instant).	Cuesta {0}, menos 1 por carta Mudada por la mesa en este combate ({1} por ahora).
 1 Entaille sur la cible par {0} Armure que tu as	1 Tajo al objetivo por cada {0} de Armadura que tienes
 {0} Entailles sur la cible (1 par {1} Armure que tu as)	{0} Tajos al objetivo (1 por cada {1} de Armadura que tienes)
@@ -2829,7 +2829,7 @@ Le Fez : vous êtes venus coiffés. C'est poli. {0} le porte, et il est resté l
 Les reliques de l'hôte rentrent au Paradis ({0}) : +{1} % de PV.	Las reliquias del anfitrión vuelven al Paraíso ({0}): +{1} % de PV.
 Tes {0} reliques : +{1} % de PV.	Tus {0} reliquias: +{1} % de PV.
 Ta relique : +{0} % de PV.	Tu reliquia: +{0} % de PV.
-Il porte {0} : {1} entrent dans son jeu.	Lleva a {0}: {1} entran en su mazo.
+Il porte {0} : {1} entrent dans son jeu.	Lleva dentro a {0}: {1} entran en su mazo.
 En plus : {0}.	Además: {0}.
 {0}, révélé	{0}, al descubierto
 
@@ -3769,7 +3769,7 @@ Une fiole arrive · {0}	Llega un frasco · {0}
 
 # CombatScreen.Flow.cs
 UN SOUVENIR TE REVIENT	UN RECUERDO VUELVE A TI
-Un souvenir te revient : 	Te vuelve un recuerdo: 
+Un souvenir te revient : 	Un recuerdo vuelve a ti: 
 Intention	Intención
 Gueule	Fauces
 Intentions	Intenciones
@@ -5886,6 +5886,16 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+{0} est Chef.	{0} es el Jefe.
+{0} : {1} PV laissés aux anges.	{0}: {1} PV dejados a los ángeles.
+{0} : {1} dégâts en tout.	{0}: {1} de daño en total.
+{0} subit {1} ({2} parés).	{0} recibe {1} ({2} [bloqueado|bloqueados]).
+{0} frappe {1} : {2} ({3} parés).	{0} golpea a {1}: {2} ({3} [bloqueado|bloqueados]).
+{0} se pique sur {1} : {2} ({3} parés).	{0} se pincha con {1}: {2} ({3} [bloqueado|bloqueados]).
+Un souvenir te revient	Un recuerdo vuelve a ti
+{0} souffle une bulle de {1} sur tous les anges : elle éclatera au début de son prochain tour.	{0} sopla una burbuja de {1} sobre todos los ángeles: estallará al principio de su próximo turno.
+{0} pièces pour chacun.	{0} monedas para cada uno.
+Deux fois : {0} pièces pour chacun.	Dos veces: {0} monedas para cada uno.
 Chambre 145	Habitación 145
 Dernier étage	Último piso
 Il reste toujours un reste	Siempre queda un resto
@@ -7200,7 +7210,7 @@ Sans Proie, mords un ange au hasard.	Sin Presa, muerde a un ángel al azar.
 attaque tout le monde pour {0} x{1}	ataca a todos: {0} x{1}
 attaque {0} pour {1} x{2}	ataca a {0}: {1} x{2}
 {0} souffle une bulle de {1} d'air : elle éclatera au début de son prochain tour.	{0} sopla una burbuja de {1} de aire: estallará al principio de su próximo turno.
-{0} va frapper {1} : {2} dégâts, {3} fois. L'Armure encaisse d'abord.	{0} va a golpear a {1}: {2} de daño, {3} [vez|veces]. La Armadura encaja primero.
+{0} va frapper {1} : {2} dégâts, {3} fois. L'Armure encaisse d'abord.	{0} va a golpear a {1}: {2} de daño, {3} [vez|veces]. La Armadura absorbe primero.
 Les héros sans l'Œil de Nuit ne le voient pas.	Los héroes sin Ojo de Noche no lo ven.
 Personne ne sait ce que {0} prépare. Seul le Hibou le voit (Œil de Nuit).	Nadie sabe qué prepara {0}. Solo el Búho lo ve (Ojo de Noche).
 Toi seul le vois.	Solo tú lo ves.

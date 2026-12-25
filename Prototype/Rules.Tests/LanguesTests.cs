@@ -134,9 +134,56 @@ namespace Deck.Rules.Tests
                 Assert.Contains(Loc.T("Cape et Babiole"), Loc.T("Va avec : Cape et Babiole, Le Boa."));
                 Assert.Contains(Loc.T("Ventre Dur"), Loc.T("Tu reçois Ventre Dur, Vague de Vase, Écrasement."));
                 Assert.DoesNotContain("Crapaud", Loc.T("Le Crapaud, révélé"));
-                Assert.DoesNotContain("nourri", Loc.T("La Couleuvre est nourri : +4 PV (14 PV, Morsure 9)."));
+                Assert.DoesNotContain("mangé", Loc.T("La Couleuvre a mangé : +4 PV (14 PV, Morsure 9)."));
             }
             finally { Loc.SetLanguage(Loc.French); Loc.Clear(); }
+        }
+
+        /// Une phrase qui en attend une autre finit par une espace : sans elle, les deux se touchent. Le chinois, lui, n'en met pas.
+        [Theory, MemberData(nameof(All))]
+        public void Une_phrase_qui_en_attend_une_autre_garde_son_espace(string lang)
+        {
+            if (lang == Loc.Chinese) return;
+            None(lang, Tables[lang].Where(r => r.Fr.Length > 20 && r.Fr.EndsWith(". ") && !r.To.EndsWith(" ")).Select(r => r.Fr + " : l'espace de la fin manque"));
+        }
+
+        /// « The Toad, the Rat and the Dog » : dans une liste, l'article ne garde sa majuscule que devant le premier nom ; et « le Rat » reste un nom.
+        [Theory]
+        [InlineData("en", "The Toad, the Rat and the Dog", "the Rat")]
+        [InlineData("es", "El Sapo, la Rata y el Perro", "la Rata")]
+        [InlineData("it", "Il Rospo, il Ratto e il Cane", "il Ratto")]
+        [InlineData("de", "Kröte, Ratte und Hund", "Ratte")]
+        [InlineData("ru", "Жаба, Крыса и Пёс", "Крыса")]
+        [InlineData("zh", "蟾蜍、老鼠和狗", "老鼠")]
+        public void Les_noms_au_milieu_d_une_phrase(string lang, string list, string rat)
+            => In(lang, () =>
+            {
+                Assert.Equal(list, Loc.T("Le Crapaud, Le Rat et Le Chien"));
+                Assert.Contains(rat, Loc.T("Fumée blanche : le Rat reste Chef."));
+            });
+
+        /// Les règles collent un nom derrière « à » ou « de » ; à l'écran, le français contracte. Rien d'autre ne change.
+        [Fact]
+        public void Le_francais_se_lit_sans_faute_d_article()
+        {
+            Assert.Equal("Elle va au Rat.", Loc.T("Elle va à Le Rat."));
+            Assert.Equal("Réquisition : du Chien aux Restes.", Loc.T("Réquisition : de Le Chien à Les Restes."));
+            Assert.Equal("Au Rat, une carte <b><color=#fff>du</color></b> <i>du <b>Crapaud</b></i> !", Loc.T("À Le Rat, une carte <b><color=#fff>du</color></b> <i>de <b>Le Crapaud</b></i> !"));
+            Assert.Equal("Le Pendu marque le Rat : 1 Stigmate dans sa pioche.", Loc.T("Le Pendu marque le Rat : 1 Stigmate(s) dans sa pioche."));
+            Assert.Equal("2 Membres fantômes, 3 (1 paré), 4 (2 parés), 7 (1 PV restant)", Loc.T("2 Membre(s) fantôme(s), 3 (1 parés), 4 (2 parés), 7 (1 PV restants)"));
+            foreach (string s in new[] { "Voilà Le Rat.", "Essaie de le soigner.", "Le Monde Le Rat", "de La Lune à L'Épouvantail", "À LE RAT", "", " ", "Hum...", "Bis !", "On attend le Chien.<alpha=#00>..", "On attend le Chien..<alpha=#00>." }) Assert.Same(s, Loc.T(s));
+        }
+
+        /// Un nom qui finit déjà par un signe, puis le point de la phrase : « Le Rat joue Bis !. », « +20 PV max.. ».
+        [Theory, InlineData("fr"), InlineData("en"), MemberData(nameof(All))]
+        public void Jamais_deux_ponctuations_collees(string lang)
+        {
+            void Check()
+            {
+                foreach (string s in new[] { "Le Rat joue Bis !.", "Le Chien joue Sus ! sur La Lune.", "Le Chien améliore une carte : <b>Pas Bouger !</b>.", "Le Chien prend « La Rotule du Portier ». +8 PV max.", "Le Rat a tout mangé : +20 PV max." })
+                    Assert.DoesNotMatch(@"[!?…！？.。](?:<[^<>]+>)*[.。]", Loc.T(s));
+            }
+            if (lang == Loc.French) Check(); else In(lang, Check);
         }
 
         [Theory, MemberData(nameof(All))]
@@ -202,6 +249,13 @@ namespace Deck.Rules.Tests
         [InlineData("de", "LE TRIBUNAL", "DAS TRIBUNAL")]
         [InlineData("ru", "La table est à 2 pas de la Porte. Détourne-la vers l'est : elle ira, quel que soit le vote.", "2 шага.")]
         [InlineData("zh", "12 <b>Armure</b>.", "<b>")]
+        [InlineData("de", "Personne ne sait ce que La Lune prépare. Seul le Hibou le voit (Œil de Nuit).", "was der Mond vorhat")]
+        [InlineData("de", "Le Rat joue La Braise sur La Lune.", "„Die Glut“. Ziel: Der Mond.")]
+        [InlineData("de", "La Main de Dieu replie l'Index. Son coup est annulé.", "krümmt den Zeigefinger.")]
+        [InlineData("ru", "Le Crapaud : 1258 dégâts en tout.", "Жаба: всего урона 1258.")]
+        [InlineData("zh", "Le Serpent : 112 PV laissés aux anges.", "蛇：给天使留下112点生命。")]
+        [InlineData("zh", "La Sonde montre la main du Poisson : Plongeon, Frétiller+.", "鱼的手牌：")]
+        [InlineData("zh", "Le Reflet du Poisson frappe Le Crapaud : 1 (2 parés).", "鱼的倒影攻击蟾蜍：1（格挡2）。")]
         public void Les_phrases_composees_se_traduisent(string lang, string fr, string part)
         {
             Loc.Load(File.ReadAllText(FileOf(lang)), lang);

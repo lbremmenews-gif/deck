@@ -92,7 +92,7 @@ Pouvoir	Macht
 Malédiction	Fluch
 elle vient d'une autre version du jeu ({0})	sie stammt aus einer anderen Spielversion ({0})
 la relecture s'est arrêtée ({0})	das Abspielen wurde angehalten ({0})
-Améliorer {0}	{0} verbessern
+Améliorer {0}	Verbessern: {0}
 
 # ArcanaBag.cs
 Empile de l'Armure, puis ajoute-la à tes coups ou donne-la à un allié.	Staple Rüstung, dann schlage mit ihr zu oder gib sie einem Verbündeten.
@@ -368,8 +368,8 @@ va engourdir {0} ({1} énergie de moins)	lähmt {0} ({1} Energie weniger)
 va engourdir toute la table ({0} énergie de moins chacun)	lähmt den ganzen Tisch (je {0} Energie weniger)
 {0} termine son tour.	{0} beendet den Zug.
 {0} reprend son tour.	{0} nimmt den Zug wieder auf.
-La Brûlure ronge {0} : {1}.	Der Brand nagt an {0}: {1}.
-{0} est saisi : ses PV sont descendus à son Gage.	{0} wird gepfändet: Die LP sind auf das Pfand gesunken.
+La Brûlure ronge {0} : {1}.	Brand: {0} erleidet {1}.
+Saisie ! {0} tombe : ses PV sont descendus à son Gage.	{0} wird gepfändet: Die LP sind auf das Pfand gesunken.
 -{0} : {1} alliés ont déjà attaqué ce tour.	-{0}: {1} Verbündete haben in diesem Zug schon angegriffen.
 -{0} : {1} allié a déjà attaqué ce tour.	-{0}: {1} Verbündeter hat in diesem Zug schon angegriffen.
 -{0} : cartes Muées par la table dans ce combat.	-{0}: vom Tisch in diesem Kampf gehäutete Karten.
@@ -378,7 +378,7 @@ La Brûlure ronge {0} : {1}.	Der Brand nagt an {0}: {1}.
 +1 : {0} (les Attaques coûtent 1 de plus ce tour).	+1: {0} (Angriffe kosten in diesem Zug 1 mehr).
 +1 : {0} (les Parades coûtent 1 de plus ce tour).	+1: {0} (Paraden kosten in diesem Zug 1 mehr).
  sur {0}	 auf {0}
-{0} joue {1}.	{0} spielt {1}.
+{0} joue {1}.	{0} spielt „{1}“.
 Déjà-vu : {0} est jouée deux fois.	Déjà-vu: {0} wird zweimal gespielt.
 Bis : {0} est jouée deux fois.	Zugabe: {0} wird zweimal gespielt.
 {0} gagne un pouvoir : {1}.	{0} erhält eine Macht: {1}.
@@ -394,9 +394,9 @@ Les anges gagnent {0} Force.	Die Engel erhalten {0} Stärke.
 {0} se met devant tout le monde : il encaisse tous les coups.	{0} stellt sich vor alle und steckt alle Schläge ein.
 {0} est tenu : il subit le double des dégâts des autres joueurs ce tour.	{0} wird festgehalten: doppelter Schaden durch die anderen Spieler in diesem Zug.
 Les Attaques de {0} posent {1} Brûlures ce tour.	Angriffe von {0} setzen in diesem Zug {1} Brände.
-La Brûlure de {0} se déclenche : {1}.	Der Brand auf {0} zündet: {1}.
-La Brûlure de {0} part en fumée.	Der Brand auf {0} löst sich in Rauch auf.
-{0} empoche le Gage de {1}.	{0} steckt das Pfand von {1} ein.
+La Brûlure de {0} se déclenche : {1}.	Der Brand zündet: {0} erleidet {1}.
+La Brûlure de {0} part en fumée.	{0}: Der Brand löst sich in Rauch auf.
+{0} empoche le Gage de {1}.	{0} kassiert ein Pfand: {1}.
 Au prochain tour, on piochera {0} carte(s) de plus.	Im nächsten Zug wird {0} [Karte|Karten] mehr gezogen.
 {0} est soigné de {1}.	{0} wird um {1} geheilt.
 {0} ferme la porte : ce tour, ses alliés ne peuvent rien jouer sur lui.	{0} schließt die Tür: In diesem Zug kann kein Verbündeter etwas darauf spielen.
@@ -410,7 +410,7 @@ La Sonde montre la main de {0} : rien.	Die Sonde zeigt die Hand von {0}: nichts.
 La Sonde montre la main de {0} : {1}.	Die Sonde zeigt die Hand von {0}: {1}.
 Le Signal : {0} reçoit les quatre Marques d'un coup.	Das Signal: {0} erhält alle vier Male auf einmal.
 {0} se relève.	{0} steht wieder auf.
-{0} défausse {1}.	{0} wirft {1} ab.
+{0} défausse {1}.	{0} wirft „{1}“ ab.
 Ruse : {0} se joue toute seule.	List: {0} spielt sich von selbst.
 La peau repousse : {0} cartes Muées reviennent dans le jeu de {1}.	Die Haut wächst nach: {0} gehäutete Karten kehren ins Deck von {1} zurück.
 La peau repousse : {0} cartes Muées revient dans le jeu de {1}.	Die Haut wächst nach: {0} gehäutete Karte kehrt ins Deck von {1} zurück.
@@ -420,16 +420,16 @@ La peau repousse : {0} carte Muées reviennent dans le jeu de {1}.	Die Haut wäc
 La peau repousse : {0} carte Muées revient dans le jeu de {1}.	Die Haut wächst nach: {0} gehäutete Karte kehrt ins Deck von {1} zurück.
 La peau repousse : {0} carte Muée reviennent dans le jeu de {1}.	Die Haut wächst nach: {0} gehäutete Karten kehren ins Deck von {1} zurück.
 La peau repousse : {0} carte Muée revient dans le jeu de {1}.	Die Haut wächst nach: {0} gehäutete Karte kehrt ins Deck von {1} zurück.
-{0} glisse : le coup de {1} passe à côté. Encore {2}.	{0} rutscht weg: Der Schlag von {1} geht daneben. Noch {2}.
+{0} glisse : le coup de {1} passe à côté. Encore {2}.	{0} rutscht weg, der Schlag geht daneben: {1}. Noch {2}.
 {0} subit {1}.	{0} erleidet {1}.
 {0} perd {1} PV ({2}).	{0} verliert {1} LP ({2}).
 Le couteau revient dans la main de {0}.	Das Messer kehrt in die Hand von {0} zurück.
-Ce qui était écrit sur {0} change de ligne : ses Marques sautent sur {1}.	Was auf {0} geschrieben stand, wechselt die Zeile: Die Male springen auf {1}.
+Ce qui était écrit sur {0} change de ligne : ses Marques sautent sur {1}.	Was geschrieben stand, wechselt die Zeile: {0} verliert alle Male, {1} erhält sie.
 {0} tombe à terre.	{0} geht zu Boden.
 {0} gagne {1} Armure.	{0} erhält {1} Rüstung.
 {0} n'a pas de blessure de ce combat à refermer.	{0} hat aus diesem Kampf keine Wunde zu schließen.
 Le Sceau du Silence avale la Marque ({0}). Encore {1}.	Das Siegel des Schweigens schluckt das Mal ({0}). Noch {1}.
-Les Marques de {0} sont effacées.	Die Male auf {0} werden gelöscht.
+Les Marques de {0} sont effacées.	{0}: Alle Male werden gelöscht.
 Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	Generalangriff: Sobald ein Engel von allen stehenden Helden gezeichnet ist, verliert er {0} % seiner LP (ein Boss {1} %), ist einen Zug betäubt, und jeder Held zieht {2} Karte und erhält {3} Energie. Danach muss man ihn neu zeichnen.
 ASSAUT GÉNÉRAL sur {0} : {1} dégâts. Chaque héros pioche {2} carte et gagne {3} énergie.	GENERALANGRIFF auf {0}: {1} Schaden. Jeder Held zieht {2} Karte und erhält {3} Energie.
 
@@ -936,7 +936,7 @@ La fiole de droite	Das rechte Fläschchen
 Le Tour de Garde	Die Nachtwache
 La nuit tombe d'un coup. L'un veille, les autres dorment. Choisissez à qui tourner le dos.	Die Nacht bricht jäh herein. Einer wacht, die anderen schlafen. Wählt, wem ihr den Rücken zukehrt.
 Désigner qui monte la garde	Bestimmen, wer Wache hält
-Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	Die anderen schlafen und erhalten je 20 LP. Er bekommt nichts.
+Les autres dorment et gagnent 20 PV chacun. Lui ne gagne rien.	Die anderen schlafen und erhalten je 20 LP. Wer Wache hält, bekommt nichts.
 Au matin, rien n'a l'air d'avoir bougé.	Am Morgen scheint sich nichts gerührt zu haben.
 Le Reliquaire	Der Reliquienschrein
 Un reliquaire énorme, un loquet d'enfant. Une seule patte y passe.	Ein riesiger Schrein, ein Kinderriegel. Nur eine Pfote passt hinein.
@@ -1033,8 +1033,8 @@ Il chante juste. Le patron essuie une larme et paie sa tournée.	Er trifft jeden
 Chanter faux	Falsch singen
 Les autres perdent 8 PV.	Die anderen verlieren 8 LP.
 La fausse note fend le lustre. Il tombe sur les autres, qui perdent 8 PV chacun.	Der falsche Ton sprengt den Kronleuchter. Er fällt auf die anderen, die je 8 LP verlieren.
-Le Loch	Der Loch
-Deux bosses dépassent du loch. L'une est le monstre, qui adore les visites. L'autre, une bûche à dents.	Zwei Buckel ragen aus dem Loch. Der eine ist das Monster, das Besuch liebt. Der andere ein Baumstamm mit Zähnen.
+Le Loch	Loch Ness
+Deux bosses dépassent du loch. L'une est le monstre, qui adore les visites. L'autre, une bûche à dents.	Zwei Buckel ragen aus dem See. Der eine ist das Monster, das Besuch liebt. Der andere ein Baumstamm mit Zähnen.
 À patte levée, la table rame vers une bosse. Le monstre donne une relique à chacun ; la bûche fait perdre 8 PV à chacun. Le possédé sait laquelle est le monstre.	Per Pfotenzeichen rudert der Tisch zu einem Buckel. Das Monster gibt jedem ein Relikt; der Stamm kostet jeden 8 LP. Der Besessene weiß, welcher das Monster ist.
 Le monstre	Das Monster
 C'est elle. Elle pose pour la photo, floue, et pousse un coffre du museau.	Sie ist es. Sie posiert unscharf fürs Foto und schiebt mit der Schnauze eine Truhe heran.
@@ -1278,7 +1278,7 @@ Tous les pains étaient bons : chacun regagne {0} PV par pain reçu.	Alle Brote 
 {0} et {1}	{0} und {1}
 « {0} » : {1} se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne gagne de PV.	„{0}“: {1} treffen sich. Die Flaschen mit Mandelwasser stehen da, entkorkt, leer. Niemand erhält LP.
 « {0} » : {1} se retrouvent et boivent l'eau d'amande. {2} PV chacun.	„{0}“: {1} treffen sich und trinken das Mandelwasser. Je {2} LP.
-« {0} » : {1} l'a prise tout seul. Il ressort longtemps après les autres, et pas tout à fait seul. Il garde Déjà-vu pendant {2} combats.	„{0}“: {1} ging allein hinein. Heraus kommt er lange nach den anderen, und nicht ganz allein. Déjà-vu bleibt {2} Kämpfe lang.
+« {0} » : {1} l'a prise tout seul. Il ressort longtemps après les autres, et pas tout à fait seul. Il garde Déjà-vu pendant {2} combats.	„{0}“: {1} ging allein hinein, kommt erst lange nach den anderen wieder heraus, und nicht ganz allein. Déjà-vu bleibt {2} Kämpfe lang.
 La balance reste droite. Elle sonne comme une cloche : chacun récupère {0} PV et améliore {1}.	Die Waage bleibt gerade. Sie läutet wie eine Glocke: Jeder erhält {0} LP zurück und verbessert {1}.
 Elle penche à gauche. Le plateau touche terre : chacun récupère {0} PV, pas plus.	Sie neigt sich nach links. Die Schale berührt den Boden: Jeder erhält {0} LP zurück, mehr nicht.
 Elle penche à droite. Le plateau touche terre : chacun améliore {0}, pas plus.	Sie neigt sich nach rechts. Die Schale berührt den Boden: Jeder verbessert {0}, mehr nicht.
@@ -1325,8 +1325,8 @@ Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec verlie
 Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec lacht: {0} kehrt zum Endkampf zu ihm zurück.
 {0} % de dégâts en plus	{0} % mehr Schaden
 {0} tourne les yeux vers {1}.	{0} richtet die Augen auf {1}.
-L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Das Auge, das schlägt, öffnet sich über {0}: In diesem Zug verursachen die Engel dort {1}. Jemand an diesem Tisch hat es gewollt.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Das Auge, das weckt, öffnet sich über {0}: {1} LP kehren zurück. Jemand an diesem Tisch hat es gewollt.
+L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Das Auge, das schlägt, öffnet sich über {0}. Schläge der Engel in diesem Zug: {1}. Jemand an diesem Tisch hat es gewollt.
+L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Das Auge, das weckt, öffnet sich: {0} erhält {1} LP zurück. Jemand an diesem Tisch hat es gewollt.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} öffnet das Auge, das weckt, aber niemand ist verletzt.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} öffnet das Auge, das weckt, und erhält {1} LP zurück.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} öffnet das Auge, das weckt: {1} erhält {2} LP zurück.
@@ -1338,15 +1338,15 @@ La Couleuvre	Die Natter
 12 PV. Elle mord TOUS les anges : 3 dégâts et 1 Brûlure chacun.	12 LP. Beißt ALLE Engel: je 3 Schaden und 1 Brand.
 18 PV. Il mord l'ange le plus blessé : 7 dégâts et 2 Brûlures, et sa proie est Affaiblie.	18 LP. Beißt den am schwersten verletzten Engel: 7 Schaden und 2 Brand, und die Beute ist Geschwächt.
 {0} invoque {1} ({2} PV, Morsure {3}).	{0} beschwört: {1} ({2} LP, Biss {3}).
-{0} est nourri : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} wird gefüttert: +{1} LP: +{2} Biss ({3} LP, Biss {4}).
-{0} est nourri : +{1} PV ({2} PV, Morsure {3}).	{0} wird gefüttert: +{1} LP ({2} LP, Biss {3}).
-{0} est nourri, +{1} Morsure ({2} PV, Morsure {3}).	{0} wird gefüttert, +{1} Biss ({2} LP, Biss {3}).
-{0} est nourri : +{1} Morsure ({2} PV, Morsure {3}).	{0} wird gefüttert: +{1} Biss ({2} LP, Biss {3}).
-{0} est nourri ({1} PV, Morsure {2}).	{0} wird gefüttert ({1} LP, Biss {2}).
+{0} a mangé : +{1} PV : +{2} Morsure ({3} PV, Morsure {4}).	{0} wird gefüttert: +{1} LP, +{2} Biss ({3} LP, Biss {4}).
+{0} a mangé : +{1} PV ({2} PV, Morsure {3}).	{0} wird gefüttert: +{1} LP ({2} LP, Biss {3}).
+{0} a mangé, +{1} Morsure ({2} PV, Morsure {3}).	{0} wird gefüttert, +{1} Biss ({2} LP, Biss {3}).
+{0} a mangé : +{1} Morsure ({2} PV, Morsure {3}).	{0} wird gefüttert: +{1} Biss ({2} LP, Biss {3}).
+{0} a mangé ({1} PV, Morsure {2}).	{0} wird gefüttert ({1} LP, Biss {2}).
 {0} mord tous les anges.	{0} beißt alle Engel.
 {0} mord {1}.	{0} beißt zu. Ziel: {1}.
 {0} ravale {1}.	{0} schluckt wieder herunter: {1}.
-{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	{0} ist zu groß zum Verschlingen: {1} reißt einen Happen heraus.
+{0} ne passe pas dans la gueule : {1} lui arrache une Bouchée.	{0} ist zu groß zum Verschlingen: {1} reißt einen Happen heraus.
 {0} avale {1} tout rond.	{0} verschlingt im Ganzen: {1}.
 Une Bouchée arrive dans la main de {0}.	Ein Happen kommt auf die Hand von {0}.
 {0} avale une Bouchée : Ventre {1}.	{0} schluckt einen Happen: Bauch {1}.
@@ -1397,7 +1397,7 @@ Un héros gagne 3 Force pour ce combat et perd 7 PV.	Ein Held erhält 3 Stärke 
 L'Eau du Bain	Badewasser
 Chaque héros gagne 10 Armure. Les ennemis gagnent 1 Force pour ce combat.	Jeder Held erhält 10 Rüstung. Die Gegner erhalten 1 Stärke für diesen Kampf.
 Fiole inutilisable.	Phiole nicht nutzbar.
-{0} lance {1} sur {2}.	{0} wirft {1} auf {2}.
+{0} lance {1} sur {2}.	{0} wirft „{1}“. Ziel: {2}.
 {0} fait boire {1} à {2}.	{0} flößt etwas ein: {1}. Es trinkt: {2}.
 {0} boit {1}.	{0} trinkt: {1}.
 {0} débouche {1}.	{0} entkorkt: {1}.
@@ -1470,7 +1470,7 @@ La Pesée	Das Wiegen
 Le Flair	Der Riecher
 La Piste	Die Spur
 Le Témoin	Der Zeuge
-Un billet glissé sous ta porte, sans signature. 	Ein Zettel unter deiner Tür, ohne Unterschrift.
+Un billet glissé sous ta porte, sans signature. 	Ein Zettel unter deiner Tür, ohne Unterschrift. 
 Retoucher	Fälschen
 Choisis un joueur : cette nuit, ses fiches mentiront pour t'écarter. La table saura qu'une fiche est retouchée, pas laquelle.	Wähle einen Spieler: Heute Nacht lügen seine Akten, um dich zu entlasten. Der Tisch erfährt, dass eine Akte gefälscht ist, nicht welche.
 Pain	Brot
@@ -1484,8 +1484,8 @@ Le sac est pour toi seul. La corde brûle les deux.	Der Sack gehört dir allein.
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée, {4} carte louche.	{0}: {1} Schaden, {2} an andere gegeben, {3} Energie übrig, {4} verdächtige Karte.
 {0} : {1} dégâts, {2} donnés aux autres, {3} énergie laissée.	{0}: {1} Schaden, {2} an andere gegeben, {3} Energie übrig.
 {0} pièces pour chacun	{0} Münzen für jeden
-Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisedec se rouvre. Chacun verra la patte de son voisin de gauche.	Ein Opferstock. Jeder steckt geheim 0 bis {0} Brote hinein ({1} Münzen pro Brot). Bei {2} Broten oder mehr erhält jeder {3} LP, und der Großzügigste bekommt einen Gutschein für den Maulwurf. Sonst ist alles verloren, und ein Auge Melchisedecs öffnet sich wieder. Jeder sieht die Pfote seines linken Nachbarn.
-Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche.	Ein Opferstock. Jeder steckt geheim 0 bis {0} Brote hinein ({1} Münzen pro Brot). Bei {2} Broten oder mehr erhält jeder {3} LP, und der Großzügigste bekommt einen Gutschein für den Maulwurf. Sonst ist alles verloren, und der Zehnt steigt. Jeder sieht die Pfote seines linken Nachbarn.
+Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et un œil de Melchisedec se rouvre. Chacun verra la patte de son voisin de gauche.	Er steht in einer Kirche. Jeder steckt geheim 0 bis {0} Brote hinein ({1} Münzen pro Brot). Bei {2} Broten oder mehr erhält jeder {3} LP, und der Großzügigste bekommt einen Gutschein für den Maulwurf. Sonst ist alles verloren, und ein Auge Melchisedecs öffnet sich wieder. Jeder sieht die Pfote seines linken Nachbarn.
+Un tronc d'église. Chacun y glisse en secret de 0 à {0} pains ({1} pièces le pain). À {2} pains ou plus, chacun gagne {3} PV et le plus généreux reçoit un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche.	Er steht in einer Kirche. Jeder steckt geheim 0 bis {0} Brote hinein ({1} Münzen pro Brot). Bei {2} Broten oder mehr erhält jeder {3} LP, und der Großzügigste bekommt einen Gutschein für den Maulwurf. Sonst ist alles verloren, und der Zehnt steigt. Jeder sieht die Pfote seines linken Nachbarn.
 Si les deux tiennent, chacun à la table gagne {0} pièces et les deux reçoivent un bon. Si tu lâches, tu gagnes {1} pièces et vous perdez {2} PV tous les deux. La table ne saura pas qui a lâché.	Halten beide, erhält jeder am Tisch {0} Münzen, und die zwei bekommen je einen Gutschein. Lässt du los, erhältst du {1} Münzen, und ihr verliert beide {2} LP. Der Tisch erfährt nicht, wer losließ.
 {0} Désignez deux envoyés. Chacun tire deux jetons en secret et en pose un. Avec le Pain, {1}. Avec la Cendre, {2}. On verra les jetons, pas qui a posé lequel.	{0} Bestimmt zwei Gesandte. Jeder zieht geheim zwei Marken und legt eine. Mit dem Brot: {1}. Mit der Asche: {2}. Man sieht die Marken, nicht wer welche gelegt hat.
 Pose un de tes deux jetons. Avec le Pain, {0}. Avec la Cendre, {1}.	Lege eine deiner zwei Marken. Mit dem Brot: {0}. Mit der Asche: {1}.
@@ -1654,7 +1654,7 @@ Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans
 # ArcanaGame.Eyes.cs
 Sur la carte : un mystère voisin (ou le Trésor) est gâché, la table y perd des PV. Elle ne voit rien.	Auf der Karte: Ein benachbartes Rätsel (oder der Schatz) ist verdorben, der Tisch verliert dort LP. Er merkt nichts.
 Sur la carte : une case voisine est piégée. Elle cache un ange majeur de plus au combat, ou un mystère (ou le Trésor) gâché. La table ne voit rien.	Auf der Karte: Ein Nachbarfeld wird zur Falle. Es birgt im Kampf einen höheren Engel mehr oder ein verdorbenes Rätsel (oder den Schatz). Der Tisch merkt nichts.
-S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	War er wirklich besessen, verliert sein geheimer Beutel 1 Zehnt (gut für den Tisch). War er unschuldig, erhält der Beutel des Besessenen 1 Zehnt (gut für Melchisedec).
+S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisedec). 	War er wirklich besessen, verliert sein geheimer Beutel 1 Zehnt (gut für den Tisch). War er unschuldig, erhält der Beutel des Besessenen 1 Zehnt (gut für Melchisedec). 
 et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.	und der Tisch liest nur „Jemand hat den Zehnt bezahlt“, genau wie bei einem gewöhnlichen Kauf des Besessenen. Der Nachteil verrät also niemanden.
 et la table ne sait pas pourquoi. Le malus ne désigne donc personne.	und der Tisch weiß nicht, warum. Der Nachteil verrät also niemanden.
 Possédé, il peut le trouver « vide » : ça lui coûte 1 Dîme, et comme	Als Besessener kann er ihn „leer“ vorfinden: Das kostet ihn 1 Zehnt, und da
@@ -1957,7 +1957,7 @@ Le fardeau pour {0}	Die Last für {0}
 Des anges barrent la case. Le passage coûte {0} pièces chacun, ou {1} cartes mortes à un volontaire. Sinon, on se bat.	Engel versperren das Feld. Der Durchgang kostet jeden {0} Münzen oder einen Freiwilligen {1} tote Karten. Sonst wird gekämpft.
 {0} se révèle. C'était lui. Il prend la place des anges, avec ses cartes.	{0} offenbart sich. Er war es. Mit seinen Karten tritt er an die Stelle der Engel.
 Tu combats la table avec ton deck. Elle joue d'abord, puis toi. Tu as {0} PV. Fais tomber les {1} autres.	Du bekämpfst den Tisch mit deinem Deck. Er spielt zuerst, dann du. Du hast {0} LP. Bring die anderen {1} zu Fall.
-Chacun des vainqueurs de {0} reçoit « {1} ». {2}	Jeder Bezwinger von {0} erhält „{1}“. {2}
+Chacun des vainqueurs de {0} reçoit « {1} ». {2}	Lohn des Sieges ({0}): Jeder erhält „{1}“. {2}
 {0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} ist besiegt und befreit und kehrt mit dem Deck des ersten Tages zu euch zurück.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	Sein Schwanz ist euch in den Händen geblieben. Jeder Sieger behält ein Stück: „{0}“. {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Alle glauben an ihn. Er legt euch die Hände auf: Jeder erhält {0} LP zurück.
@@ -1985,7 +1985,7 @@ trois fioles	drei Phiolen
 trois pains	drei Brote
 trois lézards	drei Echsen
 Un lézard dans le Manchot : le prochain qui tire le bras sera mordu. Pas toi.	Eine Echse im Einarmigen: Wer als Nächster am Arm zieht, wird gebissen. Du nicht.
-Tu tires de la patte qui te reste. 	Du ziehst mit der Pfote, die dir bleibt.
+Tu tires de la patte qui te reste. 	Du ziehst mit der Pfote, die dir bleibt. 
 Trois pains. Une tartine tiède. Tu n'avais pas faim, tu la manges quand même.	Drei Brote. Eine lauwarme Schnitte. Du hattest keinen Hunger, du isst sie trotzdem.
 Deux yeux. Le troisième regardait ailleurs. Il te rend ta pièce.	Zwei Augen. Das dritte schaute woandershin. Er gibt dir deine Münze zurück.
 Deux pareils. Il te rend ta pièce. Elle est tiède.	Zwei gleiche. Er gibt dir deine Münze zurück. Sie ist lauwarm.
@@ -2140,7 +2140,7 @@ La table : {0} dégâts en un seul tour.	Der Tisch: {0} Schaden in einem einzige
 {0} : Dîme à {1}, jamais pris.	{0}: Zehnt bei {1}, nie erwischt.
 Plus gros coup : {0}, par {1}.	Stärkster Schlag: {0}, von {1}.
 Plus long enchaînement : ×{0}, par {1}.	Längste Kette: ×{0}, von {1}.
-Un souvenir te revient : « {0} ». {1}	Ein Andenken gehört dir: „{0}“. {1}
+Un souvenir te revient : « {0} ». {1}	Eine Erinnerung kehrt zurück: „{0}“. {1}
 Chacun ramasse {0} pièces.	Jeder sammelt {0} Münzen ein.
 {0} trouve une fiole : « {1} ». {2}	{0} findet eine Phiole: „{1}“. {2}
 {0} trouve « {1} », ses poches sont pleines : elle va à {2}. {3}	{0} findet „{1}“, aber die Taschen sind voll: Sie geht an {2}. {3}
@@ -2252,7 +2252,7 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
 {0} va engourdir toute la table : {1} énergie de moins pour chaque héros au prochain tour.	{0} betäubt den ganzen Tisch: {1} Energie weniger für jeden Helden im nächsten Zug.
 {0} va perdre la moitié de sa plus grosse Marque, et il ne sera plus Affaibli ni Sapé.	{0} verliert die Hälfte des größten Mals und ist nicht mehr Geschwächt oder Untergraben.
 {0} va effacer la moitié de la Marque la plus avancée posée sur lui.	{0} löscht die Hälfte des stärksten Mals auf sich.
-{0} dort. Il ne fera rien tant que personne ne le touche.	{0} schläft. Solange ihn niemand berührt, tut er nichts.
+{0} dort. Il ne fera rien tant que personne ne le touche.	{0} schläft. Solange es niemand berührt, tut es nichts.
 {0} secoue ses doigts : son coup de ce tour est annulé.	{0} schüttelt die Finger: Der Schlag dieses Zuges entfällt.
 {0} ne fera rien ce tour.	{0} tut in diesem Zug nichts.
 {0} va fermer l'écluse devant {1} : au prochain tour, ses alliés ne pourront rien jouer sur lui.	{0} schließt die Schleuse vor {1}: Im nächsten Zug können Verbündete dort nichts ausspielen.
@@ -2265,15 +2265,15 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
 {0} va enfermer {1} : il ne jouera plus et ne prendra plus de coups tant que la table n'aura pas blessé la Main de {2} ({3} tours au plus).	{0} sperrt {1} ein: Kein Spielen und keine Treffer, bis der Tisch der Hand {2} Schaden zugefügt hat (höchstens {3} Züge).
  tant que {0} est debout	, solange {0} steht
 Personne ne sait ce que {0} prépare{1}. Seul le Hibou le voit (Œil de Nuit).	Niemand weiß, was {0} vorhat{1}. Nur die Eule sieht es (Nachtauge).
-Le préféré de {0}	Der Liebling von {0}
+Le préféré de {0}	Der Liebling ({0})
 {0} s'est épris de {1}. Seul debout, {2} le blesse normalement.	{0} hat sich in {1} verliebt. Als Einziger noch auf den Beinen, verletzt {2} ihn normal.
 {0} s'est épris de {1} : il frappe {2} moitié plus fort, et {3} ne le blesse plus qu'à moitié. Il change de préféré quand un autre le blesse davantage.	{0} hat sich in {1} verliebt: Er schlägt {2} um die Hälfte stärker, und {3} verletzt ihn nur noch halb. Verletzt ihn ein anderer mehr, wechselt er den Liebling.
-Le modèle de {0}	Das Vorbild von {0}
-{0} est le reflet de {1} : il frappe {2} moitié plus fort, et seul {3} le blesse pleinement (les autres, à moitié).	{0} ist das Spiegelbild von {1}: Er schlägt {2} um die Hälfte stärker, und nur {3} verletzt ihn voll (die anderen halb).
-Sous le regard de {0}	Unter dem Blick von {0}
+Le modèle de {0}	Das Vorbild ({0})
+{0} est le reflet de {1} : il frappe {2} moitié plus fort, et seul {3} le blesse pleinement (les autres, à moitié).	{0} ahmt {1} nach: Es schlägt {2} um die Hälfte stärker, und nur {3} verletzt es voll (die anderen halb).
+Sous le regard de {0}	Unter Beobachtung ({0})
 {0} a joué la première carte de ce tour : {1} frappera {2} moitié plus fort.	{0} hat die erste Karte dieses Zuges gespielt: {1} schlägt {2} um die Hälfte stärker.
-L'écho de {0}	Das Echo von {0}
-{0} a porté le plus gros coup de ce tour à {1} ({2}) : la moitié reviendra sur {3} à la fin du tour, soit {4}. Un coup plus gros prend sa place.	{0} hat {1} den stärksten Schlag dieses Zuges versetzt ({2}): Die Hälfte kehrt am Zugende zu {3} zurück, also {4}. Ein stärkerer Schlag tritt an seine Stelle.
+L'écho de {0}	Das Echo ({0})
+{0} a porté le plus gros coup de ce tour à {1} ({2}) : la moitié reviendra sur {3} à la fin du tour, soit {4}. Un coup plus gros prend sa place.	{0} führt den stärksten Schlag dieses Zuges. Ziel: {1} ({2}). Am Zugende kehrt die Hälfte zu {3} zurück, also {4}. Ein stärkerer Schlag tritt an seine Stelle.
 
 # ArcanaHost.cs
 Le Dos du Crapaud	Der Krötenrücken
@@ -2337,14 +2337,14 @@ coupe en deux sa Marque « {0} »	halbiert sein Mal „{0}“
 {0} passe la langue sur la table : {1} Brûlures sur chaque héros.	{0} leckt über den Tisch: {1} Brand auf jeden Helden.
 {0} souffle sur les braises : les Brûlures de chaque héros doublent.	{0} bläst in die Glut: Der Brand jedes Helden verdoppelt sich.
 {0} souffle, mais rien ne brûle encore.	{0} bläst, aber noch brennt nichts.
-{0} souffle une bulle de {1} au-dessus de {2} : elle éclatera à la fin de son prochain tour.	{0} pustet eine Blase mit {1} über {2}: Sie platzt am Ende des nächsten Zuges.
+{0} souffle une bulle de {1} au-dessus de {2} : elle éclatera à la fin de son prochain tour.	{0} pustet eine Blase mit {1}. Ziel: {2}. Sie platzt am Ende des nächsten eigenen Zuges.
 {0} devient Glissant : les {1} prochaines Attaques contre lui passeront à côté.	{0} wird Glitschig: Die nächsten {1} Angriffe gehen daneben.
 {0} a flairé {1} : c'est sa Proie. Chacun de ses coups lui fait +{2} dégâts.	{0} hat {1} gewittert: die Beute. Jeder Schlag verursacht +{2} Schaden.
 {0} lance la balle. Personne ne la rapporte : il n'y avait pas de carte avant elle.	{0} wirft den Ball. Niemand bringt ihn zurück: Davor lag keine Karte.
 {0} lance la balle : « {1} » revient.	{0} wirft den Ball: „{1}“ kehrt zurück.
-{0} se pique sur {1} : {2}.	{0} sticht sich an {1}: {2}.
-La Brûlure ronge {0} : {1} ({2} parés).	Der Brand frisst an {0}: {1} ({2} abgewehrt).
-La bulle au-dessus de {0} éclate : {1}.	Die Blase über {0} platzt: {1}.
+{0} se pique sur {1} : {2}.	{0} sticht sich ({1}): {2}.
+La Brûlure ronge {0} : {1} ({2} parés).	Brand: {0} erleidet {1} ({2} abgewehrt).
+La bulle au-dessus de {0} éclate : {1}.	Die Blase platzt: {0} erleidet {1}.
 se protège ({0}) et se couvre de Piquants ({1})	schützt sich ({0}) und trägt Stacheln ({1})
 attaque {0} pour {1} et gagne {2} Force	greift {0} mit {1} an und erhält {2} Stärke
 attaque {0} pour {1}, le double s'il n'a pas d'Armure	greift {0} mit {1} an, das Doppelte ohne Rüstung
@@ -2528,7 +2528,7 @@ Mets-toi devant tes alliés : celui qui les touche est mordu.	Stell dich vor dei
  pour {0}	 für {0}
 {0} souffle une bulle de {1} : elle éclatera au début de son prochain tour.	{0} pustet eine Blase mit {1}: Sie platzt zu Beginn des nächsten Zuges.
 {0} devient Glissant ({1}) : le prochain coup d'ange passe à côté.	{0} wird Glitschig ({1}): Der nächste Engelsschlag geht daneben.
-{0} glisse : le coup de {1} ({2}) passe à côté.	{0} entgleitet: Der Schlag von {1} ({2}) geht daneben.
+{0} glisse : le coup de {1} ({2}) passe à côté.	{0} entgleitet, der Schlag geht daneben: {1} ({2}).
 {0} repêche {1} (0 énergie ce tour).	{0} fischt heraus: {1} (0 Energie in diesem Zug).
 {0} repêche {1}.	{0} fischt heraus: {1}.
 {0} : +{1} Croc (il mord pour {2}, son maximum).	{0}: +{1} Fangzahn (beißt für {2}, das Maximum).
@@ -2676,10 +2676,10 @@ Le Buisson Ardent : {0} agit depuis la main de {1}.	Der brennende Dornbusch: {0}
 {0} forge : L'Épée gagne {1} dégâts ({2}).	{0} schmiedet: Das Schwert erhält {1} Schaden ({2}).
 {0} atteint la Forge maximale : « La Cuirasse » arrive dans sa main.	{0} erreicht die maximale Schmiede: „Der Harnisch“ kommt auf die Hand.
 L'Épée revient dans la main de {0}.	Das Schwert kehrt auf die Hand von {0} zurück.
-{0} reçoit une copie de {1} : elle coûte 0 et disparaît à la fin du tour.	{0} erhält eine Kopie von {1}: Sie kostet 0 und verschwindet am Ende des Zuges.
+{0} reçoit une copie de {1} : elle coûte 0 et disparaît à la fin du tour.	{0} erhält eine Kopie von „{1}“: Sie kostet 0 und verschwindet am Ende des Zuges.
 {0} allume un cierge {1}.	{0} zündet eine Kerze an ({1}).
 {0} souffle un cierge {1}.	{0} bläst eine Kerze aus ({1}).
-{0} plante son couteau dans {1} : {2} dégâts à chaque carte qu'il joue.	{0} rammt ein Messer in {1}: {2} Schaden bei jeder eigenen gespielten Karte.
+{0} plante son couteau dans {1} : {2} dégâts à chaque carte qu'il joue.	{0} sticht zu, das Messer bleibt stecken: {1} erleidet {2} Schaden bei jeder Karte, die {0} spielt.
 La prochaine carte de {0} sera jouée deux fois.	Die nächste Karte von {0} wird zweimal gespielt.
 {0} glisse une carte à {1}.	{0} schiebt {1} eine Karte zu.
 {0} t'a glissé {1}.	{0} hat dir {1} zugeschoben.
@@ -2780,7 +2780,7 @@ elle ne se Mue plus	sie häutet sich nicht mehr
 {0} se protège ({1}).	{0} schützt sich ({1}).
 {0} gomme. Dessous, on lit encore la moitié des Marques, mais il faut marquer à nouveau.	{0} radiert. Darunter liest man noch die Hälfte der Male, aber man muss neu markieren.
 {0} se renforce (+{1}).	{0} stärkt sich (+{1}).
-{0} marque {1} : {2} Stigmate(s) dans sa pioche.	{0} zeichnet {1}: {2} [Stigma|Stigmata] in den Nachziehstapel.
+{0} marque {1} : {2} Stigmate(s) dans sa pioche.	{0} zeichnet {1}: {2} [Stigma|Stigmen] in den Nachziehstapel.
 {0} engourdit {1} : {2} énergie de moins au prochain tour.	{0} lähmt {1}: {2} Energie weniger im nächsten Zug.
 {0} engourdit toute la table : {1} énergie de moins au prochain tour.	{0} lähmt den ganzen Tisch: {1} Energie weniger im nächsten Zug.
 {0} efface sa Marque « {1} » ({2} en moins).	{0} löscht das eigene Mal „{1}“ ({2} weniger).
@@ -2792,14 +2792,14 @@ elle ne se Mue plus	sie häutet sich nicht mehr
 Déjà-vu : {0} reçoit ce coup une seconde fois.	Déjà-vu: {0} bekommt diesen Schlag ein zweites Mal.
 Ta voix n'a pas porté. Il t'en reste {0}.	Deine Stimme ist nicht durchgedrungen. Dir bleiben {0}.
 Ta voix a porté. Il t'en reste {0}.	Deine Stimme ist durchgedrungen. Dir bleiben {0}.
-Une voix encourage {0} : +{1} Force.	Eine Stimme feuert {0} an: +{1} Stärke.
-Une voix se parjure : la Marque « {0} » de {1} s'efface ({2} en moins).	Eine Stimme schwört einen Meineid: Das Mal „{0}“ von {1} verblasst ({2} weniger).
-Une voix se parjure : la Marque « {0} » de {1} s'efface.	Eine Stimme schwört einen Meineid: Das Mal „{0}“ von {1} verblasst.
+Une voix encourage {0} : +{1} Force.	Eine Stimme feuert an. {0}: +{1} Stärke.
+Une voix se parjure : la Marque « {0} » de {1} s'efface ({2} en moins).	Eine Stimme schwört einen Meineid. {1}: Das Mal „{0}“ verblasst ({2} weniger).
+Une voix se parjure : la Marque « {0} » de {1} s'efface.	Eine Stimme schwört einen Meineid. {1}: Das Mal „{0}“ verblasst.
 Une voix engourdit {0} : 1 énergie de moins au prochain tour.	Eine Stimme lähmt {0}: 1 Energie weniger im nächsten Zug.
 Une voix marque {0} : un Stigmate dans sa pioche.	Eine Stimme zeichnet {0}: ein Stigma in den Nachziehstapel.
 {0} va rejouer « {1} », la carte posée juste avant : {2}.	{0} wird „{1}“, die direkt davor gelegte Karte, erneut spielen: {2}.
 {0} Les héros ne voient pas ce coup.	{0} Die Helden sehen diesen Schlag nicht.
-{0} Les héros sans l'Œil de Nuit ne le voient pas.	{0} Helden ohne das Nachtauge sehen ihn nicht.
+{0} Les héros sans l'Œil de Nuit ne le voient pas.	{0} Helden ohne Nachtauge sehen es nicht.
 Coûte {0}, moins 1 par carte Muée par la table ce combat ({1} pour l'instant).	Kostet {0}, minus 1 pro Karte, die der Tisch in diesem Kampf gehäutet hat (bisher {1}).
 1 Entaille sur la cible par {0} Armure que tu as	1 Schnitt auf das Ziel je {0} deiner Rüstung
 {0} Entailles sur la cible (1 par {1} Armure que tu as)	{0} Schnitte auf das Ziel (1 je {1} deiner Rüstung)
@@ -2832,7 +2832,7 @@ Le Fez : vous êtes venus coiffés. C'est poli. {0} le porte, et il est resté l
 Les reliques de l'hôte rentrent au Paradis ({0}) : +{1} % de PV.	Die Relikte des Wirts kehren ins Paradies zurück ({0}): +{1} % LP.
 Tes {0} reliques : +{1} % de PV.	Deine {0} Relikte: +{1} % LP.
 Ta relique : +{0} % de PV.	Dein Relikt: +{0} % LP.
-Il porte {0} : {1} entrent dans son jeu.	Er trägt {0}: {1} kommen in sein Deck.
+Il porte {0} : {1} entrent dans son jeu.	Er trägt {0} in sich: {1} kommen in sein Deck.
 En plus : {0}.	Außerdem: {0}.
 {0}, révélé	{0}, enthüllt
 
@@ -2971,12 +2971,17 @@ La roue a fait son tour : plus personne ne peut jouer de carte ce tour.	Das Rad 
 Le Pendu, à l'envers	Der Gehängte, kopfüber
 la face du Lion	das Gesicht des Löwen
 la Braise	die Glut
-{0} tamponne « REFUSÉ » sur {1} de {2} : elle coûte 1 de plus jusqu'à la fin du combat.	{0} stempelt „ABGELEHNT“ auf {1} von {2}: kostet bis zum Kampfende 1 mehr.
+{0} tamponne « REFUSÉ » sur {1} de {2} : elle coûte 1 de plus jusqu'à la fin du combat.	{0} stempelt „ABGELEHNT“ auf „{1}“ ({2}): kostet bis zum Kampfende 1 mehr.
  et à 	 und 
 secoue ses doigts : son coup est annulé	schüttelt die Finger: Der Schlag fällt aus
 ne fait rien	tut nichts
 appelle du renfort	ruft Verstärkung
 {0} replie {1}. Son coup est annulé.	{0} krümmt {1}. Der Schlag fällt aus.
+La Main de Dieu replie le Pouce. Son coup est annulé.	Die Hand Gottes krümmt den Daumen. Der Schlag fällt aus.
+La Main de Dieu replie l'Index. Son coup est annulé.	Die Hand Gottes krümmt den Zeigefinger. Der Schlag fällt aus.
+La Main de Dieu replie le Majeur. Son coup est annulé.	Die Hand Gottes krümmt den Mittelfinger. Der Schlag fällt aus.
+La Main de Dieu replie l'Annulaire. Son coup est annulé.	Die Hand Gottes krümmt den Ringfinger. Der Schlag fällt aus.
+La Main de Dieu replie l'Auriculaire. Son coup est annulé.	Die Hand Gottes krümmt den kleinen Finger. Der Schlag fällt aus.
 {0} replie {1} et ferme le poing.	{0} krümmt {1} und ballt die Faust.
 {0} est de l'autre côté de l'écluse : ce tour, ses alliés ne peuvent rien jouer sur lui.	{0} ist auf der anderen Seite der Schleuse: In diesem Zug können die Verbündeten nichts dorthin spielen.
 {0} est sous le projecteur : ce tour, il prend tous les coups moitié plus fort.	{0} steht im Scheinwerferlicht: In diesem Zug treffen dort alle Schläge um die Hälfte stärker.
@@ -2984,9 +2989,9 @@ Yeux ouverts : {0}	Offene Augen: {0}
 Fauche dans {0} tours	Mäht in {0} Zügen
 Fauche dans {0} tour	Mäht in {0} Zug
 Cartes de la table : {0} / {1}	Karten des Tisches: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Gesicht des Adlers: Schläge unter {0} erreichen ihn nicht
+Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Gesicht des Adlers: Schläge unter {0} prallen ab
 Son préféré : {0}	Liebling: {0}
-Seul {0} le blesse pleinement	Nur {0} verletzt ihn voll
+Seul {0} le blesse pleinement	Voller Schaden nur durch {0}
 Signatures : {0} / {1}	Unterschriften: {0} / {1}
 Cartes épuisées par la table : {0}	Vom Tisch erschöpfte Karten: {0}
 Doigts levés : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tours au plus)	Erhobene Finger: {0}. {1} ist eingesperrt: noch {2} Schaden bis zur Befreiung (höchstens {3} Züge)
@@ -2994,7 +2999,7 @@ Doigts levés : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3
 Poing fermé. Ce tour : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tours au plus)	Geballte Faust. In diesem Zug: {0}. {1} ist eingesperrt: noch {2} Schaden bis zur Befreiung (höchstens {3} Züge)
 Poing fermé. Ce tour : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tour au plus)	Geballte Faust. In diesem Zug: {0}. {1} ist eingesperrt: noch {2} Schaden bis zur Befreiung (höchstens {3} Zug)
 {0} a bougé le premier : les Deltas le regardent.	{0} hat sich zuerst bewegt: Die Deltas schauen hin.
-Le Greffier raye {0} : elle ne reviendra pas de ce combat.	Der Gerichtsschreiber streicht {0}: kehrt in diesem Kampf nicht zurück.
+Le Greffier raye {0} : elle ne reviendra pas de ce combat.	Der Gerichtsschreiber streicht „{0}“: kehrt in diesem Kampf nicht zurück.
 Un œil de {0} se ferme. Il en reste {1}.	Ein Auge schließt sich: {0}. Es bleiben {1}.
 Le dernier œil de {0} se ferme : frappez.	Das letzte Auge schließt sich: {0}. Schlagt zu.
 {0} ouvre l'œil. Il ne fallait pas.	{0} öffnet das Auge. Das hätte nicht sein müssen.
@@ -3019,7 +3024,7 @@ Une voix a parlé : {0} reprend du pain (+{1} Force).	Eine Stimme hat gesprochen
 {0} ferme l'écluse devant {1} : au prochain tour, il sera seul de son côté.	{0} schließt die Schleuse vor {1}: Im nächsten Zug heißt es dort allein sein.
 {0} braque sa lumière sur {1}. Sa main, à la vue de tous : rien.	{0} richtet das Licht auf {1}. Die Hand, für alle sichtbar: nichts.
 {0} braque sa lumière sur {1}. Sa main, à la vue de tous : {2}.	{0} richtet das Licht auf {1}. Die Hand, für alle sichtbar: {2}.
-{0} raye une ligne à la page de {1} : {2} est perdue pour ce combat.	{0} streicht eine Zeile auf der Seite von {1}: {2} ist für diesen Kampf verloren.
+{0} raye une ligne à la page de {1} : {2} est perdue pour ce combat.	{0} streicht eine Zeile auf der Seite von {1}: „{2}“ ist für diesen Kampf verloren.
 {0} tend une braise à {1}. Il faudra l'éteindre, ou toute la table brûlera.	{0} reicht {1} eine Glut. Sie muss gelöscht werden, sonst brennt der ganze Tisch.
 {0} cherche qui désigner, et ne trouve personne.	{0} sucht jemanden, auf den sie zeigen kann, und findet niemanden.
 {0} désigne {1} de l'Index et referme les doigts sur lui : enfermé, il ne joue plus aucune carte et ne reçoit plus aucun coup. Blessez la Main de {2} pour le libérer ; sinon elle le garde {3} tours.	{0} zeigt mit dem Zeigefinger auf {1} und schließt die Finger: eingesperrt, keine Karten, keine Schläge. Fügt der Hand {2} Schaden zu, um {1} zu befreien; sonst dauert es {3} Züge.
@@ -3051,7 +3056,7 @@ sans tampon	ohne Stempel
 Compétence	Fertigkeit
 
 # Combat.cs
-{0} joue {1} sur {2}.	{0} spielt {1}. Ziel: {2}.
+{0} joue {1} sur {2}.	{0} spielt „{1}“. Ziel: {2}.
 Tour {0}.	Zug {0}.
 
 # CombatScreen.Abduction.cs
@@ -3718,7 +3723,7 @@ Elle se boit : vise un héros	Sie wird getrunken: Ziele auf einen Helden
 {0} ne peut pas la boire en ce moment	{0} kann sie gerade nicht trinken
 Tu bois « {0} »	Du trinkst „{0}“
 {0} boit « {1} »	{0} trinkt „{1}“
-Lance « {0} » sur {1}	Wirf „{0}“ auf {1}
+Lance « {0} » sur {1}	Wirf „{0}“. Ziel: {1}
 
 # CombatScreen.Fioles.cs
 Prête	Bereit
@@ -3766,7 +3771,7 @@ Elle est gratuite et ne sert qu'une fois, en combat.	Sie ist gratis und wirkt nu
 étiquette	Etikett
 {0}\n<i>Elle est gratuite et ne sert qu'une fois. {1}</i>	{0}\n<i>Sie ist gratis und wirkt nur einmal. {1}</i>
 {0} est à terre	{0} liegt am Boden
-de quoi achever {0}	genug, um {0} zu erledigen
+de quoi achever {0}	reicht zum Erledigen: {0}
 de quoi achever {0} anges	genug, um {0} Engel zu erledigen
 il te reste {0} PV	dir bleiben {0} LP
 {0} dégâts arrivent sur toi	{0} Schaden kommt auf dich zu
@@ -3776,7 +3781,7 @@ Une fiole arrive · {0}	Eine Phiole kommt · {0}
 
 # CombatScreen.Flow.cs
 UN SOUVENIR TE REVIENT	EINE ERINNERUNG KEHRT ZURÜCK
-Un souvenir te revient : 	Ein Andenken fällt dir ein: 
+Un souvenir te revient : 	Eine Erinnerung kehrt zurück: 
 Intention	Absicht
 Gueule	Maul
 Intentions	Absichten
@@ -5927,6 +5932,32 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+{0} est Chef.	{0} ist Anführer.
+{0} : {1} PV laissés aux anges.	{0}: {1} LP den Engeln überlassen.
+{0} : {1} dégâts en tout.	{0}: {1} Schaden insgesamt.
+{0} subit {1} ({2} parés).	{0} erleidet {1} ({2} abgewehrt).
+{0} frappe {1} : {2} ({3} parés).	{0} trifft {1}: {2} ({3} abgewehrt).
+{0} se pique sur {1} : {2} ({3} parés).	{0} sticht sich ({1}): {2} ({3} abgewehrt).
+Un souvenir te revient	Eine Erinnerung kehrt zurück
+{0} souffle une bulle de {1} sur tous les anges : elle éclatera au début de son prochain tour.	{0} pustet eine Blase mit {1} über alle Engel. Sie platzt zu Beginn des nächsten eigenen Zuges.
+La Main de Dieu joue le Pouce.	Die Hand Gottes spielt den Daumen.
+La Main de Dieu replie le Pouce.	Die Hand Gottes krümmt den Daumen.
+La Main de Dieu replie le Pouce et ferme le poing.	Die Hand Gottes krümmt den Daumen und ballt die Faust.
+La Main de Dieu joue l'Index.	Die Hand Gottes spielt den Zeigefinger.
+La Main de Dieu replie l'Index.	Die Hand Gottes krümmt den Zeigefinger.
+La Main de Dieu replie l'Index et ferme le poing.	Die Hand Gottes krümmt den Zeigefinger und ballt die Faust.
+La Main de Dieu joue le Majeur.	Die Hand Gottes spielt den Mittelfinger.
+La Main de Dieu replie le Majeur.	Die Hand Gottes krümmt den Mittelfinger.
+La Main de Dieu replie le Majeur et ferme le poing.	Die Hand Gottes krümmt den Mittelfinger und ballt die Faust.
+La Main de Dieu joue l'Annulaire.	Die Hand Gottes spielt den Ringfinger.
+La Main de Dieu replie l'Annulaire.	Die Hand Gottes krümmt den Ringfinger.
+La Main de Dieu replie l'Annulaire et ferme le poing.	Die Hand Gottes krümmt den Ringfinger und ballt die Faust.
+La Main de Dieu joue l'Auriculaire.	Die Hand Gottes spielt den kleinen Finger.
+La Main de Dieu replie l'Auriculaire.	Die Hand Gottes krümmt den kleinen Finger.
+La Main de Dieu replie l'Auriculaire et ferme le poing.	Die Hand Gottes krümmt den kleinen Finger und ballt die Faust.
+{0} pièces pour chacun.	{0} Münzen für jeden.
+Deux fois : {0} pièces pour chacun.	Zweimal: {0} Münzen für jeden.
+{0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} wird gefüttert: +{1} LP, +{2} Biss ({3} LP, Biss {4}).
 Chambre 145	Zimmer 145
 Dernier étage	Letztes Stockwerk
 Il reste toujours un reste	Ein Rest bleibt immer
@@ -6144,7 +6175,7 @@ Le Serpent, révélé	Schlange, enthüllt
 Tu reçois {0}.	Du erhältst {0}.
 Va avec : {0}.	Passt zu: {0}.
 {0} tombe.	{0} fällt.
-{0} joue Prendre sur Soi sur {1}.	{0} spielt Auf sich nehmen auf {1}.
+{0} joue Prendre sur Soi sur {1}.	{0} spielt „Auf sich nehmen“. Ziel: {1}.
 {0} perd {1} PV (blessure).	{0} verliert {1} LP (Wunde).
 {0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} Augen offen, eines verloren, {2} Erlösung davor.
 CHOISIS UNE PORTE ET UNE SOMME	WÄHLE EINE TÜR UND EINEN BETRAG

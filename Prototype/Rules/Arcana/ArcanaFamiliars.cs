@@ -76,7 +76,7 @@ namespace Deck.Rules.Arcana
             if (q == null || (hp <= 0 && bite <= 0)) return;
             q.MaxHp += Math.Max(0, hp); q.Hp += Math.Max(0, hp); q.Bonus += Math.Max(0, bite);
             Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: hp, card: q.Def.Id, vfx: "familier_nourri",
-                text: q.Def.Name + " est nourri" + (hp > 0 ? " : +" + hp + " PV" : "") + (bite > 0 ? (hp > 0 ? ", +" : " : +") + bite + " Morsure" : "") + " (" + q.Hp + " PV, Morsure " + q.Bite + ").");
+                text: q.Def.Name + " a mangé" + (hp > 0 ? " : +" + hp + " PV" : "") + (bite > 0 ? (hp > 0 ? ", +" : " : +") + bite + " Morsure" : "") + " (" + q.Hp + " PV, Morsure " + q.Bite + ").");
         }
 
         /// Le familier mord : l'ange visé, sinon le plus blessé ; tous les anges pour une Hydre. Sa morsure pose la Marque du Serpent.
@@ -131,7 +131,7 @@ namespace Deck.Rules.Arcana
                 if (!B.GobbleBite || h.BitRound == Round || !h.Alive || !Catalog.Cards.ContainsKey("bouchee")) return false;
                 h.BitRound = Round;
                 AddCard(h, "bouchee", 1, h.Hand);
-                Emit(AEvent.Buffed, actor: h.Id, target: f.Id, card: "bouchee", vfx: "bouchee", text: f.Name + " est trop gros pour être avalé : " + h.Name + " lui arrache une Bouchée.");
+                Emit(AEvent.Buffed, actor: h.Id, target: f.Id, card: "bouchee", vfx: "bouchee", text: f.Name + " ne passe pas dans la gueule : " + h.Name + " lui arrache une Bouchée.");
                 return true;
             }
             if (f.Hp > GobbleLimit(h, f)) return false;
