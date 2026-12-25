@@ -3989,6 +3989,7 @@ Le chapitre en chiffres	The chapter in numbers
 CE QUI S'EST PASSÉ DEPUIS LE DERNIER CONSEIL	WHAT HAPPENED SINCE THE LAST COUNCIL
 CE QUI S'EST PASSÉ DANS LE CHAPITRE	WHAT HAPPENED IN THE CHAPTER
 en attente	waiting
+vu	seen
 Qui commande ? Clique sur la carte d'un autre joueur.	Who's in charge? Click on another player's card.
 L'ATOUT EN JEU	THE TRUMP AT STAKE
 tu l'as reçu	you received it
@@ -4971,6 +4972,7 @@ AMÉLIORER UNE CARTE	UPGRADE A CARD
 « C'est fait. »	"It's done."
 « Tout a un prix. »	"Everything has a price."
 prêt · annuler	ready · cancel
+repartir	leave
 Offert	Free
 Réception	Reception
 la Taupe  ·  c'est fait	the Mole  ·  done

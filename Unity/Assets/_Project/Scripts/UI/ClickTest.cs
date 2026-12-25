@@ -1835,7 +1835,7 @@ namespace Deck.UI
                     Deck.Rules.Flow.LiveOuija.Spot(0, out float ax, out float ay);
                     SendMouse(new Vector2(ax, ay), false, false); yield return new WaitForSecondsRealtime(0.8f);
                     yield return Click(new Vector2(ax, ay)); yield return new WaitForSecondsRealtime(0.3f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == "« A »"), "un clic sur le A : je le souffle à la table");
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == "A"), "un clic sur le A : je le souffle à la table");
                     yield return Shot("../mini-jeux/unity_ouija_souffle.png", false);
                     yield return new WaitForSecondsRealtime(6f); yield return Shot("../mini-jeux/unity_ouija_jeu.png", false);
                 }

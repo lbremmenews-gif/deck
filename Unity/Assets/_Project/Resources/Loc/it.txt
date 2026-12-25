@@ -3288,6 +3288,7 @@ Le chapitre en chiffres	Il capitolo in cifre
 CE QUI S'EST PASSÉ DEPUIS LE DERNIER CONSEIL	COSA È SUCCESSO DALL'ULTIMO CONSIGLIO
 CE QUI S'EST PASSÉ DANS LE CHAPITRE	COSA È SUCCESSO NEL CAPITOLO
 en attente	in attesa
+vu	visto
 Qui commande ? Clique sur la carte d'un autre joueur.	Chi comanda? Clicca sulla carta di un altro giocatore.
 L'ATOUT EN JEU	LA BRISCOLA IN PALIO
 tu l'as reçu	l'hai ricevuta
@@ -4151,6 +4152,7 @@ Un allié encaisse les coups à sa place ce tour.	Un alleato incassa i colpi al 
 « C'est fait. »	«Fatto.»
 « Tout a un prix. »	«Tutto ha un prezzo.»
 prêt · annuler	pronto · annullare
+repartir	ripartire
 Offert	Offerto
 Réception	Reception
 la Taupe  ·  c'est fait	la Talpa  ·  fatto
@@ -4387,7 +4389,7 @@ Personne ne voit le nom que tu écris.	Nessuno vede il nome che scrivi.
 Tu tiens le Marteau. Qui frappes-tu ?	Hai il Martello. Chi colpisci?
 UNE AUTRE CIBLE	UN ALTRO BERSAGLIO
 Revenir au choix du joueur.	Tornare alla scelta del giocatore.
-Suite	Suite
+Suite	Avanti
 Le {0}	Il {0}
 VOTE SECRET   ·   {0} / {1}	VOTO SEGRETO   ·   {0} / {1}
 À PATTE LEVÉE   ·   {0} / {1}	A ZAMPA ALZATA   ·   {0} / {1}

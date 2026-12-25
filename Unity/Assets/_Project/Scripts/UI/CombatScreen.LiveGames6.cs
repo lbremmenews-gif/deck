@@ -57,7 +57,7 @@ namespace Deck.UI
         private EtGate EtMake(RectTransform world)
         {
             var g = new EtGate();
-            LiveFit(FairTxt(world, "ESSUYEZ VOS PATTES", 1326, 908, 106, 54, 19, UiKit.Ink), 8f); LiveFit(FairTxt(world, "OBJETS TROUVÉS", 1582, 906, 224, 52, 25, UiKit.Ink), 11f, true);
+            LiveFit(FairTxt(world, "ESSUYEZ VOS PATTES", 1333, 908, 92, 54, 19, UiKit.Ink), 8f); LiveFit(FairTxt(world, "OBJETS TROUVÉS", 1589, 906, 210, 52, 25, UiKit.Ink), 11f, true);
             g.water = ToyPiece(world, "mini_etables_eau", EtCx - 270f, EtCy - 270f, 540, 540);
             for (int i = 0; i < g.ripple.Length; i++) g.ripple[i] = ToyPiece(world, "mini_etables_onde", EtCx - 270f, EtCy - 270f, 540, 540);
             g.inside = UiKit.Rect("Dans l'eau", world); PlaceTL(g.inside, 0, 0, StageW, StageH);

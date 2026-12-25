@@ -3281,6 +3281,7 @@ Le chapitre en chiffres	本章数据
 CE QUI S'EST PASSÉ DEPUIS LE DERNIER CONSEIL	上次议会以来发生的事
 CE QUI S'EST PASSÉ DANS LE CHAPITRE	本章发生的事
 en attente	等待中
+vu	已阅
 Qui commande ? Clique sur la carte d'un autre joueur.	谁来指挥？点击另一名玩家的卡。
 L'ATOUT EN JEU	待分配的王牌
 tu l'as reçu	你得到了它
@@ -4144,6 +4145,7 @@ Un allié encaisse les coups à sa place ce tour.	本回合一位盟友代其承
 « C'est fait. »	“办妥了。”
 « Tout a un prix. »	“凡事皆有代价。”
 prêt · annuler	就绪 · 取消
+repartir	离开
 Offert	免费
 Réception	前台
 la Taupe  ·  c'est fait	鼹鼠  ·  办妥了
@@ -4380,7 +4382,7 @@ Personne ne voit le nom que tu écris.	没人看得见你写的名字。
 Tu tiens le Marteau. Qui frappes-tu ?	法槌在你手里。你要打谁？
 UNE AUTRE CIBLE	换个目标
 Revenir au choix du joueur.	返回选择玩家。
-Suite	套房
+Suite	继续
 Le {0}	{0}
 VOTE SECRET   ·   {0} / {1}	秘密投票   ·   {0} / {1}
 À PATTE LEVÉE   ·   {0} / {1}	举爪表决   ·   {0} / {1}

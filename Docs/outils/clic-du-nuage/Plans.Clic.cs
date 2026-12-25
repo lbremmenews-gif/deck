@@ -15,6 +15,8 @@ public static partial class Plans
             yield return null;
             if (Time.unscaledTime > dit + 30f) { dit = Time.unscaledTime; Console.WriteLine("[HEURE] " + dit.ToString("0") + " s jouées en " + montre.Elapsed.TotalSeconds.ToString("0") + " s"); }
         }
+        // dans une autre langue : les textes restés en français, et ceux qu'il a fallu rapetisser (UI/LocText.cs les écrit quand on quitte le jeu)
+        System.IO.Directory.CreateDirectory(Application.persistentDataPath); LocBoot.DumpMissing();
         Console.WriteLine(Application.Fini ? "essai fini" : "! essai coupé à " + max + " s");
     }
 }

@@ -3290,6 +3290,7 @@ Le chapitre en chiffres	El capítulo en cifras
 CE QUI S'EST PASSÉ DEPUIS LE DERNIER CONSEIL	LO QUE HA PASADO DESDE EL ÚLTIMO CONSEJO
 CE QUI S'EST PASSÉ DANS LE CHAPITRE	LO QUE HA PASADO EN EL CAPÍTULO
 en attente	esperando
+vu	visto
 Qui commande ? Clique sur la carte d'un autre joueur.	¿Quién manda? Haz clic en la carta de otro jugador.
 L'ATOUT EN JEU	EL TRIUNFO EN JUEGO
 tu l'as reçu	lo has recibido
@@ -4153,6 +4154,7 @@ Un allié encaisse les coups à sa place ce tour.	Un aliado recibe los golpes en
 « C'est fait. »	«Hecho.»
 « Tout a un prix. »	«Todo tiene un precio.»
 prêt · annuler	listo · cancelar
+repartir	irse
 Offert	Gratis
 Réception	Recepción
 la Taupe  ·  c'est fait	el Topo  ·  hecho
@@ -4390,7 +4392,7 @@ Personne ne voit le nom que tu écris.	Nadie ve el nombre que escribes.
 Tu tiens le Marteau. Qui frappes-tu ?	Tienes el Martillo. ¿A quién golpeas?
 UNE AUTRE CIBLE	OTRO BLANCO
 Revenir au choix du joueur.	Volver a la elección del jugador.
-Suite	Suite
+Suite	Continuar
 Le {0}	El {0}
 VOTE SECRET   ·   {0} / {1}	VOTO SECRETO   ·   {0} / {1}
 À PATTE LEVÉE   ·   {0} / {1}	A PATA ALZADA   ·   {0} / {1}

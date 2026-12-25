@@ -3293,6 +3293,7 @@ Le chapitre en chiffres	Das Kapitel in Zahlen
 CE QUI S'EST PASSÉ DEPUIS LE DERNIER CONSEIL	WAS SEIT DEM LETZTEN RAT GESCHAH
 CE QUI S'EST PASSÉ DANS LE CHAPITRE	WAS IN DIESEM KAPITEL GESCHAH
 en attente	wartet
+vu	gesehen
 Qui commande ? Clique sur la carte d'un autre joueur.	Wer führt an? Klicke auf die Karte eines anderen Spielers.
 L'ATOUT EN JEU	DER TRUMPF IM SPIEL
 tu l'as reçu	du hast ihn erhalten
@@ -4168,6 +4169,7 @@ AMÉLIORER UNE CARTE	EINE KARTE VERBESSERN
 « C'est fait. »	„Erledigt.“
 « Tout a un prix. »	„Alles hat seinen Preis.“
 prêt · annuler	bereit · abbrechen
+repartir	weiterziehen
 Offert	Geschenkt
 Réception	Rezeption
 la Taupe  ·  c'est fait	der Maulwurf  ·  erledigt
@@ -4409,7 +4411,7 @@ Personne ne voit le nom que tu écris.	Niemand sieht den Namen, den du schreibst
 Tu tiens le Marteau. Qui frappes-tu ?	Du hältst den Hammer. Wen triffst du?
 UNE AUTRE CIBLE	EIN ANDERES ZIEL
 Revenir au choix du joueur.	Zurück zur Spielerwahl.
-Suite	Suite
+Suite	Weiter
 Le {0}	{0}
 VOTE SECRET   ·   {0} / {1}	GEHEIME WAHL   ·   {0} / {1}
 À PATTE LEVÉE   ·   {0} / {1}	MIT ERHOBENER PFOTE   ·   {0} / {1}

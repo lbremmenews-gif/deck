@@ -3308,6 +3308,7 @@ Le chapitre en chiffres	Глава в цифрах
 CE QUI S'EST PASSÉ DEPUIS LE DERNIER CONSEIL	ЧТО СЛУЧИЛОСЬ С ПРОШЛОГО СОВЕТА
 CE QUI S'EST PASSÉ DANS LE CHAPITRE	ЧТО СЛУЧИЛОСЬ В ЭТОЙ ГЛАВЕ
 en attente	ожидание
+vu	понятно
 Qui commande ? Clique sur la carte d'un autre joueur.	Кто главный? Нажми на карту другого игрока.
 L'ATOUT EN JEU	КОЗЫРЬ НА КОНУ
 tu l'as reçu	он твой
@@ -4175,6 +4176,7 @@ AMÉLIORER UNE CARTE	УЛУЧШИТЬ КАРТУ
 « C'est fait. »	«Готово.»
 « Tout a un prix. »	«У всего есть цена.»
 prêt · annuler	готово · отмена
+repartir	уйти
 Offert	Даром
 Réception	Стойка
 la Taupe  ·  c'est fait	Крот  ·  готово
@@ -4413,7 +4415,7 @@ Personne ne voit le nom que tu écris.	Никто не видит имени, к
 Tu tiens le Marteau. Qui frappes-tu ?	Молот у тебя. Кого бьёшь?
 UNE AUTRE CIBLE	ДРУГАЯ ЦЕЛЬ
 Revenir au choix du joueur.	Вернуться к выбору игрока.
-Suite	Люкс
+Suite	Дальше
 Le {0}	{0}
 VOTE SECRET   ·   {0} / {1}	ТАЙНОЕ ГОЛОСОВАНИЕ   ·   {0} / {1}
 À PATTE LEVÉE   ·   {0} / {1}	ПОДНЯТОЙ ЛАПОЙ   ·   {0} / {1}

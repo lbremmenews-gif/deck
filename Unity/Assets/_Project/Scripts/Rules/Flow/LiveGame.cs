@@ -334,7 +334,7 @@ namespace Deck.Rules.Flow
         protected override void Act(int seat, LiveInput i)
         {
             if (i.act > 25 || Done >= Word.Length) return;
-            if (!Bark(seat, "« " + (char)('A' + i.act) + " »")) return;
+            if (!Bark(seat, ((char)('A' + i.act)).ToString())) return;
             _said.RemoveAll(s => s[0] == seat);
             _said.Add(new[] { seat, i.act });
         }
