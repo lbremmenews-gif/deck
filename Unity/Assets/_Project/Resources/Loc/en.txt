@@ -8361,7 +8361,7 @@ Le Machin : l'un de vous est une copie.	The Thingy: one of you is a copy.
 Quatre mini-jeux de plus, à toute la table.	Four more mini-games for the whole table.
 Seau	Seesaw
 Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	A bucket of glue and feathers hangs over each of you. You only see your own lock, and its key is in someone else's bathtub. Shout your shape, dig around, and throw each other the keys in time.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Hold the click on an object to pick it up. Drop keys on a player, and everything else outside the tub. Right-click to shout your shape; on a key, to shout that you have it.
+Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Hold the mouse button on an object to pick it up. Drop keys on a player, and everything else outside the tub. Right-click to shout your shape; on a key, to shout that you have it.
 Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	You see every lock. Hide their keys under the ducks. But after a wrong key, the real shape shows up for everyone.
 La meilleure carte de chacun commence en main.	Each player's best card starts in hand.
 LE CŒUR	THE HEART
@@ -8605,7 +8605,7 @@ RENDEZ LA TÉLÉCOMMANDE	GIVE BACK THE REMOTE
 Les fantômes ont gardé la télé, et presque tous vos meubles.	The ghosts kept the TV, and nearly all your furniture.
 Pas Très Brillant	Hardly Shining
 L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	The elevator has overflowed: flee the soup on a single tricycle. Everyone has one control, and they change paws at every turn. At the end, avoid the twins: only the one with the lamp sees them.
-Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Hold the click to pull the handle in your paw. Click fast to pedal, and once to ring. Right-click one side of the screen: shout not to go there.
+Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Hold the mouse button to pull the handle in your paw. Click fast to pedal, and once to ring. Right-click one side of the screen: shout not to go there.
 Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	You always see the twins. Pull at the wrong moment, or shout the wrong side: nobody can see who holds what.
 Les anges passent un tour au prochain combat.	The angels skip a turn next combat.
 Aucun couloir passé	No corridor cleared
@@ -8641,8 +8641,8 @@ TU AS LA DROITE	YOU STEER RIGHT
 TU AS LES PÉDALES	YOU PEDAL
 TU AS LA LAMPE	YOU HAVE THE LAMP
 TU ES DERRIÈRE	YOU'RE IN THE BACK
-Garde le clic : on tourne à gauche.	Hold the click: we turn left.
-Garde le clic : on tourne à droite.	Hold the click: we turn right.
+Garde le clic : on tourne à gauche.	Hold the mouse button: we turn left.
+Garde le clic : on tourne à droite.	Hold the mouse button: we turn right.
 Clique vite : c'est toi le moteur.	Click fast: you're the engine.
 Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	You see the twins, the others don't. A click rings and wakes Salem.
 Tiens-toi bien, et crie ce que tu vois.	Hold on tight, and shout what you see.

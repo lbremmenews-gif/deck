@@ -232,51 +232,69 @@ RobotFlips/flip_rat_robot1	a	3456 3600	1248 768 312 44 36 520 9 6 384 600
 RobotFlips/flip_rat_robot2	a	3456 3600	1248 768 312 44 36 520 9 6 384 600
 RobotFlips/flip_rat_robot3	a	3456 3600	1248 768 312 44 36 520 9 6 384 600
 RobotFlips/flip_serpent_robot0	a	3456 3600	0 988 312 44 36 520 9 6 384 600
-Ui/enveloppe_casier	b	300 148	1528 972 100 16 100 8
+Ui/enveloppe_casier	b	300 148	212 988 100 16 100 8
 Ui/etiquette_offert	b	104 44	1608 936 56 20 24 12
 Ui/evenement_guichet	b	360 544	524 892 284 20 36 56
-Ui/foire_carte_0	b	140 215	68 1004 44 12 48 176
-Ui/foire_carte_1	b	140 215	272 1004 16 12 48 176
-Ui/foire_carte_2	b	140 215	0 1004 68 12 36 176
-Ui/foire_carte_3	b	140 215	0 988 76 16 32 172
-Ui/foire_carte_4	b	140 215	1924 972 80 16 28 172
-Ui/foire_carte_5	b	140 215	1932 988 68 12 36 176
-Ui/foire_porte_ascenseur	b	340 540	0 972 156 16 92 44	288 1004 84 8 128 452
-Ui/foire_porte_ballons	b	340 540	808 892 260 20 40 40	520 988 208 12 64 116
-Ui/foire_porte_bonneteau	b	340 540	1692 956 180 16 80 44	224 916 220 20 60 112	1120 988 192 12 72 492
+Ui/foire_carte_0	b	140 215	1860 1004 44 12 48 176
+Ui/foire_carte_1	b	140 215	20 1016 16 12 48 176
+Ui/foire_carte_2	b	140 215	1792 1004 68 12 36 176
+Ui/foire_carte_3	b	140 215	1580 988 76 16 32 172
+Ui/foire_carte_4	b	140 215	1420 988 80 16 28 172
+Ui/foire_carte_5	b	140 215	1724 1004 68 12 36 176
+Ui/foire_porte_ascenseur	b	340 540	0 972 156 16 92 44	36 1016 84 8 128 452
+Ui/foire_porte_ballons	b	340 540	808 892 260 20 40 40	236 1004 208 12 64 116
+Ui/foire_porte_bonneteau	b	340 540	1692 956 180 16 80 44	224 916 220 20 60 112	836 1004 192 12 72 492
 Ui/foire_porte_bougies	b	340 540	188 936 184 20 80 40	288 864 224 28 56 152
-Ui/foire_porte_cartes	b	340 540	304 972 136 16 100 44	644 1004 8 8 104 236
-Ui/foire_porte_chamboule	b	340 540	1068 892 256 20 40 40	924 988 196 12 72 120
-Ui/foire_porte_cornes	b	340 540	0 956 264 16 36 44	284 988 236 12 52 116
+Ui/foire_porte_cartes	b	340 540	440 972 136 16 100 44	392 1016 8 8 104 236
+Ui/foire_porte_chamboule	b	340 540	1068 892 256 20 40 40	640 1004 196 12 72 120
+Ui/foire_porte_cornes	b	340 540	0 956 264 16 36 44	0 1004 236 12 52 116
 Ui/foire_porte_erreurs	b	340 540	1788 892 228 20 56 40	1272 956 236 16 52 112
 Ui/foire_porte_escargots	b	340 540	1508 956 184 16 76 44
 Ui/foire_porte_glaces	b	340 540	524 956 260 16 40 44
 Ui/foire_porte_grandhuit	b	340 540	444 916 220 20 60 40
-Ui/foire_porte_marteau	b	340 540	156 972 148 16 96 44	624 1004 20 8 160 160	568 1004 28 8 156 192	224 1004 28 12 156 220	652 1004 8 8 176 256	188 1004 36 12 152 284	152 1004 36 12 152 316	660 1004 32 4 152 348	596 1004 28 8 156 380	532 1004 36 8 152 412	252 1004 20 12 160 440
+Ui/foire_porte_marteau	b	340 540	156 972 148 16 96 44	372 1016 20 8 160 160	316 1016 28 8 156 192	2016 1004 28 12 156 220	400 1016 8 8 176 256	1980 1004 36 12 152 284	1944 1004 36 12 152 316	408 1016 32 4 152 348	344 1016 28 8 156 380	280 1016 36 8 152 412	0 1016 20 12 160 440
 Ui/foire_porte_peche	b	340 540	1324 892 236 20 52 40
-Ui/foire_porte_pince	b	340 540	1312 972 108 16 116 44	728 988 196 12 72 108
+Ui/foire_porte_pince	b	340 540	1924 972 108 16 116 44	444 1004 196 12 72 108
 Ui/foire_porte_plateau	b	340 540	264 956 260 16 40 44
-Ui/foire_porte_queue	b	340 540	784 956 244 16 48 44	844 972 128 16 52 144
+Ui/foire_porte_queue	b	340 540	784 956 244 16 48 44	1108 972 128 16 52 144
 Ui/foire_porte_roue	b	340 540	1664 936 268 16 36 44
-Ui/foire_porte_tape	b	340 540	1028 956 244 16 48 44	1312 988 188 12 76 128
+Ui/foire_porte_tape	b	340 540	1028 956 244 16 48 44	1028 1004 188 12 76 128
 Ui/foire_porte_tir	b	340 540	1704 916 196 20 72 44
 Ui/foire_porte_train	b	340 540	1560 892 228 20 56 40
 Ui/manchot_corps	b	900 900	0 864 288 28 304 264	1160 936 132 20 304 324	512 864 172 28 236 636
-Ui/manchot_petit	b	234 262	456 1004 76 8 88 76
-Ui/mini_chambre_double_chien	b	360 540	1088 972 112 16 124 312
-Ui/mini_chambre_double_crapaud	b	360 540	440 972 136 16 112 312
+Ui/manchot_petit	b	234 262	204 1016 76 8 88 76
+Ui/mini_chambre_double_chien	b	360 540	1588 972 112 16 124 312
+Ui/mini_chambre_double_crapaud	b	360 540	576 972 136 16 112 312
 Ui/mini_chambre_double_hibou	b	360 540	1416 936 112 20 124 312
-Ui/mini_chambre_double_poisson	b	360 540	576 972 136 16 112 312
-Ui/mini_chambre_double_rat	b	360 540	1828 972 96 16 132 312
+Ui/mini_chambre_double_poisson	b	360 540	712 972 136 16 112 312
+Ui/mini_chambre_double_rat	b	360 540	704 988 96 16 132 312
 Ui/mini_chambre_double_serpent	b	360 540	1872 956 160 16 100 312
 Ui/mini_champ_grange	b	460 370	1140 864 68 28 60 292
 Ui/mini_mandela_livres_0	b	354 219	372 936 184 20 52 80	1508 916 196 20 76 128	0 936 188 20 64 176
 Ui/mini_mandela_livres_1	b	354 219	736 936 152 20 88 32	372 936 184 20 52 80	1508 916 196 20 76 128	0 936 188 20 64 176
-Ui/mini_ouija_planche	b	560 260	256 988 28 16 88 32	224 988 32 16 436 32	1420 972 108 16 224 200
+Ui/mini_ouija_planche	b	560 260	1836 988 28 16 88 32	1804 988 32 16 436 32	0 988 108 16 224 200
 Ui/mini_pape_bouton_0	b	320 260	1024 936 136 20 92 92
 Ui/mini_pape_bouton_1	b	320 260	888 936 136 20 92 116
-Ui/mini_zone51_cactus	b	300 380	128 988 52 16 124 260
-Ui/mini_zone51_jumelles_0	b	560 320	1628 972 100 16 156 240
+Ui/mini_sacre_danseur_chien	b	190 290	512 988 96 16 48 248
+Ui/mini_sacre_danseur_crapaud	b	190 290	1236 972 120 16 36 248
+Ui/mini_sacre_danseur_hibou	b	190 290	608 988 96 16 48 248
+Ui/mini_sacre_danseur_poisson	b	190 290	1472 972 116 16 36 248
+Ui/mini_sacre_danseur_rat	b	190 290	1500 988 80 16 56 248
+Ui/mini_sacre_danseur_serpent	b	190 290	304 972 136 16 28 248
+Ui/mini_seau_heros_chien	b	240 340	980 988 88 16 76 240
+Ui/mini_seau_heros_crapaud	b	240 340	1812 972 112 16 64 240
+Ui/mini_seau_heros_hibou	b	240 340	1244 988 88 16 76 240
+Ui/mini_seau_heros_poisson	b	240 340	108 988 104 16 68 240
+Ui/mini_seau_heros_rat	b	240 340	1576 1004 76 12 84 240
+Ui/mini_seau_heros_serpent	b	240 340	980 972 128 16 56 240
+Ui/mini_seau_plumes_chien	b	280 400	1156 988 88 16 96 296
+Ui/mini_seau_plumes_crapaud	b	280 400	800 988 92 16 96 296
+Ui/mini_seau_plumes_hibou	b	280 400	1068 988 88 16 96 296
+Ui/mini_seau_plumes_poisson	b	280 400	892 988 88 16 96 296
+Ui/mini_seau_plumes_rat	b	280 400	1576 1004 76 12 104 296
+Ui/mini_seau_plumes_serpent	b	280 400	1332 988 88 16 96 296
+Ui/mini_zone51_cactus	b	300 380	1708 988 52 16 124 260
+Ui/mini_zone51_jumelles_0	b	560 320	312 988 100 16 156 240
 Ui/note_complotiste	b	280 80	1308 916 200 20 40 28
 Ui/ombre_fait	b	220 220	1932 760 116 48 48 88
 Ui/ombre_objectif_chute	b	300 460	1832 864 156 24 68 380
@@ -287,18 +305,18 @@ Ui/ombre_objectif_saignee	b	300 460	1644 864 188 24 52 380
 Ui/ombre_objectif_silence	b	300 460	460 892 64 24 64 304	884 916 212 20 40 384
 Ui/porte_sortie	b	260 700	128 892 120 24 48 52
 Ui/scene_agartha_bouton_parking	b	440 240	1208 864 224 24 176 104
-Ui/scene_archives_tiroir	b	470 200	76 988 52 16 256 60	112 1004 40 12 84 64	1860 988 72 12 156 72	1700 988 80 12 332 72
-Ui/scene_bug2000_ephemeride	b	110 140	180 988 44 16 32 24
+Ui/scene_archives_tiroir	b	470 200	1656 988 52 16 256 60	1904 1004 40 12 84 64	1652 1004 72 12 156 72	1416 1004 80 12 332 72
+Ui/scene_bug2000_ephemeride	b	110 140	1760 988 44 16 32 24
 Ui/scene_chapeau_alu_bocal	b	260 200	968 864 92 28 84 76
 Ui/scene_dahu_droite	b	310 92	0 916 224 20 24 36
 Ui/scene_dahu_gauche	b	310 92	664 916 220 20 64 36
-Ui/scene_dome_pot	b	280 260	972 972 116 16 72 172
-Ui/scene_finlande_caisse	b	290 200	1600 988 100 12 100 12
+Ui/scene_dome_pot	b	280 260	1356 972 116 16 72 172
+Ui/scene_finlande_caisse	b	290 200	1316 1004 100 12 100 12
 Ui/scene_gamelle_distributeur	b	220 590	1396 820 116 32 52 16
 Ui/scene_gamelle_gamelle	b	400 250	684 864 144 28 124 172
-Ui/scene_ile_carnet	b	330 200	1780 988 80 12 200 28	1500 988 100 12 40 32
+Ui/scene_ile_carnet	b	330 200	1496 1004 80 12 200 28	1216 1004 100 12 40 32
 Ui/scene_illuminati_neon	b	360 70	1512 820 324 28 16 20
-Ui/scene_illuminati_sortie	b	300 290	712 972 132 16 84 72
+Ui/scene_illuminati_sortie	b	300 290	848 972 132 16 84 72
 Ui/scene_laverie_neon_allume	b	400 120	380 820 380 44 12 28
 Ui/scene_laverie_neon_eteint	b	400 120	0 820 380 44 12 28
 Ui/scene_page_blanche_gomme	b	180 110	1528 936 80 20 48 44
@@ -307,10 +325,10 @@ Ui/scene_pigeons_graines	b	280 160	1292 936 124 20 64 68
 Ui/scene_secret_cite_porte	b	302 850	828 864 140 28 80 172	760 820 184 44 56 304
 Ui/scene_secret_mer_bouee	b	220 380	248 892 120 24 44 276
 Ui/scene_secret_salem_sortie	b	196 620	0 892 128 24 32 28
-Ui/scene_terre_plate_petition_plate	b	300 220	1728 972 100 16 100 120
+Ui/scene_terre_plate_petition_plate	b	300 220	412 988 100 16 100 120
 Ui/scene_terre_plate_petition_ronde	b	260 210	1060 864 80 28 60 72
-Ui/scene_trainees_avion	b	300 140	372 1004 84 8 148 68
-Ui/scene_trainees_bidon	b	200 200	1200 972 112 16 44 96
+Ui/scene_trainees_avion	b	300 140	120 1016 84 8 148 68
+Ui/scene_trainees_bidon	b	200 200	1700 972 112 16 44 96
 Ui/suite_a_vendre	b	500 680	1664 760 268 56 116 76
 Ui/suite_vendu	b	500 680	1664 760 268 56 116 76	0 0 244 88 124 236
 Ui/tampon_ordonne	b	380 110	944 820 320 40 28 28
