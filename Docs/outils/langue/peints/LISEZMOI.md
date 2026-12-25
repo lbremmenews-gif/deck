@@ -25,6 +25,10 @@ et les pose sur l'image quand il la charge.
 
 Cet essai échoue aussi quand une image a changé sans que `refaire.py` soit repassé : sinon, dans les autres langues, elle garderait des morceaux de l'ancienne.
 
+**Avant une bêta** : quand tout est réuni sur une branche, y passer `refaire.py` une fois, sans `--groupes`. Une image toute neuve n'a pas encore ses mots
+traduits et aucun essai ne le dit (ils ne voient que les images changées). Une seule branche à la fois : les planches ne se fusionnent pas.
+En cas de conflit dans `Resources/Peints` ou `sources.txt`, garder l'une des deux versions puis repasser l'outil.
+
 **Un nouvel outil de dessin** : ajouter sa ligne dans `commandes` (son dossier, sa commande, avec les dossiers de sortie `Decors` et `Ui`).
 Seuls les mots écrits avec `fillText` ou `strokeText` se traduisent.
 Un dessin où l'on colle une carte de héros : la lire dans `Art/Placeholders/carte_<nom>.png`, et chaque langue reçoit la carte à son nom.
