@@ -1817,12 +1817,12 @@ laissé le moins d'énergie sur la table	lasciato meno energia sul tavolo
 fait attendre l'Assaut général le moins souvent	fatto aspettare meno spesso l'Assalto generale
 le moins couvert le héros que la Main visait seul	coperto di meno l'eroe che la Mano prendeva di mira da solo
 le moins frappé la Main pour libérer un allié enfermé	colpito di meno la Mano per liberare un alleato rinchiuso
-Combat n° {0} : 	Combattimento n. {0}: 
+Combat n° {0} : 	Scontro n. {0}: 
 {0}le possédé n'est pas celui qui a {1}.	{0}il posseduto non è chi ha {1}.
 {0}le possédé est l'un des deux qui ont {1}.	{0}il posseduto è uno dei due che hanno {1}.
 La Taupe a remis ta fausse piste à {0} : « {1} »	La Talpa ha consegnato la tua pista falsa a {0}: «{1}»
-Combat n° {0} : la Taupe a balayé, et n'a rien trouvé.	Combattimento n. {0}: la Talpa ha spazzato, e non ha trovato nulla.
-Combat n° {0} : la Taupe a trouvé quelque chose. Elle le glisse à {1}.	Combattimento n. {0}: la Talpa ha trovato qualcosa. Lo passa a {1}.
+Combat n° {0} : la Taupe a balayé, et n'a rien trouvé.	Scontro n. {0}: la Talpa ha spazzato, e non ha trovato nulla.
+Combat n° {0} : la Taupe a trouvé quelque chose. Elle le glisse à {1}.	Scontro n. {0}: la Talpa ha trovato qualcosa. Lo passa a {1}.
 La Taupe glisse une piste à {0}.	La Talpa passa una pista a {0}.
 La Taupe lit une piste à voix haute, pour toute la table. {0}	La Talpa legge una pista ad alta voce, per tutto il tavolo. {0}
 {0} retire son épingle.	{0} ritira il suo spillo.
@@ -1846,9 +1846,9 @@ Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	Nuovo posse
 Case faussée	Casella falsata
 Le possédé avait faussé cette case : la Porte a sauté ailleurs.	Il posseduto aveva falsato questa casella: la Porta è saltata altrove.
 Les annonces d'avant ne valent plus rien.	Gli annunci di prima non valgono più nulla.
-Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	Un angelo maggiore aspettava su questa casella: il posseduto l'aveva sguinzagliato lì.
+Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	Un angelo maggiore aspettava su questa casella: il posseduto l'aveva scatenato lì.
 Un ange majeur	Un angelo maggiore
-Le possédé avait lâché ici un ange majeur.	Il posseduto aveva sguinzagliato qui un angelo maggiore.
+Le possédé avait lâché ici un ange majeur.	Il posseduto aveva scatenato qui un angelo maggiore.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Un cannocchiale sul bordo della nuvola, un baule ai suoi piedi. Una scelta sola.
 Regarder : un fait vrai sur la Porte, dit à tous	Guardare: un fatto vero sulla Porta, detto a tutti
 Fouiller : un paquet de cartes pour chacun	Frugare: un pacchetto di carte per ognuno
@@ -1892,7 +1892,7 @@ Personne ne croit en lui. Il range sa flûte, vexé.	Nessuno crede in lui. Ripon
 joueur	giocatore
 Il ne jure rien, cette fois.	Stavolta non giura nulla.
 Gâter	Rovinare
-Lâcher un ange majeur	Sguinzagliare un angelo maggiore
+Lâcher un ange majeur	Scatenare un angelo maggiore
 Fausser la Porte	Falsare la Porta
 Troubler la boule	Intorbidare la sfera
 Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	Un evento vicino (o il Tesoro) diventa un Altare del Sacerdote: il tavolo ci perde dei PV, Melchisedec si rafforza. Non vede nulla.
@@ -2109,7 +2109,7 @@ Mais Melchisedec est entré dans une autre âme.	Ma Melchisedec è entrato in un
 Les fiches de la Taupe	Le schede della Talpa
 Les fiches de la Taupe ne valent plus rien : on les brûle.	Le schede della Talpa non valgono più nulla: si bruciano.
 LA MAIN	LA MANO
-COMBAT	COMBATTIMENTO
+COMBAT	SCONTRO
 LE TRÔNE	IL TRONO
 Le Grand Oubli	Il Grande Oblio
 Oublier une carte	Dimenticare una carta
@@ -3362,7 +3362,7 @@ La fausse piste (fenêtre)	La pista falsa (finestra)
 À qui la donner ?	A chi darla?
 CHOISI	SCELTO
 Une fois par étage. Tu peux changer de joueur jusqu'à la fin du combat.	Una volta per piano. Puoi cambiare giocatore fino alla fine del combattimento.
-Combat n° {0} · sous ta porte	Combattimento n. {0} · sotto la tua porta
+Combat n° {0} · sous ta porte	Scontro n. {0} · sotto la tua porta
 La Taupe la remettra à {0}.	La Talpa la consegnerà a {0}.
 
 # CombatScreen.Draw.cs
@@ -4036,13 +4036,13 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	spunta un annuncio: 
 Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Passo {0}  ·  {1}: la Porta è a {2} [passo|passi]{3}
 La Longue-Vue : {0}	Il Cannocchiale: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Spunta un annuncio: le caselle a quella distanza si illuminano. Spuntane due per incrociarli.\n{0}
-Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Il posseduto ha tre sabotaggi di caselle, una volta ciascuno (rovinare un evento, sguinzagliare un angelo maggiore, falsare la Porta), e può intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
+Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Il posseduto ha tre sabotaggi di caselle, una volta ciascuno (rovinare un evento, scatenare un angelo maggiore, falsare la Porta), e può intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	IL POSSEDUTO  ·  ANCORA {0} SABOTAGGI NELLA PARTITA
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	IL POSSEDUTO  ·  ANCORA {0} SABOTAGGIO NELLA PARTITA
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  clicca una casella cerchiata di viola, o la sua direzione
 encore {0} fois	ancora {0} [volta|volte]
  C'est gratuit. Il te reste {0} fois.	 È gratis. Usi rimasti: {0}.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Oltre ai suoi tre occhi, il posseduto ha quattro sabotaggi: rovinare un evento, sguinzagliare un angelo maggiore, falsare la Porta (una volta ciascuno), e intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Oltre ai suoi tre occhi, il posseduto ha quattro sabotaggi: rovinare un evento, scatenare un angelo maggiore, falsare la Porta (una volta ciascuno), e intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	Il posseduto non l'ha ancora fatto. Una sola volta, durante il voto della direzione, manda la Porta lontano da qui, su una casella mai vista. Gli annunci non valgono più niente, e si elegge un nuovo Capo. Nessuno sa chi è stato.
 {0} (traversée)	{0} (attraversata)
  La table, elle, croit voir : {0}.	 Il tavolo, invece, crede di vedere: {0}.
@@ -4224,13 +4224,13 @@ Deux	Due
 Trois	Tre
 Quatre	Quattro
 Nuit {0} · piste de nuit	Notte {0} · pista notturna
-Combat n° {0} · piste de la Taupe	Combattimento n. {0} · pista della Talpa
+Combat n° {0} · piste de la Taupe	Scontro n. {0} · pista della Talpa
 Nuit {0} · {1}	Notte {0} · {1}
 Procès-verbal n° {0}	Verbale n. {0}
 La Taupe a glissé la piste de ce combat {0}.	La Talpa ha passato la pista di questo combattimento {0}.
 La Taupe glisse une piste {0}.	La Talpa passa una pista {0}.
 Épingler {0}	Appuntare {0}
-combat n° {0}	combattimento n. {0}
+combat n° {0}	scontro n. {0}
 
 # CombatScreen.KeyHint.cs
 Touche	Tasto
@@ -4442,7 +4442,7 @@ Sinon, il garde ta pièce.	Altrimenti, si tiene la tua moneta.
 TON TIRAGE	LA TUA GIOCATA
 Les roues tournent…	I rulli girano…
 TIRER LE BRAS  ·  {0}	TIRARE IL BRACCIO  ·  {0}
-LA CAGNOTTE : {0}	IL MONTEPREMI: {0}
+LA CAGNOTTE : {0}	MONTEPREMI: {0}
 il mord : −{0} PV	morde: −{0} PV
 Glisse une pièce et serre-lui la main. Trois yeux, et il te donne la cagnotte : {0} pièces.	Infila una moneta e stringigli la mano. Tre occhi, e ti dà il montepremi: {0} monete.
 Tirages : {0} sur {1}	Giocate: {0} su {1}
@@ -5883,6 +5883,72 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+Chambre 145	Camera 145
+Dernier étage	Ultimo piano
+Il reste toujours un reste	Resta sempre un resto
+Prêtre pour toujours	Sacerdote per sempre
+Quelle carte oublier ?	Quale carta dimenticare?
+Une amélioration offerte	Un miglioramento in omaggio
+Combat	Scontro
+Nuée	Sciame
+DÉPART	PARTENZA
+ENCHAÎNEMENT ×5	SEQUENZA ×5
+Change de forme, puis {0} dégâts à TOUS les anges.	Cambia forma, poi {0} danni a TUTTI gli angeli.
+Change de forme, puis encore {0} dégâts à l'ange désigné.	Cambia forma, poi altri {0} danni all'angelo designato.
+Souffle une bulle de {0} sur lui.	Soffia una bolla da {0} sopra di lui.
+{0} au lieu de {1}, {2} au lieu de {3}.	{0} invece di {1}, {2} invece di {3}.
+{0} au lieu de {1}, X compte 1 de plus.	{0} invece di {1}, X conta 1 in più.
+Coûte {0} énergie au lieu de {1}.	Costa {0} energia invece di {1}.
+{0} Armure. Encore {1} si tu as Mué une carte ce tour.	{0} Armatura. Altri {1} se hai fatto la Muta di una carta in questo turno.
+{0} dégâts à l'ange désigné, +{1} par Babiole ou Copie reçue ce tour.	{0} danni all'angelo designato, +{1} per ogni Ninnolo o Copia ricevuti in questo turno.
+{0} dégâts à l'ange désigné, +{1} par Croc.	{0} danni all'angelo designato, +{1} per Zanna.
+{0} dégâts à l'ange désigné, +{1} par Entaille sur lui.	{0} danni all'angelo designato, +{1} per ogni Taglio su di lui.
+{0} dégâts à l'ange désigné, +{1} par Glissant.	{0} danni all'angelo designato, +{1} per Scivoloso.
+{0} dégâts à l'ange désigné, +{1} par Marque différente sur lui.	{0} danni all'angelo designato, +{1} per ogni Marchio diverso su di lui.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà frappé la cible ce tour.	{0} danni all'angelo designato, +{1} per ogni alleato che lo ha già colpito in questo turno.
+{0} dégâts à l'ange désigné, +{1} par carte Muée ce combat.	{0} danni all'angelo designato, +{1} per ogni carta in Muta in questo combattimento.
+{0} dégâts à l'ange désigné, +{1} par carte dans ta défausse.	{0} danni all'angelo designato, +{1} per carta nei tuoi scarti.
+{0} dégâts à l'ange désigné, +{1} par carte jouée avant elle ce tour.	{0} danni all'angelo designato, +{1} per ogni carta giocata prima di lei in questo turno.
+{0} dégâts à l'ange désigné, +{1} par carte que toute la table a jouée ce tour.	{0} danni all'angelo designato, +{1} per ogni carta giocata da tutto il tavolo in questo turno.
+{0} dégâts à l'ange désigné, +{1} par point de Ventre.	{0} danni all'angelo designato, +{1} per punto di Ventre.
+{0} dégâts à l'ange désigné, +{1} par {2} PV qui te manquent.	{0} danni all'angelo designato, +{1} ogni {2} PV che ti mancano.
+{0} dégâts à l'ange désigné, plus ton Armure.	{0} danni all'angelo designato, più la tua Armatura.
+{0} dégâts à l'ange désigné, puis Gobe la cible.	{0} danni all'angelo designato, poi Inghiotti il bersaglio.
+{0} dégâts à l'ange désigné, puis {1} Gages par carte jouée avant elle ce tour.	{0} danni all'angelo designato, poi {1} Pegni per ogni carta giocata prima di lei in questo turno.
+{0} dégâts à l'ange désigné, {1} fois.	{0} danni all'angelo designato, {1} volte.
+{0} dégâts à l'ange désigné et {1} Brûlures, puis Gobe la cible.	{0} danni all'angelo designato e {1} Bruciature, poi Inghiotti il bersaglio.
+{0} dégâts à l'ange désigné tout de suite, et encore {1} au début de ton prochain tour.	{0} danni all'angelo designato subito, e altri {1} all'inizio del tuo prossimo turno.
+Coûte X. Inflige {0} dégâts à l'ange désigné X fois.	Costa X. Infliggi {0} danni all'angelo designato X volte.
+Passe en Ombre, puis {0} dégâts à l'ange désigné.	Passa in Ombra, poi {0} danni all'angelo designato.
+{0} Entailles, puis {1} dégâts à l'ange désigné, {2} fois.	{0} Tagli, poi {1} danni all'angelo designato, {2} volte.
+Mue les Malédictions de ta main. {0} dégâts à l'ange désigné, +{1} et pioche {2} par carte Muée.	Fai la Muta delle Maledizioni nella tua mano. {0} danni all'angelo designato, +{1} e pesca {2} per ogni carta in Muta.
+Forge {0}, puis dégâts égaux à ta Forge ({1}). Mue.	Forgia {0}, poi danni pari alla tua Forgia ({1}). Muta.
+Il devient ta Proie.	Diventa la tua Preda.
+L'allié choisi devient Glissant {0}.	L'alleato scelto diventa Scivoloso {0}.
+Ce tour, tu prends les coups à la place de l'allié choisi.	In questo turno prendi i colpi al posto dell'alleato scelto.
+Ce tour, l'allié choisi encaisse tous les coups des anges à la place de toute la table.	In questo turno, l'alleato scelto incassa tutti i colpi degli angeli al posto di tutto il tavolo.
+Tamponner « {0} » sur quelle carte ?	Su quale carta timbrare «{0}»?
+Or	Oro
+Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret.	Se è il posseduto, è liberato, gli altri ricevono una reliquia e Melchisedec cambia ospite in segreto.
+La main lourde	La mano pesante
+La bonne âme	L'anima buona
+Le tire-au-flanc	Lo scansafatiche
+LE TIRE-AU-FLANC	LO SCANSAFATICHE
+la table : {0} dégâts en un seul tour	il tavolo: {0} danni in un solo turno
+{0} s	{0} s
+ouf	fiu
+plouf	pluf
+cornu	con le corna
+ensuite	dopo
+dégâts en tout	danni in tutto
+dégâts d'un seul geste	danni con un solo gesto
+cartes dans le même tour	carte nello stesso turno
+anges achevés	angeli finiti
+ange achevé	angelo finito
+PV laissés aux anges	PV lasciati agli angeli
+place achetée au Diable, celle de {0}	posto comprato dal Diavolo, quello di {0}
+places vendues par le Diable, la dernière à lui	posti venduti dal Diavolo, l'ultimo a lui
+Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	Tu sei sacerdote per sempre,\nsecondo l'ordine di Melchisedec.
 Melchisedec	Melchisedec
 Flamme {0}	Fiamma {0}
 Le Soupçon : {0}	Il Sospetto: {0}
@@ -6373,7 +6439,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  dove andrà il tavolo al prossimo spostamento?
 vers {0} au prochain départ	verso {0} alla prossima partenza
 C'est décidé : la table ira vers {0}.	È deciso: il tavolo andrà verso {0}.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Oltre ai suoi tre occhi, il posseduto ha quattro sabotaggi: rovinare un evento, sguinzagliare un angelo maggiore (una volta ciascuno), e intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Oltre ai suoi tre occhi, il posseduto ha quattro sabotaggi: rovinare un evento, scatenare un angelo maggiore (una volta ciascuno), e intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
 LE POSSÉDÉ PEUT ENCORE	IL POSSEDUTO PUÒ ANCORA
 Le possédé l'a déjà fait.	Il posseduto l'ha già fatto.
 C'est le dernier étage : il ne pourra plus.	È l'ultimo piano: non potrà più.
@@ -6516,7 +6582,7 @@ Feuilleter la Collection	Sfogliare la Collezione
 Espace 2 s	Spazio 2 s
 Les touches	I tasti
 Les chiffres et E se coupent dans les Réglages.	I numeri e la E si disattivano nelle Impostazioni.
-Piste du combat n° {0}	Pista del combattimento n. {0}
+Piste du combat n° {0}	Pista dello scontro n. {0}
 Les états	Gli stati
 Les Marques	I Marchi
 Le Chef et l'hôtel	Il Capo e l'hotel

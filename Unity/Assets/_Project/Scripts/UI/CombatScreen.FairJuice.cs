@@ -172,10 +172,10 @@ namespace Deck.UI
                 if (bubble != null) { bubble.enabled = on; horn.enabled = on; float pk = Mathf.Clamp01(s / 0.12f); bubble.rectTransform.localScale = new Vector3(1f, on ? 0.6f + 0.4f * pk : 1f, 1f); }
                 if (say != null)
                 {
-                    // la phrase s'écrit lettre à lettre
-                    int n = on ? Mathf.Min(_fjSay.Length, Mathf.FloorToInt(s * 40f) + 1) : 0;
-                    string want = on ? _fjSay.Substring(0, n) : "";
+                    // la phrase s'écrit lettre à lettre : posée entière (un début de phrase n'est dans aucune table de langue), puis découverte
+                    string want = on ? _fjSay : "";
                     if (say.text != want) say.text = want;
+                    say.maxVisibleCharacters = on ? Mathf.FloorToInt(s * 40f) + 1 : 0;
                 }
             });
         }

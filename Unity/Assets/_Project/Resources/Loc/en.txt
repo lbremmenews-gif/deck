@@ -7088,6 +7088,65 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+Chambre 145	Room 145
+Dernier étage	Last floor
+Il reste toujours un reste	There is always a remnant
+Prêtre pour toujours	A priest forever
+Quelle carte oublier ?	Which card to forget?
+Une amélioration offerte	A free upgrade
+Change de forme, puis {0} dégâts à TOUS les anges.	Change form, then {0} damage to ALL angels.
+Change de forme, puis encore {0} dégâts à l'ange désigné.	Change form, then {0} more damage to the shadowed angel.
+Souffle une bulle de {0} sur lui.	Blow a bubble of {0} over it.
+{0} au lieu de {1}, {2} au lieu de {3}.	{0} instead of {1}, {2} instead of {3}.
+{0} au lieu de {1}, X compte 1 de plus.	{0} instead of {1}, X counts 1 more.
+{0} dégâts à l'ange désigné, +{1} par Babiole ou Copie reçue ce tour.	{0} damage to the shadowed angel, +{1} per Trinket or Copy received this turn.
+{0} dégâts à l'ange désigné, +{1} par Croc.	{0} damage to the shadowed angel, +{1} per Fang.
+{0} dégâts à l'ange désigné, +{1} par Entaille sur lui.	{0} damage to the shadowed angel, +{1} per Gash on it.
+{0} dégâts à l'ange désigné, +{1} par Glissant.	{0} damage to the shadowed angel, +{1} per Slippery.
+{0} dégâts à l'ange désigné, +{1} par Marque différente sur lui.	{0} damage to the shadowed angel, +{1} per different Mark on it.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà frappé la cible ce tour.	{0} damage to the shadowed angel, +{1} per ally who already struck it this turn.
+{0} dégâts à l'ange désigné, +{1} par carte Muée ce combat.	{0} damage to the shadowed angel, +{1} per card Molted this combat.
+{0} dégâts à l'ange désigné, +{1} par carte dans ta défausse.	{0} damage to the shadowed angel, +{1} per card in your discard pile.
+{0} dégâts à l'ange désigné, +{1} par carte jouée avant elle ce tour.	{0} damage to the shadowed angel, +{1} per card played before it this turn.
+{0} dégâts à l'ange désigné, +{1} par carte que toute la table a jouée ce tour.	{0} damage to the shadowed angel, +{1} per card the whole table played this turn.
+{0} dégâts à l'ange désigné, +{1} par point de Ventre.	{0} damage to the shadowed angel, +{1} per point of Belly.
+{0} dégâts à l'ange désigné, +{1} par {2} PV qui te manquent.	{0} damage to the shadowed angel, +{1} per {2} HP you are missing.
+{0} dégâts à l'ange désigné, plus ton Armure.	{0} damage to the shadowed angel, plus your Block.
+{0} dégâts à l'ange désigné, puis Gobe la cible.	{0} damage to the shadowed angel, then Gulp the target.
+{0} dégâts à l'ange désigné, puis {1} Gages par carte jouée avant elle ce tour.	{0} damage to the shadowed angel, then {1} Pledges per card played before it this turn.
+{0} dégâts à l'ange désigné, {1} fois.	{0} damage to the shadowed angel, {1} times.
+{0} dégâts à l'ange désigné et {1} Brûlures, puis Gobe la cible.	{0} damage to the shadowed angel and {1} Burns, then Gulp the target.
+{0} dégâts à l'ange désigné tout de suite, et encore {1} au début de ton prochain tour.	{0} damage to the shadowed angel right away, and {1} more at the start of your next turn.
+Coûte X. Inflige {0} dégâts à l'ange désigné X fois.	Costs X. Deal {0} damage to the shadowed angel X times.
+Passe en Ombre, puis {0} dégâts à l'ange désigné.	Switch to Shadow, then {0} damage to the shadowed angel.
+{0} Entailles, puis {1} dégâts à l'ange désigné, {2} fois.	{0} Gashes, then {1} damage to the shadowed angel, {2} times.
+Mue les Malédictions de ta main. {0} dégâts à l'ange désigné, +{1} et pioche {2} par carte Muée.	Molt the Curses in your hand. {0} damage to the shadowed angel, +{1} and draw {2} per card Molted.
+Forge {0}, puis dégâts égaux à ta Forge ({1}). Mue.	Forge {0}, then damage equal to your Forge ({1}). Molt.
+Il devient ta Proie.	It becomes your Prey.
+L'allié choisi devient Glissant {0}.	The chosen ally becomes Slippery {0}.
+Ce tour, tu prends les coups à la place de l'allié choisi.	This turn, you take the blows in place of the chosen ally.
+Ce tour, l'allié choisi encaisse tous les coups des anges à la place de toute la table.	This turn, the chosen ally takes every angel blow in place of the whole table.
+Tamponner « {0} » sur quelle carte ?	Stamp "{0}" on which card?
+Or	Gold
+Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret.	If it's the Possessed, they are delivered, the others receive a relic and Melchisedec secretly changes host.
+La main lourde	The heavy hand
+La bonne âme	The good soul
+Le tire-au-flanc	The shirker
+la table : {0} dégâts en un seul tour	the table: {0} damage in a single turn
+{0} s	{0} s
+ouf	phew
+plouf	splash
+cornu	with horns
+ensuite	next
+dégâts en tout	damage in all
+dégâts d'un seul geste	damage in a single stroke
+cartes dans le même tour	cards in the same turn
+anges achevés	angels finished off
+ange achevé	angel finished off
+PV laissés aux anges	HP left to the angels
+place achetée au Diable, celle de {0}	seat bought from the Devil, that of {0}
+places vendues par le Diable, la dernière à lui	seats sold by the Devil, the last one to them
+Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	You are a priest forever,\nafter the order of Melchisedec.
 Flamme {0}	Flame {0}
 {0} pour personne.	{0} for no one.
 Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le voit (Œil de Nuit).	No one knows what {0} is preparing as long as {1} is standing. Only the Owl sees it (Night Eye).

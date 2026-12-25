@@ -676,7 +676,7 @@ namespace Deck.Rules.Arcana
                 // « Un héros gagne {0} Armure », « TOUS les héros gagnent {0} Armure », « Un héros récupère {0} PV » : le sujet part avec
                 string before = s;
                 s = System.Text.RegularExpressions.Regex.Replace(s,
-                    @"(?:Un|un|TOUS les|Tous les|tous les|Chaque|chaque) (?:héros|allié|alliés) (?:gagne|gagnent|récupère|récupèrent) " + ph + @" (?:Armure|PV)", dmg);
+                    @"(?:Un|un|TOUS les|Tous les|tous les|TOUS tes|Tous tes|tous tes|Chaque|chaque) (?:héros|allié|alliés) (?:gagne|gagnent|récupère|récupèrent) " + ph + @" (?:Armure|PV)", dmg);
                 // « {1} Armure », « Gagne {0} Armure », « récupère {0} PV » : sans sujet, c'est pour le Hibou lui-même
                 // « L'allié choisi en récupère {1} »
                 if (s == before)

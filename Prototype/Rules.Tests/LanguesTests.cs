@@ -12,7 +12,7 @@ namespace Deck.Rules.Tests
     /// Espagnol, italien, allemand, russe et chinois (Loïc, 24 décembre). Une phrase absente d'une table s'affiche en anglais : ce n'est pas une erreur,
     /// sauf pour les cartes, les reliques, les fioles, les événements et « Comment jouer ». Voir Docs/anglais/README.md.
     [Collection("Langue")]
-    public class LanguesTests
+    public partial class LanguesTests
     {
         private static readonly string Root = Find();
         private static readonly Dictionary<string, List<(string Fr, string To)>> Tables = new[] { "es", "it", "de", "ru", "zh" }.ToDictionary(l => l, Read);
@@ -256,7 +256,7 @@ namespace Deck.Rules.Tests
             var bad = new List<string>();
             foreach (string t in ArcanaContent.Build().Cards.Values.Select(c => c.Text))
             {
-                Match first = Regex.Match(t ?? "", @"^(\p{Lu})(\p{L}+)(\.| \d)");   // « Veille. », « Forge 3 »
+                Match first = Regex.Match(t ?? "", @"^(\p{Lu})(['’]?\p{L}+)(\.| \d| revient)");   // « Veille. », « Forge 3 », « L'Épée revient »
                 if (!first.Success) continue;
                 string word = first.Groups[1].Value + first.Groups[2].Value;
                 string shown = Loc.TryT("<b><font=\"Lettrine SDF\"><size=165%><color=#a00>" + t[0] + "</color></size></font>" + first.Groups[2].Value + "</b>" + t.Substring(word.Length));

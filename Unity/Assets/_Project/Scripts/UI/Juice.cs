@@ -370,7 +370,7 @@ namespace Deck.UI
             t.characterSpacing = 6f;
             Outline(t);
             // un mot posé sur un ange pendant ce temps (GROS COUP) se range à côté
-            _recentWords.Add((new Vector2(StageW * 0.5f, y), word.Length * shown * 0.36f, shown * 0.75f, Real));
+            _recentWords.Add((new Vector2(StageW * 0.5f, y), Deck.Rules.Loc.IsFrench || t.font == null ? word.Length * shown * 0.36f : t.Measure(word).x * 0.5f, shown * 0.75f, Real));
             float rot = (Hash(Real * 91.7f) - 0.5f) * 4f;
             Add(rt, 1.25f, (i, s) =>
             {
@@ -455,7 +455,18 @@ namespace Deck.UI
             t.characterSpacing = 4f;
             // la vraie largeur du mot (les longs, COUP DE GRÂCE, LA PEAU REPOUSSE, dépassaient la boîte et sortaient de l'écran)
             float wPx = word.Length * size * 0.62f + 24f;
-            try { if (t.font != null && t.fontSharedMaterial != null) wPx = t.Measure(word).x + 24f; } catch (System.NullReferenceException) { }
+            try
+            {
+                if (t.font != null && t.fontSharedMaterial != null)
+                {
+                    // dans une autre langue, un mot bien plus long que le français (GOBÉ, « ENGULLIDO ») couvrait les chiffres et les noms
+                    // autour : au-delà d'un tiers de plus il rapetisse, jamais sous 70 %
+                    float room = t.GetPreferredValues(word).x * 1.33f, need = t.Measure(word).x;
+                    if (need > room) { size *= Mathf.Max(0.7f, room / need); t.fontSize = size; need = t.Measure(word).x; }
+                    wPx = need + 24f;
+                }
+            }
+            catch (System.NullReferenceException) { }
             rt.sizeDelta = new Vector2(wPx, size * 1.5f);
             at = FreeWordSpot(at, wPx * 0.5f * 1.15f, size * 0.62f * 1.15f + wPx * 0.5f * 0.09f); // + la pente du mot (jusqu'à 5 degrés)
             Outline(t);

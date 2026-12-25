@@ -4457,7 +4457,7 @@ PROVOQUE	PROVOCA
 MAIN −	MANO −
 MAIN +	MANO +
 OMBRE	SOMBRA
-VISÉ	EN EL PUNTO DE MIRA
+VISÉ	EN LA MIRA
 héros	héroe
 L'Épée fait {0} dégâts de plus, jusqu'à la fin du combat.	La Espada hace {0} de daño más hasta el final del combate.
 
@@ -5886,6 +5886,72 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Chambre 145	Habitación 145
+Dernier étage	Último piso
+Il reste toujours un reste	Siempre queda un resto
+Prêtre pour toujours	Sacerdote para siempre
+Quelle carte oublier ?	¿Qué carta olvidar?
+Une amélioration offerte	Una mejora gratis
+Combat	Combate
+Nuée	Enjambre
+DÉPART	SALIDA
+ENCHAÎNEMENT ×5	CADENA ×5
+Change de forme, puis {0} dégâts à TOUS les anges.	Cambia de forma, luego {0} de daño a TODOS los ángeles.
+Change de forme, puis encore {0} dégâts à l'ange désigné.	Cambia de forma, luego otros {0} de daño al ángel señalado.
+Souffle une bulle de {0} sur lui.	Sopla una burbuja de {0} sobre él.
+{0} au lieu de {1}, {2} au lieu de {3}.	{0} en lugar de {1}, {2} en lugar de {3}.
+{0} au lieu de {1}, X compte 1 de plus.	{0} en lugar de {1}, X cuenta 1 más.
+Coûte {0} énergie au lieu de {1}.	Cuesta {0} de energía en lugar de {1}.
+{0} Armure. Encore {1} si tu as Mué une carte ce tour.	{0} de Armadura. Otros {1} si has Mudado una carta este turno.
+{0} dégâts à l'ange désigné, +{1} par Babiole ou Copie reçue ce tour.	{0} de daño al ángel señalado, +{1} por cada Baratija o Copia recibida este turno.
+{0} dégâts à l'ange désigné, +{1} par Croc.	{0} de daño al ángel señalado, +{1} por Colmillo.
+{0} dégâts à l'ange désigné, +{1} par Entaille sur lui.	{0} de daño al ángel señalado, +{1} por cada Tajo en él.
+{0} dégâts à l'ange désigné, +{1} par Glissant.	{0} de daño al ángel señalado, +{1} por Resbaladizo.
+{0} dégâts à l'ange désigné, +{1} par Marque différente sur lui.	{0} de daño al ángel señalado, +{1} por cada Marca distinta en él.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà frappé la cible ce tour.	{0} de daño al ángel señalado, +{1} por cada aliado que ya lo haya golpeado este turno.
+{0} dégâts à l'ange désigné, +{1} par carte Muée ce combat.	{0} de daño al ángel señalado, +{1} por cada carta Mudada en este combate.
+{0} dégâts à l'ange désigné, +{1} par carte dans ta défausse.	{0} de daño al ángel señalado, +{1} por carta en tu descarte.
+{0} dégâts à l'ange désigné, +{1} par carte jouée avant elle ce tour.	{0} de daño al ángel señalado, +{1} por cada carta jugada antes que ella este turno.
+{0} dégâts à l'ange désigné, +{1} par carte que toute la table a jouée ce tour.	{0} de daño al ángel señalado, +{1} por cada carta que toda la mesa haya jugado este turno.
+{0} dégâts à l'ange désigné, +{1} par point de Ventre.	{0} de daño al ángel señalado, +{1} por punto de Vientre.
+{0} dégâts à l'ange désigné, +{1} par {2} PV qui te manquent.	{0} de daño al ángel señalado, +{1} por cada {2} PV que te falten.
+{0} dégâts à l'ange désigné, plus ton Armure.	{0} de daño al ángel señalado, más tu Armadura.
+{0} dégâts à l'ange désigné, puis Gobe la cible.	{0} de daño al ángel señalado, luego Engulle al objetivo.
+{0} dégâts à l'ange désigné, puis {1} Gages par carte jouée avant elle ce tour.	{0} de daño al ángel señalado; luego {1} Prendas por cada carta jugada antes que ella este turno.
+{0} dégâts à l'ange désigné, {1} fois.	{0} de daño al ángel señalado, {1} veces.
+{0} dégâts à l'ange désigné et {1} Brûlures, puis Gobe la cible.	{0} de daño al ángel señalado y {1} Quemaduras, luego Engulle al objetivo.
+{0} dégâts à l'ange désigné tout de suite, et encore {1} au début de ton prochain tour.	{0} de daño al ángel señalado ahora mismo, y otros {1} al principio de tu próximo turno.
+Coûte X. Inflige {0} dégâts à l'ange désigné X fois.	Cuesta X. Inflige {0} de daño al ángel señalado X veces.
+Passe en Ombre, puis {0} dégâts à l'ange désigné.	Entra en Sombra; luego {0} de daño al ángel señalado.
+{0} Entailles, puis {1} dégâts à l'ange désigné, {2} fois.	{0} Tajos, luego {1} de daño al ángel señalado, {2} veces.
+Mue les Malédictions de ta main. {0} dégâts à l'ange désigné, +{1} et pioche {2} par carte Muée.	Muda las Maldiciones de tu mano. {0} de daño al ángel señalado; +{1} y roba {2} por cada carta Mudada.
+Forge {0}, puis dégâts égaux à ta Forge ({1}). Mue.	Forja {0}, luego daño igual a tu Forja ({1}). Muda.
+Il devient ta Proie.	Se convierte en tu Presa.
+L'allié choisi devient Glissant {0}.	El aliado elegido se vuelve Resbaladizo {0}.
+Ce tour, tu prends les coups à la place de l'allié choisi.	Este turno recibes los golpes en lugar del aliado elegido.
+Ce tour, l'allié choisi encaisse tous les coups des anges à la place de toute la table.	Este turno, el aliado elegido recibe todos los golpes de los ángeles en lugar de toda la mesa.
+Tamponner « {0} » sur quelle carte ?	¿En qué carta estampar «{0}»?
+Or	Oro
+Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret.	Si es el poseído, queda liberado, los demás reciben una reliquia y Melchisedec cambia de huésped en secreto.
+La main lourde	La mano dura
+La bonne âme	El alma buena
+Le tire-au-flanc	El gandul
+LE TIRE-AU-FLANC	EL GANDUL
+la table : {0} dégâts en un seul tour	la mesa: {0} de daño en un solo turno
+{0} s	{0} s
+ouf	uf
+plouf	plof
+cornu	con cuernos
+ensuite	después
+dégâts en tout	de daño en total
+dégâts d'un seul geste	de daño de un solo gesto
+cartes dans le même tour	cartas en el mismo turno
+anges achevés	ángeles rematados
+ange achevé	ángel rematado
+PV laissés aux anges	PV dejados a los ángeles
+place achetée au Diable, celle de {0}	puesto comprado al Diablo, el de {0}
+places vendues par le Diable, la dernière à lui	puestos vendidos por el Diablo, el último para él
+Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	Tú eres sacerdote para siempre,\nsegún el orden de Melchisedec.
 Melchisedec	Melchisedec
 Flamme {0}	Llama {0}
 Le Soupçon : {0}	La Sospecha: {0}
@@ -5955,8 +6021,8 @@ Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tour 
 <b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre)</i></color></size>	<b>a {0} [paso|pasos]</b><size=85%><color={1}><i>   {2}, en el paso {3}  (segura)</i></color></size>
 <b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (juste une fois sur deux)</i></color></size>	<b>a {0} [paso|pasos]</b><size=85%><color={1}><i>   {2}, en el paso {3}  (cierta una de cada dos veces)</i></color></size>
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.	El tribunal. Cada uno desliza una papeleta bajo la puerta: un nombre, o nada.
-VISÉ ×{0}	EN EL PUNTO DE MIRA ×{0}
-VISÉ +{0} %	EN EL PUNTO DE MIRA +{0} %
+VISÉ ×{0}	EN LA MIRA ×{0}
+VISÉ +{0} %	EN LA MIRA +{0} %
 {0}  (ne vaut plus rien : la Porte a bougé)	{0}  (ya no vale: la Puerta se ha movido)
 {0}  (sûre, toi seul)	{0}  (segura, solo para ti)
 {0}  (sûre)	{0}  (segura)

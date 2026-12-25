@@ -74,14 +74,18 @@ namespace Deck.UI
         public bool DebugShadowTitleSplit;
 
         /// <summary>Une ligne de tête : centrée sur une feuille simple ; sur la double page, coupée à l'espace le plus proche du milieu,
-        /// la moitié gauche calée à droite contre la pliure, la moitié droite calée à gauche, 34 px de chaque côté du pli, à la même hauteur.</summary>
+        /// la moitié gauche calée à droite contre la pliure, la moitié droite calée à gauche, 34 px de chaque côté du pli, à la même hauteur.
+        /// Dans une autre langue, on traduit la ligne entière avant de la couper (« cette page. » seul n'est dans aucune table) ; le chinois,
+        /// sans espace, se coupe entre deux signes.</summary>
         private void ShadowTitleLine(RectTransform panel, string s, float size, Color c, bool bold, float spacing, float y, float lineH, float w, bool spread, bool italic)
         {
-            int cut = -1;
+            int cut = -1, next = 0;
+            string said = Deck.Rules.Loc.T(s);
             if (spread)
             {
                 float best = float.MaxValue;
-                for (int i = 0; i < s.Length; i++) if (s[i] == ' ') { float d = Mathf.Abs(i - (s.Length - 1) * 0.5f); if (d < best) { best = d; cut = i; } }
+                for (int i = 0; i < said.Length; i++) if (said[i] == ' ') { float d = Mathf.Abs(i - (said.Length - 1) * 0.5f); if (d < best) { best = d; cut = i; next = i + 1; } }
+                if (cut < 0 && said != s) cut = next = said.Length / 2;
             }
             if (cut <= 0)
             {
@@ -93,9 +97,11 @@ namespace Deck.UI
             }
             const float gap = 34f;
             float half = w * 0.5f - 60f - gap;
-            TextMeshProUGUI a = Txt(panel, s.Substring(0, cut), size, c, bold, TextAlignmentOptions.MidlineRight, spacing);
+            TextMeshProUGUI a = Txt(panel, "", size, c, bold, TextAlignmentOptions.MidlineRight, spacing);
+            LocText.PutShown(a, said.Substring(0, cut));
             Local(a.rectTransform, -gap - half * 0.5f, y, half, lineH);
-            TextMeshProUGUI b = Txt(panel, s.Substring(cut + 1), size, c, bold, TextAlignmentOptions.MidlineLeft, spacing);
+            TextMeshProUGUI b = Txt(panel, "", size, c, bold, TextAlignmentOptions.MidlineLeft, spacing);
+            LocText.PutShown(b, said.Substring(next));
             Local(b.rectTransform, gap + half * 0.5f, y, half, lineH);
             if (italic) { a.fontStyle = FontStyles.Italic; b.fontStyle = FontStyles.Italic; }
             else DebugShadowTitleSplit = true;

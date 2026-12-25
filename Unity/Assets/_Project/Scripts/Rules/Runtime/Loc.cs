@@ -69,6 +69,7 @@ namespace Deck.Rules
         private static GramIndex _index, _indexUp;
         /// Phrases où chaque nombre (ou trou) est remplacé par une même marque : « Inflige 12 dégâts. » retrouve « Inflige 8 dégâts. ».
         private static readonly Dictionary<string, Numbered> Numbers = new Dictionary<string, Numbered>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, Numbered> NumbersUp = new Dictionary<string, Numbered>(StringComparer.Ordinal); // les mêmes, écrites en majuscules
         private static readonly List<KeyValuePair<string, string>> Pieces = new List<KeyValuePair<string, string>>();
         private static readonly Dictionary<string, string> Cache = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> Memo = new Dictionary<string, string>(StringComparer.Ordinal);   // morceaux déjà cherchés 
@@ -245,7 +246,7 @@ namespace Deck.Rules
         {
             lock (Gate)
             {
-                Exact.Clear(); Folded.Clear(); Numbers.Clear(); Templates.Clear(); Dressed.Clear(); FrenchWords.Clear(); _index = _indexUp = null; Memo.Clear(); Hasty.Clear(); Unknown.Clear(); Pieces.Clear(); Cache.Clear(); Missing.Clear();
+                Exact.Clear(); Folded.Clear(); Numbers.Clear(); NumbersUp.Clear(); Templates.Clear(); Dressed.Clear(); FrenchWords.Clear(); _index = _indexUp = null; Memo.Clear(); Hasty.Clear(); Unknown.Clear(); Pieces.Clear(); Cache.Clear(); Missing.Clear();
                 Version++;
             }
         }
@@ -357,15 +358,18 @@ namespace Deck.Rules
             });
             foreach (bool u in used) if (!u) return; // un nombre s'écrit en lettres en anglais : la phrase ne vaut que telle quelle
             Numbers[key] = new Numbered { Target = target, Holes = holes };
+            if (HasLetters(key)) NumbersUp[Fold(key)] = Numbers[key];
         }
 
         private static string MatchNumbered(string s)
         {
             if (!DigitsRx.IsMatch(s)) return null;
-            if (!Numbers.TryGetValue(DigitsRx.Replace(s, "\u0001"), out var n)) return null;
+            string key = DigitsRx.Replace(s, "\u0001");
+            bool shout = false; // « LA BOUÉE N° 1 » : la table dit « La bouée n° 3 »
+            if (!Numbers.TryGetValue(key, out var n) && !(shout = IsUpper(s) && NumbersUp.TryGetValue(Fold(key), out n))) return null;
             var values = new List<string>();
             foreach (Match m in DigitsRx.Matches(s)) values.Add(m.Value);
-            return Fill(n.Target, values);
+            return Fill(shout ? n.Target.ToUpperInvariant() : n.Target, values);
         }
 
         private static string Fill(string target, IList<string> values)
@@ -622,10 +626,19 @@ namespace Deck.Rules
                 en = en.Trim();
                 if (en.Length == 0) return en;
                 if (IsUpper(s)) return en.ToUpperInvariant();
-                if (!_speech.KeepCase && IsUpper(en) && en.Length > 3) en = en.Substring(0, 1) + en.Substring(1).ToLowerInvariant();
-                return char.IsUpper(s[0]) ? char.ToUpperInvariant(en[0]) + en.Substring(1) : char.IsLower(s[0]) && !_speech.KeepCase ? char.ToLowerInvariant(en[0]) + en.Substring(1) : en;
+                if (!_speech.KeepCase && IsUpper(en) && en.Length > 3) en = en.Substring(0, 1) + en.Substring(1).ToLowerInvariant().Replace("melchisedec", "Melchisedec");
+                int first = 0; // « ¿QUÉ CARTA? » : la première lettre n'est pas toujours le premier signe
+                while (first < en.Length - 1 && !char.IsLetter(en[first])) first++;
+                return char.IsUpper(s[0]) ? en.Substring(0, first) + char.ToUpperInvariant(en[first]) + en.Substring(first + 1) : char.IsLower(s[0]) && !_speech.KeepCase ? char.ToLowerInvariant(en[0]) + en.Substring(1) : en;
             }
             if (depth > 6) { _cuts++; return null; }
+
+            // « • La bonne âme : Le Hibou. » : la puce d'une liste se garde, sa ligne se traduit.
+            if (s.Length > 2 && s[0] == '•' && s[1] == ' ' && s.IndexOf('\n') < 0)
+            {
+                string item = Translate(s.Substring(2), depth + 1, whole);
+                if (item != null) return "• " + item;
+            }
 
             bool tags = s.IndexOf('<') >= 0 && TagRx.IsMatch(s);
             // « du Rat », « au Rat » : les phrases de la table disent « de {0} », « à {0} ».
@@ -681,17 +694,19 @@ namespace Deck.Rules
             int space = s.LastIndexOf(' ');
             if (space > 0 && char.IsDigit(end) && s.IndexOf(", ", StringComparison.Ordinal) < 0 && DigitsRx.Match(s, space + 1).Length == s.Length - space - 1)
             {
-                string named = s.Substring(0, space); // « Le Rat 78 »
-                if (Exact.TryGetValue(named, out en) || NameLike(named) && named.IndexOf('.') < 0 && (en = named) != null) return en + s.Substring(space);
+                string named = s.Substring(0, space); // « Le Rat 78 » ; en majuscules, « AVEU 2 », le titre d'une bulle
+                if (Exact.TryGetValue(named, out en) || IsUpper(named) && (Folded.ContainsKey(Fold(named)) || Folded.ContainsKey(Fold(named + "."))) && (en = Translate(named, depth + 1, true)) != null || NameLike(named) && named.IndexOf('.') < 0 && (en = named) != null) return en + s.Substring(space);
             }
             if (char.IsLetterOrDigit(end) && s.Length > 6)
             {
                 string dotted = s + ".";
                 if ((Exact.TryGetValue(dotted, out en) || (en = MatchNumbered(dotted)) != null) && en.EndsWith(_speech.Stop, StringComparison.Ordinal)) return en.Substring(0, en.Length - 1);
+                // « LE SÉRAPHIN », en majuscules : la table ne l'a que dans « Le Séraphin. Il se couvre le visage… »
+                if (IsUpper(s) && Folded.TryGetValue(Fold(dotted), out en) && en.EndsWith(_speech.Stop, StringComparison.Ordinal)) return en.Substring(0, en.Length - 1).ToUpperInvariant();
             }
             if (s[0] == '«' && end == '»' && s.IndexOf('«', 1) < 0 && s.Length > 4)
             {
-                string quoted = Translate(s.Substring(1, s.Length - 2).Trim(), depth + 1);
+                string inner = s.Substring(1, s.Length - 2).Trim(), quoted = inner.Length == 1 ? inner : Translate(inner, depth + 1);   // « A » : une lettre de la planche Ouija
                 if (quoted != null) return _speech.Open + quoted + _speech.Close;
             }
 
@@ -865,14 +880,15 @@ namespace Deck.Rules
             for (int i = 0; i < s.Length - 1; i++)
             {
                 char c = s[i];
-                if ((c == '。' || c == '！' || c == '？') && s[i + 1] != '”' || c == '”' && i > 0 && "。！？".IndexOf(s[i - 1]) >= 0)
+                if ((c == '。' || c == '！' || c == '？') && s[i + 1] != '”' || c == '”' && i > 0 && "。！？".IndexOf(s[i - 1]) >= 0 && "。，、；：）".IndexOf(s[i + 1]) < 0)
                 {
                     list.Add(s.Substring(start, i + 1 - start)); // en chinois, pas d'espace entre deux phrases
                     start = i + 1;
                     continue;
                 }
                 bool stop = c == '.' || c == '!' || c == '?' || c == '…';
-                if (c == '»' && i >= 2) stop = ".!?…".IndexOf(s[s[i - 1] == ' ' ? i - 2 : i - 1]) >= 0; // « Personne ne regarde. » puis la suite
+                // « Personne ne regarde. » puis la suite, si elle commence une phrase (« Crie « Ici ! » là où est ta patte » n'en fait qu'une)
+                if (c == '»' && i >= 2) stop = ".!?…".IndexOf(s[s[i - 1] == ' ' ? i - 2 : i - 1]) >= 0 && i + 2 < s.Length && !char.IsLower(s[i + 2]);
                 if (stop && s[i + 1] == ' ' && i + 2 < s.Length && s[i + 2] != '»')
                 {
                     list.Add(s.Substring(start, i + 2 - start));
@@ -885,7 +901,7 @@ namespace Deck.Rules
 
         private static readonly Regex TagRx = new Regex(@"<[^<>]+>", RegexOptions.Compiled);
 
-        private static readonly Regex DropCapRx = new Regex(@"^<b>(<font=[^<>]+><size=[^<>]+><color=[^<>]+>)(\p{L})(</color></size></font>)(?=\p{L})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex DropCapRx = new Regex(@"^<b>(<font=[^<>]+><size=[^<>]+><color=[^<>]+>)(\p{L})(</color></size></font>)(?=['’]?\p{L})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private sealed class Span { public string Open, Close; public int Start, End; }
 
@@ -1076,7 +1092,8 @@ namespace Deck.Rules
                 if (calm && v.IndexOf(". ", StringComparison.Ordinal) >= 0 || !tpl.Lines && v.IndexOf('\n') >= 0 || Overflows(v) || v == "Le" || v == "La" || v == "Les") return null;
                 if (tpl.Fixed < 12 && (v.IndexOf(" : ", StringComparison.Ordinal) >= 0 || v.IndexOf(" — ", StringComparison.Ordinal) >= 0 || v.IndexOf(". ", StringComparison.Ordinal) >= 0 || v.IndexOf("  ·  ", StringComparison.Ordinal) >= 0)) return null;
                 if (tpl.Fixed < 5 && v.IndexOf(", ", StringComparison.Ordinal) >= 0 && !Exact.ContainsKey(v)) return null;
-                if (tpl.Fixed < 4 && (v.IndexOf(" · ", StringComparison.Ordinal) >= 0 || "…!?".IndexOf(v[v.Length - 1]) >= 0)) return null;
+                // « LE DÉPART (TRAVERSÉE) » : la parenthèse d'abord, sinon l'article passe avant le nom
+                if (tpl.Fixed < 4 && (v.IndexOf(" · ", StringComparison.Ordinal) >= 0 || "…!?".IndexOf(v[v.Length - 1]) >= 0 || v[v.Length - 1] == ')' && v.IndexOf(" (", StringComparison.Ordinal) > 0)) return null;
                 values[i] = HasLetters(v) ? Translate(v, depth + 1) ?? (Contract(v) is string c ? Translate(c, depth + 1) : null) : v;
                 if (values[i] != null) continue;
                 // « LOÏC (TOI) » : la parenthèse suffit ; « sur Loïc », mais pas « Le Seuil », un titre inconnu

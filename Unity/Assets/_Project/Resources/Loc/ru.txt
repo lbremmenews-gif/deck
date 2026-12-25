@@ -1899,7 +1899,7 @@ Personne ne croit en lui. Il range sa flûte, vexé.	Никто в него не
 joueur	игрок
 Il ne jure rien, cette fois.	На этот раз он ни в чём не клянётся.
 Gâter	Испортить
-Lâcher un ange majeur	Выпустить старшего ангела
+Lâcher un ange majeur	Выпустить ангела
 Fausser la Porte	Подделать Дверь
 Troubler la boule	Помутить шар
 Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	Соседнее событие (или Сокровище) становится Алтарём Священника: стол теряет там ОЗ, Melchisedec крепнет. Стол ничего не видит.
@@ -4004,7 +4004,7 @@ FAUSSÉE	ПОДДЕЛАНА
  La table ne voit pas encore cette case : toi seul sais ce qu'il y a dessous.	 Стол ещё не видит эту клетку: что под ней, знаешь только ты.
  Tu la vois parce que tu es le Chef : le reste de la table, non. Dis-leur ce que tu veux.	 Ты видишь её, потому что ты Вожак; остальной стол не видит. Скажи им что хочешь.
  Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Ты подменяешь эту клетку: если стол войдёт, Дверь перескочит в другое место карты.
-ICI	ЗДЕСЬ
+ICI	ТУТ
 Éveil	Пробуждение
 ÉVEIL DES ANGES	ПРОБУЖДЕНИЕ
 Jauge de l'Éveil	Шкала Пробуждения
@@ -5908,6 +5908,72 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+Chambre 145	Комната 145
+Dernier étage	Последний этаж
+Il reste toujours un reste	Всегда остаётся остаток
+Prêtre pour toujours	Священник вовек
+Quelle carte oublier ?	Какую карту забыть?
+Une amélioration offerte	Улучшение в подарок
+Combat	Бой
+Nuée	Туча
+DÉPART	СТАРТ
+ENCHAÎNEMENT ×5	СЕРИЯ ×5
+Change de forme, puis {0} dégâts à TOUS les anges.	Смени облик, затем {0} урона ВСЕМ ангелам.
+Change de forme, puis encore {0} dégâts à l'ange désigné.	Смени облик, затем ещё {0} урона намеченному ангелу.
+Souffle une bulle de {0} sur lui.	Пусти пузырь на {0} над ним.
+{0} au lieu de {1}, {2} au lieu de {3}.	{0} вместо {1}, {2} вместо {3}.
+{0} au lieu de {1}, X compte 1 de plus.	{0} вместо {1}, X больше на 1.
+Coûte {0} énergie au lieu de {1}.	Стоит {0} [энергию|энергии|энергии] вместо {1}.
+{0} Armure. Encore {1} si tu as Mué une carte ce tour.	{0} Брони. Ещё {1}, если в этот ход у карты была Линька.
+{0} dégâts à l'ange désigné, +{1} par Babiole ou Copie reçue ce tour.	{0} урона намеченному ангелу, +{1} за каждую Безделушку или Копию, полученную в этот ход.
+{0} dégâts à l'ange désigné, +{1} par Croc.	{0} урона намеченному ангелу, +{1} за каждый Клык.
+{0} dégâts à l'ange désigné, +{1} par Entaille sur lui.	{0} урона намеченному ангелу, +{1} за каждый Порез на нём.
+{0} dégâts à l'ange désigné, +{1} par Glissant.	{0} урона намеченному ангелу, +{1} за каждый Скользкий.
+{0} dégâts à l'ange désigné, +{1} par Marque différente sur lui.	{0} урона намеченному ангелу, +{1} за каждую разную Метку на нём.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà frappé la cible ce tour.	{0} урона намеченному ангелу, +{1} за каждого союзника, уже ударившего его в этот ход.
+{0} dégâts à l'ange désigné, +{1} par carte Muée ce combat.	{0} урона намеченному ангелу, +{1} за каждую карту, слинявшую в этом бою.
+{0} dégâts à l'ange désigné, +{1} par carte dans ta défausse.	{0} урона намеченному ангелу, +{1} за каждую карту в сбросе.
+{0} dégâts à l'ange désigné, +{1} par carte jouée avant elle ce tour.	{0} урона намеченному ангелу, +{1} за каждую карту, сыгранную до неё в этот ход.
+{0} dégâts à l'ange désigné, +{1} par carte que toute la table a jouée ce tour.	{0} урона намеченному ангелу, +{1} за каждую карту, сыгранную всем столом в этот ход.
+{0} dégâts à l'ange désigné, +{1} par point de Ventre.	{0} урона намеченному ангелу, +{1} за каждое очко Брюха.
+{0} dégâts à l'ange désigné, +{1} par {2} PV qui te manquent.	{0} урона намеченному ангелу, +{1} за каждые {2} недостающих ОЗ.
+{0} dégâts à l'ange désigné, plus ton Armure.	{0} урона намеченному ангелу плюс твоя Броня.
+{0} dégâts à l'ange désigné, puis Gobe la cible.	{0} урона намеченному ангелу, затем Проглоти цель.
+{0} dégâts à l'ange désigné, puis {1} Gages par carte jouée avant elle ce tour.	{0} урона намеченному ангелу, затем по {1} Залога за каждую карту, сыгранную до неё в этот ход.
+{0} dégâts à l'ange désigné, {1} fois.	{0} урона намеченному ангелу, {1} раза.
+{0} dégâts à l'ange désigné et {1} Brûlures, puis Gobe la cible.	{0} урона намеченному ангелу и Ожогов: {1}, затем Проглоти цель.
+{0} dégâts à l'ange désigné tout de suite, et encore {1} au début de ton prochain tour.	{0} урона намеченному ангелу сразу и ещё {1} в начале твоего следующего хода.
+Coûte X. Inflige {0} dégâts à l'ange désigné X fois.	Стоит X. Нанеси {0} урона намеченному ангелу X раз.
+Passe en Ombre, puis {0} dégâts à l'ange désigné.	Уйди в Тень, затем {0} урона намеченному ангелу.
+{0} Entailles, puis {1} dégâts à l'ange désigné, {2} fois.	Порезов: {0}, затем {1} урона намеченному ангелу, {2} раза.
+Mue les Malédictions de ta main. {0} dégâts à l'ange désigné, +{1} et pioche {2} par carte Muée.	Слиняй Проклятия из руки. {0} урона намеченному ангелу, +{1} и возьми {2} за каждую слинявшую карту.
+Forge {0}, puis dégâts égaux à ta Forge ({1}). Mue.	Кузница {0}, затем урон, равный твоей Кузнице ({1}). Линька.
+Il devient ta Proie.	Он становится твоей Добычей.
+L'allié choisi devient Glissant {0}.	Выбранный союзник становится Скользким {0}.
+Ce tour, tu prends les coups à la place de l'allié choisi.	В этот ход ты принимаешь удары вместо выбранного союзника.
+Ce tour, l'allié choisi encaisse tous les coups des anges à la place de toute la table.	В этот ход выбранный союзник принимает все удары ангелов за весь стол.
+Tamponner « {0} » sur quelle carte ?	На какую карту поставить «{0}»?
+Or	Золото
+Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret.	Если это одержимый, он освобождён, остальные получают реликвию, а Melchisedec тайно меняет хозяина.
+La main lourde	Тяжёлая рука
+La bonne âme	Добрая душа
+Le tire-au-flanc	Лодырь
+LE TIRE-AU-FLANC	ЛОДЫРЬ
+la table : {0} dégâts en un seul tour	стол: {0} урона за один ход
+{0} s	{0} с
+ouf	уф
+plouf	плюх
+cornu	с рогами
+ensuite	потом
+dégâts en tout	урона всего
+dégâts d'un seul geste	урона одним движением
+cartes dans le même tour	карт за один ход
+anges achevés	ангелов добито
+ange achevé	ангел добит
+PV laissés aux anges	ОЗ оставлено ангелам
+place achetée au Diable, celle de {0}	место, купленное у Дьявола. Чьё: {0}
+places vendues par le Diable, la dernière à lui	мест продал Дьявол, последнее ему
+Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	Ты священник вовек\nпо чину Melchisedec.
 Melchisedec	Melchisedec
 Flamme {0}	Пламя {0}
 Le Soupçon : {0}	Подозрение. {0}

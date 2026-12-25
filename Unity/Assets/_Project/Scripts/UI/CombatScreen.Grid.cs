@@ -1480,6 +1480,10 @@ namespace Deck.UI
             TextMeshProUGUI it = Txt(tag.transform, "ICI", 11f * kk, UiKit.Cream, true);
             it.enableAutoSizing = true; it.fontSizeMin = 7f; it.fontSizeMax = 11f * kk;
             UiKit.Stretch(it.rectTransform);
+            if (Deck.Rules.Loc.IsFrench) return;
+            // « HERE », « AQUÍ » : l'étiquette s'élargit vers la droite, au lieu d'écrire le mot en sept pixels
+            float wide = Mathf.Clamp(it.Measure("ICI").x * 0.92f + 5f * kk, w, s * 0.5f);
+            Local(tag.rectTransform, -s * GridHereInset + wide * 0.5f, -s * GridHereInset + h * 0.5f, wide, h);
         }
 
         /// <summary>L'épingle rouge de l'intro, plantée dans la case où est la table (rien sans l'image Resources/Ui/pion_epingle).</summary>

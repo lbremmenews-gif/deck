@@ -1810,7 +1810,7 @@ joué le plus de cartes	die meisten Karten gespielt
 laissé le plus d'énergie sur la table	am meisten Energie ungenutzt gelassen
 fait attendre l'Assaut général le plus souvent	den Generalangriff am häufigsten warten lassen
 le plus couvert le héros que la Main visait seul	den Helden, den die Hand allein anvisierte, am meisten gedeckt
-le plus frappé la Main pour libérer un allié enfermé	die Hand am stärksten geschlagen, um einen Gefangenen zu befreien
+le plus frappé la Main pour libérer un allié enfermé	beim Befreien eines Gefangenen die Hand am stärksten geschlagen
 porté le moins de dégâts	am wenigsten Schaden verursacht
 donné le moins d'armure et de soins	am wenigsten Rüstung und Heilung gegeben
 perdu le moins de PV	am wenigsten LP verloren
@@ -1818,7 +1818,7 @@ joué le moins de cartes	die wenigsten Karten gespielt
 laissé le moins d'énergie sur la table	am wenigsten Energie ungenutzt gelassen
 fait attendre l'Assaut général le moins souvent	den Generalangriff am seltensten warten lassen
 le moins couvert le héros que la Main visait seul	den Helden, den die Hand allein anvisierte, am wenigsten gedeckt
-le moins frappé la Main pour libérer un allié enfermé	die Hand am wenigsten geschlagen, um einen Gefangenen zu befreien
+le moins frappé la Main pour libérer un allié enfermé	beim Befreien eines Gefangenen die Hand am wenigsten geschlagen
 Combat n° {0} : 	Kampf Nr. {0}: 
 {0}le possédé n'est pas celui qui a {1}.	{0}Der Besessene ist nicht der, der {1} hat.
 {0}le possédé est l'un des deux qui ont {1}.	{0}Der Besessene ist einer der beiden, die {1} haben.
@@ -4431,7 +4431,7 @@ Elle monte quand tu réussis ton objectif secret. Dépense-la à la boutique de 
 <color=#c2412b><b><cspace=0.04em>TES SCEAUX</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>DEINE SIEGEL</cspace></b></color>
 <color=#c2412b><b><cspace=0.04em>ACHATS EN ATTENTE</cspace></b></color>	<color=#c2412b><b><cspace=0.04em>OFFENE KÄUFE</cspace></b></color>
 <i><color=#b9ac8f>Reste caché. Chaque combat passé sans être démasqué rend Melchisedec plus fort à la fin.</color></i>	<i><color=#b9ac8f>Bleib verborgen. Jeder Kampf, in dem du nicht entlarvt wirst, macht Melchisedec am Ende stärker.</color></i>
-au bas de la carte, pendant le vote de direction	unten auf der Karte, während der Abstimmung über die Richtung
+au bas de la carte, pendant le vote de direction	unten auf der Karte, bei der Richtungswahl
 Fait	Erledigt
 FAIT	ERLEDIGT
 DÉJÀ TROUBLÉE	SCHON GETRÜBT
@@ -4468,7 +4468,7 @@ TIRER LE BRAS  ·  {0}	AM ARM ZIEHEN  ·  {0}
 LA CAGNOTTE : {0}	DER JACKPOT: {0}
 il mord : −{0} PV	beißt: −{0} LP
 Glisse une pièce et serre-lui la main. Trois yeux, et il te donne la cagnotte : {0} pièces.	Wirf eine Münze ein und schüttle ihm die Hand. Drei Augen, und er gibt dir den Jackpot: {0} Münzen.
-Tirages : {0} sur {1}	Versuche: {0} von {1}
+Tirages : {0} sur {1}	Versuche: {0}/{1}
 Tu as {0} pièces	Du hast {0} Münzen
 
 # CombatScreen.States.cs
@@ -5927,6 +5927,70 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Chambre 145	Zimmer 145
+Dernier étage	Letztes Stockwerk
+Il reste toujours un reste	Ein Rest bleibt immer
+Prêtre pour toujours	Priester auf ewig
+Quelle carte oublier ?	Welche Karte vergessen?
+Une amélioration offerte	Eine Verbesserung geschenkt
+DÉPART	START
+ENCHAÎNEMENT ×5	KETTE ×5
+Change de forme, puis {0} dégâts à TOUS les anges.	Wechsle die Gestalt, dann {0} Schaden an ALLEN Engeln.
+Change de forme, puis encore {0} dégâts à l'ange désigné.	Wechsle die Gestalt, dann noch {0} Schaden am beschatteten Engel.
+Souffle une bulle de {0} sur lui.	Puste eine Blase mit {0} über ihn.
+{0} au lieu de {1}, {2} au lieu de {3}.	{0} statt {1}, {2} statt {3}.
+{0} au lieu de {1}, X compte 1 de plus.	{0} statt {1}, X zählt 1 mehr.
+Coûte {0} énergie au lieu de {1}.	Kostet {0} Energie statt {1}.
+{0} Armure. Encore {1} si tu as Mué une carte ce tour.	{0} Rüstung. Weitere {1}, wenn du in diesem Zug eine Karte gehäutet hast.
+{0} dégâts à l'ange désigné, +{1} par Babiole ou Copie reçue ce tour.	{0} Schaden am beschatteten Engel, +{1} pro Klunker oder Kopie, die du in diesem Zug erhalten hast.
+{0} dégâts à l'ange désigné, +{1} par Croc.	{0} Schaden am beschatteten Engel, +{1} pro Fangzahn.
+{0} dégâts à l'ange désigné, +{1} par Entaille sur lui.	{0} Schaden am beschatteten Engel, +{1} pro Schnitt auf ihm.
+{0} dégâts à l'ange désigné, +{1} par Glissant.	{0} Schaden am beschatteten Engel, +{1} pro Glitschig.
+{0} dégâts à l'ange désigné, +{1} par Marque différente sur lui.	{0} Schaden am beschatteten Engel, +{1} pro verschiedenem Mal auf ihm.
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà frappé la cible ce tour.	{0} Schaden am beschatteten Engel, +{1} pro Verbündetem, der ihn in diesem Zug schon getroffen hat.
+{0} dégâts à l'ange désigné, +{1} par carte Muée ce combat.	{0} Schaden am beschatteten Engel, +{1} pro gehäuteter Karte in diesem Kampf.
+{0} dégâts à l'ange désigné, +{1} par carte dans ta défausse.	{0} Schaden am beschatteten Engel, +{1} pro Karte in deinem Ablagestapel.
+{0} dégâts à l'ange désigné, +{1} par carte jouée avant elle ce tour.	{0} Schaden am beschatteten Engel, +{1} pro Karte, die in diesem Zug vor ihr gespielt wurde.
+{0} dégâts à l'ange désigné, +{1} par carte que toute la table a jouée ce tour.	{0} Schaden am beschatteten Engel, +{1} pro Karte, die der ganze Tisch in diesem Zug gespielt hat.
+{0} dégâts à l'ange désigné, +{1} par point de Ventre.	{0} Schaden am beschatteten Engel, +{1} pro Punkt Bauch.
+{0} dégâts à l'ange désigné, +{1} par {2} PV qui te manquent.	{0} Schaden am beschatteten Engel, +{1} pro {2} LP, die dir fehlen.
+{0} dégâts à l'ange désigné, plus ton Armure.	{0} Schaden am beschatteten Engel plus deine Rüstung.
+{0} dégâts à l'ange désigné, puis Gobe la cible.	{0} Schaden am beschatteten Engel, dann Verschlinge das Ziel.
+{0} dégâts à l'ange désigné, puis {1} Gages par carte jouée avant elle ce tour.	{0} Schaden am beschatteten Engel, dann {1} Pfand pro Karte, die in diesem Zug vor ihr gespielt wurde.
+{0} dégâts à l'ange désigné, {1} fois.	{0} Schaden am beschatteten Engel, {1}-mal.
+{0} dégâts à l'ange désigné et {1} Brûlures, puis Gobe la cible.	{0} Schaden am beschatteten Engel und {1} Brand, dann Verschlinge das Ziel.
+{0} dégâts à l'ange désigné tout de suite, et encore {1} au début de ton prochain tour.	{0} Schaden am beschatteten Engel sofort und zu Beginn deines nächsten Zuges weitere {1}.
+Coûte X. Inflige {0} dégâts à l'ange désigné X fois.	Kostet X. Verursache X-mal {0} Schaden am beschatteten Engel.
+Passe en Ombre, puis {0} dégâts à l'ange désigné.	Tritt in den Schatten, dann {0} Schaden am beschatteten Engel.
+{0} Entailles, puis {1} dégâts à l'ange désigné, {2} fois.	{0} Schnitte, dann {1} Schaden am beschatteten Engel, {2}-mal.
+Mue les Malédictions de ta main. {0} dégâts à l'ange désigné, +{1} et pioche {2} par carte Muée.	Häute die Flüche auf deiner Hand. {0} Schaden am beschatteten Engel, +{1} und ziehe {2} pro gehäuteter Karte.
+Forge {0}, puis dégâts égaux à ta Forge ({1}). Mue.	Schmiede {0}, dann Schaden in Höhe deiner Schmiede ({1}). Häutung.
+Il devient ta Proie.	Er wird deine Beute.
+L'allié choisi devient Glissant {0}.	Der gewählte Verbündete wird Glitschig {0}.
+Ce tour, tu prends les coups à la place de l'allié choisi.	In diesem Zug steckst du die Schläge für den gewählten Verbündeten ein.
+Ce tour, l'allié choisi encaisse tous les coups des anges à la place de toute la table.	In diesem Zug steckt der gewählte Verbündete alle Schläge der Engel für den ganzen Tisch ein.
+Tamponner « {0} » sur quelle carte ?	„{0}“ auf welche Karte stempeln?
+Or	Gold
+Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret.	Ist es der Besessene, wird er befreit, die anderen erhalten ein Relikt, und Melchisedec wechselt heimlich den Wirt.
+La main lourde	Die schwere Hand
+La bonne âme	Die gute Seele
+Le tire-au-flanc	Der Drückeberger
+LE TIRE-AU-FLANC	DER DRÜCKEBERGER
+la table : {0} dégâts en un seul tour	der Tisch: {0} Schaden in einem einzigen Zug
+{0} s	{0} s
+ouf	puh
+plouf	platsch
+cornu	mit Hörnern
+ensuite	danach
+dégâts en tout	Schaden insgesamt
+dégâts d'un seul geste	Schaden mit einer Bewegung
+cartes dans le même tour	Karten in einem Zug
+anges achevés	Engel erledigt
+ange achevé	Engel erledigt
+PV laissés aux anges	LP den Engeln überlassen
+place achetée au Diable, celle de {0}	Platz vom Teufel gekauft, der von {0}
+places vendues par le Diable, la dernière à lui	vom Teufel verkaufte Plätze, der letzte an ihn
+Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	Du bist Priester in Ewigkeit\nnach der Ordnung Melchisedecs.
 Melchisedec	Melchisedec
 Flamme {0}	Flamme {0}
 Le Soupçon : {0}	Der Verdacht: {0}

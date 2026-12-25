@@ -5875,6 +5875,72 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+Chambre 145	145号房
+Dernier étage	最后一层
+Il reste toujours un reste	总有剩下的
+Prêtre pour toujours	永远为祭司
+Quelle carte oublier ?	遗忘哪张牌？
+Une amélioration offerte	赠送一次升级
+Combat	战斗
+Nuée	兽群
+DÉPART	起点
+ENCHAÎNEMENT ×5	连击 ×5
+Change de forme, puis {0} dégâts à TOUS les anges.	切换形态，然后对所有天使造成{0}点伤害。
+Change de forme, puis encore {0} dégâts à l'ange désigné.	切换形态，然后再对指定天使造成{0}点伤害。
+Souffle une bulle de {0} sur lui.	在它头上吹出一个{0}点的泡泡。
+{0} au lieu de {1}, {2} au lieu de {3}.	{0}（原为{1}），{2}（原为{3}）。
+{0} au lieu de {1}, X compte 1 de plus.	{0}（原为{1}），X多算1。
+Coûte {0} énergie au lieu de {1}.	费用{0}（原为{1}）。
+{0} Armure. Encore {1} si tu as Mué une carte ce tour.	{0}点护甲。若本回合有牌蜕皮，再获得{1}点。
+{0} dégâts à l'ange désigné, +{1} par Babiole ou Copie reçue ce tour.	对指定天使造成{0}点伤害，本回合每获得一件小玩意或复制+{1}。
+{0} dégâts à l'ange désigné, +{1} par Croc.	对指定天使造成{0}点伤害，每点獠牙+{1}。
+{0} dégâts à l'ange désigné, +{1} par Entaille sur lui.	对指定天使造成{0}点伤害，它每有1层割伤+{1}。
+{0} dégâts à l'ange désigné, +{1} par Glissant.	对指定天使造成{0}点伤害，每层滑溜+{1}。
+{0} dégâts à l'ange désigné, +{1} par Marque différente sur lui.	对指定天使造成{0}点伤害，它每有一种不同印记+{1}。
+{0} dégâts à l'ange désigné, +{1} par allié qui a déjà frappé la cible ce tour.	对指定天使造成{0}点伤害，本回合每有一位盟友攻击过它+{1}。
+{0} dégâts à l'ange désigné, +{1} par carte Muée ce combat.	对指定天使造成{0}点伤害，本场战斗每有一张牌蜕皮+{1}。
+{0} dégâts à l'ange désigné, +{1} par carte dans ta défausse.	对指定天使造成{0}点伤害，弃牌堆每有一张牌+{1}。
+{0} dégâts à l'ange désigné, +{1} par carte jouée avant elle ce tour.	对指定天使造成{0}点伤害，本回合此前每打出一张牌+{1}。
+{0} dégâts à l'ange désigné, +{1} par carte que toute la table a jouée ce tour.	对指定天使造成{0}点伤害，本回合全桌每打出一张牌+{1}。
+{0} dégâts à l'ange désigné, +{1} par point de Ventre.	对指定天使造成{0}点伤害，每点肚子+{1}。
+{0} dégâts à l'ange désigné, +{1} par {2} PV qui te manquent.	对指定天使造成{0}点伤害，你每缺少{2}点生命+{1}。
+{0} dégâts à l'ange désigné, plus ton Armure.	对指定天使造成{0}点伤害，外加你的护甲值。
+{0} dégâts à l'ange désigné, puis Gobe la cible.	对指定天使造成{0}点伤害，然后吞食目标。
+{0} dégâts à l'ange désigné, puis {1} Gages par carte jouée avant elle ce tour.	对指定天使造成{0}点伤害，本回合此前每打出一张牌，施加{1}层抵押。
+{0} dégâts à l'ange désigné, {1} fois.	对指定天使造成{0}点伤害，{1}次。
+{0} dégâts à l'ange désigné et {1} Brûlures, puis Gobe la cible.	对指定天使造成{0}点伤害和{1}层灼烧，然后吞食目标。
+{0} dégâts à l'ange désigné tout de suite, et encore {1} au début de ton prochain tour.	对指定天使造成{0}点伤害，你下回合开始时再造成{1}点。
+Coûte X. Inflige {0} dégâts à l'ange désigné X fois.	费用X。对指定天使造成{0}点伤害X次。
+Passe en Ombre, puis {0} dégâts à l'ange désigné.	进入暗影，然后对指定天使造成{0}点伤害。
+{0} Entailles, puis {1} dégâts à l'ange désigné, {2} fois.	{0}层割伤，然后对指定天使造成{1}点伤害，{2}次。
+Mue les Malédictions de ta main. {0} dégâts à l'ange désigné, +{1} et pioche {2} par carte Muée.	使手中的诅咒蜕皮。对指定天使造成{0}点伤害，每蜕皮一张+{1}并抽{2}张牌。
+Forge {0}, puis dégâts égaux à ta Forge ({1}). Mue.	锻造{0}，然后造成等同于你锻造值的伤害（{1}）。蜕皮。
+Il devient ta Proie.	它成为你的猎物。
+L'allié choisi devient Glissant {0}.	所选盟友获得滑溜{0}。
+Ce tour, tu prends les coups à la place de l'allié choisi.	本回合你代替所选盟友受击。
+Ce tour, l'allié choisi encaisse tous les coups des anges à la place de toute la table.	本回合，所选盟友代替全桌承受天使的所有攻击。
+Tamponner « {0} » sur quelle carte ?	把“{0}”盖在哪张牌上？
+Or	金牌
+Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret.	若是附身者，他得到解脱，其他人获得一件遗物，Melchisedec秘密更换宿主。
+La main lourde	重手
+La bonne âme	善心人
+Le tire-au-flanc	偷懒鬼
+LE TIRE-AU-FLANC	偷懒鬼
+la table : {0} dégâts en un seul tour	全桌：一回合造成{0}点伤害
+{0} s	{0}秒
+ouf	呼
+plouf	扑通
+cornu	长角
+ensuite	之后
+dégâts en tout	点总伤害
+dégâts d'un seul geste	点伤害，仅一击
+cartes dans le même tour	张牌，同一回合
+anges achevés	位天使被终结
+ange achevé	位天使被终结
+PV laissés aux anges	点生命留给了天使
+place achetée au Diable, celle de {0}	个位置，从魔鬼那里买来，原属{0}
+places vendues par le Diable, la dernière à lui	个位置由魔鬼卖出，最后一个归他
+Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	你是照着Melchisedec的等次，\n永远为祭司。
 Melchisedec	Melchisedec
 Flamme {0}	火焰 {0}
 encore 1 fois	还剩1次

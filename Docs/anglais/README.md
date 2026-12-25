@@ -12,6 +12,8 @@ Le jeu reste écrit en français, partout dans le code. La traduction est ajout�
 - **Le choix** : Réglages, page LANGUE. Au premier lancement, la langue de l'ordinateur (l'anglais si le jeu ne la parle pas).
   `-deck-en`, `-deck-es`, `-deck-it`, `-deck-de`, `-deck-ru`, `-deck-zh` forcent une langue ; les autres arguments `-deck-…` forcent le français.
 - **Les mots peints dans les images** : `Resources/Peints`, posés par `UI/LocArt.cs`. Mode d'emploi : [Docs/outils/langue/peints/LISEZMOI.md](../outils/langue/peints/LISEZMOI.md).
+- **Les mots écrits dans les films** : les films sont les mêmes dans toutes les langues. `UI/FilmWords.cs` pose le mot traduit par-dessus, à la même place et au même instant : la pancarte du nouvel étage
+  (films `passage_*`) et celle de la Porte qui change de place (films `porte_*`). Pour couper : `FilmWords.Off = true`. Ses pièces (`Resources/Ui/film_*.png`) viennent de `Docs/maquette-vfx/cinematiques/cartouche.js`.
 - **Les polices** : le russe et le chinois ont les leurs, accrochées par `UI/LocFonts.cs` derrière celles du jeu (`Resources/Loc/Polices`, fabriquées par `Tools/polices/make_loc_fonts.py`).
 
 ## J'ai écrit un nouveau texte en français
@@ -46,6 +48,8 @@ Le moteur essaie dans cet ordre et s'arrête au premier succès. Inutile donc d'
 ## Dans le code
 
 - Mesurer un texte : `texte.Measure("français")`, jamais `GetPreferredValues("français")`, sinon la place est celle du français.
+- Un texte écrit lettre par lettre : poser la phrase entière, puis la dévoiler avec `maxVisibleCharacters`. « Le Hibou dit la vér » n'est dans aucune table.
+- Un texte que le code coupe ou assemble : traduire d'abord (`Loc.T`), couper ensuite, et poser le morceau avec `LocText.PutShown(texte, morceau)`.
 - Un `TextMeshProUGUI` fabriqué par Unity (l'invite d'un champ à remplir) ne se traduit pas seul : `ph.text = Loc.T("écris ton nom")`.
 - Une traduction plus longue que sa boîte rapetisse toute seule, juste avant d'être dessinée, jamais sous 60 % (`LocFit`, dans `UI/LocText.cs`). Le français ne bouge jamais. Pour tout couper : `LocFit.On = false`.
 - Pendant une vraie partie, le jeu écrit les textes les plus serrés dans `langue_serres_xx.txt`, à côté de `langue_manquants.txt` (la taille gardée, puis le texte). Sous 75 %, mieux vaut raccourcir la traduction.

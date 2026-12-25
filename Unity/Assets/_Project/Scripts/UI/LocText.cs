@@ -56,6 +56,7 @@ namespace Deck.UI
 
         private bool _cut;                  // posé par Put : « text » n'est pas la phrase française entière, on ne peut pas la mesurer
         private float _full, _fitted;       // la taille voulue par le code, et celle que la place impose (0 : aucune)
+        private float _least, _lowered;     // un texte qui choisit seul sa taille : la plus petite permise par le code, et celle que la place impose
         private Vector2 _box;               // la boîte au moment de la mesure
         internal bool Asked;                // déjà dans la file de LocFit
 
@@ -63,12 +64,14 @@ namespace Deck.UI
         internal void Fit()
         {
             if (_fitted > 0f && Mathf.Abs(fontSize - _fitted) < 0.01f) fontSize = _full;
-            _fitted = 0f;
+            if (_lowered > 0f && Mathf.Abs(fontSizeMin - _lowered) < 0.01f) fontSizeMin = _least;
+            _fitted = _lowered = 0f;
             string shown = Shown;
-            if (Loc.IsFrench || enableAutoSizing || font == null || string.IsNullOrEmpty(shown) || !_cut && shown == _src) return;
+            if (Loc.IsFrench || font == null || string.IsNullOrEmpty(shown) || !_cut && shown == _src) return;
             _box = rectTransform.rect.size;
             float w = _box.x - margin.x - margin.z, h = _box.y - margin.y - margin.w;
             if (w < 2f) return; // pas encore placé, ou sans boîte
+            if (enableAutoSizing) { Lower(shown, w, h); return; }
             float full = fontSize, k = textWrappingMode == TextWrappingModes.NoWrap ? OneLine(shown, w) : Lines(shown, w, h, full);
             if (k > 0.99f) return;
             _full = full;
@@ -87,9 +90,8 @@ namespace Deck.UI
 
         private float Lines(string shown, float w, float h, float full)
         {
-            string word = "";
-            foreach (string part in LocFit.Plain(shown)) if (part.Length > word.Length) word = part;
-            float widest = word.Length > 6 ? GetPreferredValues(word).x : 0f, k = widest > w ? w / widest : 1f; // un mot allemand ne se coupe pas au milieu
+            string word = LocFit.Longest(shown);
+            float widest = word.Length > 0 ? GetPreferredValues(word).x : 0f, k = widest > w ? w / widest : 1f;
             float french = _cut ? 0f : GetPreferredValues(_src, w, 0f).y, room = Mathf.Max(h, french) + full * 0.4f;
             while (k > LocFit.Least)
             {
@@ -99,6 +101,35 @@ namespace Deck.UI
             }
             fontSize = full;
             return k;
+        }
+
+        /// <summary>
+        /// Un texte qui choisit seul sa taille s'arrête à la plus petite permise, puis déborde. Une traduction qui n'y tient pas encore a le droit
+        /// de descendre un peu plus bas, jamais sous 10. Tout se mesure à la plus grande taille : à moitié moins grand, un texte prend moitié moins de place.
+        /// </summary>
+        private void Lower(string shown, float w, float h)
+        {
+            float min = fontSizeMin, max = fontSizeMax, floor = Mathf.Max(10f, min * LocFit.Least), size = min;
+            if (max < 1f || min <= floor) return;
+            if (textWrappingMode == TextWrappingModes.NoWrap)
+            {
+                float need = GetPreferredValues(shown).x * min / max;
+                if (need <= w + 1f) return;
+                float french = _cut ? 0f : GetPreferredValues(_src).x * min / max;
+                size = min * Mathf.Max(w, french) / need;
+            }
+            else
+            {
+                string word = LocFit.Longest(shown);
+                float widest = word.Length > 0 ? GetPreferredValues(word).x * min / max : 0f;
+                if (widest > w) size = min * w / widest;
+                float french = _cut ? 0f : GetPreferredValues(_src, w * max / min, 0f).y * min / max, room = Mathf.Max(h, french) + 1f;
+                while (size > floor && GetPreferredValues(shown, w * max / size, 0f).y * size / max > room) size -= min * 0.04f;
+            }
+            if (size > min * 0.99f) return;
+            _least = min;
+            fontSizeMin = _lowered = Mathf.Max(floor, size);
+            LocFit.Note(shown, size / min);
         }
 
         /// La boîte a changé de taille après coup (le code place souvent un texte après l'avoir écrit).
@@ -175,6 +206,19 @@ namespace Deck.UI
             l.Sort(StringComparer.Ordinal);
             Tight.Clear();
             return l;
+        }
+
+        /// <summary>
+        /// Le plus long mot d'un texte : un mot allemand ne se coupe pas au milieu, il doit tenir sur sa ligne. Vide s'il est court, ou en
+        /// chinois : là, les mots se suivent sans espace et la ligne se coupe où elle veut (une phrase entière passait pour un mot trop large).
+        /// </summary>
+        internal static string Longest(string shown)
+        {
+            string word = "";
+            foreach (string part in Plain(shown)) if (part.Length > word.Length) word = part;
+            if (word.Length <= 6) return "";
+            foreach (char c in word) if (c >= '\u2E80') return "";
+            return word;
         }
 
         /// Les mots d'un texte, sans ses balises.
