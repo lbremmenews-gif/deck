@@ -1,6 +1,6 @@
 # Les mots peints dans les images
 
-Pancartes, livres, stands, étiquettes, noms au bas des cartes, cinématique du possédé : 334 images portent des mots français.
+Pancartes, livres, stands, étiquettes, noms au bas des cartes, cinématique du possédé : plus de 330 images portent des mots français.
 Ces images ne changent pas. Pour chaque autre langue, le jeu garde seulement les petits morceaux qui diffèrent (environ 3 Mo par langue)
 et les pose sur l'image quand il la charge.
 
@@ -27,6 +27,7 @@ Cet essai échoue aussi quand une image a changé sans que `refaire.py` soit rep
 
 **Un nouvel outil de dessin** : ajouter sa ligne dans `commandes` (son dossier, sa commande, avec les dossiers de sortie `Decors` et `Ui`).
 Seuls les mots écrits avec `fillText` ou `strokeText` se traduisent.
+Un dessin où l'on colle une carte de héros : la lire dans `Art/Placeholders/carte_<nom>.png`, et chaque langue reçoit la carte à son nom.
 
 **Une image sans outil** (photo, dessin d'IA) : ne pas y mettre de mot. L'écrire par-dessus dans le jeu, avec `Txt`, comme un texte ordinaire.
 

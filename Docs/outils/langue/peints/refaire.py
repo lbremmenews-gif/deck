@@ -34,7 +34,7 @@ P4 = 4                                                   # les cartes graphiques
 
 
 def commandes(t):
-    """groupe : (dossier de travail, commande). « cartes » passe avant « table », qui pose trois cartes fixes sur le velours ;
+    """groupe : (dossier de travail, commande). « cartes » passe avant les autres : la table du premier écran et des mini-jeux posent des cartes fixes ;
     « titre » passe après « menus », qui dessine encore l'ancien fond_titre.png."""
     D, U, A = str(t / 'Decors'), str(t / 'Ui'), str(t / 'ArtUI')
     return {
@@ -99,8 +99,8 @@ def dessiner(t, langue, groupe, modules):
 
 
 def cartes_fixes(t):
-    """les cartes fixes avec leur nom traduit : menutable.js en pose trois sur la table du premier écran."""
-    for n in ('rat', 'crapaud', 'hibou'):
+    """les cartes fixes des héros avec leur nom traduit : des outils les posent dans leurs dessins (table du premier écran, mini-jeux)."""
+    for n in TETES:
         im = Image.open(JEU / f'Art/Placeholders/carte_{n}.png').convert('RGBA')
         im.paste(Image.open(t / f'Noms/{n}_512.png').convert('RGBA'), ZONES[512][:2])
         im.save(t / f'Cartes/carte_{n}.png')
@@ -117,9 +117,8 @@ def tout_dessiner(T, langues, groupes, combien):
                 f.result()
         if 'cartes' in groupes:
             lancer(['cartes'])
-        if 'table' in groupes:
-            for l, t in ts:
-                cartes_fixes(t)
+        for l, t in ts[1:]:                                   # en français, les outils lisent les cartes du jeu
+            cartes_fixes(t)
         lancer([g for g in groupes if g not in ('cartes', 'titre')])
         if 'titre' in groupes or 'menus' in groupes:
             lancer(['titre'])
