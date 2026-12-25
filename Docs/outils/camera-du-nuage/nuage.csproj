@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>CS0108;CS0114;CS0169;CS0649;CS0414;CS0067;CS0219;CS0168;CS0660;CS0661;CS8632;CS0618;CS0162;CS0436</NoWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <MaxErrors>9000</MaxErrors>
+    <TieredPGO>true</TieredPGO>
+    <DefineConstants>UNITY_STANDALONE_WIN;UNITY_6000_3_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_64;NUAGE</DefineConstants>
+    <Depot>/home/user/jeu</Depot>
+    <S>$(Depot)/Unity/Assets/_Project/Scripts</S>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.116.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.116.1" />
+    <Compile Include="*.cs" /><None Include="durees.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="$(S)/UI/*.cs" Exclude="$(S)/UI/SteamService.cs" Link="ui/%(Filename)%(Extension)" />
+    <Compile Include="$(S)/Authority/*.cs" Link="authority/%(Filename)%(Extension)" />
+    <Compile Include="$(S)/Rules/**/*.cs" Link="rules/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(S)/Vfx/*.cs" Link="vfx/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
