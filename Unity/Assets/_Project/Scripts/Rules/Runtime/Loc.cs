@@ -201,6 +201,8 @@ namespace Deck.Rules
                     Learn(fr);
                     whole.Add(new KeyValuePair<string, string>(fr, en));
                 }
+                Whole.AddRange(whole);
+                _cases = null;
                 AddMolts(whole);
                 foreach (var pair in whole) AddParts(pair.Key, pair.Value);
                 AddShort(whole);
@@ -247,7 +249,7 @@ namespace Deck.Rules
         {
             lock (Gate)
             {
-                Exact.Clear(); Folded.Clear(); Numbers.Clear(); NumbersUp.Clear(); Templates.Clear(); Dressed.Clear(); FrenchWords.Clear(); _index = _indexUp = null; Memo.Clear(); Hasty.Clear(); Unknown.Clear(); Pieces.Clear(); Cache.Clear(); Missing.Clear();
+                Whole.Clear(); _cases = null; Exact.Clear(); Folded.Clear(); Numbers.Clear(); NumbersUp.Clear(); Templates.Clear(); Dressed.Clear(); FrenchWords.Clear(); _index = _indexUp = null; Memo.Clear(); Hasty.Clear(); Unknown.Clear(); Pieces.Clear(); Cache.Clear(); Missing.Clear();
                 Version++;
             }
         }
@@ -385,6 +387,39 @@ namespace Deck.Rules
         /// « le Rat » : un nom, dont l'article a perdu sa majuscule au milieu d'une phrase. Traduit sans article (« Крыса », « Justice »), il garde la sienne ;
         /// avec le sien, il la perd aussi, même en allemand (« was der Mond vorhat »).
         private static bool StaysUp(string fr, string said) => MidNameRx.IsMatch(fr) ? !HasArticle(said) : _speech.KeepCase;
+
+        /// Un texte que la table n'a qu'en capitales (« DER MOND »), demandé sans crier. En allemand les noms gardent leur majuscule : chaque mot reprend
+        /// donc la casse qu'il a le plus souvent dans les autres lignes. Un mot jamais vu ailleurs (« ENGLISH ») est pris pour un nom.
+        private static string Calm(string shout)
+        {
+            if (_cases == null)
+            {
+                var seen = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+                foreach (var pair in Whole)
+                {
+                    if (IsUpper(pair.Key) || IsUpper(pair.Value) && !_speech.Cjk) continue;   // celles qui crient ne disent rien
+                    foreach (Match m in WordRx.Matches(pair.Value))
+                    {
+                        // en tête de phrase, la majuscule ne dit rien du mot : elle ne compte que s'il n'est nulle part ailleurs
+                        int k = m.Index - 1;
+                        while (k >= 0 && !char.IsLetterOrDigit(pair.Value[k]) && ".!?:\n•„“".IndexOf(pair.Value[k]) < 0) k--;
+                        bool first = !_speech.Cjk && (k < 0 || !char.IsLetterOrDigit(pair.Value[k]));
+                        string word = CaseKey(m.Value);
+                        if (!seen.TryGetValue(word, out var forms)) seen[word] = forms = new Dictionary<string, int>(StringComparer.Ordinal);
+                        forms.TryGetValue(m.Value, out int n);
+                        forms[m.Value] = n + (first ? 1 : 1000);
+                    }
+                }
+                _cases = seen.ToDictionary(p => p.Key, p => p.Value.OrderByDescending(f => f.Value).ThenBy(f => f.Key, StringComparer.Ordinal).First().Key, StringComparer.Ordinal);
+            }
+            return CapsRx.Replace(shout, m => _cases.TryGetValue(CaseKey(m.Value), out string word) ? word : Capital(m.Value.ToLowerInvariant()));
+        }
+
+        private static string CaseKey(string word) => word.ToUpperInvariant().Replace("ß", "SS");
+        private static readonly Regex WordRx = new Regex(@"(?<!\{)[\p{Lu}\p{Ll}]{2,}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex CapsRx = new Regex(@"[\p{Lu}ß]{2,}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly List<KeyValuePair<string, string>> Whole = new List<KeyValuePair<string, string>>();   // les lignes de la langue, pour y lire la casse des mots
+        private static Dictionary<string, string> _cases;
 
         private static string Fill(string target, IList<string> values)
         {
@@ -673,7 +708,8 @@ namespace Deck.Rules
                 en = en.Trim();
                 if (en.Length == 0) return en;
                 if (IsUpper(s)) return en.ToUpperInvariant();
-                if (!_speech.KeepCase && IsUpper(en) && en.Length > 3) en = en.Substring(0, 1) + en.Substring(1).ToLowerInvariant().Replace("melchisedec", "Melchisedec");
+                if (_speech.KeepCase) { if (IsUpper(en)) en = Calm(en); }
+                else if (IsUpper(en) && en.Length > 3) en = en.Substring(0, 1) + en.Substring(1).ToLowerInvariant().Replace("melchisedec", "Melchisedec");
                 int first = 0; // « ¿QUÉ CARTA? » : la première lettre n'est pas toujours le premier signe
                 while (first < en.Length - 1 && !char.IsLetter(en[first])) first++;
                 return char.IsUpper(s[0]) ? en.Substring(0, first) + char.ToUpperInvariant(en[first]) + en.Substring(first + 1) : char.IsLower(s[0]) && !StaysUp(s, en) ? Lowered(en) : en;

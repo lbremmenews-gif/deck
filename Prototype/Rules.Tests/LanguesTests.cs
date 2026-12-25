@@ -273,6 +273,15 @@ namespace Deck.Rules.Tests
 
         /// Loïc, 25 décembre : « On garde le nom du jeu partout ». Le boss s'écrit comme le titre, en français et dans les six langues.
         /// Les commentaires, les noms de fichiers et la diction de la voix (« Melkisédek ») ne comptent pas : le joueur ne les lit pas.
+        /// La table n'a ces mots qu'en capitales, l'écran ne les crie pas : l'allemand garde la majuscule des noms, pas celle de tout le mot.
+        [Theory]
+        [InlineData("de", "Français", "Français")]
+        [InlineData("zh", "English", "English")]
+        [InlineData("de", "Le Puits", "Der Brunnen")]
+        [InlineData("de", "quelle carte ?", "welche Karte?")]
+        [InlineData("de", "LE PUITS", "DER BRUNNEN")]
+        public void Un_mot_qui_n_est_pas_crie_ne_se_crie_pas(string lang, string fr, string to) => In(lang, () => Assert.Equal(to, Loc.T(fr)));
+
         [Fact]
         public void Le_boss_porte_le_nom_du_jeu_partout()
         {
