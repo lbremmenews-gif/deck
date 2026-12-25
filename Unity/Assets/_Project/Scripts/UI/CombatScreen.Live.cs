@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les événements en mini-jeux (demande de Loïc du 24 décembre 2026) : ce que les écrans ont en commun. La consigne, puis la scène : la main du
     /// joueur part vers l'hôte (LiveLink.Send), l'image de l'hôte revient quinze fois par seconde et l'écran glisse de l'une à l'autre.
-    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames14.cs.
+    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames15.cs.
     /// Règles : Rules/Flow/LiveGame.cs. Décors et pièces : Docs/maquette-vfx/minijeux.js (mêmes mesures). Notice : Docs/MINI_JEUX.md.
     /// </summary>
     public sealed partial class CombatScreen
@@ -93,6 +93,7 @@ namespace Deck.UI
                 case "chaine": ChBuild(world, top, f); break;
                 case "tricycle": TcBuild(world, top, f); break;
                 case "borgne": BgBuild(world, top, f); break;
+                case "sacre": SaBuild(world, top, f); break;
                 default: GardeBuild(world, top, f); break;
             }
             LivePopBuild(top);
@@ -138,6 +139,7 @@ namespace Deck.UI
             else if (a.id == "chaine") ChTeaser(world, f);
             else if (a.id == "tricycle") TcTeaser(world);
             else if (a.id == "borgne") BgTeaser(world, f);
+            else if (a.id == "sacre") SaTeaser(world, f);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
             LiveBriefSheet(a);
@@ -423,6 +425,7 @@ namespace Deck.UI
                 big = l == 2 ? "LA PORTE EST OUVERTE" : l == 1 ? "PRESQUE !" : "PLOUF !";
                 small = l == 2 ? "Le Borgne avait tout prévu, sauf de remplir les coffres." : l == 1 ? "La carte est trempée. On y devine encore une croix." : "L'orgue joue encore, mais en bulles.";
             }
+            else if (v.id == "sacre") { big = "VIVE LA REINE DE MAI !"; small = "Sa robe respire toute seule. Et personne n'a parlé de l'ours."; }   // il y a toujours quelqu'un pour la porter
             else
             {
                 big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";

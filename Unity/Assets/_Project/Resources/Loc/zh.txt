@@ -7363,6 +7363,30 @@ Il fallait savoir nager.	得会游泳才行。
 Les cris	喊声
 {0} mauvais conseils	{0}个坏主意
 Le perroquet n'y est pour rien.	跟那只鸟没有关系。
+Midsommeil	仲夏夜好眠
+Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	花环扫过时就跳：第三次摔倒，你就睡着了。拉别人的丝带：他不想跳也得跳，时机对不对都一样。最后还站着的人戴上王冠。
+Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	点击跳跃。右键点一个跳舞的人：拉他的丝带，睡着了也可以。
+Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	你拉丝带的次数是别人的两倍。绊倒最需要王冠的那个人。
+La couronne : +{0} PV max et un soin complet.	王冠：最大生命+{0}，外加完全治疗。
+{0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0}最后穿进了熊的戏服，得到{1}枚金币。没有人提起这件事。
+La couronne	王冠
++{0} PV max, un soin complet et {1} cartes améliorées.	最大生命+{0}，完全治疗，外加{1}张已升级的牌。
+Dans l'ours	在熊里面
+{0} pièces de cachet. Personne n'en parle.	出场费{0}枚金币。没有人提起。
+La patte la plus baladeuse	最闲不住的爪子
+{0} rubans tirés, et personne n'est tombé.	拉了{0}次丝带，没有人摔倒。
+{0} rubans tirés, et {1} chute.	拉了{0}次丝带，{1}次摔倒。
+{0} rubans tirés, et {1} chutes.	拉了{0}次丝带，{1}次摔倒。
+DEMI-TOUR !	掉头！
+ET DE DEUX !	又来一条！
+ÉGALITÉ !	平手！
+{0} S'ENDORT	{0}睡着了
+VIVE LA REINE DE MAI !	五月女王万岁！
+Sa robe respire toute seule. Et personne n'a parlé de l'ours.	她的裙子自己在呼吸。也没有人提起那头熊。
+LE RAT S'ENDORT	老鼠睡着了
+LE SERPENT S'ENDORT	蛇睡着了
+LE RAT (TOI)	老鼠（你）
+LE SERPENT (TOI)	蛇（你）
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

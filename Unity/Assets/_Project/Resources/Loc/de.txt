@@ -7413,6 +7413,30 @@ Il fallait savoir nager.	Schwimmen müsste man können.
 Les cris	Die Rufe
 {0} mauvais conseils	{0} schlechte Ratschläge
 Le perroquet n'y est pour rien.	Der Papagei kann nichts dafür.
+Midsommeil	Mittschlummer
+Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Spring, wenn die Girlande kommt: Beim dritten Sturz schläfst du ein. Zieh an einem fremden Band: Wer daran hängt, muss springen, ob es passt oder nicht. Wer zuletzt noch steht, trägt die Krone.
+Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Klicke, um zu springen. Rechtsklick auf jemanden: am Band ziehen, auch wenn du schläfst.
+Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Du kannst doppelt so oft an den Bändern ziehen. Bring zu Fall, wer die Krone am nötigsten hat.
+La couronne : +{0} PV max et un soin complet.	Die Krone: +{0} max. LP und volle Heilung.
+{0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} landet im Bärenkostüm, für {1} Münzen. Niemand spricht darüber.
+La couronne	Die Krone
++{0} PV max, un soin complet et {1} cartes améliorées.	+{0} max. LP, volle Heilung und {1} verbesserte Karten.
+Dans l'ours	Im Bären
+{0} pièces de cachet. Personne n'en parle.	{0} Münzen Gage. Niemand spricht darüber.
+La patte la plus baladeuse	Die umtriebigste Pfote
+{0} rubans tirés, et personne n'est tombé.	{0} Bänder gezogen, und niemand ist gefallen.
+{0} rubans tirés, et {1} chute.	{0} Bänder gezogen und {1} Sturz.
+{0} rubans tirés, et {1} chutes.	{0} Bänder gezogen und {1} Stürze.
+DEMI-TOUR !	ANDERSRUM!
+ET DE DEUX !	UND NOCH EINE!
+ÉGALITÉ !	GLEICHSTAND!
+{0} S'ENDORT	{0} SCHLÄFT EIN
+VIVE LA REINE DE MAI !	ES LEBE DIE MAIKÖNIGIN!
+Sa robe respire toute seule. Et personne n'a parlé de l'ours.	Das Kleid atmet von allein. Und niemand hat den Bären erwähnt.
+LE RAT S'ENDORT	RATTE SCHLÄFT EIN
+LE SERPENT S'ENDORT	SCHLANGE SCHLÄFT EIN
+LE RAT (TOI)	RATTE (DU)
+LE SERPENT (TOI)	SCHLANGE (DU)
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Schaden in Höhe des Pfands auf dem Ziel ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Schaden in Höhe deiner Rüstung ({0}), an ALLEN Engeln.

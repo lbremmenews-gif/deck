@@ -28,7 +28,7 @@ namespace Deck.Rules.Flow
         public float wait;                                   // avant que je puisse tirer de nouveau un ruban, de 1 à 0
         public List<SacrePullV> pulls = new List<SacrePullV>();
         public int draws;                                    // monte quand les derniers debout tombent ensemble : personne ne perd sa dernière fleur
-        public int winner = -1;
+        public int winner = -1, bear = -1;                   // qui porte la couronne ; qui s'est endormi le premier (il finira dans l'ours)
     }
 
     /// Midsommeil. Le soleil ne se couche plus, et des anges en blanc font danser la table autour d'un mât fleuri. Une guirlande tourne au ras de l'herbe : il faut
@@ -142,7 +142,7 @@ namespace Deck.Rules.Flow
 
         protected override void Fill(LiveV v, int seat)
         {
-            SacreV m = v.sacre; m.a = _a; m.w = Over ? 0f : Speed * Way; m.grow = Grown; m.turns = _turns; m.draws = _draws; m.winner = _winner; m.wait = Clamp((_ready[seat] - T) / (seat == Possessed ? PullEvery / 2f : PullEvery), 0f, 1f); m.pulls.AddRange(_pulls);
+            SacreV m = v.sacre; m.a = _a; m.w = Over ? 0f : Speed * Way; m.grow = Grown; m.turns = _turns; m.draws = _draws; m.winner = _winner; m.bear = _slept.Count > 0 ? _slept[0] : -1; m.wait = Clamp((_ready[seat] - T) / (seat == Possessed ? PullEvery / 2f : PullEvery), 0f, 1f); m.pulls.AddRange(_pulls);
             m.hint = T - _turnAt < TurnTime ? _dir : T > _next - HintTime ? -_dir : 0;
             for (int s = 0; s < N; s++) { m.lives.Add(_lives[s]); m.air.Add(InAir(s) ? T - _jump[s] : -1f); m.down.Add(Clamp(1f - (T - _down[s]) / DownTime, 0f, 1f)); m.by.Add(_by[s]); m.slack.Add(Clamp((_slack[s] - T) / SlackTime, 0f, 1f)); }
         }

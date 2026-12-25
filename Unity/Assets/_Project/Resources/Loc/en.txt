@@ -8568,6 +8568,30 @@ Il fallait savoir nager.	You had to know how to swim.
 Les cris	The shouts
 {0} mauvais conseils	{0} bad tips
 Le perroquet n'y est pour rien.	The parrot had nothing to do with it.
+Midsommeil	Midsomnia
+Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Jump when the garland sweeps by: on your third fall, you fall asleep. Pull someone's ribbon: they jump against their will, at the right time or not. The last one standing wears the crown.
+Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Click to jump. Right-click a dancer: pull their ribbon, even while you're asleep.
+Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	You can pull ribbons twice as often. Trip whoever needs the crown the most.
+La couronne : +{0} PV max et un soin complet.	The crown: +{0} max HP and a full heal.
+{0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} ends up in the bear suit, for {1} coins. Nobody mentions it.
+La couronne	The Crown
++{0} PV max, un soin complet et {1} cartes améliorées.	+{0} max HP, a full heal and {1} upgraded cards.
+Dans l'ours	Inside the Bear
+{0} pièces de cachet. Personne n'en parle.	{0} coins for the performance. Nobody mentions it.
+La patte la plus baladeuse	The Busiest Paw
+{0} rubans tirés, et personne n'est tombé.	{0} ribbons pulled, and nobody fell.
+{0} rubans tirés, et {1} chute.	{0} ribbons pulled, and {1} fall.
+{0} rubans tirés, et {1} chutes.	{0} ribbons pulled, and {1} falls.
+DEMI-TOUR !	OTHER WAY!
+ET DE DEUX !	MAKE THAT TWO!
+ÉGALITÉ !	A TIE!
+{0} S'ENDORT	{0} FALLS ASLEEP
+VIVE LA REINE DE MAI !	LONG LIVE THE MAY QUEEN!
+Sa robe respire toute seule. Et personne n'a parlé de l'ours.	The dress is breathing on its own. And nobody has mentioned the bear.
+LE RAT S'ENDORT	THE RAT FALLS ASLEEP
+LE SERPENT S'ENDORT	THE SNAKE FALLS ASLEEP
+LE RAT (TOI)	THE RAT (YOU)
+LE SERPENT (TOI)	THE SNAKE (YOU)
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

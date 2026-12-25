@@ -7369,6 +7369,30 @@ Il fallait savoir nager.	Bisognava saper nuotare.
 Les cris	Le grida
 {0} mauvais conseils	{0} cattivi consigli
 Le perroquet n'y est pour rien.	Il pappagallo non c'entra.
+Midsommeil	Midsonnia
+Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Salta quando passa la ghirlanda: alla terza caduta, ti addormenti. Tira il nastro di un altro: salta suo malgrado, al momento giusto o no. L'ultimo in piedi porta la corona.
+Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Clicca per saltare. Clic destro su un ballerino: tirare il suo nastro, anche se dormi.
+Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Tu puoi tirare i nastri il doppio delle volte. Fai cadere chi ha più bisogno della corona.
+La couronne : +{0} PV max et un soin complet.	La corona: +{0} PV max e una cura completa.
+{0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} finisce nel costume da orso, per {1} monete. Nessuno ne parla.
+La couronne	La corona
++{0} PV max, un soin complet et {1} cartes améliorées.	+{0} PV max, una cura completa e {1} carte migliorate.
+Dans l'ours	Dentro l'orso
+{0} pièces de cachet. Personne n'en parle.	{0} monete di cachet. Nessuno ne parla.
+La patte la plus baladeuse	La zampa più irrequieta
+{0} rubans tirés, et personne n'est tombé.	{0} nastri tirati, e nessuno è caduto.
+{0} rubans tirés, et {1} chute.	{0} nastri tirati, e {1} caduta.
+{0} rubans tirés, et {1} chutes.	{0} nastri tirati, e {1} cadute.
+DEMI-TOUR !	DIETROFRONT!
+ET DE DEUX !	E DUE!
+ÉGALITÉ !	PARI!
+{0} S'ENDORT	{0} SI ADDORMENTA
+VIVE LA REINE DE MAI !	VIVA LA REGINA DI MAGGIO!
+Sa robe respire toute seule. Et personne n'a parlé de l'ours.	Il suo vestito respira da solo. E nessuno ha parlato dell'orso.
+LE RAT S'ENDORT	IL RATTO SI ADDORMENTA
+LE SERPENT S'ENDORT	IL SERPENTE SI ADDORMENTA
+LE RAT (TOI)	IL RATTO (TU)
+LE SERPENT (TOI)	IL SERPENTE (TU)
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

@@ -90,7 +90,7 @@ namespace Deck.Rules.Flow
         /// Celui qui a sa propre case sur la carte (Le Sacre) : jamais tiré à un mystère.
         public static readonly string[] Placed = { "sacre" };
         /// Pas encore d'écran dans Unity : jamais tirés au sort en partie, mais les robots y jouent.
-        public static readonly string[] Drafts = { "sacre" };
+        public static readonly string[] Drafts = { };
 
         public string Id = "";
         public int Serial, N, Possessed = -1;

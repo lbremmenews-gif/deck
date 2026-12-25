@@ -925,7 +925,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Pour les tests : déplace la table sur une voisine de la case voulue (sans jouer le chemin), puis vote d'y entrer.
-        private static void WalkTo(ArcanaGame g, MapCase target)
+        internal static void WalkTo(ArcanaGame g, MapCase target)
         {
             Assert.Equal(FlowPhase.GrandMap, g.Phase);
             MapCase from = g.Grid.Neighbors(target).First();

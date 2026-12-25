@@ -32,6 +32,8 @@ namespace Deck.Rules.Tests
         }
 
         public static IEnumerable<object[]> All => LiveGame.Ids.Select(i => new object[] { i });
+        /// Ceux que la table gagne ou perd ensemble. À Midsommeil, il y a toujours un gagnant, et un seul : il a ses propres essais.
+        public static IEnumerable<object[]> Together => LiveGame.Ids.Where(i => i != "sacre").Select(i => new object[] { i });
 
         [Theory]
         [MemberData(nameof(All))]
@@ -56,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         [Theory]
-        [MemberData(nameof(All))]
+        [MemberData(nameof(Together))]
         public void Trois_issues_trois_comptes_rendus_courts(string id)
         {
             foreach (int level in new[] { 0, 1, 2 })
@@ -166,7 +168,8 @@ namespace Deck.Rules.Tests
                 {
                     if (x.EventsPlayed == before) return false;
                     before = x.EventsPlayed;
-                    Assert.True(x.EventsPlayed <= x.EventsChosen + 1, "graine " + seed + " : " + x.EventsPlayed + " joués pour " + x.EventsChosen + " à choix");   // jamais deux d'avance
+                    int crown = x.LivePlayed.Any(k => k.Key == "sacre") || x.LiveId == "sacre" ? 1 : 0;   // la couronne ne se tire pas à un mystère : la table marche jusqu'à sa case
+                    Assert.True(x.EventsPlayed <= x.EventsChosen + 1 + crown, "graine " + seed + " : " + x.EventsPlayed + " joués pour " + x.EventsChosen + " à choix");   // jamais deux d'avance
                     Assert.True(x.Grid.TotalSteps >= 2, "un mini-jeu au tout premier pas");
                     return false;
                 });
@@ -190,11 +193,11 @@ namespace Deck.Rules.Tests
         [Fact]
         public void D_abord_les_mini_jeux_que_la_table_n_a_pas_vus_puis_les_plus_anciens()
         {
-            string[] ids = LiveGame.Ids.Where(i => System.Array.IndexOf(LiveGame.Drafts, i) < 0).ToArray();
+            string[] ids = LiveGame.Ids.Where(i => System.Array.IndexOf(LiveGame.Drafts, i) < 0 && System.Array.IndexOf(LiveGame.Placed, i) < 0).ToArray();
             string First(ulong seed, IEnumerable<string> recent)
             {
                 FlowOptions opt = FlowOptions.GrandMap(); opt.RecentEvents = recent.Select(i => "mini_" + i).ToList();
-                return Whole(seed, opt, 4, g => g.Phase == FlowPhase.Live).LiveId;
+                string first = ""; Whole(seed, opt, 4, g => { if (g.Phase == FlowPhase.Live && System.Array.IndexOf(LiveGame.Placed, g.LiveId) < 0) first = g.LiveId; return first.Length > 0; }); return first;
             }
             for (ulong s = 1; s <= 6; s++)
             {
@@ -312,7 +315,7 @@ namespace Deck.Rules.Tests
         }
 
         [Theory]
-        [MemberData(nameof(All))]
+        [MemberData(nameof(Together))]
         public void A_trois_ou_a_quatre_la_table_loyale_gagne_souvent_et_le_possede_pese(string id)
         {
             foreach (int seats in new[] { 3, 4 })
@@ -1642,6 +1645,165 @@ namespace Deck.Rules.Tests
                 });
             }
             Assert.InRange(met, 6, 20);
+        }
+
+        // ------------------------------------------------------------------ Midsommeil
+
+        private const float Tick = 1f / 30f;
+
+        /// Le décompte est fini : on danse.
+        private static LiveSacre Maypole(int seats, int possessed, ulong seed)
+        {
+            var g = (LiveSacre)LiveGame.Make("sacre", seats, possessed, seed, 1, new[] { "Le Rat", "Le Crapaud", "Le Hibou", "Le Serpent" }.Take(seats)); while (g.T < 0f) g.Step(Tick); return g;
+        }
+        /// Dans combien de secondes la guirlande passe sous ce danseur, d'après ce que tout le monde voit.
+        private static float Coming(LiveSacre g, int seat)
+        {
+            SacreV m = g.ViewFor(seat).sacre; if (System.Math.Abs(m.w) < 0.01f) return 9f; float best = 9f;
+            for (int k = 0; k < (m.grow > 0f ? 2 : 1); k++) { double d = (LiveSacre.Spot(seat, g.N) - m.a - k * System.Math.PI) * System.Math.Sign(m.w) % (2 * System.Math.PI); if (d < 0) d += 2 * System.Math.PI; best = System.Math.Min(best, (float)(d / System.Math.Abs(m.w))); }
+            return best;
+        }
+        private static void Jump(LiveSacre g, int seat) => g.Input(seat, new LiveInput(0f, 0f, false, LiveSacre.Jump));
+        private static void Pull(LiveSacre g, int seat, int to) => g.Input(seat, new LiveInput(0f, 0f, false, LiveSacre.Pull + to));
+        /// Avance ; tous ceux que « still » ne nomme pas sautent juste avant la guirlande.
+        private static void Dance(LiveSacre g, System.Func<bool> until, params int[] still)
+        {
+            while (!g.Over && !until()) { for (int s = 0; s < g.N; s++) if (!still.Contains(s) && !g.InAir(s) && Coming(g, s) < 0.25f) Jump(g, s); g.Step(Tick); }
+        }
+
+        [Fact]
+        public void Sacre_qui_ne_saute_pas_tombe_perd_une_fleur_et_a_le_temps_de_se_relever()
+        {
+            for (ulong seed = 1; seed <= 10; seed++)
+            {
+                LiveSacre g = Maypole(4, -1, seed); Assert.True(Coming(g, 0) > 0.3f); Dance(g, () => g.LivesOf(0) < 3, 0); float fell = g.T;
+                Assert.Equal(new[] { 2, 3, 3, 3 }, Enumerable.Range(0, 4).Select(g.LivesOf)); Assert.True(g.IsDown(0)); SacreV m = g.ViewFor(1).sacre; Assert.InRange(m.down[0], 0.9f, 1f); Assert.Equal(-1f, m.air[0]);
+                Jump(g, 0); Assert.False(g.InAir(0));   // par terre, on ne saute pas
+                Dance(g, () => g.LivesOf(0) < 2, 0); Assert.True(g.T - fell >= LiveSacre.DownTime + LiveSacre.Safe, "fauché en se relevant");
+            }
+        }
+
+        [Fact]
+        public void Sacre_un_saut_un_peu_tard_compte_encore_et_un_clic_un_peu_tot_attend_qu_on_retombe()
+        {
+            foreach (bool saved in new[] { true, false })
+            {
+                LiveSacre g = Maypole(4, -1, 3); Dance(g, () => Coming(g, 0) < Tick, 0); g.Step(Tick);   // elle vient de passer
+                Run(g, saved ? LiveSacre.Late - 0.06f : LiveSacre.Late + 0.04f); Jump(g, 0); Run(g, 0.3f); Assert.Equal(saved ? 3 : 2, g.LivesOf(0));
+            }
+            LiveSacre b = Maypole(4, -1, 3); Jump(b, 0); Run(b, LiveSacre.Air - 0.05f); Assert.True(b.InAir(0)); Jump(b, 0);   // cliqué un peu avant de toucher l'herbe
+            Run(b, 0.05f + LiveSacre.Rest + 2 * Tick); Assert.InRange(b.ViewFor(0).sacre.air[0], 0f, 0.12f);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Sacre_un_ruban_tire_juste_a_temps_sauve_et_tire_trop_tot_fait_tomber(bool good)
+        {
+            int seen = 0; float aim = good ? 0.3f : LiveSacre.Air + 0.08f;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                LiveSacre g = Maypole(4, -1, seed); Dance(g, () => g.T > LiveSacre.First && !g.IsDown(0) && !g.InAir(0) && System.Math.Abs(Coming(g, 0) - aim) < Tick, good ? 0 : 9); int lives = g.LivesOf(0), turns = g.ViewFor(0).sacre.turns;
+                Pull(g, 1, 0); Assert.True(g.InAir(0)); Assert.Equal(1, g.PulledBy(1)); SacrePullV p = Assert.Single(g.ViewFor(2).sacre.pulls); Assert.Equal((1, 0, 0), (p.seat, p.to, p.end)); Assert.Equal(1, g.ViewFor(3).sacre.by[0]);
+                for (float t = 0f; t < aim + 0.25f; t += Tick) { if (!good) Jump(g, 0); g.Step(Tick); }   // il se débat : ses pattes sont prises
+                if (g.ViewFor(0).sacre.turns != turns) continue; seen++;                                    // elle a fait demi-tour entre-temps
+                Assert.Equal(good ? lives : lives - 1, g.LivesOf(0)); Assert.Equal(good ? 1 : 2, g.ViewFor(2).sacre.pulls.Single().end); Assert.Equal((1, good ? 0 : 1), (g.Result.M >> 4 & 15, g.Result.M >> 19 & 7));   // le compte de chacun, pour le compte rendu
+            }
+            Assert.True(seen >= 6, seen + " fois");
+        }
+
+        [Fact]
+        public void Sacre_le_possede_tire_deux_fois_plus_souvent_et_un_ruban_doit_se_retendre()
+        {
+            LiveSacre g = Maypole(4, 2, 9); Pull(g, 1, 0); Assert.Equal(0, g.PulledBy(1));   // la danse commence à peine
+            Dance(g, () => g.T > LiveSacre.First && Coming(g, 1) > 0.6f && Coming(g, 3) > 0.6f); Pull(g, 1, 1); Assert.Equal(0, g.PulledBy(1));   // le sien, jamais
+            Pull(g, 1, 0); Pull(g, 3, 0); Assert.Equal((1, 0), (g.PulledBy(1), g.PulledBy(3))); Assert.InRange(g.ViewFor(3).sacre.slack[0], 0.9f, 1f);   // il vient d'être tiré : son ruban est détendu
+            Pull(g, 2, 3); float from = g.T; Dance(g, () => g.T >= from + 1f); Assert.InRange(g.ViewFor(1).sacre.wait, 0.73f, 0.77f); Assert.InRange(g.ViewFor(2).sacre.wait, 0.46f, 0.54f); Assert.Equal(0f, g.ViewFor(0).sacre.wait);
+        }
+
+        [Fact]
+        public void Sacre_on_tire_encore_les_rubans_en_dormant_mais_on_ne_saute_plus()
+        {
+            LiveSacre g = Maypole(4, -1, 4); Dance(g, () => g.Asleep(0), 0); Assert.False(g.Over); Assert.Equal(0, g.ViewFor(0).sacre.bear); Dance(g, () => !g.IsDown(0) && !g.IsDown(1), 0);
+            Jump(g, 0); g.Step(Tick); Assert.False(g.InAir(0)); Pull(g, 1, 0); Assert.Equal(0, g.PulledBy(1)); Pull(g, 0, 1); Assert.Equal(1, g.PulledBy(0)); Assert.True(g.InAir(1));
+        }
+
+        /// La flûte prévient du demi-tour quand il commence ; l'ours, lui, regarde avant du côté où elle va repartir. Et elle ne s'arrête jamais sous quelqu'un.
+        [Fact]
+        public void Sacre_un_demi_tour_ne_s_arrete_sous_personne_et_l_ours_le_sait_avant()
+        {
+            int turns = 0;
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                LiveSacre g = Maypole(4 - (int)(seed % 2), -1, seed); int seen = 0, looks = 0, side = 0; float turned = -9f;
+                while (!g.Over)
+                {
+                    SacreV m = g.ViewFor(0).sacre; if (m.turns == seen && m.hint != 0 && g.T - turned > LiveSacre.TurnTime + Tick) { looks++; side = m.hint; Assert.Equal(-System.Math.Sign(m.w), m.hint); }
+                    if (m.turns > seen) { seen = m.turns; turned = g.T; turns++; Assert.InRange(looks * Tick, LiveSacre.HintTime - 0.1f, 9f); looks = 0; Assert.Equal(side, m.hint); }
+                    if (System.Math.Abs(m.w) < 0.4f) for (int s = 0; s < g.N; s++) for (int k = 0; k < (m.grow >= 1f ? 2 : 1); k++) Assert.True(System.Math.Abs(System.Math.IEEERemainder(LiveSacre.Spot(s, g.N) - m.a - k * System.Math.PI, 2 * System.Math.PI)) > 0.3, "arrêtée sous " + s);
+                    for (int s = 0; s < g.N; s++) if (!g.InAir(s) && Coming(g, s) < 0.25f) Jump(g, s); g.Step(Tick);
+                }
+            }
+            Assert.True(turns > 60, turns + " demi-tours");
+        }
+
+        [Fact]
+        public void Sacre_les_derniers_debout_tombent_ensemble_et_la_danse_continue()
+        {
+            // deux en face l'un de l'autre, une fleur chacun, et les deux guirlandes : elles les prennent au même instant
+            LiveSacre g = Maypole(4, -1, 5); int[] pair = { 0, 2 };
+            while (!g.Over && (g.T < LiveSacre.SecondAt + LiveSacre.GrowTime + 0.2f || Coming(g, 0) < 0.4f)) { foreach (int s in pair) if (g.LivesOf(s) == 1 && !g.InAir(s) && Coming(g, s) < 0.25f) Jump(g, s); g.Step(Tick); }
+            Assert.False(g.Over); Assert.Equal(new[] { 1, 0, 1, 0 }, Enumerable.Range(0, 4).Select(g.LivesOf)); Dance(g, () => g.ViewFor(1).sacre.draws > 0, 0, 2);   // personne ne saute
+            Assert.False(g.Over); SacreV m = g.ViewFor(1).sacre; Assert.Equal((1, 1, 1), (m.draws, m.lives[0], m.lives[2])); Dance(g, () => false, 2); Assert.True(g.Over); Assert.Equal(0, g.Winner);
+        }
+
+        [Fact]
+        public void Sacre_au_bout_du_temps_la_couronne_va_a_qui_il_reste_le_plus_de_fleurs()
+        {
+            int full = 0;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                LiveSacre g = Maypole(4, -1, seed); g.PlayOut(); int[] left = Enumerable.Range(0, 4).Select(g.LivesOf).ToArray(); Assert.InRange(g.Winner, 0, 3); Assert.Equal(left.Max(), left[g.Winner]); Assert.Equal((2, g.Winner), (g.Result.Level, g.Result.N & 7));
+                Assert.Equal(g.ViewFor(0).sacre.bear, (g.Result.N >> 3 & 7) == 7 ? -1 : g.Result.N >> 3 & 7); if (g.T >= g.Length) full++; else Assert.Equal(1, left.Count(k => k > 0));
+            }
+            Assert.InRange(full, 0, 6);
+        }
+
+        /// Chacun a sa chance, et le possédé à peine plus : il tire plus de rubans, mais tout le monde voit qui tire.
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Sacre_la_couronne_se_gagne_a_toutes_les_places(int seats)
+        {
+            var won = new int[seats]; int held = 0; float time = 0f; const int Games = 240;
+            for (int i = 0; i < Games; i++) { var g = (LiveSacre)LiveGame.Make("sacre", seats, i % seats, (ulong)i + 1); g.PlayOut(); won[g.Winner]++; if (g.Winner == i % seats) held++; time += g.T / Games; }
+            Assert.All(won, k => Assert.InRange(k / (double)Games, 0.6 / seats, 1.4 / seats)); Assert.InRange(held / (double)Games, 0.9 / seats, 1.6 / seats); Assert.InRange(time, 30f, 50f);
+        }
+
+        [Fact]
+        public void Sacre_la_case_se_danse_une_fois_puis_la_couronne_se_vote()
+        {
+            void Walk(ArcanaGame x) { GridFlowTests.Play(x, 61, y => y.Phase == FlowPhase.GrandMap); MapCase c = Enumerable.Range(0, 4).Select(x.Grid.Toward).First(k => k != null && k != x.Grid.Door && !k.Done); c.Kind = CaseKind.Sacre; c.Seen = true; c.Rigged = false; c.Mask = CaseKind.Hidden; c.Encounter = null; GridFlowTests.WalkTo(x, c); }
+            ArcanaGame OnTheCase(FlowOptions opt, int players) { ArcanaGame x = GridFlowTests.NewGame(61, opt, players); Walk(x); return x; }
+            ArcanaGame g = OnTheCase(null, 4); Assert.Equal((FlowPhase.Live, "sacre"), (g.Phase, g.LiveId)); int played = g.EventsPlayed; Ready(g); Assert.Equal(played, g.EventsPlayed); Assert.Equal("sacre", g.LivePlayed.Last().Key);
+            Walk(g); Assert.Equal((FlowPhase.Place, "sacre"), (g.Phase, g.ViewFor(0).grid.placeId));
+            // à deux, on ne tourne pas autour d'un mât ; et sans mini-jeux, rien ne change
+            FlowOptions off = FlowOptions.GrandMap(); off.Live = false; foreach (ArcanaGame v in new[] { OnTheCase(null, 2), OnTheCase(off, 4) }) Assert.Equal((FlowPhase.Place, "sacre"), (v.Phase, v.ViewFor(0).grid.placeId));
+        }
+
+        [Fact]
+        public void Sacre_le_dernier_debout_a_la_couronne_et_le_premier_endormi_son_cachet()
+        {
+            for (int win = 0; win < 4; win++) for (int bear = 0; bear < 5; bear++) for (int fell = 0; fell < 3; fell++)
+            {
+                if (bear == win) continue; ArcanaGame g = Open("sacre", true); Ready(g); int max = g.Run.MaxHpOf(win); int[] ups = g.Run.Party.Select(l => l.Deck.Count(c => c.Up)).ToArray();
+                Assert.True(g.LiveEnd("2," + (win | (bear == 4 ? 7 : bear) << 3) + "," + (5 << 4 | fell << 19)));
+                for (int s = 0; s < 4; s++) { HeroLoadout l = g.Run.Party[s]; Assert.Equal((s == win ? max + 12 : 40, s == bear ? 120 : 100, ups[s] + (s == win ? 2 : 0)), (l.Hp, l.Gold, l.Deck.Count(c => c.Up))); } Assert.Equal(max + 12, g.Run.MaxHpOf(win));
+                NoticeV note = g.ViewFor(0).notice; string name = g.ViewFor(0).seats[win].name; Assert.StartsWith(name + " porte la couronne", note.lines[0]); Assert.Equal(bear == 4 ? 1 : 2, note.lines.Count); Assert.Equal(bear == 4 ? 2 : 3, note.tiles.Count);
+                Assert.All(note.tiles, t => { Assert.True(t.big.Length <= ArcanaGame.TileBigMax, t.big); Assert.True(t.text.Length <= ArcanaGame.TileTextMax, t.text); }); Assert.All(note.lines, t => Assert.True(t.Length <= 105, t));
+                Assert.Equal("5 rubans tirés, et " + (fell == 0 ? "personne n'est tombé." : fell == 1 ? "1 chute." : "2 chutes."), note.tiles.Last().text);
+                NoticeV up = g.ViewFor(0).upgrades.Single(x => x.title == note.title); Assert.Equal(new[] { win, win }, up.changes.Select(c => c.player)); Assert.Equal(FlowPhase.Reward, g.Phase);   // ses deux cartes améliorées se voient, puis son paquet
+            }
         }
 
         [Theory]

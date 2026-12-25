@@ -7393,6 +7393,30 @@ Il fallait savoir nager.	Надо было уметь плавать.
 Les cris	Крики
 {0} mauvais conseils	Дурных советов: {0}
 Le perroquet n'y est pour rien.	Попугай тут ни при чём.
+Midsommeil	Сонцестояние
+Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Прыгай, когда проносится гирлянда: на третьем падении ты засыпаешь. Дёрни чужую ленту: её хозяин подпрыгнет поневоле, вовремя или нет. Кто устоит последним, наденет корону.
+Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Нажми, чтобы прыгнуть. Правая кнопка на танцоре: дёрнуть его ленту, даже если ты спишь.
+Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Ты можешь дёргать ленты вдвое чаще. Роняй того, кому корона нужнее всего.
+La couronne : +{0} PV max et un soin complet.	Корона: +{0} макс. ОЗ и полное лечение.
+{0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} оказывается в костюме медведя, за {1} [монету|монеты|монет]. Все молчат.
+La couronne	Корона
++{0} PV max, un soin complet et {1} cartes améliorées.	+{0} макс. ОЗ, полное лечение и улучшенные карты: {1}.
+Dans l'ours	Внутри медведя
+{0} pièces de cachet. Personne n'en parle.	Гонорар: {0} [монета|монеты|монет]. Все молчат.
+La patte la plus baladeuse	Самая шаловливая лапа
+{0} rubans tirés, et personne n'est tombé.	Дёрнуто лент: {0}, и никто не упал.
+{0} rubans tirés, et {1} chute.	Дёрнуто лент: {0}, падений: {1}.
+{0} rubans tirés, et {1} chutes.	Дёрнуто лент: {0}, падений: {1}.
+DEMI-TOUR !	РАЗВОРОТ!
+ET DE DEUX !	А ВОТ И ВТОРАЯ!
+ÉGALITÉ !	НИЧЬЯ!
+{0} S'ENDORT	{0} ЗАСЫПАЕТ
+VIVE LA REINE DE MAI !	СЛАВА КОРОЛЕВЕ МАЯ!
+Sa robe respire toute seule. Et personne n'a parlé de l'ours.	Её платье дышит само. А о медведе никто не сказал ни слова.
+LE RAT S'ENDORT	КРЫСА ЗАСЫПАЕТ
+LE SERPENT S'ENDORT	ЗМЕЯ ЗАСЫПАЕТ
+LE RAT (TOI)	КРЫСА (ТЫ)
+LE SERPENT (TOI)	ЗМЕЯ (ТЫ)
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

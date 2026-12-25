@@ -5,7 +5,8 @@ le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son
 l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin ;
 le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop ; les portes, les pièges et la botte du Casse-Tête ;
 la brindille, la caméra et la règle d'Au Coin du Bois ; la neige, les émissions et les chaises de la Chaîne Fantôme ;
-les roues, la sonnette, les jumelles et la soupe de Pas Très Brillant ; l'orgue en os, la pierre ronde, la marée et la pancarte du Trésor du Borgne.
+les roues, la sonnette, les jumelles et la soupe de Pas Très Brillant ; l'orgue en os, la pierre ronde, la marée et la pancarte du Trésor du Borgne ;
+la flûte de saule, les rubans, la ronde qui souffle et l'ours de Midsommeil.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -554,6 +555,55 @@ _v = t(2.7); S['mini_borgne_maree'] = env(sum(a * filtre(bruit(2.7, 2995 + k), l
 _v = t(1.5); _bulle = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * np.cumsum(7 + 3 * np.sin(2 * np.pi * 0.9 * _v)) / SR))
 S['mini_borgne_plouf'] = pose(3.3, [(0.0, env(filtre(bruit(0.9, 3001), 170, 2600) * decay(0.9, 0.22), 0.006, 0.2), 1.0), (0.0, env(glisse(170, 44, 0.5) * decay(0.5, 0.17)), 1.0), (0.12, env(filtre(bruit(1.0, 3002), 1600, 8000) * decay(1.0, 0.24), 0.04, 0.3), 0.4)] + [(0.35 + 0.082 * k + 0.03 * (k * 5 % 3), _glou(150 + 47 * (k * 5 % 7)), 0.6 - 0.022 * k) for k in range(22)]
                                               + [(1.5 + 0.26 * j, env(filtre(_os(_hz(q), 0.5, 0.03, 0.05) * (0.25 + 0.75 * _bulle[:int(0.5 * SR)]), 90, 760), 0.03, 0.1), 0.55) for j, q in enumerate(('D3', 'E3', 'F3', 'G3', 'A3'))])
+
+# ---- Midsommeil : une flûte de saule, une ronde qui respire ensemble, des rubans, et quelqu'un dans un ours
+_soie = lambda d, g, lo, hi, p=1.0: env(filtre(bruit(d, g), lo, hi) * np.sin(np.pi * np.linspace(0, 1, int(d * SR)) ** p) ** 2, 0.004, 0.03)   # de l'étoffe, ou des feuilles, qui passent
+def _saule(f, d, vers=None, souffle=0.22):   # une flûte de saule : pas de trous, que des harmoniques ; elle chuinte, puis elle siffle
+    z = t(d); h = f * (vers / f if vers else 1.0) ** (z / d) * (1 - 0.06 * np.exp(-z / 0.016)) * (1 + 0.007 * np.sin(2 * np.pi * 5.8 * z) * np.clip(z / 0.15, 0, 1)); ph = 2 * np.pi * np.cumsum(h) / SR
+    return env(np.sin(ph) + 0.24 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph) + souffle * filtre(bruit(d, 3200 + int(f) % 31), 0.8 * f, min(12000, 3.2 * f)) * (0.45 + 2.4 * np.exp(-z / 0.022)), 0.008, 0.05)
+_grelot = lambda k, d=0.3: env(sum(a * ton(f * (1 + 0.021 * (k * 4 % 9)), d, q, (1,)) for f, q, a in ((2870, 0.07, 0.9), (4390, 0.05, 1.0), (6720, 0.03, 0.4))), 0.0008, 0.08)
+def _archet(f, d, monte=0.05, souffle=0.05):   # une vielle à clefs : une corde qu'on frotte, et toutes celles qui vibrent dessous
+    z = t(d); ph = 2 * np.pi * np.cumsum(f * (1 + 0.0035 * np.sin(2 * np.pi * 5.6 * z + f) * np.clip(z / 0.2, 0, 1))) / SR; x = sum(np.sin(k * ph) / k ** 0.85 for k in range(1, 17) if k * f < 11000)
+    return env(filtre(x, 220, 820) + 0.8 * filtre(x, 960, 1900) + 0.5 * filtre(x, 2500, 3700) + 0.35 * filtre(x, 90, 220) + souffle * filtre(bruit(d, 3231 + int(f) % 17), 1400, 7000), monte, 0.12)
+# hop : la jupe se soulève, les sabots quittent l'herbe ; il retombe
+S['mini_sacre_saut'] = pose(0.3, [(0.0, _soie(0.2, 3240, 1100, 6200, 0.6), 0.3), (0.0, env(glisse(205, 455, 0.13, (1, 0.35, 0.1)) * decay(0.13, 0.075), 0.004, 0.04), 0.85), (0.0, _bois(330), 0.22)])
+S['mini_sacre_pose'] = pose(0.24, [(0.0, _masse(88, 0.16, 122), 0.9), (0.0, env(filtre(bruit(0.13, 3242), 1700, 8200) * decay(0.13, 0.028), 0.002, 0.03), 0.4), (0.012, _bois(250), 0.3)])
+# la guirlande passe sous les pattes : des feuilles, des pétales, trois grelots
+_v = t(0.6); S['mini_sacre_passe'] = env(sum(a * filtre(bruit(0.6, 3243 + k), lo, hi) * np.exp(-((_v - c_) / l) ** 2) for k, (lo, hi, c_, l, a) in enumerate(((420, 1500, 0.2, 0.09, 0.9), (1500, 4200, 0.25, 0.085, 0.75), (4200, 10000, 0.29, 0.09, 0.45)))) * (0.75 + 0.25 * np.sin(2 * np.pi * 34 * _v)), 0.03, 0.15) + pose(0.6, [(0.13 + 0.055 * k, _grelot(k, 0.25), 0.16) for k in range(4)])
+# fauché : la guirlande lui prend les pattes, une fleur s'envole, la flûte tombe avec lui, et sa carte claque dans l'herbe
+S['mini_sacre_chute'] = pose(1.0, [(0.0, _soie(0.16, 3250, 700, 5200, 0.7), 0.55), (0.02, env(glisse(620, 1650, 0.06, (1, 0.3)) * decay(0.06, 0.04), 0.002, 0.02), 0.45), (0.03, _saule(1470, 0.36, 430), 0.42), (0.3, _masse(89, 0.32, 96), 1.0), (0.3, env(filtre(bruit(0.1, 3251), 380, 4400) * decay(0.1, 0.02), 0.001, 0.03), 0.8)]
+                                    + [(0.36 + 0.05 * k, env(filtre(bruit(0.05, 3252 + k), 700, 4800) * decay(0.05, 0.012)), 0.3 - 0.055 * k) for k in range(5)] + [(0.42 + 0.07 * k, _grelot(k + 3, 0.25), 0.1) for k in range(3)])
+# demi-tour : cinq harmoniques qui montent, la quatrième fausse, comme sur toutes les flûtes de saule
+S['mini_sacre_flute'] = pose(1.0, [(x, _saule(587.33 * q, d), g) for x, q, d, g in ((0.0, 1.5, 0.1, 0.6), (0.085, 2.0, 0.1, 0.7), (0.17, 2.5, 0.1, 0.8), (0.255, 2.75, 0.12, 0.85), (0.36, 3.0, 0.5, 1.0))] + [(0.36, _saule(587.33 * 2, 0.45), 0.25)])
+# la seconde guirlande se déroule, de plus en plus vite, et toute la ronde fait « hé »
+_v = t(1.0); _tours = 0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(np.linspace(9, 30, len(_v))) / SR)
+S['mini_sacre_deux'] = pose(2.0, [(0.0, env(filtre(bruit(1.0, 3260), 700, 6800) * (0.2 + 0.8 * _tours) * np.linspace(0.35, 1, len(_v)), 0.03, 0.1), 0.6)] + [(0.93 * (1 - (1 - k / 14) ** 0.6), _bois(420 + 26 * k), 0.3) for k in range(14)] + [(0.98, _masse(90, 0.5, 104), 1.0), (0.98, env(filtre(bruit(0.2, 3261), 300, 5200) * decay(0.2, 0.035)), 0.5)]
+                                   + [(1.0, foule(0.42, 205, 262, ((360, 560, 1.0), (1750, 2350, 0.55), (2500, 3000, 0.18)), 3262, 18), 0.055)] + [(1.0 + 0.06 * k, _grelot(k + 7), 0.2) for k in range(6)])
+# on tire un ruban : il se tend d'un coup, il claque, il vibre
+S['mini_sacre_ruban'] = pose(0.55, [(0.0, _soie(0.1, 3270, 1800, 9000, 1.6), 0.45), (0.0, env(glisse(250, 690, 0.09, (1, 0.5, 0.25)), 0.004, 0.012), 0.6), (0.085, env(filtre(bruit(0.05, 3271), 1300, 9500) * decay(0.05, 0.008), 0.0006, 0.02), 1.0),
+                                     (0.088, env(ton(690, 0.42, 0.1, (1, 0.55, 0.35, 0.15)) * (0.7 + 0.3 * np.sin(2 * np.pi * 31 * t(0.42))), 0.001, 0.12), 0.75), (0.088, env(ton(345, 0.3, 0.07, (1, 0.4)), 0.002, 0.1), 0.45)])
+# sauvé de justesse : deux verres ; rien au bout du ruban : une bobine qui tourne à vide
+S['mini_sacre_sauve'] = pose(0.55, [(0.0, _verre(1174.7, 0.3), 0.7), (0.09, _verre(1762, 0.42), 1.0), (0.09, ton(881, 0.4, 0.09, (1, 0.2)), 0.3), (0.15, _grelot(2, 0.3), 0.12)])
+S['mini_sacre_vide'] = pose(0.3, [(0.0, _bois(236), 0.8), (0.07, _bois(210), 0.5), (0.0, _soie(0.2, 3275, 320, 1700, 0.8), 0.5), (0.13, _bois(188), 0.3)])
+# il s'endort : trois lames de boîte à musique, il ronfle, il siffle
+_v = t(0.62); _rale = filtre(np.maximum(0, np.sin(2 * np.pi * np.cumsum(np.linspace(23, 31, len(_v))) / SR)) ** 3 * (0.7 * bruit(0.62, 3280) + np.sign(np.sin(2 * np.pi * 92 * _v))), 130, 1250) * np.linspace(0.25, 1, len(_v))
+S['mini_sacre_dodo'] = pose(2.1, [(0.2 * k, env(ton(f, 0.9, 0.24, (1, 0.0, 0.0, 0.3)) + 0.3 * ton(f * 5.4, 0.9, 0.03), 0.001, 0.2), 0.34) for k, f in enumerate((880, 739.99, 587.33))] + [(0.5, env(_rale, 0.06, 0.05), 0.75), (1.18, env(filtre(bruit(0.75, 3281), 500, 2600) * np.sin(np.pi * np.linspace(0, 1, int(0.75 * SR)) ** 0.6) ** 2, 0.03, 0.2), 0.32), (1.2, _saule(1480, 0.62, 905, 0.4), 0.2)])
+# toute la ronde inspire, puis souffle, ensemble
+def _haleine(d, graine, bandes, n=12):   # douze gorges, une seule respiration
+    r = np.random.default_rng(graine); o = np.zeros(int((d + 0.2) * SR))
+    for k in range(n):
+        dd = d * r.uniform(0.82, 1.0); u = np.linspace(0, 1, int(dd * SR)); x = sum(g * filtre(bruit(dd, graine + 10 + k), lo * r.uniform(0.94, 1.06), hi * r.uniform(0.94, 1.06)) for lo, hi, g in bandes) * np.sin(np.pi * u ** 0.42) ** 1.6; a = int(r.uniform(0, 0.09) * SR); o[a:a + len(x)] += x[:len(o) - a]
+    return o / np.abs(o).max()
+S['mini_sacre_souffle'] = pose(1.9, [(0.0, _haleine(0.34, 3290, ((1500, 2600, 1.0), (3200, 6200, 0.8)))[::-1], 0.32), (0.44, _haleine(1.15, 3310, ((420, 760, 1.0), (950, 1350, 0.8), (2300, 3100, 0.28))), 1.0), (0.46, foule(0.75, 118, 96, ((420, 720, 1.0), (900, 1300, 0.45)), 3330, 14), 0.03)])
+# la fin : trois notes d'élan, un grand accord ouvert, la ronde qui chante, et les sabots
+S['mini_sacre_fin'] = pose(4.0, [(0.12 * k, _archet(f, 0.15, 0.012), 0.3) for k, f in enumerate((440, 493.88, 554.37))] + [(0.36 + 0.012 * j, _archet(f, 3.4, 0.03) * np.clip((3.4 - t(3.4)) / 2.2, 0, 1) ** 1.3, g) for j, (f, g) in enumerate(((146.83, 0.32), (220, 0.3), (293.66, 0.3), (369.99, 0.2), (440, 0.24), (587.33, 0.3)))]
+                                  + [(0.4, foule(2.0, 293.66 / 1.32, 293.66 / 1.32, ((620, 980, 1.0), (1050, 1420, 0.7), (2500, 3000, 0.15)), 3340, 22), 0.035)] + [(0.36, _masse(91, 0.5, 98), 0.8), (0.36, env(filtre(bruit(0.08, 3341), 800, 7000) * decay(0.08, 0.012)), 0.5)]
+                                  + [(0.36 + 0.4348 * k, _bois(300 + 40 * (k % 2)), 0.45) for k in range(1, 5)] + [(0.4 + 0.075 * k, _grelot(k + 1, 0.4), 0.16) for k in range(14)])
+# la couronne tombe sur sa tête : trente kilos de fleurs et de laiton
+S['mini_sacre_couronne'] = pose(1.4, [(0.0, _masse(92, 0.36, 110), 1.0), (0.0, _tole(74, 0.7), 0.5), (0.0, cloche(392, 1.1, 0.26), 0.35), (0.004, env(filtre(bruit(0.16, 3345), 500, 5200) * decay(0.16, 0.035)), 0.5), (0.03, env(glisse(330, 235, 0.16, (1, 0.5, 0.3)) * decay(0.16, 0.09), 0.01, 0.05), 0.35)] + [(0.16 + 0.085 * k, _verre(f, 0.5), 0.3) for k, f in enumerate((1174.7, 1480, 1762, 2349))] + [(0.2 + 0.06 * k, _soie(0.12, 3346 + k, 1800, 8200), 0.14) for k in range(6)])
+# l'ours : une couture grince, puis quelqu'un, là-dedans, pose une question
+S['mini_sacre_ours'] = pose(1.6, [(0.0, env(glisse(820, 1420, 0.07, (1, 0.4)), 0.008, 0.02), 0.4), (0.075, env(glisse(1380, 760, 0.11, (1, 0.4)), 0.008, 0.04), 0.35), (0.0, _soie(0.22, 3355, 1200, 5200), 0.16),
+                                   (0.36, env(filtre(gorge(0.42, [(0, 148), (0.6, 142), (1, 136)], [(0, 300), (1, 340)], [(0, 760), (1, 820)], 3356, 0.1), 90, 760), 0.04, 0.12), 0.9), (0.86, env(filtre(gorge(0.5, [(0, 140), (0.45, 165), (1, 262)], [(0, 300), (0.6, 420), (1, 380)], [(0, 780), (1, 980)], 3358, 0.1), 90, 860), 0.04, 0.14), 1.0)])
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient

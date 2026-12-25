@@ -7372,6 +7372,30 @@ Il fallait savoir nager.	Había que saber nadar.
 Les cris	Los gritos
 {0} mauvais conseils	{0} malos consejos
 Le perroquet n'y est pour rien.	El loro no tiene nada que ver.
+Midsommeil	Midsomnio
+Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Salta cuando pase la guirnalda: a la tercera caída, te duermes. Tira de la cinta de otro: salta a su pesar, en buen momento o no. El último en pie lleva la corona.
+Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Haz clic para saltar. Clic derecho en un bailarín: tirar de su cinta, aunque duermas.
+Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Tú puedes tirar de las cintas el doble de veces. Haz caer a quien más necesite la corona.
+La couronne : +{0} PV max et un soin complet.	La corona: +{0} PV máx. y una cura completa.
+{0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} acaba dentro del disfraz de oso, por {1} monedas. Nadie habla de ello.
+La couronne	La corona
++{0} PV max, un soin complet et {1} cartes améliorées.	+{0} PV máx., una cura completa y {1} cartas mejoradas.
+Dans l'ours	Dentro del oso
+{0} pièces de cachet. Personne n'en parle.	{0} monedas de caché. Nadie habla de ello.
+La patte la plus baladeuse	La pata más inquieta
+{0} rubans tirés, et personne n'est tombé.	{0} tirones de cinta, y nadie se cayó.
+{0} rubans tirés, et {1} chute.	{0} tirones de cinta y {1} caída.
+{0} rubans tirés, et {1} chutes.	{0} tirones de cinta y {1} caídas.
+DEMI-TOUR !	¡MEDIA VUELTA!
+ET DE DEUX !	¡Y VAN DOS!
+ÉGALITÉ !	¡EMPATE!
+{0} S'ENDORT	{0} SE DUERME
+VIVE LA REINE DE MAI !	¡VIVA LA REINA DE MAYO!
+Sa robe respire toute seule. Et personne n'a parlé de l'ours.	Su vestido respira solo. Y nadie ha hablado del oso.
+LE RAT S'ENDORT	LA RATA SE DUERME
+LE SERPENT S'ENDORT	LA SERPIENTE SE DUERME
+LE RAT (TOI)	LA RATA (TÚ)
+LE SERPENT (TOI)	LA SERPIENTE (TÚ)
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Daño igual a la Prenda del objetivo ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Daño igual a tu Armadura ({0}), a TODOS los ángeles.
