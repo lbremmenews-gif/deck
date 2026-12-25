@@ -1,5 +1,5 @@
 #!/bin/bash
-# compile.sh <nom> : l'outil des essais, compilé avec le jeu de $DEPOT dans $CLIC/<nom>/outil. Appelé par clic.sh et enligne.sh.
+# compile.sh <nom> : l'outil des essais, compilé avec le jeu de $DEPOT dans $CLIC/<nom>/outil. Appelé par clic.sh, menu.sh et enligne.sh.
 # C'est une copie de la « caméra du nuage » (Docs/outils/camera-du-nuage), adaptée aux essais par adapte.py. Chaque essai emporte la sienne :
 # on peut en lancer un autre tout de suite.
 ICI=$(cd "$(dirname "$0")" && pwd); RACINE=$(cd "$ICI/../../.." && pwd)

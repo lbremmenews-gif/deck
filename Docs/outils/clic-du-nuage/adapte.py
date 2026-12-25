@@ -67,6 +67,8 @@ change('Interface.cs',
         public void MakeCurrent() => current = this; public event Action<char> onTextInput;'''))
 
 change('Divers.cs',
+       # les pages demandées au navigateur
+       ('public static void OpenURL(string s) { }', 'public static readonly List<string> Pages = new List<string>(); public static void OpenURL(string s) { Pages.Add(s); }'),
        # les photos : la caméra du jeu peint l'écran quand l'essai la prend (en JPEG sous un nom en .png : dix fois plus vite)
        ('public void Render() { } }', 'public void Render() { if (targetTexture != null) targetTexture.Vue = Peintre.Paint().Copy(); } }'),
        ('public class RenderTexture : Texture { public SKSurface Sheet;', 'public class RenderTexture : Texture { public SKBitmap Vue; public SKSurface Sheet;'),
@@ -97,6 +99,47 @@ change('Divers.cs',
             float v = 0f; foreach (AudioSource s in Moteur.All<AudioSource>(false)) if (s.enabled && !s.mute && s.isPlaying) v = Math.Max(v, s.volume);
             for (int i = 0; i < d.Length; i++) d[i] = (i % 2 == 0 ? 0.1f : -0.1f) * v * volume;
         }'''))
+
+# la mémoire : la caméra garde chaque image lue, avec ses réductions, et un essai de dix minutes montait à 8 Go. Ici, une image que rien n'a montrée
+# depuis trois secondes est relâchée (elle sera relue ou repeinte au besoin), et une image rendue, refaite ou détruite par le jeu l'est aussi
+change('Divers.cs',
+       ('public override SKImage Picture { get { if (_file != null && _image == null)',
+        '''int _vue; internal Func<SKImage> Refaire; static readonly List<Texture2D> Tenues = new List<Texture2D>(); void Tient(SKImage i) { if (_image == null) Tenues.Add(this); Peintre.Oublie(_image); _image = i; }
+        /// <summary>Relâche les images que rien n'a montrées depuis trois secondes, quand on sait les relire ou les refaire, et celles que le jeu a détruites.</summary>
+        public static void Menage()
+        {
+            Tenues.RemoveAll(t =>
+            {
+                if (!t.gone && (t._file == null && t.Refaire == null || t._bits != null || Film.Images - t._vue < 180)) return false;
+                Peintre.Oublie(t._image); t._image = null; return true;
+            });
+            if (Film.Images % 300 == 0) { GC.Collect(); GC.WaitForPendingFinalizers(); }   // les photos et les toiles jetées : leur mémoire est hors de vue du ramasse-miettes, qui attendrait des Go
+        }
+        public void Rends() { if (_file != null && _bits == null) _vue = -1000; }   // Resources.UnloadAsset
+        public override SKImage Picture { get { _vue = Film.Images; if (_image == null && Refaire != null && !gone) Tient(Refaire()); if (_file != null && _image == null)'''),
+       ('b.SetImmutable(); _image = SKImage.FromBitmap(b); }', 'b.SetImmutable(); Tient(SKImage.FromBitmap(b)); }'),
+       ('_image = SKImage.FromBitmap(_bits.Copy());', 'Tient(SKImage.FromBitmap(_bits.Copy()));'),
+       ('FromImage(SKImage i, string n) => new Texture2D { _image = i, name = n, _w = i.Width, _h = i.Height };',
+        'FromImage(SKImage i, string n) { var t = new Texture2D { name = n, _w = i.Width, _h = i.Height }; t.Tient(i); return t; }'),
+       ('public static void UnloadAsset(Object o) { }', 'public static void UnloadAsset(Object o) { (o as Texture2D)?.Rends(); }'),
+       ('internal void Touch() => _snap = null;', 'internal void Touch() { Peintre.Oublie(_snap); _snap = null; }'))
+change('locart.py',   # une image aux mots traduits se repeint à partir de la française
+       ('            using var to = SkiaSharp.SKSurface.Create(info);', '            SkiaSharp.SKImage Peindre() { using var to = SkiaSharp.SKSurface.Create(info);'),
+       ('Texture2D t = Texture2D.FromImage(to.Snapshot(), french.name);', 'SkiaSharp.SKImage faite = to.Snapshot(); Resources.UnloadAsset(french); return faite; } Texture2D t = Texture2D.FromImage(Peindre(), french.name); t.Refaire = Peindre;'))
+change('Peintre.cs',
+       ('    static readonly Dictionary<(IntPtr, int, int), SKImage> small =',
+        '''    /// <summary>Cette image ne sert plus : elle s'en va avec ses réductions et ses cartes à l'encre (une autre, rangée plus tard à la même adresse, montrerait les siennes).</summary>
+    public static void Oublie(SKImage i)
+    {
+        if (i == null) return; foreach (var k in small.Keys.Where(k => k.Item1 == i.Handle).ToArray()) { small[k].Dispose(); small.Remove(k); }
+        Encres.Oublie(i.Handle); i.Dispose();
+    }
+    static readonly Dictionary<(IntPtr, int, int), SKImage> small ='''))
+change('Encres.cs',
+       ('    static readonly Dictionary<(IntPtr, float, float, int, float, float), SKImage> Cartes =',
+        '''    public static void Oublie(IntPtr image) { foreach (var k in Cartes.Keys.Where(k => k.Item1 == image).ToArray()) { Cartes[k].Dispose(); Cartes.Remove(k); } }
+    static readonly Dictionary<(IntPtr, float, float, int, float, float), SKImage> Cartes ='''))
+change('Programme.cs', ('Moteur.Frame(1f / Ips); Images++;', 'Moteur.Frame(1f / Ips); if (++Images % 30 == 0) Texture2D.Menage();'))
 
 # la JsonUtility de la caméra garde tout ; celle d'Unity oublie ce qu'elle ne sait pas écrire (Json.cs)
 with open(os.path.join(DOSSIER, 'Divers.cs'), encoding='utf-8') as f:

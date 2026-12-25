@@ -1,8 +1,9 @@
-# L'essai au clic et l'essai en ligne, sans le PC
+# L'essai au clic, l'essai des menus et l'essai en ligne, sans le PC
 
 Fait passer les vrais essais du jeu sur une machine Linux, sans Unity ni carte graphique : l'essai au clic (`UI/ClickTest.cs`, celui de
-`-deck-click-test`) et la partie en ligne à deux machines (`Net/`, celle de `-deck-autotest`). La souris de l'essai clique, les robots jouent, chaque
-contrôle s'écrit dans le journal et chaque photo est peinte. Le PC de Loïc chauffe : tout ce qui passe ici n'est plus à lancer chez lui.
+`-deck-click-test`), les menus (`UI/TitleMenu.cs`, celui de `-deck-title-shots`) et la partie en ligne à deux machines (`Net/`, celle de
+`-deck-autotest`). La souris de l'essai clique, les robots jouent, chaque contrôle s'écrit dans le journal et chaque photo est peinte. Le PC de Loïc
+chauffe : tout ce qui passe ici n'est plus à lancer chez lui.
 
 ## L'essai au clic
 
@@ -21,9 +22,24 @@ contrôle s'écrit dans le journal et chaque photo est peinte. Le PC de Loïc ch
 - `compile.sh` fait cette copie et la compile avec le jeu ; `adapte.py` y ajoute ce que les essais demandent en plus (souris et clavier virtuels, photos,
   volume qui sort, réseau) ; `Plans.Clic.cs` lance le jeu comme le fait le jeu exporté.
 
-Vitesse : un mini-jeu prend une vingtaine de secondes, un lot de une à trois minutes. La mémoire monte avec le nombre de lots : 2 à 4 Go pour un lot, 5 à 8 Go
-pour l'essai complet ou une longue liste. Avec 16 Go, deux longs essais à la fois au plus ; au-delà, Linux en arrête un sans rien dire dans le journal. Le lot ENL
-n'est pas un essai : il enregistre un film, image par image. Le laisser de côté.
+Vitesse : un mini-jeu prend une vingtaine de secondes, un lot de une à trois minutes, l'essai complet une dizaine. Mémoire : autour de 1 Go, même pour les vingt
+mini-jeux à la suite. L'essai complet montait à 8 Go avant que l'outil relâche les images qui ne servent plus ; il n'a pas été repesé depuis : avec 16 Go, pas
+plus de deux à la fois. Quand la mémoire manque, Linux arrête un programme sans rien dire : le journal s'interrompt sans sa ligne « fin », et le script ne rend
+pas 0. Le lot ENL n'est pas un essai : il enregistre un film, image par image. Le laisser de côté.
+
+## L'essai des menus
+
+`menu.sh <nom> [langue]` lance ensemble les deux essais, en moins de deux minutes. `./menu.sh menus`, ou `./menu.sh menus_de de` en allemand. La Collection
+montre des centaines de cartes d'affilée : 3,5 Go de mémoire en français, 5 dans une autre langue. Avec 16 Go, deux langues à la fois au plus.
+
+- **jeu** : l'essai des menus écrit dans le jeu (`-deck-title-shots`). Il ouvre et referme le Livre, passe par l'accueil, les réglages, toute la Collection, le
+  choix du héros, les notes de chaque bêta et les codes de triche : 95 lignes « [TITRE] », « (ÉCHEC) » sur celle qui rate (image absente, texte qui déborde),
+  et 90 photos.
+- **souris** : un vrai lancement, comme chez un joueur, sans aucun argument d'essai. Le message du vocal, les notes, la couverture, l'accueil, « Jouer à
+  plusieurs », puis une vraie table créée, tout à la souris. À chaque arrêt il clique « Rejoindre le Discord » : l'adresse demandée au navigateur doit être
+  l'invitation publique, demandée une seule fois, et la page ne doit pas bouger.
+
+La case du nom à la table (`-deck-nom-test`) reste pour le PC : ici, un champ de texte ne s'écrit pas lettre à lettre.
 
 ## L'essai en ligne, à deux ou à quatre
 
@@ -31,8 +47,9 @@ n'est pas un essai : il enregistre un film, image par image. Le laisser de côt�
 héros, prêt) et jouent la même partie, au même pas. Les deux autres sièges sont tenus par les robots de l'hôte ; `JOUEURS=4 ./enligne.sh …` : quatre
 joueurs, chacun dans son programme (toute la machine y passe : rien d'autre en même temps).
 
-- `./enligne.sh deux ouija,garde` : ces mini-jeux **en temps réel** chez les deux (`tous` : les vingt). Il vérifie la consigne, le bouton PRÊT, que la scène de
-  l'hôte arrive chez l'invité, qu'elle glisse sans s'arrêter, que la main de l'invité est au bon endroit chez l'hôte, la fin, et le retour à la partie.
+- `./enligne.sh deux ouija,garde` : ces mini-jeux **en temps réel** chez les deux (`tous` : les vingt). Avant le premier, chacun ouvre le menu Échap et y
+  clique DISCORD. Puis il vérifie la consigne, le bouton PRÊT, que la scène de l'hôte arrive chez l'invité, qu'elle glisse sans s'arrêter, que la main de
+  l'invité est au bon endroit chez l'hôte, la fin, et le retour à la partie.
   Une photo pendant et une à la fin, chez chacun : `/tmp/clic-du-nuage/<nom>/hote` et `invite`.
 - `--rejoue 1` : la partie finie, REJOUER dans le même salon, puis encore un mini-jeu. C'est là que tout restait figé jusqu'à la bêta 14.
 - `--retard 8 --accroc 7` : une mauvaise connexion. Les messages arrivent huit images plus tard (130 ms), et toutes les sept secondes plus rien n'arrive

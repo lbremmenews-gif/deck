@@ -29,7 +29,15 @@ public static class Ligne
     private static T Dedans<T>(object o, string champ) where T : class =>
         o?.GetType().GetField(champ, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(o) as T;
 
-    private static void Accueil()
+    /// <summary>La souris et le clavier de l'essai, et l'endroit où reviennent les tâches du jeu.</summary>
+    public static void Branche()
+    {
+        var pompe = new Pompe(); SynchronizationContext.SetSynchronizationContext(pompe);
+        Moteur.EachFrame.Clear(); InputSystem.devices.Clear(); InputSystem.devices.Add(Mouse.current); InputSystem.devices.Add(Keyboard.current);
+        Moteur.EachFrame.Add(pompe.Passe); Moteur.EachFrame.Add(InputSystem.Flush);
+    }
+
+    public static void Accueil()
     {
         Plateau.Depart(RuntimeInitializeLoadType.SubsystemRegistration); Plateau.Depart(RuntimeInitializeLoadType.BeforeSceneLoad);
         var c = new GameObject("Caméra"); Camera cam = Plateau.Cam = c.AddComponent<Camera>();
@@ -47,11 +55,10 @@ public static class Ligne
     public static IEnumerator Joue()
     {
         _hote = Film.O("role", "hote") == "hote";
-        var pompe = new Pompe(); SynchronizationContext.SetSynchronizationContext(pompe);
-        Moteur.EachFrame.Clear(); InputSystem.devices.Clear(); InputSystem.devices.Add(Mouse.current); InputSystem.devices.Add(Keyboard.current);
+        Branche();
         Prise.Retard = (int)Film.N("retard", 0); Prise.Accroc = (int)Film.N("accroc", 0);
         Prise.Ouvre(_hote, (int)Film.N("port", 47100), (int)Film.N("invites", 1));
-        Moteur.EachFrame.Add(Prise.Image); Moteur.EachFrame.Add(pompe.Passe); Moteur.EachFrame.Add(InputSystem.Flush);
+        Moteur.EachFrame.Insert(0, Prise.Image);
         Accueil();
         IEnumerator suite = Film.O("mj") != null ? MiniJeux(Film.O("mj")) : null;
         float max = Film.N("max", 3600), dit = 0f; var montre = System.Diagnostics.Stopwatch.StartNew();
@@ -106,6 +113,7 @@ public static class Ligne
             if (!Juge(Vue != null && !Vue.over && Calme((FlowPhase)Vue.flow.phase), "partie " + partie + " : la carte est là (" + (Vue == null ? "pas de vue" : ((FlowPhase)Vue.flow.phase).ToString()) + ")")) yield break;
             Robot(false); NetTable.LiveRealTime = true;
             d = -1f; while (Attend(() => !FilmPlayer.Playing && !Interface.CinematicPlaying, 30f, ref d)) { Interface.SkipCinematic(); yield return null; }
+            if (partie == 1) { IEnumerator echap = Echap(); while (echap.MoveNext()) yield return null; }
             // après REJOUER, un seul jeu suffit : c'est le passage d'une partie à l'autre qu'on regarde
             foreach (string id in partie == 1 ? ids : ids.Take(1))
             {
@@ -119,6 +127,23 @@ public static class Ligne
             Juge(NetTable.Instance != null && !NetTable.Instance.GameStarted, "REJOUER : retour à la même table");
         }
         for (int k = 0; k < 60; k++) yield return null;
+    }
+
+    /// <summary>Le menu Échap pendant une partie en ligne (une fois partie la pancarte de l'étage, qui passe devant tout) : la fiche DISCORD se clique, Échap ramène au jeu.</summary>
+    private static IEnumerator Echap()
+    {
+        for (int k = 0; k < 70 || k < 300 && Moteur.All<RectTransform>(false).Any(r => r.name == "Nouvel étage"); k++) { Ecran.DebugDismissNotice(); Ecran.DebugCloseMemory(); yield return null; }
+        for (int k = 0; k < 40; k++) { InputSystem.QueueStateEvent(Keyboard.current, k < 4 ? new KeyboardState(Key.Escape) : new KeyboardState()); yield return null; }
+        UnityEngine.UI.Button b = Moteur.All<UnityEngine.UI.Button>(false).LastOrDefault(x => x.name == "Bouton DISCORD");
+        if (!Juge(b != null, "Échap : la fiche DISCORD est au menu")) yield break;
+        var r = (RectTransform)b.transform; Canvas toile = b.GetComponentInParent<Canvas>(); int demandes = DiscordLink.Asked;
+        var m = new MouseState { position = RectTransformUtility.WorldToScreenPoint(toile.renderMode == RenderMode.ScreenSpaceOverlay ? null : toile.worldCamera, r.TransformPoint(r.rect.center)) };
+        for (int k = 0; k < 20; k++) { InputSystem.QueueStateEvent(Mouse.current, k >= 10 && k < 14 ? m.WithButton(MouseButton.Left) : m); yield return null; }
+        string dit = b.GetComponentInChildren<TMPro.TextMeshProUGUI>().text;
+        Juge(DiscordLink.Asked == demandes + 1 && dit == "OUVERT", "Échap : DISCORD cliqué, l'invitation est demandée et la fiche dit « " + dit + " »");
+        Film.Photo("echap_" + (_hote ? "hote" : "invite"));
+        for (int k = 0; k < 40; k++) { InputSystem.QueueStateEvent(Keyboard.current, k < 4 ? new KeyboardState(Key.Escape) : new KeyboardState()); yield return null; }
+        Juge(!Moteur.All<UnityEngine.UI.Button>(false).Any(x => x.name == "Bouton DISCORD"), "Échap encore : le menu se referme");
     }
 
     private static bool Calme(FlowPhase p) => p == FlowPhase.GrandMap || p == FlowPhase.Lantern || p == FlowPhase.Election;

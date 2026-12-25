@@ -9,7 +9,7 @@
 #   JOUEURS=4 ./enligne.sh quatre sacre,cube     quatre joueurs, chacun sur sa machine
 #   LANGUES=fr,en ./enligne.sh mixte bois        l'hôte en français, l'invité en anglais
 # Un programme par joueur, tous au même pas (Reseau.cs). Journaux : $CLIC/<nom>.hote.log, .invite.log… ; photos : $CLIC/<nom>/{hote,invite}/.
-# Rend 0 si tout est bon. Compter 2 à 4 Go de mémoire par programme.
+# Rend 0 si tout est bon. Un mini-jeu prend 1 Go de mémoire par programme.
 ICI=$(cd "$(dirname "$0")" && pwd); RACINE=$(cd "$ICI/../../.." && pwd); export DEPOT=$(cd "${DEPOT:-$RACINE}" && pwd) CLIC=${CLIC:-/tmp/clic-du-nuage}
 nom=$1; jeux=$2; shift 2 2>/dev/null || shift $#
 [[ $nom =~ ^[A-Za-z0-9_-]+$ && $nom != atelier ]] || { echo "enligne.sh <nom> [mini-jeux] [options] : un nom simple, en lettres et chiffres"; exit 2; }
