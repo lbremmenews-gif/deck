@@ -874,7 +874,7 @@ namespace Deck.Rules.Flow
             }
             else if (r.Level == 1)
             {
-                if (!BorgneCross(lines, tiles, "La carte a des trous, mais on devine la croix : ", "Il manque des morceaux, mais on devine.")) { LivePay(LiveK.BorgneWin / 2); lines.Add("Vous connaissiez déjà la croix. Chacun ramasse " + LiveK.BorgneWin / 2 + " pièces en partant."); tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.BorgneWin / 2 + " pièces", "Le Borgne ne les a pas vues tomber.")); }
+                if (!BorgneCross(lines, tiles, "La carte a des trous, mais on devine le trésor : ", "Il manque des morceaux, mais on devine.")) { LivePay(LiveK.BorgneWin / 2); lines.Add("Vous connaissiez déjà la croix. Chacun ramasse " + LiveK.BorgneWin / 2 + " pièces en partant."); tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.BorgneWin / 2 + " pièces", "Le Borgne ne les a pas vues tomber.")); }
             }
             else
             {

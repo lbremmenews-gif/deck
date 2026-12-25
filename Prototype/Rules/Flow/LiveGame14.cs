@@ -46,14 +46,14 @@ namespace Deck.Rules.Flow
         public const int Cols = 4, Rows = 3, Slots = 3, Pictures = 14, Jokes = 4, Given = 2, Goal = Cols * Rows - Given - 1;   // le bateau et le morceau d'après sont déjà posés : on voit comment un dessin se recolle ; la croix attend derrière la porte
         public const int Left = 0, Up = 1, Right = 2, Down = 3, Play = 0, Show = 10;
         /// La carte sur le pupitre : son coin et la taille d'une case ; les morceaux qu'on tient : leur taille, le milieu de leur rangée, l'écart entre deux.
-        public const float MapX = 660f, MapY = 84f, Cell = 150f, Bit = 140f, HandY = 706f, Gap = 8f;
+        public const float MapX = 660f, MapY = 84f, Cell = 150f, Bit = 130f, HandY = 706f, Gap = 26f;
         public static float Seconds = 60f, ShowTime = 4.5f, Push = 0.7f, Stun = 2.5f, KnockAfter = 4f, KnockEvery = 5f;
         public static int Half = 5, Floors = 5, FakeFrom = 3;
 
         /// Le milieu d'un morceau tenu. Les mains sont côte à côte, dans l'ordre des sièges, sur tous les écrans : « le troisième en partant de la gauche » se comprend.
         public static float SlotX(int seats, int seat, int slot)
         {
-            float wide = Slots * Bit + (Slots - 1) * Gap, apart = seats >= 4 ? 30f : 110f; return 960f - (seats * wide + (seats - 1) * apart) / 2f + seat * (wide + apart) + slot * (Bit + Gap) + Bit / 2f;
+            float wide = Slots * Bit + (Slots - 1) * Gap, apart = seats >= 4 ? 34f : 110f; return 960f - (seats * wide + (seats - 1) * apart) / 2f + seat * (wide + apart) + slot * (Bit + Gap) + Bit / 2f;
         }
         /// Le milieu d'une case de la carte.
         public static float CellX(int cell) => MapX + Cell * (cell % Cols + 0.5f);
@@ -64,7 +64,7 @@ namespace Deck.Rules.Flow
 
         private readonly List<int> _path = new List<int>(); private Piece[] _chain = new Piece[0]; private Piece[,] _hands = new Piece[0, 0]; private int[] _dealt = new int[0], _wrong = new int[0];
         private readonly List<int> _spare = new List<int>(); private readonly List<BorgneShowV> _shows = new List<BorgneShowV>(); private float[] _stun = new float[0];
-        private int _placed, _floor, _bad, _lies, _seat = -1, _slot, _id, _serial, _knock, _knocks, _joke, _allTo = -1, _allSlot; private float _allAt, _began, _knockAt; private bool _pushed; private Piece _last = new Piece();
+        private int _placed, _floor, _bad, _lies, _seat = -1, _slot, _id, _serial, _knock, _knocks, _joke, _allTo = -1, _allSlot; private float _allAt, _knockAt; private bool _pushed; private Piece _last = new Piece();
 
         public override float Length => Seconds;
         /// Combien de joueurs doivent montrer le même morceau pour qu'il parte tout seul : tous les autres.
@@ -165,7 +165,7 @@ namespace Deck.Rules.Flow
         private void Use(int seat, int slot, bool pushed)
         {
             Piece p = _hands[seat, slot]; _last = p; _seat = seat; _slot = slot; _pushed = pushed; _allTo = -1;
-            if (p.step == _placed + 1) { _placed++; _shows.Clear(); _began = T; _knockAt = T + KnockAfter; if (_placed >= Goal) Finish(); else Deal(seat, slot); return; }
+            if (p.step == _placed + 1) { _placed++; _shows.Clear(); Barks.Clear(); _knockAt = T + KnockAfter; if (_placed >= Goal) Finish(); else Deal(seat, slot); return; }
             _bad++; _floor--; _stun[seat] = T + Stun; if (!pushed) _wrong[seat]++; foreach (BorgneShowV s in _shows) if (s.to == seat && s.slot == slot) { _lies++; _mind[s.seat].lies++; }
             _shows.RemoveAll(s => s.to == seat && s.slot == slot); if (_floor <= 0) Finish();
         }

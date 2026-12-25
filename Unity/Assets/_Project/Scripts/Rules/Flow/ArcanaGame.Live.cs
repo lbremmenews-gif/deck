@@ -48,6 +48,10 @@ namespace Deck.Rules.Flow
         public int ChaineFights = 3, ChaineHit = 12, ChaineGold = 25, ChaineHurt = 6;
         // Pas Très Brillant : dehors, la table arrive sans bruit au prochain combat (les anges passent leur premier tour) ; la moitié des couloirs, des pièces ; sinon la soupe est brûlante.
         public int TricycleFights = 1, TricycleGold = 25, TricycleHurt = 6;
+        // Le Trésor du Borgne : toute la carte, la case du Trésor se marque pour toute la table, et des pièces ; un peu plus de la moitié, la case seulement ; sinon des PV.
+        // Un trésor est l'un des rares endroits où l'on se soigne : ce mini-jeu a donc BorgneTickets chances au tirage quand les autres en ont une, et un événement
+        // à lire sur TresorOdds reste la Carte au trésor d'avant, tant que la table n'a pas joué le Borgne dans cette partie.
+        public int BorgneWin = 40, BorgneHurt = 6, BorgneTickets = 3, TresorOdds = 5;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -156,11 +160,15 @@ namespace Deck.Rules.Flow
             { "tricycle", new LiveText { Title = "Pas Très Brillant",
                 Rule = "L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.",
                 Hand = "Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.",
-                Whisper = "Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi." } }
+                Whisper = "Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi." } },
+            { "borgne", new LiveText { Title = "Le Trésor du Borgne",
+                Rule = "Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.",
+                Hand = "Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.",
+                Whisper = "Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
-        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle" };
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle", "borgne" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -183,6 +191,7 @@ namespace Deck.Rules.Flow
                 case "bois": return "Une carte de chacun : +3 dégâts ou Armure.";
                 case "chaine": return "Une chaise sur chaque ange, pendant " + LiveK.ChaineFights + " combats.";
                 case "tricycle": return "Les anges passent un tour au prochain combat.";
+                case "borgne": return "La case du Trésor, et " + LiveK.BorgneWin + " pièces chacun.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -209,13 +218,17 @@ namespace Deck.Rules.Flow
         /// elle les a tous vus, un des OldestEvents vus il y a le plus longtemps (la mémoire de l'hôte va du plus ancien au plus récent).
         private void StartLiveDraw()
         {
-            List<string> all = LiveGame.Ids.Where(id => Array.IndexOf(LiveGame.Drafts, id) < 0).ToList();
+            List<string> all = LiveGame.Ids.Where(id => Array.IndexOf(LiveGame.Drafts, id) < 0 && (id != "borgne" || Grid.CanPlaceTresor)).ToList();
             List<string> pool = all.Where(id => LivePlayed.All(k => k.Key != id)).ToList();
             if (pool.Count == 0) pool = all;
             List<string> fresh = pool.Where(id => Fresh("mini_" + id)).ToList();
             pool = fresh.Count > 0 ? fresh : pool.OrderBy(id => Opt.RecentEvents.IndexOf("mini_" + id)).Take(OldestEvents).ToList();
+            if (pool.Contains("borgne")) pool.AddRange(Enumerable.Repeat("borgne", LiveK.BorgneTickets - 1));
             StartLive(pool[LiveDice(17).Next(pool.Count)]);
         }
+
+        /// Un événement à lire sur combien est la Carte au trésor (0 : aucun) : bien moins souvent quand elle peut aussi se jouer.
+        private int TresorOdds => Grid.K.TresorOdds <= 0 ? 0 : !LiveOn ? Grid.K.TresorOdds : LivePlayed.Any(k => k.Key == "borgne") ? 0 : LiveK.TresorOdds;
 
         /// Pour les tests, les captures et l'essai direct (-minijeu ouija) : ouvre ce mini-jeu tout de suite, où que soit la table.
         public void ForceLive(string id) { if (Started && Phase != FlowPhase.Over && Phase != FlowPhase.Bag && Array.IndexOf(LiveGame.Ids, id) >= 0) StartLive(id); }
@@ -267,6 +280,7 @@ namespace Deck.Rules.Flow
             else if (id == "bois") BoisEnd(r, lines, tiles);
             else if (id == "chaine") ChaineEnd(r, lines, tiles);
             else if (id == "tricycle") TricycleEnd(r, lines, tiles);
+            else if (id == "borgne") BorgneEnd(r, lines, tiles);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -834,6 +848,43 @@ namespace Deck.Rules.Flow
             // qui a crié le plus souvent le mauvais côté
             int Lies(int s) => r.M >> (7 + 2 * s) & 3; int worst = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Lies).First();
             if (Lies(worst) > 0) tiles.Add(PictureTile("mini_tricycle_lampe", "La voix la plus sûre d'elle", NameOf(worst), Lies(worst) == 1 ? "Une fois du mauvais côté." : Lies(worst) + " fois du mauvais côté."));
+        }
+
+        /// La croix est trouvée : la case du Trésor se marque sur la carte de tous, comme avec la Carte au trésor (TreasureMap). Rend faux s'il n'y a plus de place où la mettre.
+        private bool BorgneCross(List<string> lines, List<TileV> tiles, string found, string note)
+        {
+            MapCase t = Grid.PlaceTresor(); if (t == null) return false;
+            TreasureMaps++; string far = "à " + Pas(GrandMap.Dist(t, Grid.Pos)) + " d'ici";
+            lines.Add(found + far + ", marqué sur la carte de tous.");
+            lines.Add("Là-bas, chacun gagnera " + TresorHeal + " PV et une carte améliorée, et la table une relique.");
+            tiles.Add(PictureTile("mini_borgne_croix", "Le Trésor", char.ToUpperInvariant(far[0]) + far.Substring(1), note));
+            tiles.Add(PictureTile("tresor_coffre", "Là-bas", "+" + TresorHeal + " PV chacun", "Une carte améliorée chacun, et une relique pour la table."));
+            return true;
+        }
+
+        private void BorgneEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string placed = r.N == 0 ? "Aucun morceau posé" : r.N + (r.N > 1 ? " morceaux posés" : " morceau posé") + " sur " + LiveBorgne.Goal; int lies = r.M >> 12 & 15; bool fell = (r.M >> 16 & 1) != 0;
+            if (r.Level == 2)
+            {
+                int gold = LiveK.BorgneWin; if (!BorgneCross(lines, tiles, "« Merci ! Mais le trésor est sur une autre case » : ", "C'était écrit sur la pancarte.")) { lines.Add("« Merci ! Mais le trésor est sur une autre case. » Vous la connaissiez déjà."); gold += LiveK.BorgneWin / 2; }
+                LivePay(gold);
+                lines.Add("Sous la pancarte, chacun ramasse " + gold + " pièces.");
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", gold + " pièces", "Le Borgne ne les a pas vues tomber."));
+            }
+            else if (r.Level == 1)
+            {
+                if (!BorgneCross(lines, tiles, "La carte a des trous, mais on devine le trésor : ", "Il manque des morceaux, mais on devine.")) { LivePay(LiveK.BorgneWin / 2); lines.Add("Vous connaissiez déjà la croix. Chacun ramasse " + LiveK.BorgneWin / 2 + " pièces en partant."); tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.BorgneWin / 2 + " pièces", "Le Borgne ne les a pas vues tomber.")); }
+            }
+            else
+            {
+                LiveHurt(LiveK.BorgneHurt);
+                lines.Add((fell ? "Le sol s'est écroulé" : "La marée est montée") + " avant la fin : chacun perd " + LiveK.BorgneHurt + " PV.");
+                tiles.Add(PictureTile("mini_borgne_morceau_0", "La carte", placed, "Le reste est au fond de l'eau."));
+                tiles.Add(PictureTile("mini_borgne_dalle_0", "Pour chacun", "-" + LiveK.BorgneHurt + " PV", fell ? "Il n'y avait plus de sol." : "Il fallait savoir nager."));
+            }
+            // les mauvais conseils : combien, jamais de qui
+            if (lies >= 2) { lines.Add(lies + " fois, un mauvais morceau a été joué parce qu'on l'avait crié."); tiles.Add(PictureTile("mini_borgne_perroquet_0", "Les cris", lies + " mauvais conseils", "Le perroquet n'y est pour rien.")); }
         }
 
         /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.

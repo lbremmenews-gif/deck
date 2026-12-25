@@ -550,7 +550,7 @@ namespace Deck.Rules.Flow
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
                     else if (!LiveOn && BackroomsNow) StartBackrooms();   // sans mini-jeux (à deux joueurs), ils viennent comme avant
                     else if (PrisonDue && Rng.Next(PrisonOdds) == 0) StartPrison();   // la prison de Guantanamen, une fois par partie (ArcanaGame.Prison.cs)
-                    else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) EventsChosen++;
+                    else if (Grid.Quest == null && TresorOdds > 0 && Rng.Next(TresorOdds) == 0 && TreasureMap()) EventsChosen++;
                     else if (Rng.Next(BrokenBreadOdds) == 0) { BrokenBread(); EventsChosen++; }
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.",
                         new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
