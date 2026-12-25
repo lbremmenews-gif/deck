@@ -46,17 +46,17 @@ premiere = lambda s: E(s.split('\n')[0])
 # nom de l'ancre, nom du réseau, aperçu, textes sous l'aperçu, textes à droite
 bandes = [
     ('youtube', 'YouTube', f'''<div class="ap yt"><video src="bande.mp4" poster="youtube.jpg" width="1236" height="282" autoplay muted loop playsinline aria-label="Bannière animée : le Rat, le Crapaud, le Hibou et le Serpent se surveillent, et l'un d'eux montre des cornes quand les autres regardent ailleurs"></video><div class="id">{photo()}<div><b>{nom}</b><span>@{pseudo}</span><p>{premiere(y["description_en"])}</p></div></div></div>''',
-     texte('Mots-clés', y['mots_cles']),
+     texte('Lien', T['liens']['discord'], 'le Discord du jeu') + texte('Mots-clés', y['mots_cles']),
      texte('Description', y['description_en'], 'anglais') + texte('Description', y['description_fr'], 'français')),
     ('tiktok', 'TikTok', f'''<div class="ap tk"><div class="id">{photo()}<div><b>{pseudo}</b><span>{nom}</span></div></div><p>{E(t["bio_en"])}</p></div>''',
      '',
      texte('Nom', nom) + texte('Bio', t['bio_en'], 'anglais') + texte('Bio', t['bio_fr'], 'français')),
     ('instagram', 'Instagram', f'''<div class="ap ig"><div class="id">{photo()}<div><b>{pseudo}</b><span>{nom}</span></div></div><p>{E(i["bio_en"])}</p></div>''',
-     texte('Nom', nom),
+     texte('Nom', nom) + texte('Lien', T['liens']['discord'], 'le Discord du jeu'),
      texte('Bio', i['bio_en'], 'anglais') + texte('Bio', i['bio_fr'], 'français')),
     ('x', 'X', f'''<div class="ap tw"><img src="x.jpg" width="1200" height="400" alt="Bannière X : les quatre héros et le nom du jeu"><div class="id">{photo()}</div><b>{nom}</b><span>@{pseudo}</span><p>{E(x["bio_en"])}</p><span>{E(x["lieu"])}</span></div>''',
-     '',
-     texte('Nom', nom) + texte('Bio', x['bio_en'], 'anglais') + texte('Lieu', x['lieu'], "clin d'œil au jeu") + texte('Bio', x['bio_fr'], 'français')),
+     texte('Bio', x['bio_fr'], 'la même en français, si tu préfères'),
+     texte('Nom', nom) + texte('Bio', x['bio_en'], 'anglais') + texte('Lieu', x['lieu'], "clin d'œil au jeu") + texte('Site web', T['liens']['discord'], 'le Discord du jeu')),
 ]
 corps = ''.join(f'''<section id="{c}"><div class="in"><header class="h"><h2>{E(n)}</h2>{adresse(c)}<p>{E(etat[c]["a_faire"])}</p></header><div class="g"><div class="ts">{ap}{sous}</div><div class="ts">{tx}</div></div></div></section>''' for c, n, ap, sous, tx in bandes)
 

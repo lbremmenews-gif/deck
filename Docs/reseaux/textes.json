@@ -50,11 +50,14 @@
     },
     "instagram": {
       "adresse": "",
-      "a_faire": "Après ton inscription, je remplis le nom et la bio. Il te reste à choisir la photo de profil dans Documents."
+      "a_faire": "Après ton inscription, je remplis le nom, la bio et le lien. Il te reste à choisir la photo de profil dans Documents."
     },
     "x": {
       "adresse": "",
-      "a_faire": "X interdit à un programme de toucher à son site. Clique sur « Éditer le profil », choisis banniere-x et photo-de-profil dans Documents, puis colle ces trois textes."
+      "a_faire": "X interdit à un programme de toucher à son site. Clique sur « Éditer le profil », choisis banniere-x et photo-de-profil dans Documents, puis colle ces quatre textes."
     }
+  },
+  "liens": {
+    "discord": "https://discord.gg/myTv5FXJMW"
   }
 }
