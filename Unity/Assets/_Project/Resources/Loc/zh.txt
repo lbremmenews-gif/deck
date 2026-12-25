@@ -82,7 +82,7 @@ Camp	营地
 Tu tiens le Marteau. Qui frappes-tu, et comment ?	法槌在你手里。你要打谁，怎么打？
 Le Marteau est levé. Tout le monde recule d'un pas.	法槌举起来了。所有人后退一步。
 Quitter l'hôtel	离开旅馆
-Fiche blanche	空白档案
+Fiche blanche	空白选票
 Tu n'accuses personne.	你没有指控任何人。
 Attaque	攻击
 Parade	防御
@@ -236,7 +236,7 @@ Le Convive	同席者
 Un possédé d'avant, assis, sans bouche. Il se pousse pour vous faire de la place.	从前的附身者，坐着，没有嘴。他挪了挪，给你们让位。
 Après vous	您先请
 À la fin du tour, il prend la moitié de l'Armure du héros le mieux protégé, et il la garde.	回合结束时，他拿走护甲最高的英雄的一半护甲，并留为己用。
-blanc	空白
+blanc	空白票
 Le Blanc	空白者
 Un coup de gomme qui marche. Derrière lui, la page est propre.	会走路的橡皮擦痕。它身后，书页干干净净。
 Page blanche	白页
@@ -1591,7 +1591,7 @@ Il ne se montre pas.	他没有露面。
 {0} : {1} dégâts dans le chapitre. Il touche {2} pièces.	{0}：本章造成{1}点伤害。获得{2}枚金币。
 {0} : {1} d'Armure et de soins donnés aux autres. Il touche {2} pièces.	{0}：给他人护甲和治疗共{1}点。获得{2}枚金币。
 {0} : {1} énergie laissée sur la table. Il ne peut pas être élu Chef à ce Conseil.	{0}：浪费能量{1}点。本次议会不能当选首领。
-{0} pour personne	弃权{0}票
+{0} pour personne	{0}弃权
 {0} est élu Chef jusqu'au prochain Conseil : il tranche les égalités, et il a droit à une Réquisition.	{0}当选首领，任期到下次议会：裁决平票，并可进行一次征用。
 {0} est élu Chef.	{0}当选首领。
 Un Atout sur la table : « {0} ». À qui le donner ?	桌上有一张王牌：“{0}”。给谁？
@@ -2150,7 +2150,7 @@ La Taupe n'a rien de neuf à dire. Elle paie le dérangement : {0} pièces chacu
 La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : {0} pièces.	鼹鼠没有新消息告诉你。他付给你打扰费：{0}枚金币。
 Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	塞勒姆拿走{0}张牌，塞进柜子最里面。你还剩{1}张。
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	审判。每人从门缝塞进一张纸条：写个名字，或留白。{0}
-La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	鼹鼠摸索着清点。没有名字。空白纸条：{0}。
+La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	鼹鼠摸索着清点。没有名字。空白选票：{0}。
 {0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0}体内正是麦基洗德：他得到解脱。全桌松了口气，得到治疗。
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0}什么都没吃过，却背上了耻辱。{1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0}什么都没吃过，却背上了耻辱，什一税上升。
@@ -2317,8 +2317,6 @@ La prochaine Attaque contre lui passe à côté.	下一次对他的攻击落空�
 coupe en deux sa Marque « {0} » ({1} en moins)	将自己的“{0}”印记减半（减少{1}）
 coupe en deux sa Marque « {0} »	将自己的“{0}”印记减半
 {0} n'avait rien à oublier.	{0}没什么可忘记的。
-{0} {1}, et n'est plus Affaibli.	{0}{1}，且不再虚弱。
-{0} {1}n'est plus Affaibli.	{0}{1}不再虚弱。
 {0} rentre sous le dos du Crapaud : {1} Armure, et {2} Piquants jusqu'à son prochain tour.	{0}缩进蟾蜍的背下：{1}点护甲，以及{2}层尖刺直到下回合。
 {0} bat le fer : +{1} Force pour tout le combat.	{0}打铁：整场战斗力量+{1}。
 {0} fait les poches de {1} : {2} Armure changent de côté.	{0}掏了{1}的口袋：{2}点护甲易主。
@@ -4027,7 +4025,7 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	勾选一条报数�
   ·  + {0} plus ancienne	  ·  + {0}条更早的
 + {0} plus anciennes	+ {0}条更早的
 + {0} plus ancienne	+ {0}条更早的
-<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>{0}步</b><size=85%><color={1}><i>   {2}，第{3}步时</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>{0}步之外</b><size=85%><color={1}><i>   {2}，第{3}步时</i></color></size>
 Pas {0}  ·  {1} : la Porte est à {2} pas{3}	第{0}步  ·  {1}：门在{2}步之外{3}
 La Longue-Vue : {0}	望远镜：{0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	勾选一条报数：该距离的格子会亮起。勾选两条可以交叉比对。\n{0}
@@ -4222,8 +4220,8 @@ Nuit {0} · piste de nuit	第{0}夜 · 夜间线索
 Combat n° {0} · piste de la Taupe	第{0}场战斗 · 鼹鼠的线索
 Nuit {0} · {1}	第{0}夜 · {1}
 Procès-verbal n° {0}	第{0}号笔录
-La Taupe a glissé la piste de ce combat {0}.	鼹鼠把这场战斗的线索塞给了：{0}。
-La Taupe glisse une piste {0}.	鼹鼠把一条线索塞给：{0}。
+La Taupe a glissé la piste de ce combat {0}.	鼹鼠把这场战斗的线索塞{0}。
+La Taupe glisse une piste {0}.	鼹鼠把一条线索塞{0}。
 Épingler {0}	钉上{0}
 combat n° {0}	第{0}场战斗
 
@@ -4590,7 +4588,7 @@ COMBAT N° {0}	第{0}场战斗
 La Taupe a glissé une piste {0}.	鼹鼠悄悄把一条线索塞{0}。
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	麦基洗德附在谁身上？把你的档案放在一个名字上，或交白卷。秘密投票。
+Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	麦基洗德附在谁身上？把选票放在一个名字上，或留白。秘密投票。
 tu n'accuses personne	你没有指控任何人
 Toujours deux suspects	仍有两名嫌疑人
 tu ne nommes personne	你没有点任何人的名
@@ -5539,7 +5537,7 @@ Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Li
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	夜谈：鼹鼠会秘密地在你的笔记里回答。线索可能是假的。
 OUVRIR LE TABLEAU	打开调查板
 Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	审判。打开上方的调查板：你的档案和你的怀疑。
-Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	投票。点击你认为被附身的人的牌，或空白档案。
+Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	投票。点击你认为被附身的人的牌，或空白选票。
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	议会：总结战况，选出首领，分发王牌。点击投票。
 Bulle de Salem	塞勒姆的气泡
 le chat du Carole Hotel	Carole Hotel的猫
@@ -5877,6 +5875,88 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+Flamme {0}	火焰 {0}
+encore 1 fois	还剩1次
+Le Soupçon : {0}	嫌疑：{0}
+{0} pour personne.	{0}弃权。
+Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le voit (Œil de Nuit).	只要{1}还站着，就没人知道{0}在准备什么。只有猫头鹰看得见（夜眼）。
+{0} pour {1}	{0}投给{1}
+Personne	没有人
+AMÉLIORER UNE CARTE	升级一张牌
+{0} carte améliorée	升级{0}张牌
+{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0}名玩家接受了他的按手，恢复{1}点生命。{2}名玩家从天窗往外看了。他不说是谁。
+{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0}名玩家接受了他的按手，恢复{1}点生命。1名玩家从天窗往外看了。他不说是谁。
+1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1名玩家接受了他的按手，恢复{0}点生命。{1}名玩家从天窗往外看了。他不说是谁。
+1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1名玩家接受了他的按手，恢复{0}点生命。1名玩家从天窗往外看了。他不说是谁。
+Clique deux cartes pour le Flair (il te reste {0} bons).	点击两张卡使用嗅觉（还剩{0}张券）。
+Clique deux cartes pour le Flair (il te reste {0} bon).	点击两张卡使用嗅觉（还剩{0}张券）。
+Tu as annoncé	你报出了
+Tu contestes	你提出抗议
+« Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien. »	“望远镜在你手里时，别出声。什么都没有的时候，就喊“停！””
+La Taupe a glissé la piste de ce combat à {0}.	鼹鼠把这场战斗的线索塞给了{0}。
+La Taupe a glissé une piste à {0}.	鼹鼠悄悄塞给{0}一条线索。
+{0} soupçons	{0}次怀疑
+{0} soupçon	{0}次怀疑
+{0} soupçon : le tien	{0}次怀疑：你的
+{0} soupçons, dont le tien	{0}次怀疑，包括你的
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent : tu choisis lesquelles.	其中的{0}张牌加入你的牌组，{1}张牌离开：由你选择。
+Ses {0} cartes entrent dans ton deck, une carte en sort : tu choisis laquelle.	其中的{0}张牌加入你的牌组，一张牌离开：由你选择。
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton choix.	其中的{0}张牌加入你的牌组，{1}张牌离开，其中{2}张由你选择。
+Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	其中的{0}张牌加入你的牌组，{1}张基础牌离开。
+Ses {0} cartes entrent dans ton deck, une carte de base en sort.	其中的{0}张牌加入你的牌组，一张基础牌离开。
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	仅此一次，你用自己的牌组和{0}点生命独自对抗全桌。
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	若你输了，你带着第一天的牌组回来，击败你的每个人获得“{0}”（{1}，直到最后），而麦基洗德会进入你们中的一位。
+GROS LOT ! Une carte Légendaire pour chacun : {0}.	大奖！每人一张传说牌：{0}。
+attaque le premier qui jouera une carte pour {0} x{1}	攻击第一个出牌的人，{0}点 x{1}
+{0} coupe en deux sa Marque « {1} » ({2} en moins).	{0}将自己的“{1}”印记减半（减少{2}）。
+{0} coupe en deux sa Marque « {1} ».	{0}将自己的“{1}”印记减半。
+{0} coupe en deux sa Marque « {1} » ({2} en moins), et n'est plus Affaibli.	{0}将自己的“{1}”印记减半（减少{2}），且不再虚弱。
+{0} coupe en deux sa Marque « {1} », et n'est plus Affaibli.	{0}将自己的“{1}”印记减半，且不再虚弱。
+{0} n'est plus Affaibli.	{0}不再虚弱。
+En Ombre : {0} dégâts à l'ange désigné.	暗影中：对指定天使造成{0}点伤害。
+En Ombre : {0} dégâts à tous les anges.	暗影中：对所有天使造成{0}点伤害。
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à l'ange désigné.	暗影中：对指定天使造成{0}点伤害，然后对指定天使造成{1}点伤害。
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à l'ange désigné.	暗影中：对所有天使造成{0}点伤害，然后对指定天使造成{1}点伤害。
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à tous les anges.	暗影中：对指定天使造成{0}点伤害，然后对所有天使造成{1}点伤害。
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à tous les anges.	暗影中：对所有天使造成{0}点伤害，然后对所有天使造成{1}点伤害。
+{0} tend une braise à {1} et à {2}. Il faudra l'éteindre, ou toute la table brûlera.	{0}把炭火递给{1}和{2}。必须把它熄灭，否则全桌都会烧起来。
+{0} tend une braise à {1} et à {2} et à {3}. Il faudra l'éteindre, ou toute la table brûlera.	{0}把炭火递给{1}、{2}和{3}。必须把它熄灭，否则全桌都会烧起来。
+{0} tend une braise à {1} et à {2} et à {3} et à {4}. Il faudra l'éteindre, ou toute la table brûlera.	{0}把炭火递给{1}、{2}、{3}和{4}。必须把它熄灭，否则全桌都会烧起来。
+{0} souffle une bulle de {1} pour {2} : elle éclatera au début de son prochain tour.	{0}为{2}吹出一个{1}点的泡泡：它会在其下回合开始时爆裂。
+{0} yeux ouverts, un perdu	{0}只眼睛睁开，失去一只
+{0} yeux ouverts, {1} perdus	{0}只眼睛睁开，失去{1}只
+un œil ouvert, un perdu	一只眼睛睁开，失去一只
+un œil ouvert, {0} perdus	一只眼睛睁开，失去{0}只
+Encore un sabotage.	还剩1次破坏。
+Encore {0} sabotages.	还剩{0}次破坏。
+Fiches blanches : {0}.	空白选票：{0}。
+Connexion perdue : {0}	连接断开：{0}
+Gardées : {0} / {1}   ·   {2} de trop	已保留：{0} / {1}   ·   多出{2}张
+Gardées : {0} / {1}   ·   encore {2} à garder	已保留：{0} / {1}   ·   还需保留{2}张
+Doigts levés : {0}	竖起的手指：{0}
+Doigts levés : {0}. Ce tour : {1}	竖起的手指：{0}。本回合：{1}
+Doigts levés : {0}. Ce tour : {1}. {2} est enfermé : encore {3} dégâts pour le libérer ({4} tours au plus)	竖起的手指：{0}。本回合：{1}。{2}被囚禁：再造成{3}点伤害即可解救（最多{4}回合）
+Doigts levés : {0}. Ce tour : {1}. {2} est enfermé : encore {3} dégâts pour le libérer ({4} tour au plus)	竖起的手指：{0}。本回合：{1}。{2}被囚禁：再造成{3}点伤害即可解救（最多{4}回合）
+Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tours au plus)	握拳。{0}被囚禁：再造成{1}点伤害即可解救（最多{2}回合）
+Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tour au plus)	握拳。{0}被囚禁：再造成{1}点伤害即可解救（最多{2}回合）
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (ne vaut plus rien : la Porte a bougé)</i></color></size>	<b>{0}步之外</b><size=85%><color={1}><i>   {2}，第{3}步时  （已作废：门移动了）</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre, toi seul)</i></color></size>	<b>{0}步之外</b><size=85%><color={1}><i>   {2}，第{3}步时  （可靠，仅你可见）</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre)</i></color></size>	<b>{0}步之外</b><size=85%><color={1}><i>   {2}，第{3}步时  （可靠）</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (juste une fois sur deux)</i></color></size>	<b>{0}步之外</b><size=85%><color={1}><i>   {2}，第{3}步时  （两次里对一次）</i></color></size>
+Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.	审判。每人从门缝塞进一张纸条：写个名字，或留白。
+VISÉ ×{0}	被瞄准 ×{0}
+VISÉ +{0} %	被瞄准 +{0}%
+{0}  (ne vaut plus rien : la Porte a bougé)	{0}  （已作废：门移动了）
+{0}  (sûre, toi seul)	{0}  （可靠，仅你可见）
+{0}  (sûre)	{0}  （可靠）
+{0}  (juste une fois sur deux)	{0}  （两次里对一次）
+Pas {0}  ·  {1} : la Porte est à {2} pas	第{0}步  ·  {1}：门在{2}步之外
+Pas {0}  ·  la Nuit tombe dans {1} pas	第{0}步  ·  {1}步后黑夜降临
+la Nuit est tombée	黑夜已降临
+tribunal à la fin de l'étage	本层结束时审判
+tribunal à l'étage {0}	第{0}层审判
+tribunal au pas {0}	第{0}步审判
+La Taupe compte au toucher. {0}. Fiches blanches : {1}.	鼹鼠摸索着清点。{0}。空白选票：{1}。
 vendu	已售
 offert	免费
 FEUTRE	记号笔
@@ -5961,7 +6041,7 @@ La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	狗的猎�
 Payer	付钱
 Tu as 1 pièce	你有1枚金币
 {0} reçoit {1} pièces.	{0}获得{1}枚金币。
-Encore {0}.	还剩{0}次。
+Encore {0}.	还剩{0}。
 BATTERIE	电池
 INVITER	邀请
 PUBLIQUE	公开

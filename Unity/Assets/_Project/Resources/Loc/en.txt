@@ -86,7 +86,7 @@ Tu tiens le Marteau. Qui frappes-tu, et comment ?	You hold the Gavel. Who do you
 Le Marteau est levé. Tout le monde recule d'un pas.	The Gavel is raised. Everyone steps back.
 Bulletin en plus	Extra ballot
 Quitter l'hôtel	Leave the hotel
-Fiche blanche	Blank record
+Fiche blanche	Blank ballot
 Tu n'accuses personne.	You accuse no one.
 Attaque	Attack
 Parade	Parry
@@ -216,7 +216,7 @@ Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf s
 Le Reflet	The Reflection
 Plus grand que vous, et debout. Il suit avec un léger retard.	Taller than you, and standing. It follows a little late.
 Votre image	Your image
-Chaque Reflet est celui d'un héros : il le frappe moitié plus fort, et seul ce héros le blesse pleinement (les autres, à moitié).	Each Reflection belongs to a hero: it hits them half harder, and only that hero hurts it fully (the others, by half).
+Chaque Reflet est celui d'un héros : il le frappe moitié plus fort, et seul ce héros le blesse pleinement (les autres, à moitié).	Each Reflection belongs to a hero: it hits them half again as hard, and only that hero hurts it fully (the others, by half).
 La Harpe sans Cordes	The Stringless Harp
 On a retiré les cordes, proprement. Elle joue quand même.	The strings were removed, neatly. It plays anyway.
 Corde manquante	Missing string
@@ -870,7 +870,7 @@ Fumée Âcre	Acrid Smoke
 L'Œuf	The Egg
 Invoque une Couleuvre. Mue.	Summon a Grass Snake. Molt.
 Au Pied !	Heel!
-Ton familier mord la cible {0} fois. Sans familier, invoque une Couleuvre.	Your familiar bites the target {0} times. Without a familiar, summon a Grass Snake.
+Ton familier mord la cible {0} fois. Sans familier, invoque une Couleuvre.	Your familiar bites the target {0} [time|times]. Without a familiar, summon a Grass Snake.
 La Becquée	Feeding Time
 Ton familier gagne {0} PV et 2 Morsure. Sans familier, invoque une Couleuvre.	Your familiar gains {0} HP and 2 Bite. Without a familiar, summon a Grass Snake.
 Le Nid	The Nest
@@ -1566,7 +1566,7 @@ sa jambe droite	its right leg
 {0} est désigné.	{0} is chosen.
 {0} enveloppes sont restées dans les poches.	{0} envelopes stayed in pockets.
 Dénonciations reçues : {0}.	Denunciations received: {0}.
-{0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{0} was denounced {1} times: a Curse (Stigma) enters their deck.
+{0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{0} was denounced {1} [time|times]: a Curse (Stigma) enters their deck.
 {0} C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	{0} They denounced you: your purse loses 1 Tithe.
 {0} Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	{0} They denounced an innocent: your purse gains 1 Tithe.
 Pains reçus : {0}.	Bread received: {0}.
@@ -1895,7 +1895,7 @@ Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis
 Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After each of the {0} first combats, you receive a pack of {1} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After the first combat, you receive a pack of {0} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule deux fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {0} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball twice. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat for {0} coins.
-Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball {0} times. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat {1} coins.
+Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball {0} [time|times]. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat {1} coins.
 Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes: if unmasked, the Possessed costs Melchisédech an eye. At the last Door, they play Melchisédech: beat him, or all fall.
 Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes to deliver the one the table believes possessed. At the last Door, they play Melchisédech: beat him, or all fall.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à {0} fioles.	You start with simple attacks and Block. After each combat, you choose one card among three: it's added to your deck, with no limit. Cards of the same style go together: that's how a deck gets strong. The path is voted. At the Carole Hotel, you heal and buy. You carry up to {0} vials.
@@ -1936,7 +1936,7 @@ Il ne se montre pas.	It does not show itself.
 {0} : {1} d'Armure et de soins donnés aux autres. Il touche {2} pièces.	{0}: {1} Block and heals given to the others. They get {2} coins.
 {0} : {1} énergie laissée sur la table. Il ne peut pas être élu Chef à ce Conseil.	{0}: {1} energy left on the table. They cannot be elected Chief at this Council.
 {0} pour {1}	{0} for {1}
-{0} pour personne	{0} for NO ONE
+{0} pour personne	{0} for no one
 Le Chef : {0}	The Chief: {0}
 {0} est élu Chef jusqu'au prochain Conseil : il tranche les égalités, et il a droit à une Réquisition.	{0} is elected Chief until the next Council: they break ties, and are entitled to one Requisition.
 {0} est élu Chef.	{0} is elected Chief.
@@ -2137,7 +2137,7 @@ Champion du festival : {0}. Le Diable lui parle à l'oreille.	Festival champion:
 « Champion. {0} pièces… ou mon anneau. Choisis. »	"Champion. {0} coins… or my ring. Choose."
 {0} pactise avec le Diable. Son anneau de commandement est à son doigt.	{0} makes a pact with the Devil. His ring of command is on their finger.
 {0} prend les {1} pièces. Le Diable hausse les épaules.	{0} takes the {1} coins. The Devil shrugs.
-{0} allume l'anneau de commandement du Diable : on ne vote plus, il choisit seul la route, {1} fois.	{0} lights the Devil's ring of command: no more voting, they alone choose the route, {1} times.
+{0} allume l'anneau de commandement du Diable : on ne vote plus, il choisit seul la route, {1} fois.	{0} lights the Devil's ring of command: no more voting, they alone choose the route, {1} [time|times].
 {0} allume l'anneau du Diable.	{0} lights the Devil's ring.
 Pendant {0} déplacements, on ne vote plus : il choisit seul la route.	For {0} moves, no more voting: they alone choose the route.
 {0} déplacements	{0} moves
@@ -2149,7 +2149,7 @@ LE GROS LOT. {0} dents à vous tous : le Diable paie une carte Légendaire à ch
 La table repart avec {0} dents.	The table leaves with {0} teeth.
 La table repart avec {0} dent.	The table leaves with {0} tooth.
 Le Gros Lot est resté accroché : il fallait {0} dents à vous tous.	The Jackpot stayed hooked: it took {0} teeth among you all.
-Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de commandement du Diable. Quand il l'allume, il choisit seul la route, {2} fois.	Festival champion: {0}, {1} points. They made a pact: they wear the Devil's ring of command. When they light it, they alone choose the route, {2} times.
+Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de commandement du Diable. Quand il l'allume, il choisit seul la route, {2} fois.	Festival champion: {0}, {1} points. They made a pact: they wear the Devil's ring of command. When they light it, they alone choose the route, {2} [time|times].
 Champion du festival : {0}, {1} points. Il a pris les {2} pièces.	Festival champion: {0}, {1} points. They took the {2} coins.
 +{0} pièces.	+{0} coins.
 
@@ -2488,7 +2488,7 @@ Une Malédiction dans son deck.	A Curse in their deck.
 Vous pouvez rallumer vos micros.	You can turn your mics back on.
 Le Carole Hotel. La Taupe a gardé vos chambres.	The Carole Hotel. The Mole kept your rooms.
 Le Carole Hotel. Une chambre, une soupe, un comptoir.	The Carole Hotel. A room, a soup, a counter.
-Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.	The trial. Each slips a record under the door: a name, or nothing.
+Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.	The trial. Everyone slips a ballot under the door: a name, or nothing.
 Pas de majorité. Personne n'est condamné.	No majority. No one is condemned.
 Mais Melchisédech ne part pas. Il est entré dans une autre âme.	But Melchisédech does not leave. He has entered another soul.
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	You are delivered. You remember everything he did with your paws.
@@ -2556,15 +2556,15 @@ La Taupe lit à voix haute : « {0} »	The Mole reads out loud: "{0}"
 La Taupe n'a rien de neuf à dire. Elle paie le dérangement : {0} pièces chacun.	The Mole has nothing new to say. It pays for the trouble: {0} coins each.
 La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : {0} pièces.	The Mole has nothing new to tell you. It pays you for the trouble: {0} coins.
 Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	Salem takes {0} cards and puts them at the back of his wardrobe. You have left: {1}.
-Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	The trial. Each slips a record under the door: a name, or nothing. {0}
-La Taupe compte au toucher. {0}. Fiches blanches : {1}.	The Mole counts by touch. {0}. Blank records: {1}.
+Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	The trial. Everyone slips a ballot under the door: a name, or nothing. {0}
+La Taupe compte au toucher. {0}. Fiches blanches : {1}.	The Mole counts by touch. {0}. Blank ballots: {1}.
 La Taupe compte au toucher. {0}.	The Mole counts by touch. {0}.
-La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	The Mole counts by touch. No name. Blank records: {0}.
+La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	The Mole counts by touch. No name. Blank ballots: {0}.
 La Taupe compte au toucher. Aucun nom.	The Mole counts by touch. No name.
 {0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0} carried Melchisédech: they are delivered. The table breathes and heals.
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} had eaten nothing, and receives Disgrace. {1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} had eaten nothing, and receives Disgrace, and the Tithe rises.
-Fiches blanches : {0}.	Blank records: {0}.
+Fiches blanches : {0}.	Blank ballots: {0}.
 {0} tend « {1} » à {2}.	{0} hands "{1}" to {2}.
 Tu paies : {0}.	You pay: {0}.
 Mention « {0} »	Stamp "{0}"
@@ -2650,7 +2650,7 @@ Coup	Blow
 Coup caché	Hidden blow
 Intention cachée	Hidden intent
 Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec les autres.	The Possessed laid this blow face down. It will fall at the end of the turn, with the others.
-, {0} fois	, {0} times
+, {0} fois	, {0} [time|times]
 {0} dégâts	{0} damage
 {0} dégât	{0} damage
 {0} va frapper {1}, qui a joué en premier ce tour : {2}. L'Armure encaisse d'abord.	{0} will strike {1}, who played first this turn: {2}. Block absorbs it first.
@@ -2758,8 +2758,6 @@ La prochaine Attaque contre lui passe à côté.	The next Attack against it miss
 coupe en deux sa Marque « {0} » ({1} en moins)	halves its Mark "{0}" ({1} less)
 coupe en deux sa Marque « {0} »	halves its Mark "{0}"
 {0} n'avait rien à oublier.	{0} had nothing to forget.
-{0} {1}, et n'est plus Affaibli.	{0} {1}, and is no longer Weakened.
-{0} {1}n'est plus Affaibli.	{0} {1}is no longer Weakened.
 {0} rentre sous le dos du Crapaud : {1} Armure, et {2} Piquants jusqu'à son prochain tour.	{0} ducks under the Toad's back: {1} Block, and {2} Spines until its next turn.
 {0} bat le fer : +{1} Force pour tout le combat.	{0} strikes the iron: +{1} Strength for the whole combat.
 {0} fait les poches de {1} : {2} Armure changent de côté.	{0} picks the pockets of {1}: {2} Block changes sides.
@@ -2899,7 +2897,7 @@ Un allié pioche {0} cartes. Mords un ange au hasard.	An ally draws {0} cards. B
 À la Lune	Howl at the Moon
 Chaque AUTRE héros gagne {0} Force pour ce tour.	Each OTHER hero gains {0} Strength this turn.
 La Curée	The Quarry
-Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.	Bite the target {0} times, +1 per ally who already struck it this turn.
+Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.	Bite the target {0} [time|times], +1 per ally who already struck it this turn.
 Chef de Meute	Pack Leader
 Tu mords la cible de TOUTES les Attaques de tes alliés, et plus seulement de la première.	You bite the target of ALL your allies' Attacks, not just the first.
 Les Dents Longues	Long Teeth
@@ -2910,7 +2908,7 @@ La cible devient ta Proie. +{1} Croc pour ce combat.	The target becomes your Pre
 À l'Œil	Eyes On
 {0} Armure. La cible devient ta Proie.	{0} Block. The target becomes your Prey.
 Mordiller	Nibble
-Mords la cible {0} fois.	Bite the target {0} times.
+Mords la cible {0} fois.	Bite the target {0} [time|times].
 Pas Bouger !	Stay!
 Un allié gagne {0} Armure. Mords un ange au hasard.	An ally gains {0} Block. Bite a random angel.
 Déchiqueter	Shred
@@ -2929,7 +2927,7 @@ La cible devient ta Proie. Pioche {1}.	The target becomes your Prey. Draw {1}.
 Sur la Piste	On the Trail
 {0} dégâts. La cible devient ta Proie.	{0} damage. The target becomes your Prey.
 Ne Lâche Rien	Never Let Go
-Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.	Bite your Prey {0} times. Without a Prey, bite a random angel.
+Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.	Bite your Prey {0} [time|times]. Without a Prey, bite a random angel.
 Aboiement	Bark
 La cible devient ta Proie. Elle perd {1} Force ce tour.	The target becomes your Prey. It loses {1} Strength this turn.
 Chien d'Arrêt	Pointer
@@ -4792,12 +4790,12 @@ On ne voit que les cases voisines de la table. {0}	You only see the tiles next t
   ·  tribunal au pas {0}	  ·  trial at step {0}
 Pas {0}	Step {0}
 Pas {0}  ·  la Nuit est tombée{1}	Step {0}  ·  Night has fallen{1}
-Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Step {0}  ·  Night falls in {1} steps{2}
+Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Step {0}  ·  Night falls in {1} [step|steps]{2}
 Pas {0}  ·  la Nuit tombe au pas {1}	Step {0}  ·  Night falls at step {1}
 Plus la table marche, plus les anges sont forts. Au pas {0} de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort.	The more the table walks, the stronger the angels get. At step {0} of the floor, Night falls: the Door's guardian comes to you, stronger.
 Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisédech vient à vous, plus fort.	The more the table walks, the stronger the angels get. At step {0}, Night falls: Melchisédech comes to you, stronger.
-Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore {0} fois.	Your ring commands: click a direction, the table leaves at once. No more voting, still {0} times.
-L'anneau du Diable commande : {0} choisit seul la direction, encore {1} fois. Dites-lui ce que vous en pensez.	The Devil's ring commands: {0} chooses the direction alone, still {1} times. Tell them what you think.
+Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore {0} fois.	Your ring commands: click a direction, the table leaves at once. No more voting. {0} [use|uses] left.
+L'anneau du Diable commande : {0} choisit seul la direction, encore {1} fois. Dites-lui ce que vous en pensez.	The Devil's ring commands: {0} chooses the direction alone, {1} more [time|times]. Tell them what you think.
 Le Chef choisit seul où va la table. S'il est trop lent ({0} s après son annonce), la table élit un autre Chef. « Je conteste ! », une fois par étage : la boule s'affiche pour tous. S'il a menti, le Chef tombe ; sinon, celui qui conteste perd {1} PV.	The Chief alone chooses where the table goes. If they're too slow ({0} s after their announcement), the table elects another Chief. "I object!", once per floor: the ball is shown to everyone. If they lied, the Chief falls; otherwise, the objector loses {1} HP.
 Le Chef choisit seul où va la table. S'il est trop lent ({0} s après son annonce), la table élit un autre Chef.	The Chief alone chooses where the table goes. If they're too slow ({0} s after their announcement), the table elects another Chief.
 {0} On ne vote pas pour soi ; on peut voter blanc. Les votes sont lus par tous.	{0} You don't vote for yourself; you can abstain. The votes are read by all.
@@ -4833,18 +4831,18 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	tick an announcement
   ·  + {0} plus ancienne	  ·  + {0} older
 + {0} plus anciennes	+ {0} older
 + {0} plus ancienne	+ {0} older
-<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>{0} steps away</b><size=85%><color={1}><i>   {2}, at step {3}</i></color></size>
-Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Step {0}  ·  {1}: the Door is {2} steps away{3}
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}</i></color></size>
+Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Step {0}  ·  {1}: the Door is {2} [step|steps] away{3}
 La Longue-Vue : {0}	The Spyglass: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Tick an announcement: the tiles at that distance light up. Tick two to cross-check them.\n{0}
-Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	The Possessed has three tile sabotages, once each (spoil an event, unleash a major angel, falsify the Door), and can cloud the ball {0} times. You never know which one is gone. A new Possessed gets them all back.
+Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	The Possessed has three tile sabotages, once each (spoil an event, unleash a major angel, falsify the Door), and can cloud the ball {0} [time|times]. You never know which one is gone. A new Possessed gets them all back.
 encore {0}	still {0}
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	THE POSSESSED  ·  STILL {0} SABOTAGES IN THE GAME
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	THE POSSESSED  ·  STILL {0} SABOTAGE IN THE GAME
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  click a tile circled in purple, or its direction
-encore {0} fois	still {0} times
- C'est gratuit. Il te reste {0} fois.	 It's free. You have {0} times left.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Besides their three eyes, the Possessed has four sabotages: spoil an event, unleash a major angel, falsify the Door (once each), and cloud the ball {0} times. You never know which one is gone. A new Possessed gets them all back.
+encore {0} fois	{0} more [time|times]
+ C'est gratuit. Il te reste {0} fois.	 It's free. You have {0} [time|times] left.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Besides their three eyes, the Possessed has four sabotages: spoil an event, unleash a major angel, falsify the Door (once each), and cloud the ball {0} [time|times]. You never know which one is gone. A new Possessed gets them all back.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. Personne ne sait qui l'a fait.	The Possessed hasn't done it yet. Only once, during the direction vote, they send the Door far from here, to a never-seen tile. The announcements are worth nothing now, and the Chief must read the ball again. No one knows who did it.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	The Possessed hasn't done it yet. Only once, during the direction vote, they send the Door far from here, to a never-seen tile. The announcements are worth nothing now, and a new Chief is elected. No one knows who did it.
 Le possédé l'a déjà fait. Un nouveau possédé pourra le refaire. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. Personne ne sait qui l'a fait.	The Possessed already did it. A new Possessed can do it again. Only once, during the direction vote, they send the Door far from here, to a never-seen tile. The announcements are worth nothing now, and the Chief must read the ball again. No one knows who did it.
@@ -5122,7 +5120,7 @@ Choisis une carte à ajouter à ton deck	Choose a card to add to your deck
 , une carte de base en sort	, a basic card leaves it
 Ton style	Your style
 TON STYLE	YOUR STYLE
-Ses {0} cartes entrent dans ton deck	Their {0} cards enter your deck
+Ses {0} cartes entrent dans ton deck	Its {0} cards enter your deck
 , {0} cartes en sortent : tu choisis lesquelles	, {0} cards leave it: you choose which
 , une carte en sort : tu choisis laquelle	, one card leaves it: you choose which
 , {0} cartes en sortent, dont {1} à ton choix	, {0} cards leave it, including {1} of your choice
@@ -5269,14 +5267,14 @@ au bas de la carte, pendant le vote de direction	at the bottom of the map, durin
 Fait	Done
 FAIT	DONE
 DÉJÀ TROUBLÉE	ALREADY CLOUDED
-ENCORE 1 FOIS	1 MORE TIME
+ENCORE 1 FOIS	1 TIME LEFT
 UNE FOIS	ONCE
 Tes sabotages sont au bas de la carte, pendant le vote de direction.	Your sabotages are at the bottom of the map, during the direction vote.
 LA BOUTIQUE DE L'OMBRE	THE SHADOW SHOP
 LA BOUTIQUE EST FERMÉE POUR L'INSTANT	THE SHOP IS CLOSED FOR NOW
 PRIS	TAKEN
 Sceau	Seal
-ENCORE {0} FOIS	STILL {0} TIMES
+ENCORE {0} FOIS	{0} [TIME|TIMES] LEFT
 {0} DÎME	{0} TITHE
 
 # CombatScreen.Silence.cs
@@ -5478,7 +5476,7 @@ COMBAT N° {0}	COMBAT NO. {0}
 La Taupe a glissé une piste {0}.	The Mole slipped a lead {0}.
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	Whom does Melchisédech inhabit? Lay your record on a name, or slip it in blank. Secret vote.
+Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	Whom does Melchisédech inhabit? Drop your ballot on a name, or leave it blank. Secret vote.
 tu n'accuses personne	you accuse no one
 Toujours deux suspects	Always two suspects
 tu ne nommes personne	you name no one
@@ -6717,7 +6715,7 @@ Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Li
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	The Wake: the Mole answers in secret, in your notebook. A lead can lie.
 OUVRIR LE TABLEAU	OPEN THE BOARD
 Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	The trial. Open your inquiry board, up there: your records and your suspicions.
-Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	The vote. Click the card of the one you think is possessed, or the blank record.
+Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	The vote. Click the card of the one you think is possessed, or the blank ballot.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	The Council: you review the combat, elect a Chief and give out Trumps. Vote by clicking.
 Bulle de Salem	Salem's bubble
 SALEM	SALEM
@@ -7091,6 +7089,71 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+Flamme {0}	Flame {0}
+{0} pour personne.	{0} for no one.
+Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le voit (Œil de Nuit).	No one knows what {0} is preparing as long as {1} is standing. Only the Owl sees it (Night Eye).
+{0} carte améliorée	{0} upgraded card
+{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} players received his hands and regain {1} HP. {2} players looked through the skylight. He doesn't say who.
+{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0} players received his hands and regain {1} HP. 1 player looked through the skylight. He doesn't say who.
+1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1 player received his hands and regains {0} HP. {1} players looked through the skylight. He doesn't say who.
+1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 player received his hands and regains {0} HP. 1 player looked through the skylight. He doesn't say who.
+Clique deux cartes pour le Flair (il te reste {0} bons).	Click two cards for the Nose ({0} vouchers left).
+Clique deux cartes pour le Flair (il te reste {0} bon).	Click two cards for the Nose ({0} voucher left).
+Tu as annoncé	You announced
+Tu contestes	You object
+« Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien. »	"When you have the binoculars, keep quiet. And shout 'Stop!' when there's nothing."
+La Taupe a glissé la piste de ce combat à {0}.	The Mole slipped this combat's lead to {0}.
+La Taupe a glissé une piste à {0}.	The Mole slipped a lead to {0}.
+{0} soupçons	{0} suspicions
+{0} soupçon	{0} suspicion
+{0} soupçon : le tien	{0} suspicion: yours
+{0} soupçons, dont le tien	{0} suspicions, including yours
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent : tu choisis lesquelles.	Its {0} cards enter your deck, {1} cards leave it: you choose which.
+Ses {0} cartes entrent dans ton deck, une carte en sort : tu choisis laquelle.	Its {0} cards enter your deck, one card leaves it: you choose which.
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton choix.	Its {0} cards enter your deck, {1} cards leave it, {2} of your choice.
+Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	Its {0} cards enter your deck, {1} basic cards leave it.
+Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Its {0} cards enter your deck, one basic card leaves it.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	Only once, you fight the table alone, with your own deck and {0} HP.
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	If you lose, you come back with your first-day deck, each of your victors gains "{0}" ({1}, until the end), and Melchisédech enters one of you.
+attaque le premier qui jouera une carte pour {0} x{1}	attacks the first to play a card for {0} x{1}
+{0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} halves its Mark "{1}" ({2} less).
+{0} coupe en deux sa Marque « {1} ».	{0} halves its Mark "{1}".
+{0} coupe en deux sa Marque « {1} » ({2} en moins), et n'est plus Affaibli.	{0} halves its Mark "{1}" ({2} less), and is no longer Weakened.
+{0} coupe en deux sa Marque « {1} », et n'est plus Affaibli.	{0} halves its Mark "{1}", and is no longer Weakened.
+{0} n'est plus Affaibli.	{0} is no longer Weakened.
+En Ombre : {0} dégâts à l'ange désigné.	In Shadow: {0} damage to the shadowed angel.
+En Ombre : {0} dégâts à tous les anges.	In Shadow: {0} damage to all angels.
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à l'ange désigné.	In Shadow: {0} damage to the shadowed angel, then {1} damage to the shadowed angel.
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à l'ange désigné.	In Shadow: {0} damage to all angels, then {1} damage to the shadowed angel.
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à tous les anges.	In Shadow: {0} damage to the shadowed angel, then {1} damage to all angels.
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à tous les anges.	In Shadow: {0} damage to all angels, then {1} damage to all angels.
+{0} tend une braise à {1} et à {2}. Il faudra l'éteindre, ou toute la table brûlera.	{0} hands an ember to {1} and to {2}. It will have to be snuffed, or the whole table will burn.
+{0} tend une braise à {1} et à {2} et à {3}. Il faudra l'éteindre, ou toute la table brûlera.	{0} hands an ember to {1}, to {2} and to {3}. It will have to be snuffed, or the whole table will burn.
+{0} tend une braise à {1} et à {2} et à {3} et à {4}. Il faudra l'éteindre, ou toute la table brûlera.	{0} hands an ember to {1}, to {2}, to {3} and to {4}. It will have to be snuffed, or the whole table will burn.
+{0} souffle une bulle de {1} pour {2} : elle éclatera au début de son prochain tour.	{0} blows a bubble of {1} for {2}: it will burst at the start of its next turn.
+{0} yeux ouverts, un perdu	{0} eyes open, one lost
+{0} yeux ouverts, {1} perdus	{0} eyes open, {1} lost
+un œil ouvert, un perdu	one eye open, one lost
+un œil ouvert, {0} perdus	one eye open, {0} lost
+Encore un sabotage.	One sabotage left.
+Encore {0} sabotages.	{0} sabotages left.
+Gardées : {0} / {1}   ·   {2} de trop	Kept: {0} / {1}   ·   {2} too many
+Gardées : {0} / {1}   ·   encore {2} à garder	Kept: {0} / {1}   ·   {2} more to keep
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (ne vaut plus rien : la Porte a bougé)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (worthless now: the Door moved)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre, toi seul)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (sure, you alone)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (sure)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (juste une fois sur deux)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (right one time in two)</i></color></size>
+VISÉ ×{0}	TARGETED ×{0}
+VISÉ +{0} %	TARGETED +{0}%
+{0}  (ne vaut plus rien : la Porte a bougé)	{0}  (worthless now: the Door moved)
+{0}  (sûre, toi seul)	{0}  (sure, you alone)
+{0}  (sûre)	{0}  (sure)
+{0}  (juste une fois sur deux)	{0}  (right one time in two)
+Pas {0}  ·  {1} : la Porte est à {2} pas	Step {0}  ·  {1}: the Door is {2} [step|steps] away
+Pas {0}  ·  la Nuit tombe dans {1} pas	Step {0}  ·  Night falls in {1} [step|steps]
+tribunal à la fin de l'étage	trial at the end of the floor
+tribunal à l'étage {0}	trial on floor {0}
+tribunal au pas {0}	trial at step {0}
 vendu	sold
 offert	free
 1 à 0	1 to 0
@@ -7494,7 +7557,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  where will the table go on the next move?
 vers {0} au prochain départ	toward {0} on the next move
 C'est décidé : la table ira vers {0}.	It's decided: the table will go toward {0}.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Besides their three eyes, the Possessed has four sabotages: spoil an event, unleash a major angel (once each), and cloud the ball {0} times. You never know which one is gone. A new Possessed gets them all back.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Besides their three eyes, the Possessed has four sabotages: spoil an event, unleash a major angel (once each), and cloud the ball {0} [time|times]. You never know which one is gone. A new Possessed gets them all back.
 LE POSSÉDÉ PEUT ENCORE	THE POSSESSED CAN STILL
 Le possédé l'a déjà fait.	The Possessed already did it.
 C'est le dernier étage : il ne pourra plus.	This is the last floor: they can't anymore.
@@ -8251,7 +8314,7 @@ Gagne {0} énergies.	Gain {0} energy.
 Ajoute une Bouchée à ta main.	Add a Mouthful to your hand.
 Puis {0} Entaille sur la cible (1 par {1} Armure que tu as).	Then {0} Gash on the target (1 per {1} Block you have).
 Puis {0} Entailles sur la cible (1 par {1} Armure que tu as).	Then {0} Gashes on the target (1 per {1} Block you have).
-Mords ta Proie {0} fois.	Bite your Prey {0} times.
+Mords ta Proie {0} fois.	Bite your Prey {0} [time|times].
 Sans Proie, mords un ange au hasard.	With no Prey, bite a random angel.
 Mords un ange au hasard.	Bite a random angel.
 {0} : +{1} {2} ({3}).	{0}: +{1} {2} ({3}).
@@ -8260,8 +8323,8 @@ attaque {0} pour {1} x{2}	attacks {0} for {1} x{2}
 {0} souffle une bulle de {1} d'air : elle éclatera au début de son prochain tour.	{0} blows a bubble of air ({1}): it will burst at the start of its next turn.
 {0} va frapper tous les héros : {1} dégât chacun. L'Armure encaisse d'abord.	{0} will strike all heroes: {1} damage each. Block absorbs it first.
 {0} va frapper tous les héros : {1} dégâts chacun. L'Armure encaisse d'abord.	{0} will strike all heroes: {1} damage each. Block absorbs it first.
-{0} va frapper {1} : {2} dégâts, {3} fois. L'Armure encaisse d'abord.	{0} will strike {1}: {2} damage, {3} times. Block absorbs it first.
-{0} va frapper tous les héros : {1} dégâts chacun, {2} fois. L'Armure encaisse d'abord.	{0} will strike all heroes: {1} damage each, {2} times. Block absorbs it first.
+{0} va frapper {1} : {2} dégâts, {3} fois. L'Armure encaisse d'abord.	{0} will strike {1}: {2} damage, {3} [time|times]. Block absorbs it first.
+{0} va frapper tous les héros : {1} dégâts chacun, {2} fois. L'Armure encaisse d'abord.	{0} will strike all heroes: {1} damage each, {2} [time|times]. Block absorbs it first.
 Les héros sans l'Œil de Nuit ne le voient pas.	Heroes without the Night Eye do not see it.
 Personne ne sait ce que {0} prépare. Seul le Hibou le voit (Œil de Nuit).	No one knows what {0} is preparing. Only the Owl sees it (Night Eye).
 Toi seul le vois.	Only you see it.
@@ -9292,10 +9355,10 @@ Salem prend 	Salem takes
  cartes et les range au fond de son armoire. Il t'en reste 	 cards and puts them at the back of his wardrobe. You have left: 
 La Taupe compte au toucher. 	The Mole counts by touch. 
 Aucun nom.	No name.
- Fiches blanches : 	 Blank records: 
+ Fiches blanches : 	 Blank ballots: 
  n'avait rien mangé, et reçoit l'Opprobre	 had eaten nothing, and receives Disgrace
 , et la Dîme monte.	, and the Tithe rises.
-Fiches blanches : 	Blank records: 
+Fiches blanches : 	Blank ballots: 
  tend « 	 hands "
 Tu paies : 	You pay: 
 Mention « 	Mention "

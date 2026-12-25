@@ -82,7 +82,7 @@ Camp	Лагерь
 Tu tiens le Marteau. Qui frappes-tu, et comment ?	Молот у тебя. Кого бьёшь и как?
 Le Marteau est levé. Tout le monde recule d'un pas.	Молот поднят. Все отступают на шаг.
 Quitter l'hôtel	Покинуть отель
-Fiche blanche	Пустое досье
+Fiche blanche	Пустой бюллетень
 Tu n'accuses personne.	Ты никого не обвиняешь.
 Attaque	Атака
 Parade	Защита
@@ -236,7 +236,7 @@ Le Convive	Сотрапезник
 Un possédé d'avant, assis, sans bouche. Il se pousse pour vous faire de la place.	Прежний одержимый, сидит, без рта. Подвинулся, чтобы дать вам место.
 Après vous	После вас
 À la fin du tour, il prend la moitié de l'Armure du héros le mieux protégé, et il la garde.	В конце хода забирает половину Брони у самого защищённого героя и оставляет себе.
-blanc	пусто
+blanc	воздержание
 Le Blanc	Белизна
 Un coup de gomme qui marche. Derrière lui, la page est propre.	Ходячий след ластика. Позади него страница чиста.
 Page blanche	Чистая страница
@@ -390,7 +390,7 @@ Les anges gagnent {0} Force.	Ангелы получают {0} Силы.
 {0} est Affaibli ({1}).	{0}: Ослаблен ({1}).
 {0} se met devant {1} : il encaisse à sa place ce tour.	{0} встаёт перед: {1}. В этот ход удары принимает на себя.
 {0} se met devant tout le monde : il encaisse tous les coups.	{0} встаёт перед всеми и принимает все удары.
-{0} est tenu : il subit le double des dégâts des autres joueurs ce tour.	{0}: схвачен. В этот ход получает двойной урон от других игроков.
+{0} est tenu : il subit le double des dégâts des autres joueurs ce tour.	Захват: {0}. В этот ход получает двойной урон от других игроков.
 Les Attaques de {0} posent {1} Brûlures ce tour.	{0}: Атаки в этот ход накладывают {1} [Ожог|Ожога|Ожогов].
 La Brûlure de {0} se déclenche : {1}.	{0}: Ожог срабатывает, {1}.
 La Brûlure de {0} part en fumée.	{0}: Ожог рассеивается дымом.
@@ -1289,7 +1289,7 @@ Elle penche à droite. Le plateau touche terre : chacun améliore {0}, pas plus.
 Tout le monde a attendu son tour. Alors on partage, une cuillère chacun : {0} PV pour tout le monde.	Все дождались своей очереди. Тогда делим, каждому по ложке: {0} ОЗ для всех.
 {0} s'est servi pendant que les autres attendaient. Il vide la gamelle : {1} PV pour lui seul.	{0} ест, пока остальные ждут. Миска пуста: {1} ОЗ одному.
 {0} ont plongé la patte en même temps. La gamelle se renverse : personne ne mange, et chacun d'eux perd {1} PV.	{0} лезут лапами одновременно. Миска опрокидывается: никто не ест, и каждый из них теряет {1} ОЗ.
-{0} est désigné. Il descend.	Выбор пал: {0}. Он спускается.
+{0} est désigné. Il descend.	Выбор пал: {0}. Спускается.
 Le Trou l'a mordu : il perd {0} PV. Il remonte en serrant les dents.	Дыра его укусила: он теряет {0} ОЗ. Поднимается, стиснув зубы.
 Les autres améliorent {0}.	Остальные улучшают {0}.
 La table choisit « {0} » ({1} pattes levées).	Стол выбирает «{0}» (поднято лап: {1}).
@@ -1350,7 +1350,7 @@ La Couleuvre	Уж
 {0} mord tous les anges.	{0} кусает всех ангелов.
 {0} mord {1}.	{0} кусает. Цель: {1}.
 {0} ravale {1}.	{0} снова глотает: {1}.
-{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	{0} не проглотить, слишком велик: {1} отрывает Кусок.
+{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	{0} не проглотить: {1} отрывает Кусок.
 {0} avale {1} tout rond.	{0} глотает целиком: {1}.
 Une Bouchée arrive dans la main de {0}.	Кусок попадает в руку. Кто ест: {0}.
 {0} avale une Bouchée : Ventre {1}.	{0} глотает Кусок: Брюхо {1}.
@@ -1432,11 +1432,11 @@ Rien ne le signale, même à celui qui la reçoit. Comparez vos pistes avant d'a
 On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour.	Выбираем Вожака. Только он прочтёт хрустальный шар и увидит клетки вокруг.
 On élit le Chef de l'étage, jusqu'à la Porte.	Выбираем Вожака этажа, до самой Двери.
 Le mandat de {0} est fini. On élit un nouveau Chef.	{0}: срок вышел. Выбираем нового Вожака.
-Nouvel étage : on élit son Chef, jusqu'à la Porte. {0} a été Chef de l'étage d'avant : il ne peut pas l'être tout de suite.	Новый этаж: выбираем Вожака до самой Двери. {0} был Вожаком прошлого этажа и сейчас им стать не может.
+Nouvel étage : on élit son Chef, jusqu'à la Porte. {0} a été Chef de l'étage d'avant : il ne peut pas l'être tout de suite.	Новый этаж: выбираем Вожака до самой Двери. {0} — Вожак прошлого этажа и сейчас им стать не может.
 Le Conclave : on revote pour le Chef de l'étage. {0} reste Chef si vous votez pour lui, ou en cas d'égalité.	Конклав: Вожака этажа выбирают заново. {0} остаётся Вожаком, если вы так проголосуете или при ничьей.
 Les votes : {0}.	Голоса: {0}.
-Fumée blanche. {0} tombe : {1} est Chef de l'étage, jusqu'à la Porte.	Белый дым. {0} свергнут: {1} — Вожак этажа до самой Двери.
-Fumée blanche : {0} tombe, {1} est Chef de l'étage jusqu'à la Porte.	Белый дым: {0} свергнут, {1} — Вожак этажа до самой Двери.
+Fumée blanche. {0} tombe : {1} est Chef de l'étage, jusqu'à la Porte.	Белый дым. {0} теряет власть: {1} — Вожак этажа до самой Двери.
+Fumée blanche : {0} tombe, {1} est Chef de l'étage jusqu'à la Porte.	Белый дым: {0} теряет власть, {1} — Вожак этажа до самой Двери.
 Fumée blanche : {0} reste Chef de l'étage.	Белый дым: {0} остаётся Вожаком этажа.
 
 # ArcanaGame.Clues.cs
@@ -1601,7 +1601,7 @@ Il ne se montre pas.	Он не показывается.
 {0} : {1} d'Armure et de soins donnés aux autres. Il touche {2} pièces.	{0}: отдано другим Брони и лечения {1}. Награда: {2} [монета|монеты|монет].
 {0} : {1} énergie laissée sur la table. Il ne peut pas être élu Chef à ce Conseil.	{0}: осталось энергии {1}. На этом Совете Вожаком стать нельзя.
 {0} pour {1}	{0}: {1}
-{0} pour personne	ни за кого: {0}
+{0} pour personne	{0}: никто
 {0} est élu Chef jusqu'au prochain Conseil : il tranche les égalités, et il a droit à une Réquisition.	{0} — Вожак до следующего Совета: решает ничьи и имеет право на одну Реквизицию.
 {0} est élu Chef.	{0} — новый Вожак.
 Un Atout sur la table : « {0} ». À qui le donner ?	Козырь на столе: «{0}». Кому его отдать?
@@ -1963,7 +1963,7 @@ Des anges barrent la case. Le passage coûte {0} pièces chacun, ou {1} cartes m
 {0} se révèle. C'était lui. Il prend la place des anges, avec ses cartes.	{0} раскрывается. Это был он. Он занимает место ангелов со своими картами.
 Tu combats la table avec ton deck. Elle joue d'abord, puis toi. Tu as {0} PV. Fais tomber les {1} autres.	Ты сражаешься со столом своей колодой. Сначала ходит он, потом ты. У тебя {0} ОЗ. Повали остальных, их {1}.
 Chacun des vainqueurs de {0} reçoit « {1} ». {2}	{0}: каждый из победителей получает «{1}». {2}
-{0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} побеждён. Он освобождён и возвращается к вам с колодой первого дня.
+{0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} терпит поражение. Душа свободна и возвращается к вам с колодой первого дня.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	Его хвост остался у вас в руках. Каждый победитель берёт кусочек: «{0}». {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Все верят в него. Он возлагает на вас руки: каждый восстанавливает {0} ОЗ.
 {0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	Приняли его руки: {0}, они восстанавливают {1} ОЗ. Смотрели в слуховое окно: {2}. Он не говорит кто.
@@ -2071,7 +2071,7 @@ Fumée blanche : {0} reste Chef.	Белый дым: {0} остаётся Вож�
 {0} conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.	{0}: «Протестую!» Хрустальный шар виден всему столу.
 La boule montrait à {0} : la Porte à {1}. L'annonce du Chef : {2}.	Что показал шар ({0}): до Двери {1}. Объявил Вожак: {2}.
 Menteur : {0} perd la place de Chef. On élit un autre Chef pour l'étage, et ce ne sera pas {1}.	Лжец: {0} больше не Вожак. Выбираем другого Вожака этажа, но не этого: {1}.
-{0} avait dit vrai. {1} perd {2} PV. Il ne reste plus de « Je conteste ! » à cet étage.	{0} сказал правду. {1} теряет {2} ОЗ. На этом этаже «Протестую!» больше нет.
+{0} avait dit vrai. {1} perd {2} PV. Il ne reste plus de « Je conteste ! » à cet étage.	{0}: всё было правдой. {1} теряет {2} ОЗ. На этом этаже «Протестую!» больше нет.
 
 # ArcanaGame.cs
 La partie a commencé.	Партия началась.
@@ -2136,11 +2136,11 @@ La table : {0} dégâts en un seul tour.	Стол: {0} урона за один 
 {0} : {1}, place achetée au Diable.	{0}: {1}, место куплено у Дьявола.
 {0} : {1}, {2} délivrances avant lui.	{0}: {1}, избавлений до него: {2}.
 {0} : {1}, {2} délivrance avant lui.	{0}: {1}, избавлений до него: {2}.
-{0} : {1}, jamais pris.	{0}: {1}, так и не пойман.
+{0} : {1}, jamais pris.	{0}: {1}, поймать так и не удалось.
 {0} : Dîme à {1}, place achetée au Diable.	{0}: Десятина {1}, место куплено у Дьявола.
 {0} : Dîme à {1}, {2} délivrances avant lui.	{0}: Десятина {1}, избавлений до него: {2}.
 {0} : Dîme à {1}, {2} délivrance avant lui.	{0}: Десятина {1}, избавлений до него: {2}.
-{0} : Dîme à {1}, jamais pris.	{0}: Десятина {1}, так и не пойман.
+{0} : Dîme à {1}, jamais pris.	{0}: Десятина {1}, поймать так и не удалось.
 Plus gros coup : {0}, par {1}.	Самый сильный удар: {0}. Чей: {1}.
 Plus long enchaînement : ×{0}, par {1}.	Самая длинная серия: ×{0}. Чья: {1}.
 Un souvenir te revient : « {0} ». {1}	Тебе достаётся сувенир: «{0}». {1}
@@ -2164,16 +2164,16 @@ La Taupe n'a rien de neuf à dire. Elle paie le dérangement : {0} pièces chacu
 La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : {0} pièces.	Кроту нечего сказать тебе нового. Он платит за беспокойство: {0} [монету|монеты|монет].
 Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	Салем забирает карты ({0}) и прячет в глубь шкафа. У тебя остаётся {1}.
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	Трибунал. Каждый просовывает под дверь листок: имя или ничего. {0}
-La Taupe compte au toucher. {0}. Fiches blanches : {1}.	Крот считает на ощупь. {0}. Пустых листков: {1}.
-La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	Крот считает на ощупь. Ни одного имени. Пустых листков: {0}.
-{0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0}: в нём был Мелхиседек. Теперь он освобождён. Стол переводит дух и лечится.
+La Taupe compte au toucher. {0}. Fiches blanches : {1}.	Крот считает на ощупь. {0}. Пустых бюллетеней: {1}.
+La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	Крот считает на ощупь. Ни одного имени. Пустых бюллетеней: {0}.
+{0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0}: внутри сидел Мелхиседек. Теперь душа свободна. Стол переводит дух и лечится.
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} ничего не ел и получает Позор. {1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} ничего не ел и получает Позор, и Десятина растёт.
 {0} tend « {1} » à {2}.	{0} протягивает «{1}». Получает: {2}.
 Mention « {0} »	Штамп «{0}»
 La Taupe te garde ta chambre : tu gagnes {0} PV, une fois par passage.	Крот держит для тебя номер: получаешь {0} ОЗ, раз за визит.
 Ne garde que {0} cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.	Оставь в колоде лишь {0} [карту|карты|карт] по своему выбору. Остальные забыты навсегда.
-Melchisédech tombe et lâche {0}. Le Paradis se referme comme un livre.	Мелхиседек падает. {0} свободен. Рай закрывается, как книга.
+Melchisédech tombe et lâche {0}. Le Paradis se referme comme un livre.	Мелхиседек падает и выпускает из рук: {0}. Рай закрывается, как книга.
 Les Restes sont tombés. {0} portait Melchisédech, et s'assoit à table. Le pain est servi.	Останки пали. {0}: в нём был Мелхиседек, и он садится за стол. Хлеб подан.
 Tu le sais, toi : c'est la bonne. {0}	Ты-то знаешь: это верный выбор. {0}
 
@@ -2230,7 +2230,7 @@ Coup	Удар
 Coup caché	Скрытый удар
 Intention cachée	Скрытое намерение
 Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec les autres.	Одержимый положил этот удар рубашкой вверх. Он обрушится в конце хода вместе с другими.
-, {0} fois	, раз: {0}
+, {0} fois	, {0} [раз|раза|раз]
 {0} dégât	{0} урона
 {0} va frapper {1}, qui a joué en premier ce tour : {2}. L'Armure encaisse d'abord.	{0} ударит того, кто сыграл первым в этот ход. Цель: {1}, {2}. Сначала удар держит Броня.
 {0} va frapper le premier héros qui joue une carte ce tour : {1}. L'Armure encaisse d'abord.	{0} ударит первого героя, сыгравшего карту в этот ход: {1}. Сначала удар держит Броня.
@@ -2277,7 +2277,7 @@ Le modèle de {0}	Образец: {0}
 {0} est le reflet de {1}.	{0}: отражение героя {1}.
 {0} est le reflet de {1} : il frappe {2} moitié plus fort, et seul {3} le blesse pleinement (les autres, à moitié).	{0} — отражение, образец: {1}. По нему ({2}) он бьёт в полтора раза сильнее, и лишь {3} ранит его в полную силу (остальные вполовину).
 Sous le regard de {0}	Под взглядом: {0}
-{0} a joué la première carte de ce tour : {1} frappera {2} moitié plus fort.	{0} сыграл первую карту хода: {1} ударит в полтора раза сильнее. Цель: {2}.
+{0} a joué la première carte de ce tour : {1} frappera {2} moitié plus fort.	Первая карта хода: {0}. {1} ударит в полтора раза сильнее. Цель: {2}.
 L'écho de {0}	Эхо: {0}
 {0} a porté le plus gros coup de ce tour à {1} ({2}) : la moitié reviendra sur {3} à la fin du tour, soit {4}. Un coup plus gros prend sa place.	{0} нанёс самый сильный удар хода. Цель: {1} ({2}). В конце хода половина вернётся обратно, {3} получит {4}. Более сильный удар займёт его место.
 
@@ -2330,13 +2330,11 @@ Proie	Добыча
 Rapporte	Апорт
 Piquants	Шипы
 La prochaine Attaque contre lui passe à côté.	Следующая Атака по нему пройдёт мимо.
-{0} efface toutes les Marques, et il n'est plus Affaibli.	{0} стирает все Метки и больше не Ослаблен.
+{0} efface toutes les Marques, et il n'est plus Affaibli.	{0} стирает все Метки, Слабость проходит.
 {0} efface toutes les Marques.	{0} стирает все Метки.
 coupe en deux sa Marque « {0} » ({1} en moins)	уменьшает вдвое свою Метку «{0}» (−{1})
 coupe en deux sa Marque « {0} »	уменьшает вдвое свою Метку «{0}»
 {0} n'avait rien à oublier.	{0}: забывать было нечего.
-{0} {1}, et n'est plus Affaibli.	{0} {1} и больше не Ослаблен.
-{0} {1}n'est plus Affaibli.	{0} {1}больше не Ослаблен.
 {0} rentre sous le dos du Crapaud : {1} Armure, et {2} Piquants jusqu'à son prochain tour.	{0} прячется под спину Жабы: {1} Брони и {2} Шипов до своего следующего хода.
 {0} bat le fer : +{1} Force pour tout le combat.	{0} куёт железо: +{1} Силы на весь бой.
 {0} fait les poches de {1} : {2} Armure changent de côté.	{0} шарит по карманам. Жертва: {1}, Броня меняет хозяина: {2}.
@@ -2460,7 +2458,7 @@ Rapporte !	Апорт!
 À la Lune	На Луну
 Chaque AUTRE héros gagne {0} Force pour ce tour.	Каждый ДРУГОЙ герой получает {0} Силы на этот ход.
 La Curée	Растерзание
-Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.	Укуси цель раз: {0}, +1 за каждого союзника, уже ударившего её в этот ход.
+Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.	Укуси цель {0} [раз|раза|раз], +1 за каждого союзника, уже ударившего её в этот ход.
 Chef de Meute	Вожак стаи
 Tu mords la cible de TOUTES les Attaques de tes alliés, et plus seulement de la première.	Ты кусаешь цель ВСЕХ Атак союзников, а не только первой.
 Les Dents Longues	Длинные зубы
@@ -2469,7 +2467,7 @@ Redevenir Loup	Снова стать волком
 À l'Affût	В засаде
 À l'Œil	На халяву
 Mordiller	Покусывать
-Mords la cible {0} fois.	Укуси цель. Сколько раз: {0}.
+Mords la cible {0} fois.	Укуси цель {0} [раз|раза|раз].
 Pas Bouger !	Сидеть!
 Un allié gagne {0} Armure. Mords un ange au hasard.	Союзник получает {0} Брони. Укуси случайного ангела.
 Déchiqueter	Разорвать
@@ -2485,7 +2483,7 @@ Flairer	Принюхаться
 {0} dégâts. Le double sur ta Proie.	{0} урона. Вдвое больше по твоей Добыче.
 Sur la Piste	По следу
 Ne Lâche Rien	Не отпускать
-Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.	Укуси свою Добычу, раз: {0}. Если Добычи нет, укуси случайного ангела.
+Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.	Укуси свою Добычу {0} [раз|раза|раз]. Если Добычи нет, укуси случайного ангела.
 Aboiement	Лай
 La cible devient ta Proie. Elle perd {1} Force ce tour.	Цель становится твоей Добычей. В этот ход она теряет {1} Силы.
 Chien d'Arrêt	Легавая
@@ -4056,7 +4054,7 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	отметь соо�
   ·  + {0} plus ancienne	  ·  + старых: {0}
 + {0} plus anciennes	+ старых: {0}
 + {0} plus ancienne	+ старых: {0}
-<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>шагов: {0}</b><size=85%><color={1}><i>   {2}, на шаге {3}</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>{0} [шаг|шага|шагов]</b><size=85%><color={1}><i>   {2}, на шаге {3}</i></color></size>
 Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Шаг {0}  ·  {1}: до Двери {2} [шаг|шага|шагов]{3}
 La Longue-Vue : {0}	Подзорная труба: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Отметь сообщение: клетки на этом расстоянии загорятся. Отметь два, чтобы сопоставить.\n{0}
@@ -4064,7 +4062,7 @@ Le possédé a trois sabotages de cases, une fois chacun (gâter un événement,
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	ОДЕРЖИМЫЙ  ·  САБОТАЖЕЙ НА ПАРТИЮ: {0}
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	ОДЕРЖИМЫЙ  ·  САБОТАЖЕЙ НА ПАРТИЮ: {0}
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  нажми на клетку в фиолетовой рамке или на её направление
-encore {0} fois	осталось раз: {0}
+encore {0} fois	ещё {0} [раз|раза|раз]
  C'est gratuit. Il te reste {0} fois.	 Это бесплатно. Осталось раз: {0}.
 En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Кроме трёх глаз, у одержимого четыре саботажа: испортить событие, выпустить старшего ангела, подделать Дверь (по разу каждый) и помутить шар (раз: {0}). Никогда не известно, какой израсходован. Новый одержимый получает все заново.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	Одержимый этого ещё не сделал. Один-единственный раз, во время голосования о направлении, он отправляет Дверь далеко отсюда, на невиданную клетку. Прежние слова не в счёт, и выбирают нового Вожака. Никто не знает, кто это сделал.
@@ -4253,8 +4251,8 @@ Nuit {0} · piste de nuit	Ночь {0} · ночная зацепка
 Combat n° {0} · piste de la Taupe	Бой № {0} · зацепка Крота
 Nuit {0} · {1}	Ночь {0} · {1}
 Procès-verbal n° {0}	Протокол № {0}
-La Taupe a glissé la piste de ce combat {0}.	Крот подсунул зацепку об этом бое: {0}.
-La Taupe glisse une piste {0}.	Крот подсовывает зацепку: {0}.
+La Taupe a glissé la piste de ce combat {0}.	Крот подсунул зацепку об этом бое. Получатель: {0}.
+La Taupe glisse une piste {0}.	Крот подсовывает зацепку. Получатель: {0}.
 Épingler {0}	Приколоть: {0}
 combat n° {0}	бой № {0}
 
@@ -4445,7 +4443,7 @@ Tes sabotages sont au bas de la carte, pendant le vote de direction.	Твои с
 LA BOUTIQUE DE L'OMBRE	ТЕНЕВАЯ ЛАВКА
 LA BOUTIQUE EST FERMÉE POUR L'INSTANT	ЛАВКА ПОКА ЗАКРЫТА
 Sceau	Печать
-ENCORE {0} FOIS	ОСТАЛОСЬ РАЗ: {0}
+ENCORE {0} FOIS	ЕЩЁ {0} [РАЗ|РАЗА|РАЗ]
 {0} DÎME	ДЕСЯТИНА: {0}
 
 # CombatScreen.Silence.cs
@@ -4582,7 +4580,7 @@ NOUVEAU HÉROS	НОВЫЙ ГЕРОЙ
 Jouable par toute la table dès la prochaine partie.	Доступен всему столу со следующей партии.
 
 # CombatScreen.Victory.cs
-à quelqu'un	кому-то
+à quelqu'un	кто-то
 aux anges	ангелам
 Tous les dégâts que ses cartes ont faits aux anges pendant ce combat.	Весь урон его карт по ангелам за этот бой.
 donnée aux autres	отдано другим
@@ -4620,10 +4618,10 @@ toi {0}, rendu {1}	ты {0}, возврат {1}
 {0} {1}, rendu {2}	{0} {1}, возврат {2}
 Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Кровь, пролитая собственными картами: {0}. А вот удары ангелов не возвращаются никогда.
 COMBAT N° {0}	БОЙ № {0}
-La Taupe a glissé une piste {0}.	Крот подсунул зацепку. Получает: {0}.
+La Taupe a glissé une piste {0}.	Крот подсунул зацепку. Получатель: {0}.
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	В ком живёт Мелхиседек? Положи досье на имя или сдай пустым. Тайное голосование.
+Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	В ком живёт Мелхиседек? Положи бюллетень на имя или оставь его пустым. Тайное голосование.
 tu n'accuses personne	ты никого не обвиняешь
 Toujours deux suspects	Всё ещё двое подозреваемых
 tu ne nommes personne	ты никого не называешь
@@ -5572,7 +5570,7 @@ Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Li
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	Посиделки: Крот отвечает тайно, в твоём блокноте. Зацепка может лгать.
 OUVRIR LE TABLEAU	ОТКРЫТЬ ДОСКУ
 Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	Трибунал. Открой доску расследования, вон там наверху: твои досье и подозрения.
-Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	Голосование. Нажми на карту того, кого считаешь одержимым, или на пустое досье.
+Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	Голосование. Нажми на карту того, кого считаешь одержимым, или на пустой бюллетень.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	Совет: подводят итоги, выбирают Вожака и раздают Козыри. Голосуй кликом.
 Bulle de Salem	Реплика Салема
 le chat du Carole Hotel	кот из Carole Hotel
@@ -5910,6 +5908,84 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+Flamme {0}	Пламя {0}
+Le Soupçon : {0}	Подозрение. {0}
+{0} pour personne.	{0}: никто.
+Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le voit (Œil de Nuit).	Никто не знает, что готовит {0}, пока {1} на ногах. Видит только Сова (Ночной глаз).
+Personne	Никто
+{0} carte améliorée	{0} [улучшенная карта|улучшенные карты|улучшенных карт]
+{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} [игрок|игрока|игроков] приняли его руки и восстанавливают {1} ОЗ. {2} [игрок|игрока|игроков] посмотрели в слуховое окно. Он не говорит кто.
+{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0} [игрок|игрока|игроков] приняли его руки и восстанавливают {1} ОЗ. 1 игрок посмотрел в слуховое окно. Он не говорит кто.
+1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1 игрок принял его руки и восстанавливает {0} ОЗ. {1} [игрок|игрока|игроков] посмотрели в слуховое окно. Он не говорит кто.
+1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 игрок принял его руки и восстанавливает {0} ОЗ. 1 игрок посмотрел в слуховое окно. Он не говорит кто.
+Clique deux cartes pour le Flair (il te reste {0} bons).	Нажми на две карты для Нюха (осталось талонов: {0}).
+Clique deux cartes pour le Flair (il te reste {0} bon).	Нажми на две карты для Нюха (остался {0} талон).
+Tu as annoncé	Ты называешь
+Tu contestes	Ты протестуешь
+« Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien. »	«Когда бинокль у тебя, молчи. И кричи «Стой!», когда ничего нет.»
+La Taupe a glissé la piste de ce combat à {0}.	Крот подсунул зацепку об этом бое. Получатель: {0}.
+La Taupe a glissé une piste à {0}.	Крот подсунул зацепку. Получатель: {0}.
+{0} soupçons	подозрений: {0}
+{0} soupçon	подозрений: {0}
+{0} soupçon : le tien	подозрений: {0}, твоё
+{0} soupçons, dont le tien	подозрений: {0}, включая твоё
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent : tu choisis lesquelles.	Карты набора ({0}) входят в твою колоду, уходит карт: {1}. Какие, решаешь ты.
+Ses {0} cartes entrent dans ton deck, une carte en sort : tu choisis laquelle.	Карты набора ({0}) входят в твою колоду, одна карта уходит. Какая, решаешь ты.
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton choix.	Карты набора ({0}) входят в твою колоду, уходит карт: {1}, из них по твоему выбору: {2}.
+Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	Карты набора ({0}) входят в твою колоду, уходит базовых карт: {1}.
+Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Карты набора ({0}) входят в твою колоду, одна базовая карта уходит.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	Один-единственный раз ты в одиночку бьёшься со столом, со своей колодой и {0} ОЗ.
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	Проиграешь, и вернёшься с колодой первого дня, каждый твой победитель получит «{0}» ({1}, до самого конца), а Мелхиседек войдёт в одного из вас.
+GROS LOT ! Une carte Légendaire pour chacun : {0}.	ГЛАВНЫЙ ПРИЗ! Каждому по Легендарной карте: {0}.
+attaque le premier qui jouera une carte pour {0} x{1}	атакует первого, кто сыграет карту: {0} x{1}
+{0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} уменьшает вдвое свою Метку «{1}» (−{2}).
+{0} coupe en deux sa Marque « {1} ».	{0} уменьшает вдвое свою Метку «{1}».
+{0} coupe en deux sa Marque « {1} » ({2} en moins), et n'est plus Affaibli.	{0} уменьшает вдвое свою Метку «{1}» (−{2}), Слабость проходит.
+{0} coupe en deux sa Marque « {1} », et n'est plus Affaibli.	{0} уменьшает вдвое свою Метку «{1}», Слабость проходит.
+{0} n'est plus Affaibli.	{0}: Слабость проходит.
+En Ombre : {0} dégâts à l'ange désigné.	В Тени: {0} урона намеченному ангелу.
+En Ombre : {0} dégâts à tous les anges.	В Тени: {0} урона всем ангелам.
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à l'ange désigné.	В Тени: {0} урона намеченному ангелу, затем {1} урона намеченному ангелу.
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à l'ange désigné.	В Тени: {0} урона всем ангелам, затем {1} урона намеченному ангелу.
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à tous les anges.	В Тени: {0} урона намеченному ангелу, затем {1} урона всем ангелам.
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à tous les anges.	В Тени: {0} урона всем ангелам, затем {1} урона всем ангелам.
+{0} tend une braise à {1} et à {2}. Il faudra l'éteindre, ou toute la table brûlera.	{0} протягивает уголёк. Кому: {1} и {2}. Его надо погасить, иначе сгорит весь стол.
+{0} tend une braise à {1} et à {2} et à {3}. Il faudra l'éteindre, ou toute la table brûlera.	{0} протягивает уголёк. Кому: {1}, {2} и {3}. Его надо погасить, иначе сгорит весь стол.
+{0} tend une braise à {1} et à {2} et à {3} et à {4}. Il faudra l'éteindre, ou toute la table brûlera.	{0} протягивает уголёк. Кому: {1}, {2}, {3} и {4}. Его надо погасить, иначе сгорит весь стол.
+{0} souffle une bulle de {1} pour {2} : elle éclatera au début de son prochain tour.	{0} пускает пузырь ({1}). Кому: {2}. Он лопнет в начале следующего хода.
+{0} yeux ouverts, un perdu	открыто глаз: {0}, один потерян
+{0} yeux ouverts, {1} perdus	открыто глаз: {0}, потеряно: {1}
+un œil ouvert, un perdu	открыт один глаз, один потерян
+un œil ouvert, {0} perdus	открыт один глаз, потеряно: {0}
+Encore un sabotage.	Остался один саботаж.
+Encore {0} sabotages.	Осталось: {0} [саботаж|саботажа|саботажей].
+Fiches blanches : {0}.	Пустых бюллетеней: {0}.
+Connexion perdue : {0}	Связь потеряна: {0}
+Gardées : {0} / {1}   ·   {2} de trop	Оставлено: {0} / {1}   ·   лишних: {2}
+Gardées : {0} / {1}   ·   encore {2} à garder	Оставлено: {0} / {1}   ·   ещё оставить: {2}
+Doigts levés : {0}	Поднято пальцев: {0}
+Doigts levés : {0}. Ce tour : {1}	Поднято пальцев: {0}. В этот ход: {1}
+Doigts levés : {0}. Ce tour : {1}. {2} est enfermé : encore {3} dégâts pour le libérer ({4} tours au plus)	Поднято пальцев: {0}. В этот ход: {1}. {2} взаперти: ещё {3} урона до освобождения (не дольше {4} [хода|ходов|ходов])
+Doigts levés : {0}. Ce tour : {1}. {2} est enfermé : encore {3} dégâts pour le libérer ({4} tour au plus)	Поднято пальцев: {0}. В этот ход: {1}. {2} взаперти: ещё {3} урона до освобождения (не дольше {4} хода)
+Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tours au plus)	Сжатый кулак. {0} взаперти: ещё {1} урона до освобождения (не дольше {2} [хода|ходов|ходов])
+Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tour au plus)	Сжатый кулак. {0} взаперти: ещё {1} урона до освобождения (не дольше {2} хода)
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (ne vaut plus rien : la Porte a bougé)</i></color></size>	<b>{0} [шаг|шага|шагов]</b><size=85%><color={1}><i>   {2}, на шаге {3}  (уже не в счёт: Дверь сдвинулась)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre, toi seul)</i></color></size>	<b>{0} [шаг|шага|шагов]</b><size=85%><color={1}><i>   {2}, на шаге {3}  (точно, только для тебя)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre)</i></color></size>	<b>{0} [шаг|шага|шагов]</b><size=85%><color={1}><i>   {2}, на шаге {3}  (точно)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (juste une fois sur deux)</i></color></size>	<b>{0} [шаг|шага|шагов]</b><size=85%><color={1}><i>   {2}, на шаге {3}  (верно через раз)</i></color></size>
+Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.	Трибунал. Каждый просовывает под дверь листок: имя или ничего.
+VISÉ ×{0}	НА МУШКЕ ×{0}
+VISÉ +{0} %	НА МУШКЕ +{0} %
+{0}  (ne vaut plus rien : la Porte a bougé)	{0}  (уже не в счёт: Дверь сдвинулась)
+{0}  (sûre, toi seul)	{0}  (точно, только для тебя)
+{0}  (sûre)	{0}  (точно)
+{0}  (juste une fois sur deux)	{0}  (верно через раз)
+Pas {0}  ·  {1} : la Porte est à {2} pas	Шаг {0}  ·  {1}: до Двери {2} [шаг|шага|шагов]
+Pas {0}  ·  la Nuit tombe dans {1} pas	Шаг {0}  ·  до Ночи осталось шагов: {1}
+la Nuit est tombée	наступила Ночь
+tribunal à la fin de l'étage	трибунал в конце этажа
+tribunal à l'étage {0}	трибунал на этаже {0}
+tribunal au pas {0}	трибунал на шаге {0}
 vendu	продано
 offert	даром
 FEUTRE	МАРКЕР

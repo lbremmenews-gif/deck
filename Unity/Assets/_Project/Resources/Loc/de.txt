@@ -84,7 +84,7 @@ Tu tiens le Marteau. Qui frappes-tu, et comment ?	Du hältst den Hammer. Wen tri
 Le Marteau est levé. Tout le monde recule d'un pas.	Der Hammer ist erhoben. Alle treten einen Schritt zurück.
 Bulletin en plus	Zusätzlicher Stimmzettel
 Quitter l'hôtel	Das Hotel verlassen
-Fiche blanche	Leere Akte
+Fiche blanche	Leerer Stimmzettel
 Tu n'accuses personne.	Du beschuldigst niemanden.
 Attaque	Angriff
 Parade	Parade
@@ -238,7 +238,7 @@ Le Convive	Der Tischgast
 Un possédé d'avant, assis, sans bouche. Il se pousse pour vous faire de la place.	Ein früherer Besessener, sitzend, ohne Mund. Er rückt, um euch Platz zu machen.
 Après vous	Nach euch
 À la fin du tour, il prend la moitié de l'Armure du héros le mieux protégé, et il la garde.	Am Zugende nimmt er dem bestgeschützten Helden die Hälfte der Rüstung und behält sie.
-blanc	weiß
+blanc	Enthaltung
 Le Blanc	Das Weiß
 Un coup de gomme qui marche. Derrière lui, la page est propre.	Ein wandelnder Radierstrich. Hinter ihm ist die Seite sauber.
 Page blanche	Leere Seite
@@ -1958,7 +1958,7 @@ Des anges barrent la case. Le passage coûte {0} pièces chacun, ou {1} cartes m
 {0} se révèle. C'était lui. Il prend la place des anges, avec ses cartes.	{0} offenbart sich. Er war es. Mit seinen Karten tritt er an die Stelle der Engel.
 Tu combats la table avec ton deck. Elle joue d'abord, puis toi. Tu as {0} PV. Fais tomber les {1} autres.	Du bekämpfst den Tisch mit deinem Deck. Er spielt zuerst, dann du. Du hast {0} LP. Bring die anderen {1} zu Fall.
 Chacun des vainqueurs de {0} reçoit « {1} ». {2}	Jeder Bezwinger von {0} erhält „{1}“. {2}
-{0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} ist besiegt und befreit: Er kehrt mit dem Deck des ersten Tages zu euch zurück.
+{0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} ist besiegt und befreit und kehrt mit dem Deck des ersten Tages zu euch zurück.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	Sein Schwanz ist euch in den Händen geblieben. Jeder Sieger behält ein Stück: „{0}“. {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Alle glauben an ihn. Er legt euch die Hände auf: Jeder erhält {0} LP zurück.
 {0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} ließen sich die Hände auflegen und erhalten {1} LP zurück. {2} schauten durch die Dachluke. Er sagt nicht, wer.
@@ -2161,7 +2161,7 @@ La Taupe n'a rien de neuf à dire. Elle paie le dérangement : {0} pièces chacu
 La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : {0} pièces.	Der Maulwurf hat dir nichts Neues zu sagen. Er zahlt dir die Umstände: {0} Münzen.
 Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	Salem nimmt {0} Karten und verstaut sie ganz hinten im Schrank. Dir bleiben {1}.
 Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	Das Tribunal. Jeder schiebt einen Zettel unter der Tür durch: einen Namen oder nichts. {0}
-La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	Der Maulwurf zählt mit den Pfoten. Kein Name. Leere Zettel: {0}.
+La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	Der Maulwurf zählt mit den Pfoten. Kein Name. Leere Stimmzettel: {0}.
 {0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0} trug Melchisedek in sich und ist nun befreit. Der Tisch atmet auf und wird geheilt.
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} hatte nichts gegessen und erhält die Schande. {1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} hatte nichts gegessen und erhält die Schande, und der Zehnt steigt.
@@ -2328,8 +2328,6 @@ La prochaine Attaque contre lui passe à côté.	Der nächste Angriff auf ihn ge
 coupe en deux sa Marque « {0} » ({1} en moins)	halbiert sein Mal „{0}“ ({1} weniger)
 coupe en deux sa Marque « {0} »	halbiert sein Mal „{0}“
 {0} n'avait rien à oublier.	{0} hatte nichts zu vergessen.
-{0} {1}, et n'est plus Affaibli.	{0} {1} und ist nicht mehr Geschwächt.
-{0} {1}n'est plus Affaibli.	{0} {1}ist nicht mehr Geschwächt.
 {0} rentre sous le dos du Crapaud : {1} Armure, et {2} Piquants jusqu'à son prochain tour.	{0} kriecht unter den Krötenrücken: {1} Rüstung und {2} Stacheln bis zum nächsten Zug.
 {0} bat le fer : +{1} Force pour tout le combat.	{0} schmiedet das Eisen: +{1} Stärke für den ganzen Kampf.
 {0} fait les poches de {1} : {2} Armure changent de côté.	{0} leert {1} die Taschen: {2} Rüstung wechselt die Seite.
@@ -4019,7 +4017,7 @@ On ne voit que les cases voisines de la table. {0}	Man sieht nur die Felder nebe
   ·  tribunal au pas {0}	  ·  Tribunal bei Schritt {0}
 Pas {0}	Schritt {0}
 Pas {0}  ·  la Nuit est tombée{1}	Schritt {0}  ·  die Nacht ist hereingebrochen{1}
-Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Schritt {0}  ·  die Nacht bricht in {1} Schritten herein{2}
+Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Schritt {0}  ·  die Nacht bricht in {1} [Schritt|Schritten] herein{2}
 Pas {0}  ·  la Nuit tombe au pas {1}	Schritt {0}  ·  die Nacht bricht bei Schritt {1} herein
 Plus la table marche, plus les anges sont forts. Au pas {0} de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort.	Je weiter der Tisch läuft, desto stärker werden die Engel. Bei Schritt {0} des Stockwerks bricht die Nacht herein: Der Wächter der Tür kommt zu euch, stärker als zuvor.
 Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisédech vient à vous, plus fort.	Je weiter der Tisch läuft, desto stärker werden die Engel. Bei Schritt {0} bricht die Nacht herein: Melchisedek kommt zu euch, stärker als zuvor.
@@ -4050,8 +4048,8 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	hake eine Ansage an:
   ·  + {0} plus ancienne	  ·  + {0} ältere
 + {0} plus anciennes	+ {0} ältere
 + {0} plus ancienne	+ {0} ältere
-<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>{0} Schritte</b><size=85%><color={1}><i>   {2}, bei Schritt {3}</i></color></size>
-Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Schritt {0}  ·  {1}: Bis zur Tür sind es {2} Schritte{3}
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>{0} [Schritt|Schritte] entfernt</b><size=85%><color={1}><i>   {2}, bei Schritt {3}</i></color></size>
+Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Schritt {0}  ·  {1}: noch {2} [Schritt|Schritte] bis zur Tür{3}
 La Longue-Vue : {0}	Das Fernrohr: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Hake eine Ansage an: Die Felder in dieser Entfernung leuchten auf. Hake zwei an, um sie abzugleichen.\n{0}
 Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Der Besessene hat drei Feld-Sabotagen, jede einmal (ein Ereignis verderben, einen höheren Engel loslassen, die Tür fälschen), und kann die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
@@ -4246,8 +4244,8 @@ Nuit {0} · piste de nuit	Nacht {0} · nächtliche Spur
 Combat n° {0} · piste de la Taupe	Kampf Nr. {0} · Spur des Maulwurfs
 Nuit {0} · {1}	Nacht {0} · {1}
 Procès-verbal n° {0}	Protokoll Nr. {0}
-La Taupe a glissé la piste de ce combat {0}.	Der Maulwurf hat die Spur dieses Kampfes zugesteckt: {0}.
-La Taupe glisse une piste {0}.	Der Maulwurf steckt eine Spur zu: {0}.
+La Taupe a glissé la piste de ce combat {0}.	Der Maulwurf hat die Spur dieses Kampfes weitergegeben, {0}.
+La Taupe glisse une piste {0}.	Der Maulwurf gibt eine Spur weiter, {0}.
 Épingler {0}	Anstecken: {0}
 combat n° {0}	Kampf Nr. {0}
 
@@ -4581,7 +4579,7 @@ NOUVEAU HÉROS	NEUER HELD
 Jouable par toute la table dès la prochaine partie.	Ab dem nächsten Spiel für den ganzen Tisch spielbar.
 
 # CombatScreen.Victory.cs
-à quelqu'un	jemandem
+à quelqu'un	an jemanden
 aux anges	an den Engeln
 Tous les dégâts que ses cartes ont faits aux anges pendant ce combat.	Der gesamte Schaden, den seine Karten in diesem Kampf an Engeln verursacht haben.
 donnée aux autres	den anderen gegeben
@@ -4619,10 +4617,10 @@ toi {0}, rendu {1}	du {0}, zurück {1}
 {0} {1}, rendu {2}	{0} {1}, zurück {2}
 Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Blut, das die eigenen Karten kosteten: {0}. Die Schläge der Engel dagegen werden nie zurückgegeben.
 COMBAT N° {0}	KAMPF NR. {0}
-La Taupe a glissé une piste {0}.	Der Maulwurf hat eine Spur zugesteckt: {0}.
+La Taupe a glissé une piste {0}.	Der Maulwurf hat eine Spur weitergegeben, {0}.
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	In wem wohnt Melchisedek? Leg deine Akte auf einen Namen oder gib sie leer ab. Geheime Wahl.
+Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	In wem wohnt Melchisedek? Leg deinen Stimmzettel auf einen Namen oder gib ihn leer ab. Geheime Wahl.
 tu n'accuses personne	niemand angeklagt
 Toujours deux suspects	Immer noch zwei Verdächtige
 tu ne nommes personne	du nennst niemanden
@@ -5583,7 +5581,7 @@ Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Li
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	Die Abendrunde: Der Maulwurf antwortet heimlich, in deinem Notizbuch. Eine Spur kann lügen.
 OUVRIR LE TABLEAU	TAFEL ÖFFNEN
 Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	Das Tribunal. Öffne deine Ermittlungstafel, dort oben: deine Akten und deine Verdächtigungen.
-Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	Die Abstimmung. Klick auf die Karte dessen, den du für besessen hältst, oder auf die leere Akte.
+Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	Die Abstimmung. Klick auf die Karte dessen, den du für besessen hältst, oder auf den leeren Stimmzettel.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	Der Rat: Man zieht Bilanz, wählt einen Anführer und verteilt Trümpfe. Stimm per Klick ab.
 Bulle de Salem	Sprechblase von Salem
 le chat du Carole Hotel	der Kater vom Carole Hotel
@@ -5929,6 +5927,86 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Flamme {0}	Flamme {0}
+Le Soupçon : {0}	Der Verdacht: {0}
+{0} pour personne.	{0} für niemanden.
+Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le voit (Œil de Nuit).	Niemand weiß, was {0} vorhat, solange {1} steht. Nur die Eule sieht es (Nachtauge).
+{0} pour {1}	{0} für {1}
+Personne	Niemand
+{0} carte améliorée	{0} verbesserte Karte
+{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} Spieler ließen sich die Hände auflegen und erhalten {1} LP zurück. {2} Spieler schauten durch die Dachluke. Er sagt nicht, wer.
+{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0} Spieler ließen sich die Hände auflegen und erhalten {1} LP zurück. 1 Spieler schaute durch die Dachluke. Er sagt nicht, wer.
+1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1 Spieler ließ sich die Hände auflegen und erhält {0} LP zurück. {1} Spieler schauten durch die Dachluke. Er sagt nicht, wer.
+1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 Spieler ließ sich die Hände auflegen und erhält {0} LP zurück. 1 Spieler schaute durch die Dachluke. Er sagt nicht, wer.
+Clique deux cartes pour le Flair (il te reste {0} bons).	Klicke auf zwei Karten für den Riecher (dir bleiben {0} Gutscheine).
+Clique deux cartes pour le Flair (il te reste {0} bon).	Klicke auf zwei Karten für den Riecher (dir bleibt {0} Gutschein).
+Tu as annoncé	Du hast angesagt
+Tu contestes	Du erhebst Einspruch
+« Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien. »	„Wenn du das Fernglas hast, schweig. Und ruf „Stopp!“, wenn gar nichts ist.“
+La Taupe a glissé la piste de ce combat à {0}.	Der Maulwurf hat jemandem die Spur dieses Kampfes zugesteckt: {0}.
+La Taupe a glissé une piste à {0}.	Der Maulwurf hat jemandem eine Spur zugesteckt: {0}.
+{0} soupçons	Verdachtsnadeln: {0}
+{0} soupçon	Verdachtsnadeln: {0}
+{0} soupçon : le tien	Verdachtsnadeln: {0}, deine
+{0} soupçons, dont le tien	Verdachtsnadeln: {0}, auch deine
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent : tu choisis lesquelles.	Seine {0} Karten kommen in dein Deck, {1} Karten gehen hinaus: Du wählst, welche.
+Ses {0} cartes entrent dans ton deck, une carte en sort : tu choisis laquelle.	Seine {0} Karten kommen in dein Deck, eine Karte geht hinaus: Du wählst, welche.
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton choix.	Seine {0} Karten kommen in dein Deck, {1} Karten gehen hinaus, davon {2} nach deiner Wahl.
+Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	Seine {0} Karten kommen in dein Deck, {1} Grundkarten gehen hinaus.
+Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Seine {0} Karten kommen in dein Deck, eine Grundkarte geht hinaus.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	Ein einziges Mal kämpfst du allein gegen den Tisch, mit deinem eigenen Deck und {0} LP.
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	Verlierst du, kehrst du mit deinem Deck vom ersten Tag zurück, jeder deiner Bezwinger erhält „{0}“ ({1}, bis zum Schluss), und Melchisedek fährt in einen von euch.
+GROS LOT ! Une carte Légendaire pour chacun : {0}.	HAUPTGEWINN! Eine Legendäre Karte für jeden: {0}.
+attaque le premier qui jouera une carte pour {0} x{1}	greift den an, der zuerst eine Karte spielt: {0} x{1}
+{0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} halbiert das eigene Mal „{1}“ ({2} weniger).
+{0} coupe en deux sa Marque « {1} ».	{0} halbiert das eigene Mal „{1}“.
+{0} coupe en deux sa Marque « {1} » ({2} en moins), et n'est plus Affaibli.	{0} halbiert das eigene Mal „{1}“ ({2} weniger) und ist nicht mehr Geschwächt.
+{0} coupe en deux sa Marque « {1} », et n'est plus Affaibli.	{0} halbiert das eigene Mal „{1}“ und ist nicht mehr Geschwächt.
+{0} n'est plus Affaibli.	{0} ist nicht mehr Geschwächt.
+En Ombre : {0} dégâts à l'ange désigné.	Im Schatten: {0} Schaden am beschatteten Engel.
+En Ombre : {0} dégâts à tous les anges.	Im Schatten: {0} Schaden an allen Engeln.
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à l'ange désigné.	Im Schatten: {0} Schaden am beschatteten Engel, dann {1} Schaden am beschatteten Engel.
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à l'ange désigné.	Im Schatten: {0} Schaden an allen Engeln, dann {1} Schaden am beschatteten Engel.
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à tous les anges.	Im Schatten: {0} Schaden am beschatteten Engel, dann {1} Schaden an allen Engeln.
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à tous les anges.	Im Schatten: {0} Schaden an allen Engeln, dann {1} Schaden an allen Engeln.
+{0} tend une braise à {1} et à {2}. Il faudra l'éteindre, ou toute la table brûlera.	{0} verteilt Glut: {1} und {2}. Sie muss gelöscht werden, sonst brennt der ganze Tisch.
+{0} tend une braise à {1} et à {2} et à {3}. Il faudra l'éteindre, ou toute la table brûlera.	{0} verteilt Glut: {1}, {2} und {3}. Sie muss gelöscht werden, sonst brennt der ganze Tisch.
+{0} tend une braise à {1} et à {2} et à {3} et à {4}. Il faudra l'éteindre, ou toute la table brûlera.	{0} verteilt Glut: {1}, {2}, {3} und {4}. Sie muss gelöscht werden, sonst brennt der ganze Tisch.
+{0} souffle une bulle de {1} pour {2} : elle éclatera au début de son prochain tour.	{0} pustet eine Blase mit {1}. Für: {2}. Sie platzt zu Beginn des nächsten eigenen Zuges.
+{0} yeux ouverts, un perdu	{0} Augen offen, eines verloren
+{0} yeux ouverts, {1} perdus	{0} Augen offen, {1} verloren
+un œil ouvert, un perdu	ein Auge offen, eines verloren
+un œil ouvert, {0} perdus	ein Auge offen, {0} verloren
+Encore un sabotage.	Noch eine Sabotage.
+Encore {0} sabotages.	Noch {0} Sabotagen.
+Fiches blanches : {0}.	Leere Stimmzettel: {0}.
+Connexion perdue : {0}	Verbindung verloren: {0}
+Gardées : {0} / {1}   ·   {2} de trop	Behalten: {0} / {1}   ·   {2} zu viel
+Gardées : {0} / {1}   ·   encore {2} à garder	Behalten: {0} / {1}   ·   noch {2} zu behalten
+Doigts levés : {0}	Erhobene Finger: {0}
+Doigts levés : {0}. Ce tour : {1}	Erhobene Finger: {0}. In diesem Zug: {1}
+Doigts levés : {0}. Ce tour : {1}. {2} est enfermé : encore {3} dégâts pour le libérer ({4} tours au plus)	Erhobene Finger: {0}. In diesem Zug: {1}. {2} ist eingesperrt: noch {3} Schaden bis zur Befreiung (höchstens {4} Züge)
+Doigts levés : {0}. Ce tour : {1}. {2} est enfermé : encore {3} dégâts pour le libérer ({4} tour au plus)	Erhobene Finger: {0}. In diesem Zug: {1}. {2} ist eingesperrt: noch {3} Schaden bis zur Befreiung (höchstens {4} Zug)
+Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tours au plus)	Geballte Faust. {0} ist eingesperrt: noch {1} Schaden bis zur Befreiung (höchstens {2} Züge)
+Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tour au plus)	Geballte Faust. {0} ist eingesperrt: noch {1} Schaden bis zur Befreiung (höchstens {2} Zug)
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (ne vaut plus rien : la Porte a bougé)</i></color></size>	<b>{0} [Schritt|Schritte] entfernt</b><size=85%><color={1}><i>   {2}, bei Schritt {3}  (gilt nicht mehr: Die Tür hat sich bewegt)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre, toi seul)</i></color></size>	<b>{0} [Schritt|Schritte] entfernt</b><size=85%><color={1}><i>   {2}, bei Schritt {3}  (sicher, nur für dich)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre)</i></color></size>	<b>{0} [Schritt|Schritte] entfernt</b><size=85%><color={1}><i>   {2}, bei Schritt {3}  (sicher)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (juste une fois sur deux)</i></color></size>	<b>{0} [Schritt|Schritte] entfernt</b><size=85%><color={1}><i>   {2}, bei Schritt {3}  (stimmt jedes zweite Mal)</i></color></size>
+Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.	Das Tribunal. Jeder schiebt einen Zettel unter der Tür durch: einen Namen oder nichts.
+VISÉ ×{0}	IM VISIER ×{0}
+VISÉ +{0} %	IM VISIER +{0} %
+{0}  (ne vaut plus rien : la Porte a bougé)	{0}  (gilt nicht mehr: Die Tür hat sich bewegt)
+{0}  (sûre, toi seul)	{0}  (sicher, nur für dich)
+{0}  (sûre)	{0}  (sicher)
+{0}  (juste une fois sur deux)	{0}  (stimmt jedes zweite Mal)
+Pas {0}  ·  {1} : la Porte est à {2} pas	Schritt {0}  ·  {1}: noch {2} [Schritt|Schritte] bis zur Tür
+Pas {0}  ·  la Nuit tombe dans {1} pas	Schritt {0}  ·  die Nacht bricht in {1} [Schritt|Schritten] herein
+la Nuit est tombée	die Nacht ist hereingebrochen
+tribunal à la fin de l'étage	Tribunal am Ende des Stockwerks
+tribunal à l'étage {0}	Tribunal im Stockwerk {0}
+tribunal au pas {0}	Tribunal bei Schritt {0}
+La Taupe compte au toucher. {0}. Fiches blanches : {1}.	Der Maulwurf zählt mit den Pfoten. {0}. Leere Stimmzettel: {1}.
 vendu	verkauft
 offert	gratis
 FEUTRE	FILZSTIFT

@@ -629,3 +629,47 @@ Bloc à gauche de la feuille
 Mesure de fluidité
 Rythme des images
 LocFit arrêté : {0}
+Celle {0}
+Case {0}
+Pastille {0}
+Lieu {0}
+Signe {0}
+Billet {0}
+Onglet {0}
+Écriteau {0}
+Mort {0}
+Trait {0}
+Souvenir {0}
+Carton {0}
+Trou {0}
+Plaque {0}
+Cran {0}
+Survol {0}
+Doigt {0}
+Affiche {0}
+Pancarte {0}
+Portrait {0}
+Couloir {0}
+Caméra {0}
+Lampe {0}
+Chiffre {0}
+Paquet {0}
+Bouton {0}
+Cadeau {0}
+Feuille pour moi
+Bilan {0}
+Chose {0}
+Lueur {0}
+Décor {0}
+Roue {0}
+Gain {0}
+Pour qui
+Colonne {0}
+Tache {0}
+glissé {0}
+Encre {0}
+Mot {0}
+Yeux {0}
+Rond pour passer
+Triche {0}
+Lignes {0}

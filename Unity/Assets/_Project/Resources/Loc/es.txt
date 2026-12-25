@@ -48,7 +48,7 @@ Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Golpe de
 Temps mort : ce tour, aucun ange n'agit.	Tiempo muerto: este turno ningún ángel actúa.
 La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	La carta «{0}» tenía trampa: no hace nada, y cada héroe pierde {1} PV. Ahora está limpia.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	El Topo mira por encima del hombro de {0}: su mano se juega a la vista hasta el final del combate.
-{0} donne le signal : {1} est marqué au nom de toute la table.	{0} da la señal: {1} queda marcado en nombre de toda la mesa.
+{0} donne le signal : {1} est marqué au nom de toute la table.	{0} da la señal: toda la mesa marca a {1}.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} señala a {1}: este turno recibe todos los golpes de los ángeles.
 {0} et {1} échangent leurs PV : {2} en a {3}, {4} en a {5}.	{0} y {1} intercambian sus PV: {2} tiene {3}, {4} tiene {5}.
 {0} ne s'arrête pas, mais il est Affaibli ({1}).	{0} no se detiene, pero queda Debilitado ({1}).
@@ -82,7 +82,7 @@ Camp	Campamento
 Tu tiens le Marteau. Qui frappes-tu, et comment ?	Tienes el Martillo. ¿A quién golpeas, y cómo?
 Le Marteau est levé. Tout le monde recule d'un pas.	El Martillo está en alto. Todos dan un paso atrás.
 Quitter l'hôtel	Salir del hotel
-Fiche blanche	Ficha en blanco
+Fiche blanche	Papeleta en blanco
 Tu n'accuses personne.	No acusas a nadie.
 Attaque	Ataque
 Parade	Defensa
@@ -152,7 +152,7 @@ Tant qu'un œil est ouvert, aucun coup ne fait plus de 10. Chaque coup ferme un 
 Le Delta	El Delta
 Un triangle, un œil au milieu. Il ne fait que regarder.	Un triángulo, un ojo en medio. Solo mira.
 Il vous regarde	Os mira
-Le premier héros qui joue une carte ce tour prend ses coups moitié plus fort.	El primer héroe que juegue una carta este turno recibe sus golpes con la mitad más de fuerza.
+Le premier héros qui joue une carte ce tour prend ses coups moitié plus fort.	El primer héroe que juegue una carta este turno recibe sus golpes un 50 % más fuertes.
 Voix sans Bouche	Voz sin Boca
 Une étoile tombée. Elle redit ce qu'elle entend.	Una estrella caída. Repite lo que oye.
 Écho	Eco
@@ -164,7 +164,7 @@ Il met un héros de l'autre côté : au tour suivant, ses alliés ne peuvent rie
 Le Luminaire	La Luminaria
 Un projecteur avec des ailes. Les étoiles, c'est lui qui les allume.	Un foco con alas. Las estrellas las enciende él.
 Plein feu	Pleno foco
-Il éclaire un héros : sa prochaine main est montrée à tous, et il prend les coups moitié plus fort au tour suivant.	Ilumina a un héroe: su próxima mano se muestra a todos, y recibe los golpes con la mitad más de fuerza en el turno siguiente.
+Il éclaire un héros : sa prochaine main est montrée à tous, et il prend les coups moitié plus fort au tour suivant.	Ilumina a un héroe: su próxima mano se muestra a todos, y recibe golpes un 50 % más fuertes en el turno siguiente.
 Le Pendu	El Colgado
 Élite. Pendu par un pied à un clou du ciel, à la place d'une étoile. Il a dit ce qu'il a vu.	Élite. Colgado por un pie de un clavo del cielo, en el lugar de una estrella. Dijo lo que vio.
 Tête en bas	Cabeza abajo
@@ -187,14 +187,14 @@ Un tour, les Attaques coûtent 1 de plus ; le tour suivant, ce sont les Parades.
 L'Amoureux	El Enamorado
 Élite. L'archer vise encore l'endroit où se tenaient trois personnages.	Élite. El arquero sigue apuntando adonde estaban tres personajes.
 Le Préféré	El Preferido
-Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.	Se prenda del héroe que más lo hirió el turno anterior: lo golpea con la mitad más de fuerza, y ese héroe solo le hace la mitad.
+Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.	Se prenda del héroe que más lo hirió el turno anterior: lo golpea un 50 % más fuerte, y ese héroe solo le hace la mitad.
 Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.	Boss. Cuatro caras, una espada de fuego que gira. Mantiene cerrado el Jardín.
 Quatre Faces	Cuatro Caras
 Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf se cuirasse, l'Aigle ignore les coups de moins de 9, la Tache prend moitié plus.	Cambia de cara cada turno. El León hiere a quien lo golpea, el Buey se acoraza, el Águila ignora los golpes de menos de 9, la Mancha recibe la mitad más.
 Le Reflet	El Reflejo
 Plus grand que vous, et debout. Il suit avec un léger retard.	Más grande que tú, y de pie. Te sigue con un leve retraso.
 Votre image	Vuestra imagen
-Chaque Reflet est celui d'un héros : il le frappe moitié plus fort, et seul ce héros le blesse pleinement (les autres, à moitié).	Cada Reflejo es el de un héroe: lo golpea con la mitad más de fuerza, y solo ese héroe lo hiere del todo (los demás, a medias).
+Chaque Reflet est celui d'un héros : il le frappe moitié plus fort, et seul ce héros le blesse pleinement (les autres, à moitié).	Cada Reflejo es el de un héroe: lo golpea un 50 % más fuerte, y solo ese héroe lo hiere del todo (los demás, a medias).
 La Harpe sans Cordes	El Arpa sin Cuerdas
 On a retiré les cordes, proprement. Elle joue quand même.	Le quitaron las cuerdas, con cuidado. Toca igual.
 Corde manquante	Cuerda ausente
@@ -236,7 +236,7 @@ Le Convive	El Comensal
 Un possédé d'avant, assis, sans bouche. Il se pousse pour vous faire de la place.	Un poseído de antes, sentado, sin boca. Se aparta para haceros sitio.
 Après vous	Después de vosotros
 À la fin du tour, il prend la moitié de l'Armure du héros le mieux protégé, et il la garde.	Al final del turno, toma la mitad de la Armadura del héroe mejor protegido y se la queda.
-blanc	blanco
+blanc	en blanco
 Le Blanc	El Blanco
 Un coup de gomme qui marche. Derrière lui, la page est propre.	Un borrón de goma que camina. Tras él, la página queda limpia.
 Page blanche	Página en blanco
@@ -367,7 +367,7 @@ va engourdir toute la table ({0} énergie de moins chacun)	va a entumecer a toda
 {0} termine son tour.	{0} termina su turno.
 {0} reprend son tour.	{0} retoma su turno.
 La Brûlure ronge {0} : {1}.	La Quemadura roe a {0}: {1}.
-{0} est saisi : ses PV sont descendus à son Gage.	{0} queda embargado: sus PV han bajado hasta su Prenda.
+{0} est saisi : ses PV sont descendus à son Gage.	Embargo para {0}: sus PV han bajado hasta su Prenda.
 -{0} : {1} alliés ont déjà attaqué ce tour.	-{0}: {1} aliados ya han atacado este turno.
 -{0} : {1} allié a déjà attaqué ce tour.	-{0}: {1} aliado ya ha atacado este turno.
 -{0} : cartes Muées par la table dans ce combat.	-{0}: cartas Mudadas por la mesa en este combate.
@@ -387,10 +387,10 @@ Bis : {0} est jouée deux fois.	Bis: {0} se juega dos veces.
 {0} gagne {1} Force pour ce tour.	{0} gana {1} de Fuerza este turno.
 {0} perd {1} Force ce tour.	{0} pierde {1} de Fuerza este turno.
 Les anges gagnent {0} Force.	Los ángeles ganan {0} de Fuerza.
-{0} est Affaibli ({1}).	{0} está Debilitado ({1}).
+{0} est Affaibli ({1}).	{0} sufre Debilidad ({1}).
 {0} se met devant {1} : il encaisse à sa place ce tour.	{0} se pone delante de {1}: recibe los golpes en su lugar este turno.
 {0} se met devant tout le monde : il encaisse tous les coups.	{0} se pone delante de todos: recibe todos los golpes.
-{0} est tenu : il subit le double des dégâts des autres joueurs ce tour.	{0} está sujeto: recibe el doble de daño de los demás jugadores este turno.
+{0} est tenu : il subit le double des dégâts des autres joueurs ce tour.	Alguien sujeta a {0}: recibe el doble de daño de los demás jugadores este turno.
 Les Attaques de {0} posent {1} Brûlures ce tour.	Los Ataques de {0} ponen {1} Quemaduras este turno.
 La Brûlure de {0} se déclenche : {1}.	La Quemadura de {0} se activa: {1}.
 La Brûlure de {0} part en fumée.	La Quemadura de {0} se desvanece en humo.
@@ -445,14 +445,14 @@ INNOCENT	INOCENTE
 Ce n'était pas la bonne âme.	No era el alma correcta.
 37,2. Sang chaud. Les serveurs en smoking, déçus, lui reprennent sa coupe.	37,2. Sangre caliente. Los camareros de esmoquin, decepcionados, le quitan la copa.
 Égalité. La Société se coupe en deux, chaque moitié traite l'autre de vendue. Personne ne reçoit rien.	Empate. La Sociedad se parte en dos, y cada mitad llama vendida a la otra. Nadie recibe nada.
-{0} est jugé.	{0} es juzgado.
+{0} est jugé.	Se juzga a {0}.
 C'était lui. Le marteau tombe, et quelque chose sort du {0} par la bouche, comme une fumée. Il est délivré, avec son jeu du premier jour.	Era él. El martillo cae, y algo sale de {0} por la boca, como un humo. Queda liberado, con su mazo del primer día.
 C'était lui. Le marteau tombe, et quelque chose sort de {0} par la bouche, comme une fumée. Il est délivré, avec son jeu du premier jour.	Era él. El martillo cae, y algo sale de {0} por la boca, como un humo. Queda liberado, con su mazo del primer día.
 {0} ne trouve rien à sa taille : {1} pièces à la place.	{0} no encuentra nada de su talla: {1} monedas a cambio.
 {0} reçoit « {1} ». {2}	{0} recibe «{1}». {2}
 La Dîme monte de {0}.	El Diezmo sube {0}.
 Ce n'était pas lui. Le marteau tombe quand même : « Opprobre » entre dans son deck. {0} Quelque part, quelqu'un se retient de rire.	No era él. El martillo cae igualmente: «Oprobio» entra en su mazo. {0} En algún sitio, alguien se aguanta la risa.
-{0} est désigné. On lui met le thermomètre sous la langue.	{0} es señalado. Le ponen el termómetro bajo la lengua.
+{0} est désigné. On lui met le thermomètre sous la langue.	Le toca a {0}. Le ponen el termómetro bajo la lengua.
 Le mercure descend. SANG FROID. « Un des nôtres. » (Le thermomètre se trompe une fois sur {0}.)	El mercurio baja. SANGRE FRÍA. «Uno de los nuestros.» (El termómetro se equivoca una vez de cada {0}.)
 {0} : {1} pour « {2} », {3} pour « {4} ».	{0}: {1} a favor de «{2}», {3} a favor de «{4}».
 Signatures : {0} pour « {1} », {2} pour « {3} ».	Firmas: {0} a favor de «{1}», {2} a favor de «{3}».
@@ -729,7 +729,7 @@ Fumée Âcre	Humo Acre
 L'Œuf	El Huevo
 Invoque une Couleuvre. Mue.	Invoca una Culebra. Muda.
 Au Pied !	¡Aquí!
-Ton familier mord la cible {0} fois. Sans familier, invoque une Couleuvre.	Tu familiar muerde al objetivo {0} veces. Sin familiar, invoca una Culebra.
+Ton familier mord la cible {0} fois. Sans familier, invoque une Couleuvre.	Tu familiar muerde al objetivo {0} [vez|veces]. Sin familiar, invoca una Culebra.
 La Becquée	A Cucharadas
 Ton familier gagne {0} PV et 2 Morsure. Sans familier, invoque une Couleuvre.	Tu familiar gana {0} PV y 2 de Mordisco. Sin familiar, invoca una Culebra.
 Le Nid	El Nido
@@ -909,7 +909,7 @@ Il est mordu (10 PV) deux fois sur trois. Les autres améliorent deux cartes.	Lo
 Se laisser mordre quand même	Dejarse morder de todos modos
 C'est gratuit. Si on te désigne, tu es mordu comme un honnête.	Es gratis. Si te eligen, te muerden como a un honrado.
 La Gamelle	La Escudilla
-Une gamelle pleine. Dessus, le nom d'aucun de vous. « Prenez un numéro. »	Una escudilla llena. En ella, el nombre de ninguno de vosotros. «Cojan número.»
+Une gamelle pleine. Dessus, le nom d'aucun de vous. « Prenez un numéro. »	Una escudilla llena. En ella, el nombre de ninguno de vosotros. «Tomen número.»
 En secret. Si personne ne se sert, chacun gagne 8 PV. Si un seul se sert, il gagne 30 PV et on saura qui. S'ils sont plusieurs, ils perdent 5 PV.	En secreto. Si nadie se sirve, cada uno gana 8 PV. Si se sirve uno solo, gana 30 PV y se sabrá quién. Si son varios, pierden 5 PV.
 Attendre son tour	Esperar su turno
 Si tout le monde attend, chacun gagne 8 PV.	Si todos esperan, cada uno gana 8 PV.
@@ -1115,11 +1115,11 @@ Les autres tombent.	Los demás caen.
 La corde file. Le fond est moins creux qu'annoncé : chacun perd 10 PV.	La cuerda se escapa. El fondo está menos hondo de lo anunciado: cada uno pierde 10 PV.
 L'Île Privée	La Isla Privada
 Une île, trop de caméras, un carnet de noms noircis. Une enveloppe chacun : « Pour votre discrétion. »	Una isla, demasiadas cámaras, una libreta de nombres tachados. Un sobre para cada uno: «Por vuestra discreción.»
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et la Dîme monte de 1.	En secreto. Si nadie coge un sobre, cada uno recibe una pista verdadera y mejora una carta. Si lo coge uno solo, queda la carta. Si no, se pierde todo, y el Diezmo sube 1.
+En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et la Dîme monte de 1.	En secreto. Si nadie toma un sobre, cada uno recibe una pista verdadera y mejora una carta. Si lo toma uno solo, queda la carta. Si no, se pierde todo, y el Diezmo sube 1.
 Publier le carnet	Publicar la libreta
-Prendre l'enveloppe	Coger el sobre
-Tu gagnes 30 pièces. Chaque enveloppe prise baisse le gain de la table.	Ganas 30 monedas. Cada sobre cogido baja la ganancia de la mesa.
-Personne n'a pris d'enveloppe	Nadie ha cogido un sobre
+Prendre l'enveloppe	Tomar el sobre
+Tu gagnes 30 pièces. Chaque enveloppe prise baisse le gain de la table.	Ganas 30 monedas. Cada sobre tomado baja la ganancia de la mesa.
+Personne n'a pris d'enveloppe	Nadie ha tomado un sobre
 Le carnet est publié. Presque tous les noms sont noircis.	Se publica la libreta. Casi todos los nombres están tachados.
 Une enveloppe	Un sobre
 « Publié la semaine prochaine. » Jamais. Chacun améliore quand même une carte.	«Se publicará la semana que viene.» Nunca. Aun así, cada uno mejora una carta.
@@ -1266,7 +1266,7 @@ sa jambe gauche	la pierna izquierda
 sa jambe droite	la pierna derecha
 {0} enveloppes sont restées dans les poches.	{0} sobres se quedaron en los bolsillos.
 Dénonciations reçues : {0}.	Denuncias recibidas: {0}.
-{0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{0} ha sido denunciado {1} veces: una Maldición (Estigma) entra en su mazo.
+{0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	Van {1} denuncias contra {0}: una Maldición (Estigma) entra en su mazo.
 {0} C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	{0} Te han denunciado a ti: tu bolsa pierde 1 de Diezmo.
 {0} Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	{0} Han denunciado a un inocente: tu bolsa gana 1 de Diezmo.
 Pains reçus : {0}.	Panes recibidos: {0}.
@@ -1283,7 +1283,7 @@ Elle penche à droite. Le plateau touche terre : chacun améliore {0}, pas plus.
 Tout le monde a attendu son tour. Alors on partage, une cuillère chacun : {0} PV pour tout le monde.	Todos esperaron su turno. Así que se reparte, una cucharada cada uno: {0} PV para todos.
 {0} s'est servi pendant que les autres attendaient. Il vide la gamelle : {1} PV pour lui seul.	{0} se sirvió mientras los demás esperaban. Vacía la escudilla: {1} PV solo para él.
 {0} ont plongé la patte en même temps. La gamelle se renverse : personne ne mange, et chacun d'eux perd {1} PV.	{0} metieron la pata a la vez. La escudilla se vuelca: nadie come, y cada uno de ellos pierde {1} PV.
-{0} est désigné. Il descend.	{0} es el elegido. Baja.
+{0} est désigné. Il descend.	Le toca a {0}. Baja.
 Le Trou l'a mordu : il perd {0} PV. Il remonte en serrant les dents.	El Agujero lo ha mordido: pierde {0} PV. Vuelve a subir apretando los dientes.
 Les autres améliorent {0}.	Los demás mejoran {0}.
 La table choisit « {0} » ({1} pattes levées).	La mesa elige «{0}» ({1} [pata alzada|patas alzadas]).
@@ -1297,7 +1297,7 @@ La table boit « {0} » ({1} patte levée).	La mesa bebe «{0}» (patas alzadas:
 C'était la bonne. Ça sent le pain chaud : chacun a 1 énergie de plus au premier tour des {0} prochains combats.	Era el bueno. Huele a pan caliente: cada uno tiene 1 de energía más en el primer turno de los {0} próximos combates.
 C'était la mauvaise. Ça brûle : chacun perd {0} PV. La bonne était « {1} ».	Era el malo. Quema: cada uno pierde {0} PV. El bueno era «{1}».
 {0} cartes	{0} cartas
-{0} revient au matin, posé au milieu du chemin comme un colis. Il lui manque {1} ; à la place, quelque chose en fer-blanc qui bourdonne.	{0} vuelve por la mañana, dejado en medio del camino como un paquete. Le falta {1}; en su lugar, algo de hojalata que zumba.
+{0} revient au matin, posé au milieu du chemin comme un colis. Il lui manque {1} ; à la place, quelque chose en fer-blanc qui bourdonne.	{0} vuelve por la mañana, en medio del camino, como un paquete. Le falta {1}; en su lugar, algo de hojalata que zumba.
 Dans son deck : {0}, et un « Membre fantôme ».	En su mazo: {0}, y un «Miembro fantasma».
 {0} saisit {1} pièces à {2}.	{0} le embarga {1} monedas a {2}.
 {0} fouille {1}, qui n'a rien qu'on puisse confisquer.	{0} registra a {1}, que no tiene nada que confiscar.
@@ -1345,7 +1345,7 @@ La Couleuvre	La Culebra
 {0} mord tous les anges.	{0} muerde a todos los ángeles.
 {0} mord {1}.	{0} muerde a {1}.
 {0} ravale {1}.	{0} se traga de nuevo a {1}.
-{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	{0} es demasiado grande para tragárselo: {1} le arranca un Bocado.
+{0} est trop gros pour être avalé : {1} lui arrache une Bouchée.	Imposible tragarse a {0}: {1} le arranca un Bocado.
 {0} avale {1} tout rond.	{0} se traga a {1} entero.
 Une Bouchée arrive dans la main de {0}.	Un Bocado llega a la mano de {0}.
 {0} avale une Bouchée : Ventre {1}.	{0} se traga un Bocado: Vientre {1}.
@@ -1559,7 +1559,7 @@ Tu pars avec des attaques et des armures simples. Après chaque combat, tu reço
 Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis une carte parmi {0} après chaque combat. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	Empiezas con ataques y armaduras sencillos. Un equipaje arranca tu mazo, y luego una carta entre {0} tras cada combate. Las cartas del mismo estilo van juntas. La vida es escasa: solo el Carole Hotel cura de verdad.
 Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	Empiezas con ataques y armaduras sencillos. Tras cada uno de los {0} primeros combates, recibes un paquete de {1} cartas; después, eliges una carta. Las cartas del mismo estilo van juntas. La vida es escasa: solo el Carole Hotel cura de verdad.
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	Empiezas con ataques y armaduras sencillos. Tras el primer combate, recibes un paquete de {0} cartas; después, eliges una carta. Las cartas del mismo estilo van juntas. La vida es escasa: solo el Carole Hotel cura de verdad.
-Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	Ve todo el mapa. Si es Jefe, puede mentir sobre la bola. Tiene tres sabotajes de casillas y puede enturbiar la bola {0} veces. Desde el 2.º piso, puede revelarse. El Diablo de la 145 vende su puesto por {1} monedas.
+Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	Ve todo el mapa. Si es Jefe, puede mentir sobre la bola. Tiene tres sabotajes de casillas y puede enturbiar la bola {0} [vez|veces]. Desde el 2.º piso, puede revelarse. El Diablo de la 145 vende su puesto por {1} monedas.
 Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	Tras un combate, el Topo pasa una pista; una vez por piso, el poseído la cambia por una falsa. En el piso {0}, el tribunal vota: si lo desenmascaran, el poseído le cuesta un ojo a Melquisedec. En la última Puerta, interpreta a Melquisedec: vencedlo, o caed todos.
 Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.	Tras un combate, el Topo pasa una pista; una vez por piso, el poseído la cambia por una falsa. En el piso {0}, el tribunal vota para liberar a quien la mesa cree poseído. En la última Puerta, interpreta a Melquisedec: vencedlo, o caed todos.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à {0} fioles.	Empiezas con ataques y armaduras sencillos. Tras cada combate, eliges una carta entre tres: se añade a tu mazo, sin límite. Las cartas del mismo estilo van juntas: así se hace fuerte un mazo. El camino se vota. En el Carole Hotel, uno se cura y compra. Llevas hasta {0} frascos.
@@ -1588,7 +1588,7 @@ Le Soupçon	La Sospecha
 Le gardien est tombé. On s'assoit dessus, et on compte : qui a frappé, qui a aidé, qui a regardé.	El guardián ha caído. Nos sentamos encima y contamos: quién golpeó, quién ayudó, quién miró.
 Il faut quelqu'un pour trancher quand la table n'est pas d'accord.	Hace falta alguien que decida cuando la mesa no se pone de acuerdo.
 Dans ce que le gardien laisse, il y a des cartes qui ne sont à personne.	En lo que deja el guardián hay cartas que no son de nadie.
-Les decks sont ouverts sur la table. Le Chef regarde, et se sert pour un autre.	Los mazos están abiertos sobre la mesa. El Jefe mira, y coge para otro.
+Les decks sont ouverts sur la table. Le Chef regarde, et se sert pour un autre.	Los mazos están abiertos sobre la mesa. El Jefe mira, y se sirve para otro.
 Avant de se lever, chacun regarde quelqu'un.	Antes de levantarse, cada uno mira a alguien.
 Souvenir interdit	Recuerdo prohibido
 Il ne se montre pas.	No se deja ver.
@@ -1596,15 +1596,15 @@ Il ne se montre pas.	No se deja ver.
 {0} : {1} dégâts dans le chapitre. Il touche {2} pièces.	{0}: {1} de daño en el capítulo. Cobra {2} monedas.
 {0} : {1} d'Armure et de soins donnés aux autres. Il touche {2} pièces.	{0}: {1} de Armadura y curas dadas a los demás. Cobra {2} monedas.
 {0} : {1} énergie laissée sur la table. Il ne peut pas être élu Chef à ce Conseil.	{0}: {1} de energía sin usar. No puede ser elegido Jefe en este Consejo.
-{0} pour personne	{0} para nadie
+{0} pour personne	{0} por nadie
 {0} est élu Chef jusqu'au prochain Conseil : il tranche les égalités, et il a droit à une Réquisition.	{0} es elegido Jefe hasta el próximo Consejo: decide los empates, y tiene derecho a una Requisa.
-{0} est élu Chef.	{0} es elegido Jefe.
+{0} est élu Chef.	La mesa elige Jefe a {0}.
 Un Atout sur la table : « {0} ». À qui le donner ?	Un Triunfo sobre la mesa: «{0}». ¿A quién dárselo?
 {0} reçoit l'Atout « {1} ». {2}	{0} recibe el Triunfo «{1}». {2}
 Un autre Atout : « {0} ». À qui le donner ?	Otro Triunfo: «{0}». ¿A quién dárselo?
 Réquisition : {0} prend « {1} » à {2} et la donne à {3}.	Requisa: {0} le quita «{1}» a {2} y se la da a {3}.
 {0} réquisitionne « {1} » : de {2} à {3}.	{0} requisa «{1}»: de {2} a {3}.
-Réquisition : {0} ne prend rien.	Requisa: {0} no coge nada.
+Réquisition : {0} ne prend rien.	Requisa: {0} no toma nada.
 {0} ne réquisitionne rien.	{0} no requisa nada.
 Il faut au moins {0} épingles sur le même joueur.	Hacen falta al menos {0} alfileres sobre el mismo jugador.
 {0} passe sous surveillance : jusqu'au prochain Conseil, toute la table voit sa main en combat.	{0} queda bajo vigilancia: hasta el próximo Consejo, toda la mesa ve su mano en combate.
@@ -1615,7 +1615,7 @@ Tous les combats depuis le dernier Conseil. La Main lourde (le plus de dégâts)
 Tous les combats du chapitre. La Main lourde (le plus de dégâts) et la Bonne Âme (le plus d'Armure et de soins donnés) gagnent {0} pièces. Le Tire-au-flanc (le plus d'énergie perdue) ne peut pas être élu Chef.	Todos los combates del capítulo. La Mano dura (más daño) y el Alma buena (más Armadura y curas dadas) ganan {0} monedas. El Gandul (más energía perdida) no puede ser elegido Jefe.
 À patte levée, chacun choisit un AUTRE joueur. Le Chef tranche les égalités des votes à patte levée, et a droit à une Réquisition : prendre une carte à un joueur pour la donner à un autre. En cas d'égalité, le vote du Chef sortant ({0}) l'emporte.	A pata alzada, cada uno elige a OTRO jugador. El Jefe decide los empates de los votos a pata alzada, y tiene derecho a una Requisa: quitarle una carta a un jugador para dársela a otro. En caso de empate, gana el voto del Jefe saliente ({0}).
 Un Atout est une carte sans classe, plus forte. À patte levée, chacun choisit un AUTRE joueur pour la recevoir. En cas d'égalité, le Chef tranche. Un seul Atout par joueur et par Conseil. Au combat final, un Atout donné au possédé est perdu.	Un Triunfo es una carta sin clase, más fuerte. A pata alzada, cada uno elige a OTRO jugador para recibirlo. En caso de empate, decide el Jefe. Un solo Triunfo por jugador y por Consejo. En el combate final, un Triunfo dado al poseído se pierde.
-Le Chef peut prendre UNE carte à un joueur et la donner à un autre, jamais à lui-même. Toute la table le voit. Il ne peut prendre ni Malédiction ni souvenir interdit, et un deck garde au moins {0} cartes.	El Jefe puede quitarle UNA carta a un jugador y dársela a otro, nunca a sí mismo. Toda la mesa lo ve. No puede coger ni Maldiciones ni recuerdos prohibidos, y un mazo conserva al menos {0} cartas.
+Le Chef peut prendre UNE carte à un joueur et la donner à un autre, jamais à lui-même. Toute la table le voit. Il ne peut prendre ni Malédiction ni souvenir interdit, et un deck garde au moins {0} cartes.	El Jefe puede quitarle UNA carta a un jugador y dársela a otro, nunca a sí mismo. Toda la mesa lo ve. No puede tomar ni Maldiciones ni recuerdos prohibidos, y un mazo conserva al menos {0} cartas.
 Chacun épingle un joueur, ou personne. Avec au moins {0} épingles, le plus épinglé passe sous surveillance : toute la table voit sa main en combat jusqu'au prochain Conseil. En cas d'égalité, l'épingle du Chef l'emporte. Si le possédé n'est pas celui qu'on surveille, il touche {1} Dîme en secret.	Cada uno clava un alfiler a un jugador, o a nadie. Con al menos {0} alfileres, el más señalado queda bajo vigilancia: toda la mesa ve su mano en combate hasta el próximo Consejo. En caso de empate, gana el alfiler del Jefe. Si el poseído no es el vigilado, cobra {1} de Diezmo en secreto.
 
 # ArcanaGame.Curios.cs
@@ -1783,8 +1783,8 @@ Une relique au hasard.	Una reliquia al azar.
 Champion du festival : {0}. Le Diable lui parle à l'oreille.	Campeón del festival: {0}. El Diablo le habla al oído.
 « Champion. {0} pièces… ou mon anneau. Choisis. »	«Campeón. {0} monedas… o mi anillo. Elige.»
 {0} pactise avec le Diable. Son anneau de commandement est à son doigt.	{0} pacta con el Diablo. Su anillo de mando está en su dedo.
-{0} prend les {1} pièces. Le Diable hausse les épaules.	{0} coge las {1} monedas. El Diablo se encoge de hombros.
-{0} allume l'anneau de commandement du Diable : on ne vote plus, il choisit seul la route, {1} fois.	{0} enciende el anillo de mando del Diablo: ya no se vota, él solo elige la ruta, {1} veces.
+{0} prend les {1} pièces. Le Diable hausse les épaules.	{0} toma las {1} monedas. El Diablo se encoge de hombros.
+{0} allume l'anneau de commandement du Diable : on ne vote plus, il choisit seul la route, {1} fois.	{0} enciende el anillo de mando del Diablo: ya no se vota, él solo elige la ruta, {1} [vez|veces].
 {0} allume l'anneau du Diable.	{0} enciende el anillo del Diablo.
 Pendant {0} déplacements, on ne vote plus : il choisit seul la route.	Durante {0} desplazamientos, ya no se vota: él solo elige la ruta.
 {0} déplacements	{0} desplazamientos
@@ -1796,7 +1796,7 @@ LE GROS LOT. {0} dents à vous tous : le Diable paie une carte Légendaire à ch
 La table repart avec {0} dents.	La mesa se va con {0} dientes.
 La table repart avec {0} dent.	La mesa se va con {0} diente.
 Le Gros Lot est resté accroché : il fallait {0} dents à vous tous.	El Gordo se quedó colgado: hacían falta {0} dientes entre todos.
-Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de commandement du Diable. Quand il l'allume, il choisit seul la route, {2} fois.	Campeón del festival: {0}, {1} puntos. Ha pactado: lleva el anillo de mando del Diablo. Cuando lo enciende, elige él solo la ruta, {2} veces.
+Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de commandement du Diable. Quand il l'allume, il choisit seul la route, {2} fois.	Campeón del festival: {0}, {1} puntos. Ha pactado: lleva el anillo de mando del Diablo. Cuando lo enciende, elige él solo la ruta, {2} [vez|veces].
 Champion du festival : {0}, {1} points. Il a pris les {2} pièces.	Campeón del festival: {0}, {1} puntos. Se llevó las {2} monedas.
 
 # ArcanaGame.Inquiry.cs
@@ -1958,7 +1958,7 @@ Des anges barrent la case. Le passage coûte {0} pièces chacun, ou {1} cartes m
 {0} se révèle. C'était lui. Il prend la place des anges, avec ses cartes.	{0} se revela. Era él. Ocupa el lugar de los ángeles, con sus cartas.
 Tu combats la table avec ton deck. Elle joue d'abord, puis toi. Tu as {0} PV. Fais tomber les {1} autres.	Combates a la mesa con tu mazo. Ella juega primero, luego tú. Tienes {0} PV. Derriba a los otros {1}.
 Chacun des vainqueurs de {0} reçoit « {1} ». {2}	Cada uno de los vencedores de {0} recibe «{1}». {2}
-{0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} ha sido vencido. Queda liberado: vuelve entre vosotros, con su mazo del primer día.
+{0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	La mesa vence a {0}. Su alma queda libre: vuelve con vosotros, con su mazo del primer día.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	Se os ha quedado su cola en las manos. Cada vencedor guarda un trozo: «{0}». {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Todos creen en él. Os impone las manos: cada uno recupera {0} PV.
 {0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} recibieron sus manos y recuperan {1} PV. {2} miraron por el tragaluz. No dice quién.
@@ -2130,23 +2130,23 @@ La table : {0} dégâts en un seul tour.	La mesa: {0} de daño en un solo turno.
 {0} : {1}, place achetée au Diable.	{0}: {1}, puesto comprado al Diablo.
 {0} : {1}, {2} délivrances avant lui.	{0}: {1}, {2} liberaciones antes de él.
 {0} : {1}, {2} délivrance avant lui.	{0}: {1}, {2} liberación antes de él.
-{0} : {1}, jamais pris.	{0}: {1}, nunca descubierto.
+{0} : {1}, jamais pris.	{0}: {1}, sin dejarse atrapar.
 {0} : Dîme à {1}, place achetée au Diable.	{0}: Diezmo a {1}, puesto comprado al Diablo.
 {0} : Dîme à {1}, {2} délivrances avant lui.	{0}: Diezmo a {1}, {2} liberaciones antes de él.
 {0} : Dîme à {1}, {2} délivrance avant lui.	{0}: Diezmo a {1}, {2} liberación antes de él.
-{0} : Dîme à {1}, jamais pris.	{0}: Diezmo a {1}, nunca descubierto.
+{0} : Dîme à {1}, jamais pris.	{0}: Diezmo a {1}, sin dejarse atrapar.
 Plus gros coup : {0}, par {1}.	Golpe más fuerte: {0}, de {1}.
 Plus long enchaînement : ×{0}, par {1}.	Encadenamiento más largo: ×{0}, de {1}.
 Un souvenir te revient : « {0} ». {1}	Te corresponde un recuerdo: «{0}». {1}
 Chacun ramasse {0} pièces.	Cada uno recoge {0} monedas.
 {0} trouve une fiole : « {1} ». {2}	{0} encuentra un frasco: «{1}». {2}
 {0} trouve « {1} », ses poches sont pleines : elle va à {2}. {3}	{0} encuentra «{1}», sus bolsillos están llenos: pasa a {2}. {3}
-Tu prends « {0} » : {1}. {2} quitte ton jeu.	Coges «{0}»: {1}. {2} deja tu mazo.
+Tu prends « {0} » : {1}. {2} quitte ton jeu.	Tomas «{0}»: {1}. {2} deja tu mazo.
 {0} choisit son insigne.	{0} elige su insignia.
 {0} ne trouve rien à sa taille dans le coffre : {1} pièces à la place.	{0} no encuentra nada de su talla en el cofre: {1} monedas en su lugar.
 {0} perd le tirage au sort et repart avec « {1} ». {2}	{0} pierde el sorteo y se va con «{1}». {2}
 {0} gagne le tirage au sort : « {1} ». {2}	{0} gana el sorteo: «{1}». {2}
-{0} prend « {1} ». {2}	{0} coge «{1}». {2}
+{0} prend « {1} ». {2}	{0} toma «{1}». {2}
 {0} reçoit l'insigne « {1} ». {2}	{0} recibe la insignia «{1}». {2}
 {0} pour « {1} »	{0} por «{1}»
 Dans l'urne : {0}.	En la urna: {0}.
@@ -2156,10 +2156,10 @@ Dans ses poches : {0}.	En sus bolsillos: {0}.
 La Taupe lit à voix haute : « {0} »	El Topo lee en voz alta: «{0}»
 La Taupe n'a rien de neuf à dire. Elle paie le dérangement : {0} pièces chacun.	El Topo no tiene nada nuevo que decir. Paga las molestias: {0} monedas cada uno.
 La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : {0} pièces.	El Topo no tiene nada nuevo que decirte. Te paga las molestias: {0} monedas.
-Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	Salem coge {0} cartas y las guarda al fondo de su armario. Te quedan {1}.
-Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	El tribunal. Cada uno desliza una ficha bajo la puerta: un nombre, o nada. {0}
-La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	El Topo cuenta al tacto. Ningún nombre. Fichas en blanco: {0}.
-{0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0} llevaba a Melquisedec: queda liberado. La mesa respira y se cura.
+Salem prend {0} cartes et les range au fond de son armoire. Il t'en reste {1}.	Salem toma {0} cartas y las guarda al fondo de su armario. Te quedan {1}.
+Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	El tribunal. Cada uno desliza una papeleta bajo la puerta: un nombre, o nada. {0}
+La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	El Topo cuenta al tacto. Ningún nombre. Papeletas en blanco: {0}.
+{0} portait Melchisédech : il est délivré. La table souffle et se soigne.	{0} llevaba dentro a Melquisedec: su alma queda libre. La mesa respira y se cura.
 {0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} no había comido nada, y recibe el Oprobio. {1}
 {0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} no había comido nada, y recibe el Oprobio, y el Diezmo sube.
 {0} tend « {1} » à {2}.	{0} le ofrece «{1}» a {2}.
@@ -2223,7 +2223,7 @@ Coup	Golpe
 Coup caché	Golpe oculto
 Intention cachée	Intención oculta
 Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec les autres.	El poseído ha puesto este golpe boca abajo. Caerá al final del turno, con los demás.
-, {0} fois	, {0} veces
+, {0} fois	, {0} [vez|veces]
 {0} dégât	{0} de daño
 {0} va frapper {1}, qui a joué en premier ce tour : {2}. L'Armure encaisse d'abord.	{0} va a golpear a {1}, que jugó el primero este turno: {2}. La Armadura absorbe primero.
 {0} va frapper le premier héros qui joue une carte ce tour : {1}. L'Armure encaisse d'abord.	{0} va a golpear al primer héroe que juegue una carta este turno: {1}. La Armadura absorbe primero.
@@ -2320,13 +2320,11 @@ Proie	Presa
 Rapporte	Trae
 Piquants	Púas
 La prochaine Attaque contre lui passe à côté.	El próximo Ataque contra él falla.
-{0} efface toutes les Marques, et il n'est plus Affaibli.	{0} borra todas las Marcas, y deja de estar Debilitado.
+{0} efface toutes les Marques, et il n'est plus Affaibli.	{0} borra todas las Marcas y deja de sufrir Debilidad.
 {0} efface toutes les Marques.	{0} borra todas las Marcas.
 coupe en deux sa Marque « {0} » ({1} en moins)	corta por la mitad su Marca «{0}» ({1} menos)
 coupe en deux sa Marque « {0} »	corta por la mitad su Marca «{0}»
 {0} n'avait rien à oublier.	{0} no tenía nada que olvidar.
-{0} {1}, et n'est plus Affaibli.	{0} {1}, y deja de estar Debilitado.
-{0} {1}n'est plus Affaibli.	{0} {1}deja de estar Debilitado.
 {0} rentre sous le dos du Crapaud : {1} Armure, et {2} Piquants jusqu'à son prochain tour.	{0} se mete bajo la espalda del Sapo: {1} de Armadura, y {2} Púas hasta su próximo turno.
 {0} bat le fer : +{1} Force pour tout le combat.	{0} golpea el hierro: +{1} de Fuerza para todo el combate.
 {0} fait les poches de {1} : {2} Armure changent de côté.	{0} le vacía los bolsillos a {1}: {2} de Armadura cambian de dueño.
@@ -2342,7 +2340,7 @@ coupe en deux sa Marque « {0} »	corta por la mitad su Marca «{0}»
 {0} lance la balle. Personne ne la rapporte : il n'y avait pas de carte avant elle.	{0} lanza la pelota. Nadie la trae: no había carta antes que ella.
 {0} lance la balle : « {1} » revient.	{0} lanza la pelota: vuelve «{1}».
 {0} se pique sur {1} : {2}.	{0} se pincha con {1}: {2}.
-La Brûlure ronge {0} : {1} ({2} parés).	La Quemadura corroe a {0}: {1} ({2} parados).
+La Brûlure ronge {0} : {1} ({2} parés).	La Quemadura corroe a {0}: {1} ({2} [parado|parados]).
 La bulle au-dessus de {0} éclate : {1}.	La burbuja sobre {0} estalla: {1}.
 se protège ({0}) et se couvre de Piquants ({1})	se protege ({0}) y se cubre de Púas ({1})
 attaque {0} pour {1} et gagne {2} Force	ataca a {0} por {1} y gana {2} de Fuerza
@@ -2449,7 +2447,7 @@ Rapporte !	¡Trae!
 À la Lune	A la Luna
 Chaque AUTRE héros gagne {0} Force pour ce tour.	Cada OTRO héroe gana {0} de Fuerza este turno.
 La Curée	La Rebatiña
-Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.	Muerde al objetivo {0} veces, +1 por cada aliado que ya lo haya golpeado este turno.
+Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.	Muerde al objetivo {0} [vez|veces], +1 por cada aliado que ya lo haya golpeado este turno.
 Chef de Meute	Jefe de la Manada
 Tu mords la cible de TOUTES les Attaques de tes alliés, et plus seulement de la première.	Muerdes al objetivo de TODOS los Ataques de tus aliados, no solo del primero.
 Les Dents Longues	Los Dientes Largos
@@ -2458,7 +2456,7 @@ Redevenir Loup	Volver a Ser Lobo
 À l'Affût	Al Acecho
 À l'Œil	Por la Cara
 Mordiller	Mordisquear
-Mords la cible {0} fois.	Muerde al objetivo {0} veces.
+Mords la cible {0} fois.	Muerde al objetivo {0} [vez|veces].
 Pas Bouger !	¡Quieto!
 Un allié gagne {0} Armure. Mords un ange au hasard.	Un aliado gana {0} de Armadura. Muerde a un ángel al azar.
 Déchiqueter	Despedazar
@@ -2473,7 +2471,7 @@ Flairer	Olfatear
 {0} dégâts. Le double sur ta Proie.	{0} de daño. El doble a tu Presa.
 Sur la Piste	Tras la Pista
 Ne Lâche Rien	No Suelta Nada
-Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.	Muerde a tu Presa {0} veces. Sin Presa, muerde a un ángel al azar.
+Mords ta Proie {0} fois. Sans Proie, mords un ange au hasard.	Muerde a tu Presa {0} [vez|veces]. Sin Presa, muerde a un ángel al azar.
 Aboiement	Ladrido
 La cible devient ta Proie. Elle perd {1} Force ce tour.	El objetivo se convierte en tu Presa. Pierde {1} de Fuerza este turno.
 Chien d'Arrêt	Perro de Muestra
@@ -2775,7 +2773,7 @@ l'ange le plus faible. L'allié choisi devient	el ángel más débil. El aliado 
 , puis 	, luego 
 X compte 1 de plus	X cuenta 1 más
 elle ne se Mue plus	ya no Muda
-{0} est sonné et perd son tour.	{0} queda aturdido y pierde su turno.
+{0} est sonné et perd son tour.	Aturdimiento: {0} pierde su turno.
 {0} se protège ({1}).	{0} se protege ({1}).
 {0} gomme. Dessous, on lit encore la moitié des Marques, mais il faut marquer à nouveau.	{0} borra. Debajo aún se lee la mitad de las Marcas, pero hay que volver a marcar.
 {0} se renforce (+{1}).	{0} se refuerza (+{1}).
@@ -2784,7 +2782,7 @@ elle ne se Mue plus	ya no Muda
 {0} engourdit toute la table : {1} énergie de moins au prochain tour.	{0} entumece a toda la mesa: {1} de energía menos en el próximo turno.
 {0} efface sa Marque « {1} » ({2} en moins).	{0} borra su Marca «{1}» ({2} menos).
 {0} efface sa Marque « {1} ».	{0} borra su Marca «{1}».
-{0} tient la main de {1} : le coup est pour lui.	{0} le coge la mano a {1}: el golpe se lo lleva {0}.
+{0} tient la main de {1} : le coup est pour lui.	{0} le toma la mano a {1}: el golpe se lo lleva {0}.
 {0} frappe {1} : {2}.	{0} golpea a {1}: {2}.
 {0} se pique : {1}.	{0} se pincha: {1}.
 {0} se brûle les doigts sur la Peau de Crapaud : {1}.	{0} se quema los dedos con la Piel de Sapo: {1}.
@@ -2857,7 +2855,7 @@ Forge	Forja
 Le prochain coup d'ange sur lui passe à côté.	El próximo golpe de ángel contra él falla.
 Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.	Este turno, recibe los golpes de los ángeles en lugar del aliado al que protege.
 Protégé	Protegido
-Main tenue	Mano cogida
+Main tenue	De la mano
 Coups brûlants	Golpes ardientes
 Bis	Bis
 Sa prochaine carte est jouée deux fois.	Su próxima carta se juega dos veces.
@@ -2978,7 +2976,7 @@ appelle du renfort	pide refuerzos
 {0} replie {1}. Son coup est annulé.	{0} dobla {1}. Su golpe queda anulado.
 {0} replie {1} et ferme le poing.	{0} dobla {1} y cierra el puño.
 {0} est de l'autre côté de l'écluse : ce tour, ses alliés ne peuvent rien jouer sur lui.	{0} está al otro lado de la esclusa: este turno, sus aliados no pueden jugar nada sobre él.
-{0} est sous le projecteur : ce tour, il prend tous les coups moitié plus fort.	{0} está bajo el foco: este turno, recibe todos los golpes con la mitad más de fuerza.
+{0} est sous le projecteur : ce tour, il prend tous les coups moitié plus fort.	{0} está bajo el foco: este turno, recibe todos los golpes un 50 % más fuertes.
 Yeux ouverts : {0}	Ojos abiertos: {0}
 Fauche dans {0} tours	Siega en {0} turnos
 Fauche dans {0} tour	Siega en {0} turno
@@ -2988,10 +2986,10 @@ Son préféré : {0}	Su preferido: {0}
 Seul {0} le blesse pleinement	Solo {0} lo hiere del todo
 Signatures : {0} / {1}	Firmas: {0} / {1}
 Cartes épuisées par la table : {0}	Cartas agotadas por la mesa: {0}
-Doigts levés : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tours au plus)	Dedos levantados: {0}. {1} está encerrado: {2} de daño más para liberarlo ({3} turnos como mucho)
-Doigts levés : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tour au plus)	Dedos levantados: {0}. {1} está encerrado: {2} de daño más para liberarlo ({3} turno como mucho)
-Poing fermé. Ce tour : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tours au plus)	Puño cerrado. Este turno: {0}. {1} está encerrado: {2} de daño más para liberarlo ({3} turnos como mucho)
-Poing fermé. Ce tour : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tour au plus)	Puño cerrado. Este turno: {0}. {1} está encerrado: {2} de daño más para liberarlo ({3} turno como mucho)
+Doigts levés : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tours au plus)	Dedos levantados: {0}. La Mano retiene a {1}: {2} de daño más para que suelte ({3} turnos como mucho)
+Doigts levés : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tour au plus)	Dedos levantados: {0}. La Mano retiene a {1}: {2} de daño más para que suelte ({3} turno como mucho)
+Poing fermé. Ce tour : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tours au plus)	Puño cerrado. Este turno: {0}. La Mano retiene a {1}: {2} de daño más para que suelte ({3} turnos como mucho)
+Poing fermé. Ce tour : {0}. {1} est enfermé : encore {2} dégâts pour le libérer ({3} tour au plus)	Puño cerrado. Este turno: {0}. La Mano retiene a {1}: {2} de daño más para que suelte ({3} turno como mucho)
 {0} a bougé le premier : les Deltas le regardent.	{0} se ha movido primero: los Deltas lo miran.
 Le Greffier raye {0} : elle ne reviendra pas de ce combat.	El Escribano tacha {0}: no volverá en este combate.
 Un œil de {0} se ferme. Il en reste {1}.	Un ojo de {0} se cierra. Quedan {1}.
@@ -3000,7 +2998,7 @@ Le dernier œil de {0} se ferme : frappez.	El último ojo de {0} se cierra: golp
 {0} appelle : {1} arrive.	{0} llama: llega {1}.
 {0} a goûté : +{1} Force.	{0} ha probado: +{1} de Fuerza.
 {0} éclate : {1} sur toute la table, et les anges brûlent aussi.	{0} estalla: {1} a toda la mesa, y los ángeles también arden.
-{0} est pris dans la braise : {1}.	{0} queda atrapado en la brasa: {1}.
+{0} est pris dans la braise : {1}.	La brasa atrapa a {0}: {1}.
 La Main rouvre les doigts : {0} retombe sur la table.	La Mano vuelve a abrir los dedos: {0} cae de nuevo en la mesa.
 {0} a gardé la Braise en main : toute la table perd {1} PV.	{0} se ha quedado la Brasa en la mano: toda la mesa pierde {1} PV.
 La balance est droite. {0} n'a rien à redire.	La balanza está recta. {0} no tiene nada que objetar.
@@ -3077,7 +3075,7 @@ il ne manque que <color=#{0}><b>{1}</b></color>	solo falta <color=#{0}><b>{1}</b
 manque : {0}	falta: {0}
 
 # CombatScreen.Bag.cs
-Prends un bagage : c'est le début de ton deck.	Coge un equipaje: es el principio de tu mazo.
+Prends un bagage : c'est le début de ton deck.	Elige un equipaje: es el principio de tu mazo.
 LANCE UN STYLE	LANZA UN ESTILO
 SURPRISE	SORPRESA
 carte de base retirée	carta básica retirada
@@ -3085,7 +3083,7 @@ cartes de base retirées	cartas básicas retiradas
 carte améliorée	carta mejorada
 cartes améliorées	cartas mejoradas
 PRENDRE	COGER
-Tu as pris « {0} ».	Has cogido «{0}».
+Tu as pris « {0} ».	Has tomado «{0}».
 Bagage {0} carte {1}	Equipaje {0} carta {1}
 
 # CombatScreen.Bonds.cs
@@ -3383,7 +3381,7 @@ UNE AMÉLIORATION OFFERTE	UNA MEJORA GRATIS
 VICTOIRE	VICTORIA
 Pièce	Moneda
 Personne ne voit ton choix.	Nadie ve tu elección.
-Les autres choisissent en même temps. La table voit quel paquet tu prends, pas ses cartes.	Los demás eligen al mismo tiempo. La mesa ve qué paquete coges, no sus cartas.
+Les autres choisissent en même temps. La table voit quel paquet tu prends, pas ses cartes.	Los demás eligen al mismo tiempo. La mesa ve qué paquete eliges, no sus cartas.
 Les autres choisissent en même temps. Personne ne voit ta carte.	Los demás eligen al mismo tiempo. Nadie ve tu carta.
 dégâts	daño
 MELCHISÉDECH L'EMPORTE	MELQUISEDEC VENCE
@@ -4005,12 +4003,12 @@ On ne voit que les cases voisines de la table. {0}	Solo se ven las casillas veci
   ·  tribunal au pas {0}	  ·  tribunal en el paso {0}
 Pas {0}	Paso {0}
 Pas {0}  ·  la Nuit est tombée{1}	Paso {0}  ·  ha caído la Noche{1}
-Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Paso {0}  ·  la Noche cae dentro de {1} pasos{2}
+Pas {0}  ·  la Nuit tombe dans {1} pas{2}	Paso {0}  ·  la Noche cae dentro de {1} [paso|pasos]{2}
 Pas {0}  ·  la Nuit tombe au pas {1}	Paso {0}  ·  la Noche cae en el paso {1}
 Plus la table marche, plus les anges sont forts. Au pas {0} de l'étage, la Nuit tombe : le gardien de la Porte vient à vous, plus fort.	Cuanto más camina la mesa, más fuertes son los ángeles. En el paso {0} del piso cae la Noche: el guardián de la Puerta viene a por vosotros, más fuerte.
 Plus la table marche, plus les anges sont forts. Au pas {0}, la Nuit tombe : Melchisédech vient à vous, plus fort.	Cuanto más camina la mesa, más fuertes son los ángeles. En el paso {0} cae la Noche: Melquisedec viene a por vosotros, más fuerte.
-Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore {0} fois.	Tu anillo manda: haz clic en una dirección y la mesa sale enseguida. Ya no se vota, {0} veces más.
-L'anneau du Diable commande : {0} choisit seul la direction, encore {1} fois. Dites-lui ce que vous en pensez.	Manda el anillo del Diablo: {0} elige sin nadie más la dirección, {1} veces más. Decidle lo que pensáis.
+Ton anneau commande : clique une direction, la table part tout de suite. On ne vote plus, encore {0} fois.	Tu anillo manda: haz clic en una dirección y la mesa sale enseguida. Ya no se vota, {0} [vez|veces] más.
+L'anneau du Diable commande : {0} choisit seul la direction, encore {1} fois. Dites-lui ce que vous en pensez.	Manda el anillo del Diablo: {0} elige sin nadie más la dirección, {1} [vez|veces] más. Decidle lo que pensáis.
 Le Chef choisit seul où va la table. S'il est trop lent ({0} s après son annonce), la table élit un autre Chef. « Je conteste ! », une fois par étage : la boule s'affiche pour tous. S'il a menti, le Chef tombe ; sinon, celui qui conteste perd {1} PV.	El Jefe elige solo adónde va la mesa. Si tarda demasiado ({0} s tras su anuncio), la mesa elige a otro Jefe. «¡Protesto!», una vez por piso: la bola se muestra a todos. Si mintió, el Jefe cae; si no, quien protesta pierde {1} PV.
 {0} On ne vote pas pour soi ; on peut voter blanc. Les votes sont lus par tous.	{0} No se vota por uno mismo; se puede votar en blanco. Todos leen los votos.
 {0} On ne vote pas pour soi, ni pour le Chef sortant. Le vote est secret.	{0} No se vota por uno mismo ni por el Jefe saliente. El voto es secreto.
@@ -4036,17 +4034,17 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	marca un anuncio: su
   ·  + {0} plus ancienne	  ·  + {0} más antigua
 + {0} plus anciennes	+ {0} más antiguas
 + {0} plus ancienne	+ {0} más antigua
-<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>a {0} pasos</b><size=85%><color={1}><i>   {2}, en el paso {3}</i></color></size>
-Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Paso {0}  ·  {1}: la Puerta está a {2} pasos{3}
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}</i></color></size>	<b>a {0} [paso|pasos]</b><size=85%><color={1}><i>   {2}, en el paso {3}</i></color></size>
+Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Paso {0}  ·  {1}: la Puerta está a {2} [paso|pasos]{3}
 La Longue-Vue : {0}	El Catalejo: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Marca un anuncio: las casillas a esa distancia se iluminan. Marca dos para cruzarlos.\n{0}
-Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	El poseído tiene tres sabotajes de casillas, una vez cada uno (estropear un evento, soltar un ángel mayor, falsear la Puerta), y puede enturbiar la bola {0} veces. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
+Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	El poseído tiene tres sabotajes de casillas, una vez cada uno (estropear un evento, soltar un ángel mayor, falsear la Puerta), y puede enturbiar la bola {0} [vez|veces]. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	EL POSEÍDO  ·  {0} SABOTAJES MÁS EN LA PARTIDA
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	EL POSEÍDO  ·  {0} SABOTAJE MÁS EN LA PARTIDA
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  haz clic en una casilla rodeada de violeta, o en su dirección
-encore {0} fois	{0} veces más
- C'est gratuit. Il te reste {0} fois.	 Es gratis. Te quedan {0} veces.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene cuatro sabotajes: estropear un evento, soltar un ángel mayor, falsear la Puerta (una vez cada uno) y enturbiar la bola {0} veces. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
+encore {0} fois	{0} [vez|veces] más
+ C'est gratuit. Il te reste {0} fois.	 Es gratis. Usos restantes: {0}.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene cuatro sabotajes: estropear un evento, soltar un ángel mayor, falsear la Puerta (una vez cada uno) y enturbiar la bola {0} [vez|veces]. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	El poseído aún no lo ha hecho. Una sola vez, durante el voto de dirección, envía la Puerta lejos de aquí, a una casilla nunca vista. Los anuncios ya no valen nada, y se elige a un nuevo Jefe. Nadie sabe quién lo hizo.
 {0} (traversée)	{0} (recorrida)
  La table, elle, croit voir : {0}.	 La mesa, en cambio, cree ver: {0}.
@@ -4101,7 +4099,7 @@ Les premiers barreaux. Des blés mûrs, des chaussures rangées par paires.	Los 
 L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	El interior de la cúpula. Estrellas clavadas, triángulos que miran.
 Une haie taillée au cordeau. Tout est à la même hauteur.	Un seto cortado a cordel. Todo está a la misma altura.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Cristal hasta donde alcanza la vista. Debajo, vuestros reflejos llevan un gesto de retraso.
-Des guichets, des tampons, une file d'attente. Prenez un numéro.	Ventanillas, sellos, una cola. Coged número.
+Des guichets, des tampons, une file d'attente. Prenez un numéro.	Ventanillas, sellos, una cola. Tomad número.
 Une table immense, déjà mise. Melchisédech garde la dernière Porte.	Una mesa inmensa, ya puesta. Melquisedec guarda la última Puerta.
 DERNIER ÉTAGE	ÚLTIMO PISO
 Melchisédech garde la Porte de cet étage.	Melquisedec guarda la Puerta de este piso.
@@ -4422,7 +4420,7 @@ Tes sabotages sont au bas de la carte, pendant le vote de direction.	Tus sabotaj
 LA BOUTIQUE DE L'OMBRE	LA TIENDA DE LA SOMBRA
 LA BOUTIQUE EST FERMÉE POUR L'INSTANT	LA TIENDA ESTÁ CERRADA POR AHORA
 Sceau	Sello
-ENCORE {0} FOIS	{0} VECES MÁS
+ENCORE {0} FOIS	{0} [VEZ|VECES] MÁS
 {0} DÎME	{0} DE DIEZMO
 
 # CombatScreen.Silence.cs
@@ -4600,7 +4598,7 @@ COMBAT N° {0}	COMBATE N.º {0}
 La Taupe a glissé une piste {0}.	El Topo ha pasado una pista {0}.
 
 # CombatScreen.VoteCards.cs
-Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	¿En quién habita Melquisedec? Pon tu ficha sobre un nombre, o métela en blanco. Voto secreto.
+Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche. Vote secret.	¿En quién habita Melquisedec? Pon tu papeleta sobre un nombre, o déjala en blanco. Voto secreto.
 tu n'accuses personne	no acusas a nadie
 Toujours deux suspects	Siguen dos sospechosos
 tu ne nommes personne	no nombras a nadie
@@ -4614,7 +4612,7 @@ Lecteur	Lector
 Journal	Registro
 Énergie	Energía
 Chaque carte coûte de l'énergie : le chiffre dans son coin. Ton énergie revient pleine au début de chaque tour.	Cada carta cuesta energía: el número de su esquina. Tu energía vuelve llena al principio de cada turno.
-Les cartes qui te restent à piocher. Au début de ton tour, tu en prends 5. Clic : les voir.	Las cartas que te quedan por robar. Al principio de tu turno, coges 5. Clic: verlas.
+Les cartes qui te restent à piocher. Au début de ton tour, tu en prends 5. Clic : les voir.	Las cartas que te quedan por robar. Al principio de tu turno, robas 5. Clic: verlas.
 Tes cartes jouées, et celles de ta main à la fin du tour. Quand la pioche est vide, la défausse est mélangée et devient la pioche. Clic : la voir.	Tus cartas jugadas, y las de tu mano al final del turno. Cuando el mazo de robo está vacío, el descarte se baraja y pasa a ser el mazo de robo. Clic: verlo.
 Touche E	Tecla E
 Robots : oui	Robots: sí
@@ -4647,7 +4645,7 @@ Désignez celui que Melchisédech habite.	Señalad a aquel en quien habita Melqu
 Vote secret envoyé. En attente des autres…	Voto secreto enviado. Esperando a los demás…
 En attente…	Esperando…
 Choix fait. En attente des autres joueurs…	Elección hecha. Esperando a los demás jugadores…
-Prends une carte pour ton deck, ou passe.	Coge una carta para tu mazo, o pasa.
+Prends une carte pour ton deck, ou passe.	Elige una carta para tu mazo, o pasa.
 TON VOTE EST ENVOYÉ	TU VOTO ESTÁ ENVIADO
 élite	élite
 hôtel	hotel
@@ -4733,7 +4731,7 @@ Le plan de la Cité affiche treize portes au lieu de douze.	El plano de la Ciuda
 ILS SONT TREIZE. ILS DÉCIDENT DE TOUT.	SON TRECE. LO DECIDEN TODO.
 Une porte : « LOGE ». Un tableau de clés, un mot : « Je reviens. » Et le courrier, jamais ouvert.	Una puerta: «PORTERÍA». Un tablero de llaves, una nota: «Vuelvo enseguida». Y el correo, nunca abierto.
 Ouvrir le courrier	Abrir el correo
-Prendre les clés	Coger las llaves
+Prendre les clés	Tomar las llaves
 Refermer la porte	Volver a cerrar la puerta
 Des demandes. Une lettre porte votre écriture. Le papier vous coupe.	Peticiones. Una carta lleva vuestra letra. El papel os corta.
 Il manque des clés au tableau. Ça se saura au prochain tour de ronde.	Faltan llaves en el tablero. Se sabrá en la próxima ronda.
@@ -4914,9 +4912,9 @@ Ton héros est à terre	Tu héroe ha caído
 Attends la fin du combat.	Espera al final del combate.
 Tour fini. En attente des autres joueurs…	Turno terminado. Esperando a los demás jugadores…
 Fin du tour	Fin del turno
-Prends une carte à la place d'une des tiennes…	Coge una carta en lugar de una de las tuyas…
+Prends une carte à la place d'une des tiennes…	Elige una carta en lugar de una de las tuyas…
 …ou améliore une de tes cartes :	…o mejora una de tus cartas:
-Ne rien prendre	No coger nada
+Ne rien prendre	No tomar nada
 Choix secret envoyé. En attente des autres joueurs…	Elección secreta enviada. Esperando a los demás jugadores…
 Quelle carte forger ?	¿Qué carta forjar?
  · tour {0}	 · turno {0}
@@ -4963,7 +4961,7 @@ Le Jardin. Ne touchez à rien. On n'a touché à rien. Vous serez les premiers �
 Tout y est parfait depuis toujours. Et puis vous êtes arrivés.	Todo es perfecto aquí desde siempre. Y entonces llegasteis vosotros.
 La Mer de Verre. Silence. On vous voit. Moi aussi, d'ailleurs. Ce n'est pas un spectacle.	El Mar de Cristal. Silencio. Se os ve. Yo también, por cierto. No es un gran espectáculo.
 Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre.	El suelo es un cristal. No miréis abajo. Ya habéis pasado por ahí, y fue mediocre.
-Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.	Coged número. Millones de ventanillas, una sola abierta. No tenéis nada que declarar. Aun así va a ser un problema.
+Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.	Tomad número. Millones de ventanillas, una sola abierta. No tenéis nada que declarar. Aun así va a ser un problema.
 Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.	Salem. Todo está listo. Solo faltabais vosotros. Imaginad cómo estamos.
 Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.	Último piso. Ya casi no queda nada en la página. Procurad no mancharla.
 Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Dos caminos. Cuatro opiniones. Tomaos vuestro tiempo. La página no va a pasarse sola. Bueno, sí. Pero más tarde.
@@ -5088,7 +5086,7 @@ Victoire. Ne vous habituez pas.	Victoria. No os acostumbréis.
 Les anges sont à terre, les yeux fermés. Vous êtes debout, les yeux ouverts. Ça ne prouve rien.	Los ángeles han caído, con los ojos cerrados. Vosotros estáis de pie, con los ojos abiertos. Eso no demuestra nada.
 C'est gagné. Chacun de vous pense que c'est grâce à lui. Trois d'entre vous se trompent. Peut-être quatre.	Ganado. Cada uno de vosotros cree que es gracias a él. Tres os equivocáis. Quizá cuatro.
 Bien joué. Je dis ça à la table. Individuellement, ce serait malhonnête.	Bien jugado. Se lo digo a la mesa. Individualmente, sería deshonesto.
-Fin du combat. Choisissez un souvenir. Prenez le plus beau, comme d'habitude. Ne lisez surtout pas ce qu'il fait.	Fin del combate. Elegid un recuerdo. Coged el más bonito, como siempre. Sobre todo, no leáis lo que hace.
+Fin du combat. Choisissez un souvenir. Prenez le plus beau, comme d'habitude. Ne lisez surtout pas ce qu'il fait.	Fin del combate. Elegid un recuerdo. Tomad el más bonito, como siempre. Sobre todo, no leáis lo que hace.
 Vous avez gagné. C'est une mauvaise nouvelle pour l'un d'entre vous. Il sourit quand même. Regardez.	Habéis ganado. Es una mala noticia para uno de vosotros. Sonríe igualmente. Mirad.
 Vous appelez ça une victoire. Soit. Moi, j'appelle ça un sursis. Mais c'est vous qui tenez les cartes.	A eso lo llamáis victoria. Sea. Yo lo llamo un aplazamiento. Pero sois vosotros quienes tenéis las cartas.
 Gagné. De justesse. À la prochaine page, il n'y aura plus de justesse.	Ganado. Por los pelos. En la próxima página ya no quedarán pelos.
@@ -5097,7 +5095,7 @@ C'était laid. Ça compte quand même. C'est tout le charme de ce livre.	Ha sido
 Rapide. Propre. Je cherche une remarque. Laissez-moi un instant. Non. Rien. C'est agaçant.	Rápido. Limpio. Busco un comentario. Dadme un momento. No. Nada. Qué irritante.
 Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.	Ni un rasguño. Quiénes sois, y qué habéis hecho con los otros cuatro.
 Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Ya está. A los ángeles no les ha dado tiempo a ser educados.
-Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	No ha cogido nada. Tres recuerdos ofrecidos, y nada. Prefiere no recordar. Lo comprendo.
+Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	No se ha llevado nada. Tres recuerdos ofrecidos, y nada. Prefiere no recordar. Lo comprendo.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Ninguna carta. Es disciplina o es un berrinche. Desde aquí no se distingue.
 Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Tres cartas. Solo os lleváis una. No es una boda. Elegid.
 Il lit les cartes. Toutes. En entier. C'est bien le premier.	Lee las cartas. Todas. Enteras. Es el primero que lo hace.
@@ -5121,7 +5119,7 @@ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	D
 Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.	Empate. Decidirá la suerte. Decide mejor que vosotros. Ella no tiene opinión.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Dos a favor, dos en contra. Y en uno de los dos bandos, alguien sonríe. No digo en cuál. Yo no sé sonreír.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	No estáis de acuerdo en nada. Es lo primero que hacéis juntos.
-Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Mitad y mitad. Teníais una posibilidad entre dos de entenderos, y la habéis cogido al revés.
+Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Mitad y mitad. Teníais una posibilidad entre dos de entenderos, y la habéis tomado al revés.
 Égalité parfaite. On tire au sort. Comme pour le reste.	Empate perfecto. Se echa a suertes. Como todo lo demás.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	No estáis de acuerdo. Tomo nota. Siempre tomo nota. Quedará un bonito expediente para el tribunal.
 Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.	Opiniones distintas. Entre vosotros se llama debate. Entre nosotros se llama pista.
@@ -5218,7 +5216,7 @@ Du pain ou de la cendre. Si vous remontez de la cendre, dites que vous n'aviez p
 Envoyez ceux en qui vous avez confiance. Ou ceux que vous voulez voir mentir. Ce sont souvent les mêmes.	Mandad a aquellos en quienes confiáis. O a los que queréis ver mentir. Suelen ser los mismos.
 La consigne. Des valises que personne n'est venu reprendre. Ne demandez pas pourquoi. Servez-vous.	La consigna. Maletas que nadie ha venido a recoger. No preguntéis por qué. Servíos.
 Deux d'entre vous fouillent. Les autres font confiance. Quel joli mot. On ne le lit plus beaucoup.	Dos de vosotros registran. Los demás confían. Qué bonita palabra. Ya no se lee mucho.
-Chaque valise sent un autre animal. Prenez ce qui sert. Refermez bien. Certaines attendent encore.	Cada maleta huele a otro animal. Coged lo que sirva. Cerrad bien. Algunas todavía esperan.
+Chaque valise sent un autre animal. Prenez ce qui sert. Refermez bien. Certaines attendent encore.	Cada maleta huele a otro animal. Tomad lo que sirva. Cerrad bien. Algunas todavía esperan.
 Un établi, des outils. Deux d'entre vous vont réparer quelque chose. Ou le casser proprement.	Un banco de trabajo, herramientas. Dos de vosotros van a reparar algo. O a romperlo limpiamente.
 Les outils ne sont à personne. Comme les fautes, tout à l'heure, quand il faudra dire qui a mal travaillé.	Las herramientas no son de nadie. Como las culpas, luego, cuando haya que decir quién trabajó mal.
 Du pain, et vos cartes en sortent meilleures. De la cendre, et vous saurez enfin de quoi parler ce soir.	Pan, y vuestras cartas salen mejores. Ceniza, y por fin tendréis de qué hablar esta noche.
@@ -5237,7 +5235,7 @@ Ils se réveillent à peine. C'est le moment d'apprendre vos cartes. Le prochain
 Le premier ange dort debout. Ne vous habituez pas : chaque pas que vous faites les réveille un peu plus.	El primer ángel duerme de pie. No os acostumbréis: cada paso que dais los despierta un poco más.
 Avant de partir, un bagage chacun. On ne choisit pas ce qu'on emporte au Paradis. Ici, si.	Antes de partir, un equipaje para cada uno. Uno no elige lo que se lleva al Paraíso. Aquí, sí.
 Trois bagages, un seul à prendre. Les deux autres resteront là. Ils ont l'habitude.	Tres equipajes, solo uno que llevarse. Los otros dos se quedarán aquí. Están acostumbrados.
-Prenez ce qui vous ressemble. Vous aurez tout le chemin pour le regretter.	Coged lo que se os parezca. Tendréis todo el camino para lamentarlo.
+Prenez ce qui vous ressemble. Vous aurez tout le chemin pour le regretter.	Tomad lo que se os parezca. Tendréis todo el camino para lamentarlo.
 Il vous faut un Chef. Lui seul lira la boule. Vous, vous lirez son visage.	Necesitáis un Jefe. Solo él leerá la bola. Vosotros le leeréis la cara.
 On vote. Pas pour soi : ce serait trop simple, et l'un de vous n'attend que cela.	Se vota. No por uno mismo: sería demasiado fácil, y uno de vosotros no espera otra cosa.
 Un Chef, pour tout l'étage. Vous aurez le temps de vous demander pourquoi lui.	Un Jefe para todo el piso. Tendréis tiempo de preguntaros por qué él.
@@ -5299,7 +5297,7 @@ Le doigt s'arrête sur l'un de vous. Les autres peuvent se mettre devant. Ou reg
 Elle a choisi. Le prochain coup a un nom dessus. Couvrez-le, si vous y tenez.	Ha elegido. El próximo golpe lleva un nombre. Cubridlo, si le tenéis aprecio.
 L'Index s'arrête sur l'un de vous. Les doigts se referment. Il ne jouera plus. Frappez la Main : elle lâchera.	El Índice se detiene en uno de vosotros. Los dedos se cierran. Ya no jugará. Golpead a la Mano: soltará.
 Enfermé. Il vous regarde entre deux phalanges. Blessez-la assez, elle ouvrira. Sinon elle s'en lassera. Plus tard.	Encerrado. Os mira entre dos falanges. Heridla lo bastante y abrirá. Si no, se cansará. Más tarde.
-Elle a pris l'un de vous dans son poing. Il n'est pas le plus à plaindre : là-dedans, rien ne le touche. Vous, si.	Ha cogido a uno de vosotros en su puño. No es el que más pena da: ahí dentro, nada lo toca. A vosotros, sí.
+Elle a pris l'un de vous dans son poing. Il n'est pas le plus à plaindre : là-dedans, rien ne le touche. Vous, si.	Ha atrapado a uno de vosotros en su puño. No es el que más pena da: ahí dentro, nada lo toca. A vosotros, sí.
 Un de moins à la table. Pas tombé. Rangé. À vous de décider pour combien de temps.	Uno menos en la mesa. No caído. Guardado. Vosotros decidís por cuánto tiempo.
 La prise cède. Il retombe sur la table. Il a des cartes à jouer, et sans doute un mot à dire.	La presa cede. Vuelve a caer sobre la mesa. Tiene cartas que jugar, y seguramente algo que decir.
 Elle lâche. Libre. On saura bientôt s'il valait la peine qu'on s'est donnée.	Suelta. Libre. Pronto sabremos si valía la molestia que nos hemos tomado.
@@ -5318,7 +5316,7 @@ Une petite bête en moins. Le Serpent en refera une. Elles sont toutes pareilles
 Il est mort pour vous. Un instant de silence. Voilà. C'est fait.	Ha muerto por vosotros. Un instante de silencio. Ya está. Hecho.
 Un coffre. Ouvert. Personne ne se demande qui l'a rempli. Servez-vous.	Un cofre. Abierto. Nadie se pregunta quién lo llenó. Servíos.
 Des reliques. Chacun veut la même, j'imagine. Réglez ça entre vous, je regarde.	Reliquias. Todos quieren la misma, supongo. Arregladlo entre vosotros, yo miro.
-Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui prennent.	Coged, coged. Allá arriba ya no cuentan lo que falta. Cuentan a los que cogen.
+Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui prennent.	Tomad, tomad. Allá arriba ya no cuentan lo que falta. Cuentan a los que toman.
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	El Topo le ha pasado una nota a uno de vosotros. Os la va a leer. U os leerá otra cosa.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	Una pista. Una sola, para uno solo. Los demás tendrán que creerle. Buena suerte.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Alguien acaba de enterarse de algo. Mirad bien su cara cuando lo repita.
@@ -5388,7 +5386,7 @@ Joueur {0}	Jugador {0}
 {0} et {1} t'attendent à la table.	{0} y {1} te esperan en la mesa.
 
 # NetClickGuest.cs
-Pris	Cogido
+Pris	No libre
 prêt	listo
 
 # NetTable.cs
@@ -5412,7 +5410,7 @@ Partie reprise. Tes amis la rejoignent avec le nouveau code (ou par Steam). Pour
 {0} reprend la main.	{0} vuelve a tomar el control.
 {0} a quitté la table. Remettez « prêt » pour jouer quand même.	{0} ha dejado la mesa. Volved a marcar «listo» para jugar igualmente.
 {0} s'est déconnecté : un robot joue à sa place.	{0} se ha desconectado: un robot juega en su lugar.
-{0} est déjà pris.	{0} ya está cogido.
+{0} est déjà pris.	Ya han elegido a {0}.
 La partie sauvegardée ne peut pas reprendre : {0}. Nouvelle table.	La partida guardada no puede reanudarse: {0}. Mesa nueva.
 
 # OnlineGame.Save.cs
@@ -5539,7 +5537,7 @@ Plus d'énergie ? Clique FIN DU TOUR, à droite.	¿Sin energía? Haz clic en FIN
 Un mot, une pastille, un ange t'échappe ? Laisse ta souris dessus.	¿No entiendes una palabra, una ficha, un ángel? Deja el ratón encima.
 Te voilà Melchisédech. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber.	Ya eres Melquisedec. Pon tus cartas sobre los héroes: caen después de su turno. Haz que caigan todos.
 Bien joué. Choisis un paquet de cartes. Le style marqué « ton style » rend ton deck plus fort.	Bien jugado. Elige un paquete de cartas. El estilo marcado «tu estilo» hace más fuerte tu mazo.
-Une carte à gagner. Prends celle qui va avec ton deck, ou rien.	Una carta que ganar. Coge la que vaya con tu mazo, o nada.
+Une carte à gagner. Prends celle qui va avec ton deck, ou rien.	Una carta que ganar. Llévate la que vaya con tu mazo, o nada.
 Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Un evento. Hablad, y luego haz clic en tu elección. El poseído también vota.
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	El Carole Hotel: ya estás curado. Yo vendo en el BAZAR DE SALEM. Para irte, haz clic en la flecha roja, abajo a la derecha.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	A mi derecha: el Manco, una máquina tragaperras. Haz clic en él para apostar tus monedas.
@@ -5550,7 +5548,7 @@ Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Li
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	La Velada: el Topo responde en secreto, en tu cuaderno. Una pista puede mentir.
 OUVRIR LE TABLEAU	ABRIR EL TABLERO
 Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	El tribunal. Abre tu tablero de investigación, ahí arriba: tus fichas y tus sospechas.
-Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	La votación. Haz clic en la carta de quien creas poseído, o en la ficha en blanco.
+Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	La votación. Haz clic en la carta de quien creas poseído, o en la papeleta en blanco.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	El Consejo: se hace balance, se elige a un Jefe y se reparten Triunfos. Vota haciendo clic.
 Bulle de Salem	Bocadillo de Salem
 le chat du Carole Hotel	el gato del Carole Hotel
@@ -5788,7 +5786,7 @@ C'EST LU	LEÍDO
 ou Entrée	o Intro
 
 # TitleMenu.Quips.cs
-Je n'ai rien pris. Vérifie quand même.	No he cogido nada. Compruébalo igualmente.
+Je n'ai rien pris. Vérifie quand même.	No he tomado nada. Compruébalo igualmente.
 Une carte de plus dans la manche.	Una carta más en la manga.
 Croâ. Pardon. Bonjour.	Croac. Perdón. Buenos días.
 Je frappe d'abord. Je réfléchis après.	Primero pego. Luego pienso.
@@ -5888,6 +5886,87 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Flamme {0}	Llama {0}
+Le Soupçon : {0}	La Sospecha: {0}
+{0} pour personne.	{0} por nadie.
+Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le voit (Œil de Nuit).	Nadie sabe qué prepara {0} mientras {1} siga en pie. Solo el Búho lo ve (Ojo de Noche).
+{0} pour {1}	{0} por {1}
+Personne	Nadie
+AMÉLIORER UNE CARTE	MEJORAR UNA CARTA
+{0} carte améliorée	{0} carta mejorada
+{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} jugadores recibieron sus manos y recuperan {1} PV. {2} jugadores miraron por el tragaluz. No dice quién.
+{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0} jugadores recibieron sus manos y recuperan {1} PV. 1 jugador miró por el tragaluz. No dice quién.
+1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1 jugador recibió sus manos y recupera {0} PV. {1} jugadores miraron por el tragaluz. No dice quién.
+1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 jugador recibió sus manos y recupera {0} PV. 1 jugador miró por el tragaluz. No dice quién.
+Clique deux cartes pour le Flair (il te reste {0} bons).	Haz clic en dos cartas para el Olfato (te quedan {0} vales).
+Clique deux cartes pour le Flair (il te reste {0} bon).	Haz clic en dos cartas para el Olfato (te queda {0} vale).
+Tu as annoncé	Anunciaste
+Tu contestes	Protestas
+« Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien. »	«Cuando tengas los prismáticos, calla. Y grita «¡Alto!» cuando no pase nada.»
+La Taupe a glissé la piste de ce combat à {0}.	El Topo le ha pasado a {0} la pista de este combate.
+La Taupe a glissé une piste à {0}.	El Topo le ha pasado una pista a {0}.
+{0} soupçons	{0} sospechas
+{0} soupçon	{0} sospecha
+{0} soupçon : le tien	{0} sospecha: la tuya
+{0} soupçons, dont le tien	{0} sospechas, incluida la tuya
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent : tu choisis lesquelles.	Sus {0} cartas entran en tu mazo y salen {1} cartas: tú eliges cuáles.
+Ses {0} cartes entrent dans ton deck, une carte en sort : tu choisis laquelle.	Sus {0} cartas entran en tu mazo y sale una carta: tú eliges cuál.
+Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton choix.	Sus {0} cartas entran en tu mazo y salen {1} cartas, {2} a tu elección.
+Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	Sus {0} cartas entran en tu mazo y salen {1} cartas básicas.
+Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Sus {0} cartas entran en tu mazo y sale una carta básica.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	Una sola vez, luchas contra la mesa sin ayuda de nadie, con tu propio mazo y {0} PV.
+Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisédech entre dans l'un de vous.	Si pierdes, vuelves con tu mazo del primer día, cada uno de tus vencedores gana «{0}» ({1}, hasta el final), y Melquisedec entra en uno de vosotros.
+GROS LOT ! Une carte Légendaire pour chacun : {0}.	¡EL GORDO! Una carta Legendaria para cada uno: {0}.
+attaque le premier qui jouera une carte pour {0} x{1}	ataca al primero que juegue una carta: {0} x{1}
+{0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} corta por la mitad su Marca «{1}» ({2} menos).
+{0} coupe en deux sa Marque « {1} ».	{0} corta por la mitad su Marca «{1}».
+{0} coupe en deux sa Marque « {1} » ({2} en moins), et n'est plus Affaibli.	{0} corta por la mitad su Marca «{1}» ({2} menos) y deja de sufrir Debilidad.
+{0} coupe en deux sa Marque « {1} », et n'est plus Affaibli.	{0} corta por la mitad su Marca «{1}» y deja de sufrir Debilidad.
+{0} n'est plus Affaibli.	{0} deja de sufrir Debilidad.
+En Ombre : {0} dégâts à l'ange désigné.	En Sombra: {0} de daño al ángel señalado.
+En Ombre : {0} dégâts à tous les anges.	En Sombra: {0} de daño a todos los ángeles.
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à l'ange désigné.	En Sombra: {0} de daño al ángel señalado, luego {1} de daño al ángel señalado.
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à l'ange désigné.	En Sombra: {0} de daño a todos los ángeles, luego {1} de daño al ángel señalado.
+En Ombre : {0} dégâts à l'ange désigné, puis {1} dégâts à tous les anges.	En Sombra: {0} de daño al ángel señalado, luego {1} de daño a todos los ángeles.
+En Ombre : {0} dégâts à tous les anges, puis {1} dégâts à tous les anges.	En Sombra: {0} de daño a todos los ángeles, luego {1} de daño a todos los ángeles.
+{0} tend une braise à {1} et à {2}. Il faudra l'éteindre, ou toute la table brûlera.	{0} tiende una brasa a {1} y a {2}. Habrá que apagarla, o arderá toda la mesa.
+{0} tend une braise à {1} et à {2} et à {3}. Il faudra l'éteindre, ou toute la table brûlera.	{0} tiende una brasa a {1}, a {2} y a {3}. Habrá que apagarla, o arderá toda la mesa.
+{0} tend une braise à {1} et à {2} et à {3} et à {4}. Il faudra l'éteindre, ou toute la table brûlera.	{0} tiende una brasa a {1}, a {2}, a {3} y a {4}. Habrá que apagarla, o arderá toda la mesa.
+{0} souffle une bulle de {1} pour {2} : elle éclatera au début de son prochain tour.	{0} sopla una burbuja de {1} para {2}: estallará al principio de su próximo turno.
+{0} yeux ouverts, un perdu	{0} ojos abiertos, uno perdido
+{0} yeux ouverts, {1} perdus	{0} ojos abiertos, {1} perdidos
+un œil ouvert, un perdu	un ojo abierto, uno perdido
+un œil ouvert, {0} perdus	un ojo abierto, {0} perdidos
+Encore un sabotage.	Queda un sabotaje.
+Encore {0} sabotages.	Quedan {0} sabotajes.
+Fiches blanches : {0}.	Papeletas en blanco: {0}.
+Connexion perdue : {0}	Conexión perdida: {0}
+Gardées : {0} / {1}   ·   {2} de trop	Guardadas: {0} / {1}   ·   sobran {2}
+Gardées : {0} / {1}   ·   encore {2} à garder	Guardadas: {0} / {1}   ·   faltan {2} por guardar
+Doigts levés : {0}	Dedos levantados: {0}
+Doigts levés : {0}. Ce tour : {1}	Dedos levantados: {0}. Este turno: {1}
+Doigts levés : {0}. Ce tour : {1}. {2} est enfermé : encore {3} dégâts pour le libérer ({4} tours au plus)	Dedos levantados: {0}. Este turno: {1}. La Mano retiene a {2}: {3} de daño más para que suelte ({4} turnos como mucho)
+Doigts levés : {0}. Ce tour : {1}. {2} est enfermé : encore {3} dégâts pour le libérer ({4} tour au plus)	Dedos levantados: {0}. Este turno: {1}. La Mano retiene a {2}: {3} de daño más para que suelte ({4} turno como mucho)
+Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tours au plus)	Puño cerrado. La Mano retiene a {0}: {1} de daño más para que suelte ({2} turnos como mucho)
+Poing fermé. {0} est enfermé : encore {1} dégâts pour le libérer ({2} tour au plus)	Puño cerrado. La Mano retiene a {0}: {1} de daño más para que suelte ({2} turno como mucho)
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (ne vaut plus rien : la Porte a bougé)</i></color></size>	<b>a {0} [paso|pasos]</b><size=85%><color={1}><i>   {2}, en el paso {3}  (ya no vale: la Puerta se ha movido)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre, toi seul)</i></color></size>	<b>a {0} [paso|pasos]</b><size=85%><color={1}><i>   {2}, en el paso {3}  (segura, solo para ti)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre)</i></color></size>	<b>a {0} [paso|pasos]</b><size=85%><color={1}><i>   {2}, en el paso {3}  (segura)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (juste une fois sur deux)</i></color></size>	<b>a {0} [paso|pasos]</b><size=85%><color={1}><i>   {2}, en el paso {3}  (cierta una de cada dos veces)</i></color></size>
+Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien.	El tribunal. Cada uno desliza una papeleta bajo la puerta: un nombre, o nada.
+VISÉ ×{0}	EN EL PUNTO DE MIRA ×{0}
+VISÉ +{0} %	EN EL PUNTO DE MIRA +{0} %
+{0}  (ne vaut plus rien : la Porte a bougé)	{0}  (ya no vale: la Puerta se ha movido)
+{0}  (sûre, toi seul)	{0}  (segura, solo para ti)
+{0}  (sûre)	{0}  (segura)
+{0}  (juste une fois sur deux)	{0}  (cierta una de cada dos veces)
+Pas {0}  ·  {1} : la Porte est à {2} pas	Paso {0}  ·  {1}: la Puerta está a {2} [paso|pasos]
+Pas {0}  ·  la Nuit tombe dans {1} pas	Paso {0}  ·  la Noche cae dentro de {1} [paso|pasos]
+la Nuit est tombée	ha caído la Noche
+tribunal à la fin de l'étage	tribunal al final del piso
+tribunal à l'étage {0}	tribunal en el piso {0}
+tribunal au pas {0}	tribunal en el paso {0}
+La Taupe compte au toucher. {0}. Fiches blanches : {1}.	El Topo cuenta al tacto. {0}. Papeletas en blanco: {1}.
 vendu	vendido
 offert	gratis
 FEUTRE	ROTULADOR
@@ -6221,7 +6300,7 @@ Elle pendait à un clou, bien en vue.	Colgaba de un clavo, bien a la vista.
 Pas depuis la prison.	Desde la prisión, no.
 CLÉ	LLAVE
 La clé de la prison : en y entrant, la table libère le prisonnier. Mais chaque pas rend les anges plus forts.	La llave de la prisión: al entrar, la mesa libera al prisionero. Pero cada paso hace más fuertes a los ángeles.
-Il sort à l'étage suivant, ou quand la table prend la clé, marquée sur la carte. À égalité, le Chef tranche.	Sale en el piso siguiente, o cuando la mesa coge la llave, marcada en el mapa. En caso de empate, decide el Jefe.
+Il sort à l'étage suivant, ou quand la table prend la clé, marquée sur la carte. À égalité, le Chef tranche.	Sale en el piso siguiente, o cuando la mesa toma la llave, marcada en el mapa. En caso de empate, decide el Jefe.
 Personne n'entre, personne ne gagne rien.	Nadie entra, nadie gana nada.
 Une cellule libre. Si l'un de vous y entre, chacun des autres reçoit {0} reliques et {1} cartes améliorées.	Una celda libre. Si uno de vosotros entra, cada uno de los demás recibe {0} reliquias y {1} cartas mejoradas.
 Qui entre en prison ?	¿Quién entra en prisión?
@@ -6282,7 +6361,7 @@ un sabotage	un sabotaje
 Détour vers {0}, et {1}.	Desvío hacia {0}, y {1}.
 Détour vers {0}.	Desvío hacia {0}.
 Un détour, et {0}.	Un desvío, y {0}.
-Encore un détour.	Aún queda un desvío.
+Encore un détour.	Queda un desvío.
 Plus rien à cet étage.	Nada más en este piso.
 Déjà déplacée à cet étage.	Ya se ha movido en este piso.
 Clique la porte, une fois par étage.	Haz clic en la puerta, una vez por piso.
@@ -6296,7 +6375,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  ¿adónde irá la mesa en el próximo movimiento?
 vers {0} au prochain départ	hacia {0} en la próxima salida
 C'est décidé : la table ira vers {0}.	Está decidido: la mesa irá hacia {0}.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene cuatro sabotajes: estropear un evento, soltar un ángel mayor (una vez cada uno) y enturbiar la bola {0} veces. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene cuatro sabotajes: estropear un evento, soltar un ángel mayor (una vez cada uno) y enturbiar la bola {0} [vez|veces]. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
 LE POSSÉDÉ PEUT ENCORE	EL POSEÍDO AÚN PUEDE
 Le possédé l'a déjà fait.	El poseído ya lo ha hecho.
 C'est le dernier étage : il ne pourra plus.	Es el último piso: ya no podrá.
@@ -7054,7 +7133,7 @@ Sans Proie, mords un ange au hasard.	Sin Presa, muerde a un ángel al azar.
 attaque tout le monde pour {0} x{1}	ataca a todos: {0} x{1}
 attaque {0} pour {1} x{2}	ataca a {0}: {1} x{2}
 {0} souffle une bulle de {1} d'air : elle éclatera au début de son prochain tour.	{0} sopla una burbuja de {1} de aire: estallará al principio de su próximo turno.
-{0} va frapper {1} : {2} dégâts, {3} fois. L'Armure encaisse d'abord.	{0} va a golpear a {1}: {2} de daño, {3} veces. La Armadura encaja primero.
+{0} va frapper {1} : {2} dégâts, {3} fois. L'Armure encaisse d'abord.	{0} va a golpear a {1}: {2} de daño, {3} [vez|veces]. La Armadura encaja primero.
 Les héros sans l'Œil de Nuit ne le voient pas.	Los héroes sin Ojo de Noche no lo ven.
 Personne ne sait ce que {0} prépare. Seul le Hibou le voit (Œil de Nuit).	Nadie sabe qué prepara {0}. Solo el Búho lo ve (Ojo de Noche).
 Toi seul le vois.	Solo tú lo ves.
@@ -7062,7 +7141,7 @@ Toi seul le vois.	Solo tú lo ves.
 {0} pains	{0} panes
 Efface toutes les Marques des anges.	Borra todas las Marcas de los ángeles.
 Si je retrouve quelqu'un, j'ai tout bu avant	Si encuentro a alguien, me lo habré bebido todo antes
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisédech se rouvre.	En secreto. Si nadie coge un sobre, cada uno recibe una pista verdadera y mejora una carta. Si solo uno lo coge, se conserva la carta. Si no, todo se pierde, y un ojo de Melquisedec se vuelve a abrir.
+En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisédech se rouvre.	En secreto. Si nadie toma un sobre, cada uno recibe una pista verdadera y mejora una carta. Si solo uno lo toma, se conserva la carta. Si no, todo se pierde, y un ojo de Melquisedec se vuelve a abrir.
 au est	al este
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0} sopla una burbuja de {1} sobre {2}: estallará al principio de su próximo turno.
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisédech retrouve un œil.	El poseído es liberado y los demás reciben una reliquia. Un inocente recibe el Oprobio, y Melquisedec recupera un ojo.
