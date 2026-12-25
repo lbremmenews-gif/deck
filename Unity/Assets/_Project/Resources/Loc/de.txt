@@ -865,7 +865,7 @@ Au combat final, Melchisedec commence avec +1 Force.	Im Endkampf beginnt Melchis
 Sceau de Hâte	Siegel der Eile
 Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour.	Im Endkampf ziehst du pro Zug 1 Karte mehr und hast im ersten Zug 1 Energie mehr.
 Sceau du Trône	Siegel des Throns
-Au combat final, Le Greffier se tient à côté de Melchisedec.	Im Endkampf steht Der Gerichtsschreiber neben Melchisedec.
+Au combat final, Le Greffier se tient à côté de Melchisedec.	Im Endkampf steht der Gerichtsschreiber neben Melchisedec.
 Sceau du Silence	Siegel des Schweigens
 Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas.	Im Endkampf greifen die ersten 4 Male auf Melchisedec nicht.
 La Chute	Der Sturz
@@ -1235,7 +1235,7 @@ Celui qui le reçoit perd {0} PV au lieu d'en gagner {1}.	Wer es bekommt, verlie
 Le chapeau est resté. Ce qu'il y a dessous a changé.	Der Hut ist geblieben. Was darunter steckt, hat sich geändert.
 
 # ArcanaDuel.cs
-La Révélation	Die Offenbarung
+La Révélation	Die Enthüllung
 rien encore	noch nichts
 Sa prochaine main	Seine nächste Hand
 Inconnue	Unbekannt
@@ -1886,7 +1886,7 @@ Melchisedec est entré dans une autre âme. Ce n'est pas toi.	Melchisedec ist in
 Mais Melchisedec reste : il est entré dans l'un de vous. Personne ne sait qui.	Doch Melchisedec bleibt: Er ist in einen von euch gefahren. Niemand weiß, in wen.
 La Porte est plus au nord que cette case.	Die Tür liegt weiter nördlich als dieses Feld.
 La Porte est plus au sud que cette case.	Die Tür liegt weiter südlich als dieses Feld.
-La Porte est sur la même ligne que cette case.	Die Tür liegt in derselben Zeile wie dieses Feld.
+La Porte est sur la même ligne que cette case.	Die Tür liegt in derselben Reihe wie dieses Feld.
 La Porte est plus à l'ouest que cette case.	Die Tür liegt weiter westlich als dieses Feld.
 La Porte est plus à l'est que cette case.	Die Tür liegt weiter östlich als dieses Feld.
 La Porte est sur la même colonne que cette case.	Die Tür liegt in derselben Spalte wie dieses Feld.
@@ -2083,7 +2083,7 @@ GROS COUP	VOLLTREFFER
 COUP DE GRÂCE	GNADENSTOSS
 DOUBLÉ	DOPPELSCHLAG
 TRIPLÉ	DREIFACHSCHLAG
-LE COUP DU SIÈCLE	DER SCHLAG DES JAHRHUNDERTS
+LE COUP DU SIÈCLE	JAHRHUNDERTCOUP
 LE MOULIN	DIE MÜHLE
 LE DERNIER MOT	DAS LETZTE WORT
 LE PAILLASSON	DER FUSSABTRETER
@@ -3395,7 +3395,7 @@ dégâts	Schaden
 MELCHISEDEC L'EMPORTE	MELCHISEDEC SIEGT
 L'ordonné	Der Geweihte
 Meilleur tour	Bester Zug
-REJOUER	NOCH EINMAL
+REJOUER	NOCHMAL
 QUITTER	BEENDEN
 Les anges retombent en papier.   +{0} pièces.	Die Engel fallen als Papier herab.   +{0} Münzen.
 Va avec : {0}…	Passt zu: {0} …
@@ -3502,7 +3502,7 @@ GROS LOT ! Une carte Légendaire pour chacun.	HAUPTGEWINN! Eine Legendäre Karte
 {0} pts\n{1} dents	{0} Pkt.\n{1} Zähne
 {0} pts\n{1} dent	{0} Pkt.\n{1} Zahn
 Ton record : {0} · {1}	Dein Rekord: {0} · {1}
-REJOUER · {0} PIÈCES	NOCH MAL · {0} MÜNZEN
+REJOUER · {0} PIÈCES	NOCHMAL · {0} MÜNZEN
 revanches : {0} · le meilleur score compte	Revanchen: {0} · das beste Ergebnis zählt
 Tu as {0} dents.	Du hast {0} Zähne.
 Tu as {0} dent.	Du hast {0} Zahn.
@@ -3791,7 +3791,7 @@ J'AI PARLÉ	ICH HABE GESPROCHEN
 LES RESTES JOUENT	DIE ÜBERRESTE SPIELEN
 ATTENDS…	WARTE …
 À TERRE	AM BODEN
-REPRENDRE MON TOUR	ZUG WIEDERAUFNEHMEN
+REPRENDRE MON TOUR	ZUG FORTSETZEN
 Bonus de Melchisedec	Melchisedecs Boni
 Tes bonus	Deine Boni
 Tu tiens Melchisedec.	Du lenkst Melchisedec.
@@ -3800,7 +3800,7 @@ Consigne de Melchisedec	Anweisung für Melchisedec
 Il choisit	Wählt
 Révélation en duel	Enthüllung im Duell
 Il joue	Spielt
-LE RÉVÉLÉ	DER OFFENBARTE
+LE RÉVÉLÉ	DER ENTHÜLLTE
 Consigne du révélé	Anweisung für den Enthüllten
 Vote à main levée : chacun voit les bulletins des autres.	Offene Abstimmung: Jeder sieht die Stimmzettel der anderen.
 Bulletin secret.	Geheimer Stimmzettel.
@@ -3877,9 +3877,9 @@ Oubli {0} {1}	Vergessen {0} {1}
 
 # CombatScreen.Grid.cs
 La Cité	Die Stadt
-NORD	NORDEN
-SUD	SÜDEN
-OUEST	WESTEN
+NORD	NORD
+SUD	SÜD
+OUEST	WEST
 Le départ	Der Start
 Combat d'élite	Elitekampf
 Nuée	Schwarm
@@ -4132,7 +4132,7 @@ Vers l'ouest	Nach Westen
 {0}  ·  PAS {1}	{0}  ·  SCHRITT {1}
 
 # CombatScreen.Guide.cs
-Ne plus m'aider	Hilf mir nicht mehr
+Ne plus m'aider	Ohne Hilfe
 Compris	Verstanden
 dans l'ONGLET SOMBRE	im DUNKLEN REITER
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	Hier bestimmt man einen Spieler. Redet, dann klicke auf seine Karte. Deine eigene geht nicht.
@@ -4376,8 +4376,8 @@ Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi 
 Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Ein einziges Mal kämpfst du allein gegen den Tisch, mit deinem eigenen Deck und {0} LP.\n\nGewinnst du, gehört das Spiel dir.\n\nVerlierst du, kehrst du mit deinem Deck vom ersten Tag zurück, und Melchisedec fährt in einen von euch.
 Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisedec entre dans l'un de vous.	Ein einziges Mal kämpfst du allein gegen den Tisch, mit deinem eigenen Deck.\n\nGewinnst du, gehört das Spiel dir.\n\nVerlierst du, kehrst du mit deinem Deck vom ersten Tag zurück, {0}, und Melchisedec fährt in einen von euch.
 Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Ein einziges Mal kämpfst du allein gegen den Tisch, mit deinem eigenen Deck.\n\nGewinnst du, gehört das Spiel dir.\n\nVerlierst du, kehrst du mit deinem Deck vom ersten Tag zurück, und Melchisedec fährt in einen von euch.
-SE RÉVÉLER  <size=80%>· {0} PV</size>	SICH OFFENBAREN  <size=80%>· {0} LP</size>
-RÉVÉLER : ÉTAGE {0}	OFFENBAREN: STOCK {0}
+SE RÉVÉLER  <size=80%>· {0} PV</size>	ENTHÜLLUNG  <size=80%>· {0} LP</size>
+RÉVÉLER : ÉTAGE {0}	ENTHÜLLUNG: STOCK {0}
 Se révéler : à l'étage {0}	Sich offenbaren: im Stockwerk {0}
 Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'allume en combat : une seule fois, tu combats la table seul, avec ton propre deck.	Du kannst den Tisch noch nicht verlassen. Ab Stockwerk {0} leuchtet dieser Knopf im Kampf auf: Ein einziges Mal kämpfst du allein gegen den Tisch, mit deinem eigenen Deck.
 
@@ -4647,7 +4647,7 @@ Robots : non	Roboter: nein
 Nouvelle partie	Neues Spiel
 PASSER (ENFERMÉ)	PASSEN (EINGESPERRT)
 LA TABLE JOUE	DER TISCH SPIELT
-LE RÉVÉLÉ JOUE	DER OFFENBARTE SPIELT
+LE RÉVÉLÉ JOUE	DER ENTHÜLLTE SPIELT
 Pouvoirs maudits	Verfluchte Kräfte
 Rareté	Seltenheit
 + une carte de ta main	+ eine Karte aus deiner Hand
@@ -5630,7 +5630,7 @@ Le bocal	Das Fischglas
 Débloquer le Poisson.	Schalte den Fisch frei.
 Sous la table	Unter dem Tisch
 Débloquer le Chien.	Schalte den Hund frei.
-Le coup du siècle	Der Schlag des Jahrhunderts
+Le coup du siècle	Der Jahrhundertcoup
 Faire le plus gros coup de la partie.	Lande den stärksten Schlag des Spiels.
 Le moulin	Die Mühle
 Jouer le plus de cartes en un tour dans la partie.	Spiele die meisten Karten in einem einzigen Zug des Spiels.
@@ -5740,7 +5740,7 @@ Les anges frappent deux fois plus fort.	Engel schlagen doppelt so stark zu.
 Melchisedec, lui, ne change pas.	Melchisedec bleibt, wie er ist.
 Le héros qui se révèle a plus de 1000 PV.	Wer sich offenbart, hat über 1000 LP.
 La vie du haut suit celle des cartes.	Das Leben oben folgt dem auf den Karten.
-Le révélé voit toujours ses fioles.	Der Offenbarte sieht seine Phiolen immer.
+Le révélé voit toujours ses fioles.	Der Enthüllte sieht seine Phiolen immer.
 Étage 2 : la Fête foraine du Diable, cinq jeux.	Stockwerk 2: Jahrmarkt des Teufels, fünf Spiele.
 Deux fois plus de mystères, complots d'abord.	Doppelt so viele Geheimnisse, Verschwörungen zuerst.
 Napoléon vend la place de Chef à vie (bicorne).	Napoleon verkauft den Platz auf Lebenszeit (Zweispitz).
@@ -5765,7 +5765,7 @@ Melchisedec ne pose plus de carte face cachée.	Melchisedec legt keine verdeckte
 Les cartes du Hibou changent.	Die Karten der Eule ändern sich.
 Le Crapaud forge moins vite, et sa Cuirasse protège moins.	Die Kröte schmiedet langsamer, und ihr Harnisch schützt weniger.
 Les Roues du Trône ont leur animation.	Die Räder des Throns haben ihre Animation.
-Le héros révélé a ses propres coups.	Der offenbarte Held hat eigene Schläge.
+Le héros révélé a ses propres coups.	Der enthüllte Held hat eigene Schläge.
 La direction se vote de nouveau. « Je conteste ! » est retiré.	Über die Richtung wird wieder abgestimmt. „Einspruch!“ entfällt.
 Les Conclaves se voient de toute la table.	Konklaven sieht der ganze Tisch.
 Le Diable de la 145 attend à chaque étage du Carole Hotel.	Der Teufel aus der 145 wartet auf jedem Stockwerk im Carole Hotel.
@@ -5795,7 +5795,7 @@ L'élection du Chef est refaite.	Die Wahl des Anführers ist neu gestaltet.
 La mention « Marquée » : la carte est toujours dans ta main de départ.	Der Stempel „Gezinkt“: Die Karte ist immer auf deiner Starthand.
 Le jeu pèse moins lourd.	Das Spiel braucht weniger Platz.
 Deux musiques neuves : la Révélation et Melchisedec.	Zwei neue Musikstücke: die Enthüllung und Melchisedec.
-Le héros révélé se bat avec son propre deck.	Der offenbarte Held kämpft mit seinem eigenen Deck.
+Le héros révélé se bat avec son propre deck.	Der enthüllte Held kämpft mit seinem eigenen Deck.
 Et Melchisedec joue les cartes du héros qui le tient.	Und Melchisedec spielt die Karten des Helden, der ihn führt.
 Le combat final est plus dur.	Der Endkampf ist härter.
 Les intentions des anges s'expliquent au survol.	Die Absichten der Engel werden beim Darüberfahren erklärt.
@@ -5932,6 +5932,9 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+SE RÉVÉLER	ENTHÜLLUNG
+PV PERDUS	VERLUST
+EST	OST
 {0} est Chef.	{0} ist Anführer.
 {0} : {1} PV laissés aux anges.	{0}: {1} LP den Engeln überlassen.
 {0} : {1} dégâts en tout.	{0}: {1} Schaden insgesamt.
@@ -6448,9 +6451,9 @@ Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	E
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Einmal pro Stockwerk öffnet er jedes seiner drei Augen, versetzt die Tür und lenkt den Tisch um.
 Il a aussi quatre sabotages pour la partie.	Außerdem hat er vier Sabotagen für die ganze Partie.
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisedec pour le combat final ; un innocent condamné le lui rend.	Deine drei Augen, jedes einmal pro Stockwerk: das Auge, das schlägt, und das Auge, das weckt, im Kampf, das Auge, das Fallen stellt, auf der Karte. Ebenfalls einmal pro Stockwerk kannst du die Tür versetzen und den Tisch umlenken: Er geht, wohin du willst. Der Tisch sieht die Wirkung, nie wer. Wirst du entlarvt, verliert Melchisedec ein Auge für den Endkampf; ein verurteilter Unschuldiger gibt es ihm zurück.
-Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches und die Offenbarung.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches und die Enthüllung.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches.
-Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, das Umlenken des Tisches und die Offenbarung.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, das Umlenken des Tisches und die Enthüllung.
 Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, das Umlenken des Tisches.
 La Porte a déjà bougé à cet étage : tu la déplaceras à l'étage suivant.	Die Tür wurde in diesem Stockwerk schon versetzt: Im nächsten bist du dran.
 au nord	Richtung Norden
@@ -6554,7 +6557,7 @@ Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au ha
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Dreizehn Gedecke. Auf der Karte: „Jeder speise seinen Nächsten.“
 Chacun tend son pain à un autre, qui gagne {0} PV. Le possédé peut empoisonner le sien, qui coûte alors {1} PV. On saura qui l'a mangé, jamais qui l'a tendu.	Jeder reicht sein Brot einem anderen, der {0} LP erhält. Der Besessene kann seines vergiften, dann kostet es {1} LP. Man erfährt, wer es gegessen hat, nie, wer es gereicht hat.
 Vote à patte levée. Si le pari est tenu, les anges du prochain combat ont +25 % de PV et +15 % de dégâts.	Abstimmung per Pfotenzeichen. Gilt die Wette, haben die Engel im nächsten Kampf +25 % LP und +15 % Schaden.
-Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	Gewinnt ihr den nächsten Kampf, erhält jeder 20 Münzen und bessere Erinnerungen.
+Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	Gewinnt ihr den nächsten Kampf, erhält jeder 20 Münzen und bessere Andenken.
 Vote secret. Si personne ne se fait rembourser, tous apprennent la vraie distance de la Porte et améliorent une carte. Un seul remboursé : chacun améliore une carte. Dès deux, chacun perd 4 PV.	Geheime Abstimmung. Lässt sich niemand auszahlen, erfahren alle die wahre Entfernung zur Tür und verbessern eine Karte. Nur eine Auszahlung: Jeder verbessert eine Karte. Ab zwei verliert jeder 4 LP.
 Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres améliore deux cartes.	Wer die Laterne hält, lockt den Falter an und verliert 8 LP. Jeder der anderen verbessert zwei Karten.
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} wechselt in den Schatten: Die Schläge sind viel härter, aber der Schatten wählt den Engel.

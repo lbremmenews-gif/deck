@@ -67,7 +67,7 @@ pas de sauvegarde	no save
 la partie relue n'arrive pas au même endroit	the replayed game doesn't end up in the same place
 Joueur inconnu.	Unknown player.
 Action refusée.	Action refused.
-Robot : action refusée.	Robot: action refused.
+Robot : action refusée.	Bot: action refused.
 Carte du chapitre	Chapter map
 Combat final	Final combat
 Combat	Combat
@@ -274,9 +274,9 @@ Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer 
 Cinq Doigts	Five Fingers
 Un doigt par tour : le Pouce écrase le plus solide, l'Index enferme un héros, le Majeur balaie la table, l'Annulaire la protège, l'Auriculaire pique le plus fragile. Chaque cinquième de ses PV perdu replie un doigt : son coup ne revient plus. Au dernier, le poing frappe toute la table. Un héros enfermé ne joue plus de cartes et ne reçoit plus de coups, jusqu'à ce que la table blesse assez la Main (deux tours au plus).	One finger per turn: the Thumb crushes the sturdiest, the Index locks up a hero, the Middle finger sweeps the table, the Ring finger protects it, the Little finger stings the frailest. Each fifth of its HP lost folds a finger: that blow never returns. At the last one, the fist hits the whole table. A locked-up hero plays no cards and takes no blows, until the table wounds the Hand enough (two turns at most).
 Le possédé révélé	The revealed Possessed
-Un héros, et quelque chose dedans. Il joue son propre deck.	A hero, with something inside. It plays its own deck.
-Son propre deck	Its own deck
-Il joue ses cartes à lui, après votre tour. Vos coups passent par son Armure.	It plays its own cards, after your turn. Your blows go through its Block.
+Un héros, et quelque chose dedans. Il joue son propre deck.	A hero, with something inside. They play their own deck.
+Son propre deck	Their own deck
+Il joue ses cartes à lui, après votre tour. Vos coups passent par son Armure.	They play their own cards, after your turn. Your blows go through their Block.
 Un héros	A hero
 Celui que tu as trahi.	The one you betrayed.
 Une ombre	A shadow
@@ -435,7 +435,7 @@ Défaite.	Defeat.
  au 	 to the 
  à Les 	 to the 
  aux 	 to the 
-Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	The Wager holds: the angels have {0}% more HP and strike {1}% harder.
+Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	The Wager is on: the angels have {0}% more HP and strike {1}% harder.
 {0} : les anges ont {1} % de PV en plus.	{0}: the angels have {1}% more HP.
 {0} : les anges frappent plus fort (+{1} Force).	{0}: the angels strike harder (+{1} Strength).
 {0} : un ange de plus vous attendait.	{0}: one more angel was waiting for you.
@@ -516,7 +516,7 @@ La peau repousse : {0} carte Muées reviennent dans le jeu de {1}.	The skin grow
 La peau repousse : {0} carte Muées revient dans le jeu de {1}.	The skin grows back: {0} Molted card returns to the deck of {1}.
 La peau repousse : {0} carte Muée reviennent dans le jeu de {1}.	The skin grows back: {0} Molted card returns to the deck of {1}.
 La peau repousse : {0} carte Muée revient dans le jeu de {1}.	The skin grows back: {0} Molted card returns to the deck of {1}.
-{0} glisse : le coup de {1} passe à côté. Encore {2}.	{0} slips: the blow from {1} misses. Still {2}.
+{0} glisse : le coup de {1} passe à côté. Encore {2}.	{0} slips: the blow from {1} misses. {2} left.
 {0} glisse : le coup de {1} passe à côté.	{0} slips: the blow from {1} misses.
 {0} subit {1} ({2} parés).	{0} takes {1} ({2} blocked).
 {0} subit {1}.	{0} takes {1}.
@@ -528,7 +528,7 @@ Ce qui était écrit sur {0} change de ligne : ses Marques sautent sur {1}.	What
 {0} gagne {1} Armure.	{0} gains {1} Block.
 {0} récupère {1} PV.	{0} recovers {1} HP.
 {0} n'a pas de blessure de ce combat à refermer.	{0} has no wound from this combat to close.
-Le Sceau du Silence avale la Marque ({0}). Encore {1}.	The Seal of Silence swallows the Mark ({0}). Still {1}.
+Le Sceau du Silence avale la Marque ({0}). Encore {1}.	The Seal of Silence swallows the Mark ({0}). {1} left.
 Les Marques de {0} sont effacées.	The Marks on {0} are erased.
 Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	General Assault: as soon as an angel has been marked by every standing hero, it loses {0}% of its HP ({1}% for a boss), it is stunned for a turn, and each hero draws {2} card and gains {3} energy. After that, it must be marked again.
 ASSAUT GÉNÉRAL sur {0} : {1} dégâts. Chaque héros pioche {2} carte et gagne {3} énergie.	GENERAL ASSAULT on {0}: {1} damage. Each hero draws {2} card and gains {3} energy.
@@ -1534,13 +1534,13 @@ La table joue son tour.	The table plays its turn.
 rien encore	nothing yet
 Sa prochaine main	Its next hand
 Inconnue	Unknown
-Il joue son tour	It plays its turn
-Il jouera après	It will play after
+Il joue son tour	Playing their turn
+Il jouera après	Will play after
 {0} joue son tour.	{0} plays its turn.
 Sa prochaine main : {0}	Its next hand: {0}
-Toi seul le vois : les cartes que {0} aura en main à son prochain tour. {1}.	Only you see it: the cards that {0} will have in hand on its next turn. {1}.
+Toi seul le vois : les cartes que {0} aura en main à son prochain tour. {1}.	Only you see it: the cards that {0} will have in hand on their next turn. {1}.
 {0} joue son propre deck, après vous : rien n'annonce ses coups. Gardez donc de l'Armure en fin de tour.	{0} plays their own deck, after you: nothing announces their blows. So keep some Block at end of turn.
-{0} joue son propre deck, après toi : rien n'annonce ses coups. Garde de l'Armure en fin de tour.	{0} plays its own deck, after you: nothing announces its blows. Keep some Block at end of turn.
+{0} joue son propre deck, après toi : rien n'annonce ses coups. Garde de l'Armure en fin de tour.	{0} plays their own deck, after you: nothing announces their blows. Keep some Block at end of turn.
 {0} est {1}.	{0} is {1}.
 
 # ArcanaEvents.cs
@@ -1569,9 +1569,9 @@ Dénonciations reçues : {0}.	Denunciations received: {0}.
 {0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{0} was denounced {1} [time|times]: a Curse (Stigma) enters their deck.
 {0} C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	{0} They denounced you: your purse loses 1 Tithe.
 {0} Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	{0} They denounced an innocent: your purse gains 1 Tithe.
-Pains reçus : {0}.	Bread received: {0}.
+Pains reçus : {0}.	Loaves received: {0}.
 {0} a mordu dans un pain empoisonné : {1} PV de moins. Quelqu'un le lui a tendu en souriant.	{0} bit into a poisoned loaf: {1} fewer HP. Someone handed it to them with a smile.
-Tous les pains étaient bons : chacun regagne {0} PV par pain reçu.	All the bread was good: each regains {0} HP per bread received.
+Tous les pains étaient bons : chacun regagne {0} PV par pain reçu.	All the loaves were good: each regains {0} HP per loaf received.
 {0} (louche)	{0} (shady)
 {0} et {1}	{0} and {1}
 « {0} » : {1} se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne gagne de PV.	"{0}": {1} meet again. The bottles of almond water are there, uncorked, empty. No one gains HP.
@@ -1702,7 +1702,7 @@ Le Bouillon d'Onze Heures	The Eleventh-Hour Broth
 Pose 7 Brûlures sur un ennemi.	Lay 7 Burns on an enemy.
 Une soupière fumante avec une louche ; l'horloge peinte dessus marque onze heures.	A steaming tureen with a ladle; the clock painted on it shows eleven o'clock.
 L'Eau-de-Vie	The Eau-de-Vie
-Relève un héros tombé à 30 % de ses PV. S'il est debout, il récupère 15 % de ses PV.	Raises a fallen hero at 30% of their HP. If they're standing, they recover 15% of their HP.
+Relève un héros tombé à 30 % de ses PV. S'il est debout, il récupère 15 % de ses PV.	Raises a fallen hero with 30% of their HP. If they're standing, they recover 15% of their HP.
 Une fiole de pharmacie avec une poire dedans, beaucoup trop grosse pour être passée par le goulot.	A pharmacy flask with a pear inside, far too big to have passed through the neck.
 Le Fond de Calice	The Dregs of the Chalice
 Pose 2 de chacune des quatre Marques sur un ennemi : Entaille, Brûlure, Aveu et Gage.	Lay 2 of each of the four Marks on an enemy: Gash, Burn, Confession and Pledge.
@@ -1868,7 +1868,7 @@ Le possédé	The Possessed
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, gâcher un mystère. Il a aussi quatre sabotages et déplace la Porte une fois. On voit l'effet, jamais qui. Dès l'étage 2, il peut se révéler.	They see the whole map. Their three eyes each serve once per floor: double the blows on a hero, heal an angel, spoil a mystery. They also have four sabotages and move the Door once. You see the effect, never who. From floor 2, they can reveal themselves.
 Il voit toute la carte. Ses trois yeux servent une fois par étage : doubler les coups sur un héros, soigner un ange, piéger une case. Une seule fois, il déplace la Porte. On voit l'effet, jamais qui. Dès le 2e étage, il peut se révéler.	They see the whole map. Their three eyes each serve once per floor: double the blows on a hero, heal an angel, trap a tile. Only once, they move the Door. You see the effect, never who. From the 2nd floor, they can reveal themselves.
 L'enquête, le tribunal et la fin	The inquiry, the trial and the end
-Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin. Battez-le, ou tombez tous.	After a combat, the Mole gives a lead; once per floor, the Possessed replaces it with a false one. True ones leave 2 suspects. At each Door, the trial votes: unmasked, they cost Melchisedec an eye, whom they play at the end. Beat him, or all fall.
+Après un combat, la Taupe donne une piste ; une fois par étage, le possédé la remplace par une fausse. Les vraies laissent 2 suspects. À chaque Porte, le tribunal vote : démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin. Battez-le, ou tombez tous.	After a combat, the Mole gives a lead; once per floor, the Possessed replaces it with a false one. True ones leave 2 suspects. At each Door, the table holds a trial: unmasked, they cost Melchisedec an eye, and they play him at the end. Beat him, or all fall.
 Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisedec : il joue comme les autres, et il travaille en secret à faire tomber la table.	You climb to Paradise to undo it, one heaven after another. But one of you is possessed by Melchisedec: they play like the others, and work in secret to bring the table down.
 Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant.	They announce their blow above their head, then they strike the whole table. Each blocks for themselves. Block only lasts one turn: it drops back to zero at the start of the next turn.
 Entre deux combats	Between two combats
@@ -1892,12 +1892,12 @@ Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et 
 On élit un Chef à chaque étage, puis tous les {0} pas. Lui seul voit les cases autour et lit la boule : le nombre de pas jusqu'à la Porte. Il annonce un chiffre, le vrai ou un autre.	A Chief is elected on each floor, then every {0} steps. Only they see the tiles around and read the ball: the number of steps to the Door. They announce a number, the true one or another.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu reçois un paquet de {0} cartes. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After each combat, you receive a pack of {0} cards. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Tu pars avec des attaques et des armures simples. Un bagage lance ton deck, puis une carte parmi {0} après chaque combat. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. A suitcase kicks off your deck, then one card out of {0} after each combat. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
-Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After each of the {0} first combats, you receive a pack of {1} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
+Tu pars avec des attaques et des armures simples. Après chacun des {0} premiers combats, tu reçois un paquet de {1} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After each of the first {0} combats, you receive a pack of {1} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel truly heals.
 Tu pars avec des attaques et des armures simples. Après le premier combat, tu reçois un paquet de {0} cartes ; ensuite, tu choisis une carte. Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	You start with simple attacks and blocks. After the first combat, you receive a pack of {0} cards; after that, you choose one card. Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule deux fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {0} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball twice. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat for {0} coins.
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule {0} fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place {1} pièces.	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball {0} [time|times]. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat {1} coins.
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes: if unmasked, the Possessed costs Melchisedec an eye. At the last Door, they play Melchisedec: beat him, or all fall.
-Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the trial votes to deliver the one the table believes possessed. At the last Door, they play Melchisedec: beat him, or all fall.
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, the table holds a trial: if unmasked, the Possessed costs Melchisedec an eye. At the last Door, they play Melchisedec: beat him, or all fall.
+Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage {0}, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor {0}, a trial is held to deliver the one the table believes possessed. At the last Door, they play Melchisedec: beat him, or all fall.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à {0} fioles.	You start with simple attacks and Block. After each combat, you choose one card among three: it's added to your deck, with no limit. Cards of the same style go together: that's how a deck gets strong. The path is voted. At the Carole Hotel, you heal and buy. You carry up to {0} vials.
 
 # ArcanaGame.Council.cs
@@ -2111,7 +2111,7 @@ Porte le plateau jusqu'au bout du couloir. Rien ne doit tomber.	Carry the tray t
 Penche-toi à gauche ou à droite. Évite les mains.	Lean left or right. Avoid the hands.
 Retourne les cartes deux par deux. Trouve les paires.	Flip the cards two by two. Find the pairs.
 Sept choses ont changé dans la chambre. Trouve-les.	Seven things have changed in the room. Find them.
-Maintiens le clic pour doser la force, puis lâche. Le cerceau doit tomber sur une corne.	Hold the click to set the strength, then release. The hoop must land on a horn.
+Maintiens le clic pour doser la force, puis lâche. Le cerceau doit tomber sur une corne.	Hold the mouse button to set the strength, then release. The hoop must land on a horn.
 Place la pince, clique, elle descend. Attrape le plus beau lot.	Place the claw, click, it goes down. Grab the best prize.
 L'anneau de commandement	The ring of command
 Il commande	They command
@@ -2249,10 +2249,10 @@ Melchisedec est entré dans une autre âme. Ce n'est pas toi.	Melchisedec has en
 Mais Melchisedec reste : il est entré dans l'un de vous. Personne ne sait qui.	But Melchisedec remains: he has entered one of you. No one knows who.
 La Porte est plus au nord que cette case.	The Door is further north than this tile.
 La Porte est plus au sud que cette case.	The Door is further south than this tile.
-La Porte est sur la même ligne que cette case.	The Door is on the same row as this tile.
+La Porte est sur la même ligne que cette case.	The Door is in the same row as this tile.
 La Porte est plus à l'ouest que cette case.	The Door is further west than this tile.
 La Porte est plus à l'est que cette case.	The Door is further east than this tile.
-La Porte est sur la même colonne que cette case.	The Door is on the same column as this tile.
+La Porte est sur la même colonne que cette case.	The Door is in the same column as this tile.
 Personne ne croit en lui. Il range sa flûte, vexé.	No one believes in him. He puts away his flute, offended.
 joueur	player
 Il ne jure rien, cette fois.	They swear nothing, this time.
@@ -2276,7 +2276,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	A broken loaf, s
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec has opened no eye on this floor: the bread gives him nothing back.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	The Possessed had not yet sabotaged any tile: the bread gives them nothing back.
 Tu regagnes {0} PV.	You regain {0} HP.
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Everyone chooses for themselves, in secret. The believer swears a distance to the table, true one time in two. Everyone will know how many believed, never who.
+Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Everyone chooses for themselves, in secret. The believer swears a distance to the table, true half the time. Everyone will know how many believed, never who.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Paradise has {0} floors. Each has its guarded Door. At the very top, Melchisedec.
 Étage {0} sur {1} : {2}.	Floor {0} out of {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Before the floor's Door: {0}. The Night fed it: +{1}% HP.
@@ -2339,7 +2339,7 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Ev
 {0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0} received his hands and regains {1} HP. {2} looked through the skylight. He doesn't say who.
 {0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} received his hands and regains {1} HP. {2} looked through the skylight. He doesn't say who.
 {0} a reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0} received his hands and regains {1} HP. {2} looked through the skylight. He doesn't say who.
-Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	He swears the Door is {0} from here. He's right one time in two.
+Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	He swears the Door is {0} from here. He's right half the time.
 Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Through the skylight, you alone saw it: the Door is {0} from here. It's certain.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	The ball is clouded: the next Chief will read it wrong by {0} steps.
 Il lui reste {0} yeux à ouvrir à cet étage.	He has {0} eyes left to open on this floor.
@@ -2688,7 +2688,7 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
 {0} va tendre {1} braises dans la pioche d'un héros : il faut l'éteindre, sinon toute la table brûle.	{0} will slip {1} Embers into a hero's draw pile: snuff them, or the whole table burns.
 {0} va tendre une braise dans la pioche d'un héros : il faut l'éteindre, sinon toute la table brûle.	{0} will slip an Ember into a hero's draw pile: snuff it, or the whole table burns.
 {0} va appeler un autre ange à ses côtés.	{0} will call another angel to its side.
-{0} va enfermer {1} : il ne jouera plus et ne prendra plus de coups tant que la table n'aura pas blessé la Main de {2} ({3} tours au plus).	{0} will lock up {1}: they will no longer play or take blows until the table has wounded the Hand by {2} ({3} turns at most).
+{0} va enfermer {1} : il ne jouera plus et ne prendra plus de coups tant que la table n'aura pas blessé la Main de {2} ({3} tours au plus).	{0} will lock up {1}: they will no longer play or take blows until the table has dealt {2} damage to the Hand ({3} turns at most).
  tant que {0} est debout	 as long as {0} is standing
 Personne ne sait ce que {0} prépare{1}. Seul le Hibou le voit (Œil de Nuit).	No one knows what {0} is preparing{1}. Only the Owl sees it (Night Eye).
 Le préféré de {0}	The favorite of {0}
@@ -3078,7 +3078,7 @@ Le Greffier a oublié de gommer ce coin de la page : une rue, une laverie, une l
 L'Avis de la paroisse	The Parish Notice
 La cloche sonnera demain matin. Venez nombreux.	The bell will ring tomorrow morning. Come one, come all.
 La Consigne	The Cloakroom
-Ticket 77 : un bocal. Ticket 78 : un collier. Ticket 79 : une alliance. À retirer avant la fin.	Ticket 77: a jar. Ticket 78: a collar. Ticket 79: a wedding ring. To be collected before the end.
+Ticket 77 : un bocal. Ticket 78 : un collier. Ticket 79 : une alliance. À retirer avant la fin.	Ticket 77: a fishbowl. Ticket 78: a collar. Ticket 79: a wedding ring. To be collected before the end.
 L'Affiche	The Poster
 Ce soir à neuf heures : la Scie. Remboursé si elle ne se relève pas.	Tonight at nine: the Saw. Money back if she doesn't get up again.
 Les Petites Annonces	The Classifieds
@@ -3136,9 +3136,9 @@ Un parapluie noir retourné par le vent, baleines à l'air ; il ne se referme pl
 Le Thermomètre à Mercure	The Mercury Thermometer
 Au début de ton tour, si tu as la moitié de tes PV ou moins, gagne 1 énergie.	At the start of your turn, if you have half your HP or less, gain 1 energy.
 Un vieux thermomètre à mercure, bloqué sur 40 ; il tremble tout seul.	An old mercury thermometer, stuck at 40; it trembles all by itself.
-Le Château du Bocal	The Jar's Castle
+Le Château du Bocal	The Fishbowl Castle
 Au début de ton tour, souffle une bulle de 4 sur un ange au hasard.	At the start of your turn, blow a bubble of 4 on a random angel.
-Le petit château en plastique d'un bocal, avec une porte où l'on ne passe pas ; des bulles sortent de la tour.	The little plastic castle of a jar, with a door no one goes through; bubbles come out of the tower.
+Le petit château en plastique d'un bocal, avec une porte où l'on ne passe pas ; des bulles sortent de la tour.	The little plastic castle from a fishbowl, with a door no one goes through; bubbles come out of the tower.
 La Médaille du Collier	The Collar Tag
 Au début de chaque combat, gagne 2 Croc.	At the start of each combat, gain 2 Fang.
 Une médaille de collier en forme d'os ; le nom et l'adresse ont été grattés.	A bone-shaped collar tag; the name and address were scratched off.
@@ -3208,7 +3208,7 @@ Entrer dans le cercle	Enter the circle
 Tu perds 5 PV. Si trois entrent, chacun reçoit une relique.	You lose 5 HP. If three enter, everyone receives a relic.
 Il ne t'arrive rien.	Nothing happens to you.
 Le cercle s'allume. Il était tracé à vos tailles.	The circle lights up. It was drawn to your size.
-Le blé se relève, comme si de rien n'était.	The wheat stands back up, as if nothing happened.
+Le blé se relève, comme si de rien n'était.	The wheat stands back up, as if nothing had happened.
 Une page toute blanche, un crayon posé dessus. On peut y écrire une chose, une seule.	A blank page, a pencil resting on it. You can write one thing on it, only one.
 Trois envies à patte levée : savoir, être fort, survivre. Le possédé pousse loin du nom ; à égalité, son côté l'emporte sans que personne le sache.	Three wishes by raised paw: to know, to be strong, to survive. The Possessed pushes away from the name; on a tie, their side wins without anyone knowing.
 Écrire un nom	Write a name
@@ -3452,29 +3452,29 @@ Enfermé	Locked Up
 Ventre	Belly
 Déjà-vu	Déjà Vu
 Un bras en moins	One arm short
-Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.	It has no energy every other turn (even turns), until the Regrowth.
+Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.	They have no energy every other turn (even turns), until the Regrowth.
 Derrière la Porte	Behind the Door
-Ce tour, ses alliés ne peuvent rien jouer sur lui.	This turn, its allies cannot play anything on it.
+Ce tour, ses alliés ne peuvent rien jouer sur lui.	This turn, their allies cannot play anything on them.
 Isolé	Isolated
-Au prochain tour, il sera séparé de ses alliés.	Next turn, it will be separated from its allies.
+Au prochain tour, il sera séparé de ses alliés.	Next turn, they will be separated from their allies.
 Engourdi	Numbed
 Main courte	Short hand
 Cuirasse	Cuirass
 Forge	Forge
-Le prochain coup d'ange sur lui passe à côté.	The next angel blow on it misses.
-Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.	This turn, it takes the angels' blows in place of the ally it protects.
+Le prochain coup d'ange sur lui passe à côté.	The next angel blow on them misses.
+Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.	This turn, they take the angels' blows in place of the ally they protect.
 Protégé	Protected
 Main tenue	Hand held
 Coups brûlants	Burning blows
 Bis	Encore
-Sa prochaine carte est jouée deux fois.	Its next card is played twice.
+Sa prochaine carte est jouée deux fois.	Their next card is played twice.
 En Ombre	In Shadow
 L'Armure et les soins de ses cartes deviennent des dégâts, jusqu'à ce qu'il revienne en Lumière.	The Block and heals of its cards become damage, until it returns to Light.
 Élan	Momentum
 Main pleine	Full hand
 Armure gardée	Block kept
-Ses coups font {0} % de dégâts en moins, encore {1} tours.	Its blows deal {0}% less damage, still {1} turns.
-Ses coups font {0} % de dégâts en moins, encore {1} tour.	Its blows deal {0}% less damage, still {1} turn.
+Ses coups font {0} % de dégâts en moins, encore {1} tours.	Its blows deal {0}% less damage for {1} more turns.
+Ses coups font {0} % de dégâts en moins, encore {1} tour.	Its blows deal {0}% less damage for {1} more turn.
 Chaque coup qu'il reçoit fait +{0} dégâts. Elle baisse de 1 par tour.	Each blow it takes deals +{0} damage. It drops by 1 per turn.
 Chaque coup qu'il reçoit fait +{0} dégât. Elle baisse de 1 par tour.	Each blow it takes deals +{0} damage. It drops by 1 per turn.
 À la fin du tour, il perd {0} PV, puis la Brûlure baisse de 1.	At the end of the turn, it loses {0} HP, then the Burn drops by 1.
@@ -3484,86 +3484,86 @@ Chaque carte que joue {0} lui inflige {1} dégâts. S'il tombe, le couteau revie
 La prochaine Attaque d'un autre joueur que {0} sur lui est jouée deux fois.	The next Attack from a player other than {0} on it is played twice.
 Chacun de ses coups fait {0} dégâts de moins.	Each of its blows deals {0} damage less.
 Chacun de ses coups fait {0} dégât de moins.	Each of its blows deals {0} damage less.
-La Proie de {0} : ses coups et ses morsures lui font +{1}, ceux de ses alliés +{2}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	The Prey of {0}: its blows and bites deal it +{1}, those of its allies +{2}. When it falls, they draw 1 card and gain 1 energy.
-La Proie de {0} : ses coups et ses morsures lui font +{1}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	The Prey of {0}: its blows and bites deal it +{1}. When it falls, they draw 1 card and gain 1 energy.
+La Proie de {0} : ses coups et ses morsures lui font +{1}, ceux de ses alliés +{2}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	The Prey of {0}: their blows and bites deal it +{1} damage, their allies' +{2}. When it falls, they draw 1 card and gain 1 energy.
+La Proie de {0} : ses coups et ses morsures lui font +{1}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	The Prey of {0}: their blows and bites deal it +{1} damage. When it falls, they draw 1 card and gain 1 energy.
 Chacun de ses coups fait +{0} dégâts.	Each of its blows deals +{0} damage.
 Chacun de ses coups fait +{0} dégât.	Each of its blows deals +{0} damage.
-Ce tour-ci, les coups qu'il reçoit font double dégâts. Quelqu'un, à la table, l'a voulu.	This turn, the blows it takes deal double damage. Someone at the table wanted it.
-Ce tour-ci, les coups qu'il reçoit font {0} % de dégâts en plus. Quelqu'un, à la table, l'a voulu.	This turn, the blows it takes deal {0}% more damage. Someone at the table wanted it.
-Il ne joue aucune carte et ne reçoit aucun coup, encore {0} tours si personne ne le libère.	It plays no card and takes no blow, still {0} turns if no one frees it.
-Il ne joue aucune carte et ne reçoit aucun coup, encore {0} tour si personne ne le libère.	It plays no card and takes no blow, still {0} turn if no one frees it.
+Ce tour-ci, les coups qu'il reçoit font double dégâts. Quelqu'un, à la table, l'a voulu.	This turn, the blows they take deal double damage. Someone at the table wanted it.
+Ce tour-ci, les coups qu'il reçoit font {0} % de dégâts en plus. Quelqu'un, à la table, l'a voulu.	This turn, the blows they take deal {0}% more damage. Someone at the table wanted it.
+Il ne joue aucune carte et ne reçoit aucun coup, encore {0} tours si personne ne le libère.	They play no card and take no blow for {0} more turns, unless someone frees them.
+Il ne joue aucune carte et ne reçoit aucun coup, encore {0} tour si personne ne le libère.	They play no card and take no blow for {0} more turn, unless someone frees them.
 Bouchées avalées depuis le début de la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	Mouthfuls swallowed since the start of the game ({0} at most). Hook and The Boa hit harder with it.
-Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore {0} combats, celui-ci compris.	Each turn, their first card is played twice, and so is the first angel blow they take. Still {0} combats, this one included.
-Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore {0} combat, celui-ci compris.	Each turn, their first card is played twice, and so is the first angel blow they take. Still {0} combat, this one included.
+Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore {0} combats, celui-ci compris.	Each turn, their first card is played twice, and the first angel blow they take lands twice. {0} more combats, this one included.
+Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore {0} combat, celui-ci compris.	Each turn, their first card is played twice, and the first angel blow they take lands twice. {0} more combat, this one included.
 Il aura {0} énergie de moins au prochain tour.	They will have {0} less energy next turn.
 Il piochera {0} cartes de moins au prochain tour.	They will draw {0} fewer cards next turn.
 Il piochera {0} carte de moins au prochain tour.	They will draw {0} fewer card next turn.
-Chacune de ses attaques fait +{0} dégâts (dont {1} pour ce tour seulement) (dont {2} : le Ciel s'impatiente).	Each of its attacks deals +{0} damage (including {1} for this turn only) (including {2}: Heaven grows impatient).
-Chacune de ses attaques fait +{0} dégâts (dont {1} pour ce tour seulement).	Each of its attacks deals +{0} damage (including {1} for this turn only).
-Chacune de ses attaques fait +{0} dégâts (dont {1} : le Ciel s'impatiente).	Each of its attacks deals +{0} damage (including {1}: Heaven grows impatient).
-Chacune de ses attaques fait +{0} dégâts.	Each of its attacks deals +{0} damage.
-Chacune de ses attaques fait +{0} dégât (dont {1} pour ce tour seulement) (dont {2} : le Ciel s'impatiente).	Each of its attacks deals +{0} damage (including {1} for this turn only) (including {2}: Heaven grows impatient).
-Chacune de ses attaques fait +{0} dégât (dont {1} pour ce tour seulement).	Each of its attacks deals +{0} damage (including {1} for this turn only).
-Chacune de ses attaques fait +{0} dégât (dont {1} : le Ciel s'impatiente).	Each of its attacks deals +{0} damage (including {1}: Heaven grows impatient).
-Chacune de ses attaques fait +{0} dégât.	Each of its attacks deals +{0} damage.
-À la fin de son tour, il gagne {0} Armure (autant que sa Forge).	At the end of its turn, it gains {0} Block (as much as its Forge).
-À la fin de son tour, il gagne {0} Armure (la moitié de sa Forge).	At the end of its turn, it gains {0} Block (half its Forge).
-À la fin de son tour, il gagne {0} Armure ({1} % de sa Forge).	At the end of its turn, it gains {0} Block ({1}% of its Forge).
+Chacune de ses attaques fait +{0} dégâts (dont {1} pour ce tour seulement) (dont {2} : le Ciel s'impatiente).	Each of their attacks deals +{0} damage (including {1} for this turn only) (including {2}: Heaven grows impatient).
+Chacune de ses attaques fait +{0} dégâts (dont {1} pour ce tour seulement).	Each of their attacks deals +{0} damage (including {1} for this turn only).
+Chacune de ses attaques fait +{0} dégâts (dont {1} : le Ciel s'impatiente).	Each of their attacks deals +{0} damage (including {1}: Heaven grows impatient).
+Chacune de ses attaques fait +{0} dégâts.	Each of their attacks deals +{0} damage.
+Chacune de ses attaques fait +{0} dégât (dont {1} pour ce tour seulement) (dont {2} : le Ciel s'impatiente).	Each of their attacks deals +{0} damage (including {1} for this turn only) (including {2}: Heaven grows impatient).
+Chacune de ses attaques fait +{0} dégât (dont {1} pour ce tour seulement).	Each of their attacks deals +{0} damage (including {1} for this turn only).
+Chacune de ses attaques fait +{0} dégât (dont {1} : le Ciel s'impatiente).	Each of their attacks deals +{0} damage (including {1}: Heaven grows impatient).
+Chacune de ses attaques fait +{0} dégât.	Each of their attacks deals +{0} damage.
+À la fin de son tour, il gagne {0} Armure (autant que sa Forge).	At the end of their turn, they gain {0} Block (as much as their Forge).
+À la fin de son tour, il gagne {0} Armure (la moitié de sa Forge).	At the end of their turn, they gain {0} Block (half their Forge).
+À la fin de son tour, il gagne {0} Armure ({1} % de sa Forge).	At the end of their turn, they gain {0} Block ({1}% of their Forge).
 L'Épée fait {0} dégâts de plus pour ce combat (déjà compté sur la carte). Forge maximale : elle ne monte plus.	The Sword deals {0} more damage for this combat (already counted on the card). Maximum Forge: it no longer rises.
 L'Épée fait {0} dégâts de plus pour ce combat (déjà compté sur la carte). La Forge ne dépasse pas {1}.	The Sword deals {0} more damage for this combat (already counted on the card). The Forge does not go past {1}.
 L'Épée fait {0} dégâts de plus pour ce combat (déjà compté sur la carte).	The Sword deals {0} more damage for this combat (already counted on the card).
 L'Épée fait {0} dégât de plus pour ce combat (déjà compté sur la carte). Forge maximale : elle ne monte plus.	The Sword deals {0} more damage for this combat (already counted on the card). Maximum Forge: it no longer rises.
 L'Épée fait {0} dégât de plus pour ce combat (déjà compté sur la carte). La Forge ne dépasse pas {1}.	The Sword deals {0} more damage for this combat (already counted on the card). The Forge does not go past {1}.
 L'Épée fait {0} dégât de plus pour ce combat (déjà compté sur la carte).	The Sword deals {0} more damage for this combat (already counted on the card).
-Les {0} prochains coups d'ange sur lui passent à côté.	The next {0} angel blows on it miss.
-{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges et {2} Armure, deux fois.	{0} bubbles in the air: at the start of its next turn, {1} damage to the angels and {2} Block, twice.
-{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges et {2} Armure.	{0} bubbles in the air: at the start of its next turn, {1} damage to the angels and {2} Block.
-{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges et , deux fois.	{0} bubbles in the air: at the start of its next turn, {1} damage to the angels and , twice.
-{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges{2} Armure, deux fois.	{0} bubbles in the air: at the start of its next turn, {1} damage to the angels{2} Block, twice.
-{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges{2} Armure.	{0} bubbles in the air: at the start of its next turn, {1} damage to the angels{2} Block.
-{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges, deux fois.	{0} bubbles in the air: at the start of its next turn, {1} damage to the angels, twice.
-{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges.	{0} bubbles in the air: at the start of its next turn, {1} damage to the angels.
-{0} bulles en l'air : au début de son prochain tour,  et {1} Armure, deux fois.	{0} bubbles in the air: at the start of its next turn, {1} Block, twice.
-{0} bulles en l'air : au début de son prochain tour,  et {1} Armure.	{0} bubbles in the air: at the start of its next turn, {1} Block.
-{0} bulles en l'air : au début de son prochain tour,  et , deux fois.	{0} bubbles in the air: at the start of its next turn,  and , twice.
-{0} bulles en l'air : au début de son prochain tour, {1} Armure, deux fois.	{0} bubbles in the air: at the start of its next turn, {1} Block, twice.
-{0} bulles en l'air : au début de son prochain tour, {1} Armure.	{0} bubbles in the air: at the start of its next turn, {1} Block.
-{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges et {2} Armure, deux fois.	{0} bubble in the air: at the start of its next turn, {1} damage to the angels and {2} Block, twice.
-{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges et {2} Armure.	{0} bubble in the air: at the start of its next turn, {1} damage to the angels and {2} Block.
-{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges et , deux fois.	{0} bubble in the air: at the start of its next turn, {1} damage to the angels and , twice.
-{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges{2} Armure, deux fois.	{0} bubble in the air: at the start of its next turn, {1} damage to the angels{2} Block, twice.
-{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges{2} Armure.	{0} bubble in the air: at the start of its next turn, {1} damage to the angels{2} Block.
-{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges, deux fois.	{0} bubble in the air: at the start of its next turn, {1} damage to the angels, twice.
-{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges.	{0} bubble in the air: at the start of its next turn, {1} damage to the angels.
-{0} bulle en l'air : au début de son prochain tour,  et {1} Armure, deux fois.	{0} bubble in the air: at the start of its next turn, {1} Block, twice.
-{0} bulle en l'air : au début de son prochain tour,  et {1} Armure.	{0} bubble in the air: at the start of its next turn, {1} Block.
-{0} bulle en l'air : au début de son prochain tour,  et , deux fois.	{0} bubble in the air: at the start of its next turn,  and , twice.
-{0} bulle en l'air : au début de son prochain tour, {1} Armure, deux fois.	{0} bubble in the air: at the start of its next turn, {1} Block, twice.
-{0} bulle en l'air : au début de son prochain tour, {1} Armure.	{0} bubble in the air: at the start of its next turn, {1} Block.
-Chacune de ses morsures fait {0} dégâts (son maximum), et il mord deux fois, sur tous les anges. Il mord la cible de chaque Attaque de ses alliés.	Each of its bites deals {0} damage (its maximum), and it bites twice, on all angels. It bites the target of each of its allies' Attacks.
-Chacune de ses morsures fait {0} dégâts (son maximum), et il mord deux fois, sur tous les anges. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of its bites deals {0} damage (its maximum), and it bites twice, on all angels. It bites the target of each ally's first Attack each turn.
-Chacune de ses morsures fait {0} dégâts (son maximum), et il mord deux fois. Il mord la cible de chaque Attaque de ses alliés.	Each of its bites deals {0} damage (its maximum), and it bites twice. It bites the target of each of its allies' Attacks.
-Chacune de ses morsures fait {0} dégâts (son maximum), et il mord deux fois. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of its bites deals {0} damage (its maximum), and it bites twice. It bites the target of each ally's first Attack each turn.
-Chacune de ses morsures fait {0} dégâts (son maximum), sur tous les anges. Il mord la cible de chaque Attaque de ses alliés.	Each of its bites deals {0} damage (its maximum), on all angels. It bites the target of each of its allies' Attacks.
-Chacune de ses morsures fait {0} dégâts (son maximum), sur tous les anges. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of its bites deals {0} damage (its maximum), on all angels. It bites the target of each ally's first Attack each turn.
-Chacune de ses morsures fait {0} dégâts (son maximum). Il mord la cible de chaque Attaque de ses alliés.	Each of its bites deals {0} damage (its maximum). It bites the target of each of its allies' Attacks.
-Chacune de ses morsures fait {0} dégâts (son maximum). Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of its bites deals {0} damage (its maximum). It bites the target of each ally's first Attack each turn.
-Chacune de ses morsures fait {0} dégâts, et il mord deux fois, sur tous les anges. Il mord la cible de chaque Attaque de ses alliés.	Each of its bites deals {0} damage, and it bites twice, on all angels. It bites the target of each of its allies' Attacks.
-Chacune de ses morsures fait {0} dégâts, et il mord deux fois, sur tous les anges. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of its bites deals {0} damage, and it bites twice, on all angels. It bites the target of each ally's first Attack each turn.
-Chacune de ses morsures fait {0} dégâts, et il mord deux fois. Il mord la cible de chaque Attaque de ses alliés.	Each of its bites deals {0} damage, and it bites twice. It bites the target of each of its allies' Attacks.
-Chacune de ses morsures fait {0} dégâts, et il mord deux fois. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of its bites deals {0} damage, and it bites twice. It bites the target of each ally's first Attack each turn.
-Chacune de ses morsures fait {0} dégâts, sur tous les anges. Il mord la cible de chaque Attaque de ses alliés.	Each of its bites deals {0} damage, on all angels. It bites the target of each of its allies' Attacks.
-Chacune de ses morsures fait {0} dégâts, sur tous les anges. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of its bites deals {0} damage, on all angels. It bites the target of each ally's first Attack each turn.
-Chacune de ses morsures fait {0} dégâts. Il mord la cible de chaque Attaque de ses alliés.	Each of its bites deals {0} damage. It bites the target of each of its allies' Attacks.
-Chacune de ses morsures fait {0} dégâts. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of its bites deals {0} damage. It bites the target of each ally's first Attack each turn.
+Les {0} prochains coups d'ange sur lui passent à côté.	The next {0} angel blows on them miss.
+{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges et {2} Armure, deux fois.	{0} bubbles in the air: at the start of their next turn, {1} damage to the angels and {2} Block, twice.
+{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges et {2} Armure.	{0} bubbles in the air: at the start of their next turn, {1} damage to the angels and {2} Block.
+{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges et , deux fois.	{0} bubbles in the air: at the start of their next turn, {1} damage to the angels and , twice.
+{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges{2} Armure, deux fois.	{0} bubbles in the air: at the start of their next turn, {1} damage to the angels{2} Block, twice.
+{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges{2} Armure.	{0} bubbles in the air: at the start of their next turn, {1} damage to the angels{2} Block.
+{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges, deux fois.	{0} bubbles in the air: at the start of their next turn, {1} damage to the angels, twice.
+{0} bulles en l'air : au début de son prochain tour, {1} dégâts aux anges.	{0} bubbles in the air: at the start of their next turn, {1} damage to the angels.
+{0} bulles en l'air : au début de son prochain tour,  et {1} Armure, deux fois.	{0} bubbles in the air: at the start of their next turn, {1} Block, twice.
+{0} bulles en l'air : au début de son prochain tour,  et {1} Armure.	{0} bubbles in the air: at the start of their next turn, {1} Block.
+{0} bulles en l'air : au début de son prochain tour,  et , deux fois.	{0} bubbles in the air: at the start of their next turn,  and , twice.
+{0} bulles en l'air : au début de son prochain tour, {1} Armure, deux fois.	{0} bubbles in the air: at the start of their next turn, {1} Block, twice.
+{0} bulles en l'air : au début de son prochain tour, {1} Armure.	{0} bubbles in the air: at the start of their next turn, {1} Block.
+{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges et {2} Armure, deux fois.	{0} bubble in the air: at the start of their next turn, {1} damage to the angels and {2} Block, twice.
+{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges et {2} Armure.	{0} bubble in the air: at the start of their next turn, {1} damage to the angels and {2} Block.
+{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges et , deux fois.	{0} bubble in the air: at the start of their next turn, {1} damage to the angels and , twice.
+{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges{2} Armure, deux fois.	{0} bubble in the air: at the start of their next turn, {1} damage to the angels{2} Block, twice.
+{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges{2} Armure.	{0} bubble in the air: at the start of their next turn, {1} damage to the angels{2} Block.
+{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges, deux fois.	{0} bubble in the air: at the start of their next turn, {1} damage to the angels, twice.
+{0} bulle en l'air : au début de son prochain tour, {1} dégâts aux anges.	{0} bubble in the air: at the start of their next turn, {1} damage to the angels.
+{0} bulle en l'air : au début de son prochain tour,  et {1} Armure, deux fois.	{0} bubble in the air: at the start of their next turn, {1} Block, twice.
+{0} bulle en l'air : au début de son prochain tour,  et {1} Armure.	{0} bubble in the air: at the start of their next turn, {1} Block.
+{0} bulle en l'air : au début de son prochain tour,  et , deux fois.	{0} bubble in the air: at the start of their next turn,  and , twice.
+{0} bulle en l'air : au début de son prochain tour, {1} Armure, deux fois.	{0} bubble in the air: at the start of their next turn, {1} Block, twice.
+{0} bulle en l'air : au début de son prochain tour, {1} Armure.	{0} bubble in the air: at the start of their next turn, {1} Block.
+Chacune de ses morsures fait {0} dégâts (son maximum), et il mord deux fois, sur tous les anges. Il mord la cible de chaque Attaque de ses alliés.	Each of their bites deals {0} damage (the maximum), and they bite twice, on all angels. They bite the target of each of their allies' Attacks.
+Chacune de ses morsures fait {0} dégâts (son maximum), et il mord deux fois, sur tous les anges. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of their bites deals {0} damage (the maximum), and they bite twice, on all angels. They bite the target of each ally's first Attack each turn.
+Chacune de ses morsures fait {0} dégâts (son maximum), et il mord deux fois. Il mord la cible de chaque Attaque de ses alliés.	Each of their bites deals {0} damage (the maximum), and they bite twice. They bite the target of each of their allies' Attacks.
+Chacune de ses morsures fait {0} dégâts (son maximum), et il mord deux fois. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of their bites deals {0} damage (the maximum), and they bite twice. They bite the target of each ally's first Attack each turn.
+Chacune de ses morsures fait {0} dégâts (son maximum), sur tous les anges. Il mord la cible de chaque Attaque de ses alliés.	Each of their bites deals {0} damage (the maximum), on all angels. They bite the target of each of their allies' Attacks.
+Chacune de ses morsures fait {0} dégâts (son maximum), sur tous les anges. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of their bites deals {0} damage (the maximum), on all angels. They bite the target of each ally's first Attack each turn.
+Chacune de ses morsures fait {0} dégâts (son maximum). Il mord la cible de chaque Attaque de ses alliés.	Each of their bites deals {0} damage (the maximum). They bite the target of each of their allies' Attacks.
+Chacune de ses morsures fait {0} dégâts (son maximum). Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of their bites deals {0} damage (the maximum). They bite the target of each ally's first Attack each turn.
+Chacune de ses morsures fait {0} dégâts, et il mord deux fois, sur tous les anges. Il mord la cible de chaque Attaque de ses alliés.	Each of their bites deals {0} damage, and they bite twice, on all angels. They bite the target of each of their allies' Attacks.
+Chacune de ses morsures fait {0} dégâts, et il mord deux fois, sur tous les anges. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of their bites deals {0} damage, and they bite twice, on all angels. They bite the target of each ally's first Attack each turn.
+Chacune de ses morsures fait {0} dégâts, et il mord deux fois. Il mord la cible de chaque Attaque de ses alliés.	Each of their bites deals {0} damage, and they bite twice. They bite the target of each of their allies' Attacks.
+Chacune de ses morsures fait {0} dégâts, et il mord deux fois. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of their bites deals {0} damage, and they bite twice. They bite the target of each ally's first Attack each turn.
+Chacune de ses morsures fait {0} dégâts, sur tous les anges. Il mord la cible de chaque Attaque de ses alliés.	Each of their bites deals {0} damage, on all angels. They bite the target of each of their allies' Attacks.
+Chacune de ses morsures fait {0} dégâts, sur tous les anges. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of their bites deals {0} damage, on all angels. They bite the target of each ally's first Attack each turn.
+Chacune de ses morsures fait {0} dégâts. Il mord la cible de chaque Attaque de ses alliés.	Each of their bites deals {0} damage. They bite the target of each of their allies' Attacks.
+Chacune de ses morsures fait {0} dégâts. Il mord la cible de la première Attaque de chaque allié à chaque tour.	Each of their bites deals {0} damage. They bite the target of each ally's first Attack each turn.
 Celui qui le frappe subit {0} dégâts, ce tour.	Whoever strikes them takes {0} damage, this turn.
 Celui qui le frappe subit {0} dégâts.	Whoever strikes them takes {0} damage.
 Celui qui le frappe subit {0} dégât, ce tour.	Whoever strikes them takes {0} damage, this turn.
 Celui qui le frappe subit {0} dégât.	Whoever strikes them takes {0} damage.
-Ce tour, {0} encaisse les coups à sa place.	This turn, {0} takes the blows in its place.
-Ce tour, le coup qui le ferait tomber va à {0}.	This turn, the blow that would fell it goes to {0}.
-Ce tour, chacune de ses attaques pose {0} Brûlures.	This turn, each of its attacks lays {0} Burns.
-Ce tour, chacune de ses attaques pose {0} Brûlure.	This turn, each of its attacks lays {0} Burn.
+Ce tour, {0} encaisse les coups à sa place.	This turn, {0} takes the blows in their place.
+Ce tour, le coup qui le ferait tomber va à {0}.	This turn, the blow that would fell them goes to {0}.
+Ce tour, chacune de ses attaques pose {0} Brûlures.	This turn, each of their attacks lays {0} Burns.
+Ce tour, chacune de ses attaques pose {0} Brûlure.	This turn, each of their attacks lays {0} Burn.
 Ses {0} prochaines cartes sont jouées deux fois.	Their next {0} cards are played twice.
 Il aura {0} énergie de plus au prochain tour.	They will have {0} more energy next turn.
 Il piochera {0} cartes de plus au prochain tour.	They will draw {0} more cards next turn.
@@ -3669,7 +3669,7 @@ va tamponner une carte de {0} (+1 coût)	will stamp a card of {0} (+1 cost)
 va rayer une carte de {0}	will strike out a card of {0}
 va tendre {0} braises	will hand out {0} embers
 va tendre une braise	will hand out an ember
-l'Index va enfermer {0} (il ne jouera plus tant que la table n'aura pas blessé la Main de {1} ; {2} tours au plus)	the Index will lock up {0} (they will not play until the table has wounded the Hand by {1}; {2} turns at most)
+l'Index va enfermer {0} (il ne jouera plus tant que la table n'aura pas blessé la Main de {1} ; {2} tours au plus)	the Index will lock up {0} (they will not play until the table has dealt {1} damage to the Hand; {2} turns at most)
 l'Annulaire serre son anneau : {0} Armure et +1 Force	the Ring Finger tightens its band: {0} Block and +1 Strength
 le Pouce écrase {0} : {1}	the Thumb crushes {0}: {1}
 le Majeur balaie toute la table : {0}	the Middle Finger sweeps the whole table: {0}
@@ -3827,7 +3827,7 @@ La réponse de cette nuit se glissera ici.	Tonight's answer will slip in here.
 Carnet	Notebook
 Dos	Back
 Le tableau d'enquête	The inquiry board
-Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Your records, the combat reports, and who suspects whom. A right click on a player plants your pin there.
+Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Your records, the combat reports, and who suspects whom. A right-click on a player plants your pin there.
 Carte de {0}	Card of {0}
 Nom de {0}	Name of {0}
 le {0}	the {0}
@@ -3901,7 +3901,7 @@ Partie courte et renforts	Short game and reinforcements
   ·  élite	  ·  elite
 Classe	Class
 Page {0} du Livre	Page {0} of the Book
-<b>1</b> à <b>0</b> : jouer la carte de ce rang   ·   <b>E</b> : finir le tour   ·   <b>clic droit</b> : reposer la carte visée   ·   <b>C</b> : la carte   ·   <b>D</b> : ton deck\n<b>Échap</b> : le menu (règles, collection…)   ·   dans la Collection, les <b>flèches</b> feuillettent   ·   pour passer une cinématique, <b>maintiens</b> clic ou Espace 2 s\n<i>Les chiffres et E se coupent dans les Réglages (CLAVIER EN COMBAT).</i>	<b>1</b> to <b>0</b>: play the card in that slot   ·   <b>E</b>: end the turn   ·   <b>right click</b>: put back the aimed card   ·   <b>C</b>: the map   ·   <b>D</b>: your deck\n<b>Esc</b>: the menu (rules, collection…)   ·   in the Collection, the <b>arrows</b> leaf through   ·   to skip a cutscene, <b>hold</b> click or Space for 2 s\n<i>Numbers and E can be turned off in Settings (KEYBOARD IN COMBAT).</i>
+<b>1</b> à <b>0</b> : jouer la carte de ce rang   ·   <b>E</b> : finir le tour   ·   <b>clic droit</b> : reposer la carte visée   ·   <b>C</b> : la carte   ·   <b>D</b> : ton deck\n<b>Échap</b> : le menu (règles, collection…)   ·   dans la Collection, les <b>flèches</b> feuillettent   ·   pour passer une cinématique, <b>maintiens</b> clic ou Espace 2 s\n<i>Les chiffres et E se coupent dans les Réglages (CLAVIER EN COMBAT).</i>	<b>1</b> to <b>0</b>: play the card in that slot   ·   <b>E</b>: end the turn   ·   <b>right-click</b>: put back the aimed card   ·   <b>C</b>: the map   ·   <b>D</b>: your deck\n<b>Esc</b>: the menu (rules, collection…)   ·   in the Collection, the <b>arrows</b> leaf through   ·   to skip a cutscene, <b>hold</b> click or Space for 2 s\n<i>Numbers and E can be turned off in Settings (KEYBOARD IN COMBAT).</i>
 <b>{0}</b>  ·  <b>{1} PV</b>  ·  <b>{2}</b>   <i>{3} : {4}</i>	<b>{0}</b>  ·  <b>{1} HP</b>  ·  <b>{2}</b>   <i>{3}: {4}</i>
 <b>{0}</b>   <i><color=#6f6559>{1} cartes</color></i>	<b>{0}</b>   <i><color=#6f6559>{1} cards</color></i>
 <b>{0}</b>   <i><color=#6f6559>{1} carte</color></i>	<b>{0}</b>   <i><color=#6f6559>{1} card</color></i>
@@ -4078,7 +4078,7 @@ Tracés	Drawings
 Mon trait	My line
 Propose un chemin	Suggest a path
 PROPOSE UN CHEMIN	SUGGEST A PATH
-Maintiens le clic et dessine.\nClic droit : efface tes traits.	Hold the click and draw.\nRight click: erase your lines.
+Maintiens le clic et dessine.\nClic droit : efface tes traits.	Hold the mouse button and draw.\nRight-click: erase your lines.
 Couleur de {0}	Color of {0}
 
 # CombatScreen.Eclats.cs
@@ -4105,7 +4105,7 @@ Les anges retombent en papier.   +{0} pièces.	The angels fall back to paper.   
 Va avec : {0}…	Goes with: {0}…
 PLUS GROS COUP  {0}	BIGGEST BLOW  {0}
 ENCHAÎNEMENT  ×{0}	CHAIN  ×{0}
-Chapitres franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Chapters crossed: {0}    ·    Deliverances: {1}    ·    Trial mistakes: {2}
+Chapitres franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Chapters cleared: {0}    ·    Deliverances: {1}    ·    Trial mistakes: {2}
 
 # CombatScreen.Envelope.cs
 Le courrier du Carole Hotel	The Carole Hotel mail
@@ -4176,7 +4176,7 @@ Un œil peut s'ouvrir	An eye can open
 L'ŒIL QUI FRAPPE	THE STRIKING EYE
 L'ŒIL QUI RÉVEILLE	THE WAKING EYE
 Soufflé : {0}	Blown: {0}
-Encore {0}, au bas de la carte.	Still {0}, at the bottom of the map.
+Encore {0}, au bas de la carte.	{0} left, at the bottom of the map.
 Elle part loin. Les annonces ne valent plus rien, et le Chef relit la boule.	It goes far away. The announcements are worth nothing now, and the Chief reads the ball again.
 Elle part loin. Les annonces ne valent plus rien, et on élit un nouveau Chef.	It goes far away. The announcements are worth nothing now, and a new Chief is elected.
 
@@ -4230,8 +4230,8 @@ Tu as {0} dent.	You have {0} tooth.
 {0} pièces, ou son anneau de commandement.	{0} coins, or his ring of command.
 {0} PIÈCES	{0} COINS
 Sur la carte, quand tu l'allumes : pendant {0} déplacements, tu choisis seul la route. Il n'y a plus de vote.	On the map, when you light it: for {0} moves, you alone choose the route. No more voting.
-Ton anneau commande : clique une direction, la table part. Encore {0}.	Your ring commands: click a direction, the table leaves. Still {0}.
-{0} porte l'anneau du Diable : il choisit seul. Encore {1}.	{0} wears the Devil's ring: they choose alone. Still {1}.
+Ton anneau commande : clique une direction, la table part. Encore {0}.	Your ring commands: click a direction, the table leaves. {0} left.
+{0} porte l'anneau du Diable : il choisit seul. Encore {1}.	{0} wears the Devil's ring: they choose alone. {1} left.
 L'anneau du Diable : {0} routes sans vote.	The Devil's ring: {0} routes without a vote.
 {0} porte l'anneau du Diable, éteint.	{0} wears the Devil's ring, unlit.
 +{0} dents	+{0} teeth
@@ -4388,7 +4388,7 @@ DING !!! {0}	DING!!! {0}
 DING ! {0} ÉTAGES	DING! {0} FLOORS
 SCHLURP ! ×{0}	SCHLURP! ×{0}
 EN RYTHME ×{0}	IN RHYTHM ×{0}
-CRASH ! encore {0}	CRASH! still {0}
+CRASH ! encore {0}	CRASH! {0} left
 PAIRE ! {0}	PAIR! {0}
 
 # CombatScreen.FairJuice.cs
@@ -4469,7 +4469,7 @@ Poche · {0}	Pocket · {0}
 {0}\n<i>Elle est gratuite et ne sert qu'une fois, en combat. Clique pour la donner ou la jeter.</i>	{0}\n<i>It's free and works only once, in combat. Click to give it or throw it away.</i>
 Lance « {0} » {1}	Throw "{0}" {1}
 Qui boit « {0} » ? Clique un héros (toi compris)	Who drinks "{0}"? Click a hero (you included)
-{0}\n<size=70%>clic droit : annuler</size>	{0}\n<size=70%>right click: cancel</size>
+{0}\n<size=70%>clic droit : annuler</size>	{0}\n<size=70%>right-click: cancel</size>
 DONNER « {0} » À…	GIVE "{0}" TO…
 Donner à {0}	Give to {0}
 {0}  · poches pleines	{0}  · pockets full
@@ -4593,7 +4593,7 @@ Bulletins : {0} / {1}	Ballots: {0} / {1}
 Tu as dormi : +{0} PV.   ·   Tu as {1} pièces.	You slept: +{0} HP.   ·   You have {1} coins.
 Tu es prêt. {0}	You're ready. {0}
 LE POSSÉDÉ ÉTAIT\n<size=30>{0}</size>	THE POSSESSED WAS\n<size=30>{0}</size>
-Chapitres franchis : {0}    ·    Exorcismes : {1}    ·    Erreurs du tribunal : {2}	Chapters crossed: {0}    ·    Exorcisms: {1}    ·    Trial mistakes: {2}
+Chapitres franchis : {0}    ·    Exorcismes : {1}    ·    Erreurs du tribunal : {2}	Chapters cleared: {0}    ·    Exorcisms: {1}    ·    Trial mistakes: {2}
 Étape {0}	Step {0}
 Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide.   Votes : {0} / {1}	Show of hands: everyone sees the votes. On a tie, fate decides.   Votes: {0} / {1}
 Main levée {0}	Show of hands {0}
@@ -4727,9 +4727,9 @@ coche une annonce : ses cases s'allument	tick an announcement: its tiles light u
   (ne vaut plus rien : la Porte a bougé)	  (worthless now: the Door moved)
   (sûre, toi seul)	  (sure, you alone)
   (sûre)	  (sure)
-  (juste une fois sur deux)	  (right one time in two)
+  (juste une fois sur deux)	  (right half the time)
 Rien encore. Le Chef lira la boule de voyance et dira un chiffre.	Nothing yet. The Chief will read the crystal ball and say a number.
-Feutre : garde le clic enfoncé pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.	Marker: hold the click to draw on the map, seen by all. Right click: erase your line.
+Feutre : garde le clic enfoncé pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.	Marker: hold the mouse button to draw on the map, seen by all. Right-click: erase your line.
 SABOTAGES DU POSSÉDÉ	THE POSSESSED'S SABOTAGES
 Sabotage qui lui reste	Sabotage they still have
 Sabotage parti	Sabotage used
@@ -4772,7 +4772,7 @@ FAUSSÉE	FALSIFIED
 Ici	Here
 ICI	HERE
 Éveil	Awakening
-ÉVEIL DES ANGES	ANGELS' AWAKENING
+ÉVEIL DES ANGES	ANGELS AWAKEN
 Jauge de l'Éveil	Awakening gauge
 L'Éveil des anges	The Angels' Awakening
 les Gardiens	the Guardians
@@ -4782,7 +4782,7 @@ Tout le reste se découvre en marchant.	Everything else is discovered by walking
 C ou Échap pour refermer	C or Esc to close
 Case face cachée. Le Chef voit les quatre cases autour ; celle-ci est plus loin. {0}	Face-down tile. The Chief sees the four tiles around; this one is farther. {0}
 Case face cachée. Seul le Chef voit les cases autour. {0}	Face-down tile. Only the Chief sees the tiles around. {0}
-Chacun choisit en secret : ses mains ({0} PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance, vraie une fois sur deux.	Everyone chooses in secret: their hands ({0} HP), or the skylight (the true distance, for themselves alone). Then they swear a distance, true one time in two.
+Chacun choisit en secret : ses mains ({0} PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance, vraie une fois sur deux.	Everyone chooses in secret: their hands ({0} HP), or the skylight (the true distance, for themselves alone). Then they swear a distance, true half the time.
 Le Trésor : chacun y gagne {0} PV et une carte améliorée, et la table une relique. Mais chaque pas rend les anges plus forts.	The Treasure: everyone gains {0} HP and an upgraded card there, and the table a relic. But each step makes the angels stronger.
 On ne voit que les cases voisines de la table. {0}	You only see the tiles next to the table. {0}
 ÉTAGE {0} SUR {1}	FLOOR {0} OF {1}
@@ -4836,9 +4836,9 @@ Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Step {0}  ·  {1}: the Door is {2}
 La Longue-Vue : {0}	The Spyglass: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Tick an announcement: the tiles at that distance light up. Tick two to cross-check them.\n{0}
 Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	The Possessed has three tile sabotages, once each (spoil an event, unleash a major angel, falsify the Door), and can cloud the ball {0} [time|times]. You never know which one is gone. A new Possessed gets them all back.
-encore {0}	still {0}
-LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	THE POSSESSED  ·  STILL {0} SABOTAGES IN THE GAME
-LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	THE POSSESSED  ·  STILL {0} SABOTAGE IN THE GAME
+encore {0}	{0} left
+LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	THE POSSESSED  ·  {0} SABOTAGES LEFT IN THE GAME
+LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	THE POSSESSED  ·  {0} SABOTAGE LEFT IN THE GAME
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  click a tile circled in purple, or its direction
 encore {0} fois	{0} more [time|times]
  C'est gratuit. Il te reste {0} fois.	 It's free. You have {0} [time|times] left.
@@ -4868,7 +4868,7 @@ LE PARADIS  ·  PAS {0}	PARADISE  ·  STEP {0}
 # CombatScreen.GridDraw.cs
 Feutres	Markers
 Mon feutre	My marker
-Maintiens le clic sur la carte et dessine : tout le monde voit tes traits, à ta couleur. Clic droit sur la carte : ton dernier trait s'efface.	Hold the click on the map and draw: everyone sees your lines, in your color. Right click on the map: your last line is erased.
+Maintiens le clic sur la carte et dessine : tout le monde voit tes traits, à ta couleur. Clic droit sur la carte : ton dernier trait s'efface.	Hold the mouse button on the map and draw: everyone sees your lines, in your color. Right-click on the map: your last line is erased.
 Feutre	Marker
 Le feutre	The marker
 FEUTRE	MARKER
@@ -4922,7 +4922,7 @@ Vers l'ouest	Toward the west
 {0}  ·  PAS {1}	{0}  ·  STEP {1}
 
 # CombatScreen.Guide.cs
-Ne plus m'aider	Stop helping me
+Ne plus m'aider	No more help
 Compris	Got it
 dans l'ONGLET SOMBRE	in the DARK TAB
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	Here, you name a player. Talk it over, then click their card. Yours can't be clicked.
@@ -5025,7 +5025,7 @@ La Taupe a balayé ce combat, et n'a rien trouvé.	The Mole swept this combat, a
 La Taupe t'a glissé la piste de ce combat.	The Mole slipped you this combat's lead.
 La Taupe te glisse une piste.	The Mole slips you a lead.
 Billet plié	Folded note
-Clic gauche : tu l'écartes, pour toi seul. Clic droit : tu épingles ton soupçon, vu de tous.	Left click: you rule them out, for yourself alone. Right click: you pin your suspicion, seen by all.
+Clic gauche : tu l'écartes, pour toi seul. Clic droit : tu épingles ton soupçon, vu de tous.	Left-click: you rule them out, for yourself alone. Right-click: you pin your suspicion, seen by all.
 Échap : refermer	Esc: close
 soupçon	suspicion
  : le tien	: yours
@@ -5155,9 +5155,9 @@ Un 	A
 Une 	A 
 Insigne	Badge
 Mes reliques	My relics
-Pari tenu	Bet held
-PARI TENU	BET HELD
-La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.	The table held the Bet: the angels hit harder, and the keepsakes are better if it wins this combat.
+Pari tenu	Wager taken
+PARI TENU	WAGER TAKEN
+La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.	The table took the Wager: the angels hit harder, and the keepsakes are better if it wins this combat.
 La règle	The rule
 En secret.	In secret.
 À patte levée.	By raised paw.
@@ -5192,10 +5192,10 @@ Le possédé se révèle	The Possessed reveals themselves
 SÛR ? RECLIQUE	SURE? CLICK AGAIN
 pas de carte démoniaque	no demonic card
 , révélé	, revealed
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisedec entre dans l'un de vous.	Only once, you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {1}, and Melchisedec enters one of you.
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Only once, you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisedec enters one of you.
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisedec entre dans l'un de vous.	Only once, you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {0}, and Melchisedec enters one of you.
-Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	Only once, you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisedec enters one of you.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {1}, et Melchisedec entre dans l'un de vous.	One time only: you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {1}, and Melchisedec enters one of you.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	One time only: you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisedec enters one of you.
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisedec entre dans l'un de vous.	One time only: you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {0}, and Melchisedec enters one of you.
+Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	One time only: you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisedec enters one of you.
 SE RÉVÉLER  <size=80%>· {0} PV</size>	REVEAL YOURSELF  <size=80%>· {0} HP</size>
 RÉVÉLER : ÉTAGE {0}	REVEAL: FLOOR {0}
 Se révéler : à l'étage {0}	Reveal yourself: on floor {0}
@@ -5424,7 +5424,7 @@ chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin)	each of your vic
 Gagné sur {0}, au combat de la Révélation. Chacun des vainqueurs en garde un bout.	Won from {0}, in the Revelation combat. Each of the victors keeps a piece.
 
 # CombatScreen.Unlock.cs
-Les Restes ont fait tomber Melchisedec.\nDans les décombres du Paradis,\nun bocal est resté debout.	The Remnants brought down Melchisedec.\nIn the rubble of Paradise,\none jar remained standing.
+Les Restes ont fait tomber Melchisedec.\nDans les décombres du Paradis,\nun bocal est resté debout.	The Remnants brought down Melchisedec.\nIn the rubble of Paradise,\none fishbowl was left standing.
 Melchisedec a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les restes.	Melchisedec won. The bread is served.\nUnder the table, someone was waiting for the leftovers.
 Il souffle des bulles qui éclatent au tour suivant,\nglisse entre les coups\net repêche ses meilleures cartes.	It blows bubbles that burst the next turn,\nslips between blows\nand fishes out its best cards.
 Il mord l'ange que ses alliés attaquent,\ntraque une Proie\net encaisse les coups à la place des autres.	It bites the angel its allies attack,\nhunts a Prey\nand takes the blows for the others.
@@ -5500,11 +5500,11 @@ Robots : non	Bots: no
 Nouvelle partie	New game
 PASSER (ENFERMÉ)	SKIP (LOCKED UP)
 LA TABLE JOUE	THE TABLE PLAYS
-LE RÉVÉLÉ JOUE	THE REVEALED ONE PLAYS
+LE RÉVÉLÉ JOUE	THEIR TURN
 Pouvoirs maudits	Cursed powers
 Rareté	Rarity
 + une carte de ta main	+ a card from your hand
-Choisis une autre carte de ta main\n<size=70%>clic droit : annuler</size>	Choose another card from your hand\n<size=70%>right click: cancel</size>
+Choisis une autre carte de ta main\n<size=70%>clic droit : annuler</size>	Choose another card from your hand\n<size=70%>right-click: cancel</size>
 Ton deck	Your deck
 MUSIQUE	MUSIC
 BRUITAGES	SOUNDS
@@ -5718,7 +5718,7 @@ Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le com
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand. At Forge {0}, it puts on its cuirass. The Forge does not go past {1}.
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand. At Forge {0}, it puts on its cuirass.
 L'épée du Crapaud coûte 2 énergie et fait {0} dégâts. Elle reste en main, et chaque Forge la renforce.	The Toad's sword costs 2 energy and deals {0} damage. It stays in hand, and each Forge strengthens it.
-Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	Lost in the Backrooms. For {0} combats, each turn, their first card is played twice, and so is the first angel blow they take.
+Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	Lost in the Backrooms. For {0} combats, each turn, their first card is played twice, and the first angel blow they take lands twice.
 Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +{0} %.	The Owl's form: the Block and heals of its cards become damage, at +{0}%.
 C'est la forme de départ du Hibou. Quand il y revient, chaque héros gagne {0} Armure par carte jouée en Ombre.	It's the Owl's starting form. When it returns to it, each hero gains {0} Block per card played in Shadow.
 Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont les deux prochains. Il reste d'un tour à l'autre ({0} au plus).	The next angel blow on them misses. With "Slippery 2", it's the next two. It stays from one turn to the next ({0} at most).
@@ -6213,7 +6213,7 @@ Une cloche. Quand elle sonne, la Porte change de place. Vos chiffres d'avant ne 
 Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi : c'est toujours cela.	It rang. Everything you were told can be thrown away. The lies too: that's something.
 Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.	It wasn't what you thought. An altar, bread still warm. Someone here knew.
 Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.	An altar. You leave some strength there, and he takes some. Ask yourselves who pointed this way.
-Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.	He blesses you from very far away, very sure of himself. He swears a number. He's right one time in two, like everyone.
+Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.	He blesses you from very far away, very sure of himself. He swears a number. He's right half the time, like everyone.
 Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.	Here he is. Long hair, cosmic gaze. He knows where the Door is. He also knows many other false things.
 Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.	Someone just touched something. I won't say who. I won't say what.
 Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.	Hmm. Smells like burning. It's not me, I have no hands.
@@ -6249,7 +6249,7 @@ Le doigt s'arrête sur l'un de vous. Les autres peuvent se mettre devant. Ou reg
 Elle a choisi. Le prochain coup a un nom dessus. Couvrez-le, si vous y tenez.	It has chosen. The next blow has a name on it. Cover them, if you care.
 L'Index s'arrête sur l'un de vous. Les doigts se referment. Il ne jouera plus. Frappez la Main : elle lâchera.	The Index stops on one of you. The fingers close. They won't play anymore. Strike the Hand: it will let go.
 Enfermé. Il vous regarde entre deux phalanges. Blessez-la assez, elle ouvrira. Sinon elle s'en lassera. Plus tard.	Locked up. They're looking at you between two knuckles. Wound it enough, it will open. Otherwise it'll get bored. Later.
-Elle a pris l'un de vous dans son poing. Il n'est pas le plus à plaindre : là-dedans, rien ne le touche. Vous, si.	It has one of you in its fist. They're not the one to pity: in there, nothing touches them. You, yes.
+Elle a pris l'un de vous dans son poing. Il n'est pas le plus à plaindre : là-dedans, rien ne le touche. Vous, si.	It has one of you in its fist. They're not the one to pity: in there, nothing can touch them. It can touch you.
 Un de moins à la table. Pas tombé. Rangé. À vous de décider pour combien de temps.	One less at the table. Not fallen. Put away. Up to you to decide for how long.
 La prise cède. Il retombe sur la table. Il a des cartes à jouer, et sans doute un mot à dire.	The grip gives way. They drop back on the table. They have cards to play, and surely a word to say.
 Elle lâche. Libre. On saura bientôt s'il valait la peine qu'on s'est donnée.	It lets go. Free. We'll soon know whether they were worth the trouble.
@@ -6264,7 +6264,7 @@ Un familier. Enfin quelqu'un, à cette table, qui mord sans poser de questions.	
 Une petite bête de plus sur la page. Elle prendra les coups à la place de son maître. Brave petite.	One more little beast on the page. It'll take the blows in its master's place. Brave little thing.
 Ça vient d'éclore. Ne vous attachez pas.	It just hatched. Don't get attached.
 Le familier est tombé. Il a pris le coup à la place d'un autre. Personne ne lui avait demandé son avis.	The familiar has fallen. It took the blow in someone else's place. No one asked its opinion.
-Une petite bête en moins. Le Serpent en refera une. Elles sont toutes pareilles, paraît-il.	One little beast less. The Snake will make another. They're all the same, apparently.
+Une petite bête en moins. Le Serpent en refera une. Elles sont toutes pareilles, paraît-il.	One less little beast. The Snake will make another. They're all the same, apparently.
 Il est mort pour vous. Un instant de silence. Voilà. C'est fait.	It died for you. A moment of silence. There. Done.
 Un coffre. Ouvert. Personne ne se demande qui l'a rempli. Servez-vous.	A chest. Open. No one wonders who filled it. Help yourselves.
 Des reliques. Chacun veut la même, j'imagine. Réglez ça entre vous, je regarde.	Relics. Everyone wants the same one, I imagine. Settle it among yourselves, I'm watching.
@@ -6300,10 +6300,10 @@ Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel q
 Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.	A tile, very near, has changed its mind about you. Which one, I won't say.
 Quelque part à côté, le chemin s'est mis à attendre quelqu'un.	Somewhere nearby, the path has started waiting for someone.
 Un œil s'est ouvert sur la carte. Marchez doucement.	An eye opened on the map. Walk softly.
-Un pain avait un goût de cuivre. Celui qui l'a tendu souriait. Tout le monde souriait, d'ailleurs.	One bread tasted of copper. Whoever handed it over was smiling. Everyone was smiling, for that matter.
-Treize couverts, et un pain trop amer. Comptez les pains, puis comptez les menteurs.	Thirteen places set, and one bread too bitter. Count the breads, then count the liars.
+Un pain avait un goût de cuivre. Celui qui l'a tendu souriait. Tout le monde souriait, d'ailleurs.	One loaf tasted of copper. Whoever handed it over was smiling. Everyone was smiling, for that matter.
+Treize couverts, et un pain trop amer. Comptez les pains, puis comptez les menteurs.	Thirteen places set, and one loaf too bitter. Count the loaves, then count the liars.
 On mange ensemble, on se regarde, et l'un de vous a glissé quelque chose dans la mie.	You eat together, you look at each other, and one of you slipped something into the crumb.
-Tous les pains étaient bons. C'est presque décevant.	All the breads were good. It's almost disappointing.
+Tous les pains étaient bons. C'est presque décevant.	All the loaves were good. It's almost disappointing.
 Personne n'a rien glissé dans la mie. Cette fois. Notez la date.	No one slipped anything into the crumb. This time. Note the date.
 La Taupe creuse, la Taupe trouve. Mais quelqu'un passe parfois derrière elle.	The Mole digs, the Mole finds. But someone sometimes goes in behind it.
 Une piste, c'est un bout de papier. N'importe qui sait écrire sur un bout de papier.	A lead is a scrap of paper. Anyone can write on a scrap of paper.
@@ -6353,7 +6353,7 @@ Intention illisible.	Unreadable intent.
 la partie a déjà commencé et aucune place n'est libre. Si tu viens d'être coupé, réessaie dans 30 secondes avec le même code.	the game has already started and no seat is free. If you just got cut off, try again in 30 seconds with the same code.
 la table est complète (4 joueurs).	the table is full (4 players).
 Un joueur	A player
-L'hôte a confié ton siège au robot. Joue une carte ou fais un choix pour le reprendre.	The host gave your seat to the robot. Play a card or make a choice to take it back.
+L'hôte a confié ton siège au robot. Joue une carte ou fais un choix pour le reprendre.	The host gave your seat to the bot. Play a card or make a choice to take it back.
 Classe inconnue.	Unknown class.
 Seul l'hôte peut lancer la partie.	Only the host can start the game.
 Chacun doit choisir un héros différent.	Everyone must pick a different hero.
@@ -6366,11 +6366,11 @@ Joueur {0} (hôte)	Player {0} (host)
 Joueur {0} (absent)	Player {0} (away)
 {0} n'est pas là : le robot joue pour lui.	{0} isn't here: the bot plays for them.
 Un joueur n'est pas là : le robot joue pour lui.	A player isn't here: the bot plays for them.
-{0} ne répond plus : le robot joue pour lui.	{0} is not responding: the robot plays for them.
+{0} ne répond plus : le robot joue pour lui.	{0} is not responding: the bot plays for them.
 {0} reprend la main.	{0} takes over again.
 {0} a quitté la table. Remettez « prêt » pour jouer quand même.	{0} left the table. Click "ready" again to play anyway.
 {0} a quitté la table.	{0} left the table.
-{0} s'est déconnecté : un robot joue à sa place.	{0} disconnected: a robot plays in their place.
+{0} s'est déconnecté : un robot joue à sa place.	{0} disconnected: a bot plays in their place.
 {0} est déjà pris.	{0} is already taken.
 Un joueur reprend la main.	A player takes over again.
 La partie sauvegardée ne peut pas reprendre : {0}. Nouvelle table.	The saved game can't resume: {0}. New table.
@@ -6695,7 +6695,7 @@ On élit un Chef : lui seul verra autour et lira la boule. Clique quelqu'un que 
 Te voilà Chef. Clique la boule : elle dit à combien de pas est la Porte. Puis annonce un chiffre. Le vrai, de préférence.	You're the Chief now. Click the ball: it says how many steps away the Door is. Then announce a number. The true one, preferably.
 Le Chef va annoncer à combien de pas est la Porte. Rien ne l'oblige à dire vrai.	The Chief will announce how many steps away the Door is. Nothing forces them to tell the truth.
 Trouvez la Porte. À chaque pas, on vote : clique une case à côté de l'épingle rouge.	Find the Door. At each step, you vote: click a tile next to the red pin.
-Les cœurs, ce sont les Carole Hotel : on s'y soigne, et la vie est rare. Garde le clic enfoncé pour dessiner sur la carte.	The hearts are the Carole Hotels: you heal there, and life is rare. Hold the click to draw on the map.
+Les cœurs, ce sont les Carole Hotel : on s'y soigne, et la vie est rare. Garde le clic enfoncé pour dessiner sur la carte.	The hearts are the Carole Hotels: you heal there, and life is rare. Hold the mouse button to draw on the map.
 Un lieu. Discutez, puis clique ton choix.	A place. Talk it over, then click your choice.
 Le chiffre d'une carte est son prix en énergie ; ton énergie est dans le soleil. Clique une carte, puis un ange.	A card's number is its energy cost; your energy is in the sun. Click a card, then an angel.
 Au-dessus des anges : le coup qu'ils préparent. Pare avec de l'Armure : elle ne tient qu'un tour.	Above the angels: the blow they're preparing. Parry with Block: it only lasts one turn.
@@ -6719,7 +6719,7 @@ Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en 
 Bulle de Salem	Salem's bubble
 SALEM	SALEM
 le chat du Carole Hotel	the Carole Hotel's cat
-<u>NE PLUS M'AIDER</u>	<u>STOP HELPING ME</u>
+<u>NE PLUS M'AIDER</u>	<u>NO MORE HELP</u>
 
 # Shadows.cs
 Siphon	Siphon
@@ -6760,7 +6760,7 @@ Gagner en étant le possédé.	Win as the Possessed.
 Délivrance	Deliverance
 Démasquer le possédé au tribunal.	Unmask the Possessed at the trial.
 POISSON	FISH
-Le bocal	The jar
+Le bocal	The fishbowl
 Débloquer le Poisson.	Unlock the Fish.
 CHIEN	DOG
 Sous la table	Under the table
@@ -6845,17 +6845,17 @@ Charité Aveugle soigne enfin, et dit qui.	Blind Charity finally heals, and says
 Carapace Tranchante dit combien d'Entailles.	Edged Shell says how many Gashes.
 LE POSSÉDÉ	THE POSSESSED
 La Taupe peut remettre une fausse piste.	The Mole can deliver a false lead.
-Plus de dépositions : le tribunal vote.	No more testimonies: the trial votes.
+Plus de dépositions : le tribunal vote.	No more testimonies: time to vote.
 Les étages 2 et 3 sont plus petits.	Floors 2 and 3 are smaller.
-Backrooms : l'avis de couper son micro.	Backrooms: the notice to cut your mic.
+Backrooms : l'avis de couper son micro.	Backrooms: the notice asking you to mute your mic.
 CONFORT	COMFORT
-Rejouer ensemble sans refaire la table.	Play again together without remaking the table.
+Rejouer ensemble sans refaire la table.	Play again together without setting up a new table.
 On voit qui la table attend.	You see who the table is waiting for.
 Bêta 10 · 21 décembre	Beta 10 · December 21
 Chaque victoire ouvre une page du Livre.	Each victory opens a page of the Book.
 De nouvelles cartes, reliques et événements.	New cards, relics and events.
 Le Crapaud est plus fort : épée, Forge, Armure.	The Toad is stronger: sword, Forge, Block.
-Ton tour fini se reprend tant qu'un autre joue.	Take back your finished turn while someone still plays.
+Ton tour fini se reprend tant qu'un autre joue.	Take back a finished turn while someone else is still playing.
 Melchisedec montre toutes ses cartes posées.	Melchisedec shows all the cards he has laid.
 Nouvelle musique quand un combat est gagné.	New music when a combat is won.
 Nouveau possédé : tous ses pouvoirs reviennent.	New Possessed: all their powers come back.
@@ -6895,7 +6895,7 @@ Moins de texte partout.	Less text everywhere.
 Une enveloppe glissée : les pièces aussitôt.	An envelope slipped: the coins right away.
 7 ter	7 ter
 Bêta 7 ter · 19 décembre	Beta 7 ter · December 19
-Le possédé peut montrer une fiche piégée.	The Possessed can show a trapped record.
+Le possédé peut montrer une fiche piégée.	The Possessed can show a doctored record.
 Une fiche montrée peut donc mentir.	So a shown record can lie.
 « Où aller ? » : une boussole vivante et quatre écriteaux à cliquer.	"Where to?": a living compass and four signposts to click.
 Un film se joue quand la Porte change de place.	A film plays when the Door changes place.
@@ -6987,7 +6987,7 @@ Hou. Je sais des choses.	Hoo. I know things.
 Ssssalut.	Hisssello.
 Fais-moi confiance. Ssssi.	Trust me. Yessss.
 Blub. (Il est ravi.)	Blub. (He's delighted.)
-On monte ? J'ai pris mon bocal.	Going up? I brought my jar.
+On monte ? J'ai pris mon bocal.	Going up? I brought my bowl.
 Ouaf ! On y va ? On y va ?	Woof! Are we going? Are we going?
 L'hélice, c'est pour monter plus vite.	The propeller is for climbing faster.
 
@@ -7178,7 +7178,7 @@ Ses {0} cartes entrent dans ton deck, une carte en sort : tu choisis laquelle.	I
 Ses {0} cartes entrent dans ton deck, {1} cartes en sortent, dont {2} à ton choix.	Its {0} cards enter your deck, {1} cards leave it, {2} of your choice.
 Ses {0} cartes entrent dans ton deck, {1} cartes de base en sortent.	Its {0} cards enter your deck, {1} basic cards leave it.
 Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Its {0} cards enter your deck, one basic card leaves it.
-Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	Only once, you fight the table alone, with your own deck and {0} HP.
+Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	One time only: you fight the table alone, with your own deck and {0} HP.
 Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisedec entre dans l'un de vous.	If you lose, you come back with your first-day deck, each of your victors gains "{0}" ({1}, until the end), and Melchisedec enters one of you.
 attaque le premier qui jouera une carte pour {0} x{1}	attacks the first to play a card for {0} x{1}
 {0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} halves its Mark "{1}" ({2} less).
@@ -7207,13 +7207,13 @@ Gardées : {0} / {1}   ·   encore {2} à garder	Kept: {0} / {1}   ·   {2} more
 <b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (ne vaut plus rien : la Porte a bougé)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (worthless now: the Door moved)</i></color></size>
 <b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre, toi seul)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (sure, you alone)</i></color></size>
 <b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (sûre)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (sure)</i></color></size>
-<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (juste une fois sur deux)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (right one time in two)</i></color></size>
+<b>à {0} pas</b><size=85%><color={1}><i>   {2}, au pas {3}  (juste une fois sur deux)</i></color></size>	<b>{0} [step|steps] away</b><size=85%><color={1}><i>   {2}, at step {3}  (right half the time)</i></color></size>
 VISÉ ×{0}	TARGETED ×{0}
 VISÉ +{0} %	TARGETED +{0}%
 {0}  (ne vaut plus rien : la Porte a bougé)	{0}  (worthless now: the Door moved)
 {0}  (sûre, toi seul)	{0}  (sure, you alone)
 {0}  (sûre)	{0}  (sure)
-{0}  (juste une fois sur deux)	{0}  (right one time in two)
+{0}  (juste une fois sur deux)	{0}  (right half the time)
 Pas {0}  ·  {1} : la Porte est à {2} pas	Step {0}  ·  {1}: the Door is {2} [step|steps] away
 Pas {0}  ·  la Nuit tombe dans {1} pas	Step {0}  ·  Night falls in {1} [step|steps]
 tribunal à la fin de l'étage	trial at the end of the floor
@@ -7222,10 +7222,10 @@ tribunal au pas {0}	trial at step {0}
 vendu	sold
 offert	free
 1 à 0	1 to 0
-Clic droit	Right click
+Clic droit	Right-click
 Le bazar de Salem	Salem's bazaar
 L'enquête et le tribunal	The inquiry and the trial
-Garde le clic enfoncé pour courir.	Hold the click to run.
+Garde le clic enfoncé pour courir.	Hold the mouse button to run.
 Lâche-le pour te cacher.	Let go to hide.
 Clic droit : crier « Stop ! ».	Right-click: shout "Stop!".
 Quand tu as les jumelles, tais-toi.	When you have the binoculars, keep quiet.
@@ -7334,7 +7334,7 @@ Il te reste une revanche. Le meilleur score compte.	You have one rematch left. T
 Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Light it on the map. You alone choose the next {0} routes.
 PRENDRE L'ANNEAU	TAKE THE RING
 CODE DE LA TABLE	TABLE CODE
-Un robot	A robot
+Un robot	A bot
 lit la fin de la partie…	is reading the end of the game…
 choisit son héros…	is choosing a hero…
 {0}, prêt	{0}, ready
@@ -7377,7 +7377,7 @@ Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-
 Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Two stone angels, one in each corridor. They advance whenever nobody is watching. Your eyes get tired: take turns.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Three mascots want in. Each of you has only one camera: say what you see. Closing a door drains the battery.
 Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Pull the pointer to the right letter. Click a letter to whisper it to the others.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Hold the click to open your eyes. Your mouse picks the corridor. Right-click: warn the others.
+Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Hold the mouse button to open your eyes. Your mouse picks the corridor. Right-click: warn the others.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Click a door to close it, a mascot to dazzle it. Right-click: shout where it is.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	You know the whole word. Pull gently askew: nobody can feel which finger is cheating.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Say you're watching, and keep your eyes shut. Nobody can see yours.
@@ -7453,7 +7453,7 @@ Qui écrit les discours du Pape ?	Who writes the Pope's speeches?
 « COBAYE »	"COBAYE": GUINEA PIG
 « POISON »	"POISON"
 « MIROIR »	"MIROIR": MIRROR
-« ROBOTS »	"ROBOTS"
+« ROBOTS »	"BOTS"
 JE FERME À GAUCHE !	I'M BLINKING LEFT!
 JE FERME À DROITE !	I'M BLINKING RIGHT!
 JE PRENDS LA GAUCHE !	I'VE GOT THE LEFT!
@@ -7492,7 +7492,7 @@ Quelqu'un d'autre connaît cette lettre. Écoute.	Someone else knows this letter
 COULOIR\nDE GAUCHE	LEFT\nCORRIDOR
 COULOIR\nDE DROITE	RIGHT\nCORRIDOR
 Tes yeux piquent trop. Laisse-les se reposer.	Your eyes sting too much. Let them rest.
-Garde le clic enfoncé pour ouvrir les yeux.	Hold the click to open your eyes.
+Garde le clic enfoncé pour ouvrir les yeux.	Hold the mouse button to open your eyes.
 Clic droit : « Je ferme ! »	Right-click: "I'm blinking!"
 Clic droit : « Je prends la gauche ! »	Right-click: "I've got the left!"
 Clic droit : « Je prends la droite ! »	Right-click: "I've got the right!"
@@ -7664,8 +7664,8 @@ En Ombre, tes cartes frappent très fort, sur un ange tiré au hasard. En revena
 Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au hasard. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.	Chiaroscuro: in Shadow, its cards strike very hard, at a random angel. The Long Night: keeps its Vigil cards, which grow every turn. The Shepherd: supports its allies and makes the angels confess.
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Thirteen places set. On the menu: "Let each feed his neighbor."
 Chacun tend son pain à un autre, qui gagne {0} PV. Le possédé peut empoisonner le sien, qui coûte alors {1} PV. On saura qui l'a mangé, jamais qui l'a tendu.	Everyone hands their bread to someone else, who gains {0} HP. The Possessed can poison theirs, which then costs {1} HP. We will know who ate it, never who handed it over.
-Vote à patte levée. Si le pari est tenu, les anges du prochain combat ont +25 % de PV et +15 % de dégâts.	Vote by raised paw. If the bet is on, the angels of the next fight have +25% HP and +15% damage.
-Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	If you win the next fight, everyone receives 20 coins and better memories.
+Vote à patte levée. Si le pari est tenu, les anges du prochain combat ont +25 % de PV et +15 % de dégâts.	Vote by raised paw. If the wager is on, the angels of the next combat have +25% HP and +15% damage.
+Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	If you win the next combat, everyone receives 20 coins and better keepsakes.
 Vote secret. Si personne ne se fait rembourser, tous apprennent la vraie distance de la Porte et améliorent une carte. Un seul remboursé : chacun améliore une carte. Dès deux, chacun perd 4 PV.	Secret vote. If no one asks for a refund, everyone learns the true distance to the Door and upgrades a card. Just one refund: everyone upgrades a card. From two on, everyone loses 4 HP.
 Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres améliore deux cartes.	Whoever holds the lantern draws the moth and loses 8 HP. Each of the others upgrades two cards.
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} switches to Shadow: it strikes much harder, but the Shadow picks the angel.
@@ -7687,8 +7687,8 @@ Il perd {0} Force ce tour.	It loses {0} Strength this turn.
 {0} dégâts à l'ange désigné et devient	{0} damage to the shadowed angel and becomes
 l'ange désigné et devient	the shadowed angel and becomes
 l'ange désigné. L'allié choisi devient	the shadowed angel. The chosen ally becomes
-Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	It strikes much harder: Attacks doubled, Block and heals turned into heavy damage. But the Shadow picks the angel, at random.
-Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	When it returns to Light, each hero will gain {0} Block per card played in Shadow ({1} for now).
+Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	They strike much harder: Attacks doubled, Block and heals turned into heavy damage. But the Shadow picks the angel, at random.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	When they return to Light, each hero will gain {0} Block per card played in Shadow ({1} for now).
 deux fois	twice
 trois fois	three times
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal twice the damage. The Block and heals of its cards become three times their number in damage. But the Shadow picks the angel, at random.
@@ -7722,17 +7722,17 @@ Deux Conclaves par étage peuvent le changer.	Two Conclaves per floor can change
 {0} Conclaves par étage peuvent le changer.	{0} Conclaves per floor can change them.
 Tu pars avec des attaques et des armures simples.	You start with simple attacks and blocks.
 Un bagage lance ton deck.	A suitcase kicks off your deck.
-Après chaque combat, tu prends une carte parmi {0}.	After each fight, you pick one card out of {0}.
+Après chaque combat, tu prends une carte parmi {0}.	After each combat, you pick one card out of {0}.
 Les cartes d'un même style vont ensemble.	Cards of the same style go together.
 La vie est rare : seul le Carole Hotel soigne vraiment.	Life is scarce: only the Carole Hotel really heals.
 Il voit toute la carte. On voit ses effets, jamais qui les fait.	They see the whole map. You see their effects, never who causes them.
 Trois yeux, une fois par étage : coups doublés, ange soigné, mystère gâché.	Three eyes, once per floor: blows doubled, angel healed, mystery spoiled.
 Il a quatre sabotages, et déplace la Porte une fois.	They have four sabotages, and move the Door once.
 Dès l'étage 2, il peut se révéler.	From floor 2 on, they can reveal themselves.
-Après un combat, la Taupe donne une piste.	After a fight, the Mole gives a lead.
+Après un combat, la Taupe donne une piste.	After a combat, the Mole gives a lead.
 Une fois par étage, le possédé la remplace par une fausse.	Once per floor, the Possessed swaps it for a false one.
 Les vraies pistes laissent toujours 2 suspects.	True leads always leave 2 suspects.
-À chaque Porte, le tribunal vote.	At every Door, the trial votes.
+À chaque Porte, le tribunal vote.	At every Door, the table holds a trial.
 Démasqué, il coûte un œil à Melchisedec, qu'il joue à la fin.	Unmasked, they cost Melchisedec an eye, and play him at the end.
 Un ange barre la route. Il veut {0} pièces de chacun, ou un volontaire pour son fardeau. Sinon, on se bat.	An angel blocks the way. It wants {0} coins from each of you, or a volunteer for its burden. Otherwise, you fight.
 Un ange barre la route.	An angel blocks the way.
@@ -7765,7 +7765,7 @@ Feuilleter la Collection	Browse the Collection
 Espace 2 s	Space 2 s
 Les touches	The keys
 Les chiffres et E se coupent dans les Réglages.	Number keys and E can be turned off in Settings.
-Piste du combat n° {0}	Lead from fight no. {0}
+Piste du combat n° {0}	Lead from combat no. {0}
 Les états	States
 Les Marques	Marks
 Le Chef et l'hôtel	The Chief and the hotel
@@ -7785,7 +7785,7 @@ Clique l'objet qui a changé : le plus montré est la réponse de la table.	Clic
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	I'll tell you the real object. Better to defend someone else's false memory.
 Zone 51	Area 51
 Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Run to the hangar. If the light catches you running, you get sent back. Only one of you has the binoculars and sees the guard move: they must shout.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Hold the click to run. Let go to hide. Right-click: shout "Stop!".
+Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Hold the mouse button to run. Let go to hide. Right-click: shout "Stop!".
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	When you have the binoculars, keep quiet. And shout "Stop!" when there's nothing.
 {0} cartes améliorées chacun.	{0} upgraded cards each.
 {0} pièces par joueur arrivé, et un coffre.	{0} coins per player who makes it, and a chest.
@@ -7976,7 +7976,7 @@ IMAGE {0} SUR {1}	PICTURE {0} OF {1}
 Elle voulait juste parler à quelqu'un.	It only wanted someone to talk to.
 La Radio des Nombres	The Numbers Station
 Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	A child's voice recites a code. Each of you hears only two digits: say them. Every key needs two fingers.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Hold the click on your dial to search for the voice. Click a key to press it. Right-click a key: shout that digit.
+Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Hold the mouse button on your dial to search for the voice. Click a key to press it. Right-click a key: shout that digit.
 Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	You know the whole code. Press a wrong digit before the others do: nobody sees whose finger it was.
 Le Direct du Pape Reptilien	The Reptilian Pope Live
 Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	The Pope is speaking live, and his skin is slipping. Scales on your camera? Shout, and click almost all together. Clicking for nothing causes a scandal.
@@ -8033,7 +8033,7 @@ ALARME !	ALARM!
 Dis tes deux chiffres aux autres, avec leur place.	Tell the others your two digits, and their places.
 Ne bouge plus : la voix parle.	Don't move: the voice is speaking.
 Tu chauffes : l'œil vert se ferme.	Getting warmer: the green eye is closing.
-Garde le clic sur le cadran, et cherche la voix.	Hold the click on the dial, and search for the voice.
+Garde le clic sur le cadran, et cherche la voix.	Hold the mouse button on the dial, and search for the voice.
 Le clavier est bloqué.	The keypad is locked.
 Il manque le 1er chiffre.	Digit 1 is missing.
 Il manque le {0}e chiffre.	Digit {0} is missing.
@@ -8196,7 +8196,7 @@ Le possédé est l'un des deux qui ont {0}.	The Possessed is one of the two who 
 La Porte des Étables	The Stablegate
 PORTE DES ÉT··LES	THE STA···GATE
 Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Only one of you has the tablet: describe the sign, or draw it in the water. The others look for it on the ring and push it to the top. Get the whole address, and the gate opens.
-Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	With the tablet, hold the click to draw. Without it, hold the click on a sign to push it. Right-click: shout "No!" with the tablet, "Say it again!" without it.
+Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	With the tablet, hold the mouse button to draw. Without it, hold the mouse button on a sign to push it. Right-click: shout "No!" with the tablet, "Say it again!" without it.
 Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	You always see the tablet. Describe a different sign, or push the one that looks like it.
 Une carte venue d'ailleurs, chacun.	A card from elsewhere, for each of you.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	The gate opens. On the other side there is a stable, with a saucer parked inside.
@@ -8426,7 +8426,7 @@ Action refusée : 	Action refused:
  reprend la main.	 takes over again.
  s'est déconnecté : un robot joue à sa place.	 disconnected: a robot plays in their place.
  est déjà pris.	 is already taken.
- (robot)	 (robot)
+ (robot)	 (bot)
 Impossible de créer la partie : 	Could not create the game: 
 Connexion à la partie 	Connecting to game 
 Impossible de rejoindre : 	Could not join: 
@@ -8478,7 +8478,7 @@ se protège (	shields itself (
  récupère 	 recovers 
  glisse : le coup de 	 slips: the blow from 
  Armure (	 Block (
-Le Pari est tenu : les anges ont 	The Wager holds: the angels have 
+Le Pari est tenu : les anges ont 	The Wager is on: the angels have 
  % de PV en plus et frappent 	% more HP and strike 
  % plus fort.	% harder.
  : les anges ont 	: the angels have 
@@ -8603,7 +8603,7 @@ le sien : on se demande des comptes, et si deux joueurs jurent avoir nourri celu
 Sa prochaine main : 	Its next hand: 
 Toi seul le vois : les cartes que 	Only you see it: the cards that 
  aura en main à son prochain tour. 	 will have in hand on its next turn. 
- joue son propre deck, après toi : rien n'annonce ses coups. Garde de l'Armure en fin de tour.	 plays its own deck, after you: nothing announces its blows. Keep some Block at end of turn.
+ joue son propre deck, après toi : rien n'annonce ses coups. Garde de l'Armure en fin de tour.	 plays their own deck, after you: nothing announces their blows. Keep some Block at end of turn.
  est désigné.	 is chosen.
  enveloppes sont restées dans les poches.	 envelopes stayed in pockets.
 Dénonciations reçues : 	Denunciations received: 
@@ -8959,11 +8959,11 @@ Il ne joue aucune carte et ne reçoit aucun coup, encore 	It plays no card and t
 Bouchées avalées depuis le début de la partie (	Mouthfuls swallowed since the start of the game (
 Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore 	Each turn, its first card is played twice, and so is the first angel blow it takes. Still 
 , celui-ci compris.	, this one included.
-Chacune de ses attaques fait +	Each of its attacks deals +
+Chacune de ses attaques fait +	Each of their attacks deals +
  (dont 	 (including 
  pour ce tour seulement)	 for this turn only)
  : le Ciel s'impatiente)	: Heaven grows impatient)
-À la fin de son tour, il gagne 	At the end of its turn, it gains 
+À la fin de son tour, il gagne 	At the end of their turn, they gain 
 autant que sa Forge	as much as its Forge
 la moitié de sa Forge	half its Forge
  % de sa Forge	% of its Forge
@@ -8974,18 +8974,18 @@ L'Épée fait 	The Sword deals
  en l'air : au début de son prochain tour, 	 in the air: at the start of its next turn, 
  dégâts aux anges	 damage to the angels
 , deux fois.	, twice.
-Chacune de ses morsures fait 	Each of its bites deals 
+Chacune de ses morsures fait 	Each of their bites deals 
  dégâts	 damage
-, et il mord deux fois	, and it bites twice
+, et il mord deux fois	, and they bite twice
 , sur tous les anges	, on all angels
-. Il mord la cible de 	. It bites the target of 
+. Il mord la cible de 	. They bite the target of 
 chaque Attaque de ses alliés.	each of its allies' Attacks.
 la première Attaque de chaque allié à chaque tour.	each ally's first Attack each turn.
 , ce tour.	, this turn.
 Ce tour, 	This turn, 
  encaisse les coups à sa place.	 takes the blows in its place.
-Ce tour, le coup qui le ferait tomber va à 	This turn, the blow that would fell it goes to 
-Ce tour, chacune de ses attaques pose 	This turn, each of its attacks lays 
+Ce tour, le coup qui le ferait tomber va à 	This turn, the blow that would fell them goes to 
+Ce tour, chacune de ses attaques pose 	This turn, each of their attacks lays 
  Brûlure	 Burn
  prochaines cartes sont jouées deux fois.	 next cards are played twice.
  Armure gardée du tour d'avant (	 Block kept from the turn before (
@@ -9159,7 +9159,7 @@ chacun des 	each of the
  premiers combats	 first combats
 le premier combat	the first combat
  Les cartes d'un même style vont ensemble. La vie est rare : seul le Carole Hotel soigne vraiment.	 Cards of the same style go together. Life is rare: only the Carole Hotel really heals.
-, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	, the trial votes to deliver the one the table believes possessed. At the last Door, they play Melchisedec: beat him, or all fall.
+, le tribunal vote pour délivrer celui que la table croit possédé. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	, a trial is held to deliver the one the table believes possessed. At the last Door, they play Melchisedec: beat him, or all fall.
 depuis le dernier Conseil	since the last Council
 dans le chapitre	in the chapter
 . Il touche 	. They get 
@@ -9329,7 +9329,7 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne 	Everyone 
  reçu ses mains et regagne	 received his hands and regain
  regardé par la lucarne. Il ne dit pas qui.	 looked through the skylight. He doesn't say who.
 Il jure que la Porte est à 	He swears the Door is 
- d'ici. Il a raison une fois sur deux.	 from here. They're right one time in two.
+ d'ici. Il a raison une fois sur deux.	 from here. He's right half the time.
 Par la lucarne, toi seul l'as vu : la Porte est à 	Through the skylight, you alone saw it: the Door is 
  d'ici. C'est sûr.	 from here. It's certain.
  est sabotée. Personne ne sait laquelle, ni par qui.	 is sabotaged. No one knows which, nor by whom.
@@ -9569,7 +9569,7 @@ coûte 1 bon, il t'en reste 	costs 1 voucher, you have left:
 Clique deux cartes pour le Flair (il te reste 	Click two cards for the Nose (you have left: 
 Une piste de plus · combat n° 	One more lead · combat no. 
 Le Flair · 	The Nose · 
-<b>1</b> à <b>0</b> : jouer la carte de ce rang   ·   <b>E</b> : finir le tour   ·   <b>clic droit</b> : reposer la carte visée   ·   <b>C</b> : la carte   ·   <b>D</b> : ton deck\n	<b>1</b> to <b>0</b>: play the card in that slot   ·   <b>E</b>: end the turn   ·   <b>right click</b>: put back the aimed card   ·   <b>C</b>: the map   ·   <b>D</b>: your deck\n
+<b>1</b> à <b>0</b> : jouer la carte de ce rang   ·   <b>E</b> : finir le tour   ·   <b>clic droit</b> : reposer la carte visée   ·   <b>C</b> : la carte   ·   <b>D</b> : ton deck\n	<b>1</b> to <b>0</b>: play the card in that slot   ·   <b>E</b>: end the turn   ·   <b>right-click</b>: put back the aimed card   ·   <b>C</b>: the map   ·   <b>D</b>: your deck\n
 <b>Échap</b> : le menu (règles, collection…)   ·   dans la Collection, les <b>flèches</b> feuillettent   ·   pour passer une cinématique, <b>maintiens</b> clic ou Espace 2 s\n	<b>Esc</b>: the menu (rules, collection…)   ·   in the Collection, the <b>arrows</b> leaf through   ·   to skip a cutscene, <b>hold</b> click or Space for 2 s\n
 <i>Les chiffres et E se coupent dans les Réglages (CLAVIER EN COMBAT).</i>	<i>Numbers and E can be turned off in Settings (KEYBOARD IN COMBAT).</i>
  PV</b>  ·  <b>	 HP</b>  ·  <b>
@@ -9628,7 +9628,7 @@ Les anges retombent en papier.   +	The angels fall back to paper.   +
  PIÈCES	 COINS
 PLUS GROS COUP  	BIGGEST BLOW  
 ENCHAÎNEMENT  ×	CHAIN  ×
-Chapitres franchis : 	Chapters crossed: 
+Chapitres franchis : 	Chapters cleared: 
     ·    Délivrances : 	    ·    Deliverances: 
     ·    Erreurs du tribunal : 	    ·    Trial mistakes: 
 Ton enveloppe est partie à ce passage : 	Your envelope left on this visit: 
@@ -9674,7 +9674,7 @@ Poche · 	Pocket ·
 Lance « 	Throw "
 Qui boit « 	Who drinks "
  » ? Clique un héros (toi compris)	"? Click a hero (you included)
-\n<size=70%>clic droit : annuler</size>	\n<size=70%>right click: cancel</size>
+\n<size=70%>clic droit : annuler</size>	\n<size=70%>right-click: cancel</size>
 DONNER « 	GIVE "
 Donner à 	Give to 
   · poches pleines	  · pockets full
@@ -10100,7 +10100,7 @@ Après chaque combat, tu reçois un paquet de 	After each combat, you receive a 
 Il voit toute la carte. S'il est Chef, il peut mentir sur la boule. Il a trois sabotages de cases et peut troubler la boule 	They see the whole map. If they're Chief, they can lie about the ball. They have three tile sabotages and can cloud the ball 
  fois. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place 	 times. From the 2nd floor, they can reveal themselves. The Devil of room 145 sells their seat 
 Après un combat, la Taupe glisse une piste ; une fois par étage, le possédé la remplace par une fausse. À l'étage 	After a combat, the Mole slips a lead; once per floor, the Possessed replaces it with a false one. On floor 
-, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	, the trial votes: if unmasked, the Possessed costs Melchisedec an eye. At the last Door, they play Melchisedec: beat him, or all fall.
+, le tribunal vote : s'il est démasqué, le possédé coûte un œil à Melchisedec. À la dernière Porte, il joue Melchisedec : battez-le, ou tombez tous.	, the table holds a trial: if unmasked, the Possessed costs Melchisedec an eye. At the last Door, they play Melchisedec: beat him, or all fall.
 Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis une carte parmi trois : elle s'ajoute à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à 	You start with simple attacks and Block. After each combat, you choose one card among three: it's added to your deck, with no limit. Cards of the same style go together: that's how a deck gets strong. The path is voted. At the Carole Hotel, you heal and buy. You carry up to 
  fioles.	 vials.
  pour 	 for 
@@ -10137,7 +10137,7 @@ Pendant 	For
  dent	 tooth
  points. 	 points. 
 La Taupe a remis ta fausse piste à 	The Mole delivered your false lead to 
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. 	Everyone chooses for themselves, in secret. The believer swears a distance to the table, true one time in two. 
+Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. 	Everyone chooses for themselves, in secret. The believer swears a distance to the table, true half the time. 
  étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	 floors. Each has its guarded Door. At the very top, Melchisedec.
  sur 	 out of 
  pas	 steps
@@ -10286,7 +10286,7 @@ Vote à main levée : chacun voit les votes. En cas d'égalité, le sort décide
 Oubli 	Forgetting 
 Case face cachée. Le Chef voit les quatre cases autour ; celle-ci est plus loin. 	Face-down tile. The Chief sees the four tiles around; this one is farther. 
 Case face cachée. Seul le Chef voit les cases autour. 	Face-down tile. Only the Chief sees the tiles around. 
- PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance, vraie une fois sur deux.	 HP), or the skylight (the true distance, for themselves alone). Then they swear a distance, true one time in two.
+ PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance, vraie une fois sur deux.	 HP), or the skylight (the true distance, for themselves alone). Then they swear a distance, true half the time.
 Le Trésor : chacun y gagne 	The Treasure: everyone gains 
  PV et une carte améliorée, et la table une relique. Mais chaque pas rend les anges plus forts.	 HP and an upgraded card there, and the table a relic. But each step makes the angels stronger.
 Pas 	Step 
@@ -10321,7 +10321,7 @@ des 	of the
 de la 	of the 
 de l'	of the 
 Voix 	Voice 
-Une seule fois, tu combats la table seul, avec ton propre deck	Only once, you fight the table alone, with your own deck
+Une seule fois, tu combats la table seul, avec ton propre deck	One time only: you fight the table alone, with your own deck
 \n\nSi tu gagnes, la partie est à toi.	\n\nIf you win, the game is yours.
 \n\nSi tu perds, tu reviens avec ton jeu du premier jour, 	\n\nIf you lose, you come back with your first-day deck, 
 , ce bouton s'allume en combat : une seule fois, tu combats la table seul, avec ton propre deck.	, this button lights up in combat: only once, you fight the table alone, with your own deck.

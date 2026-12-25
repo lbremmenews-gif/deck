@@ -94,6 +94,15 @@ Les cinq autres langues : [glossaire.md](glossaire.md).
 | visé | targeted | pas (sur la carte) | step |
 | Taupe | Mole | Manchot | One-Armed Bandit |
 | le Lecteur | the Reader | le Livre | the Book |
+| souvenir | keepsake | combat (le nom) | combat ; « fight » est le verbe |
+| la Révélation | the Revelation | le révélé | the revealed one |
+| robot | bot | Pari | Wager |
+| bocal du Poisson | fishbowl | un pain (Pain, le jeton) | a loaf (Bread) |
+
+- **Un héros** se dit « they » : « They gain 3 Block. » Seules la présentation des classes et les lignes « The Rat ends its turn » gardent « it », et le Lecteur dit « he ».
+- **Encore 3 tours** : « 3 more turns » ou « 3 left », jamais « still 3 ». **Une fois sur deux** : « half the time ».
+- **Maintiens le clic** : « Hold the mouse button ». **Clic droit** : « Right-click ».
+- **Le tribunal vote** : « the table holds a trial » ; un procès ne vote pas.
 
 ## Pas traduit
 

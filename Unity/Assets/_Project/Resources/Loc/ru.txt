@@ -1239,7 +1239,7 @@ Celui qui le reçoit perd {0} PV au lieu d'en gagner {1}.	Получивший �
 Le chapeau est resté. Ce qu'il y a dessous a changé.	Шляпа осталась. То, что под ней, изменилось.
 
 # ArcanaDuel.cs
-La Révélation	Откровение
+La Révélation	Раскрытие
 rien encore	пока ничего
 Sa prochaine main	Его следующая рука
 Inconnue	Неизвестна
@@ -1891,7 +1891,7 @@ Melchisedec est entré dans une autre âme. Ce n'est pas toi.	Melchisedec вош
 Mais Melchisedec reste : il est entré dans l'un de vous. Personne ne sait qui.	Но Melchisedec остаётся: он вошёл в одного из вас. Никто не знает, в кого.
 La Porte est plus au nord que cette case.	Дверь севернее этой клетки.
 La Porte est plus au sud que cette case.	Дверь южнее этой клетки.
-La Porte est sur la même ligne que cette case.	Дверь в одной строке с этой клеткой.
+La Porte est sur la même ligne que cette case.	Дверь в одном ряду с этой клеткой.
 La Porte est plus à l'ouest que cette case.	Дверь западнее этой клетки.
 La Porte est plus à l'est que cette case.	Дверь восточнее этой клетки.
 La Porte est sur la même colonne que cette case.	Дверь в одном столбце с этой клеткой.
@@ -2092,7 +2092,7 @@ LE COUP DU SIÈCLE	УДАР ВЕКА
 LE MOULIN	МЕЛЬНИЦА
 LE PAILLASSON	ПОЛОВИК
 LES YEUX	ГЛАЗА
-Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.	Пари выиграно: сувениры реже, и каждый получает надбавку.
+Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.	Пари выиграно: сувениры более редкие, и каждый получает надбавку.
 Objectif réussi. La Dîme te revient.	Цель достигнута. Десятина твоя.
 Le coffre	Сундук
 Un coffre. Une relique pour chacun : dites laquelle vous voulez.	Сундук. Каждому по реликвии: скажите, какую хотите.
@@ -4133,7 +4133,7 @@ Vers l'ouest	На запад
 {0}  ·  PAS {1}	{0}  ·  ШАГ {1}
 
 # CombatScreen.Guide.cs
-Ne plus m'aider	Больше не помогай
+Ne plus m'aider	Без помощи
 Compris	Понятно
 dans l'ONGLET SOMBRE	в ТЁМНОЙ ВКЛАДКЕ
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	Здесь выбирают игрока. Обсудите и нажмите на его карту. На свою нельзя.
@@ -4345,7 +4345,7 @@ Un 	Это
 Une 	Это 
 Insigne	Великая
 Mes reliques	Мои реликвии
-PARI TENU	ПАРИ ЕСТЬ
+PARI TENU	ПО РУКАМ
 La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.	Стол принял Пари: ангелы бьют сильнее, но сувениры будут лучше, если он выиграет этот бой.
 La règle	Правило
 Gâcher	Испортить
@@ -5908,6 +5908,7 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+PV PERDUS	ПОТЕРИ
 {0} est Chef.	{0} становится Вожаком.
 {0} : {1} PV laissés aux anges.	{0}: ангелам осталось {1} ОЗ.
 {0} : {1} dégâts en tout.	{0}: всего урона {1}.
@@ -6405,9 +6406,9 @@ Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	�
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Раз за этаж он открывает каждый из трёх глаз, двигает Дверь и сбивает стол с пути.
 Il a aussi quatre sabotages pour la partie.	Ещё у него четыре саботажа на всю партию.
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisedec pour le combat final ; un innocent condamné le lui rend.	Три твоих глаза, каждый раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою, Око, что ставит ловушки, на карте. И тоже раз за этаж можно передвинуть Дверь и сбить стол с пути: он пойдёт туда, куда хочешь ты. Стол видит эффект, но не кто. Если тебя раскроют, Melchisedec потеряет один глаз к последнему бою; осуждённый невиновный вернёт его.
-Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути и Откровение.
+Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути и Раскрытие.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути.
-Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, возможность сбить стол с пути и Откровение.
+Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, возможность сбить стол с пути и Раскрытие.
 Tout te revient, comme au premier possédé : tes trois yeux, la table à détourner.	К тебе возвращается всё, как к первому одержимому: три глаза, возможность сбить стол с пути.
 La Porte a déjà bougé à cet étage : tu la déplaceras à l'étage suivant.	На этом этаже Дверь уже двигалась: передвинешь её на следующем.
 au nord	на север
@@ -6511,7 +6512,7 @@ Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au ha
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Стол на тринадцать. В меню: «Да накормит каждый ближнего своего».
 Chacun tend son pain à un autre, qui gagne {0} PV. Le possédé peut empoisonner le sien, qui coûte alors {1} PV. On saura qui l'a mangé, jamais qui l'a tendu.	Каждый протягивает свой хлеб другому, и тот получает {0} ОЗ. Одержимый может отравить свой, тогда он отнимает {1} ОЗ. Все узнают, кто его съел, но не кто протянул.
 Vote à patte levée. Si le pari est tenu, les anges du prochain combat ont +25 % de PV et +15 % de dégâts.	Голосуем поднятием лап. Если пари принято, у ангелов в следующем бою +25 % ОЗ и +15 % урона.
-Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	Если вы выиграете следующий бой, каждый получит 20 монет и воспоминания получше.
+Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	Если вы выиграете следующий бой, каждый получит 20 монет и сувениры получше.
 Vote secret. Si personne ne se fait rembourser, tous apprennent la vraie distance de la Porte et améliorent une carte. Un seul remboursé : chacun améliore une carte. Dès deux, chacun perd 4 PV.	Тайное голосование. Если никто не потребует возврата, все узнают настоящее расстояние до Двери и улучшат карту. Один возврат: каждый улучшит карту. От двух: каждый теряет 4 ОЗ.
 Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres améliore deux cartes.	Кто держит фонарь, тот приманит мотылька и потеряет 8 ОЗ. Каждый из остальных улучшит две карты.
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} уходит в Тень: удары намного сильнее, но ангела выбирает Тень.
@@ -6715,47 +6716,47 @@ LE PORTRAIT	ПОРТРЕТ
 LE PORTRAIT !	ПОРТРЕТ!
 Oui : c'était le portrait.	Да: портрет.
 Non : c'était le portrait.	Нет: портрет.
-Pas d'accord : c'était le portrait.	Не договорились: портрет.
+Pas d'accord : c'était le portrait.	Не договорились: это был портрет.
 LA PORTE	ДВЕРЬ
 LA PORTE !	ДВЕРЬ!
 Oui : c'était la porte.	Да: дверь.
 Non : c'était la porte.	Нет: дверь.
-Pas d'accord : c'était la porte.	Не договорились: дверь.
+Pas d'accord : c'était la porte.	Не договорились: это была дверь.
 L'HORLOGE	ЧАСЫ
 L'HORLOGE !	ЧАСЫ!
 Oui : c'était l'horloge.	Да: часы.
 Non : c'était l'horloge.	Нет: часы.
-Pas d'accord : c'était l'horloge.	Не договорились: часы.
+Pas d'accord : c'était l'horloge.	Не договорились: это были часы.
 LE CHAT	КОТ
 LE CHAT !	КОТ!
 Oui : c'était le chat.	Да: кот.
 Non : c'était le chat.	Нет: кот.
-Pas d'accord : c'était le chat.	Не договорились: кот.
+Pas d'accord : c'était le chat.	Не договорились: это был кот.
 LA LAMPE	ЛАМПА
 LA LAMPE !	ЛАМПА!
 Oui : c'était la lampe.	Да: лампа.
 Non : c'était la lampe.	Нет: лампа.
-Pas d'accord : c'était la lampe.	Не договорились: лампа.
+Pas d'accord : c'était la lampe.	Не договорились: это была лампа.
 LE VASE	ВАЗА
 LE VASE !	ВАЗА!
 Oui : c'était le vase.	Да: ваза.
 Non : c'était le vase.	Нет: ваза.
-Pas d'accord : c'était le vase.	Не договорились: ваза.
+Pas d'accord : c'était le vase.	Не договорились: это была ваза.
 LA FENÊTRE	ОКНО
 LA FENÊTRE !	ОКНО!
 Oui : c'était la fenêtre.	Да: окно.
 Non : c'était la fenêtre.	Нет: окно.
-Pas d'accord : c'était la fenêtre.	Не договорились: окно.
+Pas d'accord : c'était la fenêtre.	Не договорились: это было окно.
 LES LIVRES	КНИГИ
 LES LIVRES !	КНИГИ!
 Oui : c'étaient les livres.	Да: книги.
 Non : c'étaient les livres.	Нет: книги.
-Pas d'accord : c'étaient les livres.	Не договорились: книги.
+Pas d'accord : c'étaient les livres.	Не договорились: это были книги.
 LE BOCAL	АКВАРИУМ
 LE BOCAL !	АКВАРИУМ!
 Oui : c'était le bocal.	Да: аквариум.
 Non : c'était le bocal.	Нет: аквариум.
-Pas d'accord : c'était le bocal.	Не договорились: аквариум.
+Pas d'accord : c'était le bocal.	Не договорились: это был аквариум.
 Oui : c'était {0}.	Да: {0}.
 Oui : c'étaient {0}.	Да: {0}.
 Non : c'était {0}.	Нет: {0}.

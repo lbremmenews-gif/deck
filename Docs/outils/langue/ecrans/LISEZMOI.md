@@ -15,7 +15,8 @@ python3 compare.py de                                      # les défauts, du pi
 ```
 
 - **Après un changement des tables seulement**, pas besoin de recompiler : le jeu les lit dans le dépôt. Relancer les lots touchés.
-- **Lire compare.py** : beaucoup de lignes sont sans gravité (une animation prise au vol, un texte posé exprès sur une image). Regarder l'image avant de corriger.
+- **Lire compare.py** : beaucoup de lignes sont sans gravité (une animation prise au vol, un texte posé exprès sur une image), surtout au lot O, une partie entière
+  jouée au hasard. Regarder l'image avant de corriger.
   Le remède, dans l'ordre : une traduction plus courte, puis la boîte du texte, jamais une phrase coupée.
 - **Les restes de français** : le jeu les écrit à la fin de chaque lot dans `<langue>/<lot>/langue_manquants.txt`, comme chez un joueur.
 - `releve.patch` ajoute le relevé à la caméra du nuage (surtout `Releve.cs`). Il est fait pour la version écrite dans `ecrans.sh`.

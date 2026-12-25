@@ -340,8 +340,8 @@ Entaille	Taglio
 Brûlure	Bruciatura
 Aveu	Confessione
 Le Sceau du Silence étouffe l'Assaut général. Il ne servira qu'une fois.	Il Sigillo del Silenzio soffoca l'Assalto generale. Servirà una volta sola.
-Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	La Scommessa è accettata: gli angeli hanno {0}% PV in più e colpiscono {1}% più forte.
-{0} : les anges ont {1} % de PV en plus.	{0}: gli angeli hanno {1}% PV in più.
+Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	La Scommessa è accettata: gli angeli hanno il {0}% di PV in più e colpiscono il {1}% più forte.
+{0} : les anges ont {1} % de PV en plus.	{0}: gli angeli hanno il {1}% di PV in più.
 {0} : les anges frappent plus fort (+{1} Force).	{0}: gli angeli colpiscono più forte (+{1} Forza).
 {0} : un ange de plus vous attendait.	{0}: un angelo in più vi aspettava.
 {0} : le gardien est sacré ({1} Armure).	{0}: il guardiano è sacro ({1} Armatura).
@@ -846,25 +846,25 @@ Les Roues du Trône	Le Ruote del Trono
 Sans Père ni Mère	Senza Padre né Madre
 Efface toutes les Marques et ton Affaibli. Mue.	Cancella tutti i Marchi e il tuo Indebolito. Muta.
 Bénir les anges	Benedire gli angeli
-Au prochain combat, les anges ont 15 % de PV en plus.	Al prossimo combattimento, gli angeli hanno il 15% di PV in più.
+Au prochain combat, les anges ont 15 % de PV en plus.	Nel prossimo combattimento, gli angeli hanno il 15% di PV in più.
 Aiguiser les plumes	Affilare le piume
-Au prochain combat, chaque ange frappe plus fort (+1 Force).	Al prossimo combattimento, ogni angelo colpisce più forte (+1 Forza).
+Au prochain combat, chaque ange frappe plus fort (+1 Force).	Nel prossimo combattimento, ogni angelo colpisce più forte (+1 Forza).
 Appeler un Choriste	Chiamare un Corista
-Au prochain combat, un Choriste de plus attend la table.	Al prossimo combattimento, un Corista in più aspetta il tavolo.
+Au prochain combat, un Choriste de plus attend la table.	Nel prossimo combattimento, un Corista in più aspetta il tavolo.
 Sacrer le gardien	Consacrare il guardiano
 Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure.	Il prossimo élite o boss ha il 20% di PV in più e inizia con 25 Armatura.
 Une Voix de plus	Una Voce in più
-Au prochain combat, tu as une Voix de plus.	Al prossimo combattimento, hai una Voce in più.
+Au prochain combat, tu as une Voix de plus.	Nel prossimo combattimento, hai una Voce in più.
 Sceau de Chair	Sigillo di Carne
-Au combat final, Melchisedec a 10 % de PV en plus.	Al combattimento finale, Melchisedec ha il 10% di PV in più.
+Au combat final, Melchisedec a 10 % de PV en plus.	Nel combattimento finale, Melchisedec ha il 10% di PV in più.
 Sceau de Colère	Sigillo di Collera
-Au combat final, Melchisedec commence avec +1 Force.	Al combattimento finale, Melchisedec inizia con +1 Forza.
+Au combat final, Melchisedec commence avec +1 Force.	Nel combattimento finale, Melchisedec inizia con +1 Forza.
 Sceau de Hâte	Sigillo di Fretta
-Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour.	Al combattimento finale, peschi 1 carta in più per turno e hai 1 energia in più al primo turno.
+Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour.	Nel combattimento finale, peschi 1 carta in più per turno e hai 1 energia in più al primo turno.
 Sceau du Trône	Sigillo del Trono
-Au combat final, Le Greffier se tient à côté de Melchisedec.	Al combattimento finale, Il Cancelliere sta accanto a Melchisedec.
+Au combat final, Le Greffier se tient à côté de Melchisedec.	Nel combattimento finale, il Cancelliere sta accanto a Melchisedec.
 Sceau du Silence	Sigillo del Silenzio
-Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas.	Al combattimento finale, i primi 4 Marchi messi su Melchisedec non attecchiscono.
+Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas.	Nel combattimento finale, i primi 4 Marchi messi su Melchisedec non attecchiscono.
 La Chute	La Caduta
 Qu'un autre que toi tombe à terre pendant ce combat.	Che qualcun altro cada a terra in questo combattimento.
 La Lenteur	La Lentezza
@@ -964,7 +964,7 @@ Le tronc reste fermé. Quelque part, une paupière s'ouvre.	La cassetta resta ch
 Le Pari	La Scommessa
 Devant la porte, un chat tient les paris : « Je dis que vous n'y arriverez pas. »	Davanti alla porta, un gatto raccoglie scommesse: «Io dico che non ce la fate.»
 Tenir le Pari	Accettare la Scommessa
-Les anges du prochain combat ont +25 % de PV et +15 % de dégâts. Si vous gagnez, chacun gagne 20 pièces et de meilleurs souvenirs.	Gli angeli del prossimo combattimento hanno +25% PV e +15% danni. Se vincete, ognuno ottiene 20 monete e souvenir migliori.
+Les anges du prochain combat ont +25 % de PV et +15 % de dégâts. Si vous gagnez, chacun gagne 20 pièces et de meilleurs souvenirs.	Gli angeli del prossimo combattimento hanno +25% di PV e +15% di danni. Se vincete, ognuno ottiene 20 monete e souvenir migliori.
 Le chat note quelque chose et sourit.	Il gatto annota qualcosa e sorride.
 Passer	Passare
 Le chat range son carnet.	Il gatto ripone il taccuino.
@@ -1381,7 +1381,7 @@ Tous les ennemis perdent 4 Force ce tour.	Tutti i nemici perdono 4 Forza in ques
 Le Bouillon d'Onze Heures	Il Brodo delle Undici
 Pose 7 Brûlures sur un ennemi.	Mette 7 Bruciature a un nemico.
 L'Eau-de-Vie	L'Acquavite
-Relève un héros tombé à 30 % de ses PV. S'il est debout, il récupère 15 % de ses PV.	Rialza un eroe caduto al 30% dei suoi PV. Se è in piedi, recupera il 15% dei suoi PV.
+Relève un héros tombé à 30 % de ses PV. S'il est debout, il récupère 15 % de ses PV.	Rialza un eroe caduto con il 30% dei suoi PV. Se è in piedi, recupera il 15% dei suoi PV.
 Le Fond de Calice	Il Fondo di Calice
 Pose 2 de chacune des quatre Marques sur un ennemi : Entaille, Brûlure, Aveu et Gage.	Mette 2 di ognuno dei quattro Marchi a un nemico: Taglio, Bruciatura, Confessione e Pegno.
 Le Bis Repetita	Il Bis Repetita
@@ -3347,7 +3347,7 @@ IL TE MANQUE {0} PIÈCE	TI MANCA {0} MONETA
 SIGNER  ·  {0}	FIRMARE  ·  {0}
 Ta place est vendue : Melchisedec est sorti de toi. Ta part, {0} pièces, est dans ta bourse.	Il tuo posto è venduto: Melchisedec è uscito da te. La tua parte, {0} monete, è nella tua borsa.
 C'est ta place qu'il vend. Si quelqu'un pose {0} pièces, Melchisedec sort de toi, et tu touches {1} pièces.	È il tuo posto che vende. Se qualcuno mette {0} monete, Melchisedec esce da te, e tu incassi {1} monete.
-Signe, et tu deviens le possédé : l'ancien est délivré et reçoit {0} pièces. La table saura qu'un pacte a été signé, jamais par qui.	Firma, e diventi il posseduto: il vecchio è liberato e riceve {0} monete. Il tavolo saprà che un patto è stato firmato, mai da chi.
+Signe, et tu deviens le possédé : l'ancien est délivré et reçoit {0} pièces. La table saura qu'un pacte a été signé, jamais par qui.	Firma, e diventi il posseduto: il precedente viene liberato e riceve {0} monete. Il tavolo saprà che un patto è stato firmato, mai da chi.
 
 # CombatScreen.Door.cs
 Trouvée sous ta porte, sans annonce. Elle vient de la Taupe : elle dit vrai.	Trovata sotto la tua porta, senza annuncio. Viene dalla Talpa: dice il vero.
@@ -3429,7 +3429,7 @@ Au bas de la carte.	In fondo alla mappa.
 EN RÉSERVE	IN RISERVA
 Sur la carte, pendant le vote.	Sulla mappa, durante il voto.
 En combat, mais pas maintenant.	In combattimento, ma non adesso.
-Au prochain combat.	Al prossimo combattimento.
+Au prochain combat.	Nel prossimo combattimento.
 TES SABOTAGES	I TUOI SABOTAGGI
 Tous partis.	Tutti andati.
 TA FAUSSE PISTE	LA TUA PISTA FALSA
@@ -3777,7 +3777,7 @@ J'AI PARLÉ	HO PARLATO
 LES RESTES JOUENT	GIOCANO I RESTI
 ATTENDS…	ASPETTA…
 À TERRE	A TERRA
-REPRENDRE MON TOUR	RIPRENDERE IL MIO TURNO
+REPRENDRE MON TOUR	RIPRENDERE IL TURNO
 Bonus de Melchisedec	Bonus di Melchisedec
 Tes bonus	I tuoi bonus
 Tu tiens Melchisedec.	Hai in mano Melchisedec.
@@ -4111,7 +4111,7 @@ Vers l'ouest	Verso ovest
 {0}  ·  PAS {1}	{0}  ·  PASSO {1}
 
 # CombatScreen.Guide.cs
-Ne plus m'aider	Non aiutarmi più
+Ne plus m'aider	Senza aiuto
 Compris	Capito
 dans l'ONGLET SOMBRE	nella SCHEDA SCURA
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	Qui si indica un giocatore. Discutete, poi clicca la sua carta. La tua non si clicca.
@@ -4539,11 +4539,11 @@ TON JEU · {0} CARTE	IL TUO MAZZO · {0} CARTA
 Choisies : {0} / {1}	Scelte: {0} / {1}
 
 # CombatScreen.Trophy.cs
-Gagné sur toi, au combat de la Révélation. Chacun de tes vainqueurs en garde un bout. Toi, rien.	Vinto su di te, al combattimento della Rivelazione. Ognuno dei tuoi vincitori ne conserva un pezzo. Tu, niente.
+Gagné sur toi, au combat de la Révélation. Chacun de tes vainqueurs en garde un bout. Toi, rien.	Vinto su di te, nel combattimento della Rivelazione. Ognuno dei tuoi vincitori ne conserva un pezzo. Tu, niente.
 TROPHÉE DE LA RÉVÉLATION	TROFEO DELLA RIVELAZIONE
 Vainqueurs	Vincitori
 chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin)	ognuno dei tuoi vincitori ottiene «{0}» ({1}, fino alla fine)
-Gagné sur {0}, au combat de la Révélation. Chacun des vainqueurs en garde un bout.	Vinto su {0}, al combattimento della Rivelazione. Ognuno dei vincitori ne conserva un pezzo.
+Gagné sur {0}, au combat de la Révélation. Chacun des vainqueurs en garde un bout.	Vinto su {0}, nel combattimento della Rivelazione. Ognuno dei vincitori ne conserva un pezzo.
 
 # CombatScreen.Unlock.cs
 Les Restes ont fait tomber Melchisedec.\nDans les décombres du Paradis,\nun bocal est resté debout.	I Resti hanno fatto cadere Melchisedec.\nTra le macerie del Paradiso,\nuna boccia è rimasta in piedi.
@@ -6188,7 +6188,7 @@ Toi seul vois ce chiffre. Dis la vérité, ou autre chose.	Solo tu vedi questa c
 coche : ses cases s'allument	spunta: le sue caselle si illuminano
 coche : ses cases s'allument  ·  + {0} plus anciennes	spunta: le sue caselle si illuminano  ·  + {0} più vecchie
 coche : ses cases s'allument  ·  + {0} plus ancienne	spunta: le sue caselle si illuminano  ·  + {0} più vecchia
-Un souvenir rare, tout de suite.	Un ricordo raro, subito.
+Un souvenir rare, tout de suite.	Un souvenir raro, subito.
 Une relique, pour toute la partie.	Una reliquia, per tutta la partita.
 en prison	in prigione
 Des événements se jouent en mini-jeux.	Alcuni eventi si giocano come minigiochi.
@@ -6493,7 +6493,7 @@ Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au ha
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	Tredici coperti. Nel menu: «Ciascuno nutra il suo prossimo.»
 Chacun tend son pain à un autre, qui gagne {0} PV. Le possédé peut empoisonner le sien, qui coûte alors {1} PV. On saura qui l'a mangé, jamais qui l'a tendu.	Ciascuno porge il suo pane a un altro, che guadagna {0} PV. Il posseduto può avvelenare il suo, che allora costa {1} PV. Si saprà chi l'ha mangiato, mai chi l'ha porto.
 Vote à patte levée. Si le pari est tenu, les anges du prochain combat ont +25 % de PV et +15 % de dégâts.	Voto per alzata di zampa. Se la scommessa è accettata, gli angeli del prossimo combattimento hanno +25% di PV e +15% di danni.
-Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	Se vincete il prossimo combattimento, ognuno riceve 20 monete e ricordi migliori.
+Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	Se vincete il prossimo combattimento, ognuno riceve 20 monete e souvenir migliori.
 Vote secret. Si personne ne se fait rembourser, tous apprennent la vraie distance de la Porte et améliorent une carte. Un seul remboursé : chacun améliore une carte. Dès deux, chacun perd 4 PV.	Voto segreto. Se nessuno si fa rimborsare, tutti scoprono la vera distanza della Porta e migliorano una carta. Un solo rimborso: ognuno migliora una carta. Da due in su, ognuno perde 4 PV.
 Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres améliore deux cartes.	Chi tiene la lanterna attira la falena e perde 8 PV. Ognuno degli altri migliora due carte.
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0} passa in Ombra: colpisce molto più forte, ma è l'Ombra a designare l'angelo.

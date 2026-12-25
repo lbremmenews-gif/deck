@@ -340,7 +340,7 @@ Entaille	Tajo
 Brûlure	Quemadura
 Aveu	Confesión
 Le Sceau du Silence étouffe l'Assaut général. Il ne servira qu'une fois.	El Sello del Silencio ahoga el Asalto general. Solo servirá una vez.
-Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	La Apuesta está cumplida: los ángeles tienen {0} % de PV más y golpean un {1} % más fuerte.
+Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	Apuesta aceptada: los ángeles tienen un {0} % más de PV y golpean un {1} % más fuerte.
 {0} : les anges ont {1} % de PV en plus.	{0}: los ángeles tienen un {1} % más de PV.
 {0} : les anges frappent plus fort (+{1} Force).	{0}: los ángeles golpean más fuerte (+{1} de Fuerza).
 {0} : un ange de plus vous attendait.	{0}: un ángel más os esperaba.
@@ -862,7 +862,7 @@ Au combat final, Melchisedec commence avec +1 Force.	En el combate final, Melchi
 Sceau de Hâte	Sello de Prisa
 Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour.	En el combate final, robas 1 carta más por turno y tienes 1 de energía más en el primer turno.
 Sceau du Trône	Sello del Trono
-Au combat final, Le Greffier se tient à côté de Melchisedec.	En el combate final, El Escribano está junto a Melchisedec.
+Au combat final, Le Greffier se tient à côté de Melchisedec.	En el combate final, el Escribano está junto a Melchisedec.
 Sceau du Silence	Sello del Silencio
 Au combat final, les 4 premières Marques posées sur Melchisedec ne prennent pas.	En el combate final, las 4 primeras Marcas puestas en Melchisedec no surten efecto.
 La Chute	La Caída
@@ -3037,7 +3037,7 @@ l'Index pique {0} : {1}	el Índice pincha a {0}: {1}
 # ArcanaVote.cs
 Égalité. La Balance penche du côté du possédé.	Empate. La Balanza se inclina del lado del poseído.
 Égalité. Le sort décide.	Empate. Decide la suerte.
-Vote à patte levée : joueur {0} choisit {1}.	Voto a pata alzada: jugador {0} elige {1}.
+Vote à patte levée : joueur {0} choisit {1}.	Voto a pata alzada: el jugador {0} elige {1}.
 Décompte : {0}. Choix retenu : {1}.	Recuento: {0}. Opción elegida: {1}.
 Il y a {0} bulletins pour {1} votants.	Hay {0} papeletas para {1} votantes.
 
@@ -4039,8 +4039,8 @@ Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Paso {0}  ·  {1}: la Puerta está
 La Longue-Vue : {0}	El Catalejo: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Marca un anuncio: las casillas a esa distancia se iluminan. Marca dos para cruzarlos.\n{0}
 Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	El poseído tiene tres sabotajes de casillas, una vez cada uno (estropear un evento, soltar un ángel mayor, falsear la Puerta), y puede enturbiar la bola {0} [vez|veces]. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
-LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	EL POSEÍDO  ·  {0} SABOTAJES MÁS EN LA PARTIDA
-LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	EL POSEÍDO  ·  {0} SABOTAJE MÁS EN LA PARTIDA
+LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	EL POSEÍDO  ·  QUEDAN {0} SABOTAJES EN LA PARTIDA
+LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	EL POSEÍDO  ·  QUEDA {0} SABOTAJE EN LA PARTIDA
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  haz clic en una casilla rodeada de violeta, o en su dirección
 encore {0} fois	{0} [vez|veces] más
  C'est gratuit. Il te reste {0} fois.	 Es gratis. Usos restantes: {0}.
@@ -4113,7 +4113,7 @@ Vers l'ouest	Hacia el oeste
 {0}  ·  PAS {1}	{0}  ·  PASO {1}
 
 # CombatScreen.Guide.cs
-Ne plus m'aider	Deja de ayudarme
+Ne plus m'aider	Sin ayuda
 Compris	Entendido
 dans l'ONGLET SOMBRE	en la PESTAÑA OSCURA
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	Aquí se señala a un jugador. Hablad y luego haz clic en su carta. En la tuya no se puede.
@@ -5886,6 +5886,7 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+PV PERDUS	PÉRDIDA
 {0} est Chef.	{0} es el Jefe.
 {0} : {1} PV laissés aux anges.	{0}: {1} PV dejados a los ángeles.
 {0} : {1} dégâts en tout.	{0}: {1} de daño en total.

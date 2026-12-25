@@ -145,7 +145,7 @@ Dans 3 tours, il fauche toute la table. Lui ôter un cinquième de ses PV dans u
 L'Ophanim	座天使
 Élite. Des roues dans des roues, couvertes d'yeux, posées dans un champ.	精英。轮中有轮，布满眼睛，停在田野上。
 La Roue tourne	轮子在转
-À chaque tour, la table ne peut jouer que 3 cartes par héros debout, tous joueurs confondus.	每回合，全桌合计只能按每位存活英雄3张来出牌。
+À chaque tour, la table ne peut jouer que 3 cartes par héros debout, tous joueurs confondus.	每回合，全桌合计的出牌上限为每位存活英雄3张。
 Boss. L'annonciateur. Il vous a vus venir.	头目级。报信者。他早看见你们来了。
 Mille Yeux	千眼
 Tant qu'un œil est ouvert, aucun coup ne fait plus de 10. Chaque coup ferme un œil ; tous se rouvrent à chaque tour.	只要有一只眼睁着，每次攻击最多造成10点。每次攻击闭上一只眼；每回合全部重新睁开。
@@ -249,7 +249,7 @@ La Main de Dieu	上帝之手
 Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.	小头目。那只推着你们棋子前行的手。它不再指路了。
 Cinq Doigts	五指
 Un doigt par tour : le Pouce écrase le plus solide, l'Index enferme un héros, le Majeur balaie la table, l'Annulaire la protège, l'Auriculaire pique le plus fragile. Chaque cinquième de ses PV perdu replie un doigt : son coup ne revient plus. Au dernier, le poing frappe toute la table. Un héros enfermé ne joue plus de cartes et ne reçoit plus de coups, jusqu'à ce que la table blesse assez la Main (deux tours au plus).	每回合一根手指：拇指碾压最强壮者，食指关住一位英雄，中指横扫全桌，无名指保护自己，小指刺向最脆弱者。每失去五分之一生命便收起一根手指，那招不再出现。最后一根时，拳头砸向全桌。被关住的英雄不能出牌，也不会受击，直到全桌把手伤得够重（最多两回合）。
-Le possédé révélé	现形的附身者
+Le possédé révélé	现身的附身者
 Un héros, et quelque chose dedans. Il joue son propre deck.	一位英雄，体内有什么东西。他用自己的牌组作战。
 Son propre deck	自己的牌组
 Il joue ses cartes à lui, après votre tour. Vos coups passent par son Armure.	他在你们回合之后打出自己的牌。你们的攻击先打在他的护甲上。
@@ -340,7 +340,7 @@ Entaille	割伤
 Brûlure	灼烧
 Aveu	忏悔
 Le Sceau du Silence étouffe l'Assaut général. Il ne servira qu'une fois.	沉默之印压下了总攻。它只能用一次。
-Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	赌约成立：天使生命+{0}%，攻击+{1}%。
+Le Pari est tenu : les anges ont {0} % de PV en plus et frappent {1} % plus fort.	赌局已定：天使生命+{0}%，攻击+{1}%。
 {0} : les anges ont {1} % de PV en plus.	{0}：天使生命+{1}%。
 {0} : les anges frappent plus fort (+{1} Force).	{0}：天使攻击更重（+{1}力量）。
 {0} : un ange de plus vous attendait.	{0}：多一名天使在等着你们。
@@ -741,7 +741,7 @@ Perds 3 PV. Ton familier gagne {1} PV et mord tout de suite.	失去3点生命。
 Le Basilic	蛇怪
 Invoque un Basilic, qui Affaiblit ce qu'il mord. Mue.	召唤一条蛇怪，被它咬中者陷入虚弱。蜕皮。
 Ravaler	咽回去
-Avale ton familier : tu récupères ses PV, et c'est une Bouchée avalée. Mue.	吞下你的使魔：回复其生命，并算作吞食了一口。蜕皮。
+Avale ton familier : tu récupères ses PV, et c'est une Bouchée avalée. Mue.	吞下你的使魔：恢复其生命，并算作吞食了一口。蜕皮。
 La Nichée	一窝
 Au début de ton tour, si tu n'as pas de familier, invoque une Couleuvre.	你的回合开始时，若没有使魔，召唤一条游蛇。
 Le Charmeur	耍蛇人
@@ -1230,7 +1230,7 @@ Celui qui le reçoit perd {0} PV au lieu d'en gagner {1}.	收到它的人失去{
 Le chapeau est resté. Ce qu'il y a dessous a changé.	帽子还在。帽子底下的东西变了。
 
 # ArcanaDuel.cs
-La Révélation	启示
+La Révélation	现身
 rien encore	还没有
 Sa prochaine main	他的下一手牌
 Inconnue	未知
@@ -6488,7 +6488,7 @@ Clair-Obscur : en Ombre, ses cartes frappent très fort, sur un ange tiré au ha
 Treize couverts. Au menu : « Que chacun nourrisse son prochain. »	十三副餐具。菜单上写着：“愿人人喂饱自己的邻人。”
 Chacun tend son pain à un autre, qui gagne {0} PV. Le possédé peut empoisonner le sien, qui coûte alors {1} PV. On saura qui l'a mangé, jamais qui l'a tendu.	每人把面包递给另一人，对方获得{0}点生命。附身者可以在自己的面包里下毒，吃下则失去{1}点生命。大家会知道谁吃了，却永远不知道是谁递的。
 Vote à patte levée. Si le pari est tenu, les anges du prochain combat ont +25 % de PV et +15 % de dégâts.	举爪表决。若接受赌约，下一场战斗的天使生命+25%，伤害+15%。
-Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	如果你们赢得下一场战斗，每人获得20枚金币和更好的回忆。
+Si vous gagnez le prochain combat, chacun reçoit 20 pièces et de meilleurs souvenirs.	如果你们赢得下一场战斗，每人获得20枚金币和更好的纪念品。
 Vote secret. Si personne ne se fait rembourser, tous apprennent la vraie distance de la Porte et améliorent une carte. Un seul remboursé : chacun améliore une carte. Dès deux, chacun perd 4 PV.	秘密投票。若无人要求退款，所有人得知到门的真实距离并升级一张牌。只有一人退款：每人升级一张牌。两人以上：每人失去4点生命。
 Celui qui tient la lanterne attire la phalène et perd 8 PV. Chacun des autres améliore deux cartes.	提灯的人会引来飞蛾，失去8点生命。其他每人升级两张牌。
 {0} passe en Ombre : il frappe bien plus fort, mais c'est l'Ombre qui désigne l'ange.	{0}进入暗影：攻击重得多，但由暗影指定天使。

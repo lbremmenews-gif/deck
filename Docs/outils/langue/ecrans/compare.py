@@ -17,6 +17,8 @@ MAX = int(os.environ.get('MAX', '60'))
 S = 3.0                                                            # en dessous de trois points, cela ne se voit pas
 SORTES = ['signes', 'majuscules', 'coupé', 'hors écran', 'déborde', 'se touchent', 'touche image', 'petit', 'serré']
 
+VOLANT = re.compile('/(?:Effets|Ressenti)/')                        # les dégâts, les « GROS COUP » : ils volent par-dessus tout, en français aussi
+
 
 def rect(s): return tuple(float(x) for x in s.split(','))
 def inter(a, b): return (min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1]))
@@ -72,7 +74,7 @@ def mesure(arg):
             k = (place(t['p']), t['fr']); r = t['r']; u = (t['p'], t['fr'], t['encre'][0], len(t['encre'])); posés.add(k)
             if u in vus: continue
             vus.add(u); textes += 1; s = net(t['vu']); long = len(s) > 1
-            main_ = '/Carte ' in t['p'] and r[3] > 1080            # les cartes en main dépassent du bas de l'écran, exprès
+            main_ = '/Carte ' in t['p'] and r[3] > 1080 or VOLANT.search(t['p'])   # les cartes en main dépassent du bas de l'écran, exprès
             if t['abs']: dire('signes', k, 99, t, e, t['abs'])
             if sum(c.isalpha() for c in s) > 3 and s == s.upper() and s != s.lower() and net(t['fr']) != net(t['fr']).upper(): dire('majuscules', k, 50, t, e)
             if not main_ and hors(r, t['clip']) > S: dire('coupé', k, hors(r, t['clip']), t, e)
@@ -83,14 +85,16 @@ def mesure(arg):
                 if min(inter(r, i['r'])) <= 4 or dedans(r, i['r'], 2): continue
                 meme = carte(t['p']) and carte(t['p']) == carte(i['p'])
                 if i['o'] < t['o'] and (min(i['r'][2] - i['r'][0], i['r'][3] - i['r'][1]) > 64 or meme): continue   # un fond, dessous
+                if i['o'] < t['o'] and any(i['o'] < j['o'] < t['o'] and j['a'] > 0.85 and dedans(r, j['r'], 4) for j in e['I']): continue   # une bulle ou une carte entre les deux
                 x = max(min(inter(q, i['r'])) for q in t['encre'])
                 if x > 4: dire('touche image', k + (place(i['p']), i['nom']), x, t, e, i['nom'] + ' ' + feuille(i['p']))
             for i in portes:                                       # de combien le texte sort de chaque image de sa branche
                 if i['o'] > t['o'] or i['p'].rsplit('/', 1)[0] not in t['p']: continue
                 x = hors(r, i['r']); q = k + (place(i['p']),)
                 if q not in larg or x > larg[q][0]: larg[q] = (x, t['vu'], t['fr'], t['p'], e['f'], e['n'], i['nom'] + ' ' + feuille(i['p']))
-        for a, ta in enumerate(T):
-            for tb in T[a + 1:]:
+        fixes = [t for t in T if not VOLANT.search(t['p'])]
+        for a, ta in enumerate(fixes):
+            for tb in fixes[a + 1:]:
                 if min(inter(ta['r'], tb['r'])) <= 3 or carte(ta['p']) and carte(tb['p']) and carte(ta['p']) != carte(tb['p']): continue
                 x = max(min(inter(q, h)) for q in ta['encre'] for h in tb['encre'])
                 if x <= S + 0.5 or any(tb['o'] > i['o'] > ta['o'] and i['a'] > 0.85 and dedans(ta['r'], i['r'], 4) for i in e['I']): continue   # caché dessous

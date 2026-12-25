@@ -37,6 +37,8 @@ Pluriel après un nombre : « [carta|cartas] » (un|plusieurs), en russe « [к�
 | Proie | Presa | Preda | Beute | Добыча | 猎物 |
 | Éphémère | Efímera | Effimera | Flüchtig | Мимолётная | 消逝 |
 | possédé | el Poseído | il Posseduto | der Besessene | Одержимый | 附身者 |
+| la Révélation (le possédé se montre) | la Revelación | la Rivelazione | die Enthüllung | Раскрытие | 现身 |
+| le révélé | el revelado | il rivelato | der Enthüllte | раскрытый | 现身者 |
 | Dîme | Diezmo | Decima | Zehnt | Десятина | 什一税 |
 | Porte | Puerta | Porta | Tür | Дверь | 门 |
 | étage | piso | piano | Stockwerk | этаж | 层 |
