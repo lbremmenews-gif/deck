@@ -125,6 +125,7 @@ namespace Deck.UI
             }
             else if (!InputBlocked)
             {
+                bool fought = _v != null && _hud != null && (_v.phase != "Combat" || _v.over);
                 for (int i = _tipZones.Count - 1; i >= 0; i--)
                 {
                     TipZone z = _tipZones[i];
@@ -136,6 +137,8 @@ namespace Deck.UI
                     if (_stepLayer != null && !z.rt.IsChildOf(_stepLayer)) continue;
                     // de même pour un compte rendu plein écran : la bulle d'une case de la carte restait posée sur ses papiers (revue 46, la Planche Ouija)
                     if (NoticeOpen && !z.rt.IsChildOf(_noticeLayer)) continue;
+                    // combat fini : la scène reste sous la feuille de Victoire, mais ses boutons et ses anges ne parlent plus (revue 47 : « FIN DU TOUR »)
+                    if (fought && (z.rt.IsChildOf(_hud) || z.rt.IsChildOf(_units))) continue;
                     Rect r = StageRectOf(z.rt);
                     if (!r.Contains(m)) continue;
                     key = z; area = r; get = z.get; card = z.card; wide = z.w > 0f ? z.w : TipW; under = z.floor;
@@ -156,6 +159,14 @@ namespace Deck.UI
             if (c == null || c.root == null || c.state != 0) return default;
             float w = FaceW * c.scale, h = FaceH * c.scale;
             return new Rect(c.pos.x - w * 0.5f, c.pos.y - h * 0.5f, w, h);
+        }
+
+        /// <summary>Le bouton survolé vient d'être cliqué : sa bulle se ferme et ne revient qu'au prochain survol.</summary>
+        private void DropTipOf(RectTransform rt)
+        {
+            if (!(_tipKey is TipZone z) || z.rt != rt) return;
+            HideTips();
+            _tipShown = true;
         }
 
         private void HideTips()

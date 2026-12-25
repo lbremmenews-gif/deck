@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	陷阱
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	剧情反转：每位英雄丢弃手牌并重新抽牌。
 Temps mort : ce tour, aucun ange n'agit.	暂停：本回合天使都不行动。
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0}被设了陷阱：毫无效果，每位英雄失去{1}点生命。现在这张牌干净了。
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	“{0}”这张牌被设了陷阱：毫无效果，每位英雄失去{1}点生命。现在它干净了。
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	鼹鼠从{0}的肩头张望：其手牌将公开，直到战斗结束。
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0}发出信号：{1}以全桌之名被打上印记。
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0}指定{1}：本回合由其承受天使的所有攻击。
@@ -4108,7 +4108,7 @@ Vers l'ouest	往西
 # CombatScreen.Guide.cs
 Ne plus m'aider	不用再帮我
 Compris	明白了
-dans l'ONGLET SOMBRE	在深色标签里
+dans l'ONGLET SOMBRE	在暗色标签页里
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	在这里要指定一名玩家。先讨论，再点击其卡。不能点自己的。
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	好，我闭嘴。如果你改主意了：Esc，然后“塞勒姆的建议”。
 CONSEILS DE SALEM	塞勒姆的建议
@@ -5533,7 +5533,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	一个
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	卡罗尔旅馆：你的伤治好了。我在塞勒姆集市卖东西。要离开，点击右下角的红色箭头。
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	我右边：独臂机，一台老虎机。点它可以押上你的金币。
 Porte 145 : le Diable y vend la place du possédé, très cher.	145号门：魔鬼在那里出售附身者的位置，非常贵。
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	每次十枚金币，每次入住五次机会。三只眼睛赢得奖池。三只蜥蜴，它就咬人。
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	每次十枚金币，每次入住十五次机会。三只眼睛赢得奖池。三只蜥蜴，它就咬人。
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	我的集市卖牌、印章和药瓶。你的金币在左上角。按Esc返回大厅。
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	一场考验：可以赢得券，用来向鼹鼠打听附身者。读一下规则。
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	夜谈：鼹鼠会秘密地在你的笔记里回答。线索可能是假的。
@@ -5877,6 +5877,11 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+1 à 0	1到0
+Clic droit	右键
+Le bazar de Salem	塞勒姆的集市
+L'enquête et le tribunal	调查和审判
+PASSER	跳过
 Garde le clic enfoncé pour courir.	按住左键奔跑。
 Lâche-le pour te cacher.	松开就躲起来。
 Clic droit : crier « Stop ! ».	右键：大喊“停！”。
@@ -6214,7 +6219,7 @@ Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	这不是你们选的路。你们当中有一个早就知道。
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	你们的脚听了某人的话。不是你们的。找找谁一点也不惊讶。
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	每层一次，他可以睁开三只眼睛各一次、移动门、并让全桌改道。
-Il a aussi trois sabotages pour la partie.	整局游戏他还有三次破坏。
+Il a aussi quatre sabotages pour la partie.	整局游戏他还有四次破坏。
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	你的三只眼睛每层各用一次：战斗中的打击之眼和唤醒之眼，地图上的陷阱之眼。每层还可以各一次移动门、让全桌改道：去你想去的地方。全桌只看得到效果，看不到是谁。你若被揭穿，麦基洗德在最终战少一只眼；无辜者被定罪，则还给他一只。
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	一切都还给你，和第一个附身者一样：三只眼睛、破坏、让全桌改道，还有现身。
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	一切都还给你，和第一个附身者一样：三只眼睛、破坏、让全桌改道。
@@ -6279,7 +6284,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  下次移动时全桌去哪里？
 vers {0} au prochain départ	下次出发往{0}
 C'est décidé : la table ira vers {0}.	就这么定了：全桌会往{0}走。
-En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	除了三只眼睛，附身者还有三种破坏：破坏事件、放出大天使（各一次），以及搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	除了三只眼睛，附身者还有四次破坏：破坏事件、放出大天使（各一次），以及搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
 LE POSSÉDÉ PEUT ENCORE	附身者还可以
 Le possédé l'a déjà fait.	附身者已经做过了。
 C'est le dernier étage : il ne pourra plus.	这是最后一层：他不能再做了。
@@ -6345,6 +6350,7 @@ Il perd {0} Force ce tour.	它本回合失去{0}点力量。
 l'ange désigné et devient	指定天使，并变得
 l'ange désigné. L'allié choisi devient	指定天使。所选盟友变得
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	打得重得多：攻击翻倍，护甲和治疗变成大量伤害。但由暗影随机指定天使。
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	回到光明时，每名英雄按暗影中打出的牌数，每张获得{0}点护甲（目前{1}张）。
 deux fois	两倍
 trois fois	三倍
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	猫头鹰的形态：攻击造成双倍伤害。牌上的护甲和治疗变成三倍数值的伤害。但由暗影随机指定天使。
@@ -6365,7 +6371,7 @@ Montez les {0} étages du Paradis.	登上天堂的{0}层。
 À chaque étage, trouvez la Porte et battez son gardien.	在每一层找到门，击败它的守卫。
 Tout en haut, battez Melchisédech, ou tombez tous.	在最顶层击败麦基洗德，否则全体倒下。
 Mais l'un de vous est possédé par lui, en secret.	但你们中有一人暗中被他附身。
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	从中央出发。格子都是隐藏的，卡罗尔旅馆除外。
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	从中央出发。格子都是隐藏的，旅馆和秘密会议除外。
 À chaque pas, le Chef choisit où aller.	每一步由首领决定去哪里。
 À chaque pas, on vote une direction.	每一步都投票决定方向。
 Chaque pas renforce les anges : ne traînez pas.	每走一步天使都会变强：别磨蹭。
@@ -7444,3 +7450,43 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	红蜡：整�
 À patte levée. En cas d'égalité, le sort décide.	举爪表决。平局由命运决定。
 VA AVEC	搭配
 VA AVEC TON DECK	与你的牌组搭配
+Bêta 14 · 24 décembre	测试版14 · 12月24日
+Le Livre reprend des couleurs.	《书》重新有了色彩。
+Lieux, cartes et menus sont redessinés.	场景、卡牌和菜单全部重绘。
+LES CARTES	卡牌
+LES LIEUX	地点
+Attaque, parade, pouvoir : une couleur chacun.	攻击、防御、能力：各有各的颜色。
+Un paquet se lit sans survoler ses cartes.	不用悬停，就能看懂卡包里的牌。
+Ta main dit ce que chaque carte va faire.	手牌会显示每张牌的效果。
+Les 33 décors de combat sont redessinés.	33个战斗背景全部重绘。
+Chaque événement a son lieu, en couleur.	每个事件都有自己的彩色场景。
+Salem tient enfin une vraie boutique.	塞勒姆终于有了真正的店铺。
+Échap : retour à l'accueil, partie gardée.	Esc：返回标题，进度会保存。
+Les mini-jeux s'expliquent en trois étapes.	小游戏分三步说明。
+Les nombres du combat ne se recouvrent plus.	战斗数字不再重叠。
+La Collection s'écrit en plus grand.	收藏的文字更大了。
+MENTIONS · FIOLES · OUBLI	印章 · 药瓶 · 遗忘
+Aucune carte ne convient	没有合适的牌
+Dans ton deck, pour l'instant.	目前在你的牌组中。
+Le Reflet du {0}	{0}的倒影
+touche {0}	按键{0}
+{0} décembre	12月{0}日
+Quelque chose d'horrible va se passer	可怕的事情即将发生
+{0} cartes de base retirées	{0}张基础牌已移除
+{0} carte de base retirée	{0}张基础牌已移除
+Choix fait. En attente des autres…	已选择。等待其他人……
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}
+Onglet sombre	暗色标签页
+L'Échelle	天梯
+Le Firmament	苍穹
+Le Jardin	花园
+La Mer de Verre	玻璃海
+I  ·  {0}	I  ·  {0}
+II  ·  {0}	II  ·  {0}
+III  ·  {0}	III  ·  {0}
+IV  ·  {0}	IV  ·  {0}
+V  ·  {0}	V  ·  {0}
+VI  ·  {0}	VI  ·  {0}

@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	la trampa
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Golpe de teatro: cada héroe tira su mano y roba otra.
 Temps mort : ce tour, aucun ange n'agit.	Tiempo muerto: este turno ningún ángel actúa.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0} tenía trampa: no hace nada, y cada héroe pierde {1} PV. Ahora la carta está limpia.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	La carta «{0}» tenía trampa: no hace nada, y cada héroe pierde {1} PV. Ahora está limpia.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	El Topo mira por encima del hombro de {0}: su mano se juega a la vista hasta el final del combate.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} da la señal: {1} queda marcado en nombre de toda la mesa.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} señala a {1}: este turno recibe todos los golpes de los ángeles.
@@ -4122,7 +4122,7 @@ Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se cliq
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Entendido, me callo. Si cambias de idea: Esc y luego CONSEJOS DE SALEM.
 CONSEILS DE SALEM	CONSEJOS DE SALEM
 NON	NO
-TOUT REDIRE	REPETIRLO TODO
+TOUT REDIRE	REPETIR TODO
 
 # CombatScreen.Hand.cs
  est enfermé	 está encerrado
@@ -5544,7 +5544,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Un eve
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	El Carole Hotel: ya estás curado. Yo vendo en el BAZAR DE SALEM. Para irte, haz clic en la flecha roja, abajo a la derecha.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	A mi derecha: el Manco, una máquina tragaperras. Haz clic en él para apostar tus monedas.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Puerta 145: el Diablo vende allí el puesto del poseído, muy caro.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	La tirada cuesta diez monedas, cinco tiradas por visita. Tres ojos ganan el bote. Tres lagartos, y muerde.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	La tirada cuesta diez monedas, quince tiradas por visita. Tres ojos ganan el bote. Tres lagartos, y muerde.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	Mi bazar vende cartas, sellos y frascos. Tus monedas están arriba a la izquierda. Esc para volver al vestíbulo.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Una prueba: se ganan vales para preguntarle al Topo sobre el poseído. Lee la regla.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	La Velada: el Topo responde en secreto, en tu cuaderno. Una pista puede mentir.
@@ -5888,6 +5888,11 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+1 à 0	1 a 0
+Clic droit	Clic derecho
+Le bazar de Salem	El bazar de Salem
+L'enquête et le tribunal	La investigación y el tribunal
+PASSER	PASAR
 Garde le clic enfoncé pour courir.	Mantén el clic para correr.
 Lâche-le pour te cacher.	Suéltalo para esconderte.
 Clic droit : crier « Stop ! ».	Clic derecho: gritar «¡Alto!».
@@ -6223,7 +6228,7 @@ Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Este no es el camino que habíais elegido. Uno de vosotros ya lo sabía.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Vuestros pies obedecieron a alguien. No a vosotros. Buscad a quien no se sorprende.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Una vez por piso, abre cada uno de sus tres ojos, mueve la Puerta y desvía la mesa.
-Il a aussi trois sabotages pour la partie.	También tiene tres sabotajes para la partida.
+Il a aussi quatre sabotages pour la partie.	También tiene cuatro sabotajes para la partida.
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Tus tres ojos, una vez por piso cada uno: el Ojo que golpea y el Ojo que despierta en combate, el Ojo que tiende trampas en el mapa. También una vez por piso puedes mover la Puerta y desviar la mesa: va adonde tú quieras. La mesa ve el efecto, nunca quién. Si te desenmascaran, Melchisédech pierde un ojo para el combate final; un inocente condenado se lo devuelve.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Lo recuperas todo, como el primer poseído: tus tres ojos, tus sabotajes, la mesa por desviar y la Revelación.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Lo recuperas todo, como el primer poseído: tus tres ojos, tus sabotajes, la mesa por desviar.
@@ -6288,7 +6293,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  ¿adónde irá la mesa en el próximo movimiento?
 vers {0} au prochain départ	hacia {0} en la próxima salida
 C'est décidé : la table ira vers {0}.	Está decidido: la mesa irá hacia {0}.
-En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene tres sabotajes: estropear un evento, soltar un ángel mayor (una vez cada uno) y enturbiar la bola {0} veces. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Además de sus tres ojos, el poseído tiene cuatro sabotajes: estropear un evento, soltar un ángel mayor (una vez cada uno) y enturbiar la bola {0} veces. Nunca se sabe cuál ha gastado. Un nuevo poseído los recupera todos.
 LE POSSÉDÉ PEUT ENCORE	EL POSEÍDO AÚN PUEDE
 Le possédé l'a déjà fait.	El poseído ya lo ha hecho.
 C'est le dernier étage : il ne pourra plus.	Es el último piso: ya no podrá.
@@ -6354,6 +6359,7 @@ Il perd {0} Force ce tour.	Pierde {0} de Fuerza este turno.
 l'ange désigné et devient	el ángel señalado y se vuelve
 l'ange désigné. L'allié choisi devient	el ángel señalado. El aliado elegido se vuelve
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Golpea mucho más fuerte: Ataques duplicados, Armadura y curas convertidas en mucho daño. Pero es la Sombra quien señala al ángel, al azar.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	Cuando vuelva a la Luz, cada héroe ganará {0} de Armadura por carta jugada en Sombra ({1} por ahora).
 deux fois	dos veces
 trois fois	tres veces
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Forma del Búho: sus Ataques hacen el doble de daño. La Armadura y las curas de sus cartas se vuelven daño, tres veces su número. Pero es la Sombra quien señala al ángel, al azar.
@@ -6374,7 +6380,7 @@ Montez les {0} étages du Paradis.	Subid los {0} pisos del Paraíso.
 À chaque étage, trouvez la Porte et battez son gardien.	En cada piso, encontrad la Puerta y venced a su guardián.
 Tout en haut, battez Melchisédech, ou tombez tous.	Arriba del todo, venced a Melquisedec, o caed todos.
 Mais l'un de vous est possédé par lui, en secret.	Pero uno de vosotros está poseído por él, en secreto.
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	Se sale del centro. Las casillas están ocultas, salvo los Carole Hotel.
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	Se sale del centro. Las casillas están ocultas, salvo el hotel y el Cónclave.
 À chaque pas, le Chef choisit où aller.	A cada paso, el Jefe elige adónde ir.
 À chaque pas, on vote une direction.	A cada paso, se vota una dirección.
 Chaque pas renforce les anges : ne traînez pas.	Cada paso refuerza a los ángeles: no os entretengáis.
@@ -7452,3 +7458,43 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	cera roja: pa
 À patte levée. En cas d'égalité, le sort décide.	A pata alzada. En caso de empate, decide la suerte.
 VA AVEC	COMBINA CON
 VA AVEC TON DECK	COMBINA CON TU MAZO
+Bêta 14 · 24 décembre	Beta 14 · 24 de diciembre
+Le Livre reprend des couleurs.	El Libro recupera sus colores.
+Lieux, cartes et menus sont redessinés.	Lugares, cartas y menús, redibujados.
+LES CARTES	LAS CARTAS
+LES LIEUX	LOS LUGARES
+Attaque, parade, pouvoir : une couleur chacun.	Ataque, defensa, poder: un color para cada uno.
+Un paquet se lit sans survoler ses cartes.	Un paquete se lee sin pasar por sus cartas.
+Ta main dit ce que chaque carte va faire.	Tu mano dice qué hará cada carta.
+Les 33 décors de combat sont redessinés.	Los 33 fondos de combate, redibujados.
+Chaque événement a son lieu, en couleur.	Cada evento tiene su lugar, a todo color.
+Salem tient enfin une vraie boutique.	Salem tiene por fin una tienda de verdad.
+Échap : retour à l'accueil, partie gardée.	Esc: vuelta al inicio, partida guardada.
+Les mini-jeux s'expliquent en trois étapes.	Los minijuegos se explican en tres pasos.
+Les nombres du combat ne se recouvrent plus.	Los números del combate ya no se tapan.
+La Collection s'écrit en plus grand.	La Colección usa letras más grandes.
+MENTIONS · FIOLES · OUBLI	SELLOS · FRASCOS · OLVIDO
+Aucune carte ne convient	Ninguna carta sirve
+Dans ton deck, pour l'instant.	En tu mazo, por ahora.
+Le Reflet du {0}	El Reflejo de {0}
+touche {0}	tecla {0}
+{0} décembre	{0} de diciembre
+Quelque chose d'horrible va se passer	Algo horrible va a pasar
+{0} cartes de base retirées	{0} cartas básicas retiradas
+{0} carte de base retirée	{0} carta básica retirada
+Choix fait. En attente des autres…	Elección hecha. Esperando a los demás…
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}
+Onglet sombre	Pestaña oscura
+L'Échelle	La Escalera
+Le Firmament	El Firmamento
+Le Jardin	El Jardín
+La Mer de Verre	El Mar de Cristal
+I  ·  {0}	I  ·  {0}
+II  ·  {0}	II  ·  {0}
+III  ·  {0}	III  ·  {0}
+IV  ·  {0}	IV  ·  {0}
+V  ·  {0}	V  ·  {0}
+VI  ·  {0}	VI  ·  {0}

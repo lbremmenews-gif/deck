@@ -378,7 +378,7 @@ namespace Deck.UI
             RectTransform strip = UiKit.Rect("Souffle", _topStage);
             strip.anchorMin = strip.anchorMax = new Vector2(0f, 1f);
             strip.pivot = new Vector2(0.5f, 0.5f);
-            float sw = italic ? 980f : 1180f;
+            float sw = italic ? 980f : 1100f;   // de x 410 à 1510 : les fiches des alliés s'arrêtent à 400
             strip.anchoredPosition = new Vector2(960, -y);
             slot = strip;
             Image paper = Img(strip, "panneau_chemin", "Papier");
@@ -396,10 +396,13 @@ namespace Deck.UI
             var cg = strip.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             if (sound != null) Sfx.Play(sound, 0.7f);
-            float start = Now;
+            float start = Now, last = Now;
             _fezAnim.Add(now =>
             {
                 if (strip == null) return false;
+                // une page ouverte (menu, réglages, pioche, carte, Collection) : la bande passait par-dessus son titre ; elle s'efface et attend
+                if (_popupOpen || _colOpen) { cg.alpha = 0f; start += Mathf.Max(0f, now - last); last = now; return true; }
+                last = now;
                 float k = now - start;
                 cg.alpha = k < 0.3f ? k / 0.3f : k > seconds - 0.5f ? Mathf.Clamp01(1f - (k - seconds + 0.5f) / 0.5f) : 1f;
                 if (k > seconds) { Destroy(strip.gameObject); return false; }

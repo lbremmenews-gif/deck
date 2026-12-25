@@ -35,7 +35,8 @@ namespace Deck.UI
             var cards = new List<(F.CardV card, Texture2D art)>();
             foreach (string n in names)
             {
-                F.CardV c = deck.FirstOrDefault(x => x.name == n);
+                // la ligne cite le nom de base ; dans mon deck, une carte améliorée s'appelle « Vigile+ » (revue 47 : toute la rangée redevenait du texte)
+                F.CardV c = deck.FirstOrDefault(x => x.name == n) ?? deck.FirstOrDefault(x => x.name != null && x.name.StartsWith(n + "+", System.StringComparison.Ordinal));
                 Texture2D art = c != null ? CardArt(ShadowArtId(ForgeArtId(c.id), c)) : null;
                 if (art == null) return false;
                 cards.Add((c, art));

@@ -85,7 +85,7 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>La place en largeur sous une carte : jusqu'à mi-chemin de la voisine du même camp.</summary>
+        /// <summary>La place en largeur sous une carte : jusqu'à mi-chemin de la voisine du même camp, un peu moins quand ils sont cinq ou six.</summary>
         private float StateSlot(UnitW uw)
         {
             float gap = 400f;
@@ -94,7 +94,7 @@ namespace Deck.UI
                 if (o == uw || o.root == null || o.dead || o.creature || o.hero != uw.hero) continue;
                 gap = Mathf.Min(gap, Mathf.Abs(o.center.x - uw.center.x));
             }
-            return Mathf.Clamp(gap - 8f, 110f, uw.hero ? 250f : 320f);
+            return Mathf.Clamp(gap - (gap < 190f ? 22f : 8f), 110f, uw.hero ? 250f : 320f);
         }
 
         /// <summary>
@@ -169,7 +169,7 @@ namespace Deck.UI
                     nm.textWrappingMode = TextWrappingModes.NoWrap;
                     nm.raycastTarget = false;
                 }
-                TipOnText(cell, s.name + (num && s.id != "mauvais_oeil" ? " " + s.amount : ""), s.text);
+                TipOnText(cell, s.name + (num && s.id != "mauvais_oeil" && s.id != "ombre" ? " " + s.amount : ""), s.text);
                 if (grown != null && grown.Contains(s.id))
                 {
                     // la pastille qui arrive ou grossit saute (l'effet tient tant que la pastille existe : elle est refaite à chaque affichage)
@@ -207,7 +207,9 @@ namespace Deck.UI
                     grown.Add(s.id);
                     // l'Ombre du Hibou désigne un autre ange après chaque carte : le mot s'écrit une fois par combat, ensuite le sceau qui se pose suffit
                     if (s.id == "designe") { if (_designateSaid) continue; _designateSaid = true; }
-                    int diff = had ? s.amount - old : s.amount;
+                    // « OMBRE » s'écrit quand il y entre ; le compte de ses cartes jouées en Ombre monte ensuite dans la pastille, sans mot
+                    if (s.id == "ombre" && had) continue;
+                    int diff = s.id == "ombre" ? 0 : had ? s.amount - old : s.amount;
                     // l'Œil qui frappe : son chiffre est un pourcentage (100 = double dégâts), le mot dit « VISÉ ×2 » et pas « +100 VISÉ » (capture du PC, 13 décembre)
                     string word = s.id == "mauvais_oeil" ? StateLabel(s) + (s.amount == 100 ? " ×2" : s.amount > 0 ? " +" + s.amount + " %" : "") : (diff > 0 ? "+" + diff + " " : "") + StateLabel(s);
                     if (rank < 3) StateWord(uw, word, s.bad, StatePicto(s.id), rank++); // trois mots au plus par carte : les autres états sautent seulement dans leur pastille

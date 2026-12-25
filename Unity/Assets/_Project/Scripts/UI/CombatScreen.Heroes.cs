@@ -162,7 +162,7 @@ namespace Deck.UI
         // les cartes » : il passe sous toutes les cartes (ses flancs ne couvrent jamais un voisin) et suit la carte du Hibou à chaque image
         // (coups, secousses, chute). Il ne se refait pas à chaque dessin : la respiration et la fumée continuent sans à-coup.
         // Les cartes voisines ne sont qu'à 16 px : la nappe se verrait peu. Le « bord d'Ombre » (Ui/ombre_bord) ronge donc aussi le bord de
-        // la carte elle-même, DEVANT elle mais sous la pastille du tour, les plumes et les cierges, sans jamais sortir de la carte
+        // la carte elle-même, DEVANT elle mais sous la pastille du tour et les cierges, sans jamais sortir de la carte
         // (la surbrillance jaune reste entière).
 
         private readonly System.Collections.Generic.Dictionary<int, RectTransform> _shadowHalos = new System.Collections.Generic.Dictionary<int, RectTransform>();
@@ -248,7 +248,7 @@ namespace Deck.UI
             if (b.sprite == null) { DestroyNow(b.gameObject); return; }
             b.raycastTarget = false;
             Local(b.rectTransform, 0f, 0f, uw.w * 460f / 384f, uw.h * 680f / 600f);
-            // juste au-dessus de la carte : la pastille du tour et les atours (plumes, cierges, nom) passent devant
+            // juste au-dessus de la carte : la pastille du tour et les atours (cierges, nom) passent devant
             b.rectTransform.SetSiblingIndex(uw.card.transform.GetSiblingIndex() + 1);
             DebugShadowBorders++;
             float seed = uw.id * 0.731f;
@@ -303,29 +303,11 @@ namespace Deck.UI
                     DebugTornCards++;
                 }
 
-                // Le Hibou : en Ombre, portrait assombri et plumes noires ; en Lumière, plumes blanches. (En prison, ses plumes et ses cierges
-                // l'attendent dehors avec son jeu : la pancarte de la cage prend leur place.)
+                // Le Hibou : son portrait suit sa forme (CombatScreen.OwlShadow.cs) ; les cartes jouées en Ombre se comptent dans sa pastille.
+                // (En prison, ses cierges l'attendent dehors avec son jeu : la pancarte de la cage prend leur place.)
                 if (cls == "hibou" && !h.cell)
                 {
-                    if (uw.card != null && h.alive) uw.card.color = h.shadow ? new Color(0.58f, 0.55f, 0.62f, 1f) : Color.white;
-                    for (int i = 0; i < 3; i++)
-                    {
-                        Image p = Img(deco, "__aucun", h.shadow ? "Plume noire" : "Plume blanche");
-                        p.sprite = null;
-                        p.color = UiKit.Ink;
-                        Local(p.rectTransform, uw.w * 0.5f - 14f - i * 9f, top + 22f + i * 4f, 9f, 26f);
-                        p.rectTransform.localEulerAngles = new Vector3(0, 0, -20f + i * 18f);
-                        Image fill = Img(p.transform, "__aucun", "Barbe"); fill.sprite = null;
-                        fill.color = h.shadow ? CandleBlack : CandleWhite;
-                        Local(fill.rectTransform, 0, 0, 5f, 22f);
-                    }
-                    if (h.shadow && h.shadowPlays > 0)
-                    {
-                        TextMeshProUGUI sp = Txt(deco, "Ombre ×" + h.shadowPlays, 15, UiKit.Cream, true, TextAlignmentOptions.Center, 1);
-                        Local(sp.rectTransform, 0, top + 18f, uw.w, 22f);
-                        InkHalo.Add(sp, 2f, UiKit.Ink);
-                        TipOnWord(sp.rectTransform, "ombre");
-                    }
+                    OwlPortrait(uw, h.shadow);
                     // Les cierges, posés au-dessus de la carte : bougeoirs vides en pointillé, cierges allumés à leur couleur.
                     int slots = Mathf.Max(h.candleSlots, h.candles.Count);
                     if (slots > 0)

@@ -185,11 +185,13 @@ namespace Deck.UI
             }
 
             // les faits du chapitre (événements, épreuves), pour en débattre : les quatre derniers
-            if (c.minutes.Count > 0)
+            // (les deux pages de règles du début de partie sont au journal, pas ici : ce ne sont pas des faits, et leur texte sortait de la fiche)
+            List<F.NoticeV> facts = c.minutes.Where(m => m.title != F.ArcanaGame.MoleTitle && !(m.title == "Le Chef de l'étage" && m.lines.Count == F.ArcanaGame.ChiefRules.Length)).ToList();
+            if (facts.Count > 0)
             {
                 TextMeshProUGUI mh = Txt(_phase, onMap ? "CE QUI S'EST PASSÉ DEPUIS LE DERNIER CONSEIL" : "CE QUI S'EST PASSÉ DANS LE CHAPITRE", 17, CountGrey, true, TextAlignmentOptions.Left, 3);
                 PlaceTL(mh.rectTransform, 232, 674, 900, 24);
-                List<F.NoticeV> last = c.minutes.Skip(Mathf.Max(0, c.minutes.Count - 4)).ToList();
+                List<F.NoticeV> last = facts.Skip(Mathf.Max(0, facts.Count - 4)).ToList();
                 for (int i = 0; i < last.Count; i++)
                 {
                     F.NoticeV m = last[i];

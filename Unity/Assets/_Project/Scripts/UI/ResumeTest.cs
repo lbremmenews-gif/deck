@@ -18,6 +18,9 @@ namespace Deck.UI
     {
         private const int Steps = 40;
 
+        /// <summary>« -deck-accueil » en plus : au lieu de fermer le jeu, Échap puis ACCUEIL ; un seul lancement suffit alors.</summary>
+        private static bool HomeFromArgs() => Array.IndexOf(Environment.GetCommandLineArgs(), "-deck-accueil") >= 0;
+
         public static string DirFromArgs()
         {
             string[] a = Environment.GetCommandLineArgs();
@@ -52,6 +55,24 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(4f);   // la sauvegarde s'écrit toutes les 3 secondes
                 GameJournal j = GameSave.Read(GameSave.Solo, out string error);
                 Say("partie jouée jusqu'au geste " + c.Authority.Journal.Count + ", sauvegarde au geste " + (j != null ? j.Count.ToString() : "? (" + error + ")"), j != null && j.Count >= Steps);
+                if (HomeFromArgs())
+                {
+                    // le menu Échap, ACCUEIL : la partie est sauvée, l'accueil se recharge (TitleMenu.ResumeSlipTest prend la suite), et REPRENDRE la rend
+                    c.Ui.SkipCinematic();
+                    c.Ui.MarkRevealSeen(c.Seat);
+                    yield return new WaitForSecondsRealtime(1f);
+                    c.Ui.Combat.DebugShowMenu();
+                    yield return new WaitForSecondsRealtime(1f);
+                    yield return WindowShot(Path.Combine(dir, "unity_accueil_menu.png"));
+                    GameObject home = GameObject.Find("Bouton ACCUEIL");
+                    Say("le menu Échap a son bouton ACCUEIL", home != null);
+                    if (home == null) { yield return End(); yield break; }
+                    home.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();   // la scène change à la fin de l'image ; la sauvegarde est déjà écrite
+                    j = GameSave.Read(GameSave.Solo, out _);
+                    File.WriteAllText(note, j != null ? j.Count + " " + j.check : "rien");
+                    Say("ACCUEIL : partie sauvée au geste " + (j != null ? j.Count.ToString() : "?"), j != null);
+                    yield break;
+                }
                 File.WriteAllText(note, j != null ? j.Count + " " + j.check : "rien");
                 yield return End();
                 yield break;

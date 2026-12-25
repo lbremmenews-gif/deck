@@ -276,6 +276,10 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "aile_repliee"), First(k).Id);
             k.Play(0, Give(k, 0, "aile_repliee"), First(k).Id);
             Assert.Equal(2, h.ShadowPlays);
+            // sa pastille les compte, et dit ce que toute la table y gagnera
+            StatusView told = k.StatusesOf(h).Single(s => s.Id == "ombre");
+            Assert.Equal(2, told.Amount);
+            Assert.EndsWith("chaque héros gagnera 2 Armure par carte jouée en Ombre (2 pour l'instant).", told.Text);
             int before = rat.Armor;
             // Aube est la troisième carte jouée en Ombre : 3 cartes, 2 Armure chacune pour chaque héros, puis 6 Armure sur l'allié visé.
             k.Play(0, Give(k, 0, "aube"), rat.Id);

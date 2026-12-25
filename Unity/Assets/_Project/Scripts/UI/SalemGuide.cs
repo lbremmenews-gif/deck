@@ -136,7 +136,7 @@ namespace Deck.UI
 
             // le Bagage : en haut à droite, entre le titre (x 1052) et la liste des joueurs (x 1741), au-dessus des malles (y 295) ;
             // la phrase du bas dit déjà que les autres choisissent en même temps
-            new Tip { key = "bagage", x = 1212f, y = 70f, w = 506f, text = "Choisis un bagage : trois cartes pour ton deck, ou une relique." },
+            new Tip { key = "bagage", x = 1264f, y = 66f, w = 444f, text = "Choisis un bagage : trois cartes pour ton deck, ou une relique." },
             Low("possede", "Psst. C'est toi le possédé. Fais perdre la table sans te montrer. Tes pouvoirs : l'ONGLET SOMBRE, en haut à droite."),
             // au possédé seul (demande de Loïc du 11 déc.) : il voit la carte dévoilée, les autres non
             // le possédé, chaque chose à son heure (retour de Loïc du 11 déc. : « Salem n'aide pas assez le traître », la Dîme et les objectifs)
@@ -152,7 +152,8 @@ namespace Deck.UI
             Fight("possede_objectif", "Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ONGLET SOMBRE."),
             // dès le deuxième étage (règle de la Révélation). À droite des reliques des autres (cinq, x 533), avant les bulles des anges (x 1208)
             // quatre lignes au plus : à cinq, le bas de la bulle mordait sur la carte du héros (12 déc.) ; le détail du trophée est dans la bulle du bouton
-            new Tip { key = "possede_reveler", x = 540f, y = 68f, w = 655f, reader = true, text = "Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout." },
+            // plus large depuis la revue 47 : en 655, son bas touchait l'étiquette posée sur ma carte (y 282) ; les fioles pendues commencent à x 1440
+            new Tip { key = "possede_reveler", x = 540f, y = 68f, w = 860f, reader = true, text = "Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout." },
             // le Conseil : une bande sur le titre (l'onglet souligné dit déjà où l'on est), entre la colonne des PV (x 340) et « Conseil n° 1 » (x 1705) ;
             // LA RÈGLE, la ligne « À qui donner… », les cartes et les onglets restent libres (retour du PC, 11 déc.)
             new Tip { key = "possede_piege", x = 345f, y = 84f, w = 1350f, strip = true, catIn = true, text = "Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil." },
@@ -187,7 +188,7 @@ namespace Deck.UI
             // et sa bulle (x 126 à 624) restent libres, ta carte (y 455) et celle de la Taupe (y 359, sous la bulle) aussi
             new Tip { key = "diable_hall", x = 690f, y = 196f, text = "Porte 145 : le Diable y vend la place du possédé, très cher." },
             // devant la machine : en haut, sur le ruban LE MANCHOT et l'auréole (décor) ; le tableau des gains, le bras, la feuille et les boutons restent libres
-            new Tip { key = "manchot", x = 600f, y = 64f, text = "Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord." },
+            new Tip { key = "manchot", x = 600f, y = 64f, text = "Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord." },
             // le bazar : une bande basse sous le panneau des articles et sa ligne grise (y 783 à 841), à droite de la flèche du retour
             // (revue PC 24 : la bulle haute de 196, posée en bas comme les autres, couvrait la fin de la ligne grise)
             new Tip { key = "bazar", x = 180f, y = 1012f, bottom = true, w = 1520f, strip = true, text = "Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall." },

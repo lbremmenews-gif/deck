@@ -1358,9 +1358,9 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.3f);
 
             // l'avis « Atout piégé » (fil des cartes du 11 déc.) : la bande sous la barre du haut ne cache ni les bulles des anges ni la liste des héros
-            Screen.DebugShowTrap("Les Vases communicants était piégé : il ne fait rien, et chaque héros perd 6 PV. La carte est saine, maintenant.");
+            Screen.DebugShowTrap("La carte « Les Vases communicants » était piégée : elle ne fait rien, et chaque héros perd 6 PV. Elle est saine, maintenant.");
             yield return new WaitForSecondsRealtime(0.5f);
-            Rect trap = Screen.DebugShowTrap("Les Vases communicants était piégé : il ne fait rien, et chaque héros perd 6 PV. La carte est saine, maintenant.");
+            Rect trap = Screen.DebugShowTrap("La carte « Les Vases communicants » était piégée : elle ne fait rien, et chaque héros perd 6 PV. Elle est saine, maintenant.");
             yield return new WaitForSecondsRealtime(0.6f);
             Check(Screen.DebugTrapNotice.Length > 0 && trap.width > 0, "l'avis « Atout piégé » s'affiche (bande de " + (int)trap.width + " x " + (int)trap.height + " à y " + (int)trap.y + ")");
             Check(trap.yMax <= Screen.DebugIntentTop, "la bande « Atout piégé » s'arrête au-dessus des bulles des anges (bas " + (int)trap.yMax + ", bulles à " + (int)Screen.DebugIntentTop + ")");
@@ -1795,8 +1795,12 @@ namespace Deck.UI
             missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau", "mini_passager", "mini_cube", "mini_bois", "mini_chaine", "mini_tricycle" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
             if (CombatScreen.HitSheet("chaise") == null) missing.Add("Hits/touche_chaise");
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
+            // « -deck-mj etables,machin » : ces mini-jeux seulement, pour des essais courts (24 décembre : le PC chauffe)
+            string[] mjArgs = System.Environment.GetCommandLineArgs(); int mjAt = System.Array.IndexOf(mjArgs, "-deck-mj");
+            var mjOnly = mjAt >= 0 && mjAt + 1 < mjArgs.Length ? mjArgs[mjAt + 1].Split(',') : null;
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
+                if (mjOnly != null && !mjOnly.Contains(id)) continue;
                 Screen.DebugDismissNotice(); game.ForceLive(id); _c.SelectSeat(me); Settle();
                 yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
                 var l0 = View(me).flow.live;
@@ -6524,6 +6528,7 @@ namespace Deck.UI
                                 float ts = Time.realtimeSinceStartup; while (Screen.DebugShadowHaloAlpha < 0.6f && Time.realtimeSinceStartup - ts < 4f) yield return null;
                                 Check(Screen.DebugShadowHalos >= 1, "le Hibou en Ombre : un halo d'ombre autour de sa carte (" + Screen.DebugShadowHalos + " halo, volutes à " + Screen.DebugShadowHaloAlpha.ToString("0.00") + ")");
                                 Check(Screen.DebugShadowBorders >= 1, "le Hibou en Ombre : le bord de sa carte rongé d'encre (" + Screen.DebugShadowBorders + " bord)");
+                                Check(Screen.DebugOwlSheet.EndsWith("_ombre"), "le Hibou en Ombre : son portrait change aussi (« " + Screen.DebugOwlSheet + " »)");
                                 // 18 décembre : un robot montrait une fiche au même moment, son billet couvrait le Hibou sur les deux captures
                                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                                 SendMouse(new Vector2(1500f, 200f), false, false); yield return new WaitForSecondsRealtime(0.2f);
@@ -6558,6 +6563,7 @@ namespace Deck.UI
                             Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                             Screen.DebugHover(pv.flow.combat.hand.FindIndex(c => c.fallsOn >= 0));
                             yield return new WaitForSecondsRealtime(0.8f);
+                            Check(!Screen.DebugSealCovered(), "le sceau du Hibou et le portrait du héros choisi par l'ange ne se cachent pas");
                             yield return Shot(LotODir + "unity_ange_designe_plusieurs.png");
                             Screen.DebugHover(-1);
                         }
@@ -8284,8 +8290,17 @@ namespace Deck.UI
             _c.SelectSeat(s); yield return new WaitForSecondsRealtime(0.4f);
             Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
             // un clic sur la première fiche : le choix de la carte à tamponner
-            var mention = View(s).flow.hotel.shop.First(x => x.kind == "mention");
-            yield return Click(new Vector2(1640f, 282f)); yield return new WaitForSecondsRealtime(1.0f);
+            // (de la première fiche qui a une carte à tamponner ; une fiche sans carte possible est grise et ne s'ouvre pas)
+            var slips = View(s).flow.hotel.shop.Where(x => x.kind == "mention").Take(2).ToList();
+            int gray = slips.FindIndex(x => !Screen.DebugMentionHasCard(x)), good = Mathf.Max(0, slips.FindIndex(x => Screen.DebugMentionHasCard(x)));
+            if (gray >= 0)
+            {
+                yield return this.Move(new Vector2(1640f, 282f + gray * 190f)); yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugShopTalk.EndsWith("Aucune carte ne convient"), "lot BEAU : une mention sans carte possible le dit (" + Screen.DebugShopTalk + ")");
+                yield return BHover("hotel_bazar_mention_sans_carte", new Vector2(1652f, 288f + gray * 190f));
+            }
+            var mention = slips[good];
+            yield return Click(new Vector2(1640f, 282f + good * 190f)); yield return new WaitForSecondsRealtime(1.0f);
             SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
             yield return B("hotel_bazar_tamponner_quelle_carte");
             // l'achat lui-même, par les règles : la première carte du deck qui accepte la mention

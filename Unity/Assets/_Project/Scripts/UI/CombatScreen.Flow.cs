@@ -47,6 +47,7 @@ namespace Deck.UI
         private void OnEndTurn()
         {
             DebugEndTurnCalls++;
+            DropTipOf(_endRt);
             if (IAmBoss) { CancelAim(); PlayFlow(FK.BossCommit); return; }
             if (CanTakeBack(_v))
             {
@@ -433,7 +434,7 @@ namespace Deck.UI
                     string state = IsHand(foe.foeId) ? HandState(foe.ruleState) : foe.ruleState;
                     // un état long passe sur sa propre ligne, au lieu de se couper à côté du nom
                     bool longState = !string.IsNullOrEmpty(state) && state.Length > 20;
-                    if (!string.IsNullOrEmpty(state)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#a3301e>" + state + "</color>"; // un rouge plus sombre : il se lit aussi sur un sol gris-bleu
+                    if (!string.IsNullOrEmpty(state)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#8c2414>" + state + "</color>"; // un rouge sombre : en petit, il pâlissait sur le papier (revue 47)
                     // la Main dit déjà qui elle montre : pas de « lié à » en plus
                     if (foe.bound >= 0 && foe.foeId != "main_dieu")
                     {
@@ -455,7 +456,7 @@ namespace Deck.UI
                     // voisin (deux Reflets côte à côte, capture des bêta-testeurs du 9 décembre). Il passe à la ligne, et la hauteur suit.
                     // Revue PC 24 (Main de Dieu et ses anges, cartes serrées) : « DOIGTS·FAIM·NOTE TENUE » se touchaient ; seul, il garde
                     // sa marge, à plusieurs il reste dans la largeur de sa carte et l'écriture se resserre (jusqu'à 11) plutôt que de déborder
-                    float boxW = alone ? uw.w + (longState ? 260f : 90f) : uw.w - 4f;
+                    float boxW = alone ? uw.w + (longState ? 260f : 90f) : uw.w - (inLine >= 5 ? 18f : 4f); // cinq ou six anges (12 px entre deux cartes) : la même marge que leurs pastilles, pour que deux noms voisins ne se lisent plus d'un trait
                     if (!alone)
                     {
                         for (float fs = rs; fs > 10f; fs -= 1f)

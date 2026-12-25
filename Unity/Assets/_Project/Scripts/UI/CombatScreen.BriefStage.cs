@@ -50,7 +50,7 @@ namespace Deck.UI
             }
             if (mole) { DebugMoleInfoRows = n; DebugMoleInfoSize = small; } else { DebugChiefInfoRows = n; DebugChiefInfoSize = small; }
 
-            if (g.acked) { WaitLine(_phase, WaitFor(f), BfFootY, 960f, 900f); return true; }
+            if (g.acked) { WaitLine(_phase, WaitFor(f), BfFootY, 960f, 900f).color = UiKit.Cream; return true; }   // en gris, elle se perdait sur le rideau
             Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 960f, BfFootY, 330f, 78f, 27f, UiKit.Ink, () => PlayFlow(FK.MapAck));
             DebugTarget("grid:ack", b.targetGraphic);
             return true;

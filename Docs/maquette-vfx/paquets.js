@@ -1,7 +1,8 @@
 // Le choix d'un paquet après un combat (24 décembre) : une grande feuille par paquet, à bandeau de couleur.
 //   paquet_feuille : la feuille crème et son cadre d'encre ; paquet_bandeau : le bandeau blanc cerné d'encre (teinté par le jeu).
+//   paquet_cout : le soleil du coût ; paquet_losange : le losange de la rareté (blanc, teinté par le jeu).
 //   node paquets.js <Resources/Ui | -> [maquette.png <capture 1920x1080 dont on garde la barre du haut> <vue.json>]
-// vue.json, le choix : [{ "name", "text", "mine", "links", "cards": [image de carte, …] }, …] ; le choix fait :
+// vue.json, le choix : [{ "name", "text", "mine", "links", "cards": [{ "id", "name", "text", "cost", "kind", "gem" }, …] }, …] ; le choix fait :
 // { "took", "gold", "fioles": [[qui, nom, image], …], "heroes": [{ "id", "name", "dmg", "combo", "hit" }, …] }.
 // Mesures : UI/CombatScreen.Packs.cs (Pk…), CombatScreen.RewardStage.cs (Rs…), CombatScreen.NoticeStage.cs (Ns…, la scène sauge derrière).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -17,10 +18,10 @@ const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project'
     for (const n of ['ruban_titre', 'bouton_jaune', 'bouton_creme']) ext[n] = b64([`Art/UI/${n}.png`, `Resources/Ui/${n}.png`].map(q => path.join(UNITY, q)).find(q => fs.existsSync(q)));
     for (const n of ['notes_rayons', 'avis_rideau', 'avis_lambrequin', 'billet_papier']) ext[n] = b64(path.join(UNITY, `Resources/Ui/${n}.png`));
     if (packs.heroes) { packs.heroes.forEach(q => ext['h_' + q.id] = b64(path.join(UNITY, `Resources/CardFlips/flip_${q.id}.png`))); (packs.fioles || []).forEach((q, i) => ext['f' + i] = b64(q[2])); }
-    else packs.forEach((q, i) => q.cards.forEach((f, j) => ext['c' + i + '_' + j] = b64(f)));
+    else ext.fond = b64(path.join(UNITY, 'Resources/Ui/carte_fond_dessin.png')), packs.forEach((q, i) => q.cards.forEach(f => ext['c_' + f.id] = b64(path.join(UNITY, `Resources/CardArt/${f.id}.png`))));
   }
   const b = await chromium.launch({ args: ['--force-color-profile=srgb'] }), p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
-  const F = { Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf' };
+  const F = { Serif: 'DejaVuSerif.ttf', SerifB: 'DejaVuSerif-Bold.ttf', Titre: 'MelchisedecTitre-SemiBold.ttf', Texte: 'MelchisedecTexte-Medium.ttf', TexteB: 'MelchisedecTexte-Bold.ttf' };
   await p.setContent('<style>' + Object.entries(F).map(([k, f]) => `@font-face{font-family:"${k}";src:url(data:font/ttf;base64,${fs.readFileSync(path.join(UNITY, 'Art/Fonts', f)).toString('base64')})}`).join('') + '</style>');
   await p.evaluate(async n => { await Promise.all(n.map(x => document.fonts.load('30px "' + x + '"'))); }, Object.keys(F));
   await p.addScriptTag({ path: path.join(HERE, 'cards.js') });
@@ -31,6 +32,9 @@ const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project'
     const box = (w, h, d) => [[d, d], [w - d, d], [w - d, h - d], [d, h - d]];
     mk('paquet_feuille', W, H, x => { K.setAmp(1.6); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f8f0da'); g.addColorStop(1, '#efe3c4'); K.shape(x, K.rnd(9801), box(W, H, 5), g, 5.5); });
     mk('paquet_bandeau', W, B, x => { K.setAmp(1.6); K.shape(x, K.rnd(9803), box(W, B, 5), '#ffffff', 5.5); });
+    const star = (n, a, b, c) => Array.from({ length: n * 2 }, (_, i) => { const t = i * Math.PI / n - Math.PI / 2, q = i % 2 ? b : a; return [c + q * Math.cos(t), c + q * Math.sin(t)]; });
+    mk('paquet_cout', 92, 92, x => { K.setAmp(0.8); K.shape(x, K.rnd(9811), star(14, 43, 34, 46), '#e0a92e', 4.5); K.shape(x, K.rnd(9813), star(12, 30, 30, 46), '#ecb93f', 4); });
+    mk('paquet_losange', 52, 52, x => { K.setAmp(0.8); K.shape(x, K.rnd(9815), [[26, 5], [47, 26], [26, 47], [5, 26]], '#ffffff', 5); });
     const out = Object.fromEntries(Object.entries(res).map(([k, c]) => [k, c.toDataURL()]));
     if (packs) {
       const m = document.createElement('canvas'); m.width = 1920; m.height = 1080; const x = m.getContext('2d'); x.textBaseline = 'middle'; x.textAlign = 'center';
@@ -60,13 +64,21 @@ const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project'
         out.__vue = m.toDataURL(); return out;
       }
       t('Ses 3 cartes entrent dans ton deck.', 960, 202, 25, CREAM);
-      const n = packs.length, col = Math.min(600, 1800 / n), w = col - 16, inner = w - 34, cw = Math.min(C.PkCardW, (inner - 2 * C.PkCardGap) / 3); let hue = 0;
+      const n = packs.length, col = Math.min(600, 1800 / n), w = col - 16, inner = w - 34, low = packs.some(q => q.links) ? C.PkLinks - 18 : C.PkCardsLow, rh = Math.min(C.PkRowMax, (low - C.PkCards - 2 * C.PkCardGap) / 3), rs = rh + C.PkCardGap; let hue = 0;
       packs.forEach((q, i) => {
         const cx = 960 + (i - (n - 1) / 2) * col, Y = C.PkTop, c = q.mine ? '#e0a92e' : hues[hue++ % hues.length];
         x.drawImage(res.paquet_feuille, cx - w / 2, Y, w, H); x.drawImage(tint('paquet_bandeau', c), cx - w / 2, Y, w, B);
         t(q.name.toUpperCase(), cx, Y + B / 2 + 1, 30, q.mine ? INK : CREAM, 'SerifB', 1.5); wrap(q.text, cx, Y + C.PkText, 20, inner - 10, INK, 'Serif', 28);
         if (q.mine) { x.fillStyle = INK; x.fillRect(cx - 81.5, Y - 25.5, 163, 37); x.fillStyle = CREAM; x.fillRect(cx - 79, Y - 23, 158, 32); t('TON STYLE', cx, Y - 6, 18, '#c2412b', 'SerifB', 1); }
-        q.cards.forEach((_, j) => x.drawImage(im['c' + i + '_' + j], cx + (j - (q.cards.length - 1) / 2) * (cw + C.PkCardGap) - cw / 2, Y + C.PkCards + (C.PkCardW - cw) * 0.78, cw, cw * 1.5625));
+        q.cards.forEach((o, j) => {
+          const cy = Y + (C.PkCards + low) / 2 + (j - (q.cards.length - 1) / 2) * rs, T = cy - rh / 2, L = cx - inner / 2 + C.PkInset, aw = Math.round(rh * 324 / 224), tx = L + aw + 20, tw = cx + inner / 2 - tx;
+          if (j) { x.fillStyle = '#cdbf9f'; x.fillRect(cx - inner / 2 + 4, cy - rs / 2 - 1, inner - 8, 2); }
+          x.drawImage(tint('fond', { attaque: '#e8946a', parade: '#8fb4d6', pouvoir: '#b39ad2' }[o.kind]), L, T, aw, rh); x.drawImage(im['c_' + o.id], L, T, aw, rh);
+          const u = C.PkSun; x.drawImage(res.paquet_cout, L + 8 - u / 2, T + 8 - u / 2, u, u); t('' + o.cost, L + 8, T + 9, 25, INK, 'TexteB');
+          x.textAlign = 'left'; t(o.name, tx, T + 16, 30, INK, 'Titre'); if (o.gem) x.drawImage(tint('paquet_losange', o.gem), cx + inner / 2 - 26, T + 4, 26, 26);
+          let sz = 23, Z; for (; sz >= 15; sz--) { x.font = sz + 'px Texte'; Z = ['']; o.text.split(' ').forEach(k => { const n = (Z[Z.length - 1] + ' ' + k).trim(); if (x.measureText(n).width > tw) Z.push(k); else Z[Z.length - 1] = n; }); if (Z.length * sz * 1.2 <= rh - 38) break; }
+          Z.forEach((l, k) => t(l, tx, T + 38 + sz * 1.2 * (k + 0.5), sz, INK, 'Texte')); x.textAlign = 'center'; console.log(o.name, sz, Z.length);
+        });
         if (q.links) wrap(q.links, cx, Y + C.PkLinks + 8, 19, inner - 20, '#2f6b45', 'SerifB', 25);
         x.drawImage(im[q.mine ? 'bouton_jaune' : 'bouton_creme'], cx - 140, Y + C.PkButton - 31, 280, 62); t('PRENDRE', cx, Y + C.PkButton - 2, 25, INK, 'SerifB', 1);
       });

@@ -298,6 +298,9 @@ namespace Deck.UI
             UiKit.Stretch(t.rectTransform);
             t.margin = new Vector4(10f, 0f, 16f, 10f); // les boutons du kit portent leur ombre en bas à droite
             t.name = "Libellé";
+            // un mot plus long que le français rapetisse un peu, plutôt que de toucher le bord
+            float room = im.rectTransform.sizeDelta.x - 26f;
+            if (!Deck.Rules.Loc.IsFrench && room > 40f && t.Measure(label).x > room) { t.enableAutoSizing = true; t.fontSizeMin = size * 0.55f; t.fontSizeMax = size; t.textWrappingMode = TextWrappingModes.NoWrap; }
             return b;
         }
 
@@ -740,6 +743,7 @@ namespace Deck.UI
             public bool dyingPending;
             public float enterAt = -10f; // l'ange se retourne comme une carte de tarot à son arrivée (TickFocus)
             public CageW cage; // en prison : la cage autour de sa carte (CombatScreen.Prison.cs)
+            public Texture light; // le Hibou : la planche de sa tenue en Lumière, à remettre quand il quitte l'Ombre (CombatScreen.OwlShadow.cs)
         }
 
         private readonly Dictionary<int, UnitW> _unitsById = new Dictionary<int, UnitW>();
@@ -1075,7 +1079,8 @@ namespace Deck.UI
             {
                 bool show = !string.IsNullOrEmpty(u.intentKind);
                 uw.bubble.gameObject.SetActive(show);
-                if (show)
+                // une rangée du déroulé (FlowFoes) est déjà dedans, à sa mesure : lui rendre la petite bulle faisait sortir « 16 » du cadre (revue 47)
+                if (show && uw.bubble.Find("Intentions") == null)
                 {
                     string picto, label = "";
                     switch (u.intentKind)
@@ -2466,7 +2471,9 @@ namespace Deck.UI
             if (uw.hpT != null && uw.shownHp >= 0) uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
             if (blockBefore != uw.shownBlock) { uw.blockAt = Now; DebugLastBlockStep = uw.id + " : " + blockBefore + " → " + uw.shownBlock; DebugBlockSteps++; }
             ShowBlock(uw);
-            if ((uw.mine || uw.id == _topBossUnit) && !OverScreen && _hpTopT != null && uw.shownHp >= 0) { _hpTopT.text = uw.shownHp + "/" + uw.maxHp; DebugTopHp = uw.shownHp; }
+            // un coup encore en route quand le combat (ou la partie) a changé n'écrit plus la vie du haut : sa carte n'est plus à la table
+            bool seated = _v != null && _v.phase == "Combat" && _unitsById.TryGetValue(uw.id, out UnitW reg) && reg == uw;
+            if (seated && (uw.mine || uw.id == _topBossUnit) && !OverScreen && _hpTopT != null && uw.shownHp >= 0) { _hpTopT.text = uw.shownHp + "/" + uw.maxHp; DebugTopHp = uw.shownHp; }
             // la colonne des autres suit aussi (dans le duel de la Révélation, leur carte est en face : une ombre, ou le révélé)
             if (!uw.mine && before != uw.shownHp && _v != null) DrawOthers(_v);
             if (before != uw.shownHp) DebugLastHpStep = uw.id + " : " + before + " → " + uw.shownHp;
@@ -2727,6 +2734,7 @@ namespace Deck.UI
             if (_stage == null) return;
             if (_colOnly) { FitStage(); if (Application.isPlaying) EscapeKey(); TickCollection(Now); TickTips(Now); return; }
             TickCollection(Now);
+            Narrator.Covered = _popupOpen || _colOpen;
             // Un coup du combat programmé pour plus tard (Juice.After) qui tombe quand l'écran montre la carte, un vote, ou la scène du pas :
             // ni secousse ni éclair (ils blanchissaient tout l'écran une fraction de seconde).
             {

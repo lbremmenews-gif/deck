@@ -47,7 +47,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	the trap
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Plot twist: each hero throws away their hand and draws a new one.
 Temps mort : ce tour, aucun ange n'agit.	Time out: this turn, no angel acts.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0} was trapped: it does nothing, and each hero loses {1} HP. The card is clean now.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	The card "{0}" was trapped: it does nothing, and each hero loses {1} HP. It is clean now.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	The Mole looks over the shoulder of {0}: their hand is played face up until the end of combat.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} gives the signal: {1} is marked in the name of the whole table.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} points at {1}: this turn, they take every angel blow.
@@ -6711,7 +6711,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	An eve
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	The Carole Hotel: you're healed. I sell at SALEM'S BAZAAR. To leave, click the red arrow at the bottom right.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	To my right: the One-Armed Bandit, a slot machine. Click it to bet your coins.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Door 145: the Devil sells the Possessed's seat there, very dear.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	A pull costs ten coins, five pulls per visit. Three eyes win the jackpot. Three lizards, and it bites.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	A pull costs ten coins, fifteen pulls per visit. Three eyes win the jackpot. Three lizards, and it bites.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	My bazaar sells cards, stamps and vials. Your coins are top left. Esc to go back to the hall.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	A trial: you win vouchers to question the Mole about the Possessed. Read the rule.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	The Wake: the Mole answers in secret, in your notebook. A lead can lie.
@@ -7091,6 +7091,10 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+1 à 0	1 to 0
+Clic droit	Right click
+Le bazar de Salem	Salem's bazaar
+L'enquête et le tribunal	The inquiry and the trial
 Garde le clic enfoncé pour courir.	Hold the click to run.
 Lâche-le pour te cacher.	Let go to hide.
 Clic droit : crier « Stop ! ».	Right-click: shout "Stop!".
@@ -7423,7 +7427,7 @@ Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	This is not the path you had chosen. One of you already knew.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Your feet obeyed someone. Not you. Look for the one who isn't surprised.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Once per floor, they open each of their three eyes, move the Door and divert the table.
-Il a aussi trois sabotages pour la partie.	They also have three sabotages for the game.
+Il a aussi quatre sabotages pour la partie.	They also have four sabotages for the game.
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Your three eyes, once per floor each: the Striking Eye and the Waking Eye in combat, the Snaring Eye on the map. Also once per floor, you can move the Door, and divert the table: it goes where you want. The table sees the effect, never who. Unmasked, you cost Melchisédech an eye for the final fight; an innocent condemned gives it back.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the table to divert and the Revelation.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Everything comes back to you, as to the first Possessed: your three eyes, your sabotages, the table to divert.
@@ -7488,7 +7492,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  where will the table go on the next move?
 vers {0} au prochain départ	toward {0} on the next move
 C'est décidé : la table ira vers {0}.	It's decided: the table will go toward {0}.
-En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Besides their three eyes, the Possessed has three sabotages: spoil an event, unleash a major angel (once each), and cloud the ball {0} times. You never know which one is gone. A new Possessed gets them all back.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Besides their three eyes, the Possessed has four sabotages: spoil an event, unleash a major angel (once each), and cloud the ball {0} times. You never know which one is gone. A new Possessed gets them all back.
 LE POSSÉDÉ PEUT ENCORE	THE POSSESSED CAN STILL
 Le possédé l'a déjà fait.	The Possessed already did it.
 C'est le dernier étage : il ne pourra plus.	This is the last floor: they can't anymore.
@@ -7554,6 +7558,7 @@ Il perd {0} Force ce tour.	It loses {0} Strength this turn.
 l'ange désigné et devient	the shadowed angel and becomes
 l'ange désigné. L'allié choisi devient	the shadowed angel. The chosen ally becomes
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	It strikes much harder: Attacks doubled, Block and heals turned into heavy damage. But the Shadow picks the angel, at random.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	When it returns to Light, each hero will gain {0} Block per card played in Shadow ({1} for now).
 deux fois	twice
 trois fois	three times
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	The Owl's form: its Attacks deal twice the damage. The Block and heals of its cards become three times their number in damage. But the Shadow picks the angel, at random.
@@ -7574,7 +7579,7 @@ Montez les {0} étages du Paradis.	Climb the {0} floors of Paradise.
 À chaque étage, trouvez la Porte et battez son gardien.	On each floor, find the Door and beat its guardian.
 Tout en haut, battez Melchisédech, ou tombez tous.	At the very top, beat Melchisédech, or all fall.
 Mais l'un de vous est possédé par lui, en secret.	But one of you is possessed by him, in secret.
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	You start in the middle. The tiles are hidden, except the Carole Hotels.
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	You start in the middle. The tiles are hidden, except the hotel and the Conclave.
 À chaque pas, le Chef choisit où aller.	At each step, the Chief chooses where to go.
 À chaque pas, on vote une direction.	At each step, you vote on a direction.
 Chaque pas renforce les anges : ne traînez pas.	Every step strengthens the angels: don't dawdle.
@@ -10541,3 +10546,38 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	red wax: for 
 À patte levée. En cas d'égalité, le sort décide.	By raised paw. On a tie, fate decides.
 VA AVEC	GOES WITH
 VA AVEC TON DECK	GOES WITH YOUR DECK
+Bêta 14 · 24 décembre	Beta 14 · December 24
+Le Livre reprend des couleurs.	The Book gets its colors back.
+Lieux, cartes et menus sont redessinés.	Places, cards and menus are redrawn.
+LES CARTES	THE CARDS
+LES LIEUX	THE PLACES
+Attaque, parade, pouvoir : une couleur chacun.	Attack, parry, power: a color for each.
+Un paquet se lit sans survoler ses cartes.	Read a pack without hovering over its cards.
+Ta main dit ce que chaque carte va faire.	Your hand shows what each card will do.
+Les 33 décors de combat sont redessinés.	All 33 combat backgrounds are redrawn.
+Chaque événement a son lieu, en couleur.	Every event has its own place, in color.
+Salem tient enfin une vraie boutique.	Salem finally runs a real shop.
+Échap : retour à l'accueil, partie gardée.	Esc: back to the title, game saved.
+Les mini-jeux s'expliquent en trois étapes.	Mini-games are explained in three steps.
+Les nombres du combat ne se recouvrent plus.	Combat numbers no longer overlap.
+La Collection s'écrit en plus grand.	The Collection uses larger text.
+MENTIONS · FIOLES · OUBLI	STAMPS · VIALS · FORGETTING
+Aucune carte ne convient	No card fits
+Dans ton deck, pour l'instant.	In your deck, for now.
+Le Reflet du {0}	The Reflection of the {0}
+touche {0}	key {0}
+{0} décembre	December {0}
+Quelque chose d'horrible va se passer	Something horrible is about to happen
+{0} cartes de base retirées	{0} basic cards removed
+{0} carte de base retirée	{0} basic card removed
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}
+Onglet sombre	Dark Tab
+I  ·  {0}	I  ·  {0}
+II  ·  {0}	II  ·  {0}
+III  ·  {0}	III  ·  {0}
+IV  ·  {0}	IV  ·  {0}
+V  ·  {0}	V  ·  {0}
+VI  ·  {0}	VI  ·  {0}

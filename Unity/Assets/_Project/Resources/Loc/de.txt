@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	die Falle
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Theatercoup: Jeder Held wirft seine Hand weg und zieht eine neue.
 Temps mort : ce tour, aucun ange n'agit.	Auszeit: In diesem Zug handelt kein Engel.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0} war präpariert: keine Wirkung, und jeder Held verliert {1} LP. Jetzt ist die Karte sauber.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	Die Karte „{0}“ war präpariert: keine Wirkung, und jeder Held verliert {1} LP. Jetzt ist sie sauber.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	Der Maulwurf schaut {0} über die Schulter: Diese Hand wird bis zum Kampfende offen gespielt.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} gibt das Zeichen: {1} ist im Namen des ganzen Tisches gezeichnet.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} zeigt auf {1}: In diesem Zug gehen alle Schläge der Engel dorthin.
@@ -4136,7 +4136,7 @@ Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se cliq
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Schon gut, ich schweige. Falls du es dir anders überlegst: Esc, dann SALEMS TIPPS.
 CONSEILS DE SALEM	SALEMS TIPPS
 NON	NEIN
-TOUT REDIRE	ALLES WIEDERHOLEN
+TOUT REDIRE	ALLES NOCHMAL
 
 # CombatScreen.Hand.cs
  est enfermé	 ist eingesperrt
@@ -5577,7 +5577,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Ein Er
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	Das Carole Hotel: Du bist geheilt. Ich verkaufe in SALEMS BASAR. Zum Weiterziehen klick auf den roten Pfeil unten rechts.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	Rechts von mir: der Einarmige, ein Spielautomat. Klick darauf, um deine Münzen zu setzen.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Tür 145: Dort verkauft der Teufel den Platz des Besessenen, sehr teuer.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	Ein Versuch kostet zehn Münzen, fünf Versuche pro Besuch. Drei Augen gewinnen den Jackpot. Drei Echsen, und er beißt.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	Ein Versuch kostet zehn Münzen, fünfzehn Versuche pro Besuch. Drei Augen gewinnen den Jackpot. Drei Echsen, und er beißt.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	Mein Basar verkauft Karten, Stempel und Phiolen. Deine Münzen stehen oben links. Esc bringt dich zurück in die Lobby.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Eine Prüfung: Hier gewinnt man Gutscheine, um den Maulwurf über den Besessenen zu befragen. Lies die Regel.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	Die Abendrunde: Der Maulwurf antwortet heimlich, in deinem Notizbuch. Eine Spur kann lügen.
@@ -5929,6 +5929,11 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+1 à 0	1 bis 0
+Clic droit	Rechtsklick
+Le bazar de Salem	Salems Basar
+L'enquête et le tribunal	Die Ermittlung und das Tribunal
+PASSER	PASSEN
 Garde le clic enfoncé pour courir.	Halt die Maustaste gedrückt, um zu rennen.
 Lâche-le pour te cacher.	Lass sie los, um dich zu verstecken.
 Clic droit : crier « Stop ! ».	Rechtsklick: „Stopp!“ rufen.
@@ -6264,7 +6269,7 @@ Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Das ist nicht der Weg, den ihr gewählt habt. Einer von euch wusste es schon.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Eure Füße haben jemandem gehorcht. Nicht euch. Sucht den, der nicht überrascht ist.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Einmal pro Stockwerk öffnet er jedes seiner drei Augen, versetzt die Tür und lenkt den Tisch um.
-Il a aussi trois sabotages pour la partie.	Außerdem hat er drei Sabotagen für die ganze Partie.
+Il a aussi quatre sabotages pour la partie.	Außerdem hat er vier Sabotagen für die ganze Partie.
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Deine drei Augen, jedes einmal pro Stockwerk: das Auge, das schlägt, und das Auge, das weckt, im Kampf, das Auge, das Fallen stellt, auf der Karte. Ebenfalls einmal pro Stockwerk kannst du die Tür versetzen und den Tisch umlenken: Er geht, wohin du willst. Der Tisch sieht die Wirkung, nie wer. Wirst du entlarvt, verliert Melchisédech ein Auge für den Endkampf; ein verurteilter Unschuldiger gibt es ihm zurück.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches und die Offenbarung.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	Du bekommst alles zurück, wie der erste Besessene: deine drei Augen, deine Sabotagen, das Umlenken des Tisches.
@@ -6329,7 +6334,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  wohin geht der Tisch beim nächsten Zug?
 vers {0} au prochain départ	Richtung {0} beim nächsten Zug
 C'est décidé : la table ira vers {0}.	Es ist entschieden: Der Tisch geht Richtung {0}.
-En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Neben seinen drei Augen hat der Besessene drei Sabotagen: ein Ereignis verderben, einen höheren Engel loslassen (jede einmal) und die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Neben seinen drei Augen hat der Besessene vier Sabotagen: ein Ereignis verderben, einen höheren Engel loslassen (jede einmal) und die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
 LE POSSÉDÉ PEUT ENCORE	DER BESESSENE KANN NOCH
 Le possédé l'a déjà fait.	Der Besessene hat es schon getan.
 C'est le dernier étage : il ne pourra plus.	Es ist das letzte Stockwerk: Er kann es nicht mehr.
@@ -6395,6 +6400,7 @@ Il perd {0} Force ce tour.	Er verliert in diesem Zug {0} Stärke.
 l'ange désigné et devient	den beschatteten Engel und wird
 l'ange désigné. L'allié choisi devient	den beschatteten Engel. Der gewählte Verbündete wird
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Schläge sind viel härter: Angriffe verdoppelt, Rüstung und Heilung werden zu hohem Schaden. Aber der Schatten wählt den Engel, zufällig.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	Bei der Rückkehr ins Licht erhält jeder Held {0} Rüstung pro im Schatten gespielter Karte (bisher {1}).
 deux fois	zweimal
 trois fois	dreimal
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Form der Eule: Ihre Angriffe machen doppelten Schaden. Rüstung und Heilung ihrer Karten werden zu Schaden, dreimal so viel wie ihre Zahl. Aber der Schatten wählt den Engel, zufällig.
@@ -6415,7 +6421,7 @@ Montez les {0} étages du Paradis.	Steigt die {0} Stockwerke des Paradieses hina
 À chaque étage, trouvez la Porte et battez son gardien.	Findet auf jedem Stockwerk die Tür und besiegt ihren Wächter.
 Tout en haut, battez Melchisédech, ou tombez tous.	Ganz oben besiegt ihr Melchisedek, oder ihr fallt alle.
 Mais l'un de vous est possédé par lui, en secret.	Aber einer von euch ist heimlich von ihm besessen.
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	Ihr startet in der Mitte. Die Felder sind verdeckt, außer den Carole Hotels.
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	Ihr startet in der Mitte. Die Felder sind verdeckt, außer dem Hotel und dem Konklave.
 À chaque pas, le Chef choisit où aller.	Bei jedem Schritt wählt der Anführer den Weg.
 À chaque pas, on vote une direction.	Bei jedem Schritt wird über die Richtung abgestimmt.
 Chaque pas renforce les anges : ne traînez pas.	Jeder Schritt stärkt die Engel: Trödelt nicht.
@@ -6455,7 +6461,7 @@ Regarde bien ta table.	Sieh dir deinen Tisch gut an.
 Un joueur le tient : le possédé. Ses cartes sont dans l'onglet à son nom.	Ein Spieler führt ihn: der Besessene. Seine Karten stehen im Reiter mit seinem Namen.
 À chaque tour, un doigt et son coup : le Pouce écrase, l'Index enferme un héros. Blessez-la assez : un doigt replié ne revient plus.	Jeden Zug ein Finger und sein Schlag: Der Daumen zerquetscht, der Zeigefinger sperrt einen Helden ein. Verwundet sie genug: Ein eingeklappter Finger kommt nicht zurück.
 une carte de héros	eine Heldenkarte
-SON DON	SEINE GABE
+SON DON	GABE
 SES CARTES DE DÉPART	STARTKARTEN
 SA CARTE DE DÉPART	STARTKARTE
 Le possédé le prend en main et joue ces cartes contre vous.	Der Besessene übernimmt ihn und spielt diese Karten gegen euch.
@@ -7500,3 +7506,43 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	rotes Wachs: 
 À patte levée. En cas d'égalité, le sort décide.	Per Pfotenzeichen. Bei Gleichstand entscheidet das Los.
 VA AVEC	PASST ZU
 VA AVEC TON DECK	PASST ZU DEINEM DECK
+Bêta 14 · 24 décembre	Beta 14 · 24. Dezember
+Le Livre reprend des couleurs.	Das Buch bekommt wieder Farbe.
+Lieux, cartes et menus sont redessinés.	Orte, Karten und Menüs sind neu gezeichnet.
+LES CARTES	DIE KARTEN
+LES LIEUX	DIE ORTE
+Attaque, parade, pouvoir : une couleur chacun.	Angriff, Parade, Macht: jede mit eigener Farbe.
+Un paquet se lit sans survoler ses cartes.	Ein Paket liest man jetzt ohne Darüberfahren.
+Ta main dit ce que chaque carte va faire.	Deine Hand zeigt, was jede Karte tun wird.
+Les 33 décors de combat sont redessinés.	Alle 33 Kampfkulissen sind neu gezeichnet.
+Chaque événement a son lieu, en couleur.	Jedes Ereignis hat seinen Ort, in Farbe.
+Salem tient enfin une vraie boutique.	Salem führt endlich einen richtigen Laden.
+Échap : retour à l'accueil, partie gardée.	Esc: zurück zum Titel, Partie gespeichert.
+Les mini-jeux s'expliquent en trois étapes.	Minispiele werden in drei Schritten erklärt.
+Les nombres du combat ne se recouvrent plus.	Zahlen im Kampf überdecken sich nicht mehr.
+La Collection s'écrit en plus grand.	Die Sammlung hat größere Schrift.
+MENTIONS · FIOLES · OUBLI	STEMPEL · PHIOLEN · VERGESSEN
+Aucune carte ne convient	Keine Karte passt
+Dans ton deck, pour l'instant.	In deinem Deck, im Moment.
+Le Reflet du {0}	Das Spiegelbild von {0}
+touche {0}	Taste {0}
+{0} décembre	{0}. Dezember
+Quelque chose d'horrible va se passer	Etwas Schreckliches wird geschehen
+{0} cartes de base retirées	{0} Grundkarten entfernt
+{0} carte de base retirée	{0} Grundkarte entfernt
+Choix fait. En attente des autres…	Wahl getroffen. Warten auf die anderen …
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}
+Onglet sombre	Dunkler Reiter
+L'Échelle	Die Leiter
+Le Firmament	Das Firmament
+Le Jardin	Der Garten
+La Mer de Verre	Das Gläserne Meer
+I  ·  {0}	I  ·  {0}
+II  ·  {0}	II  ·  {0}
+III  ·  {0}	III  ·  {0}
+IV  ·  {0}	IV  ·  {0}
+V  ·  {0}	V  ·  {0}
+VI  ·  {0}	VI  ·  {0}

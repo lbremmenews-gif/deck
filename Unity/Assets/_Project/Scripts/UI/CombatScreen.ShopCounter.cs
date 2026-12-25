@@ -123,6 +123,7 @@ namespace Deck.UI
             if (it.sold) return "Vendu";
             if (it.kind == "soin" && it.full) return "Tu as tous tes PV";
             if (it.kind == "grand_oubli" && it.full) { sub = it.keep + " cartes ou moins"; return "Ton deck est léger"; }
+            if (it.kind == "mention" && _v != null && _v.flow != null && !MentionHasCard(_v.flow, it)) { sub = "Dans ton deck, pour l'instant."; return "Aucune carte ne convient"; }
             if (it.kind == "fiole" && _shopPocketsFull) { sub = "Bois une fiole d'abord."; return "Poches pleines"; }
             ink = UiKit.Red;
             if (it.price > _shopGold) { sub = "Prix : " + Coins(it.price); return "Il te manque " + Coins(it.price - _shopGold); }

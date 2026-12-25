@@ -81,6 +81,7 @@ namespace Deck.Rules.Flow
         public long HotelDeckSum, HotelGoldSum;
         private int[] _hotelAction = new int[0];
         private bool[] _hotelReady = new bool[0];
+        private int[] _hotelHealed = new int[0];   // les PV vraiment rendus à chacun en arrivant
         private List<ShopItem>[] _shop = new List<ShopItem>[0];
         private bool _hotelBetween;
         /// Le Carole Hotel d'entre deux étages (après le Conseil), pas celui d'une case de la carte.
@@ -1449,11 +1450,14 @@ namespace Deck.Rules.Flow
             _hotelBetween = between;
             _hotelAction = Enumerable.Repeat(-1, N).ToArray();
             _hotelReady = new bool[N];
+            _hotelHealed = new int[N];
             _shop = new List<ShopItem>[N];
             List<Mention> mentions = Cat.Mentions.Values.ToList();
             for (int i = 0; i < N; i++)
             {
+                int tired = Run.Party[i].Hp;
                 Run.Rest(i); // la chambre et la soupe : soin pour tout le monde, puis chacun améliore une carte
+                _hotelHealed[i] = Run.Party[i].Hp - tired;
                 var items = new List<ShopItem>();
                 foreach (ArcanaCard d in Run.Offers(i, 1)) items.Add(new ShopItem { Kind = "carte", Card = d, Price = FlowContent.PriceOf(d) });
                 for (int m = 0; m < 2 && mentions.Count > 0; m++)
@@ -2124,7 +2128,8 @@ namespace Deck.Rules.Flow
             {
                 v.hotel.action = _hotelAction[seat];
                 v.hotel.ready = _hotelReady[seat];
-                v.hotel.healAmount = Run.MaxHpOf(seat) * Cat.Balance.HotelHealPercent / 100;
+                v.hotel.healAmount = _hotelHealed[seat];
+                v.hotel.healed.AddRange(_hotelHealed);
                 for (int i = 0; i < _shop[seat].Count; i++)
                 {
                     ShopItem s = _shop[seat][i];

@@ -104,8 +104,18 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(s) || s != s.ToUpperInvariant() || s == s.ToLowerInvariant() || char.IsDigit(s[0]) || s.Length > 1 && (s[0] == '-' || s[0] == '+') && char.IsDigit(s[1])) return s;
             string low = s.ToLowerInvariant();
-            return char.ToUpperInvariant(low[0]) + low.Substring(1);
+            low = char.ToUpperInvariant(low[0]) + low.Substring(1);
+            // les noms propres gardent leur majuscule (24 décembre : « Le bazar de salem »)
+            foreach (string name in ProperNames)
+                for (int i = low.IndexOf(name, System.StringComparison.OrdinalIgnoreCase); i >= 0; i = low.IndexOf(name, i + name.Length, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    bool word = (i == 0 || !char.IsLetter(low[i - 1])) && (i + name.Length == low.Length || !char.IsLetter(low[i + name.Length]));
+                    if (word) low = low.Substring(0, i) + name + low.Substring(i + name.Length);
+                }
+            return low;
         }
+
+        private static readonly string[] ProperNames = { "Salem", "Carole Hotel", "Melchisédech", "Napoléon", "Dieu", "Paradis" };
 
         /// <summary>
         /// Un décor de lieu, posé exactement sur la scène (1920 x 1080, sans le débord du papier) : Art/Decors ou Resources/Decors/nom.png.

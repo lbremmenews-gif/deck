@@ -779,7 +779,8 @@ namespace Deck.Rules.Flow
     {
         public int action = -1;           // -1 : l'amélioration offerte n'est pas encore prise ; 1 : prise
         public bool ready;
-        public int healAmount;            // PV rendus à l'arrivée (déjà appliqués)
+        public int healAmount;            // PV vraiment rendus à l'arrivée (déjà appliqués) : 0 pour qui avait toute sa vie
+        public List<int> healed = new List<int>();  // pareil, pour chaque siège
         public List<ShopItemV> shop = new List<ShopItemV>();
         public SlotV slot = new SlotV();  // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
         public DevilV devil = new DevilV(); // le Diable de la chambre 145, dans le couloir (ArcanaGame.Devil.cs)

@@ -46,7 +46,7 @@ Une bête pousse devant elle une autre bête, surprise, vers le devant de la sc�
 le piège	ловушка
 Coup de théâtre : chaque héros jette sa main et en pioche une autre.	Поворот сюжета: каждый герой бросает руку и берёт новую.
 Temps mort : ce tour, aucun ange n'agit.	Тайм-аут: в этот ход ни один ангел не действует.
-{0} était piégé : il ne fait rien, et chaque héros perd {1} PV. La carte est saine, maintenant.	{0}: внутри была ловушка. Эффекта нет, каждый герой теряет {1} ОЗ. Теперь карта чиста.
+La carte « {0} » était piégée : elle ne fait rien, et chaque héros perd {1} PV. Elle est saine, maintenant.	В карте «{0}» была ловушка: эффекта нет, каждый герой теряет {1} ОЗ. Теперь она чиста.
 La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jusqu'à la fin du combat.	Крот заглядывает через плечо ({0}): эта рука играется в открытую до конца боя.
 {0} donne le signal : {1} est marqué au nom de toute la table.	{0} подаёт знак: {1} получает метку от имени всего стола.
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} указывает: {1} в этот ход принимает все удары ангелов.
@@ -3224,7 +3224,7 @@ Autres	Прочие
 Page fermée	Закрытая страница
 à gagner	ещё не получено
 Trait de classe	Черта класса
-SA FAÇON DE JOUER	КАК ИМ ИГРАТЬ
+SA FAÇON DE JOUER	КАК ИГРАТЬ
 Trophées	Трофеи
 Partie courte et renforts	Короткая партия и подкрепления
   ·  gardien	  ·  страж
@@ -4137,12 +4137,12 @@ Vers l'ouest	На запад
 # CombatScreen.Guide.cs
 Ne plus m'aider	Больше не помогай
 Compris	Понятно
-dans l'ONGLET SOMBRE	в ТЁМНОЙ ЗАКЛАДКЕ
+dans l'ONGLET SOMBRE	в ТЁМНОЙ ВКЛАДКЕ
 Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas.	Здесь выбирают игрока. Обсудите и нажмите на его карту. На свою нельзя.
 Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.	Ясно, молчу. Передумаешь: Esc, затем СОВЕТЫ САЛЕМА.
 CONSEILS DE SALEM	СОВЕТЫ САЛЕМА
 NON	НЕТ
-TOUT REDIRE	ПОВТОРИТЬ ВСЁ
+TOUT REDIRE	С НАЧАЛА
 
 # CombatScreen.Hand.cs
  est enfermé	 взаперти
@@ -5566,7 +5566,7 @@ Un événement. Discutez, puis clique ton choix. Le possédé vote aussi.	Соб
 Le Carole Hotel : te voilà soigné. Je vends au BAZAR DE SALEM. Pour repartir, clique la flèche rouge en bas à droite.	Carole Hotel: здоровье поправлено. Я торгую на БАЗАРЕ САЛЕМА. Чтобы уйти, нажми красную стрелку справа внизу.
 À ma droite : le Manchot, une machine à sous. Clique-le pour parier tes pièces.	Справа от меня: Однорукий, игровой автомат. Нажми на него, чтобы поставить монеты.
 Porte 145 : le Diable y vend la place du possédé, très cher.	Дверь 145: там Дьявол продаёт место одержимого, очень дорого.
-Le tirage coûte dix pièces, cinq tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	Попытка стоит десять монет, пять попыток за заход. Три глаза забирают джекпот. Три ящерицы, и он кусается.
+Le tirage coûte dix pièces, quinze tirages par passage. Trois yeux gagnent la cagnotte. Trois lézards, et il mord.	Попытка стоит десять монет, пятнадцать попыток за заход. Три глаза забирают джекпот. Три ящерицы, и он кусается.
 Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut à gauche. Échap pour revenir au hall.	Мой базар продаёт карты, штампы и флаконы. Твои монеты слева вверху. Esc: вернуться в вестибюль.
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Испытание: здесь выигрывают талоны, чтобы расспросить Крота об одержимом. Прочти правило.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	Посиделки: Крот отвечает тайно, в твоём блокноте. Зацепка может лгать.
@@ -5893,7 +5893,7 @@ VITESSE DES ANIMATIONS	СКОРОСТЬ АНИМАЦИЙ
 en combat	в бою
 NORMALE	ОБЫЧНАЯ
 RAPIDE	БЫСТРАЯ
-TRÈS RAPIDE	ОЧЕНЬ БЫСТРАЯ
+TRÈS RAPIDE	ТУРБО
 SECOUSSES	ТРЯСКА
 l'écran tremble aux gros coups	экран дрожит от сильных ударов
 Au hasard	Наугад
@@ -5910,6 +5910,11 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+1 à 0	1 – 0
+Clic droit	ПКМ
+Le bazar de Salem	Базар Салема
+L'enquête et le tribunal	Расследование и трибунал
+PASSER	ДАЛЬШЕ
 Garde le clic enfoncé pour courir.	Удерживай кнопку, чтобы бежать.
 Lâche-le pour te cacher.	Отпусти, чтобы спрятаться.
 Clic droit : crier « Stop ! ».	Правая кнопка: крикнуть «Стой!».
@@ -6244,7 +6249,7 @@ Vous avez voté. La table est partie ailleurs. Quelqu'un tient la carte à votre
 Ce n'est pas le chemin que vous aviez choisi. L'un de vous le savait déjà.	Это не тот путь, что вы выбрали. Один из вас уже знал об этом.
 Vos pieds ont obéi à quelqu'un. Pas à vous. Cherchez qui n'est pas surpris.	Ваши ноги кого-то послушались. Не вас. Ищите того, кто не удивлён.
 Une fois par étage, il ouvre chacun de ses trois yeux, déplace la Porte et détourne la table.	Раз за этаж он открывает каждый из трёх глаз, двигает Дверь и сбивает стол с пути.
-Il a aussi trois sabotages pour la partie.	Ещё у него три саботажа на всю партию.
+Il a aussi quatre sabotages pour la partie.	Ещё у него четыре саботажа на всю партию.
 Tes trois yeux, une fois par étage chacun : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. Une fois par étage aussi, tu peux déplacer la Porte, et détourner la table : elle part où tu veux. La table voit l'effet, jamais qui. Démasqué, tu fais perdre un œil à Melchisédech pour le combat final ; un innocent condamné le lui rend.	Три твоих глаза, каждый раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою, Око, что ставит ловушки, на карте. И тоже раз за этаж можно передвинуть Дверь и сбить стол с пути: он пойдёт туда, куда хочешь ты. Стол видит эффект, но не кто. Если тебя раскроют, Мелхиседек потеряет одно око к последнему бою; осуждённый невиновный вернёт его.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner et la Révélation.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути и Откровение.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la table à détourner.	К тебе возвращается всё, как к первому одержимому: три глаза, саботажи, возможность сбить стол с пути.
@@ -6309,7 +6314,7 @@ TES POUVOIRS SUR LA CARTE  ·  la Porte part d'un clic  ·  les autres visent un
 {0}  ·  où ira la table au prochain déplacement ?	{0}  ·  куда стол пойдёт в следующий ход?
 vers {0} au prochain départ	на {0} в следующий ход
 C'est décidé : la table ira vers {0}.	Решено: стол пойдёт на {0}.
-En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Кроме трёх глаз, у одержимого три саботажа: испортить событие, выпустить старшего ангела (по разу каждый) и помутить шар (раз: {0}). Никогда не известно, какой израсходован. Новый одержимый получает все заново.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Кроме трёх глаз, у одержимого четыре саботажа: испортить событие, выпустить старшего ангела (по разу каждый) и помутить шар (раз: {0}). Никогда не известно, какой израсходован. Новый одержимый получает все заново.
 LE POSSÉDÉ PEUT ENCORE	ОДЕРЖИМЫЙ ЕЩЁ МОЖЕТ
 Le possédé l'a déjà fait.	Одержимый уже сделал это.
 C'est le dernier étage : il ne pourra plus.	Это последний этаж: больше он не сможет.
@@ -6375,6 +6380,7 @@ Il perd {0} Force ce tour.	Он теряет {0} Силы в этот ход.
 l'ange désigné et devient	намеченному ангелу и становится
 l'ange désigné. L'allié choisi devient	намеченному ангелу. Выбранный союзник становится
 Il frappe bien plus fort : Attaques doublées, Armure et soins changés en gros dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Удары намного сильнее: Атаки удвоены, Броня и лечение превращаются в большой урон. Но ангела наугад выбирает Тень.
+Quand il reviendra en Lumière, chaque héros gagnera {0} Armure par carte jouée en Ombre ({1} pour l'instant).	По возвращении в Свет каждый герой получит {0} Брони за каждую карту, сыгранную в Тени (пока {1}).
 deux fois	вдвое
 trois fois	втрое
 Forme du Hibou : ses Attaques font deux fois les dégâts. L'Armure et les soins de ses cartes deviennent trois fois leur chiffre en dégâts. Mais c'est l'Ombre qui désigne l'ange, au hasard.	Облик Совы: её Атаки наносят двойной урон. Броня и лечение её карт превращаются в урон, втрое больше их числа. Но ангела наугад выбирает Тень.
@@ -6395,7 +6401,7 @@ Montez les {0} étages du Paradis.	Пройдите этажи Рая. Их {0}.
 À chaque étage, trouvez la Porte et battez son gardien.	На каждом этаже найдите Дверь и победите её стража.
 Tout en haut, battez Melchisédech, ou tombez tous.	На самом верху победите Мелхиседека или падите все.
 Mais l'un de vous est possédé par lui, en secret.	Но один из вас втайне одержим им.
-On part du milieu. Les cases sont cachées, sauf les Carole Hotels.	Начинаем с середины. Клетки скрыты, кроме Carole Hotel.
+On part du milieu. Les cases sont cachées, sauf l'hôtel et le Conclave.	Начинаем с середины. Клетки скрыты, кроме отеля и Конклава.
 À chaque pas, le Chef choisit où aller.	На каждом шаге Вожак выбирает, куда идти.
 À chaque pas, on vote une direction.	На каждом шаге голосуют за направление.
 Chaque pas renforce les anges : ne traînez pas.	Каждый шаг усиливает ангелов: не мешкайте.
@@ -6435,7 +6441,7 @@ Regarde bien ta table.	Приглядись к своему столу.
 Un joueur le tient : le possédé. Ses cartes sont dans l'onglet à son nom.	Им управляет игрок: одержимый. Его карты во вкладке с его именем.
 À chaque tour, un doigt et son coup : le Pouce écrase, l'Index enferme un héros. Blessez-la assez : un doigt replié ne revient plus.	Каждый ход один палец и его удар: Большой давит, Указательный запирает героя. Раньте её достаточно: загнутый палец не вернётся.
 une carte de héros	карта героя
-SON DON	ЕГО ДАР
+SON DON	ДАР
 SES CARTES DE DÉPART	НАЧАЛЬНЫЕ КАРТЫ
 SA CARTE DE DÉPART	НАЧАЛЬНАЯ КАРТА
 Le possédé le prend en main et joue ces cartes contre vous.	Одержимый берёт его в руки и играет этими картами против вас.
@@ -7478,3 +7484,43 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	красны�
 À patte levée. En cas d'égalité, le sort décide.	Поднятой лапой. При ничьей решает жребий.
 VA AVEC	СОЧЕТАЕТСЯ С
 VA AVEC TON DECK	СОЧЕТАЕТСЯ С ТВОЕЙ КОЛОДОЙ
+Bêta 14 · 24 décembre	Бета 14 · 24 декабря
+Le Livre reprend des couleurs.	К Книге возвращаются краски.
+Lieux, cartes et menus sont redessinés.	Места, карты и меню перерисованы.
+LES CARTES	КАРТЫ
+LES LIEUX	МЕСТА
+Attaque, parade, pouvoir : une couleur chacun.	Атака, защита, дар: у каждого свой цвет.
+Un paquet se lit sans survoler ses cartes.	Набор читается без наведения на карты.
+Ta main dit ce que chaque carte va faire.	Рука показывает, что сделает каждая карта.
+Les 33 décors de combat sont redessinés.	Все 33 фона боя перерисованы.
+Chaque événement a son lieu, en couleur.	У каждого события своё место, в цвете.
+Salem tient enfin une vraie boutique.	У Салема наконец настоящая лавка.
+Échap : retour à l'accueil, partie gardée.	Esc: возврат на титул, партия сохранена.
+Les mini-jeux s'expliquent en trois étapes.	Мини-игры объясняются в три шага.
+Les nombres du combat ne se recouvrent plus.	Числа в бою больше не перекрываются.
+La Collection s'écrit en plus grand.	В Коллекции буквы стали крупнее.
+MENTIONS · FIOLES · OUBLI	ШТАМПЫ · ФЛАКОНЫ · ЗАБВЕНИЕ
+Aucune carte ne convient	Нет подходящей карты
+Dans ton deck, pour l'instant.	В твоей колоде, пока что.
+Le Reflet du {0}	Отражение: {0}
+touche {0}	клавиша {0}
+{0} décembre	{0} декабря
+Quelque chose d'horrible va se passer	Сейчас случится нечто ужасное
+{0} cartes de base retirées	Убрано базовых карт: {0}
+{0} carte de base retirée	Убрана базовая карта: {0}
+Choix fait. En attente des autres…	Выбор сделан. Ждём остальных…
+I · {0}	I · {0}
+II · {0}	II · {0}
+III · {0}	III · {0}
+IV · {0}	IV · {0}
+Onglet sombre	Тёмная вкладка
+L'Échelle	Лестница
+Le Firmament	Твердь
+Le Jardin	Сад
+La Mer de Verre	Стеклянное море
+I  ·  {0}	I  ·  {0}
+II  ·  {0}	II  ·  {0}
+III  ·  {0}	III  ·  {0}
+IV  ·  {0}	IV  ·  {0}
+V  ·  {0}	V  ·  {0}
+VI  ·  {0}	VI  ·  {0}

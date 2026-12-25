@@ -36,9 +36,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     meuble(60, 196, 1384, 676, '#c98a3a', '#26375f', '#d99a45', () => { for (let j = 0; j < 6; j++) for (let i = 0; i < 14; i++) etoile(110 + i * 98 + (j & 1) * 49, 246 + j * 84, (i + j) % 3 ? 6 : 9, '#5a6c9c'); }, [584]);
     line([[190, 218], [190, 300]], 3, CREAM); blob(190, 218, 8, 8, OR);
     meuble(1392, 196, 1812, 836, '#c98a3a', '#7d2a30', '#d99a45', () => { for (let j = 0; j < 9; j++) for (let i = 0; i < 6; i++) los(1430 + i * 80 + (j & 1) * 40, 246 + j * 72, 9, 14, '#97404a'); }, [352, 542, 732]);
-    // l'enseigne de l'armoire
-    box(1428, 176, 1690, 218, OR, 5); [[1442, 197], [1676, 197]].forEach(q => blob(q[0], q[1], 4, 4, INK, 0));
-    x.font = '15px "SerifB"'; x.letterSpacing = '1px'; x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MENTIONS · FIOLES · OUBLI', 1560, 198);
+    // l'enseigne de l'armoire (ses mots sont écrits par le jeu, pour changer de langue : CombatScreen.HotelV2.cs, DrawCounter)
+    box(1408, 176, 1702, 218, OR, 5); [[1422, 197], [1688, 197]].forEach(q => blob(q[0], q[1], 4, 4, INK, 0));
     // ---------- la guirlande, d'un mur à l'autre, derrière le ruban du titre
     const G = []; for (let i = 0; i <= 60; i++) { const t = i / 60; G.push([t * 1920, 72 + Math.abs(Math.sin(t * Math.PI * 4)) * 30]); } line(G, 3.4);
     for (let i = 1; i < 30; i++) { const q = G[i * 2]; if (q[0] > 1690 && q[0] < 1880) continue; blob(q[0], q[1] + 11, 8, 10, [RED, '#ffe39a', BLUE, '#ffe39a'][i % 4], 3); }

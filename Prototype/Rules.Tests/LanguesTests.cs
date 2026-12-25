@@ -153,5 +153,37 @@ namespace Deck.Rules.Tests
             Loc.Load(File.ReadAllText(FileOf("es")), "es");
             Assert.Equal(Loc.TryT("La table a été détournée"), Loc.TryT("La table a\u00A0été <nobr>détournée</nobr>"));
         }
+
+        /// La grande lettre rouge se pose dans le premier mot en gras : 43 cartes de la main restaient à moitié en français (24 décembre).
+        [Theory, InlineData("en"), MemberData(nameof(All))]
+        public void Une_carte_garde_sa_traduction_sous_la_lettrine(string lang)
+        {
+            Loc.Load(File.ReadAllText(FileOf(lang)), lang, lang == Loc.English ? null : File.ReadAllText(FileOf(Loc.English)));
+            var bad = new List<string>();
+            foreach (string t in ArcanaContent.Build().Cards.Values.Select(c => c.Text))
+            {
+                Match first = Regex.Match(t ?? "", @"^(\p{Lu})(\p{L}+)(\.| \d)");   // « Veille. », « Forge 3 »
+                if (!first.Success) continue;
+                string word = first.Groups[1].Value + first.Groups[2].Value;
+                string shown = Loc.TryT("<b><font=\"Lettrine SDF\"><size=165%><color=#a00>" + t[0] + "</color></size></font>" + first.Groups[2].Value + "</b>" + t.Substring(word.Length));
+                if (shown == null || !shown.Contains("Lettrine") || Regex.Replace(shown, "<[^>]+>", "") != Loc.TryT(t)) bad.Add(t + "  →  " + shown);
+            }
+            None(lang, bad);
+        }
+
+        [Theory]
+        [InlineData("+3 BRÛLURE", "+3 BURN")]
+        [InlineData("+1 AVEU", "+1 CONFESSION")]
+        [InlineData("touche 3", "key 3")]
+        [InlineData("I · L'ÉCHELLE", "I · THE LADDER")]
+        [InlineData("I  ·  L'ÉCHELLE", "I  ·  THE LADDER")]
+        [InlineData("24 décembre", "December 24")]
+        [InlineData("QUELQUE CHOSE D'HORRIBLE VA SE PASSER", "SOMETHING HORRIBLE IS ABOUT TO HAPPEN")]
+        [InlineData("3 cartes de base retirées", "3 basic cards removed")]
+        public void Les_petits_mots_de_l_ecran_se_traduisent(string fr, string en)
+        {
+            Loc.Load(File.ReadAllText(FileOf(Loc.English)));
+            Assert.Equal(en, Loc.TryT(fr));
+        }
     }
 }

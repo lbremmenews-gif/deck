@@ -14,6 +14,9 @@ namespace Deck.UI
     public static class LocFonts
     {
         private static bool _done;
+        // Gardées ici : sans cela, Unity les décharge en quittant l'accueil, puis les recharge sans leur secours,
+        // et les cartes en russe perdent leur écriture pendant la partie (vu sur le PC le 24 décembre).
+        private static readonly List<TMP_FontAsset> Kept = new List<TMP_FontAsset>();
 
         // police de carte (Resources/Fonts & Materials) | sa police de secours (Resources/Loc/Polices)
         private static readonly string[,] Cyrillic =
@@ -37,6 +40,7 @@ namespace Deck.UI
                 if (card == null || help == null) continue;
                 if (card.fallbackFontAssetTable == null) card.fallbackFontAssetTable = new List<TMP_FontAsset>();
                 Hang(card.fallbackFontAssetTable, help);
+                Kept.Add(card);
             }
             List<TMP_FontAsset> all = TMP_Settings.fallbackFontAssets;
             TMP_FontAsset chinese = Make(made, "chinois", 2048);

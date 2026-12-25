@@ -120,7 +120,7 @@ namespace Deck.Rules.Arcana
             c.Trapped = false;
             TrapsSprung++;
             Emit(AEvent.Cursed, actor: h.Id, card: c.Def.Id, amount: B.TrapHpLoss, vfx: "atout_piege",
-                text: c.Def.Name + " était piégé : il ne fait rien, et chaque héros perd " + B.TrapHpLoss + " PV. La carte est saine, maintenant.");
+                text: "La carte « " + c.Def.Name + " » était piégée : elle ne fait rien, et chaque héros perd " + B.TrapHpLoss + " PV. Elle est saine, maintenant.");
             foreach (HeroUnit t in AliveHeroes.ToList()) LoseHp(t, Math.Min(B.TrapHpLoss, t.Hp - 1), "le piège");
             h.Discard.Add(c);
         }

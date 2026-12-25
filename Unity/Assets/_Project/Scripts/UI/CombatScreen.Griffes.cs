@@ -187,7 +187,7 @@ namespace Deck.UI
             }
             Image hit = GridBox(_phase, new Color(1f, 1f, 1f, 0f), "Sabotages du possédé (survol)");
             PlaceTL(hit.rectTransform, x - 6f, GfLeftY - 34f, 286f, 72f);
-            TipOnText(hit.rectTransform, "Les sabotages du possédé", "En plus de ses trois yeux, le possédé a trois sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.");
+            TipOnText(hit.rectTransform, "Les sabotages du possédé", "En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.");
             DebugGridSabDrops = left;
         }
 

@@ -120,7 +120,7 @@ namespace Deck.UI
                 TextMeshProUGUI nm = Txt(tag.rectTransform, mine ? s.name + "  ·  " + e.sentAmount + " pièces" : s.name, 23, picked || mine ? UiKit.Red : UiKit.Ink, picked || mine);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 23;
                 nm.textWrappingMode = TextWrappingModes.NoWrap;
-                Local(nm.rectTransform, 0, -1, mine ? 312 : 234, 38);
+                Local(nm.rectTransform, 0, -1, mine ? 284 : 220, 38);
                 if (can)
                 {
                     MakeClickable(door, () => { _envPickSeat = seat; Sfx.Play("suite_porte", 0.25f, 1.25f); Redraw(); });
