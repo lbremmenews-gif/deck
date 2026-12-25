@@ -88,7 +88,7 @@ namespace Deck.Rules.Tests
         [InlineData("Le Rat joue Dard.", null)]
         [InlineData("13 dégâts à TOUS les anges.", "13 damage to ALL angels.")]
         // l'article contracté, et sa majuscule au milieu de la phrase
-        [InlineData("Le couteau revient dans la main du Rat.", "The knife returns to the hand of the Rat.")]
+        [InlineData("Le couteau revient dans la main du Rat.", "The knife returns to the Rat's hand.")]
         // un nom de joueur reste tel quel
         [InlineData("Loïc t'attend à la table.", "Loïc is waiting for you at the table.")]
         // un titre mis en majuscules après coup

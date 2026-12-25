@@ -168,7 +168,7 @@ Il éclaire un héros : sa prochaine main est montrée à tous, et il prend les 
 Le Pendu	L'Appeso
 Élite. Pendu par un pied à un clou du ciel, à la place d'une étoile. Il a dit ce qu'il a vu.	Élite. Appeso per un piede a un chiodo del cielo, al posto di una stella. Ha detto ciò che ha visto.
 Tête en bas	A testa in giù
-Aux tours pairs, la moitié de chaque coup revient à celui qui frappe. Aux tours impairs, il prend moitié plus.	Nei turni pari, metà di ogni colpo torna a chi colpisce. Nei turni dispari, subisce metà in più.
+Aux tours pairs, la moitié de chaque coup revient à celui qui frappe. Aux tours impairs, il prend moitié plus.	Nei turni pari, metà di ogni colpo torna a chi colpisce. Nei turni dispari, subisce il 50% di danni in più.
 Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.	Boss. Non mostra mai la stessa faccia. Solo il Gufo vede cosa prepara.
 Lune noire	Luna nera
 Un tour sur trois, seules les Marques la blessent. Ses intentions sont cachées.	Un turno su tre, solo i Marchi la feriscono. Le sue intenzioni sono nascoste.
@@ -190,7 +190,7 @@ Le Préféré	Il Preferito
 Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et ce héros ne le blesse qu'à moitié.	S'invaghisce dell'eroe che l'ha ferito di più nel turno prima: lo colpisce più forte del 50%, e quell'eroe lo ferisce solo a metà.
 Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.	Boss. Quattro facce, una spada di fuoco che gira. Tiene chiuso il Giardino.
 Quatre Faces	Quattro Facce
-Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf se cuirasse, l'Aigle ignore les coups de moins de 9, la Tache prend moitié plus.	Cambia faccia a ogni turno. Il Leone ferisce chi lo colpisce, il Bue si corazza, l'Aquila ignora i colpi sotto 9, la Macchia subisce metà in più.
+Il change de face à chaque tour. Le Lion blesse celui qui le frappe, le Bœuf se cuirasse, l'Aigle ignore les coups de moins de 9, la Tache prend moitié plus.	Cambia faccia a ogni turno. Il Leone ferisce chi lo colpisce, il Bue si corazza, l'Aquila ignora i colpi sotto 9, la Macchia subisce il 50% di danni in più.
 Le Reflet	Il Riflesso
 Plus grand que vous, et debout. Il suit avec un léger retard.	Più grande di voi, e in piedi. Segue con un lieve ritardo.
 Votre image	La vostra immagine
@@ -914,7 +914,7 @@ En secret. Si personne ne se sert, chacun gagne 8 PV. Si un seul se sert, il gag
 Attendre son tour	Aspettare il proprio turno
 Si tout le monde attend, chacun gagne 8 PV.	Se tutti aspettano, ognuno ottiene 8 PV.
 Se servir	Servirsi
-Seul, tu gagnes 30 PV et on saura qui. À plusieurs, vous perdez 5 PV.	Da solo, ottieni 30 PV e si saprà chi. In più, perdete 5 PV.
+Seul, tu gagnes 30 PV et on saura qui. À plusieurs, vous perdez 5 PV.	Da solo, ottieni 30 PV e si saprà chi. Se siete in più d'uno, perdete 5 PV.
 Un guichet vide. Un formulaire de dénonciation, un crayon au bout d'une ficelle.	Uno sportello vuoto. Un modulo di denuncia, una matita appesa a uno spago.
 Chacun écrit en secret qui il croit possédé, ou « Rien à déclarer ». Celui qui est dénoncé 2 fois ou plus reçoit une Malédiction. On voit les comptes, jamais qui.	Ognuno scrive in segreto chi crede posseduto, o «Niente da dichiarare». Chi è denunciato 2 volte o più riceve una Maledizione. Si vedono i conti, mai chi.
 Treize couverts, une nappe trop blanche. Au menu : « Que chacun nourrisse son prochain. »	Tredici coperti, una tovaglia troppo bianca. Nel menù: «Ognuno nutra il suo prossimo.»
@@ -943,7 +943,7 @@ Il ouvre. Ça sent le renfermé et la fête.	Apre. Sa di chiuso e di festa.
 Vide	Vuoto
 Personne ne reçoit rien.	Nessuno riceve nulla.
 Il ouvre. Des mites, un cintre : le reliquaire est vide.	Apre. Tarme, una gruccia: il reliquiario è vuoto.
-Le Couronnement	L'Incoronazione
+Le Couronnement	La Corona
 Sur un coussin, quelque chose de trop beau pour vous. Il ne veut qu'une tête.	Su un cuscino, qualcosa di troppo bello per voi. Vuole una testa sola.
 Désigner qui la reçoit	Designare chi la riceve
 Il choisit une relique insigne parmi trois.	Sceglie una reliquia insigne fra tre.
@@ -1075,10 +1075,10 @@ Un chasseur parti à contresens dévale la pente	Un cacciatore partito al contra
 {0} chasseurs partis à contresens dévalent la pente	{0} cacciatori partiti al contrario ruzzolano giù per il pendio
 Le guide jure que le dahu a les pattes plus courtes d'un côté : « Faut tous tourner dans le même sens. »	La guida giura che il dahu ha le zampe più corte da un lato: «Bisogna girare tutti nello stesso senso.»
 Chacun choisit son sens en secret. Le sens le plus nombreux gagne son choix ; les autres perdent 6 PV. À deux contre deux, il ne se passe rien. On lira le compte, jamais qui.	Ognuno sceglie il senso in segreto. Il senso più numeroso ottiene la sua scelta; gli altri perdono 6 PV. Due contro due, non succede nulla. Si leggerà il conto, mai chi.
-Par la gauche	Da sinistra
+Par la gauche	A sinistra
 S'il l'emporte, chaque chasseur de ce côté améliore deux cartes.	Se vince, ogni cacciatore di questo lato migliora due carte.
 Pris à revers, le dahu tombe dans le sac. Il connaît de très bons coups.	Preso alle spalle, il dahu cade nel sacco. Conosce ottimi colpi.
-Par la droite	Da destra
+Par la droite	A destra
 S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.	Se vince, ogni cacciatore di questo lato ottiene 8 PV e 20 monete.
 Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.	Il dahu si arrende da solo. Ha della tisana, e vi ricompra il sacco.
 La Pilule	La Pillola
@@ -1438,7 +1438,7 @@ De l'encre fraîche : cette nuit, le possédé a retouché une fiche. Une des pi
 Qui a frappé les anges le plus fort depuis la dernière nuit au Carole ?	Chi ha colpito più forte gli angeli dall'ultima notte al Carole?
 Qui a le plus donné aux autres (armure, soins) ?	Chi ha dato di più agli altri (armatura, cure)?
 Qui a laissé le plus d'énergie sur la table ?	Chi ha lasciato più energia sul tavolo?
-Qui a laissé le plus de PV aux anges ?	Chi ha lasciato più PV agli angeli?
+Qui a laissé le plus de PV aux anges ?	Chi ha perso più PV per mano degli angeli?
 Le Tronc	La Cassetta
 Le Garde-Manger	La Dispensa
 L'Établi	Il Banco da Lavoro
@@ -1843,8 +1843,8 @@ Vous avez fait trop de pas : Melchisedec vient à vous.	Avete fatto troppi passi
 Vous avez fait trop de pas : le gardien de la Porte vient à vous.	Avete fatto troppi passi: il guardiano della Porta viene da voi.
 Une élection : la Dîme monte de 1.	Un'elezione: la Decima sale di 1.
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	Nuovo posseduto: ritrova tutti i suoi sabotaggi, ognuno una volta.
-Case faussée	Casella falsata
-Le possédé avait faussé cette case : la Porte a sauté ailleurs.	Il posseduto aveva falsato questa casella: la Porta è saltata altrove.
+Case faussée	Casella truccata
+Le possédé avait faussé cette case : la Porte a sauté ailleurs.	Il posseduto aveva truccato questa casella: la Porta è saltata altrove.
 Les annonces d'avant ne valent plus rien.	Gli annunci di prima non valgono più nulla.
 Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	Un angelo maggiore aspettava su questa casella: il posseduto l'aveva scatenato lì.
 Un ange majeur	Un angelo maggiore
@@ -1893,7 +1893,7 @@ joueur	giocatore
 Il ne jure rien, cette fois.	Stavolta non giura nulla.
 Gâter	Rovinare
 Lâcher un ange majeur	Scatenare un angelo maggiore
-Fausser la Porte	Falsare la Porta
+Fausser la Porte	Truccare la Porta
 Troubler la boule	Intorbidare la sfera
 Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	Un evento vicino (o il Tesoro) diventa un Altare del Sacerdote: il tavolo ci perde dei PV, Melchisedec si rafforza. Non vede nulla.
 Une case voisine devient un mini-boss. La table ne voit rien.	Una casella vicina diventa un mini-boss. Il tavolo non vede nulla.
@@ -1911,7 +1911,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	Un pane spezzato
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec non ha aperto nessun occhio su questo piano: il pane non gli rende nulla.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	Il posseduto non aveva ancora sabotato nessuna casella: il pane non gli rende nulla.
 Tu regagnes {0} PV.	Recuperi {0} PV.
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Ognuno sceglie per sé, in segreto. A chi crede, lui giura una distanza al tavolo, vera una volta su due. Si saprà quanti hanno creduto, mai chi.
+Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Ognuno sceglie per sé, in segreto. Se qualcuno crede in lui, giura al tavolo una distanza, vera una volta su due. Si saprà quanti hanno creduto, mai chi.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Il Paradiso ha {0} piani. Ognuno ha la sua Porta sorvegliata. In cima, Melchisedec.
 Étage {0} sur {1} : {2}.	Piano {0} di {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Davanti alla Porta del piano: {0}. La Notte l'ha nutrito: +{1}% di PV.
@@ -1930,7 +1930,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	Ha avuto il tempo di prepararsi
 {0} On élit un autre Chef. {1} ne vote pas cette fois.	{0} Si elegge un altro Capo. {1} stavolta non vota.
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	Solo per te: la Porta è a {0}. Di' quel che vuoi al tavolo.
 {0} annonce : la Porte est à {1}.	{0} annuncia: la Porta è a {1}.
-Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Questa casella era falsata: la Porta è saltata altrove. Gli annunci di prima non valgono più nulla. {0}
+Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Questa casella era truccata: la Porta è saltata altrove. Gli annunci di prima non valgono più nulla. {0}
 Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	Una corona sola. Chi la porta ottiene {0} PV max, una cura completa, {1} carte migliorate e un pacchetto di carte.
 Le bras de {0}	Il braccio di {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Un ceppo. Chi dà il braccio non ha più energia un turno su due. In cambio, ognuno riceve una reliquia e {0} carte migliorate.
@@ -2020,9 +2020,9 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	Perché pagare cos
 « Mon bicorne vous va mieux qu'à moi. Chef à vie ! Ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle régner. »	«Il mio bicorno sta meglio a voi che a me. Capo a vita! Vi adoreranno. O vi odieranno: è lo stesso, si chiama regnare.»
 « Magnifique. Ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle gouverner. »	«Magnifico. Vi adoreranno. O vi odieranno: è lo stesso, si chiama governare.»
 « Sire ! Gardez le bicorne, il vous va. Et fermez la porte : vous laissez entrer le peuple. »	«Sire! Tenete il bicorno, vi sta bene. E chiudete la porta: fate entrare il popolo.»
-« Complet. J'ai vendu mon bicorne, et il n'y en avait qu'un. »	«Esaurito. Ho venduto il mio bicorno, e ce n'era uno solo.»
+« Complet. J'ai vendu mon bicorne, et il n'y en avait qu'un. »	«Al completo. Ho venduto il mio bicorno, e ce n'era uno solo.»
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	«Siete già Capo. Chiudete la porta uscendo, fate entrare il popolo.»
-« Complet. La couronne est partie. Repassez à l'étage suivant. »	«Esaurito. La corona è andata. Ripassate al prossimo piano.»
+« Complet. La couronne est partie. Repassez à l'étage suivant. »	«Al completo. La corona è andata. Ripassate al prossimo piano.»
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	Sotto la tua porta: «Il vostro posto è stato venduto. La vostra buonuscita d'oro: {0} monete.»
 {0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0} ha pagato {1} monete a Napoleone, che gli ha posato il suo bicorno in testa: eccolo Capo a vita.
 Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	Niente più elezioni: leggerà la sfera fino alla fine della partita. {0} incassa {1} monete di buonuscita d'oro.
@@ -2087,7 +2087,7 @@ LE DERNIER MOT	L'ULTIMA PAROLA
 LE PAILLASSON	LO ZERBINO
 LES YEUX	GLI OCCHI
 Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.	Scommessa vinta: i souvenir sono più rari, e ognuno incassa un extra.
-Objectif réussi. La Dîme te revient.	Obiettivo riuscito. La Decima torna a te.
+Objectif réussi. La Dîme te revient.	Obiettivo riuscito. La Decima è tua.
 Le coffre	Il forziere
 Un coffre. Une relique pour chacun : dites laquelle vous voulez.	Un forziere. Una reliquia per ognuno: dite quale volete.
 Les insignes	Le insegne
@@ -2124,7 +2124,7 @@ La table inflige {0}.	Il tavolo infligge {0}.
 {0} : {1} cartes dans le même tour.	{0}: {1} carte nello stesso turno.
 {0} anges achevés.	{0} angeli finiti.
 {0} ange achevé.	{0} angelo finito.
-{0} PV laissés aux anges.	{0} PV lasciati agli angeli.
+{0} PV laissés aux anges.	{0} PV persi per mano degli angeli.
 La table : {0} dégâts en un seul tour.	Il tavolo: {0} danni in un solo turno.
 {0} : {1}, place achetée au Diable.	{0}: {1}, posto comprato dal Diavolo.
 {0} : {1}, {2} délivrances avant lui.	{0}: {1}, {2} liberazioni prima di lui.
@@ -2176,7 +2176,7 @@ Bouchée	Boccone
 Avale-la : +1 énergie, +1 Ventre, et ton familier gagne 2 Morsure. Mue.	Ingoialo: +1 energia, +1 Ventre, e il tuo famiglio ottiene 2 Morso. Muta.
 Salive	Saliva
 {0} dégâts et {1} Brûlures, puis Gobe la cible.	{0} danni e {1} Bruciature, poi Inghiotti il bersaglio.
-Crochet	Uncino
+Crochet	Dente Velenoso
 {0} dégâts, +3 par point de Ventre.	{0} danni, +3 per punto di Ventre.
 Gueule Béante	Fauci Spalancate
 Gobe TOUS les anges. Pioche {1}. Mue.	Inghiotti TUTTI gli angeli. Pesca {1}. Muta.
@@ -2452,7 +2452,7 @@ Les Dents Longues	I Denti Lunghi
 Au début de ton tour, gagne {p} Croc.	All'inizio del tuo turno, ottieni {p} Zanna.
 Redevenir Loup	Ridiventare Lupo
 À l'Affût	In Agguato
-À l'Œil	A Sbafo
+À l'Œil	Tenere d'Occhio
 Mordiller	Mordicchiare
 Mords la cible {0} fois.	Mordi il bersaglio {0} [volta|volte].
 Pas Bouger !	Fermo Lì!
@@ -2585,7 +2585,7 @@ Faux-Fuyant	Scappatoia
 Coin de Pêche	Angolo di Pesca
 Repêche la carte la plus chère de ta défausse : elle coûte 0 ce tour. Mue.	Ripesca la carta più cara dai tuoi scarti: costa 0 in questo turno. Muta.
 Poisson d'Avril	Pesce d'Aprile
-Croc-en-Jambe	Sgambetto
+Croc-en-Jambe	Morso alla Caviglia
 {0} dégâts. Mords la cible. Affaibli 1.	{0} danni. Mordi il bersaglio. Indebolito 1.
 Battue	Battuta di Caccia
 {0} dégâts à TOUS les anges, le double sur ta Proie.	{0} danni a TUTTI gli angeli, il doppio alla tua Preda.
@@ -2880,7 +2880,7 @@ Ce tour-ci, les coups qu'il reçoit font double dégâts. Quelqu'un, à la table
 Ce tour-ci, les coups qu'il reçoit font {0} % de dégâts en plus. Quelqu'un, à la table, l'a voulu.	In questo turno, i colpi che riceve fanno il {0}% di danni in più. Qualcuno, al tavolo, l'ha voluto.
 Il ne joue aucune carte et ne reçoit aucun coup, encore {0} tours si personne ne le libère.	Non gioca carte e non riceve colpi, ancora {0} turni se nessuno lo libera.
 Il ne joue aucune carte et ne reçoit aucun coup, encore {0} tour si personne ne le libère.	Non gioca carte e non riceve colpi, ancora {0} turno se nessuno lo libera.
-Bouchées avalées depuis le début de la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	Bocconi ingoiati dall'inizio della partita ({0} al massimo). Uncino e Il Boa colpiscono più forte grazie a lui.
+Bouchées avalées depuis le début de la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	Bocconi ingoiati dall'inizio della partita ({0} al massimo). Dente Velenoso e Il Boa colpiscono più forte grazie a lui.
 Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore {0} combats, celui-ci compris.	A ogni turno, la sua prima carta viene giocata due volte, e così il primo colpo d'angelo ricevuto. Ancora {0} combattimenti, questo compreso.
 Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore {0} combat, celui-ci compris.	A ogni turno, la sua prima carta viene giocata due volte, e così il primo colpo d'angelo ricevuto. Ancora {0} combattimento, questo compreso.
 Il aura {0} énergie de moins au prochain tour.	Avrà {0} energia in meno al prossimo turno.
@@ -2948,7 +2948,7 @@ La prise cède : {0} est libre, et il peut jouer.	La presa cede e libera {0}, ch
 Une corde manque : chaque héros a 1 énergie de moins.	Manca una corda: ogni eroe ha 1 energia in meno.
 Tous ses yeux sont fermés	Tutti i suoi occhi sono chiusi
 À l'envers : la moitié de chaque coup vous revient	Capovolto: metà di ogni colpo vi torna indietro
-À l'endroit : il prend moitié plus	Dritto: subisce metà in più
+À l'endroit : il prend moitié plus	Dritto: subisce il 50% di danni in più
 Lune noire : les Attaques ne lui font rien	Luna nera: gli Attacchi non le fanno nulla
 Pleine lune (lune noire au prochain tour)	Luna piena (luna nera al prossimo turno)
 Pleine lune	Luna piena
@@ -2956,7 +2956,7 @@ Les Attaques coûtent 1 de plus	Gli Attacchi costano 1 in più
 Les Parades coûtent 1 de plus	Le Parate costano 1 in più
 Face du Lion : il blesse celui qui le frappe	Faccia del Leone: ferisce chi lo colpisce
 Face du Bœuf : il s'est cuirassé	Faccia del Bue: si è corazzato
-La Tache : il prend moitié plus	La Macchia: subisce metà in più
+La Tache : il prend moitié plus	La Macchia: subisce il 50% di danni in più
 Il n'a plus de modèle	Non ha più un modello
 Réveillé	Sveglio
 Dort	Dorme
@@ -3089,7 +3089,7 @@ Bagage {0} carte {1}	Bagaglio {0} carta {1}
 
 # CombatScreen.Changes.cs
 Son jeu ne change pas.	Il suo mazzo non cambia.
-Laissée dans la nuée.	Lasciata nella nube.
+Laissée dans la nuée.	Lasciata nella nuvola.
 Une carte morte.	Una carta morta.
 Nouvelle carte.	Nuova carta.
 Améliorée.	Migliorata.
@@ -3518,7 +3518,7 @@ PAS LA TAUPE !	NON LA TALPA!
 BONK !	BONK!
 au fez	col fez
 à l'auréole	con l'aureola
-couronné	incoronato
+couronné	con la corona
 au chapeau d'alu	col cappello di stagnola
 à hélice	con l'elica
 aux lunettes noires	con gli occhiali neri
@@ -3533,8 +3533,8 @@ CRAAAC !	CRAAAC!
 TROP LENT	TROPPO LENTO
 C'ÉTAIT TOI !	ERI TU!
 Bouge. Lequel n'est pas toi ?	Muoviti. Quale non sei tu?
-{0} balles	{0} proiettili
-{0} balle	{0} proiettile
+{0} balles	{0} tiri
+{0} balle	{0} tiro
 miroir {0} / 5	specchio {0} / 5
 Qui venait juste après le spectre {0} ?	Chi veniva subito dopo lo spettro {0}?
 
@@ -3782,7 +3782,7 @@ ATTENDS…	ASPETTA…
 REPRENDRE MON TOUR	RIPRENDERE IL TURNO
 Bonus de Melchisedec	Bonus di Melchisedec
 Tes bonus	I tuoi bonus
-Tu tiens Melchisedec.	Hai in mano Melchisedec.
+Tu tiens Melchisedec.	Guidi Melchisedec.
 Les Restes jouent. Ils voient ce que tu as annoncé.	Giocano i Resti. Vedono ciò che hai annunciato.
 Consigne de Melchisedec	Consegna di Melchisedec
 Il choisit	Sceglie
@@ -3815,7 +3815,7 @@ Dès que ses PV tombent à {0} ou moins, l'ange est saisi : il tombe tout de sui
 À {0} PV ou moins, ta Gueule peut avaler cet ange tout rond.	A {0} PV o meno, le tue Fauci possono ingoiare questo angelo intero.
 Intention {0}	Intenzione {0}
 <size=85%>lié à {0}</size>	<size=85%>legato a {0}</size>
-{0}\n<size=12>TENU PAR {1}</size>	{0}\n<size=12>TENUTO DA {1}</size>
+{0}\n<size=12>TENU PAR {1}</size>	{0}\n<size=12>GUIDATO DA {1}</size>
 FIN DU TOUR {0}	FINE DEL TURNO {0}
 TES BONUS  ·  {0}	I TUOI BONUS  ·  {0}
 {0} Pose tes cartes sur les Restes, puis « J'ai parlé ».	{0} Posa le tue carte sui Resti, poi «Ho parlato».
@@ -3980,10 +3980,10 @@ LE POSSÉDÉ PEUT ENCORE DÉPLACER LA PORTE, UNE FOIS	IL POSSEDUTO PUÒ ANCORA S
 <s>LE POSSÉDÉ PEUT ENCORE DÉPLACER LA PORTE</s>   <i><size=90%>c'est fait</size></i>	<s>IL POSSEDUTO PUÒ ANCORA SPOSTARE LA PORTA</s>   <i><size=90%>già fatto</size></i>
 Plateau	Tabellone
 Région	Regione
-FAUSSÉE	FALSATA
+FAUSSÉE	TRUCCATA
  La table ne voit pas encore cette case : toi seul sais ce qu'il y a dessous.	 Il tavolo non vede ancora questa casella: solo tu sai cosa c'è sotto.
  Tu la vois parce que tu es le Chef : le reste de la table, non. Dis-leur ce que tu veux.	 La vedi perché sei il Capo: il resto del tavolo no. Di' loro ciò che vuoi.
- Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Hai falsato questa casella: se il tavolo ci entra, la Porta salta altrove sulla mappa.
+ Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Hai truccato questa casella: se il tavolo ci entra, la Porta salta altrove sulla mappa.
 ICI	QUI
 Éveil	Risveglio
 ÉVEIL DES ANGES	RISVEGLIO ANGELI
@@ -4038,13 +4038,13 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	spunta un annuncio: 
 Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Passo {0}  ·  {1}: la Porta è a {2} [passo|passi]{3}
 La Longue-Vue : {0}	Il Cannocchiale: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Spunta un annuncio: le caselle a quella distanza si illuminano. Spuntane due per incrociarli.\n{0}
-Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Il posseduto ha tre sabotaggi di caselle, una volta ciascuno (rovinare un evento, scatenare un angelo maggiore, falsare la Porta), e può intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
+Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Il posseduto ha tre sabotaggi di caselle, una volta ciascuno (rovinare un evento, scatenare un angelo maggiore, truccare la Porta), e può intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	IL POSSEDUTO  ·  ANCORA {0} SABOTAGGI NELLA PARTITA
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	IL POSSEDUTO  ·  ANCORA {0} SABOTAGGIO NELLA PARTITA
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  clicca una casella cerchiata di viola, o la sua direzione
 encore {0} fois	ancora {0} [volta|volte]
  C'est gratuit. Il te reste {0} fois.	 È gratis. Usi rimasti: {0}.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Oltre ai suoi tre occhi, il posseduto ha quattro sabotaggi: rovinare un evento, scatenare un angelo maggiore, falsare la Porta (una volta ciascuno), e intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Oltre ai suoi tre occhi, il posseduto ha quattro sabotaggi: rovinare un evento, scatenare un angelo maggiore, truccare la Porta (una volta ciascuno), e intorbidare la sfera {0} [volta|volte]. Non si sa mai quale sia andato. Un nuovo posseduto li ritrova tutti.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	Il posseduto non l'ha ancora fatto. Una sola volta, durante il voto della direzione, manda la Porta lontano da qui, su una casella mai vista. Gli annunci non valgono più niente, e si elegge un nuovo Capo. Nessuno sa chi è stato.
 {0} (traversée)	{0} (attraversata)
  La table, elle, croit voir : {0}.	 Il tavolo, invece, crede di vedere: {0}.
@@ -4467,7 +4467,7 @@ La Suite présidentielle	La Suite presidenziale
 TU ES CHEF DE L'ÉTAGE	SEI CAPO DEL PIANO
 TA COURONNE EST VENDUE	LA TUA CORONA È VENDUTA
 TU ES DÉJÀ CHEF	SEI GIÀ CAPO
-COMPLET	ESAURITO
+COMPLET	COMPLETO
 Tu es Chef à vie : plus d'élection ni de Conclave jusqu'à la fin de la partie, et tu portes son bicorne. En revenant sur la carte, toute la table le saura.	Sei Capo a vita: niente più elezioni né Conclavi fino alla fine della partita, e porti il suo bicorno. Tornando sulla mappa, tutto il tavolo lo saprà.
 Tu es Chef à vie. Personne ne peut plus acheter ta place.	Sei Capo a vita. Nessuno può più comprare il tuo posto.
 Napoléon a vendu son bicorne : il y a un Chef à vie, et plus rien à acheter ici de toute la partie.	Napoleone ha venduto il suo bicorno: c'è un Capo a vita, e qui non c'è più niente da comprare per tutta la partita.
@@ -4593,7 +4593,7 @@ aux {0}	a {0}
 à la {0}	a {0}
 toi {0}, rendu {1}	tu {0}, reso {1}
 {0} {1}, rendu {2}	{0} {1}, reso {2}
-Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Sangue versato dalle proprie carte: {0}. I colpi degli angeli, quelli, non vengono mai resi.
+Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Sangue versato dalle proprie carte: {0}. Ciò che tolgono gli angeli non viene mai restituito.
 COMBAT N° {0}	SCONTRO N. {0}
 La Taupe a glissé une piste {0}.	La Talpa ha passato una pista {0}.
 
@@ -4816,10 +4816,10 @@ Chef à vie	Capo a vita
 Celui qui a payé Napoléon. Il porte son bicorne et reste Chef jusqu'à la fin de la partie : il n'y a plus d'élection. S'il tarde, la boule parle à sa place, et dit vrai.	Chi ha pagato Napoleone. Porta il suo bicorno e resta Capo fino alla fine della partita: niente più elezioni. Se tarda, la sfera parla al posto suo, e dice il vero.
 Au Carole Hotel, glisse des pièces sous la porte d'un autre. La table saura qui a reçu combien, jamais de qui.	Al Carole Hotel, fai scivolare delle monete sotto la porta di un altro. Il tavolo saprà chi ha ricevuto quanto, mai da chi.
 Ses coups font {0} % de dégâts en moins. Le chiffre donne le nombre de tours.	I suoi colpi fanno il {0}% di danni in meno. Il numero indica i turni.
-1 point par Bouchée avalée, gardé toute la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	1 punto per ogni Boccone ingoiato, conservato per tutta la partita (massimo {0}). Uncino e Il Boa colpiscono più forte con lui.
+1 point par Bouchée avalée, gardé toute la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	1 punto per ogni Boccone ingoiato, conservato per tutta la partita (massimo {0}). Dente Velenoso e Il Boa colpiscono più forte con lui.
 Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	Dopo {0} utilizzi, la carta si migliora da sola per la partita. Il contatore è nell'angolo della sua immagine.
 {0} Mention du bazar de Salem, pour toute la partie.	{0} Timbro del bazar di Salem, per tutta la partita.
-« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	«Forgia 3»: La Spada ottiene 3 danni per il combattimento. Se non l'hai, arriva nella tua mano. La Forgia non supera {0}: a quel punto «La Corazza» arriva nella sua mano.
+« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	«Forgia 3»: La Spada ottiene 3 danni per il combattimento. Se non l'hai, arriva nella tua mano. La Forgia non supera {0}: a quel punto «La Corazza» arriva nella tua mano.
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	«Forgia 3»: La Spada ottiene 3 danni per il combattimento. Se non l'hai, arriva nella tua mano. A Forgia {0}, indossa la corazza. La Forgia non supera {1}.
 L'épée du Crapaud coûte 2 énergie et fait {0} dégâts. Elle reste en main, et chaque Forge la renforce.	La spada del Rospo costa 2 energia e fa {0} danni. Resta in mano, e ogni Forgia la rafforza.
 Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	Disperso nelle Backrooms. Per {0} combattimenti, a ogni turno, la sua prima carta viene giocata due volte, e anche il primo colpo d'angelo ricevuto.
@@ -5891,7 +5891,7 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 
 # Textes du 24 décembre
 {0} est Chef.	{0} è il Capo.
-{0} : {1} PV laissés aux anges.	{0}: {1} PV lasciati agli angeli.
+{0} : {1} PV laissés aux anges.	{0}: {1} PV persi per mano degli angeli.
 {0} : {1} dégâts en tout.	{0}: {1} danni in tutto.
 {0} subit {1} ({2} parés).	{0} subisce {1} ({2} [parato|parati]).
 {0} frappe {1} : {2} ({3} parés).	{0} colpisce {1}: {2} ({3} [parato|parati]).
@@ -5908,7 +5908,7 @@ Prêtre pour toujours	Sacerdote per sempre
 Quelle carte oublier ?	Quale carta dimenticare?
 Une amélioration offerte	Un miglioramento in omaggio
 Combat	Scontro
-Nuée	Sciame
+Nuée	Nuvola
 DÉPART	PARTENZA
 ENCHAÎNEMENT ×5	SEQUENZA ×5
 Change de forme, puis {0} dégâts à TOUS les anges.	Cambia forma, poi {0} danni a TUTTI gli angeli.
@@ -5963,7 +5963,7 @@ dégâts d'un seul geste	danni con un solo gesto
 cartes dans le même tour	carte nello stesso turno
 anges achevés	angeli finiti
 ange achevé	angelo finito
-PV laissés aux anges	PV lasciati agli angeli
+PV laissés aux anges	PV persi per mano degli angeli
 place achetée au Diable, celle de {0}	posto comprato dal Diavolo, quello di {0}
 places vendues par le Diable, la dernière à lui	posti venduti dal Diavolo, l'ultimo a lui
 Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	Tu sei sacerdote per sempre,\nsecondo l'ordine di Melchisedec.

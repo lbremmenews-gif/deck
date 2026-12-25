@@ -202,7 +202,7 @@ On a retiré les cordes, proprement. Elle joue quand même.	Man hat ihr die Sait
 Corde manquante	Fehlende Saite
 Tant qu'elle est debout, chaque héros a 1 énergie de moins. Elle ne frappe presque jamais.	Solange sie steht, hat jeder Held 1 Energie weniger. Sie schlägt fast nie zu.
 Prise dans le verre depuis toujours. Elle n'attend qu'un choc.	Seit jeher im Glas gefangen. Sie wartet nur auf einen Stoß.
-Éclat	Splitter
+Éclat	Explosion
 En mourant, elle éclate sur toute la table et sur les autres anges. Choisissez le moment.	Stirbt sie, zerspringt sie über den ganzen Tisch und die anderen Engel. Wählt den Moment.
 Le Guetteur	Der Späher
 Un Delta de la Vigie, posé sur le verre comme une mouette, tourné vers le bas.	Ein Delta der Warte, wie eine Möwe auf dem Glas, den Blick nach unten.
@@ -267,7 +267,7 @@ L'Écho	Das Echo
 Les Glaneurs	Die Ährenleser
 Le Rappel	Der Sammelruf
 La Moisson	Die Ernte
-Les Veilleurs	Die Wächter
+Les Veilleurs	Die Nachtwachen
 L'Écluse	Die Schleuse
 Les Luminaires	Die Leuchter
 Les Jardiniers	Die Gärtner
@@ -946,7 +946,7 @@ Il ouvre. Ça sent le renfermé et la fête.	Er öffnet. Es riecht muffig und na
 Vide	Leer
 Personne ne reçoit rien.	Niemand erhält etwas.
 Il ouvre. Des mites, un cintre : le reliquaire est vide.	Er öffnet. Motten, ein Kleiderbügel: Der Schrein ist leer.
-Le Couronnement	Die Krönung
+Le Couronnement	Die Krone
 Sur un coussin, quelque chose de trop beau pour vous. Il ne veut qu'une tête.	Auf einem Kissen liegt etwas, das zu schön für euch ist. Es will nur einen Kopf.
 Désigner qui la reçoit	Bestimmen, wer es erhält
 Il choisit une relique insigne parmi trois.	Er wählt ein erhabenes Relikt aus dreien.
@@ -1440,7 +1440,7 @@ De l'encre fraîche : cette nuit, le possédé a retouché une fiche. Une des pi
 Qui a frappé les anges le plus fort depuis la dernière nuit au Carole ?	Wer hat seit der letzten Nacht im Carole die Engel am härtesten getroffen?
 Qui a le plus donné aux autres (armure, soins) ?	Wer hat den anderen am meisten gegeben (Rüstung, Heilung)?
 Qui a laissé le plus d'énergie sur la table ?	Wer hat die meiste Energie ungenutzt gelassen?
-Qui a laissé le plus de PV aux anges ?	Wer hat den Engeln die meisten LP gelassen?
+Qui a laissé le plus de PV aux anges ?	Wer hat die meisten LP an die Engel verloren?
 Le Tronc	Der Opferstock
 Le Garde-Manger	Die Vorratskammer
 L'Établi	Die Werkbank
@@ -1845,8 +1845,8 @@ Vous avez fait trop de pas : Melchisedec vient à vous.	Ihr seid zu viele Schrit
 Vous avez fait trop de pas : le gardien de la Porte vient à vous.	Ihr seid zu viele Schritte gegangen: Der Wächter der Tür kommt zu euch.
 Une élection : la Dîme monte de 1.	Eine Wahl: Der Zehnt steigt um 1.
 Nouveau possédé : il retrouve tous ses sabotages, chacun une fois.	Neuer Besessener: Er erhält alle Sabotagen zurück, jede einmal.
-Case faussée	Gefälschtes Feld
-Le possédé avait faussé cette case : la Porte a sauté ailleurs.	Der Besessene hatte dieses Feld gefälscht: Die Tür ist woandershin gesprungen.
+Case faussée	Manipuliertes Feld
+Le possédé avait faussé cette case : la Porte a sauté ailleurs.	Der Besessene hatte dieses Feld manipuliert: Die Tür ist woandershin gesprungen.
 Les annonces d'avant ne valent plus rien.	Frühere Ansagen gelten nicht mehr.
 Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	Ein höherer Engel wartete auf diesem Feld: Der Besessene hatte ihn dort losgelassen.
 Un ange majeur	Ein höherer Engel
@@ -1895,7 +1895,7 @@ joueur	Spieler
 Il ne jure rien, cette fois.	Diesmal schwört er nichts.
 Gâter	Verderben
 Lâcher un ange majeur	Einen höheren Engel loslassen
-Fausser la Porte	Die Tür fälschen
+Fausser la Porte	Die Tür manipulieren
 Troubler la boule	Die Kugel trüben
 Un événement voisin (ou le Trésor) devient un Autel du Prêtre : la table y perd des PV, Melchisedec se renforce. Elle ne voit rien.	Ein benachbartes Ereignis (oder der Schatz) wird zum Altar des Priesters: Der Tisch verliert dort LP, Melchisedec wird stärker. Er merkt nichts.
 Une case voisine devient un mini-boss. La table ne voit rien.	Ein Nachbarfeld wird zum Zwischenboss. Der Tisch merkt nichts.
@@ -1931,7 +1931,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	Er hatte Zeit, sich vorzubereit
 {0} On élit un autre Chef. {1} ne vote pas cette fois.	{0} Ein anderer Anführer wird gewählt. {1} stimmt diesmal nicht ab.
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	Nur für dich: Entfernung zur Tür: {0}. Sag dem Tisch, was du willst.
 {0} annonce : la Porte est à {1}.	{0} verkündet: Entfernung zur Tür: {1}.
-Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Dieses Feld war gefälscht: Die Tür ist woandershin gesprungen. Frühere Ansagen gelten nicht mehr. {0}
+Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Dieses Feld war manipuliert: Die Tür ist woandershin gesprungen. Frühere Ansagen gelten nicht mehr. {0}
 Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	Nur eine Krone. Wer sie trägt, erhält {0} max. LP, volle Heilung, {1} verbesserte Karten und ein Kartenpaket.
 Le bras de {0}	Der Arm von {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Ein Hackklotz. Wer seinen Arm gibt, hat jeden zweiten Zug keine Energie. Dafür erhält jeder ein Relikt und {0} verbesserte Karten.
@@ -2021,9 +2021,9 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	Warum so viel zahl
 « Mon bicorne vous va mieux qu'à moi. Chef à vie ! Ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle régner. »	„Mein Zweispitz steht Ihnen besser als mir. Anführer auf Lebenszeit! Man wird Sie lieben. Oder hassen: egal, das nennt sich Herrschen.“
 « Magnifique. Ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle gouverner. »	„Prachtvoll. Man wird Sie lieben. Oder hassen: egal, das nennt sich Regieren.“
 « Sire ! Gardez le bicorne, il vous va. Et fermez la porte : vous laissez entrer le peuple. »	„Sire! Behalten Sie den Zweispitz, er steht Ihnen. Und machen Sie die Tür zu: Sie lassen das Volk herein.“
-« Complet. J'ai vendu mon bicorne, et il n'y en avait qu'un. »	„Ausverkauft. Mein Zweispitz ist weg, und es gab nur einen.“
+« Complet. J'ai vendu mon bicorne, et il n'y en avait qu'un. »	„Alles belegt. Mein Zweispitz ist verkauft, und es gab nur einen.“
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	„Sie sind schon Anführer. Schließen Sie beim Gehen die Tür, Sie lassen das Volk herein.“
-« Complet. La couronne est partie. Repassez à l'étage suivant. »	„Ausverkauft. Die Krone ist weg. Kommen Sie im nächsten Stockwerk wieder.“
+« Complet. La couronne est partie. Repassez à l'étage suivant. »	„Alles belegt. Die Krone ist weg. Kommen Sie im nächsten Stockwerk wieder.“
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	Unter deiner Tür: „Ihr Posten wurde verkauft. Ihre Abfindung: {0} Münzen.“
 {0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0} hat Napoleon {1} Münzen gezahlt und trägt nun dessen Zweispitz: Anführer auf Lebenszeit.
 Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	Es gibt keine Wahl mehr: Er liest die Kugel bis zum Ende des Spiels. {0} erhält {1} Münzen Abfindung.
@@ -2128,7 +2128,7 @@ La table inflige {0}.	Der Tisch verursacht {0}.
 {0} : {1} cartes dans le même tour.	{0}: {1} Karten in einem Zug.
 {0} anges achevés.	{0} Engel erledigt.
 {0} ange achevé.	{0} Engel erledigt.
-{0} PV laissés aux anges.	{0} LP den Engeln überlassen.
+{0} PV laissés aux anges.	{0} LP an die Engel verloren.
 La table : {0} dégâts en un seul tour.	Der Tisch: {0} Schaden in einem einzigen Zug.
 {0} : {1}, place achetée au Diable.	{0}: {1}, Platz beim Teufel gekauft.
 {0} : {1}, {2} délivrances avant lui.	{0}: {1}, {2} Erlösungen vor ihm.
@@ -2457,7 +2457,7 @@ Les Dents Longues	Lange Zähne
 Au début de ton tour, gagne {p} Croc.	Erhalte zu Beginn deines Zuges {p} Fangzahn.
 Redevenir Loup	Wieder Wolf werden
 À l'Affût	Auf der Lauer
-À l'Œil	Für umme
+À l'Œil	Im Auge behalten
 Mordiller	Knabbern
 Mords la cible {0} fois.	Beiße das Ziel {0}-mal.
 Pas Bouger !	Platz!
@@ -2590,7 +2590,7 @@ Faux-Fuyant	Ausflucht
 Coin de Pêche	Angelplatz
 Repêche la carte la plus chère de ta défausse : elle coûte 0 ce tour. Mue.	Fische die teuerste Karte aus deinem Ablagestapel: Sie kostet in diesem Zug 0. Häutung.
 Poisson d'Avril	Aprilscherz
-Croc-en-Jambe	Beinstellen
+Croc-en-Jambe	Wadenbeißer
 {0} dégâts. Mords la cible. Affaibli 1.	{0} Schaden. Beiße das Ziel. Geschwächt 1.
 Battue	Treibjagd
 {0} dégâts à TOUS les anges, le double sur ta Proie.	{0} Schaden an ALLEN Engeln, das Doppelte an deiner Beute.
@@ -2853,7 +2853,7 @@ Isolé	Isoliert
 Au prochain tour, il sera séparé de ses alliés.	Im nächsten Zug wird er von seinen Verbündeten getrennt.
 Engourdi	Gelähmt
 Main courte	Kurze Hand
-Cuirasse	Panzer
+Cuirasse	Harnisch
 Forge	Schmiede
 Le prochain coup d'ange sur lui passe à côté.	Der nächste Engelsschlag auf ihn geht daneben.
 Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.	In diesem Zug fängt er die Schläge der Engel für den geschützten Verbündeten ab.
@@ -3884,7 +3884,7 @@ SUD	SÜD
 OUEST	WEST
 Le départ	Der Start
 Combat d'élite	Elitekampf
-Nuée	Schwarm
+Nuée	Wolke
 Coffre	Truhe
 Gardien	Wächter
 Zone secrète	Geheimzone
@@ -4000,10 +4000,10 @@ LE POSSÉDÉ PEUT ENCORE DÉPLACER LA PORTE, UNE FOIS	DER BESESSENE KANN DIE TÜ
 <s>LE POSSÉDÉ PEUT ENCORE DÉPLACER LA PORTE</s>   <i><size=90%>c'est fait</size></i>	<s>DER BESESSENE KANN DIE TÜR NOCH VERSETZEN</s>   <i><size=90%>schon geschehen</size></i>
 Plateau	Spielbrett
 Région	Region
-FAUSSÉE	GEFÄLSCHT
+FAUSSÉE	MANIPULIERT
  La table ne voit pas encore cette case : toi seul sais ce qu'il y a dessous.	 Der Tisch sieht dieses Feld noch nicht: Nur du weißt, was darunter liegt.
  Tu la vois parce que tu es le Chef : le reste de la table, non. Dis-leur ce que tu veux.	 Du siehst es, weil du der Anführer bist: der Rest des Tisches nicht. Sag ihnen, was du willst.
- Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Du hast dieses Feld gefälscht: Betritt es der Tisch, springt die Tür an eine andere Stelle der Karte.
+ Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.	 Du hast dieses Feld manipuliert: Betritt es der Tisch, springt die Tür an eine andere Stelle der Karte.
 Ici	Hier
 ICI	HIER
 Éveil	Erwachen
@@ -4059,13 +4059,13 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	hake eine Ansage an:
 Pas {0}  ·  {1} : la Porte est à {2} pas{3}	Schritt {0}  ·  {1}: noch {2} [Schritt|Schritte] bis zur Tür{3}
 La Longue-Vue : {0}	Das Fernrohr: {0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	Hake eine Ansage an: Die Felder in dieser Entfernung leuchten auf. Hake zwei an, um sie abzugleichen.\n{0}
-Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Der Besessene hat drei Feld-Sabotagen, jede einmal (ein Ereignis verderben, einen höheren Engel loslassen, die Tür fälschen), und kann die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
+Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Der Besessene hat drei Feld-Sabotagen, jede einmal (ein Ereignis verderben, einen höheren Engel loslassen, die Tür manipulieren), und kann die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	DER BESESSENE  ·  NOCH {0} SABOTAGEN IM SPIEL
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	DER BESESSENE  ·  NOCH {0} SABOTAGE IM SPIEL
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  klicke ein violett umrandetes Feld an oder seine Richtung
 encore {0} fois	noch {0}-mal
  C'est gratuit. Il te reste {0} fois.	 Das ist gratis. Dir bleiben {0} Mal.
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Neben seinen drei Augen hat der Besessene vier Sabotagen: ein Ereignis verderben, einen höheren Engel loslassen, die Tür fälschen (jede einmal) und die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	Neben seinen drei Augen hat der Besessene vier Sabotagen: ein Ereignis verderben, einen höheren Engel loslassen, die Tür manipulieren (jede einmal) und die Kugel {0}-mal trüben. Man weiß nie, welche verbraucht ist. Ein neuer Besessener erhält alle zurück.
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	Der Besessene hat es noch nicht getan. Ein einziges Mal, während der Abstimmung über die Richtung, schickt er die Tür weit weg auf ein nie gesehenes Feld. Die Ansagen gelten nichts mehr, und ein neuer Anführer wird gewählt. Niemand weiß, wer es war.
 {0} (traversée)	{0} (durchquert)
  La table, elle, croit voir : {0}.	 Der Tisch dagegen glaubt zu sehen: {0}.
@@ -4495,7 +4495,7 @@ La Suite présidentielle	Die Präsidentensuite
 TU ES CHEF DE L'ÉTAGE	DU BIST ANFÜHRER DES STOCKWERKS
 TA COURONNE EST VENDUE	DEINE KRONE IST VERKAUFT
 TU ES DÉJÀ CHEF	DU BIST SCHON ANFÜHRER
-COMPLET	AUSVERKAUFT
+COMPLET	BELEGT
 Tu es Chef à vie : plus d'élection ni de Conclave jusqu'à la fin de la partie, et tu portes son bicorne. En revenant sur la carte, toute la table le saura.	Du bist Anführer auf Lebenszeit: keine Wahl und kein Konklave mehr bis zum Spielende, und du trägst seinen Zweispitz. Zurück auf der Karte erfährt es der ganze Tisch.
 Tu es Chef à vie. Personne ne peut plus acheter ta place.	Du bist Anführer auf Lebenszeit. Niemand kann deinen Platz mehr kaufen.
 Napoléon a vendu son bicorne : il y a un Chef à vie, et plus rien à acheter ici de toute la partie.	Napoleon hat seinen Zweispitz verkauft: Es gibt einen Anführer auf Lebenszeit, und hier gibt es das ganze Spiel über nichts mehr zu kaufen.
@@ -4623,7 +4623,7 @@ aux {0}	an {0}
 à la {0}	an {0}
 toi {0}, rendu {1}	du {0}, zurück {1}
 {0} {1}, rendu {2}	{0} {1}, zurück {2}
-Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Blut, das die eigenen Karten kosteten: {0}. Die Schläge der Engel dagegen werden nie zurückgegeben.
+Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	Blut, das die eigenen Karten kosteten: {0}. Was die Engel nehmen, wird dagegen nie zurückgegeben.
 COMBAT N° {0}	KAMPF NR. {0}
 La Taupe a glissé une piste {0}.	Der Maulwurf hat eine Spur weitergegeben, {0}.
 
@@ -5943,7 +5943,7 @@ SE RÉVÉLER	ENTHÜLLUNG
 PV PERDUS	VERLUST
 EST	OST
 {0} est Chef.	{0} ist Anführer.
-{0} : {1} PV laissés aux anges.	{0}: {1} LP den Engeln überlassen.
+{0} : {1} PV laissés aux anges.	{0}: {1} LP an die Engel verloren.
 {0} : {1} dégâts en tout.	{0}: {1} Schaden insgesamt.
 {0} subit {1} ({2} parés).	{0} erleidet {1} ({2} abgewehrt).
 {0} frappe {1} : {2} ({3} parés).	{0} trifft {1}: {2} ({3} abgewehrt).
@@ -6028,7 +6028,7 @@ dégâts d'un seul geste	Schaden mit einer Bewegung
 cartes dans le même tour	Karten in einem Zug
 anges achevés	Engel erledigt
 ange achevé	Engel erledigt
-PV laissés aux anges	LP den Engeln überlassen
+PV laissés aux anges	LP an die Engel verloren
 place achetée au Diable, celle de {0}	Platz vom Teufel gekauft, der von {0}
 places vendues par le Diable, la dernière à lui	vom Teufel verkaufte Plätze, der letzte an ihn
 Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	Du bist Priester in Ewigkeit\nnach der Ordnung Melchisedecs.
@@ -6760,7 +6760,7 @@ Ta bande est brouillée. Les autres ont vu l'image.	Dein Band ist gestört. Die 
 Ta bande saute : tu as peut-être mal vu.	Dein Band springt: Vielleicht hast du dich versehen.
 Clique ta réponse. La plus montrée compte.	Klicke deine Antwort an. Die meistgezeigte zählt.
 C'était bien cette image.	Es war wirklich dieses Bild.
-Le téléphone sonne…	Das Telefon klingelt…
+Le téléphone sonne…	Das Telefon klingelt …
 JUSTE !	RICHTIG!
 PAS D'ACCORD !	KEINE EINIGUNG!
 FAUX !	FALSCH!
@@ -7690,7 +7690,7 @@ Un œil de Melchisedec se rouvre. 	Ein Auge Melchisedecs öffnet sich wieder.
 Pièce 	Münze 
  PAS	 SCHRITTE
  Tu peux encore changer.	 Du kannst es noch ändern.
-Éclat 	Splitter 
+Éclat 	Explosion 
 Région 	Region 
 Héros 	Helden 
 Épingler 	Anstecken 

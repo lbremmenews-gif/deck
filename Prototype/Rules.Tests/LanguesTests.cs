@@ -253,7 +253,7 @@ namespace Deck.Rules.Tests
         [InlineData("de", "Le Rat joue La Braise sur La Lune.", "„Die Glut“. Ziel: Der Mond.")]
         [InlineData("de", "La Main de Dieu replie l'Index. Son coup est annulé.", "krümmt den Zeigefinger.")]
         [InlineData("ru", "Le Crapaud : 1258 dégâts en tout.", "Жаба: всего урона 1258.")]
-        [InlineData("zh", "Le Serpent : 112 PV laissés aux anges.", "蛇：给天使留下112点生命。")]
+        [InlineData("zh", "Le Serpent : 112 PV laissés aux anges.", "蛇：被天使夺走112点生命。")]
         [InlineData("zh", "La Sonde montre la main du Poisson : Plongeon, Frétiller+.", "鱼的手牌：")]
         [InlineData("zh", "Le Reflet du Poisson frappe Le Crapaud : 1 (2 parés).", "鱼的倒影攻击蟾蜍：1（格挡2）。")]
         public void Les_phrases_composees_se_traduisent(string lang, string fr, string part)

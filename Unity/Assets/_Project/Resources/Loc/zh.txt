@@ -264,7 +264,7 @@ Le Greffe	书记处
 L'Écho	回声
 Les Glaneurs	拾穗者
 Le Rappel	集合号
-La Moisson	收割
+La Moisson	收获
 Les Veilleurs	守夜者
 L'Écluse	闸门
 Les Luminaires	光体
@@ -276,7 +276,7 @@ Les Harpes	竖琴
 Les Braises	炭火
 La Vigie	瞭望台
 Le Guichet	服务窗口
-Les Silos	谷仓
+Les Silos	筒仓
 La Table Mise	备好的餐桌
 La Page Blanche	白页
 Les Vêtements Vides	空衣
@@ -692,7 +692,7 @@ Le plus blessé de tous, anges compris, récupère {0} PV.	所有人中（包括
 Grand Pardon	大赦
 Coup de Croc	獠牙一击
 Écailles	鳞片
-Crachat	唾液
+Crachat	吐口水
 Morsure	撕咬
 Venin	毒液
 Fiole	药瓶
@@ -911,7 +911,7 @@ Une gamelle pleine. Dessus, le nom d'aucun de vous. « Prenez un numéro. »	满
 En secret. Si personne ne se sert, chacun gagne 8 PV. Si un seul se sert, il gagne 30 PV et on saura qui. S'ils sont plusieurs, ils perdent 5 PV.	秘密进行。若无人动手，每人获得8点生命。若只有一人动手，他获得30点生命，且身份公开。若多人动手，他们失去5点生命。
 Attendre son tour	等着轮到自己
 Si tout le monde attend, chacun gagne 8 PV.	若大家都等，每人获得8点生命。
-Se servir	自己动手
+Se servir	自行取用
 Seul, tu gagnes 30 PV et on saura qui. À plusieurs, vous perdez 5 PV.	独自动手：获得30点生命，身份公开。多人动手：各失去5点生命。
 Un guichet vide. Un formulaire de dénonciation, un crayon au bout d'une ficelle.	空荡荡的窗口。一张举报表，一支拴着绳子的铅笔。
 Chacun écrit en secret qui il croit possédé, ou « Rien à déclarer ». Celui qui est dénoncé 2 fois ou plus reçoit une Malédiction. On voit les comptes, jamais qui.	每人秘密写下自己认为的附身者，或“无可申报”。被举报2次以上者获得一张诅咒。只看得到票数，看不到是谁。
@@ -941,7 +941,7 @@ Il ouvre. Ça sent le renfermé et la fête.	他打开了。一股霉味，又�
 Vide	空的
 Personne ne reçoit rien.	谁也没得到什么。
 Il ouvre. Des mites, un cintre : le reliquaire est vide.	他打开了。几只蛀虫，一个衣架：圣物箱是空的。
-Le Couronnement	加冕
+Le Couronnement	王冠
 Sur un coussin, quelque chose de trop beau pour vous. Il ne veut qu'une tête.	垫子上放着一件美得你们配不上的东西。它只要一颗脑袋。
 Désigner qui la reçoit	选出接受者
 Il choisit une relique insigne parmi trois.	他从三件至尊遗物中选一件。
@@ -1072,10 +1072,10 @@ Un chasseur parti à contresens dévale la pente	一名走反方向的猎人滚�
 {0} chasseurs partis à contresens dévalent la pente	{0}名走反方向的猎人滚下了山坡
 Le guide jure que le dahu a les pattes plus courtes d'un côté : « Faut tous tourner dans le même sens. »	向导发誓达乌兽一侧的腿更短：“大家得朝同一个方向转。”
 Chacun choisit son sens en secret. Le sens le plus nombreux gagne son choix ; les autres perdent 6 PV. À deux contre deux, il ne se passe rien. On lira le compte, jamais qui.	每人秘密选方向。人数多的一方获得所选奖励；其他人失去6点生命。二比二则无事发生。只公布票数，不公布是谁。
-Par la gauche	从左边
+Par la gauche	往左绕
 S'il l'emporte, chaque chasseur de ce côté améliore deux cartes.	若获胜，这一边的每位猎人升级两张牌。
 Pris à revers, le dahu tombe dans le sac. Il connaît de très bons coups.	达乌兽被抄了后路，掉进袋子。它懂不少妙招。
-Par la droite	从右边
+Par la droite	往右绕
 S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.	若获胜，这一边的每位猎人获得8点生命和20枚金币。
 Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.	达乌兽自己投降了。它带了花草茶，还把袋子买了回去。
 La Pilule	药丸
@@ -1435,7 +1435,7 @@ De l'encre fraîche : cette nuit, le possédé a retouché une fiche. Une des pi
 Qui a frappé les anges le plus fort depuis la dernière nuit au Carole ?	自上次在Carole过夜以来，谁对天使造成的伤害最高？
 Qui a le plus donné aux autres (armure, soins) ?	谁给别人的最多（护甲、治疗）？
 Qui a laissé le plus d'énergie sur la table ?	谁浪费的能量最多？
-Qui a laissé le plus de PV aux anges ?	谁给天使留下的生命最多？
+Qui a laissé le plus de PV aux anges ?	谁被天使夺走的生命最多？
 Le Tronc	奉献箱
 L'Établi	工作台
 La Question de la Taupe	鼹鼠的提问
@@ -2015,9 +2015,9 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	为什么要花大
 « Mon bicorne vous va mieux qu'à moi. Chef à vie ! Ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle régner. »	“我的双角帽您戴比我更合适。终身首领！他们会爱戴您。或者恨您：都一样，这就叫统治。”
 « Magnifique. Ils vont vous adorer. Ou vous haïr : c'est pareil, ça s'appelle gouverner. »	“太好了。他们会爱戴您。或者恨您：都一样，这就叫治国。”
 « Sire ! Gardez le bicorne, il vous va. Et fermez la porte : vous laissez entrer le peuple. »	“陛下！双角帽您留着吧，很衬您。把门关上：您把平民放进来了。”
-« Complet. J'ai vendu mon bicorne, et il n'y en avait qu'un. »	“售罄。我的双角帽卖掉了，而且只有一顶。”
+« Complet. J'ai vendu mon bicorne, et il n'y en avait qu'un. »	“客满。我的双角帽卖掉了，而且只有一顶。”
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	“您已经是首领了。出去时把门带上，您把平民放进来了。”
-« Complet. La couronne est partie. Repassez à l'étage suivant. »	“售罄。王冠已经卖掉了。下一层再来吧。”
+« Complet. La couronne est partie. Repassez à l'étage suivant. »	“客满。王冠已经卖掉了。下一层再来吧。”
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	你的门缝下：“您的职位已售出。您的离职补偿金：{0}枚金币。”
 {0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0}付给拿破仑{1}枚金币，戴上了他的双角帽：成为终身首领。
 Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	不再有选举：他将解读水晶球直到本局结束。{0}获得{1}枚金币的离职补偿金。
@@ -2117,7 +2117,7 @@ La table inflige {0}.	全桌造成{0}。
 {0} : {1} cartes dans le même tour.	{0}：同一回合打出{1}张牌。
 {0} anges achevés.	终结{0}位天使。
 {0} ange achevé.	终结{0}位天使。
-{0} PV laissés aux anges.	留给天使{0}点生命。
+{0} PV laissés aux anges.	被天使夺走{0}点生命。
 La table : {0} dégâts en un seul tour.	全桌：一回合造成{0}点伤害。
 {0} : {1}, place achetée au Diable.	{0}：{1}，位置购自魔鬼。
 {0} : {1}, {2} délivrances avant lui.	{0}：{1}，在他之前有{2}次解脱。
@@ -2445,7 +2445,7 @@ Les Dents Longues	牙齿变长
 Au début de ton tour, gagne {p} Croc.	你的回合开始时，获得{p}点獠牙。
 Redevenir Loup	重新做狼
 À l'Affût	埋伏
-À l'Œil	白吃白喝
+À l'Œil	紧盯不放
 Mordiller	轻咬
 Mords la cible {0} fois.	撕咬目标{0}次。
 Pas Bouger !	别动！
@@ -2578,7 +2578,7 @@ Faux-Fuyant	金蝉脱壳
 Coin de Pêche	钓点
 Repêche la carte la plus chère de ta défausse : elle coûte 0 ce tour. Mue.	从弃牌堆捞回费用最高的牌：本回合费用为0。蜕皮。
 Poisson d'Avril	愚人节的鱼
-Croc-en-Jambe	使绊子
+Croc-en-Jambe	咬脚后跟
 {0} dégâts. Mords la cible. Affaibli 1.	造成{0}点伤害。撕咬目标。虚弱1。
 Battue	围猎
 {0} dégâts à TOUS les anges, le double sur ta Proie.	对所有天使造成{0}点伤害，对你的猎物翻倍。
@@ -2841,7 +2841,7 @@ Isolé	孤立
 Au prochain tour, il sera séparé de ses alliés.	下回合，他将与盟友隔开。
 Engourdi	麻木
 Main courte	手短
-Cuirasse	甲壳
+Cuirasse	胸甲
 Forge	锻造
 Le prochain coup d'ange sur lui passe à côté.	天使对他的下一次攻击落空。
 Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.	本回合，他代替所保护的盟友承受天使的攻击。
@@ -3527,8 +3527,8 @@ CRAAAC !	咔嚓！
 TROP LENT	太慢了
 C'ÉTAIT TOI !	那是你自己！
 Bouge. Lequel n'est pas toi ?	动一动。哪个不是你？
-{0} balles	{0}发子弹
-{0} balle	{0}发子弹
+{0} balles	{0}次机会
+{0} balle	{0}次机会
 miroir {0} / 5	镜子 {0} / 5
 Qui venait juste après le spectre {0} ?	{0}的幽灵后面紧跟着谁？
 
@@ -4031,13 +4031,13 @@ coche une annonce : ses cases s'allument+ {0} plus ancienne	勾选一条报数�
 Pas {0}  ·  {1} : la Porte est à {2} pas{3}	第{0}步  ·  {1}：门在{2}步之外{3}
 La Longue-Vue : {0}	望远镜：{0}
 Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n{0}	勾选一条报数：该距离的格子会亮起。勾选两条可以交叉比对。\n{0}
-Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	附身者有三种格子破坏，各一次（破坏事件、放出大天使、伪造门），还能搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
+Le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et peut troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	附身者有三种格子破坏，各一次（破坏事件、放出大天使、对门动手脚），还能搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGES DANS LA PARTIE	附身者  ·  本局还有{0}次破坏
 LE POSSÉDÉ  ·  ENCORE {0} SABOTAGE DANS LA PARTIE	附身者  ·  本局还有{0}次破坏
 {0}  ·  clique une case cerclée de violet, ou sa direction	{0}  ·  点击紫色边框的格子，或它的方向
 encore {0} fois	还剩{0}次
  C'est gratuit. Il te reste {0} fois.	这是免费的。你还剩{0}次。
-En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	除了三只眼睛，附身者还有四种破坏：破坏事件、放出大天使、伪造门（各一次），以及搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
+En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur, fausser la Porte (une fois chacun), et troubler la boule {0} fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.	除了三只眼睛，附身者还有四种破坏：破坏事件、放出大天使、对门动手脚（各一次），以及搅浑水晶球{0}次。永远不知道用掉的是哪一个。新的附身者会重新获得全部。
 Le possédé ne l'a pas encore fait. Une seule fois, pendant le vote de direction, il envoie la Porte loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et on élit un nouveau Chef. Personne ne sait qui l'a fait.	附身者还没用过。仅此一次，在方向投票期间，他把门送到远处一个没人见过的格子。之前的报数全部作废，并选出新首领。没人知道是谁干的。
 {0} (traversée)	{0}（已走过）
  La table, elle, croit voir : {0}.	而全桌以为看到的是：{0}。
@@ -4460,7 +4460,7 @@ La Suite présidentielle	总统套房
 TU ES CHEF DE L'ÉTAGE	你是本层首领
 TA COURONNE EST VENDUE	你的王冠卖掉了
 TU ES DÉJÀ CHEF	你已经是首领
-COMPLET	已售罄
+COMPLET	客满
 Tu es Chef à vie : plus d'élection ni de Conclave jusqu'à la fin de la partie, et tu portes son bicorne. En revenant sur la carte, toute la table le saura.	你是终身首领：直到本局结束都不再有选举和秘密会议，你还戴着他的双角帽。回到地图时，全桌都会知道。
 Tu es Chef à vie. Personne ne peut plus acheter ta place.	你是终身首领。没人能再买走你的位置。
 Napoléon a vendu son bicorne : il y a un Chef à vie, et plus rien à acheter ici de toute la partie.	拿破仑卖掉了双角帽：已经有了终身首领，本局这里再没有可买的东西。
@@ -4586,7 +4586,7 @@ aux {0}	给{0}
 à la {0}	给{0}
 toi {0}, rendu {1}	你 {0}，返还{1}
 {0} {1}, rendu {2}	{0} {1}，返还{2}
-Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	自己的牌所流的血：{0}。至于天使的攻击，从不返还。
+Sang versé par ses propres cartes : {0}. Les coups des anges, eux, ne sont jamais rendus.	自己的牌所流的血：{0}。天使夺走的，从不返还。
 COMBAT N° {0}	第{0}场战斗
 La Taupe a glissé une piste {0}.	鼹鼠悄悄把一条线索塞{0}。
 
@@ -4812,7 +4812,7 @@ Ses coups font {0} % de dégâts en moins. Le chiffre donne le nombre de tours.	
 1 point par Bouchée avalée, gardé toute la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	每吞下一口得1点，整局保留（上限{0}）。毒牙和巨蟒会因此打得更重。
 Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	使用{0}次后，这张牌会自动升级，整局有效。计数器在图画的角上。
 {0} Mention du bazar de Salem, pour toute la partie.	{0}塞勒姆集市的印章，整局有效。
-« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	“锻造3”：巨剑在本场战斗中伤害+3。若你没有它，它会进入你的手牌。锻造上限为{0}：届时“胸甲”进入他的手牌。
+« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	“锻造3”：巨剑在本场战斗中伤害+3。若你没有它，它会进入你的手牌。锻造上限为{0}：届时“胸甲”进入你的手牌。
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	“锻造3”：巨剑在本场战斗中伤害+3。若你没有它，它会进入你的手牌。锻造达到{0}时，他穿上胸甲。锻造上限为{1}。
 L'épée du Crapaud coûte 2 énergie et fait {0} dégâts. Elle reste en main, et chaque Forge la renforce.	蟾蜍的剑花费2点能量，造成{0}点伤害。它留在手中，每次锻造都会强化它。
 Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	迷失在后室中。{0}场战斗内，每回合其第一张牌打出两次，受到的第一次天使攻击也是两次。
@@ -5883,7 +5883,7 @@ FICHE DU HÉROS{0}	英雄档案{0}
 
 # Textes du 24 décembre
 {0} est Chef.	{0}成为首领。
-{0} : {1} PV laissés aux anges.	{0}：给天使留下{1}点生命。
+{0} : {1} PV laissés aux anges.	{0}：被天使夺走{1}点生命。
 {0} : {1} dégâts en tout.	{0}：共造成{1}点伤害。
 {0} subit {1} ({2} parés).	{0}受到{1}点伤害（格挡{2}）。
 {0} frappe {1} : {2} ({3} parés).	{0}攻击{1}：{2}（格挡{3}）。
@@ -5900,7 +5900,7 @@ Prêtre pour toujours	永远为祭司
 Quelle carte oublier ?	遗忘哪张牌？
 Une amélioration offerte	赠送一次升级
 Combat	战斗
-Nuée	兽群
+Nuée	云团
 DÉPART	起点
 ENCHAÎNEMENT ×5	连击 ×5
 Change de forme, puis {0} dégâts à TOUS les anges.	切换形态，然后对所有天使造成{0}点伤害。
@@ -5955,7 +5955,7 @@ dégâts d'un seul geste	点伤害，仅一击
 cartes dans le même tour	张牌，同一回合
 anges achevés	位天使被终结
 ange achevé	位天使被终结
-PV laissés aux anges	点生命留给了天使
+PV laissés aux anges	点生命被天使夺走
 place achetée au Diable, celle de {0}	个位置，从魔鬼那里买来，原属{0}
 places vendues par le Diable, la dernière à lui	个位置由魔鬼卖出，最后一个归他
 Tu es prêtre pour toujours,\nselon l'ordre de Melchisedec.	你是照着Melchisedec的等次，\n永远为祭司。
