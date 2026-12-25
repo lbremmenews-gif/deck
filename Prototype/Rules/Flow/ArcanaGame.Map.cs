@@ -567,6 +567,8 @@ namespace Deck.Rules.Flow
                 case CaseKind.Cle: TakeCle(); break;   // la clé de la prison (ArcanaGame.Prison.cs)
                 case CaseKind.Sacre:
                     {
+                        // la première fois, la couronne se danse (Midsommeil, ArcanaGame.Live.cs) ; à deux joueurs, ou la fois d'après, elle se vote
+                        if (LiveOn && Array.IndexOf(LiveGame.Drafts, "sacre") < 0 && LivePlayed.All(k => k.Key != "sacre")) { StartLive("sacre"); break; }
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add(NameOf(i));
                         StartPlace("sacre", "Le Sacre", "Une seule couronne. Celui qui la porte gagne " + SacreMaxHp + " PV max, un soin complet, " + SacreUpgrades + " cartes améliorées et un paquet de cartes.", opts);
@@ -737,6 +739,12 @@ namespace Deck.Rules.Flow
             Narrate("lieu_" + id);
         }
 
+        /// La couronne du Sacre : des PV max, un soin complet, des cartes améliorées. Son paquet de cartes vient ensuite (StartReward).
+        private void Crown(int seat, List<DeckChangeV> changes)
+        {
+            HeroLoadout l = Run.Party[seat]; l.MaxHp = Run.MaxHpOf(seat) + SacreMaxHp; l.Hp = l.MaxHp; UpgradeSome(seat, SacreUpgrades, changes);
+        }
+
         private bool PlaceIntent(FlowIntent it)
         {
             int p = it.player;
@@ -759,10 +767,7 @@ namespace Deck.Rules.Flow
             {
                 case "sacre":
                     {
-                        HeroLoadout l = Run.Party[win];
-                        l.MaxHp = Run.MaxHpOf(win) + SacreMaxHp; l.Hp = l.MaxHp;
-                        var changes = new List<DeckChangeV>();
-                        UpgradeSome(win, SacreUpgrades, changes);
+                        var changes = new List<DeckChangeV>(); Crown(win, changes);
                         Say("lieu", "Le Sacre", 0, -1, "sacre"); Narrate("sacre");
                         ChangesNotice("Le Sacre", NameOf(win) + " porte la couronne : +" + SacreMaxHp + " PV max, un soin complet et un paquet de cartes.", changes);
                         StartReward(false, 1, new List<int> { win }, false, true);

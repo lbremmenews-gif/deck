@@ -52,6 +52,8 @@ namespace Deck.Rules.Flow
         // Un trésor est l'un des rares endroits où l'on se soigne : ce mini-jeu a donc BorgneTickets chances au tirage quand les autres en ont une, et un événement
         // à lire sur TresorOdds reste la Carte au trésor d'avant, tant que la table n'a pas joué le Borgne dans cette partie.
         public int BorgneWin = 40, BorgneHurt = 6, BorgneTickets = 3, TresorOdds = 5;
+        // Midsommeil : le dernier debout porte la couronne du Sacre (ArcanaGame.Map.cs) ; le premier endormi finit dans le costume de l'ours, avec un cachet.
+        public int SacreBear = 20;
     }
 
     /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
@@ -164,11 +166,15 @@ namespace Deck.Rules.Flow
             { "borgne", new LiveText { Title = "Le Trésor du Borgne",
                 Rule = "Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.",
                 Hand = "Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.",
-                Whisper = "Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu." } }
+                Whisper = "Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu." } },
+            { "sacre", new LiveText { Title = "Midsommeil",
+                Rule = "Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.",
+                Hand = "Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.",
+                Whisper = "Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
-        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle", "borgne" };
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle", "borgne", "sacre" };
         public static string LiveTitle(string id) => LiveTexts[id].Title;
         private string LivePrize(string id)
         {
@@ -192,6 +198,7 @@ namespace Deck.Rules.Flow
                 case "chaine": return "Une chaise sur chaque ange, pendant " + LiveK.ChaineFights + " combats.";
                 case "tricycle": return "Les anges passent un tour au prochain combat.";
                 case "borgne": return "La case du Trésor, et " + LiveK.BorgneWin + " pièces chacun.";
+                case "sacre": return "La couronne : +" + SacreMaxHp + " PV max et un soin complet.";
                 default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
             }
         }
@@ -218,7 +225,7 @@ namespace Deck.Rules.Flow
         /// elle les a tous vus, un des OldestEvents vus il y a le plus longtemps (la mémoire de l'hôte va du plus ancien au plus récent).
         private void StartLiveDraw()
         {
-            List<string> all = LiveGame.Ids.Where(id => Array.IndexOf(LiveGame.Drafts, id) < 0 && (id != "borgne" || Grid.CanPlaceTresor)).ToList();
+            List<string> all = LiveGame.Ids.Where(id => Array.IndexOf(LiveGame.Drafts, id) < 0 && Array.IndexOf(LiveGame.Placed, id) < 0 && (id != "borgne" || Grid.CanPlaceTresor)).ToList();
             List<string> pool = all.Where(id => LivePlayed.All(k => k.Key != id)).ToList();
             if (pool.Count == 0) pool = all;
             List<string> fresh = pool.Where(id => Fresh("mini_" + id)).ToList();
@@ -262,7 +269,7 @@ namespace Deck.Rules.Flow
             LiveNow = null; LiveId = ""; _liveReady = new bool[0];
             LivePlayed.Add(new KeyValuePair<string, int>(id, r.Level));
             var lines = new List<string>(); var tiles = new List<TileV>(); var changes = new List<DeckChangeV>();
-            bool chest = false;
+            bool chest = false; int crowned = -1;
             if (id == "ouija") OuijaEnd(r, lines, tiles);
             else if (id == "statue") chest = StatueEnd(r, lines, tiles);
             else if (id == "cassette") CassetteEnd(r, lines, tiles, changes);
@@ -281,6 +288,7 @@ namespace Deck.Rules.Flow
             else if (id == "chaine") ChaineEnd(r, lines, tiles);
             else if (id == "tricycle") TricycleEnd(r, lines, tiles);
             else if (id == "borgne") BorgneEnd(r, lines, tiles);
+            else if (id == "sacre") crowned = SacreEnd(r, lines, tiles, changes);
             else GardeEnd(r, lines, tiles);
             Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
             Notice(LiveTitle(id), lines);
@@ -288,6 +296,7 @@ namespace Deck.Rules.Flow
             // les cartes améliorées se lisent ensuite, dans leur propre message (ArcanaGame.Changes.cs)
             if (changes.Count > 0) ChangesNotice(LiveTitle(id), "Voici les cartes améliorées.", changes);
             if (chest) { _treasureChest = true; if (StartTreasure()) return true; }
+            if (crowned >= 0) { StartReward(false, 1, new List<int> { crowned }, false, true); return true; }   // son paquet de cartes, comme au vote
             GridOrMapResume();
             return true;
         }
@@ -885,6 +894,24 @@ namespace Deck.Rules.Flow
             }
             // les mauvais conseils : combien, jamais de qui
             if (lies >= 2) { lines.Add(lies + " fois, un mauvais morceau a été joué parce qu'on l'avait crié."); tiles.Add(PictureTile("mini_borgne_perroquet_0", "Les cris", lies + " mauvais conseils", "Le perroquet n'y est pour rien.")); }
+        }
+
+        /// Quelqu'un gagne toujours : rend son siège. Les autres n'ont rien, sauf le premier endormi, qui a porté l'ours.
+        private int SacreEnd(LiveResult r, List<string> lines, List<TileV> tiles, List<DeckChangeV> changes)
+        {
+            int win = Math.Min(N - 1, r.N & 7), bear = r.N >> 3 & 7; Crown(win, changes);
+            lines.Add(NameOf(win) + " porte la couronne : +" + SacreMaxHp + " PV max, un soin complet et un paquet de cartes.");
+            tiles.Add(PictureTile("mini_sacre_couronne", "La couronne", NameOf(win), "+" + SacreMaxHp + " PV max, un soin complet et " + SacreUpgrades + " cartes améliorées."));
+            if (bear < N && bear != win)
+            {
+                Run.Party[bear].Gold += LiveK.SacreBear;
+                lines.Add(NameOf(bear) + " finit dans le costume de l'ours, pour " + LiveK.SacreBear + " pièces. Personne n'en parle.");
+                tiles.Add(PictureTile("mini_sacre_costume", "Dans l'ours", NameOf(bear), LiveK.SacreBear + " pièces de cachet. Personne n'en parle."));
+            }
+            // qui a tiré le plus de rubans, et combien de fois quelqu'un en est tombé
+            int Pulled(int s) => r.M >> (4 * s) & 15; int Tripped(int s) => r.M >> (16 + 3 * s) & 7; int most = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Pulled).First(), fell = Tripped(most);
+            if (Pulled(most) > 1) tiles.Add(PictureTile("mini_sacre_ruban", "La patte la plus baladeuse", NameOf(most), Pulled(most) + " rubans tirés, et " + (fell == 0 ? "personne n'est tombé." : fell + (fell > 1 ? " chutes." : " chute."))));
+            return win;
         }
 
         /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.
