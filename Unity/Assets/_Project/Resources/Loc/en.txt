@@ -5518,7 +5518,7 @@ Partie en ligne.	Online game.
 Partie en ligne. Un joueur ne répond plus ?\nConfie son siège au robot, il le reprendra en rejouant :	Online game. A player isn't responding?\nHand their seat to the bot; they'll take it back by rejoining:
 RÈGLES	RULES
 COLLECTION	COLLECTION
-QUITTER LA PARTIE	QUIT THE GAME
+QUITTER LA PARTIE	LEAVE THE TABLE
 Indisponible ce tour.	Unavailable this turn.
 Chacun s'ouvre une fois par étage. Choisis-en un, puis vise.	Each opens once per floor. Choose one, then aim.
 En attente de l'hôte…	Waiting for the host…
