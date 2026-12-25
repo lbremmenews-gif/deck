@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 /// Relève toutes les phrases du jeu telles qu'elles seront affichées : « "Tu as " + n + " PV" » devient « Tu as {0} PV ».
 /// Les choix « n > 1 ? "s" : "" » donnent une phrase par cas.
 /// Usage, depuis la racine du dépôt : dotnet run --project Docs/outils/langue
-/// Avec « -- place es » : les textes qui n'ont pas la place (Place.cs).
+/// Avec « -- place es » : les textes qui n'ont pas la place (Place.cs). Avec « -- relire textes.txt dossier » : ce que le jeu affiche (Relire.cs).
 /// Écrit les phrases françaises qui n'ont pas encore d'anglais dans Resources/Loc/en.txt (rien : tout est traduit).
 /// Les noms d'objets, journaux et descriptions de dessins, jamais lus par un joueur, sont dans Docs/anglais/pas-affiches.txt ;
 /// « -- tout » les ajoute d'office à ce fichier (à ne faire qu'après avoir relu la liste).
@@ -27,6 +27,7 @@ internal static class Phrases
         string lang = a.FirstOrDefault(x => x.Length == 2) ?? "en";   // « es », « it », « de », « ru », « zh » : une autre table que l'anglaise
         const string Scripts = "Unity/Assets/_Project/Scripts", Hidden = "Docs/anglais/pas-affiches.txt";
         if (!Directory.Exists(Scripts)) { Console.WriteLine("À lancer depuis la racine du dépôt."); return; }
+        if (a.Length == 3 && a[0] == "relire") { Relire.Run(a[1], a[2]); return; }
         if (a.Contains("place")) { Place.Run(lang, Scripts, Samples, a.Contains("tout")); return; }
         var seen = new Dictionary<string, (List<string> parts, string at)>();
         foreach (string f in Directory.EnumerateFiles(Scripts, "*.cs", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.Ordinal))

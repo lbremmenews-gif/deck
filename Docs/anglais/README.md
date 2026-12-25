@@ -36,6 +36,16 @@ Pendant une vraie partie, le jeu écrit aussi ce qui lui a manqué dans `langue_
 
 Ce que l'outil ne voit pas : un mot seul sans accent (« INVITER »), et une phrase qu'un modèle trop vague traduit à moitié. Pour les attraper, afficher les phrases en chinois et chercher celles où il reste des lettres latines. Le remède est toujours le même : la phrase exacte dans les six tables.
 
+## J'ai changé `Loc.cs` ou des traductions
+
+Un petit changement du moteur peut en déplacer cent autres. Avant, puis après :
+
+```
+dotnet run -c Release --project Prototype/AuthorityCheck -- langue es 6 manquants.txt 4242 paires.txt && cut -f2 paires.txt > textes.txt   # une fois : 6 000 textes de vraies parties
+dotnet run -c Release --project Docs/outils/langue -- relire textes.txt avant    # dix secondes : chaque texte, tel qu'il s'affiche dans les sept langues
+diff avant/de.txt apres/de.txt
+```
+
 ## Comment une phrase trouve sa traduction
 
 Le moteur essaie dans cet ordre et s'arrête au premier succès. Inutile donc d'écrire une ligne pour chaque cas.
@@ -57,6 +67,7 @@ Le moteur essaie dans cet ordre et s'arrête au premier succès. Inutile donc d'
 - Une traduction plus longue que sa boîte rapetisse toute seule, juste avant d'être dessinée, jamais sous 60 % (`LocFit`, dans `UI/LocText.cs`). Le français ne bouge jamais. Pour tout couper : `LocFit.On = false`.
 - Pendant une vraie partie, le jeu écrit les textes les plus serrés dans `langue_serres_xx.txt`, à côté de `langue_manquants.txt` (la taille gardée, puis le texte). Sous 75 %, mieux vaut raccourcir la traduction.
 - Voir la place sans ouvrir Unity : `dotnet run --project Docs/outils/langue -- place de` (`place de tout` montre aussi les textes dont la boîte n'a pas pu être lue).
+- Voir tous les écrans du jeu dans une langue, sans Unity ni le PC, et ce qui y déborde : [Docs/outils/langue/ecrans/LISEZMOI.md](../outils/langue/ecrans/LISEZMOI.md).
 
 ## Le ton
 
