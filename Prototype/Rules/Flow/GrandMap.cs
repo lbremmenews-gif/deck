@@ -415,12 +415,16 @@ namespace Deck.Rules.Flow
         /// La case de la Fête foraine du Diable (null : pas à cet étage).
         public MapCase Foire;
 
+        private List<MapCase> TresorSpots() => Cases.Where(c => !c.Done && !c.Seen && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden
+            && Dist(c, Pos) >= K.TresorMin && Dist(c, Pos) <= K.TresorMax).ToList();
+        /// Reste-t-il une case où marquer le Trésor, à cet étage ? Sinon Le Trésor du Borgne n'est pas tiré au sort.
+        public bool CanPlaceTresor => Quest == null && TresorSpots().Count > 0;
+
         /// La Carte au trésor : une case ordinaire, loin de la table et à l'écart de la Porte, devient le Trésor. Toute la table la voit.
         public MapCase PlaceTresor()
         {
             if (Quest != null) return null;
-            var opts = Cases.Where(c => !c.Done && !c.Seen && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden
-                && Dist(c, Pos) >= K.TresorMin && Dist(c, Pos) <= K.TresorMax).ToList();
+            List<MapCase> opts = TresorSpots();
             var away = opts.Where(c => Dist(c, Door) >= Dist(Pos, Door)).ToList();
             MapCase to = Pick(away.Count > 0 ? away : opts);
             if (to != null) { to.Kind = CaseKind.Tresor; to.Encounter = null; to.Seen = true; Quest = to; }
