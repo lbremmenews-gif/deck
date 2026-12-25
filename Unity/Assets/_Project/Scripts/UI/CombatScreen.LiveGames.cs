@@ -259,7 +259,7 @@ namespace Deck.UI
             Image off = FairBox(tv, 0, 0, 900, 556, new Color(0.03f, 0.04f, 0.04f, 0f), "Écran noir");
             FairBox(tv, 0, 496, 900, 60, new Color(0.05f, 0.09f, 0.08f, 0.78f), "Ligne du bas");
             TextMeshProUGUI camT = LiveFit(FairTxt(tv, "", 26, 14, 590, 44, 30, green, true, TextAlignmentOptions.MidlineLeft), 17f, true);
-            TextMeshProUGUI hourT = FairTxt(tv, "", 640, 14, 234, 44, 34, green, true, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI hourT = LiveFit(FairTxt(tv, "", 640, 14, 234, 44, 34, green, true, TextAlignmentOptions.MidlineRight), 20f, true);
             TextMeshProUGUI cue = LiveFit(FairTxt(tv, "", 100, 440, 700, 50, 34, red), 20f, true);
             LiveFit(FairTxt(tv, "BATTERIE", 26, 500, 128, 40, 23, green, true, TextAlignmentOptions.MidlineLeft), 11f, true);
             Image bat = FairBox(tv, 160, 508, 210, 24, UiKit.Ink), batF = FairBox(bat.transform, 4, 4, 202, 16, green); batF.rectTransform.pivot = new Vector2(0f, 0.5f);
