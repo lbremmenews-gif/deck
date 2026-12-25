@@ -3,6 +3,7 @@
 Règles : tutoiement, phrases courtes, humour noir ; les mots du jeu viennent de Docs/anglais/glossaire.md et des tables Resources/Loc ;
 les accroches sont celles de la page Steam. Rien ici ne dévoile les deux héros cachés, et rien ne promet ce qui n'est pas décidé.
 {lfg}, {chat}, {t1}… sont remplacés par les vrais salons au moment de la construction (construire.py).
+Une phrase entre [[ ]] ne s'affiche que si le bot des tables est sur le serveur : sans lui, « Créer une table » n'ouvre rien.
 Limites de Discord : nom de salon 100 signes, sujet 1024 (forum 4096), étiquette 20, message 2000, message « à blocs » 4000 en tout.
 """
 
@@ -14,7 +15,7 @@ COINS = {
         drapeau='🇫🇷', nom='Français', categorie='🇫🇷 FRANÇAIS',
         choix='Discuter et trouver des tables de 4 en français',
         accueil='📖・bienvenue', chat='💬・discussion', lfg='🃏・trouver-une-table', salon='🛋️ Le Salon',
-        tables=['🐀 Table du Rat', '🐸 Table du Crapaud', '🦉 Table du Hibou', '🐍 Table du Serpent'],
+        tables=['🐀 Table du Rat', '🐸 Table du Crapaud', '🦉 Table du Hibou', '🐍 Table du Serpent'], creer='➕ Créer une table', table='🃏 Table $#',
         sujet_accueil='Le coin français : par où commencer.', sujet_chat='Pour parler du jeu, et du reste.',
         sujet_lfg="Une table, c’est quatre joueurs. Dans le titre : l’heure et les places libres (« Ce soir 21 h (Paris), il manque 2 joueurs »). "
                   "Choisis au moins une étiquette. À quatre, installez-vous à une table vocale et mets l’étiquette « complet ».",
@@ -22,18 +23,19 @@ COINS = {
         bloc1="# Bienvenue au Carole Hotel\nJe suis Salem, le chat de l’hôtel. Je dors beaucoup, mais ta chambre est prête. Dans ce coin, on parle français.\n\n"
               "**Melchisedec** est un jeu de cartes à quatre, sur PC. Quatre bêtes montent au Paradis pour l’abattre. L’une d’elles est possédée, et sourit comme les autres. "
               "Tu construis ton deck, tu frappes des anges couverts d’yeux, tu votes, et tu te trompes de coupable.",
-        bloc2="### Par où commencer\nTrouver trois joueurs : {lfg}\nJouer à voix haute : {t1} {t2} {t3} {t4}\n-# Quatre tables, quatre chaises par table.\n"
+        bloc2="### Par où commencer\nTrouver trois joueurs : {lfg}\nJouer à voix haute : {t1} {t2} {t3} {t4}\n-# Quatre tables, quatre chaises par table.[[ Toutes prises ? Entre dans {creer} : une nouvelle table s’ouvre et t’y emmène.]]\n"
               "Parler sans jouer : {salon}\nÉcrire : {chat}",
         bloc3="### On nous demande souvent\n**Quand sort le jeu ?** Au premier trimestre 2027, sur PC, avec Steam.\n"
               "**Faut-il être quatre ?** C’est mieux. Des robots prennent les chaises vides.\n"
               "**Et le vocal ?** Le jeu n’en a pas : on se parle ici, à table. C’est là que tout se décide.\n"
               "**Je parle plusieurs langues.** Ajoute-les dans <id:customize>, d’autres coins s’ouvriront.\n"
+              "**Il me manque des salons.** Ouvre <id:browse> et coche tout ton coin.\n"
               "**J’ai trouvé un bug.** Raconte-le dans {bugs}, en français si tu veux.",
         bloc4="-# Les règles de la maison tiennent en sept lignes : {regles}",
         lfg_titre='Comment trouver une table de 4',
         lfg_texte="**1. Cherche.** Une table t’attend peut-être déjà dans la liste.\n"
                   "**2. Sinon, ouvre la tienne.** Crée un post. En titre, l’heure et les places libres : `Ce soir 21 h (Paris), il manque 2 joueurs`. Ajoute une étiquette.\n"
-                  "**3. À quatre, asseyez-vous.** Prenez une table vocale libre : {t1} {t2} {t3} {t4}. Il y a quatre chaises, pas une de plus.\n"
+                  "**3. À quatre, asseyez-vous.** Prenez une table vocale libre : {t1} {t2} {t3} {t4}. Il y a quatre chaises, pas une de plus.[[ Toutes prises ? {creer} en ouvre une nouvelle, qui disparaît une fois vide.]]\n"
                   "**4. L’hôte crée la partie en ligne** et donne le code dans la discussion de la table. Les autres collent le code dans le jeu.\n"
                   "**5. C’est plein ?** Mets l’étiquette « complet ».\n\n"
                   "🔔 Pour savoir quand une table s’ouvre : appui long (ou clic droit) sur ce salon, puis Notifications.\n"
@@ -44,7 +46,7 @@ COINS = {
         drapeau='🇬🇧', nom='English', categorie='🇬🇧 ENGLISH',
         choix='Chat and find tables of 4 in English',
         accueil='📖・welcome', chat='💬・chat', lfg='🃏・find-a-table', salon='🛋️ The Lounge',
-        tables=['🐀 The Rat’s Table', '🐸 The Toad’s Table', '🦉 The Owl’s Table', '🐍 The Snake’s Table'],
+        tables=['🐀 The Rat’s Table', '🐸 The Toad’s Table', '🦉 The Owl’s Table', '🐍 The Snake’s Table'], creer='➕ Create a table', table='🃏 Table $#',
         sujet_accueil='The English corner: where to start.', sujet_chat='Talk about the game, and everything else.',
         sujet_lfg="A table is four players. In the title: the time and the free seats (“Tonight 9 PM (London), 2 seats left”). "
                   "Pick at least one tag. Once you are four, sit down at a voice table and add the “full” tag.",
@@ -52,18 +54,19 @@ COINS = {
         bloc1="# Welcome to the Carole Hotel\nI’m Salem, the hotel cat. I sleep a lot, but your room is ready. In this corner, we speak English.\n\n"
               "**Melchisedec** is a card game for four, on PC. Four beasts climb to Heaven to tear it down. One of them is possessed, and smiles like the others. "
               "You build your deck, you strike angels covered in eyes, you vote, and you blame the wrong one.",
-        bloc2="### Where to start\nFind three players: {lfg}\nPlay out loud: {t1} {t2} {t3} {t4}\n-# Four tables, four chairs each.\n"
+        bloc2="### Where to start\nFind three players: {lfg}\nPlay out loud: {t1} {t2} {t3} {t4}\n-# Four tables, four chairs each.[[ All taken? Step into {creer}: a new table opens and takes you there.]]\n"
               "Talk without playing: {salon}\nWrite: {chat}",
         bloc3="### People often ask\n**When is it out?** First quarter of 2027, on PC, through Steam.\n"
               "**Do we have to be four?** It’s better. Bots take the empty chairs.\n"
               "**What about voice?** The game has none of its own: you talk here, at the table. That’s where everything is decided.\n"
               "**I speak several languages.** Add them in <id:customize> and more corners will open.\n"
+              "**Some channels are missing.** Open <id:browse> and tick your whole corner.\n"
               "**I found a bug.** Tell us in {bugs}.",
         bloc4="-# The house rules fit in seven lines: {regles}",
         lfg_titre='How to find a table of 4',
         lfg_texte="**1. Look around.** A table may already be waiting for you in the list.\n"
                   "**2. If not, open your own.** Create a post. In the title, the time and the free seats: `Tonight 9 PM (London), 2 seats left`. Add a tag.\n"
-                  "**3. Once you are four, sit down.** Take a free voice table: {t1} {t2} {t3} {t4}. There are four chairs, not one more.\n"
+                  "**3. Once you are four, sit down.** Take a free voice table: {t1} {t2} {t3} {t4}. There are four chairs, not one more.[[ All taken? {creer} opens a new one. It vanishes once empty.]]\n"
                   "**4. The host creates the online game** and gives the code in the table’s chat. The others paste the code in the game.\n"
                   "**5. Full?** Add the “full” tag.\n\n"
                   "🔔 To know when a table opens: long-press (or right-click) this channel, then Notifications.\n"
@@ -74,7 +77,7 @@ COINS = {
         drapeau='🇪🇸', nom='Español', categorie='🇪🇸 ESPAÑOL',
         choix='Charlar y encontrar mesas de 4 en español',
         accueil='📖・bienvenida', chat='💬・charla', lfg='🃏・buscar-mesa', salon='🛋️ El Salón',
-        tables=['🐀 Mesa de la Rata', '🐸 Mesa del Sapo', '🦉 Mesa del Búho', '🐍 Mesa de la Serpiente'],
+        tables=['🐀 Mesa de la Rata', '🐸 Mesa del Sapo', '🦉 Mesa del Búho', '🐍 Mesa de la Serpiente'], creer='➕ Crear una mesa', table='🃏 Mesa $#',
         sujet_accueil='El rincón en español: por dónde empezar.', sujet_chat='Para hablar del juego, y de lo demás.',
         sujet_lfg="Una mesa son cuatro jugadores. En el título: la hora y los sitios libres («Esta noche a las 21 h (España), faltan 2 jugadores»). "
                   "Elige al menos una etiqueta. Con cuatro jugadores, a sentarse en una mesa de voz: añade la etiqueta «completo».",
@@ -82,18 +85,19 @@ COINS = {
         bloc1="# Te damos la bienvenida al Carole Hotel\nSoy Salem, el gato del hotel. Duermo mucho, pero tu habitación está lista. En este rincón se habla español.\n\n"
               "**Melchisedec** es un juego de cartas para cuatro, en PC. Cuatro bestias suben al Paraíso para derribarlo. Una de ellas está poseída, y sonríe como las demás. "
               "Construyes tu mazo, golpeas a ángeles cubiertos de ojos, votas y acusas a quien no era.",
-        bloc2="### Por dónde empezar\nEncontrar a tres jugadores: {lfg}\nJugar en voz alta: {t1} {t2} {t3} {t4}\n-# Cuatro mesas, cuatro sillas por mesa.\n"
+        bloc2="### Por dónde empezar\nEncontrar a tres jugadores: {lfg}\nJugar en voz alta: {t1} {t2} {t3} {t4}\n-# Cuatro mesas, cuatro sillas por mesa.[[ ¿Todas ocupadas? Entra en {creer}: se abre una mesa nueva y te lleva a ella.]]\n"
               "Hablar sin jugar: {salon}\nEscribir: {chat}",
         bloc3="### Nos preguntan a menudo\n**¿Cuándo sale el juego?** En el primer trimestre de 2027, en PC, con Steam.\n"
               "**¿Hay que ser cuatro?** Es mejor. Los bots ocupan las sillas vacías.\n"
               "**¿Y el chat de voz?** El juego no tiene: se habla aquí, en la mesa. Ahí se decide todo.\n"
               "**Hablo varios idiomas.** Añádelos en <id:customize> y se abrirán más rincones.\n"
+              "**Me faltan canales.** Abre <id:browse> y marca todo tu rincón.\n"
               "**He encontrado un error.** Cuéntalo en {bugs}, en español si quieres.",
         bloc4="-# Las normas de la casa caben en siete líneas: {regles}",
         lfg_titre='Cómo encontrar una mesa de 4',
         lfg_texte="**1. Busca.** Quizá ya te espera una mesa en la lista.\n"
                   "**2. Si no, abre la tuya.** Crea una publicación. En el título, la hora y los sitios libres: `Esta noche a las 21 h (España), faltan 2 jugadores`. Añade una etiqueta.\n"
-                  "**3. Con cuatro jugadores, a sentarse.** En una mesa de voz libre: {t1} {t2} {t3} {t4}. Hay cuatro sillas, ni una más.\n"
+                  "**3. Con cuatro jugadores, a sentarse.** En una mesa de voz libre: {t1} {t2} {t3} {t4}. Hay cuatro sillas, ni una más.[[ ¿Todas ocupadas? {creer} abre otra, que desaparece al quedarse vacía.]]\n"
                   "**4. El anfitrión crea la partida en línea** y da el código en el chat de la mesa. Los demás pegan el código en el juego.\n"
                   "**5. ¿Mesa llena?** Pon la etiqueta «completo».\n\n"
                   "🔔 Para saber cuándo se abre una mesa: mantén pulsado este canal (o clic derecho) y entra en Notificaciones.\n"
@@ -104,7 +108,7 @@ COINS = {
         drapeau='🇮🇹', nom='Italiano', categorie='🇮🇹 ITALIANO',
         choix='Chiacchierare e trovare tavoli da 4 in italiano',
         accueil='📖・benvenuti', chat='💬・chiacchiere', lfg='🃏・cerca-un-tavolo', salon='🛋️ Il Salotto',
-        tables=['🐀 Tavolo del Ratto', '🐸 Tavolo del Rospo', '🦉 Tavolo del Gufo', '🐍 Tavolo del Serpente'],
+        tables=['🐀 Tavolo del Ratto', '🐸 Tavolo del Rospo', '🦉 Tavolo del Gufo', '🐍 Tavolo del Serpente'], creer='➕ Crea un tavolo', table='🃏 Tavolo $#',
         sujet_accueil='L’angolo italiano: da dove iniziare.', sujet_chat='Per parlare del gioco, e di tutto il resto.',
         sujet_lfg="Un tavolo sono quattro giocatori. Nel titolo: l’ora e i posti liberi (“Stasera alle 21, mancano 2 giocatori”). "
                   "Scegli almeno un’etichetta. In quattro, sedetevi a un tavolo vocale e aggiungi l’etichetta “al completo”.",
@@ -112,18 +116,19 @@ COINS = {
         bloc1="# Benvenuti al Carole Hotel\nSono Salem, il gatto dell’hotel. Dormo molto, ma la tua stanza è pronta. In questo angolo si parla italiano.\n\n"
               "**Melchisedec** è un gioco di carte per quattro, su PC. Quattro bestie salgono in Paradiso per abbatterlo. Una di loro è posseduta, e sorride come le altre. "
               "Costruisci il tuo mazzo, colpisci angeli coperti di occhi, voti, e accusi chi non c’entra niente.",
-        bloc2="### Da dove iniziare\nTrovare tre giocatori: {lfg}\nGiocare ad alta voce: {t1} {t2} {t3} {t4}\n-# Quattro tavoli, quattro sedie per tavolo.\n"
+        bloc2="### Da dove iniziare\nTrovare tre giocatori: {lfg}\nGiocare ad alta voce: {t1} {t2} {t3} {t4}\n-# Quattro tavoli, quattro sedie per tavolo.[[ Tutti occupati? Entra in {creer}: si apre un nuovo tavolo e ti ci porta.]]\n"
               "Parlare senza giocare: {salon}\nScrivere: {chat}",
         bloc3="### Ce lo chiedono spesso\n**Quando esce il gioco?** Nel primo trimestre del 2027, su PC, con Steam.\n"
               "**Bisogna essere in quattro?** È meglio. I bot occupano le sedie vuote.\n"
               "**E la chat vocale?** Il gioco non ne ha una: si parla qui, al tavolo. È lì che si decide tutto.\n"
               "**Parlo più lingue.** Aggiungile in <id:customize> e si apriranno altri angoli.\n"
+              "**Mi mancano dei canali.** Apri <id:browse> e spunta tutto il tuo angolo.\n"
               "**Ho trovato un bug.** Raccontalo in {bugs}, in italiano se vuoi.",
         bloc4="-# Le regole della casa stanno in sette righe: {regles}",
         lfg_titre='Come trovare un tavolo da 4',
         lfg_texte="**1. Cerca.** Forse un tavolo ti aspetta già nella lista.\n"
                   "**2. Altrimenti, apri il tuo.** Crea un post. Nel titolo, l’ora e i posti liberi: `Stasera alle 21, mancano 2 giocatori`. Aggiungi un’etichetta.\n"
-                  "**3. In quattro, sedetevi.** Prendete un tavolo vocale libero: {t1} {t2} {t3} {t4}. Ci sono quattro sedie, non una di più.\n"
+                  "**3. In quattro, sedetevi.** Prendete un tavolo vocale libero: {t1} {t2} {t3} {t4}. Ci sono quattro sedie, non una di più.[[ Tutti occupati? {creer} ne apre un altro, che sparisce quando è vuoto.]]\n"
                   "**4. L’host crea la partita online** e dà il codice nella chat del tavolo. Gli altri incollano il codice nel gioco.\n"
                   "**5. È pieno?** Metti l’etichetta “al completo”.\n\n"
                   "🔔 Per sapere quando si apre un tavolo: tieni premuto questo canale (o clic destro), poi Notifiche.\n"
@@ -134,7 +139,7 @@ COINS = {
         drapeau='🇩🇪', nom='Deutsch', categorie='🇩🇪 DEUTSCH',
         choix='Reden und Vierertische finden, auf Deutsch',
         accueil='📖・willkommen', chat='💬・plauderecke', lfg='🃏・tisch-finden', salon='🛋️ Der Salon',
-        tables=['🐀 Rattentisch', '🐸 Krötentisch', '🦉 Eulentisch', '🐍 Schlangentisch'],
+        tables=['🐀 Rattentisch', '🐸 Krötentisch', '🦉 Eulentisch', '🐍 Schlangentisch'], creer='➕ Tisch erstellen', table='🃏 Tisch $#',
         sujet_accueil='Die deutsche Ecke: wo du anfängst.', sujet_chat='Zum Reden über das Spiel und alles andere.',
         sujet_lfg="Ein Tisch, das sind vier Spieler. In den Titel gehören die Uhrzeit und die freien Plätze („Heute 21 Uhr, 2 Plätze frei“). "
                   "Wähle mindestens ein Tag. Sobald ihr zu viert seid, setzt euch an einen Sprachtisch und füge das Tag „voll“ hinzu.",
@@ -142,18 +147,19 @@ COINS = {
         bloc1="# Willkommen im Carole Hotel\nIch bin Salem, der Kater des Hotels. Ich schlafe viel, aber dein Zimmer ist fertig. In dieser Ecke wird Deutsch gesprochen.\n\n"
               "**Melchisedec** ist ein Kartenspiel für vier, auf dem PC. Vier Tiere steigen ins Paradies auf, um es zu stürzen. Eines von ihnen ist besessen und lächelt wie die anderen. "
               "Du baust dein Deck, triffst Engel voller Augen, stimmst ab und beschuldigst den Falschen.",
-        bloc2="### Wo du anfängst\nDrei Mitspieler finden: {lfg}\nMit Stimme spielen: {t1} {t2} {t3} {t4}\n-# Vier Tische, vier Stühle pro Tisch.\n"
+        bloc2="### Wo du anfängst\nDrei Mitspieler finden: {lfg}\nMit Stimme spielen: {t1} {t2} {t3} {t4}\n-# Vier Tische, vier Stühle pro Tisch.[[ Alle besetzt? Geh in {creer}: Ein neuer Tisch öffnet sich, und du sitzt schon dran.]]\n"
               "Reden, ohne zu spielen: {salon}\nSchreiben: {chat}",
         bloc3="### Oft gefragt\n**Wann erscheint das Spiel?** Im ersten Quartal 2027, auf dem PC, über Steam.\n"
               "**Müssen wir zu viert sein?** Besser ist es. Bots nehmen die leeren Stühle.\n"
               "**Und der Sprachchat?** Das Spiel hat keinen eigenen: Geredet wird hier, am Tisch. Dort entscheidet sich alles.\n"
               "**Ich spreche mehrere Sprachen.** Füge sie in <id:customize> hinzu, dann öffnen sich weitere Ecken.\n"
+              "**Mir fehlen Kanäle.** Öffne <id:browse> und hake deine ganze Ecke an.\n"
               "**Ich habe einen Bug gefunden.** Erzähl davon in {bugs}, gern auf Deutsch.",
         bloc4="-# Die Hausregeln passen in sieben Zeilen: {regles}",
         lfg_titre='So findest du einen Vierertisch',
         lfg_texte="**1. Schau nach.** Vielleicht wartet in der Liste schon ein Tisch auf dich.\n"
                   "**2. Sonst eröffne deinen eigenen.** Erstelle einen Post. In den Titel gehören die Uhrzeit und die freien Plätze: `Heute 21 Uhr, 2 Plätze frei`. Füge ein Tag hinzu.\n"
-                  "**3. Zu viert? Setzt euch.** Nehmt einen freien Sprachtisch: {t1} {t2} {t3} {t4}. Es gibt vier Stühle, keinen mehr.\n"
+                  "**3. Zu viert? Setzt euch.** Nehmt einen freien Sprachtisch: {t1} {t2} {t3} {t4}. Es gibt vier Stühle, keinen mehr.[[ Alle besetzt? {creer} öffnet einen neuen. Er verschwindet, sobald er leer ist.]]\n"
                   "**4. Der Host erstellt das Online-Spiel** und schreibt den Code in den Chat des Tisches. Die anderen fügen den Code im Spiel ein.\n"
                   "**5. Voll?** Setz das Tag „voll“.\n\n"
                   "🔔 Du willst wissen, wann ein Tisch aufgeht: Halte diesen Kanal gedrückt (oder Rechtsklick), dann Benachrichtigungen.\n"
@@ -164,7 +170,7 @@ COINS = {
         drapeau='🇷🇺', nom='Русский', categorie='🇷🇺 РУССКИЙ',
         choix='Общаться и находить столы на четверых на русском',
         accueil='📖・добро-пожаловать', chat='💬・общение', lfg='🃏・найти-стол', salon='🛋️ Гостиная',
-        tables=['🐀 Стол Крысы', '🐸 Стол Жабы', '🦉 Стол Совы', '🐍 Стол Змеи'],
+        tables=['🐀 Стол Крысы', '🐸 Стол Жабы', '🦉 Стол Совы', '🐍 Стол Змеи'], creer='➕ Создать стол', table='🃏 Стол $#',
         sujet_accueil='Русский уголок: с чего начать.', sujet_chat='Здесь говорят об игре и обо всём остальном.',
         sujet_lfg="Стол — это четыре игрока. В заголовке: время и свободные места («Сегодня в 21:00 по Москве, нужны ещё двое»). "
                   "Выбери хотя бы одну метку. Когда вас четверо, садитесь за голосовой стол и добавь метку «стол полон».",
@@ -172,18 +178,19 @@ COINS = {
         bloc1="# Добро пожаловать в Carole Hotel\nЯ Салем, кот этого отеля. Я много сплю, но твоя комната готова. В этом уголке говорят по-русски.\n\n"
               "**Melchisedec** — карточная игра на четверых для ПК. Четыре зверя поднимаются в Рай, чтобы его разрушить. Один из них одержим и улыбается, как все. "
               "Ты собираешь колоду, бьёшь ангелов, покрытых глазами, голосуешь и обвиняешь не того.",
-        bloc2="### С чего начать\nНайти троих игроков: {lfg}\nИграть вслух: {t1} {t2} {t3} {t4}\n-# Четыре стола, по четыре стула.\n"
+        bloc2="### С чего начать\nНайти троих игроков: {lfg}\nИграть вслух: {t1} {t2} {t3} {t4}\n-# Четыре стола, по четыре стула.[[ Все заняты? Зайди в {creer}: откроется новый стол, и ты сразу окажешься за ним.]]\n"
               "Поговорить без игры: {salon}\nПисать: {chat}",
         bloc3="### Нас часто спрашивают\n**Когда выйдет игра?** В первом квартале 2027 года, на ПК, в Steam.\n"
               "**Обязательно играть вчетвером?** Так лучше. Пустые стулья займут боты.\n"
               "**А голосовой чат?** В самой игре его нет: разговаривают здесь, за столом. Там всё и решается.\n"
               "**Я говорю на нескольких языках.** Добавь их в <id:customize>, и откроются другие уголки.\n"
+              "**Не хватает каналов.** Открой <id:browse> и отметь весь свой уголок.\n"
               "**Нашлась ошибка.** Расскажи о ней в {bugs}, можно по-русски.",
         bloc4="-# Правила дома умещаются в семь строк: {regles}",
         lfg_titre='Как найти стол на четверых',
         lfg_texte="**1. Посмотри вокруг.** Может, в списке тебя уже ждёт стол.\n"
                   "**2. Если нет, открой свой.** Создай публикацию. В заголовке напиши время и сколько мест свободно: `Сегодня в 21:00 по Москве, нужны ещё двое`. Добавь метку.\n"
-                  "**3. Вас четверо? Садитесь.** Займите свободный голосовой стол: {t1} {t2} {t3} {t4}. Стульев четыре, ни одним больше.\n"
+                  "**3. Вас четверо? Садитесь.** Займите свободный голосовой стол: {t1} {t2} {t3} {t4}. Стульев четыре, ни одним больше.[[ Все заняты? {creer} откроет новый. Он исчезнет, когда опустеет.]]\n"
                   "**4. Хост создаёт сетевую партию** и пишет код в чат стола. Остальные вставляют код в игре.\n"
                   "**5. Всё занято?** Поставь метку «стол полон».\n\n"
                   "🔔 Чтобы узнавать о новых столах: нажми и удерживай этот канал (или правый клик), затем «Уведомления».\n"
@@ -194,25 +201,26 @@ COINS = {
         drapeau='🇨🇳', nom='中文', categorie='🇨🇳 中文',
         choix='用中文聊天，找人凑齐四人桌',
         accueil='📖・欢迎', chat='💬・闲聊', lfg='🃏・组队开桌', salon='🛋️ 休息室',
-        tables=['🐀 老鼠桌', '🐸 蟾蜍桌', '🦉 猫头鹰桌', '🐍 蛇桌'],
+        tables=['🐀 老鼠桌', '🐸 蟾蜍桌', '🦉 猫头鹰桌', '🐍 蛇桌'], creer='➕ 创建新桌', table='🃏 $#号桌',
         sujet_accueil='中文角落：从这里开始。', sujet_chat='聊游戏，也聊别的。',
         sujet_lfg="一桌四个人。标题里写上时间和空位（“今晚9点，缺2人”）。至少选一个标签。凑齐四个人后，找一张语音桌坐下，再加上“已满”标签。",
         etiquettes=['现在开', '稍后开', '缺1人', '缺2人', '缺3人', '欢迎新手', '无麦', '已满'],
         bloc1="# 欢迎来到 Carole Hotel\n我是塞勒姆，这家酒店的猫。我很爱睡觉，但你的房间已经准备好了。这个角落说中文。\n\n"
               "**Melchisedec** 是一款四人卡牌游戏，在 PC 上玩。四只野兽登上天堂，要把它推翻。其中一只被附身了，却和大家一样微笑。"
               "你组建牌组，攻击满身是眼睛的天使，投票，然后怪错人。",
-        bloc2="### 从哪里开始\n找三个玩家：{lfg}\n开麦玩：{t1} {t2} {t3} {t4}\n-# 四张桌子，每桌四把椅子。\n"
+        bloc2="### 从哪里开始\n找三个玩家：{lfg}\n开麦玩：{t1} {t2} {t3} {t4}\n-# 四张桌子，每桌四把椅子。[[都坐满了？进入 {creer}：会开出一张新桌子，直接把你带过去。]]\n"
               "只聊天不玩：{salon}\n打字：{chat}",
         bloc3="### 常见问题\n**游戏什么时候发售？** 2027年第一季度，PC 平台，Steam 发售。\n"
               "**一定要四个人吗？** 最好是。空椅子由机器人来坐。\n"
               "**有语音吗？** 游戏本身没有语音：大家在这里的桌子上说话。一切都在那里决定。\n"
               "**我会说几种语言。** 在 <id:customize> 里添加，别的角落就会打开。\n"
+              "**我少了几个频道。** 打开 <id:browse>，勾选你的整个角落。\n"
               "**我发现了一个错误。** 在 {bugs} 告诉我们，写中文就行。",
         bloc4="-# 酒店守则只有七行：{regles}",
         lfg_titre='怎样凑齐一桌四个人',
         lfg_texte="**1. 先找找看。** 列表里可能已经有一桌在等你。\n"
                   "**2. 没有的话，自己开一桌。** 发一个帖子。标题写上时间和空位：`今晚9点，缺2人`。加上标签。\n"
-                  "**3. 四个人到齐，就坐下。** 找一张空的语音桌：{t1} {t2} {t3} {t4}。四把椅子，一把也不多。\n"
+                  "**3. 四个人到齐，就坐下。** 找一张空的语音桌：{t1} {t2} {t3} {t4}。四把椅子，一把也不多。[[都坐满了？{creer} 会开一张新桌，人走光就消失。]]\n"
                   "**4. 房主创建在线对局**，把代码发在这张桌子的聊天里。其他人在游戏里粘贴代码。\n"
                   "**5. 坐满了？** 加上“已满”标签。\n\n"
                   "🔔 想知道什么时候有人开桌：长按（或右键点击）这个频道，打开通知设置。\n"
@@ -298,10 +306,28 @@ ANNONCE = '\n'.join([
     "🇷🇺 **Отель открыт.** Это официальный Discord игры Melchisedec. Игра выйдет в первом квартале 2027 года на ПК. Главные новости будут здесь.",
     "🇨🇳 **酒店开门了。** 这里是 Melchisedec 的官方 Discord。游戏将于2027年第一季度在 PC 上发售。重要消息都会发布在这里。"])
 NOTES = "🛠️ Every new version of the game will leave its notes here. For now, the angels are ahead."
+# Un tas = des images (fichier, ce qu'on y voit pour qui ne voit pas), puis la légende. Les gifs sont dans discord/gifs, les captures dans steam/captures.
+# On ajoute à la fin : le dernier tas est celui qu'on voit en ouvrant le salon.
 COULISSES = [
-    ('2-combats-en.gif', "**Fight together.** Everyone plays at the same time, and your cards set up theirs. The numbers become indecent. That is the point."),
-    ('4-traitre-en.gif', "**Betray quietly.** In secret, the possessed ruins everything. Everybody sees the disaster. Nobody knows who wanted it. Everybody has a theory."),
-    ('5-tribunal-en.gif', "**Vote, and regret.** At the end of each floor, the trial votes. Condemn an innocent, and Melchisedec is the one who thanks you."),
+    ([('combats.gif', 'Four beasts fighting angels with cards')], "**Fight together.** Everyone plays at the same time, and your cards set up theirs. The numbers become indecent. That is the point."),
+    ([('traitre.gif', 'A fight that suddenly goes wrong for the players')], "**Betray quietly.** In secret, the possessed ruins everything. Everybody sees the disaster. Nobody knows who wanted it. Everybody has a theory."),
+    ([('tribunal.gif', 'The four beasts at the trial, and the vote')], "**Vote, and regret.** At the end of each floor, the trial votes. Condemn an innocent, and Melchisedec is the one who thanks you."),
+    ([('deck.gif', 'Choosing a card, upgrading a card, then the slot machine')], "**A deck without limits.** Cards to upgrade, relics, vials, a merchant cat, and a slot machine that bites."),
+    ([('paradis.gif', 'Endless yellow corridors, a red pill and a blue pill, a reptilian gala, a loch, a flying saucer')], "**A very deranged Heaven.** Corridors that do not end, two pills, a gala where nobody is a reptile, and something hovering above the cows."),
+    ([('mini-jeux.gif', 'A tricycle in a hotel corridor, cardboard cactuses, a pope on television, a cube, a forest, a bathroom')], "**Mini-games where nobody sees everything.** Each of you holds one piece of the truth. Ask yourselves why one of you keeps giving such bad advice."),
+    ([('01_combat_soucoupe.jpg', 'A fight: a flying saucer hits an angel'), ('02_le_possede_revele.jpg', 'The Owl, unmasked, shoots lasers from its eyes'),
+      ('07_la_main_de_dieu.jpg', 'A fight against the Hand of God'), ('10_l_oeil_qui_frappe.jpg', 'An eye opens on the Snake, who takes double damage')],
+     "**Straight from the game.** A saucer that takes sides, an Owl who stopped pretending, the Hand of God, and an eye that opens on the wrong friend.\n-# These pictures are in French. The game speaks seven languages."),
+    ([('boss.gif', 'The Toad turns into a demon, then into Melchisedec, and fights the three others')], "**Your best friend is the final boss.** In the last fight, the possessed takes Melchisedec’s place and plays against their former friends. One against three."),
+    ([('08_le_carole_hotel.jpg', 'The lobby of the Carole Hotel, a mole and a black cat at the desk'), ('09_la_fete_foraine_du_diable.jpg', 'The Devil and the stands of his funfair'),
+      ('06_le_tir_aux_yeux.jpg', 'A shooting gallery where the targets are eyes'), ('04_le_gala_des_reptiliens.jpg', 'A lizard in a dinner jacket holds a thermometer')],
+     "**Places you will visit.** The Carole Hotel, the Devil’s Funfair, the shooting gallery, the Reptilian Gala. Breakfast is not included."),
+    ([('livre.gif', 'A blue book with an eye opens on the menu of the game')], "**The menu is a Book.** Click on the eye to open it. It was already looking at you."),
+    ([('bazar.gif', 'The lobby of the hotel, then the shop of the cat')], "**Salem’s Bazaar.** Everything has a price. The cat already knows yours."),
+    ([('foire.gif', 'The funfair, then a rifle shooting at eyes that open')], "**The eye shooting gallery.** The last player cried. Do better."),
+    ([('statue.gif', 'A stone angel comes closer in a hotel corridor each time the eyes close')], "**Do not all blink at once.** Two corridors, four players, and something that only moves when nobody is looking."),
+    ([('oeil.gif', 'A big red eye chooses one of four pairs of eyes')], "**Four climb to Heaven. One of them is lying.**"),
+    ([('toi.gif', 'The big red eye chooses, then looks at you')], "**This time, it might be you.**"),
 ]
 
 # ---------------------------------------------------------------- les premiers mots de Salem dans les salons communs
@@ -366,5 +392,6 @@ EQUIPE_1 = ("# Mode d’emploi du serveur\nIl n’y a que l’équipe ici. Garde
 EQUIPE_2 = ("### Avoir de l’aide\nClic droit sur un membre, puis Rôles : {mod} lui permet d’effacer un message, de faire taire ou d’exclure. Une personne de confiance par langue, c’est l’idéal.\n"
             "### Suivre les bugs et les idées\nOuvre un post dans {bugs} ou {idees} et change son étiquette : « fixed », « planned », « done »…\n"
             "### Ce que Salem surveille tout seul\nLes insultes racistes ou sexuelles, le spam, les liens d’invitation vers d’autres serveurs et les fausses offres de Nitro. Ce qu’il bloque s’affiche dans {journal}.\n"
+            "[[### Les tables en plus\nEntrer dans {creer_fr} ouvre une table de quatre, qui s’efface quand elle est vide ; pareil dans chaque langue. C’est le travail du bot Auto Voice Channels : gratuit sous 100 membres, offert un an au-delà, puis 18 $ par an. Si tu ne payes pas, rien n’est effacé, il s’arrête.\n]]"
             "### Moins de salons dans ta liste\nEn haut de la liste, <id:browse> : décoche les langues que tu ne lis pas. Ça ne change rien pour les autres.\n"
             "### Voir le serveur comme un nouveau\nSur ordinateur : Paramètres du serveur, « Intégration », puis « Aperçu » en haut. Discord te montre les questions d’arrivée comme un nouveau joueur les voit.")

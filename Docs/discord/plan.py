@@ -23,6 +23,8 @@ MODERATEUR = droits("KICK_MEMBERS BAN_MEMBERS VIEW_AUDIT_LOG MANAGE_MESSAGES MEN
                     "MANAGE_EVENTS CREATE_EVENTS PIN_MESSAGES BYPASS_SLOWMODE")
 ECRIRE = droits("SEND_MESSAGES SEND_MESSAGES_IN_THREADS CREATE_PUBLIC_THREADS CREATE_PRIVATE_THREADS")
 VOIR = droits("VIEW_CHANNEL")
+# Auto Voice Channels, le bot qui ouvre une table de plus quand on entre dans « Créer une table ». Il n'a de droits que sur les salons vocaux des sept langues ; ailleurs il ne voit rien.
+BOT_TABLES, TABLES = '479393422705426432', droits("VIEW_CHANNEL CONNECT MANAGE_CHANNELS MOVE_MEMBERS SEND_MESSAGES EMBED_LINKS")
 
 # ---------------------------------------------------------------- les rôles, du plus haut au plus bas
 ROLES = [
@@ -48,15 +50,17 @@ def _reserve(*roles):   # caché, sauf pour ces rôles
     return {TOUS: (0, VOIR), **{r: (VOIR, 0) for r in roles}}
 
 
-def _coin(l):
-    c, lecture = T.COINS[l], {TOUS: (0, VOIR), 'langue_' + l: (VOIR, ECRIRE), 'mod': (VOIR | ECRIRE, 0)}
-    return dict(cle='coin_' + l, nom=c['categorie'], droits=_reserve('langue_' + l, 'mod'), salons=[
+def _coin(l):   # « attend » : ouvert à tous tant que le bot des tables n'est pas arrivé, car Discord n'accepte des droits à son nom qu'une fois qu'il est là, et il doit voir ces salons en arrivant
+    c, ferme, lecture = T.COINS[l], _reserve('langue_' + l, 'mod'), {TOUS: (0, VOIR), 'langue_' + l: (VOIR, ECRIRE), 'mod': (VOIR | ECRIRE, 0)}
+    vocal = {**ferme, 'tables': (TABLES, 0)}
+    return dict(cle='coin_' + l, nom=c['categorie'], droits=vocal, attend=True, salons=[
         dict(cle='accueil_' + l, nom=c['accueil'], type=TEXTE, sujet=c['sujet_accueil'], droits=lecture),
-        dict(cle='chat_' + l, nom=c['chat'], type=TEXTE, sujet=c['sujet_chat']),
-        dict(cle='lfg_' + l, nom=c['lfg'], type=FORUM, sujet=c['sujet_lfg'], etiquettes=[(n, e, False) for n, e in zip(c['etiquettes'], T.ETIQUETTES_TABLE)],
+        dict(cle='chat_' + l, nom=c['chat'], type=TEXTE, sujet=c['sujet_chat'], droits=ferme),
+        dict(cle='lfg_' + l, nom=c['lfg'], type=FORUM, sujet=c['sujet_lfg'], droits=ferme, etiquettes=[(n, e, False) for n, e in zip(c['etiquettes'], T.ETIQUETTES_TABLE)],
              reaction='✋', tri=1, archive=1440, etiquette_obligatoire=True),
         dict(cle='salon_' + l, nom=c['salon'], type=VOCAL),
-        *[dict(cle=f't{i + 1}_{l}', nom=n, type=VOCAL, places=4) for i, n in enumerate(c['tables'])]])
+        *[dict(cle=f't{i + 1}_{l}', nom=n, type=VOCAL, places=4) for i, n in enumerate(c['tables'])],
+        dict(cle='creer_' + l, nom=c['creer'], type=VOCAL, places=4, attend=True)])
 
 
 S = T.SUJETS

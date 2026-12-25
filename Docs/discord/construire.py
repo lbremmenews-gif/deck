@@ -4,6 +4,7 @@
   python3 construire.py essai            à blanc, sans toucher au serveur : tout est vérifié contre les limites de Discord
   python3 construire.py construire       pour de vrai
   python3 construire.py construire salons,messages    seulement ces étapes (roles, emojis, autocollants, sons, salons, messages, invitations, filtres, reglages, questions)
+  python3 construire.py tables           écrit le fichier à donner au bot des tables (commande /import d'Auto Voice Channels)
   python3 construire.py verifier         relit le vrai serveur et calcule ce que voit chaque sorte de membre
   python3 construire.py annoncer texte.md [image] [news|playtests|soirees]
                                          Salem publie ce texte dans #announcements ; avec un rôle, il réveille ceux qui l'ont choisi (seulement si Loïc l'a demandé)
@@ -11,13 +12,13 @@
 Les images viennent de /mnt/project-files/discord/images (visuels.js) ; les numéros des salons, rôles et messages sont gardés dans etat.json, à côté.
 La clé de Salem n'est écrite nulle part : le nuage l'ajoute lui-même aux demandes envoyées à discord.com (secret réseau de l'environnement « Default »).
 """
-import base64, hashlib, io, json, mimetypes, os, sys, time
+import base64, hashlib, io, json, mimetypes, os, re, sys, time
 import plan as P, textes as T
 
 SERVEUR, PROPRIETAIRE, DISCORD, API = '1586137540077813770', '1586135473359822889', '1008776202191634432', 'https://discord.com/api/v10'
 DOSSIER = os.environ.get('DISCORD_DOSSIER', '/mnt/project-files/discord')
-GIFS = os.environ.get('DISCORD_GIFS', '/mnt/project-files/steam/petites-videos/gif')
-IMAGES, ETAT = os.path.join(DOSSIER, 'images'), os.path.join(DOSSIER, 'etat.json')
+CAPTURES = os.environ.get('DISCORD_CAPTURES', '/mnt/project-files/steam/captures')
+IMAGES, GIFS, ETAT = os.path.join(DOSSIER, 'images'), os.path.join(DOSSIER, 'gifs'), os.path.join(DOSSIER, 'etat.json')
 BLOCS = 1 << 15   # un message « à blocs » (Components V2)
 
 
@@ -53,7 +54,7 @@ class ABlanc:
     def __init__(self):
         self.n, self.appels, self.roles, self.fils, self.emojis, self.regles = 9000, 0, {}, 0, [], []; self.colles, self.sons = [], []; self.salem = dict(id='1', name='Salem', managed=True, position=1)
         self.salons = {i: dict(id=i, type=t, name=n) for i, t, n in (('1586137540795310260', 4, 'Text Channels'), ('1586137540795310261', 4, 'Voice Channels'), ('1586137540795310262', 0, 'general'), ('1586137540795310263', 2, 'General'))}
-        self.communaute = False
+        self.communaute, self.bot, self.arrivee = False, [], {}
 
     def _id(self): self.n += 1; return str(self.n)
 
@@ -62,14 +63,15 @@ class ABlanc:
         for nom, octets in fichiers or []: assert 0 < len(octets) < 10 * 1024 * 1024, (nom, len(octets))
         if verbe == 'GET':
             if route.endswith('/channels'): return list(self.salons.values())
-            if route.endswith('/roles'): return [dict(id=SERVEUR, name='@everyone', permissions='0', position=0), self.salem, *self.roles.values()]
+            if route.endswith('/roles'): return [dict(id=SERVEUR, name='@everyone', permissions='0', position=0), self.salem, *self.bot, *self.roles.values()]
             if route.endswith('/emojis'): return self.emojis
             if route.endswith('/stickers'): return self.colles
             if route.endswith('/soundboard-sounds'): return dict(items=self.sons)
             if route.endswith('/rules'): return self.regles
+            if route.endswith('/onboarding'): return self.arrivee
             return dict(id=SERVEUR, features=['COMMUNITY'] if self.communaute else [])
         if route.endswith('/channels') and verbe == 'POST' or (route.startswith('/channels/') and route.count('/') == 2 and verbe == 'PATCH'):
-            verifier_salon(c, self.communaute); i = self._id() if verbe == 'POST' else route.split('/')[2]; o = {**self.salons.get(i, {}), **c, 'id': i}
+            i = self._id() if verbe == 'POST' else route.split('/')[2]; o = {**self.salons.get(i, {}), **c, 'id': i}; verifier_salon({**c, 'type': o.get('type')}, self.communaute)
             for t in o.get('available_tags') or []: t.setdefault('id', self._id())
             self.salons[i] = o; return o
         if route.startswith('/guilds') and '/roles/' in route and verbe == 'PATCH' and route.split('/')[-1] in self.roles: self.roles[route.split('/')[-1]].update(c); return c
@@ -80,7 +82,7 @@ class ABlanc:
             m = c.get('message', c); verifier_message(m, fichiers); i = self._id()
             if 'message' in c: assert 1 <= len(c['name']) <= 100 and len(c.get('applied_tags', [])) <= 5; self.fils += 1; self.salons[i] = dict(id=i, type=11, name=c['name'])
             return dict(id=i, channel_id=route.split('/')[2], message=dict(id=i))
-        if route.endswith('/onboarding'): verifier_questions(c, self.salons); return c
+        if route.endswith('/onboarding'): verifier_questions(c, self.salons); self.arrivee = c; return c
         if route.endswith('/auto-moderation/rules') and verbe == 'POST': verifier_filtre(c); self.regles.append({**c, 'id': self._id()}); return self.regles[-1]
         if route.endswith('/stickers'): assert 2 <= len(c['name']) <= 30 and 2 <= len(c['description']) <= 100 and len(fichiers[0][1]) < 512 * 1024; self.colles.append(c); return c
         if route.endswith('/soundboard-sounds'): assert 2 <= len(c['name']) <= 32 and len(c['sound']) < 512 * 1024 * 4 / 3; self.sons.append(c); return c
@@ -104,6 +106,7 @@ def _parcourt(blocs):
 
 def verifier_message(m, fichiers):
     assert m.get('allowed_mentions') == {'parse': []}, 'un message de Salem ne doit réveiller personne'
+    assert len(fichiers or []) <= 10 and all(len(o) <= 10 * 1024 * 1024 for _, o in fichiers or []), 'dix images au plus, de 10 Mo au plus chacune'
     if m.get('flags', 0) & BLOCS:
         assert 'content' not in m; tous = list(_parcourt(m['components'])); textes = [b['content'] for b in tous if b['type'] == 10]
         assert len(tous) <= 40 and sum(map(len, textes)) <= 4000, (len(tous), sum(map(len, textes)))
@@ -171,13 +174,18 @@ class Chantier:
         if any(r['position'] != voulu.get(r['id'], r['position']) for r in la): self.d('PATCH', self.g + '/roles', [dict(id=i, position=p) for i, p in voulu.items()])
         print(f'rôles : {n}')
 
-    def _droits(self, o):
+    def _droits(self, o, attend=False):
+        o, bot = dict(o or {}), 'tables' in self.e['roles']
+        if not bot:
+            o.pop('tables', None)
+            if attend: o.pop(P.TOUS, None)
+        elif 'tables' not in o and not o.get(P.TOUS, (0, 0))[1] & P.VOIR: o['tables'] = (0, P.VOIR)
         role = lambda r: SERVEUR if r == P.TOUS else self.e['roles'][r]
-        return [dict(id=role(r), type=0, allow=str(a), deny=str(b)) for r, (a, b) in (o or {}).items()]
+        return [dict(id=role(r), type=0, allow=str(a), deny=str(b)) for r, (a, b) in o.items()]
 
     # -------------------------------------------------- salons
     def _salon(self, s, parent=None, herite=None):
-        c = dict(name=s['nom'], permission_overwrites=self._droits(s.get('droits', herite)))
+        c = dict(name=s['nom'], permission_overwrites=self._droits(s.get('droits', herite), s.get('attend')))
         if s.get('type', P.CATEGORIE) != P.CATEGORIE: c['parent_id'] = parent
         if 'sujet' in s: c['topic'] = s['sujet']
         if s.get('type') == P.VOCAL: c.update(user_limit=s.get('places', 0), bitrate=64000)
@@ -198,6 +206,7 @@ class Chantier:
 
     def salons(self):
         self.la = {c['id'] for c in self.d('GET', self.g + '/channels')}
+        self.e['roles'].pop('tables', None); self.e['roles'].update({'tables': r['id'] for r in self.d('GET', self.g + '/roles') if (r.get('tags') or {}).get('bot_id') == P.BOT_TABLES})
         ordre = {c['cle']: c for c in P.PLAN}
         # d'abord les règles et le journal : Discord les veut pour ouvrir le mode Communauté, qui donne les forums et les annonces
         for cat, cle in (('maison', 'regles'), ('bureau', 'journal')):
@@ -207,13 +216,15 @@ class Chantier:
                                          default_message_notifications=1, preferred_locale='fr')); print('mode Communauté : ouvert')
         n = 0
         for cat in P.PLAN:
-            p = self._salon(cat); n += 1
+            avant = self.e['empreintes'].get('salon_' + cat['cle']); p = self._salon(cat); n += 1
+            if self.e['empreintes']['salon_' + cat['cle']] != avant:   # changer les droits d'une rubrique change aussi ceux des salons qui avaient les mêmes : on les renvoie tous
+                for s in cat['salons']: self.e['empreintes'].pop('salon_' + s['cle'], None)
             for s in cat['salons']: self._salon(s, p, cat.get('droits')); n += 1
-        rang, places = 0, []
-        for k, cat in enumerate(P.PLAN):
+        places = []
+        for k, cat in enumerate(P.PLAN):   # de seize en seize : le bot des tables glisse les siennes entre deux salons sans avoir à tout ranger
             places.append(dict(id=self.e['salons'][cat['cle']], position=k))
-            for s in cat['salons']: places.append(dict(id=self.e['salons'][s['cle']], position=rang)); rang += 1
-        self.d('PATCH', self.g + '/channels', places); print(f'salons et rubriques : {n}')
+            for rang, s in enumerate(cat['salons'], 1): places.append(dict(id=self.e['salons'][s['cle']], position=16 * rang))
+        self.d('PATCH', self.g + '/channels', places); print(f'salons et rubriques : {n}', '(le bot des tables est là)' if 'tables' in self.e['roles'] else '(le bot des tables n’est pas encore là)')
 
     # -------------------------------------------------- emojis
     def emojis(self):
@@ -238,14 +249,16 @@ class Chantier:
     # -------------------------------------------------- messages
     def _noms(self, l=None):
         m = {k: f'<#{v}>' for k, v in self.e['salons'].items()}; m.update({k: f'<@&{v}>' for k, v in self.e['roles'].items() if k in ('mod', 'news', 'playtests', 'soirees')})
-        if l: m.update({k: m[f'{k}_{l}'] for k in ('lfg', 'chat', 'salon', 't1', 't2', 't3', 't4')})
+        if l: m.update({k: m[f'{k}_{l}'] for k in ('lfg', 'chat', 'salon', 't1', 't2', 't3', 't4', 'creer')})
         return m
 
+    def _dire(self, t, noms): return re.sub(r'\[\[(.*?)\]\]', r'\1' if 'tables' in self.e['roles'] else '', t, flags=re.S).format(**noms)
+
     def poster(self, cle, salon, m, fichiers=()):
-        envoi, i = [(n, lire(*c)) for n, c in fichiers], self.e['messages'].get(cle)
+        envoi, i, vus = [(f[0], lire(*f[1])) for f in fichiers], self.e['messages'].get(cle), [dict(description=f[2]) if len(f) > 2 else {} for f in fichiers]
         change = self.neuf('msg_' + cle, dict(m, _f=[[n, hashlib.sha1(o).hexdigest()] for n, o in envoi]))
         if i and not change: return i
-        corps = dict(m, attachments=[dict(id=k, filename=n) for k, (n, _) in enumerate(envoi)]) if envoi else m
+        corps = dict(m, attachments=[dict(id=k, filename=n, **vus[k]) for k, (n, _) in enumerate(envoi)]) if envoi else m
         if i: self.d('PATCH', f"/channels/{self.e['salons'][salon]}/messages/{i}", corps, envoi or None)
         else: i = self.d('POST', f"/channels/{self.e['salons'][salon]}/messages", corps, envoi or None)['id']
         self.e['messages'][cle] = i; self.garder(); return i
@@ -266,7 +279,7 @@ class Chantier:
         self.garder()
 
     def messages(self):
-        n = self._noms(); f = lambda t, l=None: t.format(**(self._noms(l) if l else n))
+        n = self._noms(); f = lambda t, l=None: self._dire(t, self._noms(l) if l else n)
         # la page d'accueil
         self.poster('accueil', 'accueil', blocs(boite(image('accueil.jpg', 'Melchisedec: four beasts, a ladder, and an eye in the sky.'), texte(f(T.ACCUEIL_1)), trait(), texte(f(T.ACCUEIL_2)), trait(), texte(f(T.ACCUEIL_3)), trait(),
                                                       texte(f(T.ACCUEIL_4)), rangee(*[bouton(*x) for x in T.LIENS]) if T.LIENS else None, texte(f(T.ACCUEIL_5)))), [('accueil.jpg', (IMAGES, 'accueil-1600x900.jpg'))])
@@ -276,7 +289,7 @@ class Chantier:
         self.poster('regles_index', 'regles', blocs(boite(texte(T.REGLES_INDEX), rangee(*b[:4]), rangee(*b[4:]), texte(T.REGLES_PIED))))
         # les nouvelles
         self.poster('annonce', 'annonces', simple(T.ANNONCE)); self.poster('notes', 'notes', simple(T.NOTES))
-        for k, (g, t) in enumerate(T.COULISSES): self.poster(f'coulisses_{k}', 'coulisses', simple(t), [(g, (GIFS, g))])
+        for k, (tas, t) in enumerate(T.COULISSES): self.poster(f'coulisses_{k}', 'coulisses', simple(t), [('melchisedec-' + n.replace('_', '-'), (GIFS if n.endswith('.gif') else CAPTURES, n), vu) for n, vu in tas])
         # chaque coin : l'accueil avec sa bannière, et le mode d'emploi des tables, épinglé dans le forum
         for l in T.LANGUES:
             c = T.COINS[l]
@@ -291,12 +304,15 @@ class Chantier:
     # -------------------------------------------------- l'arrivée d'un nouveau
     def questions(self):
         s, r, em, n = self.e['salons'], self.e['roles'], self.e['emojis'], [int(time.time() * 1000) << 12]
-        def numero(): n[0] += 1; return str(n[0])
+        la = self.d('GET', self.g + '/onboarding').get('prompts', [])   # les réponses déjà données par les membres tiennent à ces numéros : on les garde
+        deja = {**{p['title']: p['id'] for p in la}, **{i: o['id'] for p in la for o in p['options'] for i in o['role_ids'][:1]}}
+        def numero(quoi):
+            n[0] += 1; return deja.get(quoi, str(n[0]))
         def option(titre, desc, role, salons=(), unicode=None, perso=None):
-            return dict(id=numero(), title=titre, description=desc, role_ids=[r[role]], channel_ids=list(salons), emoji_id=em.get(perso) if perso else None, emoji_name=perso or unicode, emoji_animated=False)
-        coin = lambda l: [s[x['cle']] for c in P.PLAN if c['cle'] == 'coin_' + l for x in c['salons']]
+            return dict(id=numero(r[role]), title=titre, description=desc, role_ids=[r[role]], channel_ids=list(salons), emoji_id=em.get(perso) if perso else None, emoji_name=perso or unicode, emoji_animated=False)
+        coin = lambda l: [s[x['cle']] for c in P.PLAN if c['cle'] == 'coin_' + l for x in (c, *c['salons'])]   # la rubrique aussi : sans elle, une table ouverte plus tard n'apparaît pas dans la liste des gens
         emo = dict(rat='rat', toad='toad', owl='owl', snake='snake', suspect='possessed')
-        q = lambda titre, options, seul, oblige: dict(id=numero(), type=0, title=titre, options=options, single_select=seul, required=oblige, in_onboarding=True)
+        q = lambda titre, options, seul, oblige: dict(id=numero(titre), type=0, title=titre, options=options, single_select=seul, required=oblige, in_onboarding=True)
         c = dict(prompts=[q(T.QUESTIONS['langue'], [option(T.COINS[l]['nom'], T.COINS[l]['choix'], 'langue_' + l, coin(l), unicode=T.COINS[l]['drapeau']) for l in T.LANGUES], False, True),
                           q(T.QUESTIONS['bete'], [option(t, d, k, perso=emo[k]) for k, t, d in T.BETES], True, False),
                           q(T.QUESTIONS['reveil'], [option(t, d, k, unicode=e) for k, e, t, d in T.REVEILS], False, False)],
@@ -334,7 +350,7 @@ class Chantier:
         if 'tous' not in i: i['tous'] = self.d('POST', f"/channels/{s['accueil']}/invites", dict(max_age=0, max_uses=0, unique=True))['code']; self.garder()
         if 'beta' not in i: i['beta'] = self.d('POST', f"/channels/{s['beta_versions']}/invites", dict(max_age=0, max_uses=0, unique=True, role_ids=[self.e['roles']['beta']]))['code']; self.garder()
         n = dict(self._noms(), invitation='https://discord.gg/' + i['tous'], invitation_beta='https://discord.gg/' + i['beta'])
-        m = self.poster('equipe', 'equipe', blocs(boite(texte(T.EQUIPE_1.format(**n)), trait(), texte(T.EQUIPE_2.format(**n))))); self.epingler('equipe', m); print('invitations :', i)
+        m = self.poster('equipe', 'equipe', blocs(boite(texte(self._dire(T.EQUIPE_1, n)), trait(), texte(self._dire(T.EQUIPE_2, n))))); self.epingler('equipe', m); print('invitations :', i)
 
     def tout(self):
         self.roles(); self.emojis(); self.autocollants(); self.sons(); self.salons(); self.messages(); self.invitations(); self.filtres(); self.reglages(); ok = self.questions(); self.garder(); print(f'terminé, {self.d.appels} demandes'); return ok
@@ -350,6 +366,16 @@ def annoncer(fichier, *reste):
     m = dict(content=t, allowed_mentions=dict(roles=[role]) if role else {'parse': []})
     if joint: m['attachments'] = [dict(id=k, filename=n) for k, (n, _) in enumerate(joint)]
     r = d('POST', f"/channels/{e['salons']['annonces']}/messages", m, joint or None); print(f"https://discord.com/channels/{SERVEUR}/{e['salons']['annonces']}/{r['id']}")
+
+
+def tables():
+    e, f = json.load(open(ETAT, encoding='utf8')), os.path.join(DOSSIER, 'tables-a-la-demande.json')
+    salons = [dict(channel_id=e['salons']['creer_' + l], channel_name=T.COINS[l]['creer'], template=dict(name=T.COINS[l]['table'], status=None, limit=4, startAt=len(T.COINS[l]['tables']) + 1, above=True,
+                                                                                                         defaultPrivate=None, inheritperms='category', textChannel=None)) for l in T.LANGUES]
+    c = dict(avc_export_version=1, exported_at=time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime()), guild_id=SERVEUR, guild_name='Melchisedec', source_application_id=P.BOT_TABLES, source_fleet_channel_scope=None,
+             settings=dict(control_panel=dict(panel=False), problem_alerts='quiet'), creator_channels=salons, adopted_channels=[])
+    with open(f, 'w', encoding='utf8') as s: json.dump(c, s, ensure_ascii=False, indent=1)
+    print(f)
 
 
 # ================================================================ relire le serveur comme un nouveau
@@ -376,6 +402,8 @@ def verifier():
             dedans = sorted((c for c in salons if c.get('parent_id') == k['id'] and v[c['id']]), key=lambda c: (c['type'] == 2, c['position']))
             if dedans: print(k['name']); [print('   ', c['name'], '' if v[c['id']] & (P.BIT['CONNECT'] if c['type'] == 2 else P.BIT['SEND_MESSAGES']) else '(lecture)', f"[{c['user_limit']} places]" if c.get('user_limit') else '') for c in dedans]
     montre('un nouveau qui n’a rien choisi', []); montre('un nouveau qui a choisi le français', ['langue_fr']); montre('un testeur', ['beta']); montre('un modérateur', ['mod'])
+    if 'tables' in e['roles']: montre('le bot des tables', ['tables'])
+    else: print('\nle bot des tables n’est pas encore sur le serveur')
     q = d('GET', g + '/onboarding'); print('\nquestions :', q['enabled'], [(p['title'], [(o['title'], len(o['role_ids']), len(o['channel_ids'])) for o in p['options']]) for p in q['prompts']], len(q['default_channel_ids']))
 
 
@@ -383,12 +411,18 @@ if __name__ == '__main__':
     quoi = sys.argv[1] if len(sys.argv) > 1 else 'essai'
     if quoi == 'verifier': verifier()
     elif quoi == 'annoncer': annoncer(*sys.argv[2:])
+    elif quoi == 'tables': tables()
     elif quoi not in ('essai', 'construire'): raise SystemExit(__doc__)
     else:
         a_blanc = quoi != 'construire'; c = Chantier(ABlanc() if a_blanc else Discord(), a_blanc)
         for etape in (sys.argv[2].split(',') if len(sys.argv) > 2 else ['tout']): getattr(c, etape)()
         c.garder()
-        if a_blanc:   # relancé une seconde fois, le programme ne doit rien créer de plus
+        if a_blanc:   # relancé une seconde fois, le programme ne doit rien créer de plus ; entre les deux, le bot des tables arrive
+            c.d.bot = [dict(id='2', name='Auto Voice Channels', managed=True, position=1, tags=dict(bot_id=P.BOT_TABLES))]; numeros = [(q['id'], [o['id'] for o in q['options']]) for q in c.d.arrivee['prompts']]
             avant, appels = (len(c.d.salons), len(c.d.roles), len(c.d.emojis), len(c.d.regles), c.d.fils, len(c.d.colles), len(c.d.sons)), c.d.appels; c.tout()
             assert avant == (len(c.d.salons), len(c.d.roles), len(c.d.emojis), len(c.d.regles), c.d.fils, len(c.d.colles), len(c.d.sons))
+            assert numeros == [(q['id'], [o['id'] for o in q['options']]) for q in c.d.arrivee['prompts']], 'les numéros des questions d’arrivée ont changé'
+            for s in c.d.salons.values():   # le bot des tables ne voit que les rubriques des langues et leurs salons vocaux
+                o = {x['id']: x for x in s.get('permission_overwrites', [])}; voit = int(o['2']['allow']) & P.VOIR if '2' in o else not int(o.get(SERVEUR, {}).get('deny', 0)) & P.VOIR
+                if s['type'] != 11: assert bool(voit) == (s['id'] in {c.e['salons'][x['cle']] for r in P.PLAN if r['cle'][5:] in T.LANGUES for x in (r, *r['salons']) if x.get('type', 4) in (P.VOCAL, P.CATEGORIE)}), s['name']
             print(f'second passage : rien en double {avant}, {c.d.appels - appels} demandes')
