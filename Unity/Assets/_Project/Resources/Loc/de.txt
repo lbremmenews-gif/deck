@@ -3902,13 +3902,13 @@ La dernière Porte : Melchisédech et le combat final.	Die letzte Tür: Melchise
 La table est partie d'ici.	Von hier ist der Tisch aufgebrochen.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Ein Kampf gegen Engel. Nach dem Sieg wählt jeder ein Kartenpaket.
 Un combat plus dur, mieux payé.	Ein härterer Kampf, besser bezahlt.
-Une rencontre et un choix à voter. Parfois autre chose.	Eine Begegnung und eine Wahl per Abstimmung. Manchmal etwas anderes.
+Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	Eine Begegnung: eine Wahl per Abstimmung oder ein Minispiel für den ganzen Tisch.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Nichts zu bekämpfen. Jeder verbessert eine gewonnene Karte oder verliert eine Startkarte.
 Un coffre qui contient une relique.	Eine Truhe mit einem Relikt.
 On s'y repose, on y améliore ou on y retire des cartes.	Hier ruht man sich aus, verbessert oder entfernt Karten.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.	Ein harter Kampf. Einmal besiegt, nennt der Wächter die wahre Entfernung bis zur Tür.
 Un événement rare, qu'on ne trouve qu'ici.	Ein seltenes Ereignis, das es nur hier gibt.
-Une couronne, une seule : la table choisit qui la porte.	Eine Krone, nur eine: Der Tisch wählt, wer sie trägt.
+Une couronne, une seule : elle se gagne à la danse, ou par un vote.	Eine Krone, nur eine: Man gewinnt sie beim Tanz oder per Abstimmung.
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	Wenn sie läutet, bewegt sich die Tür, und alles zuvor Angesagte gilt nichts mehr.
 Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	Eine Falle: Jeder verliert LP, und Melchisedek wird für den Endkampf stärker.
 Melchisédech la garde. Y entrer lance le combat final.	Melchisedek bewacht sie. Wer eintritt, beginnt den Endkampf.

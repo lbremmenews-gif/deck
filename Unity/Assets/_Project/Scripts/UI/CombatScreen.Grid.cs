@@ -181,13 +181,13 @@ namespace Deck.UI
                 case 1: return "La table est partie d'ici.";
                 case 2: return "Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.";
                 case 3: return "Un combat plus dur, mieux payé.";
-                case 4: return "Une rencontre et un choix à voter. Parfois autre chose.";
+                case 4: return "Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.";
                 case 5: return "Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.";
                 case 6: return "Un coffre qui contient une relique.";
                 case 7: return "On s'y repose, on y améliore ou on y retire des cartes.";
                 case 8: return "Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.";
                 case 9: return "Un événement rare, qu'on ne trouve qu'ici.";
-                case 10: return "Une couronne, une seule : la table choisit qui la porte.";
+                case 10: return "Une couronne, une seule : elle se gagne à la danse, ou par un vote.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
                 case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance, pour soi seul). Puis il jure une distance, vraie une fois sur deux.";

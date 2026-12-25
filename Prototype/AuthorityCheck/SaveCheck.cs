@@ -72,14 +72,16 @@ namespace Deck.AuthorityCheck
         /// en plein jeu reprend le mini-jeu depuis le début.
         private static bool Live(Func<ArcanaAuthority, string> views)
         {
-            int seen = 0;
-            for (int g = 0; g < 12 && seen < 3; g++)
+            // les trois premiers mini-jeux qui viennent, puis Midsommeil, qui a sa case à lui : en l'attendant, les autres se jouent d'un coup
+            int seen = 0; bool danced = false;
+            for (int g = 0; g < 80 && (seen < 3 || !danced); g++)
             {
+                bool wait = seen >= 3;
                 var auth = ArcanaAuthority.NewGame((ulong)(g * 31 + 5), new[] { "rat", "crapaud", "hibou", "serpent" }, null, true);
-                auth.LiveRealTime = true; auth.Start();
-                for (int step = 0; step < 60000 && !auth.Over && auth.Game.LiveNow == null; step++) auth.BotStep(step % 4);
+                auth.LiveRealTime = !wait; auth.Start();
+                for (int step = 0; step < 60000 && !auth.Over && auth.Game.LiveNow == null; step++) { if (wait) auth.LiveRealTime = auth.Game.LiveId == "sacre"; auth.BotStep(step % 4); }
                 if (auth.Game.LiveNow == null) continue;
-                seen++;
+                seen++; danced |= auth.Game.LiveId == "sacre";
                 int before = auth.Journal.Count, sent = 0; float t = 0f;
                 var bots = new[] { 0, 1, 2, 3 };
                 while (auth.Game.LiveNow != null && t < 90f)
@@ -96,9 +98,9 @@ namespace Deck.AuthorityCheck
                 auth.LiveRealTime = false;
                 var back = ArcanaAuthority.Resume(GameJournal.Read(auth.SaveText("essai"), out _), "essai", out string err);
                 if (back == null || views(back) != views(auth)) { Fail("après un mini-jeu : " + (err ?? "vues différentes")); return false; }
-                Console.WriteLine("mini-jeu " + auth.Game.LivePlayed[0].Key + " en temps réel : " + t.ToString("0") + " s, " + sent + " images envoyées, sauvegarde relue");
+                Console.WriteLine("mini-jeu " + auth.Game.LivePlayed.Last().Key + " en temps réel : " + t.ToString("0") + " s, " + sent + " images envoyées, sauvegarde relue");
             }
-            if (seen == 0) { Fail("aucun mini-jeu rencontré en 12 parties"); return false; }
+            if (seen < 3 || !danced) { Fail("mini-jeux rencontrés en 80 parties : " + seen + ", Midsommeil : " + danced); return false; }
             return true;
         }
 

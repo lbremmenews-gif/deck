@@ -3910,13 +3910,13 @@ La dernière Porte : Melchisédech et le combat final.	Последняя Две
 La table est partie d'ici.	Отсюда стол отправился в путь.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Бой с ангелами. После победы каждый выбирает набор карт.
 Un combat plus dur, mieux payé.	Бой потяжелее, и платят лучше.
-Une rencontre et un choix à voter. Parfois autre chose.	Встреча и выбор голосованием. Иногда что-то другое.
+Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	Встреча: выбор голосованием или мини-игра для всего стола.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Сражаться не с кем. Каждый улучшает полученную карту или теряет начальную.
 Un coffre qui contient une relique.	Сундук с реликвией.
 On s'y repose, on y améliore ou on y retire des cartes.	Здесь отдыхают, улучшают карты или убирают их.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.	Тяжёлый бой. Побеждённый Страж называет настоящее расстояние до Двери.
 Un événement rare, qu'on ne trouve qu'ici.	Редкое событие, которое бывает только здесь.
-Une couronne, une seule : la table choisit qui la porte.	Корона, всего одна: стол выбирает, кто её носит.
+Une couronne, une seule : elle se gagne à la danse, ou par un vote.	Корона, всего одна: её получают в танце или голосованием.
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	Если он зазвонит, Дверь сдвинется, и всё сказанное раньше потеряет силу.
 Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	Ловушка: каждый теряет ОЗ, а Мелхиседек крепнет к финальному бою.
 Melchisédech la garde. Y entrer lance le combat final.	Её стережёт Мелхиседек. Войти в неё значит начать финальный бой.

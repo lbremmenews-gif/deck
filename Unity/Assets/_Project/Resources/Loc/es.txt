@@ -3890,13 +3890,13 @@ La dernière Porte : Melchisédech et le combat final.	La última Puerta: Melqui
 La table est partie d'ici.	La mesa salió de aquí.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Un combate contra ángeles. Tras la victoria, cada uno elige un paquete de cartas.
 Un combat plus dur, mieux payé.	Un combate más duro, mejor pagado.
-Une rencontre et un choix à voter. Parfois autre chose.	Un encuentro y una elección por votar. A veces, otra cosa.
+Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	Un encuentro: una elección por votar, o un minijuego para toda la mesa.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Nada que combatir. Cada uno mejora una carta ganada, o pierde una carta inicial.
 Un coffre qui contient une relique.	Un cofre que contiene una reliquia.
 On s'y repose, on y améliore ou on y retire des cartes.	Aquí se descansa, se mejoran cartas o se quitan.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.	Un combate duro. Una vez vencido, el Guardián dice la verdadera distancia hasta la Puerta.
 Un événement rare, qu'on ne trouve qu'ici.	Un evento raro, que solo se encuentra aquí.
-Une couronne, une seule : la table choisit qui la porte.	Una corona, solo una: la mesa elige quién la lleva.
+Une couronne, une seule : elle se gagne à la danse, ou par un vote.	Una corona, solo una: se gana bailando o por votación.
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	Si suena, la Puerta se mueve y todo lo anunciado antes deja de valer.
 Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	Una trampa: cada uno pierde PV y Melquisedec se refuerza para el combate final.
 Melchisédech la garde. Y entrer lance le combat final.	La guarda Melquisedec. Entrar ahí inicia el combate final.

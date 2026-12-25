@@ -10,6 +10,7 @@ namespace Deck.Sim
     /// La variété des événements d'une partie à l'autre : `dotnet run -c Release --project Prototype/Sim -- evenements 40 10`
     /// (40 tables qui jouent chacune 10 parties de suite, robots, vrais combats).
     /// MEMOIRE=30 : l'hôte retient les 30 derniers événements vus (0 : aucune mémoire, comme avant le 19 décembre).
+    /// Un événement sur deux se joue (Loïc, 25 décembre) : « à choix » compte à part ceux qui se votent, pour voir qu'ils restent nombreux et variés.
     /// MYSTERES=25 : la part des cases « mystère » sur les étages, en % ; LONGUE_VUE=6 : un mystère sur 6 est la Longue-Vue ; TRESOR=2.
     public static class EvenementsSim
     {
@@ -23,8 +24,9 @@ namespace Deck.Sim
             if (int.TryParse(Environment.GetEnvironmentVariable("PEAGE_ETAGE"), out int pe)) ArcanaGame.TollPerFloor = pe;
             string[] classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
             var moments = new SortedDictionary<string, int>(StringComparer.Ordinal); var ordinary = new Dictionary<string, int>();
-            int games = 0, won = 0, ordCount = 0, redites1 = 0, redites3 = 0, gamesNoOrd = 0, ordTotal = 0; long steps = 0, fights = 0;
-            var distinctAfter = new long[serie];
+            int games = 0, won = 0, ordCount = 0, redites1 = 0, redites3 = 0, gamesNoOrd = 0, ordTotal = 0, played = 0, chosen = 0, votes = 0, votes3 = 0; long steps = 0, fights = 0;
+            var distinctAfter = new long[serie]; var votesAfter = new long[serie];
+            bool Voted(string id) => !id.StartsWith("mini_") && id != ArcanaGame.BackroomsId;
             for (int t = 0; t < tables; t++)
             {
                 var recent = new List<string>(); var past = new List<List<string>>(); var all = new HashSet<string>();
@@ -68,7 +70,7 @@ namespace Deck.Sim
                             last = g.Phase; lastKey = key;
                         }
                     }
-                    games++; if (g.Run.Outcome == RunOutcome.Table) won++;
+                    games++; if (g.Run.Outcome == RunOutcome.Table) won++; played += g.EventsPlayed; chosen += g.EventsChosen;
                     if (g.Grid != null) steps += g.Grid.TotalSteps;
                     List<string> shown = g.EventsShown.ToList();
                     ordCount += shown.Count; if (shown.Count == 0) gamesNoOrd++;
@@ -76,8 +78,9 @@ namespace Deck.Sim
                     // redites : un événement de cette partie déjà vu à la partie d'avant, ou dans les trois d'avant
                     if (past.Count > 0) redites1 += shown.Count(past[past.Count - 1].Contains);
                     redites3 += shown.Count(id => past.Skip(Math.Max(0, past.Count - 3)).Any(p => p.Contains(id)));
+                    votes += shown.Count(Voted); votes3 += shown.Count(id => Voted(id) && past.Skip(Math.Max(0, past.Count - 3)).Any(p => p.Contains(id)));
                     past.Add(shown); foreach (string id in shown) all.Add(id);
-                    distinctAfter[n] += all.Count;
+                    distinctAfter[n] += all.Count; votesAfter[n] += all.Count(Voted);
                     recent = ArcanaGame.Remember(recent, shown, memory);
                 }
             }
@@ -86,6 +89,8 @@ namespace Deck.Sim
             Console.WriteLine("  événements ordinaires       : " + (ordCount / (double)games).ToString("0.00") + " par partie (parties sans aucun : " + (100 * gamesNoOrd / games) + " %), sur " + ordinary.Count + " différents sortis (" + ordTotal + " au catalogue)");
             Console.WriteLine("  redites                     : " + (100.0 * redites1 / Math.Max(1, ordCount)).ToString("0.0") + " % déjà vus à la partie d'avant, " + (100.0 * redites3 / Math.Max(1, ordCount)).ToString("0.0") + " % dans les trois d'avant");
             Console.WriteLine("  événements différents vus   : " + string.Join(", ", Enumerable.Range(0, serie).Select(i => "après " + (i + 1) + " : " + (distinctAfter[i] / (double)tables).ToString("0.0"))));
+            Console.WriteLine("  joués et à choix            : " + (played / (double)games).ToString("0.00") + " joués et " + (chosen / (double)games).ToString("0.00") + " à choix ou à lire par partie (" + 100 * played / Math.Max(1, played + chosen) + " % joués)");
+            Console.WriteLine("  dont récits votés           : " + (votes / (double)games).ToString("0.00") + " par partie, sur " + ordinary.Keys.Count(Voted) + " différents sortis ; " + (100.0 * votes3 / Math.Max(1, votes)).ToString("0.0") + " % déjà vus dans les trois parties d'avant ; différents vus : " + string.Join(", ", Enumerable.Range(0, serie).Select(i => "après " + (i + 1) + " : " + (votesAfter[i] / (double)tables).ToString("0.0"))));
             Console.WriteLine("  hors combat, par partie :");
             foreach (var kv in moments.OrderByDescending(x => x.Value).Where(x => !x.Key.StartsWith("événement : ") || !ordinary.ContainsKey(x.Key.Substring(12))))
                 Console.WriteLine("    " + kv.Key.PadRight(44) + (kv.Value / (double)games).ToString("0.00"));

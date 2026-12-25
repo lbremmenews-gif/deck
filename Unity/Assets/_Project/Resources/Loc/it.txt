@@ -3888,13 +3888,13 @@ La dernière Porte : Melchisédech et le combat final.	L'ultima Porta: Melchised
 La table est partie d'ici.	Il tavolo è partito da qui.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Un combattimento contro degli angeli. Dopo la vittoria, ognuno sceglie un pacchetto di carte.
 Un combat plus dur, mieux payé.	Un combattimento più duro, meglio pagato.
-Une rencontre et un choix à voter. Parfois autre chose.	Un incontro e una scelta da votare. A volte, altro.
+Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	Un incontro: una scelta da votare, o un minigioco per tutto il tavolo.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Niente da combattere. Ognuno migliora una carta vinta, o perde una carta iniziale.
 Un coffre qui contient une relique.	Un forziere che contiene una reliquia.
 On s'y repose, on y améliore ou on y retire des cartes.	Qui ci si riposa, si migliorano o si tolgono carte.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.	Un combattimento duro. Una volta sconfitto, il Guardiano dice la vera distanza dalla Porta.
 Un événement rare, qu'on ne trouve qu'ici.	Un evento raro, che si trova solo qui.
-Une couronne, une seule : la table choisit qui la porte.	Una corona, una sola: il tavolo sceglie chi la porta.
+Une couronne, une seule : elle se gagne à la danse, ou par un vote.	Una corona, una sola: si vince ballando, o per votazione.
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	Se suona, la Porta si sposta e tutto ciò che è stato annunciato prima non vale più niente.
 Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	Una trappola: ognuno ci perde dei PV e Melchisedec si rafforza per il combattimento finale.
 Melchisédech la garde. Y entrer lance le combat final.	La sorveglia Melchisedec. Entrarci dà inizio al combattimento finale.

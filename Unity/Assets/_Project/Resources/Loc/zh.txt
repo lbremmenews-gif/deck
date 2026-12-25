@@ -3882,13 +3882,13 @@ La dernière Porte : Melchisédech et le combat final.	最后一扇门：麦基�
 La table est partie d'ici.	全桌从这里出发。
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	与天使战斗。胜利后，每人选择一包牌。
 Un combat plus dur, mieux payé.	更难的战斗，报酬也更高。
-Une rencontre et un choix à voter. Parfois autre chose.	一次遭遇和一个需要投票的选择。有时是别的东西。
+Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	一次遭遇：一个需要投票的选择，或者一个全桌一起玩的小游戏。
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	没有战斗。每人升级一张赢得的牌，或失去一张初始牌。
 Un coffre qui contient une relique.	一只装着遗物的宝箱。
 On s'y repose, on y améliore ou on y retire des cartes.	在这里休息、升级或移除卡牌。
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.	一场硬仗。守护者被击败后，会说出到门的真实距离。
 Un événement rare, qu'on ne trouve qu'ici.	只有在这里才会遇到的稀有事件。
-Une couronne, une seule : la table choisit qui la porte.	一顶王冠，仅此一顶：由全桌选择谁来戴。
+Une couronne, une seule : elle se gagne à la danse, ou par un vote.	一顶王冠，仅此一顶：靠跳舞赢得，或由投票决定。
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	钟一响，门就会移动，之前报出的一切全都作废。
 Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	陷阱：每人失去生命，而麦基洗德在最终战中变得更强。
 Melchisédech la garde. Y entrer lance le combat final.	由麦基洗德把守。进入即开始最终战。

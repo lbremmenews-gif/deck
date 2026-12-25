@@ -4661,13 +4661,13 @@ La dernière Porte : Melchisédech et le combat final.	The last Door: Melchiséd
 La table est partie d'ici.	The table left from here.
 Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	A combat against angels. After the victory, everyone chooses a pack of cards.
 Un combat plus dur, mieux payé.	A harder combat, better paid.
-Une rencontre et un choix à voter. Parfois autre chose.	An encounter and a choice to vote on. Sometimes something else.
+Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	An encounter: a choice to vote on, or a mini-game for the whole table.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Nothing to fight. Everyone upgrades a won card, or loses a starting card.
 Un coffre qui contient une relique.	A chest that holds a relic.
 On s'y repose, on y améliore ou on y retire des cartes.	You rest here, upgrade or remove cards.
 Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Porte.	A hard combat. Once beaten, the Guardian tells the true distance to the Door.
 Un événement rare, qu'on ne trouve qu'ici.	A rare event, found only here.
-Une couronne, une seule : la table choisit qui la porte.	A crown, just one: the table chooses who wears it.
+Une couronne, une seule : elle se gagne à la danse, ou par un vote.	A crown, just one: won by dancing, or by a vote.
 Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.	If it rings, the Door moves and everything announced before is worth nothing.
 Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.	A trap: everyone loses HP and Melchisédech grows stronger for the final combat.
 Melchisédech la garde. Y entrer lance le combat final.	Melchisédech guards it. Entering starts the final combat.
