@@ -3128,6 +3128,7 @@ encordé	am Seil
 Tes deux jetons. Lequel remontes-tu ?	Deine zwei Marken. Welche bringst du herauf?
 Les autres regardent. Ils ne sauront pas ce que tu avais en main.	Die anderen schauen zu. Sie erfahren nicht, was du in der Hand hattest.
 Lune	Mond
+La Lune	Der Mond
 Tout le monde dort. La Taupe répond à voix basse, à toi seul.	Alle schlafen. Der Maulwurf antwortet leise, nur dir.
 MICROS COUPÉS	MIKROS AUS
 pas encore de combat gagné	noch kein Kampf gewonnen
@@ -7266,7 +7267,7 @@ LA LUNE	DER MOND
 LE CROISSANT	DAS CROISSANT
 L'ÉTOILE	DER STERN
 L'ÉTOILE DE MER	DER SEESTERN
-LE POISSON	DER FISCH
+LE POISSON	FISCH
 LE BONBON	DAS BONBON
 L'OS	DER KNOCHEN
 LE NŒUD PAPILLON	DIE FLIEGE

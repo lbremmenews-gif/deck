@@ -3118,6 +3118,7 @@ encordé	in cordata
 Tes deux jetons. Lequel remontes-tu ?	I tuoi due gettoni. Quale riporti su?
 Les autres regardent. Ils ne sauront pas ce que tu avais en main.	Gli altri guardano. Non sapranno cosa avevi in mano.
 Lune	Luna
+La Lune	La Luna
 Tout le monde dort. La Taupe répond à voix basse, à toi seul.	Dormono tutti. La Talpa risponde a bassa voce, solo a te.
 MICROS COUPÉS	MICROFONI MUTI
 pas encore de combat gagné	ancora nessun combattimento vinto

@@ -3137,6 +3137,7 @@ encordé	в связке
 Tes deux jetons. Lequel remontes-tu ?	Два твоих жетона. Какой поднимешь?
 Les autres regardent. Ils ne sauront pas ce que tu avais en main.	Остальные смотрят. Они не узнают, что было у тебя в руке.
 Lune	Луна
+La Lune	Луна
 Tout le monde dort. La Taupe répond à voix basse, à toi seul.	Все спят. Крот отвечает шёпотом, только тебе.
 MICROS COUPÉS	МИКРОФОНЫ ВЫКЛ.
 pas encore de combat gagné	выигранных боёв пока нет

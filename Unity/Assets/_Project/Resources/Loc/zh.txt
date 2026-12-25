@@ -3111,6 +3111,7 @@ encordé	已系绳
 Tes deux jetons. Lequel remontes-tu ?	你的两枚筹码。你带哪一枚上来？
 Les autres regardent. Ils ne sauront pas ce que tu avais en main.	其他人在看。他们不会知道你手里有什么。
 Lune	月亮
+La Lune	月亮
 Tout le monde dort. La Taupe répond à voix basse, à toi seul.	大家都睡了。鼹鼠低声回答，只说给你听。
 MICROS COUPÉS	麦克风已关
 pas encore de combat gagné	还没有赢过战斗

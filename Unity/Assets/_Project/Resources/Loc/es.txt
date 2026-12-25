@@ -3120,6 +3120,7 @@ encordé	encordado
 Tes deux jetons. Lequel remontes-tu ?	Tus dos fichas. ¿Cuál subes?
 Les autres regardent. Ils ne sauront pas ce que tu avais en main.	Los demás miran. No sabrán lo que tenías en la mano.
 Lune	Luna
+La Lune	La Luna
 Tout le monde dort. La Taupe répond à voix basse, à toi seul.	Todos duermen. El Topo responde en voz baja, solo a ti.
 MICROS COUPÉS	MICROS CORTADOS
 pas encore de combat gagné	aún no hay combates ganados
