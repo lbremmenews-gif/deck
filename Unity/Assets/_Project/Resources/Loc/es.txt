@@ -5845,6 +5845,10 @@ Vocal sur Discord	Voz en Discord
 C'EST COMPRIS	ENTENDIDO
 Rappel vocal	Recordatorio de voz
 Avant de lancer la partie, retrouvez-vous en vocal sur Discord.	Antes de empezar la partida, reuníos por voz en Discord.
+REJOINDRE LE DISCORD	ÚNETE AL DISCORD
+REGARDE TON NAVIGATEUR	MIRA TU NAVEGADOR
+DISCORD	DISCORD
+OUVERT	ABIERTO
 Pas	Pasos
 Atout	Triunfo
 DON DE NAISSANCE	DON DE NACIMIENTO

@@ -70,6 +70,11 @@ Emojis d'exemple de TextMesh Pro / TextMesh Pro sample emojis
   EmojiOne artwork (https://www.emojione.com, now JoyPixels), Creative Commons
   Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
 
+Symbole de Discord (bouton « Rejoindre le Discord ») / Discord symbol ("Join our Discord" button)
+  Discord est une marque de Discord Inc. Le jeu n'est ni fait ni approuvé par Discord.
+  Discord is a trademark of Discord Inc. This game is not made or endorsed by Discord.
+  Tracé non modifié de Simple Icons (CC0 1.0) / Unmodified path from Simple Icons — https://simpleicons.org
+
 
 3. CONTENU CRÉÉ AVEC L'AIDE DE L'IA / AI-ASSISTED CONTENT
 ---------------------------------------------------------

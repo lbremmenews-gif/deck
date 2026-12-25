@@ -37,7 +37,10 @@ namespace Deck.UI
             PlaceTL((RectTransform)_nameField.transform, LbLeft + 104f, LbY + LbName + 4f, LbRight - LbLeft - 104f, 44f);
 
             if (steamRow != null) DrawSteamRow(steamRow, LbY + LbName + 68f);
-            if (!string.IsNullOrEmpty(_tableStatus)) DrawTableStatus(LbY + h + 16f);
+            float below = LbY + h + 16f;
+            if (!string.IsNullOrEmpty(_tableStatus)) below += DrawTableStatus(below) + 12f;
+            // il manque du monde ? Le Discord du jeu, à droite de la languette Retour
+            PlaceTL(DiscordButton(_page, DiscordPlate.Lobby), LbX + LbW - DcSmallW, below, DcSmallW, DcSmallH);
         }
 
         /// <summary>Le code, en grand ; il se copie d'un clic, pour le coller dans un message aux amis (retour des bêta-testeurs du 9 décembre).</summary>
@@ -102,7 +105,7 @@ namespace Deck.UI
         }
 
         /// <summary>Un message de la table (une erreur) : sur son papier, sous la feuille ; écrit à même le fond, il se perdait.</summary>
-        private void DrawTableStatus(float y)
+        private float DrawTableStatus(float y)
         {
             Image strip = Img(_page, null, "Message"); strip.color = UiKit.Cream; UiKit.InkOutline(strip.gameObject, 3f);
             TextMeshProUGUI m = Txt(_page, _tableStatus, 18, UiKit.Red, true, TextAlignmentOptions.Center);
@@ -110,6 +113,7 @@ namespace Deck.UI
             float room = Mathf.Min(64f, 738f - y);   // la languette Retour commence à y 746
             PlaceTL(strip.rectTransform, LbX, y, LbW, room);
             PlaceTL(m.rectTransform, LbX + 14f, y + 4f, LbW - 28f, room - 8f);
+            return room;
         }
 
         private void LobbyRule(float y)

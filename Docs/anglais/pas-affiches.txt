@@ -22,6 +22,7 @@ Bord de la bulle
 Bord de la page
 Bouchée|Bouchées
 Bout du doigt
+Bouton Discord
 Bouton FERMER
 Bouton REJOUER
 Bras arraché
@@ -301,6 +302,7 @@ Souvenir
 Steam (listes)
 Surligneur de la consigne
 Surligné
+Symbole de Discord
 Tache d'encre de l'ouverture
 Tache du clic
 Tampon classé secret
@@ -385,6 +387,7 @@ la lettre suivante s'ajoute au lieu d'effacer le nom (« {0} »)
 la ligne tient dans la case (texte {0} px de haut, zone ? px)
 la ligne tient dans la case (texte {0} px de haut, zone {1} px)
 la page s'est redessinée (survol d'une vignette : {0} puis {1})
+le bouton Discord du salon demande l'invitation
 le curseur existe et se montre dans la case active (case active {0}, position {1}, objet aucun)
 le curseur existe et se montre dans la case active (case active {0}, position {1}, objet {2} actif {3} couleur {4} taille {5} sommets ?)
 le curseur existe et se montre dans la case active (case active {0}, position {1}, objet {2} actif {3} couleur {4} taille {5} sommets maillage)

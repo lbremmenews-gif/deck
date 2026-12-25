@@ -7046,6 +7046,10 @@ C'est compris	Got it
 C'EST COMPRIS	GOT IT
 Rappel vocal	Voice reminder
 Avant de lancer la partie, retrouvez-vous en vocal sur Discord.	Before starting the game, meet up in voice chat on Discord.
+REJOINDRE LE DISCORD	JOIN OUR DISCORD
+REGARDE TON NAVIGATEUR	CHECK YOUR BROWSER
+DISCORD	DISCORD
+OUVERT	OPENED
 Pas	Step
 FICHE DU HÉROS	HERO RECORD
 Atout	Trump

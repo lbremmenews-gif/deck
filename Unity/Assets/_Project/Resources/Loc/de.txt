@@ -5891,6 +5891,10 @@ C'est compris	Verstanden
 C'EST COMPRIS	VERSTANDEN
 Rappel vocal	Hinweis zum Sprachchat
 Avant de lancer la partie, retrouvez-vous en vocal sur Discord.	Trefft euch vor dem Start im Discord-Sprachchat.
+REJOINDRE LE DISCORD	DISCORD BEITRETEN
+REGARDE TON NAVIGATEUR	SCHAU IN DEN BROWSER
+DISCORD	DISCORD
+OUVERT	GEÖFFNET
 Pas	Schritte
 Atout	Trumpf
 DON DE NAISSANCE	GABE DER GEBURT

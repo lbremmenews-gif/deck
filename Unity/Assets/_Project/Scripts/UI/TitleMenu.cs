@@ -258,11 +258,13 @@ namespace Deck.UI
             if (NotesAtLaunch()) OpenNotes(true); else Show(Page.Title);   // puis, une fois par bêta, les notes de mise à jour
         }
 
-        /// <summary>Le rappel, sur une étiquette de papier sous les deux panneaux de « Jouer à plusieurs ».</summary>
+        /// <summary>Le rappel, sur une étiquette de papier sous les deux panneaux de « Jouer à plusieurs », et le bouton du Discord à côté.</summary>
         private void DiscordReminder()
         {
+            const float w = 760f, gap = 16f, left = 960f - (w + gap + DcW) * 0.5f;
+            Place(DiscordButton(_page, DiscordPlate.Page), left + w + gap + DcW * 0.5f, 916f, DcW, DcH);
             Image tag = Img(_page, null, "Rappel vocal"); tag.color = UiKit.Cream;
-            Place(tag.rectTransform, 960, 916, 760, 48);
+            Place(tag.rectTransform, left + w * 0.5f, 916f, w, 48f);
             UiKit.InkOutline(tag.gameObject, 3f);
             Image ic = Img(tag.rectTransform, "picto_casque", "Casque");
             Local(ic.rectTransform, -346, 0, 38, 38);
@@ -991,6 +993,7 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.5f);
                 Debug.Log("[TITRE] Livre fermé : devant la couverture " + DebugOnCover + ", ouvert " + _bookOpen + ", phrase « " + CoverHintText + " »");
                 yield return Shot(Path.Combine(dir, "unity_couverture.png"));
+                DebugPressDiscord("couverture");
                 // l'ouverture en cinq instants : la couverture se lève, debout, son revers, posée à gauche, on se penche sur la double page
                 OpenBook(false);
                 float[] openAt = { 0.45f, 0.72f, 0.84f, 1.0f, 1.4f };
@@ -1147,6 +1150,13 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Shot(Path.Combine(dir, "unity_choix_table_survol.png"));
             _simPointer = new Vector2(-999, -999);
+            // le bouton du Discord (25 décembre), cliqué partout où il est ; dans le salon : NameFieldTest
+            foreach (Page p in new[] { Page.Title, Page.Discord, Page.Table })
+            {
+                Show(p);
+                yield return new WaitForSecondsRealtime(1.1f);
+                DebugPressDiscord("page " + p);
+            }
             _full = true;
             Pick("rat");
             yield return new WaitForSecondsRealtime(0.6f);

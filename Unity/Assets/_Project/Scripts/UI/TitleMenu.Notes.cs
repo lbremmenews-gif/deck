@@ -268,7 +268,7 @@ namespace Deck.UI
         /// <summary>Au lancement seulement, une fois par bêta, et jamais pendant un test (lancé avec un argument « -deck-… »).</summary>
         private static bool NotesAtLaunch() => ReleaseNotes.Unseen && !TestLaunch();
 
-        private static bool TestLaunch()
+        internal static bool TestLaunch()
         {
             foreach (string a in Environment.GetCommandLineArgs()) if (a != null && a.StartsWith("-deck-", StringComparison.Ordinal)) return true;
             return false;

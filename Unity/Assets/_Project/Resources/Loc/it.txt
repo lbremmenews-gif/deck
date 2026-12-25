@@ -5842,6 +5842,10 @@ Vocal sur Discord	Vocale su Discord
 C'EST COMPRIS	HO CAPITO
 Rappel vocal	Promemoria vocale
 Avant de lancer la partie, retrouvez-vous en vocal sur Discord.	Prima di avviare la partita, ritrovatevi in vocale su Discord.
+REJOINDRE LE DISCORD	UNISCITI AL DISCORD
+REGARDE TON NAVIGATEUR	GUARDA IL BROWSER
+DISCORD	DISCORD
+OUVERT	APERTO
 Pas	Passi
 Atout	Briscola
 DON DE NAISSANCE	DONO DI NASCITA

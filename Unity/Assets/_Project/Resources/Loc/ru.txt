@@ -5867,6 +5867,10 @@ Vocal sur Discord	Голос в Discord
 C'EST COMPRIS	ПОНЯТНО
 Rappel vocal	Напоминание о голосе
 Avant de lancer la partie, retrouvez-vous en vocal sur Discord.	Прежде чем начать, соберитесь голосом в Discord.
+REJOINDRE LE DISCORD	ЗАЙТИ В НАШ DISCORD
+REGARDE TON NAVIGATEUR	ЗАГЛЯНИ В БРАУЗЕР
+DISCORD	DISCORD
+OUVERT	ОТКРЫТО
 Pas	Шаги
 Atout	Козырь
 DON DE NAISSANCE	ДАР ОТ РОЖДЕНИЯ
