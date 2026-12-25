@@ -4,12 +4,12 @@
 import os, sys, subprocess
 from PIL import Image
 L, S, noms = sys.argv[1], sys.argv[2], sys.argv[3:]; F = os.environ.get('NEUVES') or os.path.expanduser('~/film/neuves'); FORMATS = os.environ.get('FORMATS', 'mp4 webm gif').split()
-#        nom de fichier      fondu  affiche (part de la boucle)
-SCENES = {'menu': ('1-livre', 14, .45), 'chariot': ('2-chariot', 26, .74), 'bazar': ('3-bazar', 26, .5), 'page': ('4-page-secrete', 26, .4), 'proces': ('5-tribunal', 26, .8), 'trone': ('6-boss', 26, .5), 'foire': ('7-foire', 26, .55), 'statue': ('8-statue', 12, .8), 'role': ('9-role', 26, .5)}
+#        nom de fichier      fondu  affiche (part de la boucle)  images ôtées à la fin (Steam : 12 s au plus par vidéo de la description)
+SCENES = {'menu': ('1-livre', 14, .45), 'chariot': ('2-chariot', 26, .74), 'bazar': ('3-bazar', 26, .5), 'page': ('4-page-secrete', 26, .4), 'proces': ('5-tribunal', 26, .8, 35), 'trone': ('6-boss', 26, .5), 'foire': ('7-foire', 26, .55), 'statue': ('8-statue', 12, .8), 'role': ('9-role', 26, .5)}
 CRF = os.environ.get('CRF', '25'); CRFW = os.environ.get('CRF_WEBM', '42')
 for d in (L, 'gif', 'affiches'): os.makedirs(f'{S}/{d}', exist_ok=True)
 for nom in noms or SCENES:
-    n, X, q = SCENES[nom]; d = f'{F}/{nom}/{L}'; I = sorted(f for f in os.listdir(d) if f.endswith('.jpg')); N = len(I) - X; t = f'{F}/montage/{n}.{L}'; os.makedirs(t, exist_ok=True)
+    n, X, q, *fin = SCENES[nom]; d = f'{F}/{nom}/{L}'; I = sorted(f for f in os.listdir(d) if f.endswith('.jpg')); I = I[:len(I) - sum(fin)]; N = len(I) - X; assert N <= 714, (nom, N, 'images : plus de 11,9 s'); t = f'{F}/montage/{n}.{L}'; os.makedirs(t, exist_ok=True)
     for f in os.listdir(t): os.unlink(f'{t}/{f}')
     for k, i in enumerate(range(X, N)): os.link(f'{d}/{I[i]}', f'{t}/{k:05d}.jpg')
     # subsampling=0 : comme les images filmées, sinon ffmpeg repart de zéro au milieu et le GIF perd son début

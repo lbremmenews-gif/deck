@@ -11,4 +11,5 @@ for n in $noms; do for l in ${LANGUES:-en fr}; do
   ffmpeg -y -loglevel error $e -vf "$c" -c:v libvpx-vp9 -crf ${CRF_WEBM:-44} -b:v 0 -row-mt 1 -cpu-used 4 $t "$S/$s/$n.webm" &
   ffmpeg -y -loglevel error $e -vf "fps=${IPS_GIF:-15},scale=540:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=${COULEURS_GIF:-96}:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -loop 0 "$S/gif/$g.gif" &
   wait; echo "$n $s : $(ls "$d" | wc -l) images, mp4 $(du -k "$S/$s/$n.mp4" | cut -f1) Ko, webm $(du -k "$S/$s/$n.webm" | cut -f1) Ko, gif $(du -k "$S/gif/$g.gif" | cut -f1) Ko"
+  [ $(ls "$d" | wc -l) -lt 720 ] || echo "ATTENTION : $n dure 12 s ou plus, trop long pour la description Steam"
 done; done

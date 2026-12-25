@@ -50,7 +50,8 @@
     B['5-tribunal'] = [film(126, 131, { y: 130 }), jeu('tribunal2', 12, 78, { y: 96, py: 520, pz: 1.04 }), film(136.48, 139, { y: 16 }), jeu('accuse2', 40, 88, { y: 215, coups: [[40, 8]] }), jeu('verdict3', 0, 55, { y: 140, coups: [[0, 30]] })];
     B['6-boss'] = [film(163.96, 166, { y: 60 }), film(168, 170, { y: 60 }), jeu('duel2', 36, 114, { y: 130, coups: [[7, 16], [81, 12], [106, 14]] }), film(182.8, 185.9, { y: 20 }), jeu('fin2', 56, 72, { y: 130, coups: [[9, 16], [30, 18], [51, 22]] }), film(193, 194, { y: 130 }), jeu('fin2', 196, 46, { y: 130, coups: [[17, 26]] })];
     B['7-paradis-derange'] = [film(85, 90, { y: 30 }), film(90.3, 93.9, { y: 90 }), jeu('evt_reptiliens', 3, 72, { y: 56, coups: [[3, 12]] }), jeu('evt_loch', 3, 72, { y: 56, coups: [[3, 12]] }), jeu('soucoupe', 20, 94, { y: 100 })];
-    B['8-mini-jeux'] = [jeu('tricycle_net', 132, 96, { y: 60, coups: [[39, 8]] }), jeu('tricycle_net', 260, 60, { y: 200, coups: [[18, 16]] }), jeu('zone51', 48, 76, { y: 230, coups: [[16, 10]] }), jeu('pape', 14, 72, { y: 60, coups: [[17, 12]] }), jeu('cube', 66, 84, { y: 130, coups: [[8, 10]] }), jeu('bois', 16, 72, { y: 130, coups: [[14, 14]] }), jeu('passager', 8, 70, { y: 130, coups: [[10, 10]] }), jeu('seau', 6, 70, { y: 130, coups: [[10, 10]] })];
+    // Steam : une vidéo de la description dure 12 s au plus (partner.steamgames.com/doc/store/page/assets)
+    B['8-mini-jeux'] = [jeu('tricycle_net', 132, 96, { y: 60, coups: [[39, 8]] }), jeu('zone51', 48, 76, { y: 230, coups: [[16, 10]] }), jeu('pape', 14, 72, { y: 60, coups: [[17, 12]] }), jeu('cube', 66, 84, { y: 130, coups: [[8, 10]] }), jeu('bois', 16, 72, { y: 130, coups: [[14, 14]] }), jeu('seau', 6, 70, { y: 130, coups: [[10, 10]] })];
   }
   const VL = window.LENT || 1; TR.bduree = nom => Math.round(B[nom].reduce((s, m) => s + m.n, 0) * VL); const cv = CN.canvas(1920, 1080);
   TR.brend = async (nom, f) => {
