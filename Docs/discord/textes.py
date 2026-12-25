@@ -366,4 +366,5 @@ EQUIPE_1 = ("# Mode d’emploi du serveur\nIl n’y a que l’équipe ici. Garde
 EQUIPE_2 = ("### Avoir de l’aide\nClic droit sur un membre, puis Rôles : {mod} lui permet d’effacer un message, de faire taire ou d’exclure. Une personne de confiance par langue, c’est l’idéal.\n"
             "### Suivre les bugs et les idées\nOuvre un post dans {bugs} ou {idees} et change son étiquette : « fixed », « planned », « done »…\n"
             "### Ce que Salem surveille tout seul\nLes insultes racistes ou sexuelles, le spam, les liens d’invitation vers d’autres serveurs et les fausses offres de Nitro. Ce qu’il bloque s’affiche dans {journal}.\n"
-            "### Moins de salons dans ta liste\nEn haut à gauche, « Salons et rôles » : garde les langues que tu lis. Ça ne change rien pour les autres.")
+            "### Moins de salons dans ta liste\nEn haut de la liste, <id:browse> : décoche les langues que tu ne lis pas. Ça ne change rien pour les autres.\n"
+            "### Voir le serveur comme un nouveau\nSur ordinateur : Paramètres du serveur, « Intégration », puis « Aperçu » en haut. Discord te montre les questions d’arrivée comme un nouveau joueur les voit.")
