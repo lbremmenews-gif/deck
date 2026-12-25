@@ -137,26 +137,71 @@ namespace Deck.Rules.Tests
             Assert.NotEqual(FlowPhase.Live, g.Phase); Assert.Single(g.LivePlayed);
         }
 
-        [Fact]
-        public void Le_tirage_un_par_etage_au_plus_jamais_deux_fois_le_meme()
+        /// Une partie entière de robots, ou jusqu'à ce que « stop » dise vrai (il regarde la partie après chaque geste).
+        private static ArcanaGame Whole(ulong seed, FlowOptions opt = null, int players = 4, System.Func<ArcanaGame, bool> stop = null, int share = 50)
         {
-            int games = 0, live = 0;
-            for (ulong seed = 1; seed <= 24; seed++)
+            ArcanaGame g = GridFlowTests.NewGame(seed, opt, players, softBlows: true);
+            g.LiveK.Share = share;
+            var rng = new Rng(seed);
+            for (int k = 0; k < 60000 && g.Phase != FlowPhase.Over; k++)
             {
-                ArcanaGame g = GridFlowTests.NewGame(seed, softBlows: true);
-                var rng = new Rng(seed); var floors = new List<int>();
-                int before = 0;
-                for (int k = 0; k < 60000 && g.Phase != FlowPhase.Over; k++)
-                {
-                    int p = k % 4;
-                    if (!g.BotStep(p, rng)) { FlowIntent it = FlowBot.Act(g.ViewFor(p), rng); if (it != null) g.Apply(it); }
-                    if (g.LivePlayed.Count > before) { before = g.LivePlayed.Count; floors.Add(g.Grid.Floor); }
-                }
-                Assert.Equal(floors.Count, floors.Distinct().Count());
-                Assert.Equal(g.LivePlayed.Count, g.LivePlayed.Select(x => x.Key).Distinct().Count());
-                games++; live += g.LivePlayed.Count;
+                int p = k % players;
+                if (!g.BotStep(p, rng)) { FlowIntent it = FlowBot.Act(g.ViewFor(p), rng); if (it != null) g.Apply(it); }
+                if (stop != null && stop(g)) break;
             }
-            Assert.InRange(live / (double)games, 0.5, 2.5);
+            return g;
+        }
+
+        /// Loïc, 25 décembre 2026 : « pour la prochaine bêta, je veux que la moitié des event joués par les joueurs soit interactif », « que ça tombe à 50 / 50 ».
+        [Fact]
+        public void Un_evenement_sur_deux_se_joue_a_tout_moment_de_la_partie()
+        {
+            const int Games = 16;
+            int played = 0, chosen = 0;
+            for (ulong seed = 1; seed <= Games; seed++)
+            {
+                int before = 0;
+                ArcanaGame g = Whole(seed, null, 4, x =>
+                {
+                    if (x.EventsPlayed == before) return false;
+                    before = x.EventsPlayed;
+                    Assert.True(x.EventsPlayed <= x.EventsChosen + 1, "graine " + seed + " : " + x.EventsPlayed + " joués pour " + x.EventsChosen + " à choix");   // jamais deux d'avance
+                    Assert.True(x.Grid.TotalSteps >= 2, "un mini-jeu au tout premier pas");
+                    return false;
+                });
+                Assert.Equal(g.LivePlayed.Count, g.LivePlayed.Select(x => x.Key).Distinct().Count());   // jamais deux fois le même dans une partie
+                played += g.EventsPlayed; chosen += g.EventsChosen;
+            }
+            Assert.InRange(played / (double)Games, 2.5, 7.5);
+            Assert.InRange(100.0 * played / (played + chosen), 44, 56);
+        }
+
+        [Fact]
+        public void A_deux_joueurs_rien_ne_change_et_la_part_se_regle()
+        {
+            for (ulong s = 1; s <= 3; s++) Assert.Empty(Whole(s, null, 2).LivePlayed);
+            for (ulong s = 1; s <= 2; s++) Assert.Empty(Whole(s, share: 0).LivePlayed);
+            int few = 0, all = 0;
+            for (ulong s = 1; s <= 8; s++) { ArcanaGame g = Whole(s, share: 20); few += g.EventsPlayed; all += g.EventsPlayed + g.EventsChosen; }
+            Assert.InRange(100.0 * few / all, 10, 30);
+        }
+
+        [Fact]
+        public void D_abord_les_mini_jeux_que_la_table_n_a_pas_vus_puis_les_plus_anciens()
+        {
+            string[] ids = LiveGame.Ids.Where(i => System.Array.IndexOf(LiveGame.Drafts, i) < 0).ToArray();
+            string First(ulong seed, IEnumerable<string> recent)
+            {
+                FlowOptions opt = FlowOptions.GrandMap(); opt.RecentEvents = recent.Select(i => "mini_" + i).ToList();
+                return Whole(seed, opt, 4, g => g.Phase == FlowPhase.Live).LiveId;
+            }
+            for (ulong s = 1; s <= 6; s++)
+            {
+                // il en reste trois que la table n'a jamais vus : c'est l'un d'eux qui sort
+                string id = First(s, ids.Skip(3)); if (id.Length > 0) Assert.Contains(id, ids.Take(3));
+                // elle les a tous vus : un de ceux du début de la mémoire, les plus anciens
+                id = First(s, ids.Reverse()); if (id.Length > 0) Assert.Contains(id, ids.Reverse().Take(ArcanaGame.OldestEvents));
+            }
         }
 
         [Fact]

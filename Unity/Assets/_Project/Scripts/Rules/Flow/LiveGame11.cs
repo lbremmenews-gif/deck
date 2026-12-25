@@ -49,7 +49,7 @@ namespace Deck.Rules.Flow
         public const int Sits = 0, Turned = 1, Dizzy = 2, Corner = 3;                    // ce que fait un joueur
         public const float FrameW = 560f, FrameH = 420f, EdgeX = 320f, WalkY = 392f, LoomY = 462f, PlaceY = 700f, Blind = 125f;
         public static float Seconds = 60f, Film4 = 26f, Film3 = 23f, Fine = 3f, Paws = 9f, Drop = 4f, FlyTime = 0.55f, FrameSpeed = 1700f;
-        public static float Patience = 3.7f, Haste = 0.7f, Breath = 0.9f, TurnTime = 1.4f, DizzyTime = 5f, CornerTime = 7f, Letters = 36f, Shy = 8f;
+        public static float Patience = 3.7f, Haste = 0.7f, Breath = 0.9f, TurnTime = 1.4f, DizzyTime = 5f, CornerTime = 7f, Letters = 36f, Shy = 8f, Again = 0.5f;
         public static float Dash = 560f, Rush = 620f, Run = 900f, PeekMin = 0.5f, PeekMax = 1f; public static int HolderTaste = 60, DizzyTaste = 250;
 
         /// Où est assis ce joueur ; les arbres sont entre les places.
@@ -58,7 +58,7 @@ namespace Deck.Rules.Flow
 
         private float _film, _fx = 960f, _fy = 430f, _since, _fly, _x, _y, _gx, _next, _began, _smoke; private bool _selfie, _rolling;
         private int _holder, _from = -1, _to = -1, _she, _target = -1, _tree, _steps, _dir = 1, _crack, _scared, _scaredBy = -1, _punished, _victim = -1, _serial;
-        private int[] _pose = new int[0], _caught = new int[0]; private float[] _until = new float[0], _ink = new float[0], _shy = new float[0], _wrote = new float[0]; private bool[] _behind = new bool[0];
+        private int[] _pose = new int[0], _caught = new int[0]; private float[] _until = new float[0], _ink = new float[0], _shy = new float[0], _wrote = new float[0], _threw = new float[0]; private bool[] _behind = new bool[0];
         private readonly List<BoisCallV> _calls = new List<BoisCallV>();
 
         public override float Length => Seconds;
@@ -79,7 +79,7 @@ namespace Deck.Rules.Flow
 
         protected override void Setup()
         {
-            _pose = new int[N]; _caught = new int[N]; _until = new float[N]; _ink = new float[N]; _shy = new float[N]; _wrote = new float[N]; _behind = new bool[N]; _hand = Enumerable.Range(0, N).Select(_ => new Hand()).ToArray(); _fault = new int[N];
+            _pose = new int[N]; _caught = new int[N]; _until = new float[N]; _ink = new float[N]; _shy = new float[N]; _wrote = new float[N]; _threw = Enumerable.Repeat(-9f, N).ToArray(); _behind = new bool[N]; _hand = Enumerable.Range(0, N).Select(_ => new Hand()).ToArray(); _fault = new int[N];
             _holder = R.Next(N); _tree = R.Next(Trees); _x = TreeX(N, _tree); _y = WalkY; _she = Peek; _next = F(0.4f, 0.9f); _steps = 2;
         }
 
@@ -91,13 +91,13 @@ namespace Deck.Rules.Flow
             {
                 // au coin, chaque clic copie une lettre de plus
                 if (_pose[seat] == Corner) { if (T - _wrote[seat] >= 0.12f) { _wrote[seat] = T; _ink[seat] += 1f / Letters; } return; }
-                if (_pose[seat] != Sits || seat == _holder) return;
+                if (_pose[seat] != Sits || seat == _holder || T - _threw[seat] < Again) return;   // un double clic au moment du lancer ne compte pas
                 bool there = _target == seat && (_she == Loom || _she == Come && Math.Abs(_x - PlaceX(N, seat)) < Blind);
                 _pose[seat] = Turned; _until[seat] = T + TurnTime; _behind[seat] = there; if (!there) { Blame(seat); return; }
                 _scared++; _scaredBy = seat; _shy[seat] = T + Shy; RunAway(); return;
             }
             int to = i.act % 10; if (to < 0 || to >= N || to == seat || _pose[seat] == Corner) return;
-            if (i.act - to == Throw) { if (_holder == seat && CanCatch(to)) Launch(to); return; }
+            if (i.act - to == Throw) { if (_holder == seat && CanCatch(to)) { _threw[seat] = T; Launch(to); } return; }
             if (i.act - to != Shout || !Bark(seat, Names[to].ToUpperInvariant() + ", DERRIÈRE TOI !")) return;
             _calls.Add(new BoisCallV { serial = ++_serial, seat = seat, to = to, at = T });
         }

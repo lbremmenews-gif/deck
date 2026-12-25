@@ -284,9 +284,11 @@
   // la robinetterie, au fond : aussi une pièce à part, pour passer devant la porte
   function robinet(c, r, X = 0, Y = 0) { c.save(); c.translate(-X, -Y); tube(c, r, fil([[960, 590], [960, 552], [960, 540]]), 17, '#f0c65a', '#fff2c4', 6); P.forme(c, r, arrondi(934, 536, 986, 556, 9, 5), '#f7d57c', '#b57e24', 6); [-1, 1].forEach(s => { tube(c, r, [[960 + s * 24, 548], [960 + s * 58, 548]], 11, '#f0c65a', null, 5); K.blob(c, r, 960 + s * 66, 546, 15, 15, s < 0 ? RED : COBALT, 6); }); c.restore(); }
   function bord(c, r) { // 1088 x 90 : du coin (416, 900)
-    c.save(); c.translate(-416, -900); const [x0, , x1, y1] = SEAU.bain; c.save(); c.beginPath(); c.rect(416, 900, 1088, 90); c.clip();
-    perce(c, r, arrondi(x0, 566, x1, y1 - 14, 128, 12), arrondi(x0 + 26, 590, x1 - 26, y1 - 40, 106, 12).reverse(), degrade(c, 0, 900, 0, 950, '#ffffff', '#dfe6ee'), 0); c.restore();
-    c.save(); c.beginPath(); c.rect(416, 904, 1088, 90); c.clip(); K.shape(c, r, arrondi(x0, 566, x1, y1 - 14, 128, 12), null, 9); K.shape(c, r, arrondi(x0 + 26, 590, x1 - 26, y1 - 40, 106, 12), null, 8); c.restore(); c.restore();
+    c.save(); c.translate(-416, -900); const [x0, , x1, y1] = SEAU.bain; c.beginPath(); c.rect(416, 900, 1088, 90); c.clip();
+    perce(c, r, arrondi(x0, 566, x1, y1 - 14, 128, 12), arrondi(x0 + 26, 590, x1 - 26, y1 - 40, 106, 12).reverse(), degrade(c, 0, 900, 0, 950, '#ffffff', '#dfe6ee'), 0);
+    // le haut de l'émail se fond dans la baignoire du décor : coupé net, il laissait deux petits traits blancs. L'encre, elle, part du bord
+    const g = c.createLinearGradient(0, 900, 0, 916); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000000'); c.globalCompositeOperation = 'destination-in'; c.fillStyle = g; c.fillRect(416, 900, 1088, 90); c.globalCompositeOperation = 'source-over';
+    K.shape(c, r, arrondi(x0, 566, x1, y1 - 14, 128, 12), null, 9); K.shape(c, r, arrondi(x0 + 26, 590, x1 - 26, y1 - 40, 106, 12), null, 8); c.restore();
   }
   // la télé sur son chariot : l'écran est un trou, la marionnette vient dessous
   function tele(c, r) {

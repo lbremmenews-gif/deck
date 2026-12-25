@@ -129,7 +129,7 @@ namespace Deck.UI
             // ---- du fond vers le devant : le bois en couleurs, la fumée, la lumière de la caméra, la table et le feu, la caméra elle-même
             RectTransform stage = CuStage(world); BoWood day = BoMake(stage, trees, hero, mine, 0, false);
             Image[] smoke = { ToyPiece(day.middle, "mini_bois_fumee_0", 838, 358, 245, 490, 0.5f, 480f / 490f), ToyPiece(day.middle, "mini_bois_fumee_1", 838, 358, 245, 490, 0.5f, 480f / 490f) }; foreach (Image s in smoke) LiveShow(s, 0.62f);
-            Image lamp = ToyPiece(day.middle, "mini_bois_lampe", 580, 130, 760, 600), glow = ToyPiece(stage, "mini_bois_lampe", 0, 0, 300, 250), cam = ToyPiece(stage, "mini_bois_camera_0", 0, 0, 190, 150); CuShow(glow, false);
+            Image lamp = ToyPiece(day.middle, "mini_bois_lampe", 580, 130, 760, 600), glow = ToyPiece(stage, "mini_bois_lampe", 0, 0, 300, 250), cam = ToyPiece(stage, "mini_bois_camera_0", 0, 0, 190, 150); CuShow(glow, false); LiveShow(lamp, 0.55f);   // en lumière vraie, une clarté à demi transparente paraît deux fois plus épaisse
 
             // ---- le viseur : le même bois, en vert, coupé au bord du cadre ; dans mon dos, il n'y a que de la neige et un point d'interrogation
             RectTransform finder = CuPoint("Viseur", stage), glass = LiveMask(finder, "Verre", -BoFrameW * 0.5f, -BoFrameH * 0.5f, BoFrameW, BoFrameH); BoWood green = BoMake(glass, trees, hero, mine, 1, true); const float Back = 2f * F.LiveBois.Blind;
@@ -197,7 +197,7 @@ namespace Deck.UI
                 for (int s = 0; s < all; s++) BoSit(day.bag[s], now, s, px[s], BoY, poses[s], now - posed[s], now - hatted[s]);
 
                 // ---- la caméra : près de celui qui la tient, en l'air, ou par terre
-                bool nosy = m.selfie && m.holder >= 0 && m.holder < all; CuShow(glow, nosy); if (nosy && glow != null) { LivePut(glow, px[m.holder], BoY); LiveShow(glow, 0.4f + 0.1f * Mathf.Sin(now * 20f)); }
+                bool nosy = m.selfie && m.holder >= 0 && m.holder < all; CuShow(glow, nosy); if (nosy && glow != null) { LivePut(glow, px[m.holder], BoY); LiveShow(glow, 0.25f + 0.06f * Mathf.Sin(now * 20f)); }
                 if (cam != null)
                 {
                     SeSwap(cam, m.selfie ? "mini_bois_camera_1" : "mini_bois_camera_0"); int from = Mathf.Clamp(m.from, 0, all - 1);

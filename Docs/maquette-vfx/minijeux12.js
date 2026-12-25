@@ -100,8 +100,8 @@
     c.save(); c.translate(-255, -100); const dehors = arrondi(262, 108, 1428, 872, 92, 12), trou = arrondi(VX + 6, VY + 6, VX + VW - 6, VY + VH - 6, 74, 12);
     c.save(); c.beginPath(); [dehors, trou.slice().reverse()].forEach(q => { q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }); c.fillStyle = degrade(c, 262, 108, 1428, 872, '#4a4256', '#2a2536', '#1b1826'); c.fill('evenodd'); c.restore();
     K.line(c, r, ferme(dehors), 9, INK, 0.8); K.line(c, r, ferme(arrondi(273, 119, 1417, 861, 86, 12)), 4, '#c9ab78', 0.6); K.line(c, r, ferme(trou), 9, INK, 0.8);
-    // la vitre est bombée : l'ombre du bord, deux reflets
-    dedans(c, trou, () => { for (let i = 0; i < 9; i++) alpha(c, 0.1, () => { c.lineWidth = 12 + i * 11; c.strokeStyle = '#070a18'; chemin(c, trou); c.stroke(); }); alpha(c, 0.13, () => { c.fillStyle = '#ffffff'; chemin(c, lisse([[352, 210], [540, 168], [700, 160], [560, 190], [440, 250], [372, 340], [346, 380], [338, 300]], 6)); c.fill(); }); alpha(c, 0.08, () => { c.fillStyle = '#ffffff'; chemin(c, lisse([[1340, 780], [1200, 812], [1080, 816], [1220, 780], [1320, 700], [1352, 640], [1356, 720]], 6)); c.fill(); }); });
+    // la vitre est bombée : l'ombre du bord, deux reflets (pâles : Unity mélange les couleurs en lumière vraie, où un voile clair paraît deux fois plus fort)
+    dedans(c, trou, () => { for (let i = 0; i < 9; i++) alpha(c, 0.1, () => { c.lineWidth = 12 + i * 11; c.strokeStyle = '#070a18'; chemin(c, trou); c.stroke(); }); alpha(c, 0.06, () => { c.fillStyle = '#ffffff'; chemin(c, lisse([[352, 210], [540, 168], [700, 160], [560, 190], [440, 250], [372, 340], [346, 380], [338, 300]], 6)); c.fill(); }); alpha(c, 0.04, () => { c.fillStyle = '#ffffff'; chemin(c, lisse([[1340, 780], [1200, 812], [1080, 816], [1220, 780], [1320, 700], [1352, 640], [1356, 720]], 6)); c.fill(); }); });
     c.restore();
   }
   // le rond où la neige se calme : un disque plein (un masque), et son bord

@@ -221,6 +221,7 @@ namespace Deck.UI
             if (world == null) return;
             float s = (now - _liveShakeAt) / 0.45f, amp = s >= 0f && s < 1f ? _liveShakeAmp * (1f - s) : 0f;
             world.anchoredPosition = new Vector2(960f + amp * Mathf.Sin(now * 71f), -540f + amp * Mathf.Cos(now * 57f));
+            world.localScale = Vector3.one * (1f + amp / 540f);   // un peu plus grande tant qu'elle tremble : son bord ne découvre jamais le noir
         }
 
         private void LiveShake(float amp) { _liveShakeAt = Now; _liveShakeAmp = amp; }

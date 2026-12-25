@@ -103,9 +103,12 @@ namespace Deck.UI
                 LiveSheet sheet = h.stand[used]; if (e.Stand(sheet.Mesh, t.x, t.z, t.up, t.w, t.h, TcFull, c, t.turn)) { sheet.Show(TcPic(t.pic)); used++; }
             }
             h.file.Clear(); foreach (LiveSheet t in h.floor.Concat(h.wall).Concat(h.door).Concat(h.stand)) t.Done(); h.ceiling.Done(); h.brass.Done(); h.back.Done();
-            // le mot peint, et la lampe : une clarté ronde au milieu
-            e.Spot(0f, m.len + 1f, 0.46f, out float wx, out float wy, out float size, out float deep, out float away); bool reads = room == 3 && (m.phase == TcRoll || m.phase == TcStuck || m.phase == TcWall) && deep > 0.3f && deep < 15f; if (h.mark.gameObject.activeSelf != reads) h.mark.gameObject.SetActive(reads);
-            if (reads) { LivePut(h.mark, wx - LiveCorridor.Margin, wy - TcY); LiveTurn(h.mark, -2.9f); h.mark.localScale = Vector3.one * (size * 0.0046f); float a = e.Veil(away, 0f); foreach (Graphic g in h.mark.GetComponentsInChildren<Graphic>(true)) LiveShow(g, a); }
+            // le mot peint : au fond du quatrième couloir, puis sur le mur qu'on quitte, le temps de tourner (il s'amincit comme le mur)
+            bool turns = m.phase == TcBend || m.phase == TcTable, leaves = turns && room == 4, reads = room == 3 && !turns || leaves; float onX = leaves ? -e.From : 0f, onZ = leaves ? 0f : m.len + 1f, thin = 1f;
+            e.Spot(onX, onZ, 0.46f, out float wx, out float wy, out float size, out float deep, out float away); reads &= deep > 0.3f && deep < 15f; if (h.mark.gameObject.activeSelf != reads) h.mark.gameObject.SetActive(reads);
+            if (reads && leaves) { e.Spot(onX, -0.4f, 0.46f, out float ax, out _, out _, out float da, out _); e.Spot(onX, 0.4f, 0.46f, out float bx, out _, out _, out float db, out _); thin = da > 0.1f && db > 0.1f ? Mathf.Clamp01(Mathf.Abs(bx - ax) / (0.8f * size)) : 0f; }
+            if (reads) { LivePut(h.mark, wx - LiveCorridor.Margin, wy - TcY); LiveTurn(h.mark, -2.9f); h.mark.localScale = new Vector3(thin, 1f, 1f) * (size * 0.0046f); float a = e.Veil(away, 0f); foreach (Graphic g in h.mark.GetComponentsInChildren<Graphic>(true)) LiveShow(g, a); }
+            // la lampe : une clarté ronde au milieu
             LiveShow(h.lamp, 0.13f * s.lamp); LiveTurn(h.tilt, -s.pen * 2.58f);
         }
 

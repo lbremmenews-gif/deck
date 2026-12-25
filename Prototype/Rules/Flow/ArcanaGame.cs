@@ -434,8 +434,9 @@ namespace Deck.Rules.Flow
         public static int PagePercent = 60;
         public static bool IsComplot(string id) => Array.IndexOf(ComplotIds, id) >= 0;
 
-        /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus.
-        public const int EventMemory = 30;
+        /// Ce que l'hôte retient d'une partie à l'autre : les EventMemory derniers événements vus. Une partie en montre sept ou huit depuis qu'un
+        /// événement sur deux se joue (25 décembre : cinq mini-jeux, le reste au catalogue) : la mémoire en garde huit parties, comme avant.
+        public const int EventMemory = 60;
         /// Tous déjà vus : on tire parmi ceux-là, les plus anciens de la mémoire.
         public const int OldestEvents = 6;
         /// La mémoire de l'hôte après une partie : l'ancienne, plus les événements de cette partie (les plus récents à la fin), coupée à « keep ».
@@ -1103,7 +1104,7 @@ namespace Deck.Rules.Flow
                 if (waiting.Count > 0 && Rng.Next(Opt.UniqueOdds) == 0) forced = waiting[Rng.Next(waiting.Count)];
             }
             // une épreuve ne prend jamais la place d'un événement unique pas encore sorti (Le Fez)
-            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && !Cat.Events.Values.Any(e => !IsRare(e.Id) && e.Unique && Run.CanOffer(e)) && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
+            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && !Cat.Events.Values.Any(e => !IsRare(e.Id) && e.Unique && Run.CanOffer(e)) && Rng.Next(Opt.TrialOdds) == 0) { EventsChosen++; RevealSecretClue(); StartTrial(false); return; }
             Phase = FlowPhase.Event;
             _evSecret = secret; if (secret) Narrate("zone_secrete");
             _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1; _eventCardsFor = null;
@@ -1142,6 +1143,7 @@ namespace Deck.Rules.Flow
                 // l'indice de la zone secrète : il tombe au premier mystère du chapitre
                 if (only == null) RevealSecretClue();
             }
+            if (_ev.Id == BackroomsId) EventsPlayed++; else if (_ev.Id != JudgementId) EventsChosen++;   // un événement sur deux se joue (ArcanaGame.Live.cs)
             _evVote = _ev.Naming ? null : Run.OpenVote(_ev);
             _doorOrder = null;
             if (_ev.Doors)

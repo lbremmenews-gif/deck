@@ -8,9 +8,14 @@ Le possédé peut mentir ou tirer dans l'autre sens, et rien ne le montre du doi
 
 ## Quand
 
-Une case mystère sur deux en devient un, une fois par étage au plus, jamais avant le deuxième pas, jamais deux fois le même dans une partie, à trois
-joueurs au moins (`LiveRules`, `Rules/Flow/ArcanaGame.Live.cs`). Le tirage est à part : il ne change pas le reste de la partie.
-`FlowOptions.Live` les allume (vrai sur la grande carte).
+**Un événement sur deux se joue** (Loïc, 25 décembre 2026 : « pour la prochaine bêta, je veux que la moitié des event joués par les joueurs soit interactif »,
+« que ça tombe à 50 / 50 »). La partie compte ce qu'elle a montré : d'un côté ce qui se joue (`EventsPlayed` : les mini-jeux, les Backrooms), de l'autre ce qui
+se choisit ou se lit (`EventsChosen` : les événements votés, les lieux à vote, la prison, le Péage, la Carte au trésor). À chaque case mystère, le côté en
+retard passe ; à égalité, pile ou face. La part se règle : `LiveRules.Share` (`Rules/Flow/ArcanaGame.Live.cs`), 50 par défaut, 0 pour ne plus en tirer.
+
+Jamais au tout premier pas de la partie, jamais deux fois le même dans une partie, à trois joueurs au moins. Ceux que la table n'a pas vus aux parties d'avant
+sortent d'abord ; quand elle les a tous vus, un des six vus il y a le plus longtemps (`FlowOptions.RecentEvents`, `UI/EventMemory.cs`). Le tirage est à part :
+il ne change pas les autres dés de la partie. `FlowOptions.Live` les allume (vrai sur la grande carte).
 
 ## Les jeux
 

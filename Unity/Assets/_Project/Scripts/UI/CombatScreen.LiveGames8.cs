@@ -161,7 +161,7 @@ namespace Deck.UI
                 // une clé vient d'arriver : le cadenas saute, ou la marionnette rit
                 if (LiveNew(0, m.stamp) && At(m.stampSeat) >= 0)
                 {
-                    int s = At(m.stampSeat); float word = post[s].x + (s < all * 0.5f ? -60f : 80f);   // le mot saute au-dessus de ce poste, sans passer sur l'heure
+                    int s = At(m.stampSeat); float word = post[s].x + (s < all * 0.5f ? -80f : 135f);   // le mot saute au-dessus de ce poste, sans passer sur l'heure
                     if (m.stampKind == 1)
                     {
                         openAt[s] = now; old[s] = m.stampShape; mood = 2; moodTo = now + 1.3f; Sfx.Play("mini_seau_ouvre", 0.9f, 0.95f + 0.05f * Open(s));

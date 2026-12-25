@@ -102,7 +102,7 @@ namespace Deck.UI
             r.turn = Mathf.Lerp(r.turn, 60f * freed, 1f - Mathf.Exp(-14f * dt)); if (r.knob != null) LiveTurn(r.knob, r.turn); float since = now - caughtAt - 0.75f; bool blink = Mathf.FloorToInt(now * 2.6f) % 2 == 0;
             for (int i = 0; i < 6; i++)
             {
-                bool last = i == freed - 1, lit = i < freed && !(last && since < 0f), looks = i == freed && freed < goal && blink; LiveShow(r.glow[i], lit ? 0.5f : 0f); r.number[i].color = lit || looks ? UiKit.Ink : UiKit.Hex(0xcfc6da);
+                bool last = i == freed - 1, lit = i < freed && !(last && since < 0f), looks = i == freed && freed < goal && blink; LiveShow(r.glow[i], lit ? 0.27f : 0f); r.number[i].color = lit || looks ? UiKit.Ink : UiKit.Hex(0xcfc6da);
                 if (r.button[i] == null) continue; SeSwap(r.button[i], lit || looks ? "mini_chaine_bouton_1" : "mini_chaine_bouton_0"); r.button[i].transform.localScale = Vector3.one * (0.9f + (last && since > 0f ? 0.25f * Mathf.Max(0f, 1f - since / 0.3f) : 0f));
             }
         }

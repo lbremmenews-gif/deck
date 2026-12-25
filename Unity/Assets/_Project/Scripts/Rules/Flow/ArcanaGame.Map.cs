@@ -541,19 +541,17 @@ namespace Deck.Rules.Flow
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Event:
+                    // un événement sur deux se joue (LiveRules.Share, ArcanaGame.Live.cs) : les Backrooms quand c'est leur partie, sinon un mini-jeu
+                    if (MysteryPlays()) { if (BackroomsNow) StartBackrooms(); else StartLiveDraw(); }
                     // une Curiosité (l'ancienne case d'un Conclave) : un des six événements neufs, pas encore vu dans cette partie
-                    if (c.Curio && StartCurio()) { }
+                    else if (c.Curio && StartCurio()) { }
                     // (le Jugement ne prend plus la place d'un mystère : il siège après la case du 2e pas, voir GridResume)
                     else if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
-                    // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
-                    else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
-                    { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
+                    else if (!LiveOn && BackroomsNow) StartBackrooms();   // sans mini-jeux (à deux joueurs), ils viennent comme avant
                     else if (PrisonDue && Rng.Next(PrisonOdds) == 0) StartPrison();   // la prison de Guantanamen, une fois par partie (ArcanaGame.Prison.cs)
-                    // un événement en mini-jeu : toute la table joue en même temps (ArcanaGame.Live.cs)
-                    else if (StartLiveMaybe()) { }
-                    else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) { }
-                    else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
+                    else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) EventsChosen++;
+                    else if (Rng.Next(BrokenBreadOdds) == 0) { BrokenBread(); EventsChosen++; }
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.",
                         new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
                     else StartEvent(false);
@@ -657,6 +655,10 @@ namespace Deck.Rules.Flow
             }
         }
 
+        /// Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas de l'étage. Ils se jouent : ils comptent avec les mini-jeux.
+        private bool BackroomsNow => Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue;
+        private void StartBackrooms() { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
+
         private int HpOf(int seat) { HeroLoadout l = Run.Party[seat]; return l.Hp > 0 ? l.Hp : Run.MaxHpOf(seat); }
         private void Hurt(int seat, int n) { Run.Party[seat].Hp = Math.Max(1, HpOf(seat) - n); }
         private void HealSeat(int seat, int n) { Run.Party[seat].Hp = Math.Min(Run.MaxHpOf(seat), HpOf(seat) + n); }
@@ -728,6 +730,7 @@ namespace Deck.Rules.Flow
         private void StartPlace(string id, string title, string text, IEnumerable<string> options)
         {
             Phase = FlowPhase.Place;
+            EventsChosen++;
             _gPlace = id; _gTitle = title; _gText = text; _gOptions = options.ToList();
             ResetVotes();
             Say("lieu", title + ". " + text, 0, -1, "lieu_" + id);

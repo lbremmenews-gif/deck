@@ -8,8 +8,10 @@ namespace Deck.Rules.Flow
     /// Les réglages des événements en mini-jeux (les tests et le Sim les changent avant d'y entrer).
     public sealed class LiveRules
     {
-        /// Une case mystère sur Odds en devient un, une fois par étage au plus, jamais avant le pas FirstStep, jamais deux fois le même dans une partie.
-        public int Odds = 2, FirstStep = 2, MinPlayers = 3;
+        /// Share : la part des événements qui se jouent, en % (0 : jamais). Loïc, 25 décembre 2026 : « pour la prochaine bêta, je veux que la moitié des
+        /// event joués par les joueurs soit interactif », « que ça tombe à 50 / 50 ». Jamais au tout premier pas de la partie (FirstStep), ni à moins
+        /// de MinPlayers joueurs, ni deux fois le même dans une partie tant qu'il en reste d'autres.
+        public int Share = 50, FirstStep = 2, MinPlayers = 3;
         // La Planche Ouija : le mot entier, une carte rare chacun ; les deux tiers, des pièces ; sinon l'esprit se venge.
         public int OuijaGold = 25, OuijaHurt = 6;
         // La Statue : loin toutes les deux, un coffre de reliques ; tenu jusqu'au bout, des pièces ; touché, des PV.
@@ -77,7 +79,7 @@ namespace Deck.Rules.Flow
         /// Pour le Sim et les tests : chaque mini-jeu joué et son niveau (2 réussi, 1 à moitié, 0 raté).
         public readonly List<KeyValuePair<string, int>> LivePlayed = new List<KeyValuePair<string, int>>();
         private bool[] _liveReady = new bool[0];
-        private int _liveSerial, _liveFloor = -1;
+        private int _liveSerial;
 
         /// Ce que dit la consigne d'un mini-jeu : son nom, sa règle, ce que fait la souris, le souffle au possédé.
         private sealed class LiveText { public string Title, Rule, Hand, Whisper; }
@@ -185,19 +187,34 @@ namespace Deck.Rules.Flow
             }
         }
 
-        /// Un mini-jeu prend-il la place de ce mystère ? Un tirage à part (graine de la partie, étage, pas) : le reste de la partie ne change pas.
-        private bool StartLiveMaybe()
+        /// Les événements de la partie, comptés à mesure : ceux qui se jouent (les mini-jeux, les Backrooms) et ceux où l'on choisit, ou qu'on lit (les
+        /// événements votés, les lieux à vote, la prison, le Péage, la Carte au trésor). Combats, pièges, coffres, hôtels et tribunaux n'en sont pas.
+        public int EventsPlayed { get; private set; }
+        public int EventsChosen { get; private set; }
+
+        private bool LiveOn => Opt.Live && N >= LiveK.MinPlayers && LiveK.Share > 0;
+
+        /// Ce mystère se joue-t-il ? Le côté en retard passe ; à égalité, pile ou face. À tout moment de la partie, un événement sur deux se joue, même
+        /// quand la table vient de croiser des lieux qui ne sont que des choix. Un tirage à part (graine, étage, pas) : le reste de la partie n'y touche pas.
+        private bool MysteryPlays()
         {
-            if (!Opt.Live || N < LiveK.MinPlayers || LiveK.Odds <= 0 || Grid.Steps < LiveK.FirstStep || _liveFloor == Grid.Floor) return false;
-            var rng = new Rng(_seed * 1237UL + (ulong)Grid.Floor * 7717UL + (ulong)Grid.Steps * 131UL + 11UL);
-            if (rng.Next(LiveK.Odds) != 0) return false;
-            List<string> pool = LiveGame.Ids.Where(id => Array.IndexOf(LiveGame.Drafts, id) < 0 && LivePlayed.All(k => k.Key != id)).ToList();
-            if (pool.Count == 0) return false;
+            if (!LiveOn || Grid.TotalSteps < LiveK.FirstStep) return false;
+            int late = EventsChosen * LiveK.Share - EventsPlayed * (100 - LiveK.Share);
+            return late != 0 ? late > 0 : LiveDice(11).Next(100) < LiveK.Share;
+        }
+
+        private Rng LiveDice(ulong salt) => new Rng(_seed * 1237UL + (ulong)Grid.Floor * 7717UL + (ulong)Grid.Steps * 131UL + salt);
+
+        /// Le mini-jeu de ce mystère : jamais deux fois le même dans une partie, d'abord ceux que cette table n'a pas vus aux parties d'avant, et quand
+        /// elle les a tous vus, un des OldestEvents vus il y a le plus longtemps (la mémoire de l'hôte va du plus ancien au plus récent).
+        private void StartLiveDraw()
+        {
+            List<string> all = LiveGame.Ids.Where(id => Array.IndexOf(LiveGame.Drafts, id) < 0).ToList();
+            List<string> pool = all.Where(id => LivePlayed.All(k => k.Key != id)).ToList();
+            if (pool.Count == 0) pool = all;
             List<string> fresh = pool.Where(id => Fresh("mini_" + id)).ToList();
-            if (fresh.Count > 0) pool = fresh;
-            _liveFloor = Grid.Floor;
-            StartLive(pool[rng.Next(pool.Count)]);
-            return true;
+            pool = fresh.Count > 0 ? fresh : pool.OrderBy(id => Opt.RecentEvents.IndexOf("mini_" + id)).Take(OldestEvents).ToList();
+            StartLive(pool[LiveDice(17).Next(pool.Count)]);
         }
 
         /// Pour les tests, les captures et l'essai direct (-minijeu ouija) : ouvre ce mini-jeu tout de suite, où que soit la table.
@@ -206,6 +223,7 @@ namespace Deck.Rules.Flow
         private void StartLive(string id)
         {
             Phase = FlowPhase.Live;
+            EventsPlayed++;
             LiveId = id; LiveNow = null; _liveSerial++;
             _liveReady = new bool[N];
             if (!_eventsShown.Contains("mini_" + id)) _eventsShown.Add("mini_" + id);

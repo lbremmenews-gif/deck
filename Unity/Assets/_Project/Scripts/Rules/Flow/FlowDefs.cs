@@ -174,7 +174,7 @@ namespace Deck.Rules.Flow
         public bool Abduction = true;
         /// « Les Backrooms » : à peu près une partie sur quatre (ArcanaRun.BackroomsDue), ils prennent la place d'un événement de la grande carte. Faux : jamais.
         public bool Backrooms = true;
-        /// Les événements en mini-jeux (demande de Loïc du 24 décembre) : un mystère sur deux, un par étage au plus (ArcanaGame.Live.cs). Faux : jamais.
+        /// Les événements en mini-jeux (demande de Loïc du 24 décembre) : un événement sur deux depuis le 25 (LiveRules.Share, ArcanaGame.Live.cs). Faux : jamais.
         public bool Live;
         /// « Le Jugement » : une fois par étage de la grande carte (sauf l'étage du tribunal), la table désigne qui elle juge. Faux : jamais.
         public bool Judgement = true;
