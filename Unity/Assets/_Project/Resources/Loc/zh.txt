@@ -5836,6 +5836,10 @@ Vocal sur Discord	Discord语音
 C'EST COMPRIS	明白了
 Rappel vocal	语音提醒
 Avant de lancer la partie, retrouvez-vous en vocal sur Discord.	开始游戏前，请先在Discord语音会合。
+REJOINDRE LE DISCORD	加入DISCORD服务器
+REGARDE TON NAVIGATEUR	网页已打开
+DISCORD	DISCORD
+OUVERT	已打开
 Pas	步
 Atout	王牌
 DON DE NAISSANCE	天赋

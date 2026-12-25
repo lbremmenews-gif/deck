@@ -402,6 +402,8 @@ namespace Deck.UI
                 nt.enableAutoSizing = true; nt.fontSizeMin = 13f; nt.fontSizeMax = 19f;
                 HoverLift.Add(hit, hit.rectTransform, new Vector2(0f, 4f));
                 Clickable(hit, () => { Sfx.Play("clic"); OpenNotes(false); });
+                // en face, à gauche : le Discord du jeu (Loïc, 25 décembre)
+                Place(DiscordButton(_page, DiscordPlate.Page), (onTable ? 40f : 108f) + DcW * 0.5f, ny, DcW, DcH);
             }
         }
 

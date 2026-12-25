@@ -365,6 +365,7 @@ namespace Deck.UI
                 yield return Shot(Path.Combine(dir, "nom_fiche_" + t.cls + ".png"));
             }
             _simPointer = new Vector2(-999, -999);
+            NameCheck(DebugPressDiscord("salon"), "le bouton Discord du salon demande l'invitation");
 
             TableName -= onName; TableReady -= onReady; TablePick -= onPick; TableLeave -= onLeave;
             EndTable();

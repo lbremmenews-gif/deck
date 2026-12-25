@@ -10,6 +10,7 @@ POUR LANCER LE JEU
 2. Lance Melchisedec.exe.
    Windows peut afficher un avertissement, parce que c'est un jeu en cours de fabrication, pas encore signé. Si tu fais confiance à celui qui te l'a envoyé : « Informations complémentaires », puis « Exécuter quand même ».
 3. Mettez-vous tous en vocal sur Discord avant de commencer. Le jeu n'a pas de vocal, et tout se joue en parlant : on discute, on s'accuse, on ment.
+   Le Discord du jeu, pour s'y retrouver ou trouver des joueurs : le bouton REJOINDRE LE DISCORD à l'accueil, ou https://discord.gg/myTv5FXJMW
 
 
 POUR JOUER ENSEMBLE

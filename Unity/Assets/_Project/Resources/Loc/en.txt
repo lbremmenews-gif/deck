@@ -5520,7 +5520,7 @@ Partie en ligne.	Online game.
 Partie en ligne. Un joueur ne répond plus ?\nConfie son siège au robot, il le reprendra en rejouant :	Online game. A player isn't responding?\nHand their seat to the bot; they'll take it back by rejoining:
 RÈGLES	RULES
 COLLECTION	COLLECTION
-QUITTER LA PARTIE	QUIT THE GAME
+QUITTER LA PARTIE	LEAVE THE TABLE
 Indisponible ce tour.	Unavailable this turn.
 Chacun s'ouvre une fois par étage. Choisis-en un, puis vise.	Each opens once per floor. Choose one, then aim.
 En attente de l'hôte…	Waiting for the host…
@@ -7048,6 +7048,10 @@ C'est compris	Got it
 C'EST COMPRIS	GOT IT
 Rappel vocal	Voice reminder
 Avant de lancer la partie, retrouvez-vous en vocal sur Discord.	Before starting the game, meet up in voice chat on Discord.
+REJOINDRE LE DISCORD	JOIN OUR DISCORD
+REGARDE TON NAVIGATEUR	CHECK YOUR BROWSER
+DISCORD	DISCORD
+OUVERT	OPENED
 Pas	Step
 FICHE DU HÉROS	HERO RECORD
 Atout	Trump

@@ -82,7 +82,8 @@ namespace Deck.UI
                 Action leave = () => { ClosePopup(); go(); };
                 ConfirmTwice(PauseFiche(panel, 3, "QUITTER LA PARTIE", "pause_sortie", leave), "SÛR ? CLIQUE ENCORE", leave);
             }
-            ConfirmTwice(PauseFiche(panel, local ? 5 : 4, "QUITTER LE JEU", "accueil_quitter", () => Application.Quit(), !local), "SÛR ? CLIQUE ENCORE", () => Application.Quit());
+            if (!local) PauseDiscord(panel);
+            ConfirmTwice(PauseFiche(panel, 5, "QUITTER LE JEU", "accueil_quitter", () => Application.Quit()), "SÛR ? CLIQUE ENCORE", () => Application.Quit());
 
             if (local && SavesItself != null && SavesItself())
             {
@@ -123,11 +124,23 @@ namespace Deck.UI
             shade.rectTransform.localEulerAngles = card.localEulerAngles = new Vector3(0f, 0f, 7f);
         }
 
-        /// <summary>Une fiche de l'accueil, son dessin et son mot : ocre et levée sous la souris. Le rang i va de gauche à droite ; alone : au milieu de sa ligne.</summary>
-        private Button PauseFiche(RectTransform panel, int i, string word, string icon, Action go, bool alone = false)
+        /// <summary>En ligne, le Discord du jeu (Loïc, 25 décembre) : on retrouve le vocal sans quitter la partie.</summary>
+        private void PauseDiscord(RectTransform panel)
+        {
+            TextMeshProUGUI word = null;
+            Button b = PauseFiche(panel, 4, "DISCORD", "discord_symbole", () => DiscordLink.Open(word, "OUVERT"));
+            word = b.GetComponentInChildren<TextMeshProUGUI>();
+            b.navigation = new Navigation { mode = Navigation.Mode.None }; // au retour dans le jeu, Entrée ne rouvre pas la page
+            var sign = b.transform.Find("Dessin").GetComponent<Image>();
+            sign.preserveAspect = true;
+            sign.color = Color.black; // la marque de Discord se pose en blanc, en noir ou dans son bleu, rien d'autre
+        }
+
+        /// <summary>Une fiche de l'accueil, son dessin et son mot : ocre et levée sous la souris. Le rang i va de gauche à droite, deux par ligne.</summary>
+        private Button PauseFiche(RectTransform panel, int i, string word, string icon, Action go)
         {
             Image back = Img(panel, "accueil_fiche", "Bouton " + word);
-            Local(back.rectTransform, alone ? 0f : i % 2 == 0 ? -MpDx : MpDx, _mpTop + MpRowY + i / 2 * MpRow, MpFicheW, MpFicheH);
+            Local(back.rectTransform, i % 2 == 0 ? -MpDx : MpDx, _mpTop + MpRowY + i / 2 * MpRow, MpFicheW, MpFicheH);
             if (back.sprite == null) back.color = UiKit.Ochre;
             Button b = MakeButton(back, word, 20f, UiKit.Ink, go);
             PauseLabel(b, 74f, 18f, 20f, 1f);

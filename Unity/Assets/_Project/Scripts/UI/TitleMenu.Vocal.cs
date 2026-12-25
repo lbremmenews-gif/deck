@@ -12,7 +12,7 @@ namespace Deck.UI
     public sealed partial class TitleMenu
     {
         private const float VoW = 1040f, VoH = 700f, VoBand = 310f, VoBandW = 1030f, VoCard = 124f, VoCardY = 196f, VoNear = 214f, VoFar = 386f;
-        private const float VoBubble = 104f, VoBubbleY = 62f, VoTitleY = 398f, VoTitle = 38f, VoTextY = 512f, VoText = 26f, VoOkY = 618f;
+        private const float VoBubble = 104f, VoBubbleY = 62f, VoTitleY = 398f, VoTitle = 38f, VoTextY = 512f, VoText = 26f, VoOkY = 618f, VoOkW = 340f, VoOkGap = 30f;
         private const float VoTurn = 0.9f; // le temps de parole de chacun
 
         private readonly RectTransform[] _voBubbles = new RectTransform[4], _voCards = new RectTransform[4];
@@ -55,8 +55,10 @@ namespace Deck.UI
             tx.enableAutoSizing = true; tx.fontSizeMin = 18f; tx.fontSizeMax = VoText;
             Local(tx.rectTransform, 0f, top + VoTextY, VoW - 160f, 88f);
 
+            // côte à côte : rejoindre le Discord du jeu, ou continuer
+            Local(DiscordButton(panel, DiscordPlate.Sheet), -(VoOkW + VoOkGap) * 0.5f, top + VoOkY, DcBigW, DcBigH);
             Image ok = Img(panel, "bouton_jaune", "C'est compris");
-            Local(ok.rectTransform, 0f, top + VoOkY, 340f, 84f);
+            Local(ok.rectTransform, (DcBigW + VoOkGap) * 0.5f, top + VoOkY, VoOkW, 84f);
             if (ok.sprite == null) { ok.color = UiKit.Ochre; UiKit.InkOutline(ok.gameObject, 4f); }
             TextMeshProUGUI ot = Txt(ok.rectTransform, "C'EST COMPRIS", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Stretch(ot.rectTransform); ot.margin = new Vector4(10f, 0f, 14f, 6f);
