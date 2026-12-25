@@ -1,7 +1,7 @@
 # La page « Réseaux de Melchisedec » : l'aperçu de chaque page, les textes à copier, ce qui reste à faire.
 #   python3 apercu.py <dossier des images finales> <dossier de sortie>
 # Les textes viennent de textes.json ; l'état de chaque compte (adresse, ou rien) aussi.
-import html, json, os, shutil, sys
+import html, json, os, shutil, subprocess, sys
 from PIL import Image
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -16,6 +16,9 @@ for f in ('Bold', 'Medium'):
 yt = Image.open(os.path.join(images, 'youtube-banniere-EN.jpg'))
 yt.crop((0, 509, 2560, 932)).save(os.path.join(sortie, 'bande.jpg'), quality=90, subsampling=0)
 yt.crop((353, 509, 2207, 932)).resize((1236, 282), Image.LANCZOS).save(os.path.join(sortie, 'youtube.jpg'), quality=90, subsampling=0)
+# la bannière animée, réduite à la bande que montre un ordinateur
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', os.path.join(images, 'youtube-banniere-animee.mp4'), '-an', '-vf', 'crop=2560:424:0:508,scale=1920:318:flags=lanczos',
+                '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(sortie, 'bande.mp4')], check=True)
 Image.open(os.path.join(images, 'x-banniere.jpg')).resize((1200, 400), Image.LANCZOS).save(os.path.join(sortie, 'x.jpg'), quality=90, subsampling=0)
 Image.open(os.path.join(images, 'photo-de-profil.png')).convert('RGB').resize((320, 320), Image.LANCZOS).save(os.path.join(sortie, 'photo.jpg'), quality=92, subsampling=0)
 
@@ -42,7 +45,7 @@ premiere = lambda s: E(s.split('\n')[0])
 
 # nom de l'ancre, nom du réseau, aperçu, textes sous l'aperçu, textes à droite
 bandes = [
-    ('youtube', 'YouTube', f'''<div class="ap yt"><img src="youtube.jpg" width="1236" height="282" alt="Bannière : le Rat, le Crapaud, le Hibou et le Serpent, chacun sur sa couleur, au-dessus du nom du jeu"><div class="id">{photo()}<div><b>{nom}</b><span>@{pseudo}</span><p>{premiere(y["description_en"])}</p></div></div></div>''',
+    ('youtube', 'YouTube', f'''<div class="ap yt"><video src="bande.mp4" poster="youtube.jpg" width="1236" height="282" autoplay muted loop playsinline aria-label="Bannière animée : le Rat, le Crapaud, le Hibou et le Serpent se surveillent, et l'un d'eux montre des cornes quand les autres regardent ailleurs"></video><div class="id">{photo()}<div><b>{nom}</b><span>@{pseudo}</span><p>{premiere(y["description_en"])}</p></div></div></div>''',
      texte('Mots-clés', y['mots_cles']),
      texte('Description', y['description_en'], 'anglais') + texte('Description', y['description_fr'], 'français')),
     ('tiktok', 'TikTok', f'''<div class="ap tk"><div class="id">{photo()}<div><b>{pseudo}</b><span>{nom}</span></div></div><p>{E(t["bio_en"])}</p></div>''',
@@ -68,8 +71,8 @@ page = f'''<!DOCTYPE html>
 *{{box-sizing:border-box;min-width:0}}
 html{{scroll-padding-top:12px}}
 body{{margin:0;background:var(--ink);color:var(--ink);font:500 18px/1.45 Texte,Grenze,Georgia,serif;overflow-x:clip}}
-img{{display:block;max-width:100%;height:auto}}
-.haut>img{{width:100%;min-height:150px;object-fit:cover}}
+img,video{{display:block;max-width:100%;height:auto}}
+.haut>video{{width:100%;min-height:150px;object-fit:cover}}
 .haut div{{background:var(--cream);padding:clamp(22px,3.4vw,44px) max(5vw,16px)}}
 .haut div>*{{max-width:1240px;margin-inline:auto}}
 h1{{font:700 clamp(34px,5vw,52px)/1.05 Texte,Grenze,Georgia,serif;margin-block:0 10px}}
@@ -87,7 +90,7 @@ h2{{font:700 clamp(30px,4vw,42px)/1.05 Texte,Grenze,Georgia,serif;margin:0}}
 .ap b{{display:block;font-size:clamp(17px,4.7vw,22px);line-height:1.2;overflow-wrap:anywhere}}.ap span{{display:block;color:#55535e}}.ap p{{margin:10px 0;white-space:pre-line}}
 .ph{{width:clamp(80px,22vw,112px);border-radius:50%;flex:none}}
 .id{{display:flex;gap:18px;align-items:center}}
-.yt{{padding:14px}}.yt>img{{border-radius:12px;width:100%}}.yt .id{{padding:16px 6px 4px}}.yt p{{margin:6px 0 0;color:#55535e}}
+.yt{{padding:14px}}.yt>video{{border-radius:12px;width:100%;aspect-ratio:1236/282;object-fit:cover}}.yt .id{{padding:16px 6px 4px}}.yt p{{margin:6px 0 0;color:#55535e}}
 .tw{{padding:0 20px 18px}}.tw>img{{width:calc(100% + 40px);max-width:none;margin-inline:-20px}}.tw .ph{{width:24%;min-width:84px;border:4px solid #fff;margin-top:-12%;margin-bottom:10px}}
 .ts{{display:grid;gap:12px}}
 .t{{background:var(--cream);color:var(--ink);border:4px solid var(--ink);border-radius:10px;padding:12px 14px 14px}}
@@ -97,9 +100,10 @@ h3{{margin:0;font-size:19px;line-height:1.2}}h3 small{{font-size:16px;font-weigh
 button{{font:700 17px/1 Texte,Grenze,Georgia,serif;min-height:44px;min-width:104px;padding:0 16px;color:var(--cream);background:var(--ink);border:0;border-radius:8px;cursor:pointer}}
 button:hover{{background:#3a3340}}:focus-visible{{outline:4px solid var(--blue);outline-offset:3px}}
 </style></head><body>
-<main><div class="haut"><img src="bande.jpg" width="2560" height="423" alt="Bannière du jeu : « One of them is lying to you », quatre animaux et le nom Melchisedec"><div><h1>{E(T["titre_page"])}</h1><p>{T["chapeau_page"]}</p></div></div>
+<main><div class="haut"><video src="bande.mp4" poster="bande.jpg" width="1920" height="318" autoplay muted loop playsinline aria-label="Bannière du jeu : « One of them is lying to you », quatre animaux et le nom Melchisedec"></video><div><h1>{E(T["titre_page"])}</h1><p>{T["chapeau_page"]}</p></div></div>
 {corps}</main>
 <script>{{
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)for(const v of document.querySelectorAll('video')){{v.autoplay=false;v.pause();v.controls=true}}
 const dit=(b,s)=>{{b.textContent=s;clearTimeout(b.h);b.h=setTimeout(()=>b.textContent='Copier',1800)}};
 document.addEventListener('click',async e=>{{const b=e.target.closest('[data-c]');if(!b)return;const p=document.getElementById(b.dataset.c);
 try{{await navigator.clipboard.writeText(p.textContent);dit(b,'Copié')}}catch{{const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);dit(b,'Ctrl+C')}}}});
