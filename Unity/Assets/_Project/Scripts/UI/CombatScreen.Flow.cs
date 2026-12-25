@@ -198,7 +198,7 @@ namespace Deck.UI
         private void SyncSecretTab(F.FlowView f)
         {
             // il se retire pendant qu'un mini-jeu se joue : l'horloge et les conseils ont besoin du coin, et sa page couvrirait le jeu
-            bool on = f != null && f.secret != null && f.secret.active && !((F.FlowPhase)f.phase == F.FlowPhase.Live && f.live != null && f.live.stage == 1);
+            bool on = f != null && f.secret != null && f.secret.active && !LivePlaying(f);
             if (!on)
             {
                 if (_secretTab != null) { DestroyNow(_secretTab.gameObject); _secretTab = null; }
@@ -687,6 +687,8 @@ namespace Deck.UI
             int seat = v.playerId;
             int seen = _noticeSeen.TryGetValue(seat, out int s0) ? s0 : 0;
             bool want = f.notice != null && f.notice.id > seen && f.notice.lines != null;
+            // de retour en plein mini-jeu après une coupure : le dernier avis est une vieille nouvelle, et il couvrirait le jeu
+            if (want && LivePlaying(f)) { _noticeSeen[seat] = f.notice.id; want = false; }
             // Sur la grande carte, un lieu à lire écrit déjà ce texte en grand à droite du plateau (avec son bouton CONTINUER) : pas de second panneau par-dessus.
             if (want && (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && f.grid != null && f.grid.on && f.notice.title == f.grid.title) { _noticeSeen[seat] = f.notice.id; want = false; }
             if (!want)

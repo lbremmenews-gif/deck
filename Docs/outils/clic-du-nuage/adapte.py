@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""adapte.py <dossier> : donne à une COPIE de la caméra du nuage (Docs/outils/camera-du-nuage) ce qui lui manque pour l'essai au clic du jeu.
+"""adapte.py <dossier> <dépôt du jeu> : donne à une COPIE de la caméra du nuage (Docs/outils/camera-du-nuage) ce qui lui manque pour les essais.
 
 La caméra filme : elle n'a pas besoin de la souris virtuelle, des photos d'écran ni du niveau du son. L'essai au clic (UI/ClickTest.cs), si.
+Elle ne connaît pas non plus le jeu en ligne (Scripts/Net) : l'essai en ligne en prend une copie, dont les messages passent par Reseau.cs.
 Rien n'est changé dans le dossier de la caméra lui-même : clic.sh travaille sur sa copie. Si la caméra a changé et qu'un morceau n'est plus là,
 le script s'arrête et dit lequel : c'est ici qu'il faut le réécrire.
 """
+import glob
 import os
+import re
 import sys
 
-DOSSIER = sys.argv[1]
+DOSSIER, DEPOT = sys.argv[1:3]
 
 
 def change(fichier, *paires):
@@ -80,3 +83,37 @@ change('Divers.cs',
             float v = 0f; foreach (AudioSource s in Moteur.All<AudioSource>(false)) if (s.enabled && !s.mute && s.isPlaying) v = Math.Max(v, s.volume);
             for (int i = 0; i < d.Length; i++) d[i] = (i % 2 == 0 ? 0.1f : -0.1f) * v * volume;
         }'''))
+
+# la JsonUtility de la caméra garde tout ; celle d'Unity oublie ce qu'elle ne sait pas écrire (Json.cs)
+with open(os.path.join(DOSSIER, 'Divers.cs'), encoding='utf-8') as f:
+    ligne = re.search(r'public static class JsonUtility \{.*?\} \} (?=public static class ScreenCapture)', f.read())
+if not ligne:
+    sys.exit('Divers.cs : la JsonUtility de la caméra a changé')
+change('Divers.cs', (ligne.group(0), ''))
+change('Plateau.cs', ('    static void Depart(', '    public static void Depart('))
+# un texte qui s'ajuste rapetisse jusqu'à ce que son mot le plus long tienne sur une ligne ; TextMeshPro ne coupe un mot que s'il n'a pas le choix
+change('Texte.cs',
+       ('public float gTop, gBot; public int count; }', 'public float gTop, gBot; public int count; public bool cut; }'),
+       ('{ Flush(); Break(); }   // un mot plus large que la place : coupé là', '{ block.cut = true; Flush(); Break(); }   // un mot plus large que la place : coupé là'),
+       ('bool Ok(Block b) => b.size2.y', 'bool Ok(Block b) => !b.cut && b.size2.y'))
+# une copie posée nulle part : la table du jeu en ligne
+change('Objets.cs', ('(T)(Object)new Material(m) : throw new NotImplementedException("Instantiate " + typeof(T));', '(T)(Object)new Material(m) : Instantiate(o, null, false);'))
+
+# le jeu en ligne : ses scripts, avec les messages de la table qui passent par Fil.Ici (Reseau.cs), et sans Steam
+for chemin in sorted(glob.glob(os.path.join(DEPOT, 'Unity/Assets/_Project/Scripts/Net/*.cs'))):
+    with open(chemin, encoding='utf-8-sig') as f:
+        texte = f.read()
+
+    def appel(m):
+        noms = [a.split('=')[0].split()[-1] for a in m['args'].split(',')]
+        if noms[-1] != 'rpc':
+            sys.exit(f"{chemin} : {m['nom']} n'a pas « RpcParams rpc » en dernier, l'essai ne saurait pas l'envoyer")
+        envoi = f"if (!Fil.Ici(this, {', '.join(['nameof(' + m['nom'] + ')', 'SendTo.' + m['vers'], 'ref rpc'] + noms[:-1])})) return; "
+        corps = '{ ' + envoi + m['ligne'].strip() + ' }' if m['ligne'] else '{ ' + envoi
+        return f"private void {m['nom']}({m['args']}) {corps}"
+
+    texte, combien = re.subn(r'\[Rpc\(SendTo\.(?P<vers>\w+)\)\]\s*private void (?P<nom>\w+)\((?P<args>[^)]*)\)\s*(?:=>(?P<ligne>[^;]*;)|\{)', appel, texte)
+    if '[Rpc' in texte:
+        sys.exit(f'{chemin} : un [Rpc] que adapte.py ne sait pas lire')
+    with open(os.path.join(DOSSIER, 'EnLigne_' + os.path.basename(chemin)), 'w', encoding='utf-8') as f:
+        f.write('#define DISABLESTEAMWORKS\n' + texte)

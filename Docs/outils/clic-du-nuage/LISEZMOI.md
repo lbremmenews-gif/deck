@@ -1,8 +1,10 @@
-# L'essai au clic, sans le PC
+# L'essai au clic et l'essai en ligne, sans le PC
 
-Fait passer le vrai essai au clic du jeu (`UI/ClickTest.cs`, celui de `-deck-click-test`) sur une machine Linux, sans Unity ni carte graphique :
-la souris de l'essai clique, les robots jouent, chaque contrôle s'écrit dans le journal et chaque photo est peinte. Le PC de Loïc chauffe : tout ce
-qui passe ici n'est plus à lancer chez lui.
+Fait passer les vrais essais du jeu sur une machine Linux, sans Unity ni carte graphique : l'essai au clic (`UI/ClickTest.cs`, celui de
+`-deck-click-test`) et la partie en ligne à deux machines (`Net/`, celle de `-deck-autotest`). La souris de l'essai clique, les robots jouent, chaque
+contrôle s'écrit dans le journal et chaque photo est peinte. Le PC de Loïc chauffe : tout ce qui passe ici n'est plus à lancer chez lui.
+
+## L'essai au clic
 
 - `clic.sh <nom> [lots] [options]` compile le jeu de ce dépôt puis lance l'essai. Exemples : `./clic.sh mj MJ`, `./clic.sh deux MJ -deck-mj sacre,borgne`,
   `./clic.sh mj5 MJ -deck-seed 5` (un autre possédé, un autre tirage), `./clic.sh tout` (l'essai complet).
@@ -10,15 +12,39 @@ qui passe ici n'est plus à lancer chez lui.
 - Une autre version du jeu : `DEPOT=/autre/depot ./clic.sh …`, utile pour savoir si un échec existait déjà avant un changement.
 - Il faut .NET 8 et la **caméra du nuage** (`Docs/outils/camera-du-nuage`, le petit moteur qui remplace Unity). Si elle n'est pas dans ce dépôt, le script la
   prend dans la branche `claude/project-thread-wz5vjs`, et dit quoi taper si elle manque. Il travaille sur une copie : la caméra elle-même n'est pas touchée.
-- `adapte.py` ajoute à cette copie ce que l'essai demande en plus (souris et clavier virtuels, photos, volume qui sort) ;
-  `Plans.Clic.cs` lance le jeu comme le fait le jeu exporté.
+- `compile.sh` fait cette copie et la compile avec le jeu ; `adapte.py` y ajoute ce que les essais demandent en plus (souris et clavier virtuels, photos,
+  volume qui sort, réseau) ; `Plans.Clic.cs` lance le jeu comme le fait le jeu exporté.
 
 Vitesse : un mini-jeu prend une vingtaine de secondes, un lot de une à trois minutes. Deux ou trois essais à la fois, pas plus (2 à 4 Go de mémoire chacun).
 
+## L'essai en ligne, à deux ou à quatre
+
+`enligne.sh <nom> [mini-jeux] [options]` lance deux programmes, l'hôte et l'invité, qui passent par le vrai salon du jeu (créer, taper le code, choisir son
+héros, prêt) et jouent la même partie, au même pas. Les deux autres sièges sont tenus par les robots de l'hôte ; `JOUEURS=4 ./enligne.sh …` : quatre
+joueurs, chacun dans son programme (toute la machine y passe : rien d'autre en même temps).
+
+- `./enligne.sh deux ouija,garde` : ces mini-jeux **en temps réel** chez les deux (`tous` : les vingt). Il vérifie la consigne, le bouton PRÊT, que la scène de
+  l'hôte arrive chez l'invité, qu'elle glisse sans s'arrêter, que la main de l'invité est au bon endroit chez l'hôte, la fin, et le retour à la partie.
+  Une photo pendant et une à la fin, chez chacun : `/tmp/clic-du-nuage/<nom>/hote` et `invite`.
+- `--rejoue 1` : la partie finie, REJOUER dans le même salon, puis encore un mini-jeu. C'est là que tout restait figé jusqu'à la bêta 14.
+- `--retard 8 --accroc 7` : une mauvaise connexion. Les messages arrivent huit images plus tard (130 ms), et toutes les sept secondes plus rien n'arrive
+  pendant une demi-seconde.
+- `--coupure 1` : l'invité perd Internet en plein mini-jeu, un robot prend sa place, il revient avec le même code et retrouve la scène en cours.
+- Sans mini-jeux (`""`) : la partie entière, jouée par l'essai automatique du jeu. `-deck-clickguest /tmp/clics` : l'invité joue à la souris ;
+  `-deck-full 1` : une longue partie ; `-deck-rejouer 1` : REJOUER, puis une deuxième partie. Les mini-jeux y sont joués d'un coup par des robots.
+- Le journal finit par le poids des messages. Un message de plus de 1 200 octets part en plusieurs paquets : la scène d'un mini-jeu, douze fois par
+  seconde et par invité, doit rester en dessous (`Prototype/Rules.Tests/EnLigneTests.cs` le vérifie aussi).
+
+Comment ça marche : `Reseau.cs` refait Netcode, les sessions et le relais, juste assez pour ce jeu ; une prise locale relie les deux programmes, qui
+s'attendent à chaque image. `adapte.py` prend une copie de `Scripts/Net` et ajoute au début de chaque `[Rpc]` l'appel qui l'envoie à l'autre machine, ce que
+Netcode fait en compilant. `Json.cs` écrit et lit comme le `JsonUtility` d'Unity : ce qu'Unity laisserait tomber se perd ici aussi. `Plans.EnLigne.cs` monte
+la scène du menu et joue les mini-jeux.
+
 ## Ce qu'il ne dit pas
 
-Ce n'est pas Unity. Une bêta se vérifie encore une fois sur le PC, mais en court : le démarrage, un combat, un mini-jeu, le jeu à deux machines.
+Ce n'est pas Unity. Une bêta se vérifie encore une fois sur le PC, mais en court : le démarrage, un combat, un mini-jeu, une partie en ligne à deux.
 
+- Le vrai relais de Unity, les vrais comptes et le salon Steam ne passent pas : `Reseau.cs` les remplace.
 - Les effets sur l'image entière (`ImageFx`) ne passent pas : deux échecs attendus au lot PO, que le script met à part.
 - Les films ne se jouent pas : les lots A et G (`-deck-films`) restent pour le PC.
 - Pas de vrai son : « on l'entend vraiment » veut dire ici qu'une musique joue avec un volume au-dessus de zéro.

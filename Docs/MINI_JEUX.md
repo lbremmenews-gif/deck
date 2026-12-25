@@ -75,6 +75,7 @@ Ils ne rendent la partie ni plus facile ni plus dure : sur 600 parties de robots
 - `Melchisedec.exe -minijeu ouija` (ou `statue`, `garde`, `cassette`, `mandela`, `zone51`, `radio`, `pape`, `chambre`, `champ`, `etables`, `machin`, `seau`, `passager`, `cube`, `bois`, `chaine`, `tricycle`, `borgne`, `sacre`) ouvre le mini-jeu tout de suite.
 - Lot `MJ` de l'essai au clic (`-deck-click-lots MJ`, environ une minute par jeu) ; captures dans `ArtDirection/mini-jeux/`.
 - Le même lot sans Unity ni le PC : `Docs/outils/clic-du-nuage/clic.sh mj MJ` (vingt secondes par jeu). Options, sur le PC aussi : `-deck-mj sacre,borgne` (ces jeux seulement), `-deck-seed 5` (un autre possédé, un autre tirage).
+- En ligne à deux, sans Unity ni le PC non plus : `Docs/outils/clic-du-nuage/enligne.sh deux sacre,borgne --rejoue 1` (un hôte et un invité, en temps réel, puis REJOUER dans le même salon ; `--retard 8 --accroc 7` : une mauvaise connexion).
 - Les chaises de la Chaîne Fantôme (`ArcanaRun.ChairFights`, `ArcanaCombat.ChairsFall`, `CombatScreen.ChairsCome`, planche `Hits/touche_chaise`) : le lot `MJ` finit par un combat où elles tombent.
 - Le tricycle de Pas Très Brillant au combat (`ArcanaRun.QuietFights`, `ArcanaCombat.Quiet`, `CombatScreen.TricycleRolls` et `QuietRide`) : il passe dans ce même combat, juste après les chaises.
 

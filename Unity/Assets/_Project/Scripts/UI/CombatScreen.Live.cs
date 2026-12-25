@@ -39,6 +39,8 @@ namespace Deck.UI
         /// <summary>Tests : le clic droit, le jeu à l'écran, et ce qui y a été dessiné.</summary>
         public bool DebugLiveRight;
         public string DebugLiveId => Flow != null && Flow.live.on ? Flow.live.id : "";
+        /// <summary>Un mini-jeu se joue en ce moment, la consigne est passée : rien ne doit le couvrir.</summary>
+        internal static bool LivePlaying(F.FlowView f) => f != null && (F.FlowPhase)f.phase == F.FlowPhase.Live && f.live != null && f.live.stage == 1;
         public F.LiveV DebugLiveView => _lv;
         public int DebugLiveSent { get; private set; }
         /// <summary>Le milieu du bouton PRÊT.</summary>
@@ -220,7 +222,10 @@ namespace Deck.UI
             if (last != null && last.serial == _liveSeen)
             {
                 _lv = last; _lvOld = LiveLink.Before ?? last;
-                _lvK = Mathf.Clamp01((Time.unscaledTime - LiveLink.At) / LiveViewEvery);
+                // Le temps qui les sépare vraiment : à soixante images par seconde, l'hôte n'en envoie que douze, et glisser en un quinzième de seconde
+                // arrêtait tout une image sur cinq. Pas plus d'un dixième : après un accroc de l'hôte, la suivante arrive bien avant.
+                float gap = _lv.t > _lvOld.t ? Mathf.Clamp(_lv.t - _lvOld.t, 0.03f, 0.1f) : LiveViewEvery;
+                _lvK = Mathf.Clamp01((Time.unscaledTime - LiveLink.At) / gap);
                 _liveT = Mathf.Lerp(_lvOld.t, _lv.t, _lvK);
             }
             if (_lv != null && _lv.over && !_liveEndSeen) { _liveEndSeen = true; LiveEndSound(_lv); }

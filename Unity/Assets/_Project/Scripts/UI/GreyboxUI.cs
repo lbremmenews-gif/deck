@@ -720,6 +720,8 @@ namespace Deck.UI
             if (v == null || !v.isTraitor || v.over || _revealSeen.Contains(v.playerId) || _cinema == CinemaState.Playing) return;
             // en jeu, le rôle ne se lit qu'après la cinématique ; elle-même attend l'intro du début de partie
             if (Application.isPlaying && _cinema == CinemaState.NotPlayed && _art != null && _art.possession != null && _cinemaLayer != null) return;
+            // de retour en plein mini-jeu après une coupure, le possédé relit son rôle quand le jeu est fini : rien ne couvre ce qui se joue
+            if (v.hasFlow && CombatScreen.LivePlaying(v.flow)) return;
             DrawRevealV2(v.playerId);
         }
 

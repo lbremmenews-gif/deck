@@ -68,6 +68,44 @@ namespace Deck.Rules.Flow
         public SacreV sacre = new SacreV();
     }
 
+    /// La scène part quinze fois par seconde vers chaque invité avec un bloc par jeu, et un seul est rempli : les dix-neuf autres, vides, pesaient les
+    /// trois quarts de l'envoi. Trim les ôte au départ (Net/NetCodec.PackLive) ; à l'arrivée, un bloc absent reste comme neuf (UnpackLive).
+    public static class LiveWire
+    {
+        private static List<string> _empty;
+
+        /// json : la scène écrite ; write : ce qui l'a écrite (la JsonUtility dans Unity), pour savoir à quoi ressemble un bloc vide.
+        public static string Trim(string json, Func<object, string> write)
+        {
+            _empty ??= Empty(write(new LiveV()));
+            var s = new System.Text.StringBuilder(json.Length);
+            int at = 0;
+            foreach (string e in _empty)
+            {
+                int k = json.IndexOf(e, at, StringComparison.Ordinal);
+                if (k < 0) continue;   // le bloc du jeu en cours
+                s.Append(json, at, k - at); at = k + e.Length;
+            }
+            return s.Append(json, at, json.Length - at).ToString();
+        }
+
+        /// Les blocs d'une scène neuve, chacun avec la virgule qui le précède : ,"ouija":{…}
+        private static List<string> Empty(string blank)
+        {
+            var list = new List<string>();
+            const string last = "\"barks\":[]";   // le dernier champ avant les blocs (LiveV)
+            int at = blank.IndexOf(last, StringComparison.Ordinal);
+            if (at < 0) return list;
+            for (at += last.Length; at < blank.Length && blank[at] == ',';)
+            {
+                int from = at, deep = 0;
+                do { if (blank[at] == '{') deep++; else if (blank[at] == '}') deep--; at++; } while (at < blank.Length && (deep > 0 || blank[at - 1] != '}'));
+                list.Add(blank.Substring(from, at - from));
+            }
+            return list;
+        }
+    }
+
     /// Le résultat : c'est tout ce que la partie retient. level : 2 réussi, 1 à moitié, 0 raté ; n et m : deux nombres pour le compte rendu.
     public sealed class LiveResult
     {

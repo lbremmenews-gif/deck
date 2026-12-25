@@ -53,6 +53,7 @@ namespace Deck.Net
         public override void OnNetworkSpawn()
         {
             Instance = this;
+            Deck.UI.LiveLink.Clear();
             if (IsServer)
             {
                 Lobby.build = BuildStamp.Value;
@@ -286,7 +287,7 @@ namespace Deck.Net
         {
             if (!FromHost(rpc)) return;
             Deck.UI.LiveLink.Send = SendLiveHand;
-            Deck.UI.LiveLink.Show(NetCodec.Unpack<Deck.Rules.Flow.LiveV>(scene), Time.unscaledTime);
+            Deck.UI.LiveLink.Show(NetCodec.UnpackLive(scene), Time.unscaledTime);
         }
 
         [Rpc(SendTo.Server)]
@@ -326,7 +327,7 @@ namespace Deck.Net
                     Deck.Rules.Flow.LiveV scene = _auth.LiveViewFor(p);
                     if (scene == null) continue;
                     if (client == NetworkManager.LocalClientId) Deck.UI.LiveLink.Show(scene, Time.unscaledTime);
-                    else if (NetworkManager.ConnectedClientsIds.Contains(client)) LiveViewRpc(NetCodec.Pack(scene), RpcTarget.Single(client, RpcTargetUse.Temp));
+                    else if (NetworkManager.ConnectedClientsIds.Contains(client)) LiveViewRpc(NetCodec.PackLive(scene), RpcTarget.Single(client, RpcTargetUse.Temp));
                 }
             if (done != null) { Distribute(done); RunBots(); }
             return true;
@@ -344,6 +345,9 @@ namespace Deck.Net
             if (_backAtTable && view != null && view.over) return;
             _backAtTable = false;
             MyView = view;
+            // Pas de mini-jeu, ou le suivant encore à sa consigne : la dernière scène reçue ne sert plus. Elle restait là jusqu'à la partie suivante du
+            // même salon, où les mini-jeux repartent du numéro 1 : leurs scènes passaient pour des images en retard, et l'écran restait vide.
+            if (view == null || !view.flow.live.on || view.flow.live.stage == 0) Deck.UI.LiveLink.Clear();
             if (events != null) MyLog.AddRange(events);
             Changed?.Invoke();
         }
