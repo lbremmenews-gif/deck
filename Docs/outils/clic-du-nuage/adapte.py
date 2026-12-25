@@ -72,7 +72,21 @@ change('Divers.cs',
        ('public class RenderTexture : Texture { public SKSurface Sheet;', 'public class RenderTexture : Texture { public SKBitmap Vue; public SKSurface Sheet;'),
        ('public void ReadPixels(Rect r, int x, int y, bool m = false) { }',
         '''bool _photo; internal static Texture2D Photo(SKBitmap b) => new Texture2D { _w = b.Width, _h = b.Height, _image = SKImage.FromBitmap(b), _photo = true };
-        public void ReadPixels(Rect r, int x, int y, bool m = false) { SKBitmap v = RenderTexture.active?.Vue; if (v == null) return; _bits = null; _dirty = false; _image = SKImage.FromBitmap(v); _photo = true; }'''),
+        public void ReadPixels(Rect r, int x, int y, bool m = false)
+        {
+            RenderTexture a = RenderTexture.active; if (a == null) return;
+            if (a.Vue != null) { _bits = null; _dirty = false; _image = SKImage.FromBitmap(a.Vue); _photo = true; return; }
+            _bits = new SKBitmap(new SKImageInfo(_w, _h, SKColorType.Rgba8888, SKAlphaType.Unpremul, Srgb)); _dirty = true;   // une toile du jeu, relue en entier ou en partie
+            a.Picture.ReadPixels(_bits.Info, _bits.GetPixels(), _bits.RowBytes, (int)r.x, a.height - (int)r.yMax);
+        }'''),
+       # les mots peints dans les images (lot MP) : relire un morceau d'image, retrouver les images à l'écran
+       ('public static void Blit(Texture a, RenderTexture b, Vector2 s, Vector2 o) => Blit(a, b);',
+        '''public static void Blit(Texture a, RenderTexture b, Vector2 s, Vector2 o)
+        {
+            if (a == null || b == null) return; float w = a.width, h = a.height; using var p = new SKPaint { BlendMode = SKBlendMode.Src };
+            b.Sheet.Canvas.DrawImage(a.Picture, new SKRect(o.x * w, (1f - o.y - s.y) * h, (o.x + s.x) * w, (1f - o.y) * h), new SKRect(0, 0, b.width, b.height), new SKSamplingOptions(SKFilterMode.Linear), p); b.Touch();
+        }'''),
+       ('public static T[] FindObjectsOfTypeAll<T>() where T : Object => new T[0];', 'public static T[] FindObjectsOfTypeAll<T>() where T : Object => Moteur.All<T>(true).ToArray();'),
        ('public byte[] EncodeToPNG() => Picture.Encode(SKEncodedImageFormat.Png, 100).ToArray();',
         'public byte[] EncodeToPNG() => (_photo ? Picture.Encode(SKEncodedImageFormat.Jpeg, 90) : Picture.Encode(SKEncodedImageFormat.Png, 100)).ToArray();'),
        ('public static Texture2D CaptureScreenshotAsTexture() => null;', 'public static Texture2D CaptureScreenshotAsTexture() => Texture2D.Photo(Peintre.Paint().Copy());'),
@@ -90,7 +104,8 @@ with open(os.path.join(DOSSIER, 'Divers.cs'), encoding='utf-8') as f:
 if not ligne:
     sys.exit('Divers.cs : la JsonUtility de la caméra a changé')
 change('Divers.cs', (ligne.group(0), ''))
-change('Plateau.cs', ('    static void Depart(', '    public static void Depart('))
+change('Plateau.cs', ('    static void Depart(', '    public static void Depart('),
+       ('art.possession = new Material(Shader.Find("Deck/Possession"));', 'art.possession = new Material(Shader.Find("Deck/Possession")) { mainTexture = Tex("Cinematics/atlas_heros.png") };'))
 # un texte qui s'ajuste rapetisse jusqu'à ce que son mot le plus long tienne sur une ligne ; TextMeshPro ne coupe un mot que s'il n'a pas le choix
 change('Texte.cs',
        ('public float gTop, gBot; public int count; }', 'public float gTop, gBot; public int count; public bool cut; }'),

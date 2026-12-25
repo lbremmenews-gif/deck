@@ -7,6 +7,7 @@
 #   ./enligne.sh longue "" -deck-full 1          une longue partie entière, deux robots (« -deck-autotest », Net/OnlineGame.cs)
 #   ./enligne.sh retour bois --coupure 1         l'invité perd Internet en plein mini-jeu, puis revient avec le même code
 #   JOUEURS=4 ./enligne.sh quatre sacre,cube     quatre joueurs, chacun sur sa machine
+#   LANGUES=fr,en ./enligne.sh mixte bois        l'hôte en français, l'invité en anglais
 # Un programme par joueur, tous au même pas (Reseau.cs). Journaux : $CLIC/<nom>.hote.log, .invite.log… ; photos : $CLIC/<nom>/{hote,invite}/.
 # Rend 0 si tout est bon. Compter 2 à 4 Go de mémoire par programme.
 ICI=$(cd "$(dirname "$0")" && pwd); RACINE=$(cd "$ICI/../../.." && pwd); export DEPOT=$(cd "${DEPOT:-$RACINE}" && pwd) CLIC=${CLIC:-/tmp/clic-du-nuage}
@@ -15,13 +16,14 @@ nom=$1; jeux=$2; shift 2 2>/dev/null || shift $#
 bash "$ICI/compile.sh" "$nom" || exit 2
 sortie=$CLIC/$nom; port=$((20000 + RANDOM % 20000)); rejoue=0; prec=""; mj=(); [ -n "$jeux" ] && mj=(--mj "$jeux")
 for o in "$@"; do [ "$prec" = --rejoue ] && rejoue=$o; prec=$o; done
-joue() {  # rôle, rôle dans l'essai du jeu, héros
+joue() {  # rôle, rôle dans l'essai du jeu, héros, langue
+  local parle=(); [ "${4:-fr}" = fr ] || parle=("-deck-$4")
   JEU=$DEPOT/Unity/Assets/_Project/ REGLAGES=$sortie/reglages-$1 dotnet "$sortie/outil/nuage.dll" EnLigne --parle --role "$1" --port $port --sortie "$sortie/$1" "${mj[@]}" "${reste[@]}" \
-    --invites $((JOUEURS - 1)) -deck-autotest "$2" -deck-codefile "$sortie/code.txt" -deck-players $JOUEURS -deck-carte -deck-class "$3" -deck-rejouer "$rejoue" "${jeu[@]}" > "$CLIC/$nom.$1.log" 2>&1
+    --invites $((JOUEURS - 1)) -deck-autotest "$2" -deck-codefile "$sortie/code.txt" -deck-players $JOUEURS -deck-carte -deck-class "$3" -deck-rejouer "$rejoue" "${parle[@]}" "${jeu[@]}" > "$CLIC/$nom.$1.log" 2>&1
 }
 reste=(); jeu=(); for o in "$@"; do if [[ ${#jeu[@]} -gt 0 || $o == -deck* ]]; then jeu+=("$o"); else reste+=("$o"); fi; done
-JOUEURS=${JOUEURS:-2}; qui=(hote); joue hote host rat & heros=(x x hibou crapaud serpent)
-for ((k = 2; k <= JOUEURS; k++)); do r=invite$( ((k > 2)) && echo $((k - 1))); qui+=("$r"); joue "$r" join "${heros[k]}" & done; wait
+JOUEURS=${JOUEURS:-2}; IFS=, read -ra langue <<< "$LANGUES"; qui=(hote); joue hote host rat "${langue[0]}" & heros=(x x hibou crapaud serpent)
+for ((k = 2; k <= JOUEURS; k++)); do r=invite$( ((k > 2)) && echo $((k - 1))); qui+=("$r"); joue "$r" join "${heros[k]}" "${langue[k - 1]}" & done; wait
 for r in "${qui[@]}"; do echo "== $r"; grep -E "ÉCHEC|^!!|FUITE|\[LIGNE\] fin|\[AUTOTEST\] FIN" "$CLIC/$nom.$r.log" | sort | uniq -c | cut -c1-260 | head -30; done
 echo "photos : $sortie/{$(IFS=,; echo "${qui[*]}")}"
 fini='\[LIGNE\] fin'; [ -n "$jeux" ] || fini='\[AUTOTEST\] FIN'   # sans mini-jeux : la partie est allée jusqu'à sa dernière page

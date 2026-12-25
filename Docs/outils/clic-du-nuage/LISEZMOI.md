@@ -10,8 +10,11 @@ contrôle s'écrit dans le journal et chaque photo est peinte. Le PC de Loïc ch
   `./clic.sh mj5 MJ -deck-seed 5` (un autre possédé, un autre tirage), `./clic.sh tout` (l'essai complet).
 - Il affiche le compte, puis les échecs à regarder. Journal : `/tmp/clic-du-nuage/<nom>.log`. Photos : `/tmp/clic-du-nuage/<nom>/photos` (du JPEG sous un nom en `.png`).
 - Une autre version du jeu : `DEPOT=/autre/depot ./clic.sh …`, utile pour savoir si un échec existait déjà avant un changement.
-- Il faut .NET 8 et la **caméra du nuage** (`Docs/outils/camera-du-nuage`, le petit moteur qui remplace Unity). Si elle n'est pas dans ce dépôt, le script la
-  prend dans la branche `claude/project-thread-wz5vjs`, et dit quoi taper si elle manque. Il travaille sur une copie : la caméra elle-même n'est pas touchée.
+- Il faut .NET 8 et la **caméra du nuage** (`Docs/outils/camera-du-nuage`, le petit moteur qui remplace Unity). Si elle n'est pas dans ce dépôt, le script en
+  prend une version précise de la branche `claude/project-thread-wz5vjs` (écrite dans `compile.sh`), et dit quoi taper si elle manque. Il travaille sur une
+  copie : la caméra elle-même n'est pas touchée.
+- Une autre langue : `./clic.sh mots_en MP -deck-en` (les mots peints dans les images ; aussi `-deck-es`, `-deck-it`, `-deck-de`, `-deck-ru`, `-deck-zh`).
+  La planche à regarder : `/tmp/clic-du-nuage/mots_en/photos/langues/unity_mots_en.png`.
 - `compile.sh` fait cette copie et la compile avec le jeu ; `adapte.py` y ajoute ce que les essais demandent en plus (souris et clavier virtuels, photos,
   volume qui sort, réseau) ; `Plans.Clic.cs` lance le jeu comme le fait le jeu exporté.
 
@@ -29,6 +32,7 @@ joueurs, chacun dans son programme (toute la machine y passe : rien d'autre en m
 - `--rejoue 1` : la partie finie, REJOUER dans le même salon, puis encore un mini-jeu. C'est là que tout restait figé jusqu'à la bêta 14.
 - `--retard 8 --accroc 7` : une mauvaise connexion. Les messages arrivent huit images plus tard (130 ms), et toutes les sept secondes plus rien n'arrive
   pendant une demi-seconde.
+- `LANGUES=fr,en ./enligne.sh …` : chacun joue dans sa langue.
 - `--coupure 1` : l'invité perd Internet en plein mini-jeu, un robot prend sa place, il revient avec le même code et retrouve la scène en cours.
 - Sans mini-jeux (`""`) : la partie entière, jouée par l'essai automatique du jeu. `-deck-clickguest /tmp/clics` : l'invité joue à la souris ;
   `-deck-full 1` : une longue partie ; `-deck-rejouer 1` : REJOUER, puis une deuxième partie. Les mini-jeux y sont joués d'un coup par des robots.
