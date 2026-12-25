@@ -342,6 +342,8 @@ class Chantier:
 
 def annoncer(fichier, *reste):
     d, e = Discord(), json.load(open(ETAT, encoding='utf8')); t = open(fichier, encoding='utf8').read().strip(); role = next((e['roles'][r] for r in reste if r in ('news', 'playtests', 'soirees')), None)
+    inconnus = [r for r in reste if r not in ('news', 'playtests', 'soirees') and not os.path.isfile(r)]
+    if inconnus: raise SystemExit(f'Rien n’est parti. Ni une image trouvée, ni un rôle à réveiller : {", ".join(inconnus)}')
     joint = [(os.path.basename(r), lire(r)) for r in reste if os.path.isfile(r)]
     if role: t = f'<@&{role}>\n' + t
     if len(t) > 2000: raise SystemExit(f'{len(t)} signes : Discord en accepte 2000 par message. Raccourcir, ou couper en deux.')
