@@ -52,8 +52,8 @@ namespace Deck.UI
                 t.textWrappingMode = TextWrappingModes.NoWrap; t.enableAutoSizing = true; t.fontSizeMin = 34; t.fontSizeMax = 66;
                 Place(t.rectTransform, 960, 124, 800, 80);
                 TextMeshProUGUI sub = Txt(_phase, ask, 25, UiKit.Cream, false, TextAlignmentOptions.Center);
-                sub.enableAutoSizing = true; sub.fontSizeMin = 16; sub.fontSizeMax = 25;
-                Place(sub.rectTransform, 960, 198, 820, 36);
+                sub.enableAutoSizing = true; sub.fontSizeMin = 16; sub.fontSizeMax = 25; sub.textWrappingMode = TextWrappingModes.NoWrap;
+                Place(sub.rectTransform, 960, 198, 596, 36);   // finit avant la bulle de Salem (x 1266), même en allemand
                 BagWaiting(v, f);
             }
             else

@@ -1413,7 +1413,7 @@ Le jeu de {0} ne change pas.	{0}的牌组没有变化。
 Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.	只有他能看到周围的格子并解读水晶球：由他报出到门的步数。
 S'il est possédé, il peut mentir sur ce nombre.	若他是附身者，他可以谎报这个数字。
 Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.	每层有两处秘密会议，地图上可见，可以更换首领。太慢的首领会被替换。
-Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.	每层有一处秘密会议可更换首领，太慢的首领也会被替换。Carole Hotel的拿破仑出售这个职位和他的双角帽，整局有效。
+Un Conclave par étage peut le changer. Au Carole Hotel, Napoléon vend la place pour toute la partie.	每层一次秘密会议可以更换他。在Carole Hotel，拿破仑出售这个职位，整局有效。
 On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.	重新投票选首领。平票时现任首领留任。
 Le Chef relira la boule.	首领将再次解读水晶球。
 Les pistes de la Taupe	鼹鼠的线索

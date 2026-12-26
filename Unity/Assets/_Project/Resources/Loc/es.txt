@@ -1417,7 +1417,7 @@ Le jeu de {0} ne change pas.	El mazo de {0} no cambia.
 Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.	Solo él ve las casillas de alrededor y lee la bola de cristal: da el número de pasos hasta la Puerta.
 S'il est possédé, il peut mentir sur ce nombre.	Si está poseído, puede mentir sobre ese número.
 Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.	Dos Cónclaves por piso, visibles en el mapa, permiten cambiarlo. Un Jefe demasiado lento es sustituido.
-Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.	Un Cónclave por piso permite cambiarlo, y un Jefe demasiado lento es sustituido. Napoleón, en el Carole Hotel, vende el puesto y su bicornio para toda la partida.
+Un Conclave par étage peut le changer. Au Carole Hotel, Napoléon vend la place pour toute la partie.	Un Cónclave por piso puede cambiarlo. En el Carole Hotel, Napoleón vende el puesto para toda la partida.
 On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.	Se vuelve a votar al Jefe. En caso de empate, el Jefe actual conserva su puesto.
 Le Chef relira la boule.	El Jefe volverá a leer la bola.
 Les pistes de la Taupe	Las pistas del Topo
