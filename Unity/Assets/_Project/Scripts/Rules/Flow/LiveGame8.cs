@@ -5,45 +5,47 @@ using System.Linq;
 namespace Deck.Rules.Flow
 {
     // Les mini-jeux du lot 8 (demande de Loïc du 24 décembre 2026, 13 h 20 : « aussi une référence à Saw, vas-y, lance tout ça ») : Seau, clin d'œil à Saw.
-    // Le moteur commun est dans LiveGame.cs.
+    // Refait le 26 décembre 2026 (Loïc, 14 h 35 : « il faut que les jeu soit amusant et facile à comprendre, par exemple je trouve que le jeu seau est
+    // trop compliqué ») : un seul but, un seul geste. Le moteur commun est dans LiveGame.cs.
 
     // =================================================================================================== SEAU
 
-    /// Un objet en l'air, d'un joueur vers un autre.
+    /// Une clé en l'air, d'une baignoire vers le cadenas qu'elle ouvre.
     [Serializable]
-    public sealed class SeauFlyV { public int serial, from, to, kind; public float u; public bool back; }
+    public sealed class SeauFlyV { public int serial, from, to, kind; public float u; }
 
     [Serializable]
     public sealed class SeauV
     {
         public int locks, need, freed, opened;                 // les cadenas de chacun ; combien de joueurs il faut libérer ; où l'on en est
         public List<int> open = new List<int>();               // par siège : combien de ses cadenas sont ouverts
-        public List<int> shapes = new List<int>();             // par siège : la forme du cadenas du moment ; -1 : je n'ai pas le droit de la voir, ou il est libre
-        public List<float> glue = new List<float>();           // par siège : les secondes pendant lesquelles sa patte colle encore
+        public List<int> shapes = new List<int>();             // par siège : la clé qu'il lui faut maintenant ; -1 : il est libre
+        public List<float> bite = new List<float>();           // par siège : les secondes pendant lesquelles le dentier lui tient encore la patte
         public List<int> tub = new List<int>();                // ma baignoire, du fond vers le dessus, cinq nombres par objet : numéro, genre, x, y, angle
-        public int hold = -1;                                  // le numéro de l'objet que je tiens
+        public bool xray;                                      // je vois les clés à travers les objets (le possédé)
         public List<SeauFlyV> flights = new List<SeauFlyV>();
-        public int stamp, stampKind, stampSeat = -1, stampFrom = -1, stampShape = -1;   // la dernière clé arrivée : 1 le cadenas s'ouvre, 0 mauvaise clé
-        public float lost;                                     // les secondes perdues à cause des mauvaises clés
+        public int stamp, stampSeat = -1, stampFrom = -1, stampShape = -1;   // la dernière clé arrivée, et le cadenas qu'elle a ouvert
+        public List<int> keep = new List<int>();               // à la fin, par siège : les baignoires où dormait encore sa clé (un bit par siège)
     }
 
     /// Seau. Une marionnette a enchaîné tout le monde dans une salle de bains, un seau de colle et de plumes au-dessus de chaque tête. Chacun a trois
-    /// cadenas, l'un après l'autre, et voit seul la forme de sa serrure ; ses clés sont au fond des baignoires des autres, sous les canards et les
-    /// saucisses. On crie la forme qu'il faut, on fouille, on lance la clé. Une mauvaise clé : trois secondes de moins pour tout le monde, la patte
-    /// qui l'a lancée colle un moment, et la vraie forme s'affiche pour tous (un mensonge se voit). À la fin, les seaux se renversent sur ceux qui restent.
-    /// Gestes : Grab + un numéro, prendre cet objet ; Drop, le lâcher là ; Throw + un siège, le lui lancer ; Need, crier la forme de mon cadenas ;
-    /// Have + un numéro, crier que j'ai cette clé.
+    /// cadenas, l'un après l'autre. Tout le monde voit la clé qu'il faut à chacun ; elle est au fond de deux baignoires, jamais dans celle de son
+    /// cadenas, sous les canards et les saucisses.
+    /// Un seul geste, cliquer (act : le numéro de l'objet) : un objet part par-dessus bord ; une clé vole toute seule jusqu'au cadenas qu'elle ouvre,
+    /// et son double disparaît. La marionnette verse alors un sac sur la clé suivante, dans deux baignoires. Dès que tous les joueurs sauf un sont
+    /// libres, la porte s'ouvre et c'est gagné ; sinon les seaux se renversent, et l'on apprend chez qui dormaient les clés qui manquent.
+    /// Deux farces se découvrent en jouant : le dentier saute partout et mord, le savon file à l'autre bout avant de partir.
     public sealed class LiveSeau : LiveGame
     {
-        public const int Locks = 3, Need = 1, Drop = 2, Throw = 10, Grab = 1000, Have = 5000, KeyKind = 100, Junk = 16;
-        public static float Seconds = 60f, Seconds3 = 48f, Fly = 0.55f, Penalty = 3f, GlueTime = 3f, Slack = 0.25f, ShowTime = 4f, LastChance = 8f;
-        /// La baignoire : là où tombent les objets, et la limite au-delà de laquelle un objet lâché s'en va. Au-dessus de Line, on vise un joueur.
-        public const float X0 = 520f, X1 = 1400f, Y0 = 640f, Y1 = 880f, EdgeX0 = 452f, EdgeX1 = 1468f, EdgeY0 = 580f, EdgeY1 = 936f, Line = 545f;
+        public const int Locks = 3, KeyKind = 100, Junk = 16, Dentier = 5, Savon = 9;
+        public static float Seconds = 38f, Seconds3 = 35f, Fly = 0.55f, BiteTime = 2f;
+        /// Les objets d'une baignoire au départ, ceux d'un sac, et la place qu'il y a.
+        public static int Start = 30, Sack = 12, Full = 48;
+        /// La baignoire : là où tombent les objets.
+        public const float X0 = 520f, X1 = 1400f, Y0 = 640f, Y1 = 880f;
 
-        /// Deux par deux, elles se ressemblent : on se trompe quand on va trop vite.
-        public static readonly string[] Shapes = { "LE CŒUR", "LA FRAISE", "LA LUNE", "LE CROISSANT", "L'ÉTOILE", "L'ÉTOILE DE MER", "LE POISSON", "LE BONBON", "L'OS", "LE NŒUD PAPILLON", "LE GANT", "LE CACTUS" };
-        public static string Wants(int shape) => "IL ME FAUT " + Shapes[shape] + " !";
-        public static string Has(int shape) => "J'AI " + Shapes[shape] + " !";
+        /// Les clés, d'après leur dessin : cœur, fraise, lune, croissant, étoile, étoile de mer, poisson, bonbon, os, nœud papillon, gant, cactus. Une par cadenas.
+        public const int Shapes = 12;
 
         /// La taille de chaque objet : canard, saucisses, chaussette, poisson, éponge, dentier, ventouse, banane, ours, savon, théière, culotte, masque de plongée, bras de bois, sardines, œil de verre.
         public static readonly int[] W = { 176, 236, 150, 216, 160, 156, 112, 196, 176, 156, 210, 206, 206, 240, 180, 120 }, H = { 156, 120, 180, 116, 112, 116, 226, 126, 196, 106, 160, 140, 150, 106, 124, 120 };
@@ -65,197 +67,140 @@ namespace Deck.Rules.Flow
             return -1;
         }
 
-        private sealed class Item { public int id, kind, angle; public float x, y; }
-        private sealed class Flight { public int serial, from, to; public Item item; public float u; public bool back; }
+        private sealed class Item { public int id, kind, angle; public float x, y, hop; public bool slid; }
+        private sealed class Flight { public int serial, from, to, kind; public float u; }
 
         private List<Item>[] _tub = new List<Item>[0];
         private int[,] _lock = new int[0, 0];
-        private int[] _open = new int[0], _hold = new int[0], _said = new int[0];
-        private float[] _glue = new float[0], _show = new float[0], _slip = new float[0];
+        private int[] _open = new int[0], _skip = new int[0];
+        private float[] _bite = new float[0];
         private readonly List<Flight> _flights = new List<Flight>();
-        private int _ids, _serial, _stamp, _stampKind, _stampSeat = -1, _stampFrom = -1, _stampShape = -1;
-        private float _lost, _cap = 1000f;
+        private readonly List<int> _bag = new List<int>();
+        private int _ids, _serial, _stamp, _stampSeat = -1, _stampFrom = -1, _stampShape = -1;
 
-        private float Whole => N < 4 ? Seconds3 : Seconds;
-        public override float Length => Math.Min(Whole - _lost, _cap);
+        public override float Length => N < 4 ? Seconds3 : Seconds;
+        /// Le temps de lire chez qui dormaient les clés.
+        protected override float EndTime => EndSeconds + 1.5f;
         public int NeedFree => Math.Max(1, N - 1);
         public int Freed => _open.Count(k => k >= Locks);
         public int Opened => _open.Sum();
-        public float Lost => _lost;
-        /// Pour les essais : la forme du cadenas du moment (-1 : libre), et les clés qui sont dans une baignoire.
+        /// Pour les essais : la clé qu'il faut à ce siège (-1 : libre), les clés d'une baignoire (numéro, dessin), ce qu'elle contient, et qui a la clé d'un siège.
         public int Shape(int seat) => _open[seat] >= Locks ? -1 : _lock[seat, _open[seat]];
         public IEnumerable<KeyValuePair<int, int>> KeysOf(int seat) => _tub[seat].Where(k => k.kind >= KeyKind).Select(k => new KeyValuePair<int, int>(k.id, k.kind - KeyKind));
         public int CountOf(int seat) => _tub[seat].Count;
+        private int Asleep(int seat) => Holders(seat).Sum(o => 1 << o);
+        public IEnumerable<int> Holders(int seat) => Enumerable.Range(0, N).Where(s => Shape(seat) >= 0 && _tub[s].Any(k => k.kind == KeyKind + Shape(seat)));
 
         protected override void Setup()
         {
-            _tub = Enumerable.Range(0, N).Select(_ => new List<Item>()).ToArray(); _open = new int[N]; _hold = Enumerable.Repeat(-1, N).ToArray(); _said = Enumerable.Repeat(-1, N).ToArray(); _glue = new float[N]; _show = new float[N]; _slip = new float[N];
-            _hand = Enumerable.Range(0, N).Select(_ => new Hand()).ToArray(); _lock = new int[N, Locks];
-            // à chaque tour de cadenas, deux paires de formes qui se ressemblent : la bonne clé de l'un a l'air d'être celle de l'autre
-            List<int> pairs = Enumerable.Range(0, Shapes.Length / 2).ToList(); R.Shuffle(pairs);
-            for (int k = 0; k < Locks; k++)
-            {
-                var four = new List<int> { pairs[2 * k] * 2, pairs[2 * k] * 2 + 1, pairs[2 * k + 1] * 2, pairs[2 * k + 1] * 2 + 1 }; List<int> seats = Enumerable.Range(0, N).ToList(); R.Shuffle(seats);
-                for (int i = 0; i < N; i++) _lock[seats[i], k] = four[i % 4];
-                // chaque clé est en double, dans deux baignoires, jamais dans celle de son cadenas : le possédé peut en cacher une, pas les deux
-                for (int s = 0; s < N; s++) for (int d = 1; d < N; d++) if (N < 4 || d != 1 + k % 3) Put((s + d) % N, KeyKind + _lock[s, k]);
-            }
+            _tub = Enumerable.Range(0, N).Select(_ => new List<Item>()).ToArray(); _open = new int[N]; _bite = new float[N]; _hand = Enumerable.Range(0, N).Select(_ => new Hand()).ToArray();
+            // une clé différente par cadenas : aucune ne peut se tromper de serrure
+            List<int> all = Enumerable.Range(0, Shapes).ToList(); R.Shuffle(all); _lock = new int[N, Locks]; for (int s = 0; s < N; s++) for (int k = 0; k < Locks; k++) _lock[s, k] = all[(s * Locks + k) % Shapes];
+            _skip = Enumerable.Range(1, 3).ToArray(); R.Shuffle(_skip);
+            for (int s = 0; s < N; s++) foreach (int o in Keepers(s)) Put(o, KeyKind + Shape(s));
             for (int s = 0; s < N; s++)
             {
-                List<int> cells = Enumerable.Range(0, 24).ToList(); R.Shuffle(cells);
-                foreach (int c in cells) { Item k = Put(s, NextJunk()); k.x = X0 + (X1 - X0) * (c % 6 + F(0.1f, 0.9f)) / 6f; k.y = Y0 + (Y1 - Y0) * (c / 6 + F(0.1f, 0.9f)) / 4f; }
-                // les clés sont au fond ; une ou deux dépassent
-                List<Item> keys = _tub[s].Where(k => k.kind >= KeyKind).ToList(), rest = _tub[s].Where(k => k.kind < KeyKind).ToList(); R.Shuffle(keys);
-                for (int i = 0; i < keys.Count; i++) { keys[i].x = X0 + (X1 - X0) * (i % 3 + F(0.15f, 0.85f)) / 3f; keys[i].y = Y0 + (Y1 - Y0) * (i / 3 % 2 + F(0.15f, 0.85f)) / 2f; }
-                for (int i = 0; i < keys.Count; i++) rest.Insert(i == 0 ? rest.Count / 2 : R.Next(4), keys[i]);
-                _tub[s] = rest;
+                // les clés sont au fond, sous une couche d'objets bien étalés
+                foreach (Item k in _tub[s]) Drop(k);
+                List<int> cells = Enumerable.Range(0, Start).ToList(); R.Shuffle(cells);
+                foreach (int c in cells) { Item k = Put(s, NextJunk()); k.x = X0 + (X1 - X0) * (c % 5 + F(0.1f, 0.9f)) / 5f; k.y = Y0 + (Y1 - Y0) * (c / 5 % 3 + F(0.1f, 0.9f)) / 3f; }
+                foreach (Item key in _tub[s].Where(k => k.kind >= KeyKind).ToList()) for (int i = 0; i < 2; i++) Hide(Put(s, NextJunk()), key);
             }
         }
 
-        private readonly List<int> _bag = new List<int>();
+        /// Les deux baignoires où dort la clé de ce siège : à quatre, un des trois autres ne l'a pas, et ce n'est pas toujours le même.
+        private IEnumerable<int> Keepers(int seat) => Enumerable.Range(1, N - 1).Where(d => N < 4 || d != _skip[_open[seat] % 3]).Select(d => (seat + d) % N);
+
         /// Les objets sortent d'un sac : on les voit tous avant d'en revoir un.
         private int NextJunk() { if (_bag.Count == 0) { _bag.AddRange(Enumerable.Range(0, Junk)); R.Shuffle(_bag); } int k = _bag[_bag.Count - 1]; _bag.RemoveAt(_bag.Count - 1); return k; }
 
         private Item Put(int seat, int kind)
         {
-            var k = new Item { id = ++_ids, kind = kind, angle = kind == 6 ? R.Next(121) - 60 : R.Next(81) - 40, x = F(X0, X1), y = F(Y0, Y1) };
+            if (kind == Dentier && _tub[seat].Count(x => x.kind == Dentier) >= 2) kind = 0;   // deux dentiers par baignoire : le troisième est un canard
+            var k = new Item { id = ++_ids, kind = kind, angle = kind == 6 ? R.Next(121) - 60 : R.Next(81) - 40, hop = T + F(1.2f, 2.4f) }; Drop(k);
             _tub[seat].Add(k); return k;
         }
 
-        private Item Find(int seat, int id) => id < 0 ? null : _tub[seat].FirstOrDefault(k => k.id == id);
+        private void Drop(Item k) { k.x = F(X0, X1); k.y = F(Y0, Y1); }
+        private void Hide(Item k, Item key) { k.x = Clamp(key.x + F(-80f, 50f), X0, X1); k.y = Clamp(key.y + F(-40f, 40f), Y0, Y1); }
+        private Item Find(int seat, int id) => _tub[seat].FirstOrDefault(k => k.id == id);
+        private void Raise(int seat, Item k) { _tub[seat].Remove(k); _tub[seat].Add(k); }
 
         protected override void Act(int seat, LiveInput i)
         {
-            if (i.act == Need) { int want = Shape(seat); if (want >= 0 && Bark(seat, Wants(_lie[seat] >= 0 ? _lie[seat] : want))) _said[seat] = _lie[seat] >= 0 ? _lie[seat] : want; return; }
-            if (i.act >= Have) { Item k = Find(seat, i.act - Have); if (k != null && k.kind >= KeyKind) Bark(seat, Has(k.kind - KeyKind)); return; }
-            if (i.act >= Grab)
-            {
-                Item k = Find(seat, i.act - Grab); if (k == null || _glue[seat] > 0f) return;
-                Let(seat); _hold[seat] = k.id; _slip[seat] = 0f; _tub[seat].Remove(k); _tub[seat].Add(k); return;   // ce qu'on prend passe sur le dessus
-            }
-            Item held = Find(seat, _hold[seat]); if (held == null) return;
-            held.x = i.x; held.y = i.y; int to = i.act - Throw;
-            if (i.act >= Throw && to < N && to != seat) { _hold[seat] = -1; _tub[seat].Remove(held); _flights.Add(new Flight { serial = ++_serial, from = seat, to = to, item = held }); }
-            else Let(seat);
-        }
-
-        /// Lâcher ce qu'on tient : dans la baignoire, il y reste ; dehors, un objet s'en va, une clé reste où on l'a posée.
-        private void Let(int seat)
-        {
-            Item k = Find(seat, _hold[seat]); _hold[seat] = -1; if (k == null) return;
-            bool inside = k.x > EdgeX0 && k.x < EdgeX1 && k.y > EdgeY0 && k.y < EdgeY1;
-            if (k.kind < KeyKind) { if (!inside) _tub[seat].Remove(k); return; }
-            k.x = Clamp(k.x, 120f, 1800f); k.y = Clamp(k.y, Line + 60f, 940f);
+            Item k = Find(seat, i.act); if (k == null || _bite[seat] > 0f) return;
+            if (k.kind == Savon && !k.slid) { k.slid = true; k.x = k.x < (X0 + X1) * 0.5f ? F(X1 - 160f, X1) : F(X0, X0 + 160f); k.y = F(Y0, Y1); Raise(seat, k); return; }   // il file à l'autre bout
+            _tub[seat].Remove(k); if (k.kind == Dentier) _bite[seat] = BiteTime; if (k.kind < KeyKind) return;
+            // une clé : elle part toute seule vers son cadenas, et son double fond
+            int to = Enumerable.Range(0, N).First(s => Shape(s) == k.kind - KeyKind); _flights.Add(new Flight { serial = ++_serial, from = seat, to = to, kind = k.kind });
+            foreach (List<Item> tub in _tub) tub.RemoveAll(x => x.kind == k.kind);
         }
 
         protected override void Tick(float dt)
         {
             for (int s = 0; s < N; s++)
             {
-                _glue[s] = Math.Max(0f, _glue[s] - dt); _show[s] = Math.Max(0f, _show[s] - dt);
-                Item k = Find(s, _hold[s]); if (k == null) continue;
-                if (In[s].held && _glue[s] <= 0f) { k.x = In[s].x; k.y = In[s].y; _slip[s] = 0f; }
-                else if (_glue[s] > 0f || (_slip[s] += dt) > Slack) Let(s);   // la patte s'ouvre : l'ordre de lancer arrive juste après, souvent dans un autre message
+                _bite[s] = Math.Max(0f, _bite[s] - dt);
+                foreach (Item k in _tub[s].Where(k => k.kind == Dentier && T >= k.hop).ToList()) { k.hop = T + F(1.2f, 2.4f); k.x = Clamp(k.x + F(-280f, 280f), X0, X1); k.y = Clamp(k.y + F(-120f, 120f), Y0, Y1); Raise(s, k); }
             }
-            foreach (Flight f in _flights.ToList())
-            {
-                f.u += dt / Fly; if (f.u < 1f) continue;
-                if (f.back) { _flights.Remove(f); f.item.x = F(X0 + 200f, X1 - 200f); f.item.y = F(Y0 + 40f, Y1 - 40f); _tub[f.from].Add(f.item); } else Land(f);
-            }
-            if (Freed >= N) Finish(); else if (Freed >= NeedFree && _cap > 900f) _cap = T + LastChance;   // il n'en reste qu'un : les autres ont huit secondes pour lui
+            foreach (Flight f in _flights.ToList()) { f.u += dt / Fly; if (f.u >= 1f) { _flights.Remove(f); Land(f); } }
+            if (Freed >= NeedFree) Finish();
         }
 
         private void Land(Flight f)
         {
-            int shape = f.item.kind - KeyKind, to = f.to; if (shape < 0) { _flights.Remove(f); return; }   // un canard sur la tête : ça ne fait rien, sinon du bruit
-            bool past = Enumerable.Range(0, _open[to]).Any(k => _lock[to, k] == shape); if (past) { _flights.Remove(f); return; }   // deux joueurs ont lancé la même : la deuxième tombe par terre
-            if (_open[to] >= Locks) { f.back = true; f.u = 0f; return; }
-            _stamp++; _stampSeat = to; _stampFrom = f.from; _stampShape = _lock[to, _open[to]];
-            if (shape == _stampShape)
-            {
-                _stampKind = 1; _flights.Remove(f); _open[to]++; _said[to] = -1; _lie[to] = -1; _show[to] = 0f;
-                for (int s = 0; s < N; s++) for (int k = 0; k < Rain; k++) if (_tub[s].Count(x => x.kind < KeyKind) < 26) Put(s, NextJunk());   // la marionnette vide un sac dans toutes les baignoires
-                return;
-            }
-            _stampKind = 0; _lost += Penalty; _glue[f.from] = GlueTime; _show[to] = ShowTime; _said[to] = _stampShape; f.back = true; f.u = 0f;
+            _stamp++; _stampSeat = f.to; _stampFrom = f.from; _stampShape = f.kind - KeyKind; _open[f.to]++; if (Shape(f.to) < 0) return;
+            // la clé suivante, et un sac d'objets par-dessus
+            foreach (int s in Keepers(f.to)) { Item key = Put(s, KeyKind + Shape(f.to)); for (int i = 0; i < Sack && _tub[s].Count < Full; i++) { Item k = Put(s, NextJunk()); if (i < 2) Hide(k, key); } }
         }
 
-        public static int Rain = 2;
-
-        /// N : les cadenas ouverts. M : les sièges restés sous leur seau (un bit par siège).
-        public override LiveResult Result => new LiveResult { Level = Freed >= NeedFree ? 2 : Opened * 2 >= N * Locks ? 1 : 0, N = Opened, M = Enumerable.Range(0, N).Where(s => _open[s] < Locks).Sum(s => 1 << s) };
+        /// N : les cadenas ouverts. M : les sièges restés sous leur seau (un bit chacun), puis, quatre bits par siège, les baignoires où dormait encore la clé qu'il lui fallait.
+        public override LiveResult Result => new LiveResult
+        {
+            Level = Freed >= NeedFree ? 2 : Opened * 2 >= N * Locks ? 1 : 0, N = Opened,
+            M = Enumerable.Range(0, Math.Min(4, N)).Where(s => _open[s] < Locks).Sum(s => 1 << s | Asleep(s) << 4 + 4 * s)
+        };
 
         protected override void Fill(LiveV v, int seat)
         {
-            SeauV m = v.seau; m.locks = Locks; m.need = NeedFree; m.freed = Freed; m.opened = Opened; m.open.AddRange(_open); m.glue.AddRange(_glue); m.hold = _hold[seat]; m.lost = _lost;
-            for (int s = 0; s < N; s++) m.shapes.Add(s == seat || seat == Possessed || Over || _show[s] > 0f ? Shape(s) : -1);   // le possédé voit toutes les serrures ; une mauvaise clé montre la vraie à tous
+            SeauV m = v.seau; m.locks = Locks; m.need = NeedFree; m.freed = Freed; m.opened = Opened; m.open.AddRange(_open); m.bite.AddRange(_bite); m.xray = seat == Possessed;
+            for (int s = 0; s < N; s++) { m.shapes.Add(Shape(s)); if (Over) m.keep.Add(Asleep(s)); }
             foreach (Item k in _tub[seat]) { m.tub.Add(k.id); m.tub.Add(k.kind); m.tub.Add((int)k.x); m.tub.Add((int)k.y); m.tub.Add(k.angle); }
-            foreach (Flight f in _flights) m.flights.Add(new SeauFlyV { serial = f.serial, from = f.from, to = f.to, kind = f.item.kind, u = Clamp(f.u, 0f, 1f), back = f.back });
-            m.stamp = _stamp; m.stampKind = _stampKind; m.stampSeat = _stampSeat; m.stampFrom = _stampFrom; m.stampShape = _stampShape;
+            foreach (Flight f in _flights) m.flights.Add(new SeauFlyV { serial = f.serial, from = f.from, to = f.to, kind = f.kind, u = Clamp(f.u, 0f, 1f) });
+            m.stamp = _stamp; m.stampSeat = _stampSeat; m.stampFrom = _stampFrom; m.stampShape = _stampShape;
         }
 
         // ------------------------------------------------------------------ les robots
 
-        private sealed class Hand { public float x = 960f, y = 960f, wait, cryAt = 0.8f, badAt = 9f, tx, ty; public int step, item = -1, to = -1, cried = -1; }
+        private sealed class Hand { public float x = 960f, y = 980f, wait = 0.4f, tx, ty; public int item = -1; }
         private Hand[] _hand = new Hand[0];
-        private readonly int[] _lie = Enumerable.Repeat(-1, 8).ToArray();   // la forme qu'un robot possédé fait semblant d'attendre
+        public static float BotSpeed = 1500f;
 
-        private static float StationX(int seat, int all) => (seat + 0.5f) * 1920f / all;
-
-        /// Un robot crie la forme de son cadenas, vide sa baignoire, et lance les clés qu'on demande dès qu'il les voit. Le possédé garde la plupart de
-        /// celles qu'on attend, en lance une fausse de temps en temps, et ment parfois sur son propre cadenas.
+        /// Un robot clique la clé qu'il voit, sinon l'objet le plus proche. Le possédé vide aussi, mais il laisse ce qui couvre une clé, et n'en lance aucune.
         protected override LiveInput BotHand(int seat, float dt)
         {
-            Hand h = _hand[seat]; bool bad = seat == Possessed; var hand = new LiveInput(h.x, h.y, h.step == 2);
-            if (_glue[seat] > 0f) { h.step = 0; h.item = -1; hand.held = false; return hand; }
+            Hand h = _hand[seat]; bool bad = seat == Possessed; var hand = new LiveInput(h.x, h.y);
+            if (_bite[seat] > 0f) { h.item = -1; return hand; }
             if (h.wait > 0f) { h.wait -= dt; return hand; }
-            if (h.step > 0)
+            if (h.item >= 0)
             {
                 float dx = h.tx - h.x, dy = h.ty - h.y, d = Len(dx, dy), go = BotSpeed * dt; if (d > go) { h.x += dx / d * go; h.y += dy / d * go; hand.x = h.x; hand.y = h.y; return hand; }
-                h.x = hand.x = h.tx; h.y = hand.y = h.ty;
-                if (h.step == 1)
-                {
-                    Item k = Find(seat, h.item); if (k == null || Covered(seat, k)) { h.step = 0; return hand; }
-                    hand.act = Grab + k.id; hand.held = true; h.step = 2; h.wait = 0.08f;
-                    if (h.to >= 0) { h.tx = StationX(h.to, N) + F(-60f, 60f); h.ty = F(330f, 430f); }
-                    else { int side = k.x < 700f ? 0 : k.x > 1220f ? 1 : R.Next(3); h.tx = side == 0 ? F(330f, 420f) : side == 1 ? F(1500f, 1590f) : k.x + F(-60f, 60f); h.ty = side == 2 ? 965f : k.y + F(-40f, 40f); }
-                    return hand;
-                }
-                hand.act = h.to >= 0 ? Throw + h.to : Drop; hand.held = false; h.step = 0; h.to = -1; h.item = -1; h.wait = F(0.12f, 0.4f); return hand;
+                hand.x = h.x = h.tx; hand.y = h.y = h.ty; hand.act = h.item; hand.held = true; h.item = -1; h.wait = F(0.2f, 0.5f); return hand;
             }
-            // je crie ce qu'il me faut : dès que la serrure change, puis de temps en temps
-            int want = Shape(seat);
-            if (want >= 0 && h.cried != want) { h.cried = want; h.cryAt = T + F(0.4f, 1.3f); if (bad) _lie[seat] = R.Next(100) < 30 ? want ^ 1 : -1; }
-            if (want >= 0 && T >= h.cryAt) { h.cryAt = T + F(6f, 9f); hand.act = Need; return hand; }
-            // une clé que je vois, et que quelqu'un attend
-            List<Item> seen = _tub[seat].Where(k => k.kind >= KeyKind && !Covered(seat, k)).ToList();
-            foreach (Item k in seen)
-                for (int s = 0; s < N; s++)
-                {
-                    if (s == seat || _said[s] < 0 || _open[s] >= Locks || _flights.Any(f => f.to == s && !f.back)) continue;
-                    int shape = k.kind - KeyKind; bool fits = _said[s] == shape, oops = !bad && _said[s] == (shape ^ 1) && R.Next(1000) < 4;   // il va trop vite, et prend celle qui lui ressemble
-                    if (!fits && !oops || bad && R.Next(1000) >= 6) continue;
-                    Go(h, k, s); return hand;
-                }
-            if (bad && T >= h.badAt)
-            {
-                h.badAt = T + F(9f, 15f); List<int> goals = Enumerable.Range(0, N).Where(s => s != seat && _open[s] < Locks).ToList();
-                foreach (Item k in seen.OrderBy(_ => R.Next(1000))) foreach (int s in goals) if (Shape(s) == ((k.kind - KeyKind) ^ 1)) { Go(h, k, s); return hand; }   // « Pardon, j'ai cru que c'était la lune »
-                if (seen.Count > 0 && goals.Count > 0) { Item k = seen[R.Next(seen.Count)]; int s = goals[R.Next(goals.Count)]; if (Shape(s) != k.kind - KeyKind) { Go(h, k, s); return hand; } }
-            }
-            // sinon, il vide : l'objet du dessus le plus proche de sa patte
-            Item top = _tub[seat].Where(k => k.kind < KeyKind && !Covered(seat, k)).OrderBy(k => Len(k.x - h.x, k.y - h.y) + F(0f, 260f)).FirstOrDefault();
-            if (top != null) Go(h, top, -1); h.wait = bad ? F(0.3f, 0.9f) : F(0.05f, 0.25f);
-            return hand;
+            List<Item> seen = _tub[seat].Where(k => !Covered(seat, k)).ToList(), keys = _tub[seat].Where(k => k.kind >= KeyKind).ToList(); Item pick = bad ? null : seen.FirstOrDefault(k => k.kind >= KeyKind);
+            if (pick == null) pick = seen.Where(k => k.kind < KeyKind && (k.kind != Dentier || R.Next(100) < 4) && !(bad && keys.Any(key => On(k.kind, k.x, k.y, k.angle, FormX(key), FormY(key))))).OrderBy(k => Len(k.x - h.x, k.y - h.y) + F(0f, 260f)).FirstOrDefault();
+            if (pick == null) { h.wait = 0.2f; return hand; }
+            h.item = pick.id; h.tx = pick.kind >= KeyKind ? FormX(pick) : pick.x; h.ty = pick.kind >= KeyKind ? FormY(pick) : pick.y; return hand;
         }
 
-        public static float BotSpeed = 1500f;
-        private static void Go(Hand h, Item k, int to) { h.step = 1; h.item = k.id; h.to = to; h.tx = k.x; h.ty = k.y; }
+        /// Le dessin d'une clé est à sa gauche : c'est lui qu'il faut voir.
+        private static float FormX(Item k) => k.x - KeyW * 0.27f * (float)Math.Cos(k.angle * Math.PI / 180.0);
+        private static float FormY(Item k) => k.y - KeyW * 0.27f * (float)Math.Sin(k.angle * Math.PI / 180.0);
 
-        /// Caché : un objet posé au-dessus couvre son milieu (pour une clé, sa forme, à gauche).
+        /// Caché : un objet posé au-dessus couvre son milieu (pour une clé, son dessin).
         private bool Covered(int seat, Item k)
         {
-            List<Item> tub = _tub[seat]; double a = k.angle * Math.PI / 180.0; float off = k.kind >= KeyKind ? KeyW * 0.27f : 0f, x = k.x - off * (float)Math.Cos(a), y = k.y - off * (float)Math.Sin(a);
+            List<Item> tub = _tub[seat]; float x = k.kind >= KeyKind ? FormX(k) : k.x, y = k.kind >= KeyKind ? FormY(k) : k.y;
             for (int i = tub.IndexOf(k) + 1; i < tub.Count; i++) if (On(tub[i].kind, tub[i].x, tub[i].y, tub[i].angle, x, y, 0.85f)) return true;
             return false;
         }

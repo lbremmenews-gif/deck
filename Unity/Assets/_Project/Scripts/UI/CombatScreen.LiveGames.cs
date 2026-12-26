@@ -39,11 +39,9 @@ namespace Deck.UI
             }
         }
 
-        private void OuijaBuild(RectTransform world, RectTransform top, F.FlowView f)
+        /// <summary>Les pattes de la table sur la goutte : la mienne vient d'en bas, les autres des trois autres côtés. Rien ne dit qui tire où. Rend de quoi les poser : x, y, l'heure.</summary>
+        private Action<float, float, float> OuijaPaws(RectTransform world, F.FlowView f)
         {
-            OuijaCandles(world, () => _lv != null ? _lv.ouija.candles : F.LiveOuija.CandleCount);
-
-            // les pattes de la table sur la goutte : la mienne vient d'en bas, les autres des trois autres côtés. Rien ne dit qui tire où.
             int n = Mathf.Max(1, f.seats.Count), mine = _v != null ? _v.playerId : 0;
             int[] sides = n >= 4 ? new[] { 0, 1, 2, 3 } : n == 3 ? new[] { 0, 1, 3 } : new[] { 0, 2 };
             var paws = new List<(RectTransform rt, int side, float ph)>();
@@ -57,6 +55,38 @@ namespace Deck.UI
                 paw.rectTransform.localEulerAngles = new Vector3(0, 0, side == 0 ? 0f : side == 1 ? -90f : side == 2 ? 180f : 90f);
                 paws.Add((paw.rectTransform, side, s.player * 1.7f));
             }
+            return (x, y, now) =>
+            {
+                foreach (var w in paws)
+                {
+                    if (w.rt == null) continue;
+                    float b = 3f * Mathf.Sin(now * 1.9f + w.ph);
+                    if (w.side == 0) LivePut(w.rt, x + 40 + b, y + 66); else if (w.side == 1) LivePut(w.rt, x - 62, y + 6 + b); else if (w.side == 2) LivePut(w.rt, x - 8 + b, y - 66); else LivePut(w.rt, x + 62, y + 6 + b);
+                }
+            };
+        }
+
+        /// <summary>Une case du mot. Son milieu est à x ; y est en haut.</summary>
+        private (Image back, Image face, TextMeshProUGUI t) OuijaTile(Transform at, float x, float y)
+        {
+            Image back = FairBox(at, x - 42, y, 84, 94, UiKit.Ink, "Case"), face = FairBox(back.transform, 5, 5, 74, 84, UiKit.Cream);
+            TextMeshProUGUI t = FairTxt(back.transform, "", 0, 2, 84, 90, 58, UiKit.Ink); Gothic(t, "A"); t.text = "";
+            return (back, face, t);
+        }
+
+        /// <summary>Une lettre gravée est en or, une lettre que je connais en rouge ; pour les autres, un « ? ». La case à écrire bat.</summary>
+        private static void OuijaTilePose((Image back, Image face, TextMeshProUGUI t) tile, string letter, bool done, bool known, bool next, bool over, float now)
+        {
+            if (tile.t == null) return; string l = done || known || over ? letter : "?"; if (tile.t.text != l) tile.t.text = l;
+            tile.face.color = done ? UiKit.Ochre : known || over ? UiKit.Cream : UiKit.Hex(0x4a4252); tile.t.color = done ? UiKit.Ink : known ? LiveRed : over ? UiKit.Ink : UiKit.Hex(0x9a90a4);
+            tile.back.transform.localScale = Vector3.one * (next && !over ? 1.08f + 0.05f * Mathf.Sin(now * 6f) : 1f);
+        }
+
+        private void OuijaBuild(RectTransform world, RectTransform top, F.FlowView f)
+        {
+            OuijaCandles(world, () => _lv != null ? _lv.ouija.candles : F.LiveOuija.CandleCount);
+            LiveStroke mineRing = LiveInk(world, "Ma lettre", 7f, UiKit.Ochre); int rung = -1;   // un cercle autour de la lettre que je suis seul à connaître, quand vient son tour
+            Action<float, float, float> paws = OuijaPaws(world, f);
             Image drop = ToyPiece(world, "mini_ouija_goutte", 0, 0, 187, 216, 0.5f, 130f / 300f);
             var ring = new List<Image>();
             for (int i = 0; i < 16; i++) { Image d = Img(world, "visee_point", "Gravure"); d.color = LiveRed; Place(d.rectTransform, 0, 0, 13, 13); ring.Add(d); }
@@ -64,14 +94,7 @@ namespace Deck.UI
 
             // la question, puis le mot : mes lettres en rouge, les lettres gravées en or, un « ? » pour ce que je ne sais pas
             TextMeshProUGUI ask = LiveFit(FairTxt(top, "", 300, 74, 1320, 62, 42, UiKit.Cream, false), 24f, true); ask.fontStyle = FontStyles.Italic;
-            var tiles = new List<(Image back, Image face, TextMeshProUGUI t)>();
-            for (int i = 0; i < 6; i++)
-            {
-                float cx = 960f + (i - 2.5f) * 94f;
-                Image back = FairBox(top, cx - 42, 142, 84, 94, UiKit.Ink, "Case " + i), face = FairBox(back.transform, 5, 5, 74, 84, UiKit.Cream);
-                TextMeshProUGUI t = FairTxt(back.transform, "", 0, 2, 84, 90, 58, UiKit.Ink); Gothic(t, "A"); t.text = "";
-                tiles.Add((back, face, t));
-            }
+            var tiles = Enumerable.Range(0, 6).Select(i => OuijaTile(top, 960f + (i - 2.5f) * 94f, 142f)).ToArray();
             Image hintBack = FairBox(top, 610, 244, 700, 44, new Color(0.05f, 0.04f, 0.07f, 0.82f), "Aide");
             TextMeshProUGUI hint = LiveFit(FairTxt(top, "", 620, 244, 680, 44, 25, UiKit.Cream), 15f, true); hintBack.enabled = false;
             LiveTimer(top, 1790, 122);
@@ -82,12 +105,7 @@ namespace Deck.UI
                 F.OuijaV o = _lv.ouija, p = _lvOld.ouija;
                 float jit = o.shake * 7f, x = Mathf.Lerp(p.x, o.x, _lvK) + jit * Mathf.Sin(now * 47f), y = Mathf.Lerp(p.y, o.y, _lvK) + jit * Mathf.Cos(now * 39f);
                 LivePut(drop, x, y); drop.rectTransform.localEulerAngles = new Vector3(0, 0, Mathf.Clamp((p.x - o.x) * 0.5f, -14f, 14f));
-                foreach (var w in paws)
-                {
-                    if (w.rt == null) continue;
-                    float b = 3f * Mathf.Sin(now * 1.9f + w.ph);
-                    if (w.side == 0) LivePut(w.rt, x + 40 + b, y + 66); else if (w.side == 1) LivePut(w.rt, x - 62, y + 6 + b); else if (w.side == 2) LivePut(w.rt, x - 8 + b, y - 66); else LivePut(w.rt, x + 62, y + 6 + b);
-                }
+                paws(x, y, now);
                 float dw = Mathf.Lerp(o.dwell < p.dwell ? o.dwell : p.dwell, o.dwell, _lvK);
                 for (int i = 0; i < ring.Count; i++)
                 {
@@ -97,16 +115,11 @@ namespace Deck.UI
                 }
                 if (gloom != null) gloom.color = new Color(0.03f, 0.02f, 0.06f, (F.LiveOuija.CandleCount - o.candles) * 0.2f);
                 if (ask.text.Length == 0 && o.question.Length > 0) ask.text = "« " + o.question + " »";
-                for (int i = 0; i < tiles.Count; i++)
-                {
-                    if (tiles[i].t == null) continue;
-                    string l = i < o.slots.Length ? o.slots.Substring(i, 1) : "?"; bool done = i < o.done, known = i < o.known.Length && o.known[i] == '1';
-                    if (tiles[i].t.text != l) tiles[i].t.text = l;
-                    tiles[i].face.color = done ? UiKit.Ochre : known || _lv.over ? UiKit.Cream : UiKit.Hex(0x4a4252);
-                    tiles[i].t.color = done ? UiKit.Ink : known ? LiveRed : _lv.over ? UiKit.Ink : UiKit.Hex(0x9a90a4);
-                    tiles[i].back.transform.localScale = Vector3.one * (i == o.done && !_lv.over ? 1.08f + 0.05f * Mathf.Sin(now * 6f) : 1f);
-                }
-                string say = _lv.over || _liveT < 0f ? "" : o.mine ? "C'est ta lettre : clique-la pour la souffler." : "Quelqu'un d'autre connaît cette lettre. Écoute.";
+                for (int i = 0; i < tiles.Length; i++) OuijaTilePose(tiles[i], i < o.slots.Length ? o.slots.Substring(i, 1) : "?", i < o.done, i < o.known.Length && o.known[i] == '1', i == o.done, _lv.over, now);
+                bool play = !_lv.over && _liveT >= 0f; int next = play && o.mine && o.done < o.slots.Length ? o.slots[o.done] - 'A' : -1;
+                if (next != rung) { rung = next; mineRing.Clear(); if (next >= 0) { F.LiveOuija.Spot(next, out float rx, out float ry); mineRing.Arc(rx, ry, 62f, 0f, 360f); } mineRing.Done(); }
+                mineRing.color = new Color(UiKit.Ochre.r, UiKit.Ochre.g, UiKit.Ochre.b, 0.65f + 0.35f * Mathf.Sin(now * 7f));
+                string say = !play ? "" : o.mine ? "C'est ta lettre : dis-la, ou clique-la." : "Un ami connaît cette lettre : écoute-le.";
                 if (hint.text != say) { hint.text = say; hintBack.enabled = say.Length > 0; }
                 // une lettre de plus, ou une bougie de moins
                 if (LiveNew(0, o.stamp) && o.stampLetter >= 0)
@@ -115,8 +128,9 @@ namespace Deck.UI
                     LivePop(lx, ly, ((char)('A' + o.stampLetter)).ToString(), o.stampOk ? UiKit.Ochre : UiKit.Hex(0xf0624a));
                     if (o.stampOk) { Sfx.Play("mini_lettre", 0.9f, 0.9f + 0.06f * o.done); LiveShake(5f); } else { Sfx.Play("mini_souffle", 1f); LiveShake(20f); }
                 }
-                // un clic sur une lettre : je la souffle
-                if (_fairClick && !_lv.over && _liveT >= 0f)
+                // un clic sur une lettre : je la souffle ; un clic droit n'importe où : je souffle la mienne
+                if (play && _liveRight && next >= 0) _liveAct = next;
+                else if (play && (_fairClick || _liveRight))
                     for (int l = 0; l < 26; l++)
                     {
                         F.LiveOuija.Spot(l, out float lx, out float ly);

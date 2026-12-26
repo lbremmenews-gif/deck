@@ -522,15 +522,19 @@ namespace Deck.UI
         private void Stamp(Transform parent, string word, float cx, float cy, float tilt)
         {
             RectTransform holder = UiKit.Rect("Tampon " + word, parent);
-            float w = 30f + word.Length * 13f;
+            TextMeshProUGUI t = Txt(holder, word, 24, StampGreen, true, TextAlignmentOptions.Center);
+            // le cadre suit le mot : « ausgeschlossen » en sortait des deux côtés. Jamais plus large que la carte, et le mot rétrécit au-delà
+            float wide = t.Measure(word).x * 1.07f, w = Mathf.Clamp(wide + 30f, 100f, 190f);
+            if (wide > w - 24f) t.fontSize = 24f * (w - 24f) / wide;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
             Place(holder, cx, cy, w, 44f);
             holder.localEulerAngles = new Vector3(0, 0, -tilt);
             Image bg = Img(holder, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Hex(0xdfe5cf);   // un papier opaque : il est posé en travers de la carte
             Local(bg.rectTransform, 0, 0, w, 44f);
             void Edge(float x, float y, float ew, float eh) { Image e = Img(holder, "__aucun", "Bord"); e.sprite = null; e.color = StampGreen; Local(e.rectTransform, x, y, ew, eh); }
             Edge(0, -22f, w, 4f); Edge(0, 22f, w, 4f); Edge(-w * 0.5f, 0, 4f, 44f); Edge(w * 0.5f, 0, 4f, 44f);
-            TextMeshProUGUI t = Txt(holder, word, 24, StampGreen, true, TextAlignmentOptions.Center);
             Local(t.rectTransform, 0, 0, w - 8f, 40f);
+            t.transform.SetAsLastSibling();   // le mot passe devant son papier
             foreach (Graphic gr in holder.GetComponentsInChildren<Graphic>()) gr.raycastTarget = false;
         }
     }

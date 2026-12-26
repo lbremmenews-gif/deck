@@ -605,7 +605,7 @@ namespace Deck.UI
                     paper.rectTransform.anchorMin = paper.rectTransform.anchorMax = paper.rectTransform.pivot = new Vector2(0.5f, 1f);
                 }
                 TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
-                t.alignment = TextAlignmentOptions.Top;
+                t.alignment = paper != null ? TextAlignmentOptions.Center : TextAlignmentOptions.Top;
                 t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
                 if (paper == null) InkHalo.Add(t, 2.5f, UiKit.Cream);
                 c = new ChainW { rt = rt, paper = paper, text = t, cg = cg };
@@ -625,18 +625,18 @@ namespace Deck.UI
             FitChain(c);
         }
 
-        // La place du compteur de chaque héros, dite par l'écran de combat : x, haut et bas (y de scène).
-        private static readonly Dictionary<int, Vector3> ChainSlots = new Dictionary<int, Vector3>();
+        // La place du compteur de chaque héros, dite par l'écran de combat : x, haut et bas (y de scène), largeur.
+        private static readonly Dictionary<int, Vector4> ChainSlots = new Dictionary<int, Vector4>();
         /// <summary>Pour le test : le bas estimé (y de scène) du compteur le plus bas, et la plus petite taille de lettres donnée.</summary>
         public static float DebugChainBottom, DebugChainMinSize = 100f;
 
         /// <summary>
         /// La place du compteur d'un héros : juste sous ses états, sans descendre sous « bottom » (l'orbe d'énergie, la main).
-        /// L'écran de combat la redit à chaque affichage ; un compteur déjà posé se range aussitôt.
+        /// L'écran de combat la redit à chaque affichage ; un compteur déjà posé se range aussitôt. Moins de 76 de large : il ne s'écrit pas.
         /// </summary>
-        public static void ChainSlot(int heroId, float x, float top, float bottom)
+        public static void ChainSlot(int heroId, float x, float top, float bottom, float width = 182f)
         {
-            ChainSlots[heroId] = new Vector3(x, top, bottom);
+            ChainSlots[heroId] = new Vector4(x, top, bottom, width);
             if (Chains.TryGetValue(heroId, out ChainW c) && c.rt != null) FitChain(c);
         }
 
@@ -644,8 +644,9 @@ namespace Deck.UI
 
         private static void FitChain(ChainW c)
         {
-            float x = c.x, top = c.top, bottom = c.top + 400f;
-            if (ChainSlots.TryGetValue(c.hero, out Vector3 slot)) { x = slot.x; top = slot.y; bottom = slot.z; }
+            float x = c.x, top = c.top, bottom = c.top + 400f, wide = 182f;
+            if (ChainSlots.TryGetValue(c.hero, out Vector4 slot)) { x = slot.x; top = slot.y; bottom = slot.z; wide = slot.w; }
+            bool shown = wide >= 76f; if (c.text.enabled != shown) c.text.enabled = shown;
             c.rt.anchoredPosition = new Vector2(x, -top);
             // hauteur d'encre : « ×N » seul 1,05 fois la taille ; avec la ligne des dégâts 1,6 fois ; les dégâts seuls 0,73 fois
             float size = c.size > 0f ? c.size : 40f;
@@ -658,11 +659,17 @@ namespace Deck.UI
             {
                 float w = 0f;
                 try { if (k > 0f && c.text.font != null) w = c.text.Measure(c.text.text).x; } catch (System.Exception) { }   // (police pas prête chez un invité)
-                if (w > 142f) { c.text.fontSize = size = Mathf.Max(16f, size * 142f / w); w = 142f; }   // le billet ne touche pas celui du voisin
-                c.paper.enabled = w > 0f;
+                float edge = wide < 182f ? 24f : 40f;   // une place étroite, à côté des pastilles : des marges plus petites
+                if (shown && w > wide - edge) { c.text.fontSize = size = Mathf.Max(wide < 182f ? 13f : 16f, size * (wide - edge) / w); w = wide - edge; }   // le billet ne touche pas celui du voisin
+                c.paper.enabled = shown && w > 0f;
+                // le billet serre ce qu'il porte et le texte est au milieu : « 24 dégâts » seul était collé en haut, un vide dessous (images de la bêta 15)
+                float ink = c.n >= 2 ? (c.damage > 0 ? 1.52f : 0.8f) : 0.48f;
                 c.paper.rectTransform.anchoredPosition = new Vector2(0f, -0.08f * size + 4f);
-                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 40f, 72f), size * (k - 0.08f) + 20f);
+                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + edge, 72f), size * ink + (wide < 182f ? 14f : 20f));
                 Vector2 billet = c.paper.rectTransform.sizeDelta;
+                RectTransform words = c.text.rectTransform;
+                words.anchorMin = words.anchorMax = words.pivot = new Vector2(0.5f, 1f);
+                words.anchoredPosition = c.paper.rectTransform.anchoredPosition; words.sizeDelta = new Vector2(Mathf.Max(170f, billet.x), billet.y);
                 c.area = new Rect(x - billet.x * 0.5f, top, billet.x, billet.y);
             }
             if (k > 0f) { DebugChainBottom = Mathf.Max(DebugChainBottom, top + size * k); DebugChainMinSize = Mathf.Min(DebugChainMinSize, size); }

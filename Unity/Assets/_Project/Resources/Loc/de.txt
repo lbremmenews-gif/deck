@@ -6328,11 +6328,11 @@ Six heures. Une intrusion cette nuit.	Sechs Uhr. Ein Einbruch heute Nacht.
 La Planche Ouija	Das Ouija-Brett
 La Statue	Die Statue
 La Garde de Nuit	Die Nachtwache
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Ein Geist denkt an ein französisches Wort mit sechs Buchstaben. Jeder kennt einen Teil davon: Sagt ihn. Beim dritten Fehler geht er.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Zwei steinerne Engel, einer pro Gang. Sie rücken vor, sobald niemand hinsieht. Eure Augen werden müde: Wechselt euch ab.
+Écrivez le mot de l'esprit, lettre après lettre.	Schreibt das Wort des Geistes, auf Französisch, Buchstabe für Buchstabe.
+Ne quittez jamais les deux statues des yeux.	Lasst die beiden Statuen nie aus den Augen.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Drei Maskottchen wollen rein. Jeder hat nur eine Kamera: Sagt, was ihr seht. Eine geschlossene Tür leert die Batterie.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Zieh den Zeiger auf den richtigen Buchstaben. Klick einen Buchstaben an, um ihn den anderen zuzuflüstern.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Halte die Maustaste gedrückt, um die Augen zu öffnen. Deine Maus wählt den Gang. Rechtsklick: die anderen warnen.
+Tire la goutte vers la bonne lettre, avec les autres.	Zieh den Zeiger zum richtigen Buchstaben, zusammen mit den anderen.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Halte die Maustaste gedrückt, um die Augen zu öffnen, links oder rechts.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Klick eine Tür an, um sie zu schließen, ein Maskottchen, um es zu blenden. Rechtsklick: rufen, wo es ist.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Du kennst das ganze Wort. Zieh sanft daneben: Niemand spürt, welcher Finger mogelt.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Sag, dass du hinsiehst, und lass die Augen zu. Niemand sieht deine.
@@ -6422,6 +6422,7 @@ PORTE GAUCHE !	LINKE TÜR!
 PORTE DROITE !	RECHTE TÜR!
 TA SOURIS	DEINE MAUS
 SI VOUS RÉUSSISSEZ	WENN IHR ES SCHAFFT
+Sans micro : clic droit pour crier.	Ohne Mikro: Rechtsklick zum Rufen.
 On attend les autres…	Warten auf die anderen…
 <size=70%>EST PRÊT</size>	<size=70%>IST BEREIT</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>LIEST DIE REGELN</size>
@@ -6442,8 +6443,8 @@ Personne n'est entré cette nuit.	Niemand kam heute Nacht herein.
 La garde s'arrête là.	Die Wache endet hier.
 Une mascotte est entrée cette nuit.	Ein Maskottchen kam heute Nacht herein.
 Deux mascottes sont entrées cette nuit.	Zwei Maskottchen kamen heute Nacht herein.
-C'est ta lettre : clique-la pour la souffler.	Das ist dein Buchstabe: Klicke ihn an, um ihn zu flüstern.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Jemand anders kennt diesen Buchstaben. Hör zu.
+C'est ta lettre : dis-la, ou clique-la.	Das ist dein Buchstabe: Sag ihn oder klick ihn an.
+Un ami connaît cette lettre : écoute-le.	Jemand anders kennt diesen Buchstaben: Hör zu.
 COULOIR\nDE GAUCHE	LINKER\nGANG
 COULOIR\nDE DROITE	RECHTER\nGANG
 Tes yeux piquent trop. Laisse-les se reposer.	Deine Augen brennen zu sehr. Lass sie ausruhen.
@@ -6731,16 +6732,17 @@ Ces effets se règlent ou se coupent.	Diese Effekte sind einstellbar oder abscha
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	Das verfluchte Band
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Seht euch das Band gut an: Eine Stimme wird euch ausfragen. Eure Bänder sind nicht alle gleich. Die meistgezeigte Antwort zählt.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Klick deine Antwort an: Der ganze Tisch sieht sie, und du kannst sie ändern.
+Regardez bien la bande, puis répondez aux questions.	Seht euch das Band gut an und beantwortet dann die Fragen.
+Clique la réponse : la plus choisie compte.	Klick die Antwort an: Die meistgewählte zählt.
+Vos bandes n'étaient pas toutes pareilles.	Eure Bänder waren nicht alle gleich.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Dein Band ist immer das echte. Erzähl ihnen einen anderen Film.
 L'Effet Mandela	Der Mandela-Effekt
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Merkt euch diesen Salon gut. Das Licht geht dreimal aus: Jedes Mal ändert sich ein Gegenstand. Einer von euch wird eine falsche Erinnerung haben.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Klick den veränderten Gegenstand an: Der meistgezeigte ist die Antwort des Tisches.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Merkt euch diesen Salon und findet dann, was sich verändert hat.
+Clique l'objet qui a changé : le plus choisi compte.	Klick den veränderten Gegenstand an: Der meistgewählte zählt.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Ich sage dir, was wirklich anders ist. Verteidige lieber eine fremde falsche Erinnerung.
 Zone 51	Area 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Rennt zum Hangar. Wer im Licht beim Rennen erwischt wird, muss zurück. Nur einer hat das Fernglas und sieht den Wächter: Er muss rufen.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Halt die Maustaste gedrückt, um zu rennen. Lass sie los, um dich zu verstecken. Rechtsklick: „Stopp!“ rufen.
+Courez au hangar, mais jamais dans la lumière.	Rennt zum Hangar, aber nie im Licht.
+Garde le clic pour courir, lâche-le pour te cacher.	Halt die Maustaste gedrückt, um zu rennen, lass sie los, um dich zu verstecken.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Wenn du das Fernglas hast, schweig. Und ruf „Stopp!“, wenn gar nichts ist.
 {0} cartes améliorées chacun.	{0} verbesserte Karten für jeden.
 {0} pièces par joueur arrivé, et un coffre.	{0} Münzen pro Spieler im Ziel, und eine Truhe.
@@ -6814,7 +6816,6 @@ Combien ?	Wie viele?
 DRING !	KLINGELING!
 Ta bande est brouillée. Les autres ont vu l'image.	Dein Band ist gestört. Die anderen haben das Bild gesehen.
 Ta bande saute : tu as peut-être mal vu.	Dein Band springt: Vielleicht hast du dich versehen.
-Clique ta réponse. La plus montrée compte.	Klicke deine Antwort an. Die meistgezeigte zählt.
 C'était bien cette image.	Es war wirklich dieses Bild.
 Le téléphone sonne…	Das Telefon klingelt …
 JUSTE !	RICHTIG!
@@ -7313,29 +7314,15 @@ La Porte des Étables : des signes à décrire.	Das Stallentor: Zeichen zum Besc
 Le Machin : l'un de vous est une copie.	Das Dings: Jemand von euch ist eine Kopie.
 Quatre mini-jeux de plus, à toute la table.	Vier neue Minispiele für den ganzen Tisch.
 Seau	Im Eimer
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Über jedem hängt ein Eimer voll Kleister und Federn. Du siehst nur dein Schloss, und der Schlüssel liegt in einer anderen Wanne. Ruft eure Form, wühlt, und werft euch rechtzeitig die Schlüssel zu.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Halte die Maustaste auf einem Ding gedrückt, um es zu nehmen. Lass Schlüssel auf einem Spieler los, alles andere außerhalb der Wanne. Rechtsklick: Du rufst deine Form; auf einem Schlüssel rufst du, dass du ihn hast.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Du siehst alle Schlösser. Versteck ihre Schlüssel unter den Enten. Aber nach einem falschen Schlüssel sehen alle die wahre Form.
+Trouvez les clés avant que les seaux se renversent.	Findet die Schlüssel, bevor die Eimer umkippen.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Klick ein Ding an, um es rauszuwerfen, einen Schlüssel, um jemanden zu befreien.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Behalt ihre Schlüssel: Klick alles an, nur die nicht. Aber am Ende sehen alle, in welchen Wannen sie lagen.
 La meilleure carte de chacun commence en main.	Die beste Karte von jedem startet auf der Hand.
-LE CŒUR	DAS HERZ
-LA FRAISE	DIE ERDBEERE
-LA LUNE	DER MOND
-LE CROISSANT	DAS CROISSANT
-L'ÉTOILE	DER STERN
-L'ÉTOILE DE MER	DER SEESTERN
 LE POISSON	FISCH
-LE BONBON	DAS BONBON
-L'OS	DER KNOCHEN
-LE NŒUD PAPILLON	DIE FLIEGE
-LE GANT	DER HANDSCHUH
-LE CACTUS	DER KAKTUS
-IL ME FAUT {0} !	MEIN SCHLOSS: {0}!
-J'AI {0} !	ICH HABE: {0}!
-L'ÉTOILE !	DER STERN!
 TOI	DU
 LIBRE !	FREI!
--3 S	-3 S
-TA PATTE COLLE !	DEINE PFOTE KLEBT!
+ÉTAIT CHEZ	WAR BEI
+AÏE !	AUA!
 LIBRES	FREI
 À MOITIÉ LIBRES	HALB FREI
 DES PLUMES PARTOUT	ÜBERALL FEDERN
@@ -7357,6 +7344,8 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Die 
 Les seaux	Die Eimer
 Des plumes partout. De loin, on dirait des anges.	Überall Federn. Von Weitem seht ihr aus wie Engel.
 La colle s'arrache d'un coup.	Der Kleister geht nur mit einem Ruck ab.
+La clé de {0} dormait chez {1}.	Der Schlüssel für {0} schlief in der Wanne von {1}.
+La clé de {0} dormait chez {1} et chez {2}.	Der Schlüssel für {0} schlief in den Wannen von {1} und {2}.
 Le Passager en Trop	Ein Passagier zu viel
 De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Aus dem Frühstücksei ist ein Ding geschlüpft, das ins Gesicht springt. Am grünen Bildschirm sieht es ein Spieler und warnt die anderen. Treibt den Kater Salem in die Enge, dann alle mit ihm zurück zum Shuttle.
 Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Klicke eine Stelle im Schiff an, und du gehst hin. Lauf über Salem, um ihn zu nehmen, und über einen Freund, um ihn vom Ding zu befreien. Rechtsklick: Du zeigst allen am Tisch eine Stelle.
@@ -7657,8 +7646,8 @@ Les cris	Die Rufe
 {0} mauvais conseils	{0} schlechte Ratschläge
 Le perroquet n'y est pour rien.	Der Papagei kann nichts dafür.
 Midsommeil	Mittschlummer
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Spring, wenn die Girlande kommt: Beim dritten Sturz schläfst du ein. Zieh an einem fremden Band: Wer daran hängt, muss springen, ob es passt oder nicht. Wer zuletzt noch steht, trägt die Krone.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Klicke, um zu springen. Rechtsklick auf jemanden: am Band ziehen, auch wenn du schläfst.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Springt, wenn die Girlande kommt: Wer zuletzt noch steht, trägt die Krone.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Klicke, um zu springen. Rechtsklick auf jemanden: Der springt, ob er will oder nicht.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Du kannst doppelt so oft an den Bändern ziehen. Bring zu Fall, wer die Krone am nötigsten hat.
 La couronne : +{0} PV max et un soin complet.	Die Krone: +{0} max. LP und volle Heilung.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} landet im Bärenkostüm, für {1} Münzen. Niemand spricht darüber.
@@ -7681,7 +7670,7 @@ LE SERPENT S'ENDORT	SCHLANGE SCHLÄFT EIN
 LE RAT (TOI)	RATTE (DU)
 LE SERPENT (TOI)	SCHLANGE (DU)
 MAnon	MAnon
-Obéis à M, jamais à W.	Gehorche M, niemals W.
+Obéis à M, jamais à W.	Gehorche M, nie W.
 Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Klicke, wenn das Schild ein M zeigt. Rühr nichts an, wenn es ein W zeigt.
 M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M, das bin ich. Klick auf das Seil, wann du willst: Das Schild dreht sich um. Dreimal, nicht öfter.
 Pendant {0} combats, un mouton prend ton premier coup.	{0} Kämpfe lang fängt ein Schaf deinen ersten Treffer ab.
@@ -7899,7 +7888,7 @@ Un jour, toutes les cartes seront des chats.	Eines Tages sind alle Karten Katzen
 Un chat retombe toujours sur ses pattes.	Eine Katze landet immer auf den Pfoten.
 Caresse une carte, elle ronronne.	Streichle eine Karte, und sie schnurrt.
 M a dit : bêlez ! Toute la table obéit.	M sagt: Blökt! Der ganze Tisch gehorcht.
-Certains ordres sont faux : un seul le voit.	Manche Befehle sind gefälscht, und nur einer sieht es.
+Mais si c'est W, ne touche à rien.	Aber bei W: Finger weg!
 Un mouton prend ensuite un coup pour toi.	Danach fängt ein Schaf einen Treffer für dich ab.
 À la fin d'un combat, une chose à la fois.	Nach dem Kampf eins nach dem anderen.
 Les pages à lire ne se cachent plus.	Seiten zum Lesen verdecken sich nicht mehr.

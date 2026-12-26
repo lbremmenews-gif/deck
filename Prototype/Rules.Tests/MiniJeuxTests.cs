@@ -57,6 +57,22 @@ namespace Deck.Rules.Tests
             Assert.Equal(id, g.LivePlayed.Single().Key);
         }
 
+        /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
+        private static readonly string[] TooLong = { "garde", "radio", "pape", "chambre", "champ", "etables", "machin", "passager", "cube", "bois", "chaine", "tricycle", "borgne" };
+
+        /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
+        [Theory]
+        [MemberData(nameof(All))]
+        public void Le_but_tient_en_une_phrase_et_la_souris_en_deux_gestes(string id)
+        {
+            if (TooLong.Contains(id)) return;
+            LiveInfoV v = Open(id, true).ViewFor(0).live;
+            string[] Cut(string t) => System.Text.RegularExpressions.Regex.Split(t, @"(?<=\.)\s+");
+            Assert.Single(Cut(v.rule)); Assert.True(v.rule.Length <= 80, v.rule);
+            Assert.InRange(Cut(v.hand).Length, 1, 2);
+            foreach (string h in Cut(v.hand)) Assert.True(h.Length <= 75, h);
+        }
+
         [Theory]
         [MemberData(nameof(Together))]
         public void Trois_issues_trois_comptes_rendus_courts(string id)
@@ -871,73 +887,74 @@ namespace Deck.Rules.Tests
             }
         }
 
-        // ------------------------------------------------------------------ Seau
+        // ------------------------------------------------------------------ Seau (refait le 26 décembre : un seul geste, le clic)
 
         private static LiveSeau Bucket(int seats, int possessed, ulong seed) { var g = (LiveSeau)LiveGame.Make("seau", seats, possessed, seed); while (g.T < 0f) g.Step(1f / 30f); return g; }
-        /// Prend la clé de cette forme dans la baignoire de ce joueur, et la lance.
-        private static void Key(LiveSeau g, int from, int shape, int to)
-        {
-            int id = g.KeysOf(from).First(k => k.Value == shape).Key;
-            g.Input(from, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(from, new LiveInput(900, 400, true, LiveSeau.Throw + to)); g.Step(1f / 30f);
-        }
+        private static void Tap(LiveSeau g, int seat, int id) { g.Input(seat, new LiveInput(900, 700, true, id)); g.Step(1f / 30f); }
+        /// La clé qu'il faut à ce siège : quelqu'un la clique, elle vole, elle ouvre.
+        private static void Unlock(LiveSeau g, int seat) { int want = g.Shape(seat), from = g.Holders(seat).First(); Tap(g, from, g.KeysOf(from).First(k => k.Value == want).Key); Run(g, LiveSeau.Fly + 0.1f); }
+        /// Le premier objet de ce genre dans une baignoire : son numéro, et où il est.
+        private static (int id, int x, int y) Toy(LiveSeau g, int seat, System.Func<int, bool> kind) { List<int> tub = g.ViewFor(seat).seau.tub; for (int k = 0; k < tub.Count; k += 5) if (kind(tub[k + 1])) return (tub[k], tub[k + 2], tub[k + 3]); return (-1, 0, 0); }
 
         [Theory]
         [InlineData(3)]
         [InlineData(4)]
-        public void Seau_chacun_ne_voit_que_sa_serrure_et_sa_cle_est_chez_deux_autres(int seats)
+        public void Seau_tout_le_monde_voit_la_cle_qu_il_faut_et_elle_dort_dans_deux_autres_baignoires(int seats)
         {
             for (ulong seed = 1; seed <= 20; seed++)
             {
-                LiveSeau g = Bucket(seats, 1, seed);
+                LiveSeau g = Bucket(seats, 1, seed); List<int> wants = Enumerable.Range(0, seats).Select(g.Shape).ToList(); Assert.Equal(seats, wants.Distinct().Count());
                 for (int p = 0; p < seats; p++)
                 {
-                    int want = g.Shape(p); Assert.InRange(want, 0, LiveSeau.Shapes.Length - 1);
-                    Assert.DoesNotContain(g.KeysOf(p), k => k.Value == want); Assert.Equal(2, Enumerable.Range(0, seats).Count(o => g.KeysOf(o).Any(k => k.Value == want)));
-                    SeauV v = g.ViewFor(p).seau; Assert.Equal(Enumerable.Range(0, seats).Select(o => o == p || p == 1 ? g.Shape(o) : -1), v.shapes);   // le possédé voit toutes les serrures
-                    Assert.Equal(g.CountOf(p) * 5, v.tub.Count);
+                    Assert.Equal(2, g.Holders(p).Count()); Assert.DoesNotContain(p, g.Holders(p)); Assert.All(g.KeysOf(p), k => Assert.Contains(k.Value, wants));   // jamais une clé qui ne sert à rien
+                    SeauV v = g.ViewFor(p).seau; Assert.Equal(wants, v.shapes); Assert.Equal(p == 1, v.xray); Assert.Equal(g.CountOf(p) * 5, v.tub.Count); Assert.Empty(v.keep);
                 }
             }
         }
 
         [Fact]
-        public void Seau_la_bonne_cle_ouvre_la_mauvaise_coute_trois_secondes_et_montre_la_vraie_forme()
+        public void Seau_un_clic_jette_un_objet_le_savon_glisse_d_abord_et_le_dentier_mord()
         {
-            LiveSeau g = Bucket(4, -1, 3); int want = g.Shape(0), from = Enumerable.Range(1, 3).First(o => g.KeysOf(o).Any(k => k.Value == want));
-            Key(g, from, want, 0); Run(g, 1f); SeauV v = g.ViewFor(2).seau; Assert.Equal((1, 1, 0, from), (g.Opened, v.stampKind, v.stampSeat, v.stampFrom)); Assert.Equal(0f, g.Lost); Assert.Equal(-1, v.shapes[0]);
-            int next = g.Shape(0), other = Enumerable.Range(1, 3).First(o => g.KeysOf(o).Any(k => k.Value != next && k.Value != want)), wrong = g.KeysOf(other).First(k => k.Value != next && k.Value != want).Value; float left = g.Length;
-            Key(g, other, wrong, 0); Run(g, 0.7f); v = g.ViewFor(other == 2 ? 3 : 2).seau;
-            Assert.Equal((1, 0, next), (g.Opened, v.stampKind, v.stampShape)); Assert.Equal(next, v.shapes[0]); Assert.Equal(left - LiveSeau.Penalty, g.Length, 3); Assert.True(v.glue[other] > 2f);
-            int junk = g.KeysOf(other).First().Key; g.Input(other, new LiveInput(900, 700, true, LiveSeau.Grab + junk)); g.Step(1f / 30f); Assert.Equal(-1, g.ViewFor(other).seau.hold);   // sa patte colle : il ne prend rien
-            Run(g, 5f); Assert.Contains(g.KeysOf(other), k => k.Value == wrong); Assert.Equal(-1, g.ViewFor(other == 2 ? 3 : 2).seau.shapes[0]);   // la clé est revenue, et la vraie forme s'est cachée
-        }
-
-        /// L'écran dit « le doigt est levé », et l'ordre de lancer n'arrive que dans le message suivant : la clé doit partir quand même.
-        [Fact]
-        public void Seau_lacher_puis_lancer_dans_deux_messages_lance_quand_meme()
-        {
-            LiveSeau g = Bucket(4, -1, 9); int id = g.KeysOf(2).First().Key; int n = g.CountOf(2);
-            g.Input(2, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(2, new LiveInput(900, 400, true)); g.Step(1f / 30f);
-            g.Input(2, new LiveInput(900, 400, false)); g.Step(0.1f); Assert.Equal(id, g.ViewFor(2).seau.hold);
-            g.Input(2, new LiveInput(900, 400, false, LiveSeau.Throw + 0)); g.Step(1f / 30f); Assert.Equal((-1, n - 1), (g.ViewFor(2).seau.hold, g.CountOf(2))); Assert.Single(g.ViewFor(1).seau.flights);
-            // et sans ordre du tout, elle finit par tomber : elle reste dans la baignoire
-            id = g.KeysOf(1).First().Key; n = g.CountOf(1); g.Input(1, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(1, new LiveInput(900, 100, false)); g.Step(0.5f); Assert.Equal((-1, n), (g.ViewFor(1).seau.hold, g.CountOf(1)));
+            int soaps = 0, bites = 0;
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                LiveSeau g = Bucket(4, -1, seed); int n = g.CountOf(0); Tap(g, 0, Toy(g, 0, k => k != LiveSeau.Savon && k != LiveSeau.Dentier && k < LiveSeau.KeyKind).id); Assert.Equal(--n, g.CountOf(0));
+                var soap = Toy(g, 0, k => k == LiveSeau.Savon);
+                if (soap.id > 0) { soaps++; Tap(g, 0, soap.id); Assert.Equal(n, g.CountOf(0)); List<int> tub = g.ViewFor(0).seau.tub; Assert.True(System.Math.Abs(tub[Enumerable.Range(0, n).Select(i => i * 5).Single(i => tub[i] == soap.id) + 2] - soap.x) > 200); Tap(g, 0, soap.id); Assert.Equal(--n, g.CountOf(0)); }
+                var teeth = Toy(g, 0, k => k == LiveSeau.Dentier); if (teeth.id < 0) continue; bites++;
+                Tap(g, 0, teeth.id); Assert.Equal(--n, g.CountOf(0)); Assert.True(g.ViewFor(2).seau.bite[0] > 1.8f);   // tout le monde le voit
+                int duck = Toy(g, 0, k => k < LiveSeau.KeyKind && k != LiveSeau.Savon && k != LiveSeau.Dentier).id; Tap(g, 0, duck); Assert.Equal(n, g.CountOf(0)); Run(g, LiveSeau.BiteTime); Tap(g, 0, duck); Assert.Equal(n - 1, g.CountOf(0));
+            }
+            Assert.True(soaps > 2 && bites > 2, soaps + " savons, " + bites + " dentiers");
         }
 
         [Fact]
-        public void Seau_un_canard_lache_dehors_s_en_va_et_une_cle_reste()
+        public void Seau_le_dentier_saute_dans_la_baignoire_et_les_autres_objets_ne_bougent_pas()
         {
-            LiveSeau g = Bucket(4, -1, 4); List<int> tub = g.ViewFor(0).seau.tub; int duck = Enumerable.Range(0, tub.Count / 5).First(k => tub[k * 5 + 1] < LiveSeau.KeyKind), n = g.CountOf(0);
-            void Out(int id) { g.Input(0, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(0, new LiveInput(200, 800, true, LiveSeau.Drop)); g.Step(1f / 30f); }
-            Out(tub[duck * 5]); Assert.Equal(n - 1, g.CountOf(0)); Out(g.KeysOf(0).First().Key); Assert.Equal(n - 1, g.CountOf(0));
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                LiveSeau g = Bucket(4, -1, seed); List<int> a = g.ViewFor(0).seau.tub; Run(g, 3f); List<int> b = g.ViewFor(0).seau.tub;
+                foreach (int k in Enumerable.Range(0, a.Count / 5).Select(i => i * 5)) { int at = Enumerable.Range(0, b.Count / 5).Select(i => i * 5).Single(i => b[i] == a[k]); Assert.Equal(a[k + 1] != LiveSeau.Dentier, a[k + 2] == b[at + 2] && a[k + 3] == b[at + 3]); }
+            }
         }
 
         [Fact]
-        public void Seau_trois_libres_sur_quatre_c_est_gagne_et_il_reste_huit_secondes_pour_le_dernier()
+        public void Seau_une_cle_cliquee_vole_toute_seule_et_la_suivante_tombe_sous_un_sac()
         {
-            LiveSeau g = Bucket(4, -1, 6);
-            for (int s = 0; s < 3; s++) for (int k = 0; k < LiveSeau.Locks; k++) { int want = g.Shape(s); Key(g, Enumerable.Range(0, 4).First(o => o != s && g.KeysOf(o).Any(x => x.Value == want)), want, s); Run(g, 0.7f); }
-            Assert.Equal((3, 9), (g.Freed, g.Opened)); Assert.False(g.Over); Assert.InRange(g.Length - g.T, 6f, LiveSeau.LastChance);
-            Run(g, 9f); Assert.True(g.Over); Assert.Equal((2, 9, 8), (g.Result.Level, g.Result.N, g.Result.M));   // 8 : le quatrième siège est resté sous son seau
+            LiveSeau g = Bucket(4, -1, 3); int want = g.Shape(0), from = g.Holders(0).First(); Tap(g, from, g.KeysOf(from).First(k => k.Value == want).Key);
+            SeauFlyV fly = Assert.Single(g.ViewFor(2).seau.flights); Assert.Equal((from, 0, LiveSeau.KeyKind + want), (fly.from, fly.to, fly.kind)); Assert.Empty(g.Holders(0)); Assert.Equal(0, g.Opened);   // son double a fondu
+            int[] full = Enumerable.Range(0, 4).Select(g.CountOf).ToArray(); Run(g, LiveSeau.Fly + 0.1f); SeauV v = g.ViewFor(2).seau; Assert.Equal((1, 1, 0, from, want), (g.Opened, v.stamp, v.stampSeat, v.stampFrom, v.stampShape));
+            Assert.NotEqual(want, g.Shape(0)); List<int> two = g.Holders(0).ToList(); Assert.Equal(2, two.Count); for (int s = 0; s < 4; s++) Assert.Equal(two.Contains(s) ? System.Math.Min(LiveSeau.Full, full[s] + 1 + LiveSeau.Sack) : full[s], g.CountOf(s));
+            Assert.All(two, s => Assert.Equal(g.CountOf(s) - full[s] - 1, g.CountOf(s) - 1 - g.ViewFor(s).seau.tub.Where((_, i) => i % 5 == 1).ToList().LastIndexOf(LiveSeau.KeyKind + g.Shape(0))));   // tout le sac est par-dessus
+        }
+
+        [Fact]
+        public void Seau_tous_libres_sauf_un_la_porte_s_ouvre_et_l_on_sait_chez_qui_dormait_la_cle()
+        {
+            LiveSeau g = Bucket(4, -1, 6); for (int s = 0; s < 3; s++) for (int k = 0; k < LiveSeau.Locks; k++) Unlock(g, s);
+            Assert.True(g.Over); int asleep = g.Holders(3).Sum(o => 1 << o); Assert.Equal((2, 9, 8 | asleep << 16), (g.Result.Level, g.Result.N, g.Result.M)); Assert.Equal(new[] { 0, 0, 0, asleep }, g.ViewFor(0).seau.keep);
+            ArcanaGame table = Open("seau", true); Ready(table); Assert.True(table.LiveEnd(g.Result.Encode())); List<string> lines = table.ViewFor(0).notice.lines; string[] who = g.Holders(3).Select(k => table.Run.Party[k].Name).ToArray();
+            Assert.Contains("La clé de " + table.Run.Party[3].Name + " dormait chez " + who[0] + " et chez " + who[1] + ".", lines); Assert.Single(lines, l => l.StartsWith("La clé de "));
         }
 
         // ------------------------------------------------------------------ Le Passager en Trop
@@ -1848,10 +1865,10 @@ namespace Deck.Rules.Tests
                 }
                 Assert.Equal(Enumerable.Range(0, 10), kinds.OrderBy(k => k)); Assert.Equal(LiveManon.Bele, kinds[0]); Assert.Equal(kinds.IndexOf(LiveManon.Yeux) + 1, kinds.IndexOf(LiveManon.Reveil)); firsts.Add(kinds[1]);
                 Assert.Equal((LiveManon.LetterM, LiveManon.LetterW), (ends[0], ends[1])); Assert.All(Enumerable.Range(0, 3), k => Assert.Empty(g.Turns(k))); Assert.Equal(3, turned);   // elle s'est retournée dans les deux sens
-                Assert.DoesNotContain(Enumerable.Range(0, 8), k => ends[k] == ends[k + 1] && ends[k] == ends[k + 2]); fakes.Add(ends.Count(e => e == LiveManon.LetterW));
+                string row = string.Concat(ends.Select(e => e == LiveManon.LetterW ? 'W' : 'M')); Assert.DoesNotContain("WWW", row); Assert.DoesNotContain("MMMM", row); fakes.Add(row.Count(c => c == 'W'));
                 Run(g, 3f); Assert.True(g.Over); Assert.InRange(g.T, 38f, g.Length);
             }
-            Assert.Equal(new[] { 4, 5 }, fakes.OrderBy(f => f)); Assert.True(firsts.Count > 4);
+            Assert.Equal(new[] { 3, 4 }, fakes.OrderBy(f => f)); Assert.True(firsts.Count > 4);
         }
 
         [Fact]
@@ -1951,7 +1968,7 @@ namespace Deck.Rules.Tests
                     while (g.Phase == 1) { if (g.Letter == LiveManon.LetterW) Assert.Equal(0, g.ViewFor(0).manon.black); g.Step(Tick); }
                     if (g.Letter == LiveManon.LetterW) shorn++; Assert.Equal(shorn, g.ViewFor(0).manon.shorn);
                 }
-                Assert.InRange(shorn, 4, 5);
+                Assert.InRange(shorn, 3, 4);
             }
         }
 

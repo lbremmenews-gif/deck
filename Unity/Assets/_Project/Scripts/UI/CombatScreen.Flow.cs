@@ -502,6 +502,16 @@ namespace Deck.UI
                             if (fits) break;
                         }
                     }
+                    // seul en face, un état long (« Erhobene Finger: 2. In diesem Zug: der Zeigefinger ») se resserre pour tenir sur sa ligne :
+                    // sur deux, il poussait les pastilles sur le numéro de la page du livre
+                    float ruleX = 0f;
+                    if (alone && longState)
+                    {
+                        float widest = line.Split('\n').Max(part => rl.Measure(part).x) * 1.03f;
+                        if (widest > boxW) { rl.fontSize = Mathf.Max(16f, rs * boxW / widest); widest = boxW; }
+                        // le dernier debout, tout à droite : sa ligne sortait de l'écran (« Seul Le Serpent le blesse pleinem ») ; elle glisse vers la gauche
+                        ruleX = Mathf.Min(0f, 1896f - (uw.center.x + widest * 0.5f));
+                    }
                     // l'état ne tient pas à côté du nom : il prend sa propre ligne lui aussi (« THE FAVORITE Its / favorite: The Rat », 26 décembre)
                     if (title.Length > 0 && !longState && !string.IsNullOrEmpty(state) && rl.Measure(line.Split('\n')[0]).x > boxW && rl.Measure(title).x <= boxW)
                     {
@@ -512,7 +522,7 @@ namespace Deck.UI
                     ruleH = Mathf.Max(ruleLines * rl.fontSize * 1.24f + 3f, rl.Measure(line, boxW, 0f).y + 3f);
                     float ruleBox = Mathf.Max(44f, ruleH);
                     // le haut du texte sous la barre (28 de haut, du bord h/2 + 16 au bord h/2 + 44)
-                    Local(rl.rectTransform, 0, foeBarY + 21f + ruleBox * 0.5f, boxW, ruleBox);
+                    Local(rl.rectTransform, ruleX, foeBarY + 21f + ruleBox * 0.5f, boxW, ruleBox);
                     if (!string.IsNullOrEmpty(foe.rule)) TipOnText(rl.rectTransform, foe.ruleName, foe.rule);
                 }
                 FoeStates(uw, foe, foeBarY + 21f + ruleH + (ruleH > 0f ? 3f : 2f));

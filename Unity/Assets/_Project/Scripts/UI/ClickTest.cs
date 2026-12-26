@@ -1746,7 +1746,7 @@ namespace Deck.UI
             "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_echange",
             "mini_etables_tourne", "mini_etables_machoire", "mini_etables_clac", "mini_etables_rate", "mini_etables_tard", "mini_etables_tablette", "mini_etables_alarme", "mini_etables_vague", "mini_etables_goutte", "mini_etables_lessive", "mini_etables_iris", "mini_etables_bong",
             "mini_machin_treuil", "mini_machin_papier", "mini_machin_jeton", "mini_machin_chauffe", "mini_machin_pschit", "mini_machin_bond", "mini_machin_bocal", "mini_machin_calme", "mini_machin_noir", "mini_machin_souffle", "mini_machin_the",
-            "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_rate", "mini_seau_colle", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude",
+            "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_dents", "mini_seau_mord", "mini_seau_glisse", "mini_seau_sac", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude",
             "mini_passager_oeuf", "mini_passager_bip", "mini_passager_ecran", "mini_passager_pas", "mini_passager_miaou", "mini_passager_crache", "mini_passager_attrape", "mini_passager_glisse", "mini_passager_ronron", "mini_passager_colle", "mini_passager_decolle", "mini_passager_conduit", "mini_passager_sas", "mini_passager_alarme", "mini_passager_depart",
             "mini_cube_porte", "mini_cube_tremble", "mini_cube_roule", "mini_cube_oeil", "mini_cube_croix", "mini_cube_botte", "mini_cube_rien", "mini_cube_froid", "mini_cube_presse", "mini_cube_grille", "mini_cube_salle", "mini_cube_tour", "mini_cube_dehors",
             "mini_bois_crac", "mini_bois_lance", "mini_bois_attrape", "mini_bois_tourne", "mini_bois_tournis", "mini_bois_bouh", "mini_bois_personne", "mini_bois_fuit", "mini_bois_regle", "mini_bois_coin", "mini_bois_rembobine", "mini_bois_derriere", "mini_bois_selfie", "mini_bois_rec", "mini_bois_stop", "mini_bois_doigts", "mini_bois_craie", "mini_bois_tombe", "mini_bois_neige", "mini_bois_renifle",
@@ -1784,9 +1784,9 @@ namespace Deck.UI
             art.AddRange(new[] { "cadre", "anneau", "eau", "onde", "socle", "chevron_0", "chevron_1", "machoire_0", "machoire_1", "case", "tablette", "tablette_dos", "vague", "etable", "lessive", "joint", "hublot", "iris", "iris_1", "iris_2", "bosse" }.Select(n => "mini_etables_" + n)); art.AddRange(Enumerable.Range(0, 41).Select(i => "mini_etables_signe_" + i));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_etables_bosse_" + h); art.Add("lien_rond_" + h); }
             art.AddRange(new[] { "fenetre", "bonhomme", "bloc", "glace", "cube", "cube_glace", "pince", "chaine", "etiquette", "coupelle", "coupelle_vide", "aiguille", "vapeur", "sang_0", "sang_1", "sang", "yeux_0", "yeux_1", "yeux_2", "bocal", "bocal_plein", "fiche", "coche", "papier" }.Select(n => "mini_machin_" + n)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveMachin.Things.Length).Select(i => "mini_machin_objet_" + i));
-            art.AddRange(new[] { "anse", "bord", "cadenas_0", "cadenas_1", "chaine", "coulee", "noeud", "petit_0", "petit_1", "plume_0", "plume_1", "plume_2", "porte_0", "porte_1", "robinet", "seau_0", "seau_1", "serrure", "verrou", "marionnette_0", "marionnette_1", "marionnette_2", "marionnette_3" }.Select(n => "mini_seau_" + n));
+            art.AddRange(new[] { "anse", "bord", "cadenas_0", "cadenas_1", "chaine", "coulee", "noeud", "petit_0", "petit_1", "plume_0", "plume_1", "plume_2", "porte_0", "porte_1", "robinet", "sac", "dentier", "seau_0", "seau_1", "verrou", "marionnette_0", "marionnette_1", "marionnette_2", "marionnette_3" }.Select(n => "mini_seau_" + n));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_seau_heros_" + h); art.Add("mini_seau_plumes_" + h); }
-            art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Junk).Select(i => "mini_seau_objet_" + i)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Shapes.Length).SelectMany(i => new[] { "mini_seau_forme_" + i, "mini_seau_cle_" + i }));
+            art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Junk).Select(i => "mini_seau_objet_" + i)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Shapes).SelectMany(i => new[] { "mini_seau_forme_" + i, "mini_seau_cle_" + i }));
             art.AddRange(new[] { "salem_0", "salem_1", "salem_2", "salem_3", "salem_4", "panier_0", "panier_1", "chose_0", "chose_1", "chose_2", "chose_3", "oeuf", "navette", "flamme_0", "flamme_1", "bocal", "tache", "balai", "fleche", "anneau", "onde", "ombre", "yeux" }.Select(n => "mini_passager_" + n));
             art.AddRange(new[] { "porte_0", "porte_1", "porte_2", "trappe_0", "trappe_1", "trappe_2", "oeil_0", "oeil_1", "oeil_2", "oeil_3", "piege_0", "piege_1", "piege_2", "forme_0", "forme_1", "case_0", "case_1", "jouet_0", "jouet_1", "botte", "miettes", "croix", "planches", "plaque", "plan" }.Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "morceaux_" + h)).Select(n => "mini_cube_" + n));
             art.AddRange(new[] { "arbre_0", "arbre_1", "arbre_2", "feu_0", "feu_1", "feu_2", "pierres", "sac", "sac_dos", "bonnet", "maitresse_0", "maitresse_1", "maitresse_2", "maitresse_3", "maitresse_4", "maitresse_5" }.SelectMany(n => new[] { "mini_bois_" + n, "mini_bois_" + n + "_n" }));   // le bois, puis le même vu à la caméra
@@ -1810,6 +1810,8 @@ namespace Deck.UI
             // « -deck-mj etables,machin » : ces mini-jeux seulement, pour des essais courts (24 décembre : le PC chauffe)
             string[] mjArgs = System.Environment.GetCommandLineArgs(); int mjAt = System.Array.IndexOf(mjArgs, "-deck-mj");
             var mjOnly = mjAt >= 0 && mjAt + 1 < mjArgs.Length ? mjArgs[mjAt + 1].Split(',') : null;
+            // « -deck-mj-scene 6 » : six photos de plus à la consigne, une toutes les 0,8 s, pour voir bouger la scène à côté de la feuille
+            int sceneAt = System.Array.IndexOf(mjArgs, "-deck-mj-scene"), scene = sceneAt >= 0 && sceneAt + 1 < mjArgs.Length && int.TryParse(mjArgs[sceneAt + 1], out int many) ? many : 0;
             bool waited = false;
             foreach (string id in Deck.Rules.Flow.LiveGame.Ids)
             {
@@ -1819,6 +1821,7 @@ namespace Deck.UI
                 var l0 = View(me).flow.live;
                 Check(Screen.DebugLiveId == id && l0.stage == 0 && !l0.ready, l0.title + " : la consigne est à l'écran (étape " + l0.stage + ")");
                 yield return Shot("../mini-jeux/unity_" + id + "_consigne.png");
+                for (int k = 1; k <= scene; k++) { yield return new WaitForSecondsRealtime(0.8f); yield return Shot("../mini-jeux/unity_" + id + "_consigne_" + k + ".png", false); }
                 if (!waited)
                 {
                     // la première fois, les robots me font attendre et je lis le menu : quand le jeu part, plus rien ne le couvre
@@ -2107,39 +2110,31 @@ namespace Deck.UI
                 }
                 else if (id == "seau")
                 {
-                    // clic droit : je crie ma forme ; clic tenu : une clé qu'un autre attend sort de ma baignoire et vole jusqu'à son cadenas ; une fausse : ma patte colle ; le reste part par-dessus bord
-                    bool cried = false, opened = false, wrong = false, cleared = false; int all = _c.Authority.Players.Count(); float cell = 1920f / all;
+                    // un seul geste : un clic sur un objet, il part par-dessus bord ; sur le savon, il file d'abord à l'autre bout ; sur le dentier, il mord ; sur une clé, elle vole vers l'ami qui l'attend
+                    bool threw = false, slid = false, bit = false, opened = false, poured = false; int size = 0;
                     yield return Shot("../mini-jeux/unity_seau_jeu.png", false);
-                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 58f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveSeau bath && !bath.Over;)
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 45f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveSeau bath && !bath.Over;)
                     {
-                        var s = Screen.DebugLiveView.seau; var tub = s.tub;
-                        if (!cried && bath.Shape(me) >= 0)
+                        var s = Screen.DebugLiveView.seau; var tub = s.tub; if (!poured && size > 0 && tub.Count > size + 25) { poured = true; yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_seau_sac.png", false); if (Screen.DebugLiveView == null) break; s = Screen.DebugLiveView.seau; tub = s.tub; }
+                        size = tub.Count; if (me < s.bite.Count && s.bite[me] > 0f) { yield return null; continue; }
+                        // du dessus vers le fond, ce qui n'est pas couvert : une clé (son dessin est à gauche), une farce pas encore vue, sinon un objet
+                        Vector2 Spot(int k) { float a = tub[k + 4] * Mathf.Deg2Rad, off = tub[k + 1] >= Deck.Rules.Flow.LiveSeau.KeyKind ? 48f : 0f; return new Vector2(tub[k + 2] - off * Mathf.Cos(a), tub[k + 3] - off * Mathf.Sin(a)); }
+                        int Pick(System.Func<int, bool> kind) { for (int k = tub.Count - 5; k >= 0; k -= 5) { Vector2 q = Spot(k); if (kind(tub[k + 1]) && Deck.Rules.Flow.LiveSeau.Top(tub, q.x, q.y) == tub[k]) return k; } return -1; }
+                        int item = Pick(k => k >= Deck.Rules.Flow.LiveSeau.KeyKind); if (item < 0 && threw && !slid) item = Pick(k => k == Deck.Rules.Flow.LiveSeau.Savon); if (item < 0 && threw && !bit) item = Pick(k => k == Deck.Rules.Flow.LiveSeau.Dentier);
+                        if (item < 0) item = Pick(k => k < Deck.Rules.Flow.LiveSeau.KeyKind && k != Deck.Rules.Flow.LiveSeau.Dentier); if (item < 0) { yield return null; continue; }
+                        int num = tub[item], kindOf = tub[item + 1], wasX = tub[item + 2], had = bath.Opened, to = kindOf >= Deck.Rules.Flow.LiveSeau.KeyKind ? s.shapes.IndexOf(kindOf - Deck.Rules.Flow.LiveSeau.KeyKind) : -1; Vector2 at = Spot(item);
+                        yield return Click(at); yield return new WaitForSecondsRealtime(0.2f); if (Screen.DebugLiveView == null) break; s = Screen.DebugLiveView.seau; int where = -1; for (int k = 0; k < s.tub.Count; k += 5) if (s.tub[k] == num) where = k;
+                        if (to >= 0)
                         {
-                            int want = bath.Shape(me); yield return Click(new Vector2(1740f, 780f), true); yield return new WaitForSecondsRealtime(0.25f); if (Screen.DebugLiveView == null) break;
-                            cried = true; Check(Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LiveSeau.Wants(want)), "un clic droit : je crie la forme de ma serrure (" + Deck.Rules.Flow.LiveSeau.Shapes[want] + ")"); yield return Shot("../mini-jeux/unity_seau_crie.png", false); continue;
+                            if (opened) continue; bool flew = s.flights.Any(v => v.from == me && v.to == to); yield return Shot("../mini-jeux/unity_seau_vole.png", false); yield return new WaitForSecondsRealtime(0.5f); if (Screen.DebugLiveView == null) break;
+                            opened = bath.Opened > had; if (opened) { Check(flew, "un clic sur une clé : elle vole toute seule jusqu'à l'ami qui l'attend, et son cadenas s'ouvre"); yield return Shot("../mini-jeux/unity_seau_ouvre.png", false); }
                         }
-                        if (me < s.glue.Count && s.glue[me] > 0f) { yield return null; continue; }
-                        // du dessus vers le fond : une clé à découvert que quelqu'un attend, puis (une fois) une clé que personne n'attend, sinon n'importe quel objet du dessus
-                        int item = -1, to = -1; bool bad = false;
-                        for (int k = tub.Count - 5; k >= 0 && item < 0; k -= 5)
-                        {
-                            int shape = tub[k + 1] - Deck.Rules.Flow.LiveSeau.KeyKind; if (shape < 0 || Deck.Rules.Flow.LiveSeau.Top(tub, tub[k + 2], tub[k + 3]) != tub[k]) continue;
-                            for (int p = 0; p < all && item < 0; p++) if (p != me && bath.Shape(p) == shape) { item = k; to = p; }
-                            if (item < 0 && opened && !wrong) for (int p = 0; p < all && item < 0; p++) if (p != me && bath.Shape(p) >= 0 && bath.Shape(p) != shape) { item = k; to = p; bad = true; }
-                        }
-                        for (int k = tub.Count - 5; k >= 0 && item < 0; k -= 5) if (tub[k + 1] < Deck.Rules.Flow.LiveSeau.KeyKind && Deck.Rules.Flow.LiveSeau.Top(tub, tub[k + 2], tub[k + 3]) == tub[k]) item = k;
-                        if (item < 0) { yield return null; continue; }
-                        int num = tub[item], n = tub.Count; var at = new Vector2(tub[item + 2], tub[item + 3]); Vector2 goal = to >= 0 ? new Vector2((to + 0.5f) * cell, 400f) : new Vector2(at.x < 960f ? 300f : 1620f, 800f);
-                        SendMouse(at, false, false); yield return Frames(2); SendMouse(at, true, false); yield return new WaitForSecondsRealtime(0.2f); if (Screen.DebugLiveView == null) break; bool held = Screen.DebugLiveView.seau.hold == num;
-                        SendMouse(Vector2.Lerp(at, goal, 0.6f), true, false); yield return Frames(2); SendMouse(goal, true, false); yield return new WaitForSecondsRealtime(0.12f); if (to >= 0 && (bad || !opened)) yield return Shot("../mini-jeux/unity_seau_vise.png", false);
-                        int had = bath.Opened; SendMouse(goal, false, false); yield return new WaitForSecondsRealtime(0.25f); if (Screen.DebugLiveView == null) break;
-                        if (to < 0) { if (!cleared && held) { cleared = true; Check(held && !Screen.DebugLiveView.seau.tub.Where((v, i) => i % 5 == 0).Contains(num), "clic tenu : un objet suit ma patte, et lâché dehors il s'en va"); } continue; }
-                        bool flew = Screen.DebugLiveView.seau.flights.Any(v => v.from == me && v.to == to); if (bad || !opened) yield return Shot("../mini-jeux/unity_seau_vole.png", false); yield return new WaitForSecondsRealtime(0.5f); if (Screen.DebugLiveView == null) break;
-                        if (bad) { wrong = true; Check(Screen.DebugLiveView.seau.glue[me] > 0f && Screen.DebugLiveView.seau.lost > 0f, "une mauvaise clé : trois secondes de moins, et ma patte colle"); yield return Shot("../mini-jeux/unity_seau_rate.png", false); }
-                        else if (!opened && bath.Opened > had) { opened = true; Check(held && flew, "une clé lâchée au-dessus d'un joueur vole jusqu'à lui, et son cadenas s'ouvre"); yield return Shot("../mini-jeux/unity_seau_ouvre.png", false); }
+                        else if (kindOf == Deck.Rules.Flow.LiveSeau.Savon && !slid && where >= 0) { slid = true; Check(Mathf.Abs(s.tub[where + 2] - wasX) > 200, "un clic sur le savon : il file à l'autre bout de la baignoire"); yield return Shot("../mini-jeux/unity_seau_glisse.png", false); }
+                        else if (kindOf == Deck.Rules.Flow.LiveSeau.Dentier && s.bite[me] > 0f) { bit = true; Check(where < 0, "un clic sur le dentier : il me mord, et tout le monde le voit"); yield return Shot("../mini-jeux/unity_seau_mord.png", false); }
+                        else if (!threw && where < 0) { threw = true; Check(true, "un clic sur un objet : il part par-dessus bord"); }
                     }
                     SendMouse(new Vector2(1740f, 780f), false, false);
-                    Check(cried && opened && cleared, "j'ai crié, jeté un objet, puis ouvert un cadenas : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.opened : 0) + " cadenas ouverts, " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.freed : 0) + " joueurs libres (mauvaise clé vue : " + wrong + ", objet jeté : " + cleared + ")");
+                    Check(threw && opened, "j'ai jeté des objets et libéré un ami : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.opened : 0) + " cadenas ouverts, " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.seau.freed : 0) + " joueurs libres (savon vu : " + slid + ", dentier : " + bit + ", sac : " + poured + ")");
                 }
                 else if (id == "passager")
                 {
@@ -2454,7 +2449,7 @@ namespace Deck.UI
                         }
                         if (devil && !pulled && m.no >= 2 && m.ready && t > 0.4f)
                         {
-                            int before = m.letter, had = m.pulls; yield return Click(Screen.DebugManonRope); yield return new WaitForSecondsRealtime(0.45f); if (Screen.DebugLiveView == null) break; var q = Screen.DebugLiveView.manon;
+                            yield return Shot("../mini-jeux/unity_manon_tire.png", false); int before = m.letter, had = m.pulls; yield return Click(Screen.DebugManonRope); yield return new WaitForSecondsRealtime(0.45f); if (Screen.DebugLiveView == null) break; var q = Screen.DebugLiveView.manon;
                             pulled = true; Check(q.pulls == had + 1 && q.rope == Deck.Rules.Flow.LiveManon.Pulls - q.pulls && (q.letter != before || q.no != m.no || q.turns > 1) && q.did[me] != 1, "possédé, je tire la corde : l'enseigne se retourne, et je n'ai pas obéi"); yield return Shot("../mini-jeux/unity_manon_corde.png", false); continue;
                         }
                         if (isW && wantsWrong && !shorn && t > 0.7f && m.did[me] < 2 && m.no >= 2)
@@ -2471,7 +2466,7 @@ namespace Deck.UI
                         if (isW && t > 0.75f && kinds.Add(kind)) { yield return Shot("../mini-jeux/unity_manon_faux_" + names[kind] + ".png", false); continue; }
                         yield return null;
                     }
-                    SendMouse(calm, false, false); Check(kinds.Count >= 8 && cried && held && shorn && spun && obeyed >= 3 && (pulled || !devil), "MAnon : " + kinds.Count + " ordres sur dix vus, " + obeyed + " obéis, " + man.Good + " réussis (crié : " + cried + ", tenu sur un W : " + held + ", tondu exprès : " + shorn + (devil ? ", possédé, corde tirée : " + pulled : "") + ", retournée : " + flipped + ")");
+                    SendMouse(calm, false, false); Check(kinds.Count >= 6 && cried && held && shorn && spun && obeyed >= 3 && (pulled || !devil), "MAnon : " + kinds.Count + " ordres sur dix vus, " + obeyed + " obéis, " + man.Good + " réussis (crié : " + cried + ", tenu sur un W : " + held + ", tondu exprès : " + shorn + (devil ? ", possédé, corde tirée : " + pulled : "") + ", retournée : " + flipped + ")");
                     Check(devil || Screen.DebugLiveView == null || Screen.DebugLiveView.manon.rope == -1, "la corde n'est montrée qu'au possédé");
                 }
                 else
@@ -2489,7 +2484,7 @@ namespace Deck.UI
                     for (float w = 0f; w < 25f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && Screen.DebugLiveView.garde.seen.Count == 0; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                     yield return Shot("../mini-jeux/unity_garde_mascotte.png", false);
                 }
-                Check(Screen.DebugLiveSent > sent + 10 && (id == "sacre" || Screen.DebugLiveBubbles > cries), "ma main part vers l'hôte (" + (Screen.DebugLiveSent - sent) + " fois) et les bulles s'affichent (" + (Screen.DebugLiveBubbles - cries) + (id == "sacre" ? " : on ne crie pas, on tire" : "") + ")");
+                Check(Screen.DebugLiveSent > sent + 10 && (!CombatScreen.DebugLiveCry(id) || Screen.DebugLiveBubbles > cries), "ma main part vers l'hôte (" + (Screen.DebugLiveSent - sent) + " fois)" + (CombatScreen.DebugLiveCry(id) ? " et les bulles s'affichent (" + (Screen.DebugLiveBubbles - cries) + ")" : ""));
                 for (float w = 0f; w < 70f && game.LiveNow != null && !game.LiveNow.Over; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                 yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_" + id + "_derniere_image.png", false);
                 yield return new WaitForSecondsRealtime(1.0f); yield return Shot("../mini-jeux/unity_" + id + "_fin.png", false);
@@ -5530,6 +5525,8 @@ namespace Deck.UI
                 if (View(loyal).over) { Debug.Log("[CLIC] lot TR : graine " + seed + ", la table a perdu la Révélation malgré tout : graine suivante"); continue; }
                 seen = true;
                 int winners = _c.Authority.Players.Count() - 1;
+                // la chute du révélé se voit d'abord (WaitsForFinale) : le trophée s'ouvre quand elle est finie
+                for (float w = 0f; Screen.DebugTrophies == before && w < 9f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
                 Check(Screen.DebugTrophies == before + 1 && Screen.TrophyOpen, "lot TR : le possédé révélé est vaincu, la scène du trophée s'ouvre (graine " + seed + ", scènes " + (Screen.DebugTrophies - before) + ")");
                 Check(!_c.Ui.CinematicPlaying, "lot TR : la cinématique du nouvel hôte attend la fin du trophée");
                 for (float w = 0f; Screen.TrophyOpen && Screen.DebugTrophyAge < 2.0f && w < 6f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);

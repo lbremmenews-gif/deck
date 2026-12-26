@@ -94,28 +94,28 @@ namespace Deck.Rules.Flow
         private static readonly Dictionary<string, LiveText> LiveTexts = new Dictionary<string, LiveText>
         {
             { "ouija", new LiveText { Title = "La Planche Ouija",
-                Rule = "Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.",
-                Hand = "Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.",
+                Rule = "Écrivez le mot de l'esprit, lettre après lettre.",
+                Hand = "Tire la goutte vers la bonne lettre, avec les autres.",
                 Whisper = "Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche." } },
             { "statue", new LiveText { Title = "La Statue",
-                Rule = "Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.",
-                Hand = "Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.",
+                Rule = "Ne quittez jamais les deux statues des yeux.",
+                Hand = "Garde le clic pour ouvrir les yeux, à gauche ou à droite.",
                 Whisper = "Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens." } },
             { "garde", new LiveText { Title = "La Garde de Nuit",
                 Rule = "Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.",
                 Hand = "Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.",
                 Whisper = "Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu." } },
             { "cassette", new LiveText { Title = "La Cassette Maudite",
-                Rule = "Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.",
-                Hand = "Clique ta réponse : toute la table la voit, et tu peux en changer.",
+                Rule = "Regardez bien la bande, puis répondez aux questions.",
+                Hand = "Clique la réponse : la plus choisie compte.",
                 Whisper = "Ta bande est la vraie, toujours. Raconte-leur un autre film." } },
             { "mandela", new LiveText { Title = "L'Effet Mandela",
-                Rule = "Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.",
-                Hand = "Clique l'objet qui a changé : le plus montré est la réponse de la table.",
+                Rule = "Retenez ce salon, puis trouvez l'objet qui a changé.",
+                Hand = "Clique l'objet qui a changé : le plus choisi compte.",
                 Whisper = "Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre." } },
             { "zone51", new LiveText { Title = "Zone 51",
-                Rule = "Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.",
-                Hand = "Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».",
+                Rule = "Courez au hangar, mais jamais dans la lumière.",
+                Hand = "Garde le clic pour courir, lâche-le pour te cacher.",
                 Whisper = "Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien." } },
             { "radio", new LiveText { Title = "La Radio des Nombres",
                 Rule = "Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.",
@@ -142,9 +142,9 @@ namespace Deck.Rules.Flow
                 Hand = "Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.",
                 Whisper = "Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit." } },
             { "seau", new LiveText { Title = "Seau",
-                Rule = "Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.",
-                Hand = "Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.",
-                Whisper = "Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous." } },
+                Rule = "Trouvez les clés avant que les seaux se renversent.",
+                Hand = "Clique un objet pour le jeter, une clé pour libérer un ami.",
+                Whisper = "Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient." } },
             { "passager", new LiveText { Title = "Le Passager en Trop",
                 Rule = "De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.",
                 Hand = "Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.",
@@ -170,8 +170,8 @@ namespace Deck.Rules.Flow
                 Hand = "Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.",
                 Whisper = "Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu." } },
             { "sacre", new LiveText { Title = "Midsommeil",
-                Rule = "Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.",
-                Hand = "Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.",
+                Rule = "Sautez quand la guirlande passe : le dernier debout porte la couronne.",
+                Hand = "Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.",
                 Whisper = "Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne." } },
             { "manon", new LiveText { Title = "MAnon",
                 Rule = "Obéis à M, jamais à W.",
@@ -687,6 +687,7 @@ namespace Deck.Rules.Flow
                     tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Marquée : en main au début de chaque combat." });
                 }
                 for (int i = 0; i < N; i++) if ((r.M >> i & 1) == 1) lines.Add(NameOf(i) + " reçoit quand même son seau. Les plumes, ça tient chaud.");
+                SeauKeepers(r, lines);
             }
             else if (r.Level == 1)
             {
@@ -694,6 +695,7 @@ namespace Deck.Rules.Flow
                 lines.Add("La moitié des cadenas a sauté. La marionnette paie la serpillière : " + LiveK.SeauGold + " pièces chacun.");
                 tiles.Add(PictureTile("mini_seau_cadenas_1", "Les cadenas", open, "Les autres seaux se sont renversés."));
                 tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.SeauGold + " pièces", "C'est pour la serpillière."));
+                SeauKeepers(r, lines);
             }
             else
             {
@@ -701,6 +703,18 @@ namespace Deck.Rules.Flow
                 lines.Add("Les seaux se renversent. La colle s'arrache d'un coup : chacun perd " + LiveK.SeauHurt + " PV.");
                 tiles.Add(PictureTile("mini_seau_seau_1", "Les seaux", open, "Des plumes partout. De loin, on dirait des anges."));
                 tiles.Add(PictureTile("mini_seau_plume_0", "Pour chacun", "-" + LiveK.SeauHurt + " PV", "La colle s'arrache d'un coup."));
+                SeauKeepers(r, lines);
+            }
+        }
+
+        /// Chez qui dormait encore la clé de chacun de ceux qui sont restés sous leur seau : deux baignoires, et l'une des deux est peut-être celle d'un menteur.
+        private void SeauKeepers(LiveResult r, List<string> lines)
+        {
+            for (int i = 0; i < N; i++)
+            {
+                List<string> who = Enumerable.Range(0, N).Where(o => (r.M >> 4 + 4 * i & 1 << o) != 0).Select(NameOf).ToList();
+                if (who.Count == 1) lines.Add("La clé de " + NameOf(i) + " dormait chez " + who[0] + ".");
+                else if (who.Count > 1) lines.Add("La clé de " + NameOf(i) + " dormait chez " + who[0] + " et chez " + who[1] + ".");
             }
         }
 

@@ -77,10 +77,10 @@ namespace Deck.Rules.Flow
             _did = new int[N]; _wool = new int[N]; _errors = new int[N]; _mind = Enumerable.Range(0, N).Select(_ => new Mind()).ToArray();
             // « Bêlez ! » d'abord : on entend tout de suite que cela marche. « Réveillez-vous ! » vient juste après « Fermez les yeux ! »
             var rest = new List<int> { Patte, Ciel, Yeux, Traitre, Lapin, Casquette, Rond, Saute }; R.Shuffle(rest); rest.Insert(rest.IndexOf(Yeux) + 1, Reveil); _kind = new[] { Bele }.Concat(rest).ToArray();
-            // la lettre qui reste à la fin : un M, un W, puis quatre ou cinq W en tout, et jamais trois fois la même de suite
-            int[] ends; int fakes = 4 + R.Next(2);
+            // la lettre qui reste à la fin : un M, un W, puis trois ou quatre W en tout (on clique plus souvent qu'on n'attend), jamais trois W de suite, ni quatre M
+            int[] ends = new int[0]; int fakes = 3 + R.Next(2); bool Row(int letter, int n) => Enumerable.Range(0, Orders - n + 1).Any(k => ends.Skip(k).Take(n).All(e => e == letter));
             do { ends = Enumerable.Repeat(LetterM, Orders).ToArray(); ends[1] = LetterW; for (int n = 1; n < fakes;) { int k = 2 + R.Next(Orders - 2); if (ends[k] == LetterM) { ends[k] = LetterW; n++; } } }
-            while (Enumerable.Range(0, Orders - 2).Any(k => ends[k] == ends[k + 1] && ends[k] == ends[k + 2]) || ends.Skip(3).Take(6).All(e => e == LetterM));
+            while (Row(LetterW, 3) || Row(LetterM, 4) || ends.Skip(3).Take(6).All(e => e == LetterM));
             // à partir du quatrième, elle se retourne parfois en plein ordre : au moins une fois dans chaque sens, et deux fois au dernier
             List<int> Some(int letter, int n) { List<int> all = Enumerable.Range(3, Orders - 4).Where(k => ends[k] == letter).ToList(); R.Shuffle(all); return all.Take(n).ToList(); }
             List<int> traps = Some(LetterW, 1 + R.Next(2)), wakes = Some(LetterM, 1 + R.Next(2)); _turns = Enumerable.Range(0, Orders).Select(_ => new List<float>()).ToArray(); _bluff = Enumerable.Repeat(-1f, Orders).ToArray();
@@ -144,7 +144,7 @@ namespace Deck.Rules.Flow
         // ------------------------------------------------------------------ les robots
 
         /// Sur cent : un robot clique sur un W, s'endort sur un M, ou croit celui qui crie. Possédé, il ment, tire la corde, ou se trompe exprès.
-        public static int BotItch = 19, BotDoze = 16, BotFaith = 50, BotWarn = 14, BotLie = 50, BotTug = 70, BotFoul = 72;
+        public static int BotItch = 19, BotDoze = 16, BotFaith = 50, BotWarn = 14, BotLie = 50, BotTug = 45, BotFoul = 72;
         /// Le temps qu'il met à réagir, au plus vite et au plus lent ; et l'instant où sa patte est déjà partie : il ne peut plus la retenir.
         public static float BotFast = 0.45f, BotSlow = 1.1f, BotSet = 0.36f;
         private sealed class Mind { public int no = -1, turns, bark; public float go, tug = -1f, cry = -1f; public bool wants, set, foul; }
