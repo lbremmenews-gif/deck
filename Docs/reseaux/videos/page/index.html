@@ -25,9 +25,11 @@ ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(
 li button,li a{display:block;width:100%;padding:0;text-align:left;color:inherit;text-decoration:none}
 li img,.textes{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
 li span{display:block;padding:6px 4px 0;font-size:14px;line-height:1.3}
-li small{display:block;font-size:13px;opacity:.75}
+li small,li em{display:block;font-size:13px;font-style:normal}
+li small{opacity:.75}
+li em{color:var(--jaune)}
 .textes{display:grid;place-content:center;padding:8px;background:var(--papier);color:var(--encre);text-align:center;font-size:clamp(17px,4.6vw,27px);line-height:1.15}
-@media(min-width:700px){main{padding:24px 20px 48px}ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px}li span{font-size:17px}li small{font-size:14px}}
+@media(min-width:700px){main{padding:24px 20px 48px}ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px}li span{font-size:17px}li small,li em{font-size:14px}}
 @media(min-width:1040px){ul{grid-template-columns:repeat(6,minmax(0,1fr))}.textes{font-size:23px}}
 @media(hover:hover){li img,.textes{transition:transform .15s}li :is(button,a):hover :is(img,.textes){transform:scale(1.03)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -85,15 +87,16 @@ const V = [
   ['02', 'Trouve le traître', 'Find the traitor. 10 seconds, 3 clues', 'animation', 24, 24],
 ].map((v, i) => ({ n: v[0], fr: v[1], en: v[2], famille: v[3], duree: { fr: v[4], en: v[5] }, jour: i + 1 }));
 const MONTRE = []; // page.sh y écrit les numéros demandés ; vide : toutes les vidéos
+const NEUVES = 12; // à partir de ce numéro, « nouvelle » sous l'image, sur la page entière
 const P = MONTRE.length ? V.filter(v => MONTRE.includes(v.n)) : V;
 const CASE = (lien, dedans, titre, petit) => `<li><a href="${lien}"><div class="textes">${dedans}</div><span>${titre}<small>${petit}</small></span></a></li>`;
 const FIN = CASE('https://claude.ai/artifact/MVgkGaymU8qZX5XugWeZke', 'Les textes à copier', 'Titres, légendes', 'et commentaires')
-  + (MONTRE.length ? CASE('https://claude.ai/artifact/5SMyXjUbQzki5dUJFrDGrq', 'Les onze premières', 'Les vidéos 01 à 11', 'sur leur page') : '');
+  + (MONTRE.length ? CASE('https://claude.ai/artifact/5SMyXjUbQzki5dUJFrDGrq', 'Toutes les vidéos', 'Les vingt-deux vidéos', 'sur une seule page') : '');
 const $ = i => document.getElementById(i), grille = $('grille'), lecteur = $('lecteur'), film = $('film');
 let langue = 'fr', k = 0;
 const dessine = () => {
   for (const l of ['fr', 'en']) $(l).setAttribute('aria-pressed', l === langue);
-  grille.innerHTML = P.map((v, i) => `<li><button data-i="${i}"><img src="c/${v.n}-${langue}.jpg" alt="" width="540" height="720" ${i > 5 ? 'loading="lazy"' : ''}><span>${v.n}, ${v[langue]}<small>jour ${v.jour}, ${v.famille}, ${v.duree[langue]} s</small></span></button></li>`).join('') + FIN;
+  grille.innerHTML = P.map((v, i) => `<li><button data-i="${i}"><img src="c/${v.n}-${langue}.jpg" alt="" width="540" height="720" ${i > 5 ? 'loading="lazy"' : ''}><span>${!MONTRE.length && +v.n >= NEUVES ? '<em>Nouvelle</em>' : ''}${v.n}, ${v[langue]}<small>jour ${v.jour}, ${v.famille}, ${v.duree[langue]} s</small></span></button></li>`).join('') + FIN;
 };
 const joue = i => {
   k = (i + P.length) % P.length; const v = P[k];

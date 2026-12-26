@@ -90,9 +90,9 @@ Demande de Loïc : « que ce soit direct le son au bon niveau, pas trop faible o
 
 ## La page pour tout regarder
 
-Les pages en ligne : 12 à 22, privée, https://claude.ai/artifact/3YdKm84Fmhokf3y5vPXsLf ; 01 à 11, https://claude.ai/artifact/5SMyXjUbQzki5dUJFrDGrq, et leurs versions d'avant le nouveau mixage, https://claude.ai/artifact/RjhjbrVjrUEJ7fec5KnBuS. Loïc a rendu ces deux dernières publiques : ne plus les changer sans son accord.
+La page à montrer, avec les vingt-deux vidéos : https://claude.ai/artifact/5SMyXjUbQzki5dUJFrDGrq. Loïc l'a rendue publique et y fait ajouter les nouvelles vidéos (il l'a demandé le 26 décembre). Deux autres existent encore : les 12 à 22 seules, privée, https://claude.ai/artifact/3YdKm84Fmhokf3y5vPXsLf, et les 01 à 11 d'avant le nouveau mixage, publique, https://claude.ai/artifact/RjhjbrVjrUEJ7fec5KnBuS. Une page publique ne change qu'avec l'accord de Loïc.
 
-Leur source est `page/index.html`, avec les vingt-deux vidéos dans la liste `V`, dans l'ordre des jours. `./page.sh ~/page-videos` prépare la page entière (copies légères en 720 x 1280, vignettes, polices) ; `./page.sh ~/page-suite 12 13 14` n'y montre que ces vidéos-là. Une vidéo neuve : d'abord sa ligne dans `V`. L'envoi se fait en plusieurs fois, 64 Mo au plus chacune, dans la même page ; seuls les fichiers neufs sont à envoyer.
+Leur source est `page/index.html`, avec les vingt-deux vidéos dans la liste `V`, dans l'ordre des jours. `./page.sh ~/page-videos` prépare la page entière (copies légères en 720 x 1280, vignettes, polices) ; `./page.sh ~/page-suite 12 13 14` n'y montre que ces vidéos-là. Une vidéo neuve : d'abord sa ligne dans `V`. L'envoi se fait en plusieurs fois, 64 Mio au plus chacune, dans la même page ; seuls les fichiers neufs sont à envoyer, `index.html` en dernier pour que la page ne nomme jamais une vidéo absente. Une page entière pèse 256 Mio au plus, et les vingt-deux vidéos en font 246 : à la prochaine, monter `crf` d'un cran dans `page.sh` (réglage `REGLAGE`, une vingtaine de minutes pour tout refaire) ou ouvrir une deuxième page. Les vidéos livrées, elles, ne changent pas. La mention « Nouvelle » va aux numéros à partir de `NEUVES`, dans `page/index.html`.
 
 ## Le jeu trafiqué
 
