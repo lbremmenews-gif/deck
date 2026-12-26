@@ -15,14 +15,21 @@ namespace Deck.Rules.Tests
     {
         /// Une partie sur la grande carte (le possédé d'avant les trois yeux, qui a des Voix), arrêtée au premier tour du premier combat,
         /// quand le possédé peut parler.
+        /// La première partie, à partir de cette graine, où la table arrive intacte à ce combat : personne en cellule (aucune Voix ne l'atteint), et aucune
+        /// Marque posée d'avance par une relique.
         private static ArcanaGame InCombat(ulong seed = 5)
         {
-            ArcanaGame g = GridFlowTests.NewGame(seed, GridFlowTests.OldPossessed());
-            bool ok = GridFlowTests.Play(g, seed, x => x.Phase == FlowPhase.Combat && x.Combat != null && !x.Combat.Over && !x.Combat.Announcing
-                && x.ViewFor(x.Run.Possessed).combat.voices > 0);
-            Assert.True(ok, "Pas de combat atteint.");
-            g.Drain();
-            return g;
+            for (ulong s = seed; s < seed + 12; s++)
+            {
+                ArcanaGame g = GridFlowTests.NewGame(s, GridFlowTests.OldPossessed());
+                bool ok = GridFlowTests.Play(g, s, x => x.Phase == FlowPhase.Combat && x.Combat != null && !x.Combat.Over && !x.Combat.Announcing
+                    && x.ViewFor(x.Run.Possessed).combat.voices > 0);
+                Assert.True(ok, "Pas de combat atteint.");
+                if (g.Combat.Heroes.Any(h => h.Cell) || g.Combat.Foes.Any(f => f.Marks.Sum() > 0)) continue;
+                g.Drain();
+                return g;
+            }
+            throw new InvalidOperationException("Aucune table intacte en douze parties.");
         }
 
         private static OptionV Voice(ArcanaGame g, ShadowOp op) => g.ViewFor(g.Run.Possessed).combat.voiceOptions.Single(o => o.index == (int)op);

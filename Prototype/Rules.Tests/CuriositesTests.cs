@@ -223,7 +223,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(6, ArcanaGame.CurioIds.Length);
             Assert.All(ArcanaGame.CurioIds, id => Assert.True(Cat.Events.ContainsKey(id), id));
             var seen = new HashSet<string>();
-            for (ulong seed = 41; seed <= 52; seed++)
+            for (ulong seed = 41; seed <= 64; seed++)
             {
                 ArcanaGame g = ChefTests.WithChief(seed);
                 g.LiveK.Share = 100; g.LiveK.FirstStep = 0;   // même quand tous les autres mystères se jouent en mini-jeu, elle garde sa case
@@ -233,7 +233,7 @@ namespace Deck.Rules.Tests
                 Assert.Equal(new[] { g.EventId }, g.CuriosSeen);
                 seen.Add(g.EventId);
             }
-            Assert.True(seen.Count >= 4, "Seulement " + seen.Count + " Curiosités différentes en 12 parties.");
+            Assert.True(seen.Count >= 5, "Seulement " + seen.Count + " Curiosités différentes en 24 parties.");
         }
 
         [Fact]
