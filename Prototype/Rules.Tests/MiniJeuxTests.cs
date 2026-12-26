@@ -1637,7 +1637,7 @@ namespace Deck.Rules.Tests
         public void Borgne_n_ouvre_sa_grotte_que_si_la_croix_a_sa_place()
         {
             int met = 0;
-            for (ulong seed = 1; seed <= 24; seed++)
+            for (ulong seed = 1; seed <= 48; seed++)
             {
                 int serial = 0; Whole(seed, null, 4, g =>
                 {
@@ -1645,7 +1645,7 @@ namespace Deck.Rules.Tests
                     met++; Assert.True(g.Grid.CanPlaceTresor); return true;
                 });
             }
-            Assert.InRange(met, 6, 20);
+            Assert.InRange(met, 6, 26);   // une partie sur trois (38 sur 120) : chaque jeu ajouté au tirage change les dés, le nombre bouge
         }
 
         // ------------------------------------------------------------------ Midsommeil
