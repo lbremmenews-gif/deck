@@ -69,7 +69,7 @@ namespace Deck.Rules.Tests
             int complots = 0, others = 0;
             for (ulong seed = 500; seed < 540; seed++)
                 foreach (string id in Play(seed, new List<string>()).EventsShown)
-                    if (ArcanaGame.IsComplot(id)) complots++; else if (!cat.Events[id].Unique) others++;
+                    if (ArcanaGame.IsComplot(id)) complots++; else if (cat.Events.TryGetValue(id, out VoteEvent ev) && !ev.Unique) others++;   // un lieu (« lieu_boite ») n'est pas un récit
             Assert.True(complots >= 20, complots + " complots en 40 parties");
             Assert.True(complots > others * 2, complots + " complots pour " + others + " autres événements");
         }

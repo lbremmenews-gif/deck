@@ -46,6 +46,7 @@ namespace Deck.FlowTests
                                 if (l.kind == "Damaged") { hp -= l.amount; armor -= l.blocked; }
                                 else if (l.kind == "Voice" && l.vfx == "voix_murmure") armor += l.amount;
                                 else if (l.kind == "Healed") hp += l.amount;
+                                else if (l.kind == "Revived" && l.vfx == "neuf_vies") hp = l.amount;   // il retombe sur ses pattes : la barre repart de là, quel que soit le coup
                                 else if (l.kind == "ArmorGained") armor += l.amount;
                                 else if (l.kind == "ArmorLost") armor -= l.amount;
                             }

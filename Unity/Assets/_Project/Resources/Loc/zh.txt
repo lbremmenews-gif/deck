@@ -7767,3 +7767,26 @@ III  ·  {0}	III  ·  {0}
 IV  ·  {0}	IV  ·  {0}
 V  ·  {0}	V  ·  {0}
 VI  ·  {0}	VI  ·  {0}
+
+# La Boîte de Schrödinger (26 décembre) : ArcanaGame.Cats.cs, ArcanaCats.cs, CombatScreen.Cats.cs
+La Boîte de Schrödinger	薛定谔的盒子
+Dans un vieux laboratoire, une boîte ronronne. L'étiquette : « Chat mort et vivant. Ne pas vérifier. »	在一间旧实验室里，一个盒子正发出呼噜声。标签上写着：“猫既死又活。请勿查看。”
+Ouvrir la boîte	打开盒子
+Juste pour voir.	就看一眼。
+Refermer la boîte	把盒子合上
+Trois tours de ruban adhésif, et on n'en parle plus.	缠上三圈胶带，此事不必再提。
+Des chats partout	到处都是猫
+Le chat est vivant. Tous les autres aussi.	猫还活着。其他的猫也都活着。
+Trois tours de ruban. Le chat sort par l'autre côté, avec tous les autres.	缠了三圈胶带。猫从另一边走了出来，还带着所有别的猫。
+Jusqu'à la fin de l'étage, toutes les cartes sont des chats. Elles font la même chose qu'avant.	直到本层结束，所有的牌都是猫。效果和以前一样。
+Un chat retombe sur ses pattes : le premier héros qui tombe se relève avec {0} PV.	猫总是四脚着地：第一个倒下的英雄会带着{0}点生命重新站起。
+Toutes les cartes sont des chats.	所有的牌都是猫。
+Les cartes sont des chats : à cet étage, le premier héros qui tombe se relève avec {0} PV.	牌都是猫：在本层，第一个倒下的英雄会带着{0}点生命重新站起。
+Neuf vies	九条命
+{0} retombe sur ses pattes, avec {1} PV.	{0}四脚着地，还有{1}点生命。
+Sur ses pattes	四脚着地
+Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le prochain tour.	刚刚四脚着地：下回合之前，天使的攻击都打不到他。
+À l'abri	安全
+Les chats sont partis. Un seul est resté, sur une carte de chacun.	猫都走了。只有一只留下，在每人的一张牌上。
+Les chats sont partis. Un seul est resté, sur une de tes cartes.	猫都走了。只有一只留下，在你的一张牌上。
+Les chats sont partis.	猫都走了。
