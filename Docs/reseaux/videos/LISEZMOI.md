@@ -63,6 +63,18 @@ Les films s'accrochent aux répliques (`t.vote`, `fin.rat`) et aux groupes de mo
 
 `son.py` affiche une ligne « clarté » : l'écart entre la voix et tout le reste, en décibels, réplique par réplique. Sous 8, on n'entend pas bien le texte : baisser ou décaler les bruits à cet endroit.
 
+## Les couvertures
+
+`./couvertures.sh fr` sort une couverture par vidéo (1080 x 1920, au nom de la vidéo) et la grille telle qu'un téléphone la montre. Elles sont dans `films/90-couvertures.js` : une image reprise d'un film, débarrassée de ses mots, et un titre de deux à quatre mots. Une vidéo neuve : ajouter son nom à `V.COUV` et son image. TikTok et Instagram coupent la grille en 3:4 : l'essentiel tient entre y = 240 et y = 1680. Les finies sont dans `/mnt/project-files/reseaux/videos/couvertures/<en|fr>/`.
+
+## Le poids
+
+`video.sh` plafonne le débit pour qu'aucun fichier ne dépasse 62 Mo : l'application TikTok d'Android refuse au-delà de 72 Mo. Ne pas retirer ce plafond, les vidéos de plus de 45 s montaient à 87 Mo.
+
+## La page pour tout regarder
+
+https://claude.ai/artifact/RjhjbrVjrUEJ7fec5KnBuS (privée, à Loïc). Sa source est dans `page/index.html`. Pour y ajouter une vidéo : la mettre dans la liste `V`, puis `./page.sh`, qui prépare tout dans `~/page-videos` (copies légères en 720 x 1280, vignettes, polices). L'envoi se fait en plusieurs fois, 64 Mo au plus chacune, dans la même page ; seuls les fichiers neufs sont à envoyer.
+
 ## Le jeu trafiqué
 
 `./truque.sh` fabrique deux copies du jeu où seules des images changent (toutes les cartes en chats, la tête du Hibou partout). On filme avec `JEU=$HOME/film/jeux/chats/ ./filme.sh …`. Le vrai jeu n'est jamais touché.

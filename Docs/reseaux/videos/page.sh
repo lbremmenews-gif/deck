@@ -1,0 +1,20 @@
+#!/bin/bash
+# ./page.sh [dossier]    la page où Loïc regarde toutes les vidéos : copies légères (720 x 1280), vignettes des couvertures, polices
+# Ne refait que ce qui manque ou a changé. Une vidéo neuve : l'ajouter d'abord à la liste V de page/index.html.
+set -e; ICI=$(cd "$(dirname "$0")" && pwd); . "$ICI/env.sh"
+export LIVREES=${LIVREES:-/mnt/project-files/reseaux/videos} P=${1:-$HOME/page-videos}
+mkdir -p "$P"/{c,f,v}; cp "$ICI/page/index.html" "$P/"; cp "$ICI/page/OFL.txt" "$P/f/"
+cp "$UNITY/Art/Fonts/MelchisedecTitre-SemiBold.ttf" "$P/f/titre.ttf"; cp "$UNITY/Art/Fonts/MelchisedecTexte-Bold.ttf" "$P/f/texte.ttf"
+nom() { local b; b=$(basename "$1"); b=${b%.*}; echo "${b%%-*}-${b##*.}"; }   # 04-l-epee-trop-forte.fr.mp4 : 04-fr
+video() {
+  local o="$P/v/$(nom "$1").mp4"; [ -s "$o" ] && [ ! "$1" -nt "$o" ] && return 0
+  ffmpeg -v error -y -threads 1 -i "$1" -vf "scale=720:1280:flags=lanczos,format=yuv420p" -c:v libx264 -threads 2 -preset medium -crf 25 -maxrate 3200k -bufsize 6400k -profile:v high -g 120 \
+    -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a aac -b:a 128k -ar 48000 -movflags +faststart "$o.part.mp4" </dev/null && mv "$o.part.mp4" "$o"
+}
+vignette() { local o="$P/c/$(nom "$1").jpg"; [ -s "$o" ] && [ ! "$1" -nt "$o" ] || ffmpeg -v error -y -i "$1" -vf scale=540:960:flags=lanczos -q:v 3 "$o" </dev/null; }
+export -f nom video vignette
+ls "$LIVREES"/couvertures/{en,fr}/*.jpg | xargs -P 3 -I{} bash -c 'vignette "$1"' _ {}
+ls "$LIVREES"/{en,fr}/*.mp4 | xargs -P 3 -I{} bash -c 'video "$1"' _ {}
+# ce que la page nomme doit exister dans les deux langues
+for n in $(grep -oE "^  \['[0-9]{2}'" "$P/index.html" | grep -oE '[0-9]{2}'); do for l in en fr; do for f in "c/$n-$l.jpg" "v/$n-$l.mp4"; do [ -s "$P/$f" ] || { echo "MANQUE $f"; exit 1; }; done; done; done
+echo "$P : $(ls "$P/v" | wc -l) vidéos, $(du -sm "$P" | cut -f1) Mo"

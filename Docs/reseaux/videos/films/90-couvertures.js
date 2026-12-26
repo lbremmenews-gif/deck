@@ -6,7 +6,7 @@
 (function () {
   const V = window.V, TR = window.TR, CN = window.CN, C = CN.col, D = TR.D, L = V.L, INK = C.INK;
   // une image d'un film, sans ses sous-titres, ses bandeaux ni son carton de fin ; o : z (zoom), x, y (décalage, en points de la vidéo)
-  const MOTS = ['sous', 'mots', 'carton', 'tampon', 'bandeau', 'titre', 'gros', 'comm', 'etiquette', 'minuteur', 'noir', 'titres'];
+  const MOTS = ['sous', 'mots', 'carton', 'tampon', 'bandeau', 'titre', 'gros', 'comm', 'etiquette', 'minuteur', 'noir', 'titres', 'grain'];
   const nu = (c, film, f, o) => {
     o = o || {}; const avant = MOTS.map(m => V[m]); MOTS.forEach(m => { if (V[m] && !(o.garde || []).includes(m)) V[m] = () => 0; }); c.save(); c.translate(540 + (o.x || 0), 960 + (o.y || 0)); c.scale(o.z || 1, o.z || 1); c.translate(-540, -960);
     try { V.films[film].dessine(c, f); } finally { MOTS.forEach((m, i) => { V[m] = avant[i]; }); c.restore(); }
@@ -28,7 +28,7 @@
     // 4. l'épée trop forte : elle sort de l'image
     { nom: '04-l-epee-trop-forte', film: 'epee', f: () => quand('epee', 'assez1', -1), d: (c, f) => { nu(c, 'epee', f, { y: -90 }); titre(c, ['_9999_', L('DAMAGE', 'DÉGÂTS')], 470, [330, 210], 232); } },
     // 5. quelqu'un sabote mon jeu : lequel des quatre
-    { nom: '05-quelqu-un-sabote-mon-jeu', film: 'sabotage', f: () => quand('sabotage', 'traitre', 26), d: (c, f) => { [[0, 960, 40], [960, 960, -130]].forEach(([y, h, dy]) => { c.save(); c.beginPath(); c.rect(0, y, 1080, h); c.clip(); nu(c, 'sabotage', f, { y: dy }); c.restore(); }); titre(c, [L('WHO BROKE', 'QUI A CASSÉ'), L('*MY GAME?*', '*MON JEU ?*')], 880, L([155, 205], [145, 195]), 180); } },
+    { nom: '05-quelqu-un-sabote-mon-jeu', film: 'sabotage', f: () => quand('sabotage', 'traitre', 26), d: (c, f) => { c.fillStyle = INK; c.fillRect(0, 0, 1080, 1920); [[0, 960, 40], [960, 960, -130]].forEach(([y, h, dy]) => { c.save(); c.beginPath(); c.rect(0, y, 1080, h); c.clip(); nu(c, 'sabotage', f, { y: dy }); c.restore(); }); titre(c, [L('WHO BROKE', 'QUI A CASSÉ'), L('*MY GAME?*', '*MON JEU ?*')], 880, L([155, 205], [145, 195]), 180); } },
     // 6. ne cligne pas
     { nom: L('06-dont-blink', '06-ne-cligne-pas'), film: 'statue', f: () => 846, d: (c, f) => { nu(c, 'statue', f, { z: 1.02, y: -40 }); voile(c, 860, 0, 0.8); titre(c, [L('DON’T', 'NE'), L('_BLINK._', '_CLIGNE PAS._')], 370, L([180, 270], [170, 196]), 210); } },
     // 7. qu'est-ce qui a changé
@@ -38,12 +38,12 @@
     // 9. tous les complots : le pigeon est un robot, et le Hibou n'a rien vu
     { nom: L('09-every-conspiracy', '09-tous-les-complots'), film: 'complots', f: () => V.films.complots.images - 12, d: (c, f) => { nu(c, 'complots', f, { z: 1.12, y: -70 }); titre(c, [L('WHAT', 'QUEL'), L('*PIGEON?*', '*PIGEON ?*')], 1356, [150, 236], 184); } },
     // 10. les vrais anges de la Bible
-    { nom: L('10-biblically-accurate-angels', '10-les-vrais-anges-de-la-bible'), film: 'anges', f: () => quand('anges', 'titre', 60), d: (c, f) => { nu(c, 'anges', f, { y: 120 }); titre(c, [L('BIBLICALLY', 'LES *VRAIS*'), L('*ACCURATE*', 'ANGES')], 380, L([172, 196], [190, 236]), 192); } },
+    { nom: L('10-biblically-accurate-angels', '10-les-vrais-anges-de-la-bible'), film: 'anges', f: () => quand('anges', 'titre', 92), d: (c, f) => { nu(c, 'anges', f, { y: 120 }); titre(c, [L('BIBLICALLY', 'LES *VRAIS*'), L('*ACCURATE*', 'ANGES')], 380, L([172, 196], [190, 236]), 192); } },
     // 11. tu es un cactus
     { nom: L('11-you-are-a-cactus', '11-tu-es-un-cactus'), film: 'appel', f: () => quand('appel', 'eteint', -30), d: (c, f) => { nu(c, 'appel', f, { y: 250 }); titre(c, [L('YOU ARE A', 'TU ES UN'), '*CACTUS.*'], 370, [156, 250], 190); } },
   ];
   V.COUV = COUV.map(q => q.nom); // les mêmes noms que les vidéos
   V.film('couvertures', { images: COUV.length,
     prises: i => { const q = COUV[i], p = q.film && V.films[q.film].prises ? V.films[q.film].prises(q.f()) : []; return [...p, ...(q.prises ? q.prises() : [])]; },
-    dessine: (c, i) => { const q = COUV[i]; q.d(c, q.f ? q.f() : 0); } });
+    dessine: (c, i) => { const q = COUV[i], grain = V.grain; q.d(c, q.f ? q.f() : 0); grain(c, 0.42); } });
 })();
