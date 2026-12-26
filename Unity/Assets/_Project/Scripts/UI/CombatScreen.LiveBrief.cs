@@ -79,11 +79,15 @@ namespace Deck.UI
 
         private const float LbGoal = 184f, LbHand = 124f, LbCry = 40f;
 
-        /// <summary>Une phrase déjà traduite, à la plus grande taille qui tient, en lignes égales (« trouvent. » restait tout seul en dessous) ; un mot à trait d'union ne se coupe pas (« ramenez- / le »).</summary>
+        /// <summary>Une phrase déjà traduite, à la plus grande taille qui tient, sans mot tout seul en dessous (« trouvent. ») ; un mot à trait d'union ne se coupe pas (« ramenez- / le »).</summary>
         private static void LbPut(TextMeshProUGUI t, string shown, float x, float y, float w, float h, float least)
         {
             shown = System.Text.RegularExpressions.Regex.Replace(Typo.Keep((shown ?? "").Trim()), @"\p{L}+(?:-\p{L}+)+", "<nobr>$0</nobr>");
             while (t.fontSize > least && t.GetPreferredValues(shown, w, 0f).y > h) t.fontSize -= 1f;
+            int lines = Mathf.RoundToInt(t.GetPreferredValues(shown, w, 0f).y / Mathf.Max(1f, t.GetPreferredValues(shown, 9999f, 0f).y));
+            // coupée où la voix s'arrêterait, quitte à écrire un peu plus petit (le chinois ne se coupe qu'à un signe) ; sinon, en lignes égales
+            string cut = shown; float full = t.fontSize; if (lines > 1) while ((cut = Typo.Verses(t, shown, w * 0.985f, lines, out _)).IndexOf('\n') < 0 && t.fontSize > full * 0.88f) t.fontSize -= 1f;
+            if (cut.IndexOf('\n') < 0) t.fontSize = full; else shown = cut;
             LocText.PutShown(t, shown);
             float even = EvenShown(t, shown, w);
             PlaceTL(t.rectTransform, t.alignment == TextAlignmentOptions.MidlineLeft ? x : x + (w - even) * 0.5f, y, even, h);
@@ -116,8 +120,10 @@ namespace Deck.UI
             y += high;
             if (cry)
             {
-                Image mouse = Img(_phase, "souris_d", "Clic droit"); mouse.raycastTarget = false; if (mouse.sprite == null) mouse.enabled = false; PlaceTL(mouse.rectTransform, x + 128, y + 1f, 36, 38);
-                LiveFit(FairTxt(_phase, "Sans micro : clic droit pour crier.", x + 172, y, LbW - 206, 40, 23, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft), 14f, true); y += LbCry;
+                TextMeshProUGUI shout = FairTxt(_phase, "Sans micro : clic droit pour crier.", x + 88, y, LbW - 122, 40, 23, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                float half = (44f + Mathf.Min(LbW - 122f, shout.Measure("Sans micro : clic droit pour crier.", 9999f, 0f).x * 1.05f)) * 0.5f, left = x + LbW * 0.5f - half;   // la souris et sa phrase, au milieu ensemble
+                Image mouse = Img(_phase, "souris_d", "Clic droit"); mouse.raycastTarget = false; if (mouse.sprite == null) mouse.enabled = false; PlaceTL(mouse.rectTransform, left, y + 1f, 36, 38);
+                PlaceTL(shout.rectTransform, left + 44f, y, half * 2f - 44f, 40); LiveFit(shout, 14f, true); y += LbCry;
             }
 
             float go = y + 54f;
