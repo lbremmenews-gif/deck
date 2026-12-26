@@ -95,6 +95,13 @@ public static class UnJoueur
         // --pages 2 : pareil pour les deux premières pages à lire (rideau qui s'ouvre, chapeau qui tombe…), pendant quatre secondes
         if (nouvelle && page != "" && page != "Salem" && _pagesVues < (int)Film.N("pages", 0f)) { _pagesVues++; _pageJusqu = Heure + 4f; _pageA = Heure; }
         if (Heure < _pageJusqu && Heure >= _pageA) { _pageA = Heure + 0.2f; Film.Photo("g" + _pagesVues + "_" + ((int)(Heure * 100f)).ToString("000000") + "_" + Regex.Replace(clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
+        // --coups 10 : les coups des héros et des anges image par image, quinze par seconde de coup, pendant les dix premières secondes où il y en a à l'écran ;
+        // --coupsde corde,main : ceux-là seulement (les noms des planches de Resources/Strikes et Hits)
+        if (_coupsVus < Film.N("coups", 0f) && Combat && Heure >= _coupA)
+        {
+            string coups = string.Join("_", Moteur.All<StrikeCell>(false).Where(q => q.enabled && q.gameObject.activeInHierarchy && q.uvRect.width > 0f).Select(q => q.name).Distinct().Take(3));
+            if (coups != "" && (_coupsDe.Length == 0 || _coupsDe.Any(n => coups.Contains(" " + n)))) { _coupsVus += 1f / 15f; _coupA = Heure + 1f / 15f; Film.Photo("c_" + ((int)(Heure * 100f)).ToString("000000") + "_" + Regex.Replace(coups, "[^A-Za-z0-9]+", "_").Trim('_')); }
+        }
         if (Heure < _finaleJusqu && Heure >= _finaleA) { _finaleA = Heure + 0.2f; Film.Photo("f" + _finales + "_" + ((int)(Heure * 100f)).ToString("000000") + "_" + Regex.Replace(clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
     }
     // --souvenir 1 : à la première de ces fins de combat, le souvenir interdit et une nouvelle fiole arrivent ensemble (chez un joueur : après le premier gardien)
@@ -107,6 +114,8 @@ public static class UnJoueur
         t.GetField("_memoryNew", F).SetValue(Ecran, true);
         C.SelectSeat(C.Seat); Ecran.DebugFioleArrival("sirop_de_cierge", 0); Dit("un souvenir et une fiole arrivent avec cette fin de combat"); return true;
     }
+    private static float _coupsVus, _coupA = -1f;
+    private static readonly string[] _coupsDe = (Film.O("coupsde") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
     private static bool _combattait; private static int _finales, _pagesVues; private static float _finaleJusqu = -1f, _finaleA = -1f, _pageJusqu = -1f, _pageA = -1f;
     // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte (un mini-jeu, la boîte des chats et deux lieux aussi, voir Lieu)
     private static readonly Queue<string> _forces = new Queue<string>((Film.O("evenements") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
@@ -141,10 +150,14 @@ public static class UnJoueur
         if (page != "") return Heure - _pageDepuis < 2.2f ? null : Ferme(page, boutons);
         if (Ecran.DebugLiveId != "") return MiniJeu();
         if (Heure - _bouge > 75f) { _bloque = true; Echec("plus rien ne bouge depuis " + (Heure - _bouge).ToString("0") + " s (" + _clef + ") ; boutons : " + string.Join(", ", Boutons(null).Select(b => "« " + b.dit + " »"))); return null; }
-        if (Combat) { if (Heure - _agi < 1f || !C.Authority.Game.SeatCanAct(C.Seat) && !Vue.flow.combat.announcing) return null; }
+        if (Combat) { if (Heure - _agi < 1f || Juice.Held || Ecran.DebugInkOpenShown || !C.Authority.Game.SeatCanAct(C.Seat) && !Vue.flow.combat.announcing) return null; }   // sous l'encre de l'ouverture, un joueur ne voit pas encore ses cartes
         else if (Heure - _agi < 2.4f) return null;
         // la feuille de Victoire : il tourne la page par la languette « suite », puis il regarde ses trois cartes avant de choisir
-        if (Phase == FlowPhase.Reward) { Bouton suite = Boutons(null).LastOrDefault(b => b.nom == "Suite"); if (suite != null) return Tourne(suite); }
+        if (Phase == FlowPhase.Reward)
+        {
+            List<Bouton> la = Boutons(null); Bouton suite = la.LastOrDefault(b => b.nom == "Suite"); if (suite != null) return Tourne(suite);
+            if (!Vue.flow.reward.done && !la.Any(b => b.dit == "PASSER")) { _agi = Heure; return null; }   // ses fioles se présentent encore : il choisit une fois les cartes devant lui
+        }
         if (Demande()) return null;
         if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern)) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); if (!Lieu(id)) C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
         _agi = Heure; C.StepMine(); return null;

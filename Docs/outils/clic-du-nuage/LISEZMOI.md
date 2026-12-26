@@ -50,6 +50,8 @@ carte par seconde. Une partie entière prend de 5 à 15 minutes, un cœur et 1 G
 - `--max 130` : s'arrêter après 130 secondes de jeu. `--photos 3` : une photo toutes les trois secondes.
 - `--finales 2` : les deux premières fins de combat image par image (cinq par seconde, `f1_…`, `f2_…`). `--pages 3` : pareil pour les trois premières pages à
   lire (`g1_…`).
+- `--coups 10` : les coups des héros et des anges image par image (`c_…`, quinze par seconde), pendant les dix premières secondes où il y en a ;
+  `--coupsde corde,main` : ces planches-là seulement (noms de `Resources/Strikes` et `Hits`).
 - Pour voir vite ce qui ne vient que tard ou rarement : `--evenements fez,cene` (ces événements d'abord ; un mini-jeu comme `manon`, la `boite` des chats,
   `longue_vue` et `sacre` aussi), `--souvenir 1` (un souvenir interdit et une fiole à la première fin de combat), `--prison 1` (la table m'enferme au premier
   mystère), `--revelation 1` (le possédé se révèle au premier combat et la table gagne ; `2` : il garde ses PV).

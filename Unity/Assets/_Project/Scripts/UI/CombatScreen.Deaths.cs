@@ -283,9 +283,8 @@ namespace Deck.UI
         private void SpawnDeath(UnitW uw, Texture2D sheet)
         {
             RectTransform rt = UiKit.Rect("Mort " + uw.death, _fx);
-            var ri = rt.gameObject.AddComponent<RawImage>();
-            ri.texture = sheet; ri.raycastTarget = false; ri.enabled = false;
-            ri.uvRect = new Rect(0, 0, 0, 0);
+            var ri = rt.gameObject.AddComponent<StrikeCell>();
+            ri.texture = sheet; ri.raycastTarget = false; ri.enabled = false; ri.soft = StrikeCell.Falling;
             float k = uw.w / 250f;
             UnitW u = uw;
             float life = DeathLife(uw.death);
