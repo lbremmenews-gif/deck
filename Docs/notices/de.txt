@@ -19,7 +19,7 @@ ZUSAMMEN SPIELEN
 - Nur einer eröffnet den Tisch: [[JOUER À PLUSIEURS]], dann [[CRÉER]]. Der Code des Tisches erscheint oben links (sechs Buchstaben und Ziffern). Er kopiert ihn ([[COPIER]]) und schickt ihn den anderen.
 - Die anderen: [[JOUER À PLUSIEURS]], dann [[REJOINDRE]]. Sie tippen den Code ein oder fügen ihn ein ([[COLLER LE CODE]]).
 - Jeder schreibt links seinen Namen („[[Ton nom]]“) und klickt dann unten auf seine Klasse: Ratte, Kröte, Eule oder Schlange (eine Klasse pro Spieler).
-- Zwei Helden verstecken sich noch hinter einem „?“. Findet heraus, wie man sie herbeiruft.
+- Zwei Helden verstecken sich noch hinter einem „?“: Ihre Karten wurden zerrissen. Jeder Sieg gibt dir ein Stück davon zurück.
 - Wenn du fertig bist, klick rechts auf das grüne Häkchen („[[prêt]]“). Das Spiel beginnt von selbst, sobald alle bereit sind.
 - Man spielt zu zweit bis zu viert. Leere Plätze übernehmen Roboter.
 - Alle müssen genau dieselbe Version des Spiels haben. Sie steht unten rechts auf dem Startbildschirm. Ist sie nicht gleich, lehnt das Spiel den Tisch ab.

@@ -2186,8 +2186,7 @@ namespace Deck.Rules.Flow
                     possessedPlayer = Run.Possessed, chaptersCleared = FloorsCleared(table), exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
                     awards = Awards()
                 };
-                string un = Unlocks.Earned(Run.Outcome, Apart || _gInFinal);
-                if (un != null && Cat.Classes.TryGetValue(un, out HeroClass uc)) { v.over.unlock = un; v.over.unlockName = uc.Name; v.over.unlockText = uc.UnlockText ?? ""; }
+                v.over.piece = Unlocks.Earned(Run.Outcome, Run.Possessed, seat) ?? "";
                 v.over.pageWon = ArcanaPages.Won(Run.Outcome, Run.Possessed, seat);
                 v.over.pagesOpen = Run.Pages;
             }

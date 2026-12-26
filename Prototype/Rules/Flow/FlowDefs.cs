@@ -981,9 +981,7 @@ namespace Deck.Rules.Flow
         public int exorcisms;
         public int wrongVerdicts;
         public List<AwardV> awards = new List<AwardV>();   // distinctions de fin de partie, les mêmes pour tous
-        public string unlock = "";        // héros que cette fin de partie débloque pour toute la table ("" : aucun) : poisson, chien
-        public string unlockName = "";    // « Le Poisson »
-        public string unlockText = "";    // la phrase de l'écran de déblocage
+        public string piece = "";         // TOI : ton camp a gagné, voici un morceau de la carte de ce héros caché (Unlocks.Earned) : poisson, chien
         public bool pageWon;              // TOI : ton camp a gagné, une Page du Livre est pour toi (ArcanaPages) ; ton profil passe à la page suivante
         public int pagesOpen;             // les pages ouvertes pour cette partie (FlowOptions.Pages, le plus avancé de la table)
     }

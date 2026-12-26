@@ -332,8 +332,9 @@ namespace Deck.Rules.Arcana
         public string Forbidden;
         /// Héros à débloquer : il n'a pas de Marque à lui (ni Entaille, ni Brûlure, ni Aveu, ni Gage).
         public bool NoSuit;
-        /// Héros à débloquer : ce qui l'ouvre (« table » : les héros ont battu Melchisédech ; « possede » : le possédé a gagné avec Melchisédech). Null : ouvert d'entrée.
+        /// Héros à débloquer : le camp dont les victoires rendent les morceaux de sa carte (Unlocks.ByTable, ByPossessed). Null : ouvert d'entrée.
         public string UnlockBy;
+        /// Héros à débloquer : comment gagner un morceau de sa carte, en une phrase qui ne dit pas qui c'est ; elle suit toujours une phrase qui parle de la carte.
         public string UnlockText;
     }
 

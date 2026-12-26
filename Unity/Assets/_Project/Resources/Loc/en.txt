@@ -3036,11 +3036,11 @@ Bulles	Bubbles
 Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.	The Bubbles: they burst at the start of its next turn, harder than a blow. The Eel: it becomes Slippery, and the next blow from an angel misses. The Fishing: it replays the best cards of its discard pile.
 Respiration	Breathing
 À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.	At the end of its turn, each unspent energy becomes a bubble of 5 on a random angel.
-Il se débloque quand les héros battent Melchisedec.	Unlocked when the heroes beat Melchisedec.
+Chaque victoire contre Melchisedec\nt'en rend un morceau.	Each victory against Melchisedec\ngives you back a piece of it.
 Croc	Fang
 La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.	The Pack: it bites when an ally attacks, and its Fang grows. The Hunt: it picks a Prey; every blow hurts it more. The Guard Dog: it stands in front of its allies and bites whoever touches them.
 Bon Chien	Good Dog
-Il se débloque quand le possédé gagne avec Melchisedec.	Unlocked when the Possessed wins with Melchisedec.
+Chaque victoire du côté de Melchisedec\nt'en rend un morceau.	Each victory on Melchisedec's side\ngives you back a piece of it.
 Les Bulles	The Bubbles
 Souffle des bulles : elles éclatent au début de ton prochain tour, en plus gros.	Blow bubbles: they burst at the start of your next turn, bigger.
 Deviens Glissant : le prochain coup d'ange passe à côté.	Become Slippery: the next blow from an angel misses.
@@ -5432,7 +5432,26 @@ Melchisedec a gagné. Le pain est servi.\nSous la table, quelqu'un attendait les
 Il souffle des bulles qui éclatent au tour suivant,\nglisse entre les coups\net repêche ses meilleures cartes.	It blows bubbles that burst the next turn,\nslips between blows\nand fishes out its best cards.
 Il mord l'ange que ses alliés attaquent,\ntraque une Proie\net encaisse les coups à la place des autres.	It bites the angel its allies attack,\nhunts a Prey\nand takes the blows for the others.
 NOUVEAU HÉROS	NEW HERO
-Jouable par toute la table dès la prochaine partie.	Playable by the whole table from the next game on.
+Tu peux le jouer dès la prochaine partie.	Playable from the next game on.
+MORCEAU DE CARTE	TORN CARD PIECE
+Quelqu'un a déchiré la carte d'un héros.	Someone tore up a hero's card.
+Rassemble les {0} morceaux,\net ce héros est à toi.	Collect all {0} [piece|pieces],\nand this hero is yours.
+
+# TornShapes.cs
+Un bout de ciel.\nIl est encore humide.	A scrap of sky.\nIt is still damp.
+Des pieds de tabouret.\nRien ne dit qui est assis dessus.	The legs of a stool.\nNothing says who is sitting on it.
+Des bulles.\nQuelqu'un respire là-dessous.	Bubbles.\nSomeone is breathing down there.
+Un œil.\nIl n'a jamais cligné.	An eye.\nIt has never blinked.
+Un os.\nQuelqu'un l'a déjà commencé.	A bone.\nSomeone has already started on it.
+Deux pattes.\nElles ont l'air d'attendre quelqu'un.	Two paws.\nThey seem to be waiting for someone.
+Une hélice.\nElle tourne encore.	A propeller.\nIt is still spinning.
+Deux yeux.\nIls te suivent.	Two eyes.\nThey are following you.
+Il manquait son nom.	Only the name was missing.
+Encore un bout de la même carte.	Another scrap of the same card.
+Encore une victoire contre Melchisedec,\net ce héros est à toi.	One more victory against Melchisedec,\nand this hero is yours.
+Encore {0} victoires contre Melchisedec,\net ce héros est à toi.	{0} more [victory|victories] against Melchisedec,\nand this hero is yours.
+Encore une victoire du côté de Melchisedec,\net ce héros est à toi.	One more victory on Melchisedec's side,\nand this hero is yours.
+Encore {0} victoires du côté de Melchisedec,\net ce héros est à toi.	{0} more [victory|victories] on Melchisedec's side,\nand this hero is yours.
 
 # CombatScreen.Victory.cs
 à quelqu'un	to someone
@@ -6794,9 +6813,9 @@ Tout débloquer	Unlock everything
 TOUT EST DÉBLOQUÉ	EVERYTHING IS UNLOCKED
 TOUT DÉBLOQUER	UNLOCK EVERYTHING
 LE POISSON	THE FISH
-se gagne en battant Melchisedec	won by beating Melchisedec
+se gagne en {0} victoires contre Melchisedec	won with {0} [victory|victories] against Melchisedec
 LE CHIEN	THE DOG
-se gagne quand Melchisedec l'emporte	won when Melchisedec prevails
+se gagne en {0} victoires du côté de Melchisedec	won with {0} [victory|victories] on Melchisedec's side
 LES PAGES DU LIVRE	THE PAGES OF THE BOOK
 En ligne, les Pages s'ouvrent pour toute la table.	Online, the Pages open for the whole table.
 Tout remettre	Reset everything
@@ -7089,7 +7108,9 @@ Au hasard	Random
 HASARD	RANDOM
 CLASSÉ SECRET	CLASSIFIED
 HÉROS CACHÉ	HIDDEN HERO
-Personne ne sait encore qui c'est.\nIl viendra quand la table l'aura mérité.	No one knows who it is yet.\nThey will come when the table has earned it.
+Personne ne sait encore qui c'est : sa carte a été déchirée.	No one knows who it is yet: their card was torn up.
+Tu as un morceau de sa carte.	You have one piece of their card.
+Tu as {0} morceaux de sa carte.	You have {0} [piece|pieces] of their card.
   ·  ARCANE {0}	  ·  ARCANA {0}
 FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} PV	{0} HP

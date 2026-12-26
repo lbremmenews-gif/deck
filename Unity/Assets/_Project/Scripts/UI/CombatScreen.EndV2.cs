@@ -149,13 +149,12 @@ namespace Deck.UI
             string head = restes ? "LES RESTES L'EMPORTENT" : "MELCHISEDEC L'EMPORTE";
             Juice.ClearStamps(); Juice.StampsOn = false; // ni mot ni tampon du dernier combat (« TRIPLÉ ») sur le bandeau, ni sur la feuille de fin
             if (_hpTopT != null) _hpTopT.text = f.hp + "/" + f.maxHp; // mes PV de la fin, pas ceux de la carte restée en scène
-            UnlockCheck(o); // le héros que cette fin ouvre est écrit dans le fichier du joueur, dès maintenant
             SteamOverCheck(f); // les succès Steam de cette fin (SteamService.cs), une fois
-            PageCheck(o);   // la Page du Livre que ce joueur vient de gagner aussi (CombatScreen.Pages.cs)
             if (restes && FinFilm(f, o)) return; // le film de fin d'abord (CombatScreen.Films.cs) ; l'écran de fin se dessine à sa fin
             if (!restes && DefaiteFilm(f, o)) return; // Melchisédech l'emporte : le film de la défaite d'abord, de la même façon
-            if (DrawUnlock(o)) return; // « Nouveau héros » : entre le film et la feuille (CombatScreen.Unlock.cs)
-            if (DrawPageWon(o)) return; // « Une page du Livre s'ouvre » : après le nouveau héros, avant la feuille (CombatScreen.Pages.cs)
+            if (DrawUnlock(o)) return; // « Morceau de carte », et « Nouveau héros » au dernier : entre le film et la feuille (CombatScreen.Unlock.cs)
+            SteamHeroCheck(); // les succès des héros cachés, une fois leur carte recollée à l'écran
+            if (DrawPageWon(o)) return; // « Une page du Livre s'ouvre » : après le morceau, avant la feuille (CombatScreen.Pages.cs)
             DrawEndStage(f, o, head, restes); // la feuille de fin, sur la scène (CombatScreen.EndStage.cs)
         }
 
