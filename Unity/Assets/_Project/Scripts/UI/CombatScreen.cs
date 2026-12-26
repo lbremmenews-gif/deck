@@ -448,6 +448,7 @@ namespace Deck.UI
                 || (stampReward && Time.realtimeSinceStartup - _stampRewardAt < 0.8f);
             _log = log ?? Array.Empty<EventLine>();
             _seats = seats ?? new GreyboxUI.SeatBarInfo();
+            if (view != null && view.hasFlow && view.flow != null && (view.over || view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Over)) PrizeCheck(view.flow); // gagné : le morceau de carte et la Page sont écrits avant même le dernier coup à l'écran (CombatScreen.Unlock.cs)
             if (seatChanged) { CancelAim(); if (_fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); } ClosePopup(); }
             // les cartes qui vont recevoir un coup dans ce lot : leur vie ne bouge qu'à l'impact (UpdateUnit, LandHit), y compris dans la colonne des autres
             _holdHp.Clear();

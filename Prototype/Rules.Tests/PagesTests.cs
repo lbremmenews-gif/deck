@@ -205,7 +205,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void L_ecran_de_fin_dit_a_chacun_s_il_a_gagne_une_page()
+        public void L_ecran_de_fin_dit_a_chacun_s_il_a_gagne_une_page_et_un_morceau_de_carte()
         {
             ArcanaGame g = Play(733, 3);
             Assert.Equal(FlowPhase.Over, g.Phase);
@@ -215,6 +215,7 @@ namespace Deck.Rules.Tests
                 OverV o = g.ViewFor(seat).over;
                 Assert.Equal(3, o.pagesOpen);
                 Assert.Equal(ArcanaPages.Won(g.Run.Outcome, poss, seat), o.pageWon);
+                Assert.Equal(Unlocks.Earned(g.Run.Outcome, poss, seat) ?? "", o.piece);   // et un morceau de carte (NewHeroesTests)
             }
             Assert.Equal(g.Run.Outcome == RunOutcome.Table ? (poss >= 0 ? 3 : 4) : 1, Enumerable.Range(0, 4).Count(s => g.ViewFor(s).over.pageWon));
         }

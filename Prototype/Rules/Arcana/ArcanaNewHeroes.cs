@@ -243,11 +243,11 @@ namespace Deck.Rules.Arcana
             Make(Poisson, "Le Poisson", "poisson", "XVII · L'Étoile", 66, "Les Bulles, L'Anguille, La Pêche",
                 "Les Bulles : elles éclatent au début de son prochain tour, plus fort qu'un coup. L'Anguille : il devient Glissant, le prochain coup d'ange passe à côté. La Pêche : il rejoue les meilleures cartes de sa défausse.",
                 PassiveKind.EnergyBubble, 5, "Respiration", "À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.",
-                Deck("nageoire*5", "plongeon*5"), Unlocks.ByTable, "Il se débloque quand les héros battent Melchisedec.");
+                Deck("nageoire*5", "plongeon*5"), Unlocks.ByTable, "Chaque victoire contre Melchisedec\nt'en rend un morceau.");
             Make(Chien, "Le Chien", "chien", "XI · La Force", 76, "La Meute, La Traque, Le Chien de Garde",
                 "La Meute : il mord quand un allié attaque, et son Croc grossit. La Traque : il choisit une Proie ; chaque coup lui fait plus mal. Le Chien de Garde : il se met devant ses alliés et mord celui qui les touche.",
                 PassiveKind.AllyBite, 1, "Bon Chien", "À chaque tour, à la première Attaque de chaque allié, il mord la cible (" + c.Balance.DogBite + " dégâts, plus son Croc).",
-                Deck("coup_de_patte*5", "en_boule*5"), Unlocks.ByPossessed, "Il se débloque quand le possédé gagne avec Melchisedec.");
+                Deck("coup_de_patte*5", "en_boule*5"), Unlocks.ByPossessed, "Chaque victoire du côté de Melchisedec\nt'en rend un morceau.");
         }
 
         private static void NewHeroStyles(ArcanaCatalog c)
@@ -274,43 +274,57 @@ namespace Deck.Rules.Arcana
         }
     }
 
-    /// Ce qui est débloqué d'une partie à l'autre. Les règles ne lisent ni n'écrivent de fichier : l'écran garde cette liste
-    /// (un petit fichier sur le PC du joueur) et la donne au lancement.
-    public static class Unlocks
+    /// <summary>
+    /// Ce qu'un joueur a débloqué, d'une partie à l'autre : les morceaux de la carte de chaque héros caché (demande de Loïc du 26 décembre 2026 :
+    /// « quand on gagne des runs… côté gentil pour le poisson, côté méchant pour le chien… on gagne à l'écran un morceau déchiré de la carte du
+    /// héros. Et quand on a, par exemple, fait 5 victoires… les 5 morceaux déchirés… sont reconstitués, et ça le débloque »).
+    /// Un morceau par victoire de son côté ; la carte entière ouvre le héros. Chacun a les siens : la table peut gagner sans que le possédé
+    /// en ait un. Les règles ne lisent ni n'écrivent de fichier : l'écran garde cette liste (deblocages.txt, UI/Profile.cs).
+    /// </summary>
+    public sealed class Unlocks
     {
         public const string ByTable = "table", ByPossessed = "possede";
 
-        /// Le héros que cette fin de partie ouvre (null : aucun). Table victorieuse : le Poisson. Possédé victorieux AVEC Melchisédech
-        /// (au combat final, pas pendant la route) : le Chien.
-        public static string Earned(RunOutcome outcome, bool finalFightReached)
+        /// Le nombre de morceaux d'une carte, donc de victoires pour ouvrir un héros. Le changer ici change la règle, les textes et le fichier ;
+        /// il faut autant de morceaux dessinés, et une petite phrase pour chacun : UI/TornCard.cs.
+        public const int Pieces = 5;
+
+        private readonly Dictionary<string, int> _won = new Dictionary<string, int>();
+
+        /// Le héros dont ce joueur gagne un morceau avec cette fin de partie (null : aucun). Vainqueur avec la table : le Poisson. Vainqueur en
+        /// possédé, au combat final ou parce que la table est tombée en route : le Chien.
+        public static string Earned(RunOutcome outcome, int possessed, int seat) =>
+            !ArcanaPages.Won(outcome, possessed, seat) ? null : outcome == RunOutcome.Table ? ArcanaContent.Poisson : ArcanaContent.Chien;
+
+        /// Les morceaux gagnés de la carte de ce héros (0 à Pieces).
+        public int Count(string classId) => classId != null && _won.TryGetValue(classId, out int n) ? n : 0;
+
+        /// Ce héros caché est-il ouvert ? Tous ses morceaux sont là.
+        public bool Whole(string classId) => Count(classId) >= Pieces;
+
+        /// Un morceau de plus. Rend son numéro (1 à Pieces), ou 0 si la carte était déjà entière ou si ce héros n'est pas à débloquer.
+        public int Add(string classId)
         {
-            if (outcome == RunOutcome.Table) return ArcanaContent.Poisson;
-            if (outcome == RunOutcome.Possessed && finalFightReached) return ArcanaContent.Chien;
-            return null;
+            if (classId == null || !ArcanaContent.UnlockClasses.Contains(classId) || Whole(classId)) return 0;
+            return _won[classId] = Count(classId) + 1;
         }
 
-        /// Vrai si ce héros est jouable avec cette liste de déblocages (les quatre héros d'entrée le sont toujours).
-        public static bool Open(ArcanaCatalog cat, string classId, IEnumerable<string> unlocked)
+        /// Lit le fichier du joueur : « poisson,chien:2 », le Poisson ouvert et deux morceaux du Chien. Un héros sans nombre est entier, comme dans les
+        /// fichiers d'avant les morceaux : celui qui l'avait ouvert d'une seule victoire le garde. Ce qui ne se reconnaît pas est laissé de côté.
+        public static Unlocks Parse(string saved)
         {
-            if (classId == null || !cat.Classes.TryGetValue(classId, out HeroClass h)) return false;
-            return h.UnlockBy == null || (unlocked != null && unlocked.Contains(classId));
+            var u = new Unlocks();
+            foreach (string s in (saved ?? "").Split(new[] { ',', ';', ' ', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] p = s.Trim().ToLowerInvariant().Split(':');
+                int n = p.Length == 1 ? Pieces : int.TryParse(p[1], out int k) ? Math.Max(0, Math.Min(Pieces, k)) : 0;
+                if (ArcanaContent.UnlockClasses.Contains(p[0]) && n > u.Count(p[0])) u._won[p[0]] = n;
+            }
+            return u;
         }
 
-        /// La liste écrite dans le fichier du joueur : « poisson,chien ». Lit aussi une liste vide ou abîmée sans se plaindre.
-        public static List<string> Parse(string saved) =>
-            (saved ?? "").Split(new[] { ',', ';', ' ', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => s.Trim().ToLowerInvariant()).Where(s => ArcanaContent.UnlockClasses.Contains(s)).Distinct().ToList();
-
-        public static string Format(IEnumerable<string> unlocked) =>
-            string.Join(",", ArcanaContent.UnlockClasses.Where(id => unlocked != null && unlocked.Contains(id)));
-
-        /// Ajoute un héros à la liste. Vrai s'il est nouveau (c'est alors qu'on montre l'écran de déblocage).
-        public static bool Add(List<string> unlocked, string classId)
-        {
-            if (classId == null || !ArcanaContent.UnlockClasses.Contains(classId) || unlocked.Contains(classId)) return false;
-            unlocked.Add(classId);
-            return true;
-        }
+        public string Format() =>
+            string.Join(",", ArcanaContent.UnlockClasses.Where(id => Count(id) > 0).Select(id => Whole(id) ? id : id + ":" + Count(id)));
     }
 
     public sealed partial class ArcanaCombat

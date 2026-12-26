@@ -19,7 +19,7 @@ POUR JOUER ENSEMBLE
 - Un seul joueur ouvre la table : [[JOUER À PLUSIEURS]], puis [[CRÉER]]. Le code de la table s'affiche en haut à gauche (six lettres et chiffres). Il le copie ([[COPIER]]) et l'envoie aux autres.
 - Les autres : [[JOUER À PLUSIEURS]], puis [[REJOINDRE]]. Ils tapent le code, ou le collent ([[COLLER LE CODE]]).
 - Chacun écrit son nom à gauche (« [[Ton nom]] »), puis clique sa classe en bas : le Rat, le Crapaud, le Hibou ou le Serpent (une classe par joueur).
-- Deux héros sont encore cachés derrière un « ? ». À vous de découvrir comment les faire venir.
+- Deux héros sont encore cachés derrière un « ? » : leur carte a été déchirée. Chaque victoire t'en rend un morceau.
 - Quand tu es prêt, clique la coche verte à droite (« [[prêt]] »). La partie part toute seule quand tout le monde est prêt.
 - On joue de 2 à 4. Les places vides sont tenues par des robots.
 - Tout le monde doit avoir exactement la même version du jeu. Elle est écrite en bas à droite de l'écran d'accueil. Si elle n'est pas la même, le jeu refuse la table.

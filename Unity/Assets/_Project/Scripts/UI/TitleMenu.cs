@@ -551,8 +551,8 @@ namespace Deck.UI
         {
             string cls = _shownCls;
             bool locked = !Profile.Open(cls);
-            // Un héros pas encore débloqué ne se montre pas du tout (Loïc, 9 décembre : « pour plus de mystère ») :
-            // ni son nom, ni sa couleur de fond, ni son dessin, ni ce qui l'ouvre.
+            // Un héros pas encore débloqué ne dit ni son nom ni sa couleur (Loïc, 9 décembre : « pour plus de mystère ») ; de sa carte, on ne voit
+            // que les morceaux déjà gagnés (26 décembre).
             if (!locked) SetLavis(cls); else if (_lavisA.texture == null) SetLavis("rat");
             HeroClass hc = _cat != null && _cat.Classes.TryGetValue(cls, out HeroClass h) ? h : null;
 
@@ -584,7 +584,7 @@ namespace Deck.UI
             PlaceTL(name.rectTransform, L - 4, FY + (locked ? 74f : 66f), TW, 92);
             name.enableAutoSizing = true; name.fontSizeMin = 44; name.fontSizeMax = 72;
             DebugShownLocked = locked;
-            if (locked) DrawLockedHero();
+            if (locked) DrawLockedHero(cls);
             else
             {
             HeroSheet(ink, hc, cls, FX, FY, FW); // PV, façons de jouer illustrées, don de naissance (TitleMenu.HeroSheet.cs)
@@ -625,6 +625,7 @@ namespace Deck.UI
                     TextMeshProUGUI tt = Txt(tag.transform, "TOI", 17, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
                     Stretch(tt.rectTransform); tt.margin = new Vector4(0, 0, 0, 4);
                 }
+                if (!open && taker == null) PieceTag(t, c, 60, 1f);
                 _thumbs.Add((t, c));
             }
             DrawRandomTile();
@@ -1189,6 +1190,16 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.6f);
             Debug.Log("[TITRE] héros caché : montré " + _shownCls + ", caché " + DebugShownLocked + (_shownCls == "poisson" && DebugShownLocked ? "" : " (ÉCHEC)") + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
             yield return Shot(Path.Combine(dir, "unity_heros_cache.png"));
+            // avec des morceaux de sa carte (Loïc, 26 décembre) : ils se voient sur la carte, et la vignette les compte
+            Profile.DebugSet("poisson:3", "chien:1");
+            foreach ((string c, int n) in new[] { ("poisson", 3), ("chien", 1) })
+            {
+                Pick("rat"); Pick(c);
+                yield return new WaitForSecondsRealtime(0.6f);
+                bool okBits = _shownCls == c && DebugShownLocked && DebugPieces == n && FindFirstObjectByType<TornCard>() is TornCard torn && torn.Bits.Count == n;
+                Debug.Log("[TITRE] héros caché, " + n + " morceau(x) de sa carte : montré " + _shownCls + ", morceaux " + DebugPieces + (okBits ? "" : " (ÉCHEC)"));
+                yield return Shot(Path.Combine(dir, "unity_heros_cache_morceaux_" + c + ".png"));
+            }
             Profile.DebugSet("poisson", "chien");
             Pick("poisson");
             yield return new WaitForSecondsRealtime(0.6f);
@@ -1312,16 +1323,10 @@ namespace Deck.UI
             return GreyboxArt.Extra("Decors/" + name); // lavis du Poisson et du Chien : Resources/Decors
         }
 
-        /// <summary>
-        /// La fiche d'un héros pas encore débloqué : rien de lui ne se voit (Loïc, 9 décembre : « je préfère si on ne voit pas du tout
-        /// la carte pour plus de mystère »). Une carte retournée (dos sombre, filet jaune, « ? » dans un rond), « ??? » pour nom (le titre de la fiche),
-        /// pas de numéro d'arcane, pas de phrase de déblocage. La même pour le Poisson et pour le Chien.
-        /// Maquette : /mnt/project-files/heros/choix-du-heros-6.png.
-        /// </summary>
         /// <summary>Polir (21 décembre, « trop austère ») : la fiche d'un héros caché n'est plus une grande page vide, c'est un dossier
         /// classé secret, clin d'œil aux complots du jeu. Les rubriques d'une vraie fiche (SA FAÇON DE JOUER, DON DE NAISSANCE) sont là,
         /// mais chaque ligne est barrée d'encre noire, et un tampon rouge « CLASSÉ SECRET » est posé de travers. Rien n'est dit du héros
-        /// ni de la façon de le débloquer (Loïc, 9 décembre : du mystère).</summary>
+        /// (Loïc, 9 décembre : du mystère).</summary>
         private void RedactedFiche()
         {
             float x0 = 256f + _ficheDx, fw = 810f - _ficheDw;
@@ -1361,38 +1366,41 @@ namespace Deck.UI
             sw.enableAutoSizing = true; sw.fontSizeMin = 12; sw.fontSizeMax = 21;
         }
 
-        private void DrawLockedHero()
+        /// <summary>Sur la vignette d'un héros caché, « 2 / 5 » : les morceaux de sa carte déjà gagnés (rien avant le premier, rien une fois la carte entière).</summary>
+        private void PieceTag(Transform thumb, string cls, float y, float size)
+        {
+            int have = Profile.PiecesOf(cls);
+            if (have == 0 || have >= Unlocks.Pieces) return;
+            Image tag = Img(thumb, "etiquette_joueur_jaune", "Morceaux"); Local(tag.rectTransform, 0, y, 96 * size, 38 * size);
+            TextMeshProUGUI tt = Txt(tag.transform, have + " / " + Unlocks.Pieces, 19 * size, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+            Stretch(tt.rectTransform); tt.margin = new Vector4(0, 0, 0, 4 * size);
+        }
+
+        private void DrawLockedHero(string cls)
         {
             // sur la fiche de papier (DrawHero) : x 176 + _ficheDx, largeur 940 - _ficheDw
             TextMeshProUGUI k = Txt(_page, "HÉROS CACHÉ", 27, UiKit.Hex(0xa8321f), true, TextAlignmentOptions.MidlineLeft, 3);
             PlaceTL(k.rectTransform, 256 + _ficheDx, 290, 810 - _ficheDw, 40);
-            TextMeshProUGUI t = Txt(_page, "Personne ne sait encore qui c'est.\nIl viendra quand la table l'aura mérité.", 27, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            // 26 décembre : sa carte est déchirée, chaque victoire de son camp en rend un morceau (TornShapes, CombatScreen.Unlock.cs)
+            int have = Profile.PiecesOf(cls);
+            string says = have == 0 ? "Personne ne sait encore qui c'est : sa carte a été déchirée." : have == 1 ? "Tu as un morceau de sa carte." : "Tu as " + have + " morceaux de sa carte.";
+            TextMeshProUGUI t = Txt(_page, "", 27, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            LocText.PutShown(t, Deck.Rules.Loc.T(says) + "\n" + Deck.Rules.Loc.T(have == 0 ? TornShapes.How(cls) : TornShapes.Left(cls, have)));
             t.textWrappingMode = TextWrappingModes.Normal;
             t.lineSpacing = 2f;
             t.fontStyle = FontStyles.Italic;
-            PlaceTL(t.rectTransform, 256 + _ficheDx, 350, 810 - _ficheDw, 100);
+            t.enableAutoSizing = true; t.fontSizeMin = 17; t.fontSizeMax = 27;
+            PlaceTL(t.rectTransform, 256 + _ficheDx, 338, 810 - _ficheDw, 120);
             RedactedFiche();
-            // la carte retournée : même place et même pente que celle d'un héros
-            const float w = 548f, h = w * 1.5625f;
-            RectTransform box = UiKit.Rect("Carte retournée", _page);
-            Place(box, 1176f + 274f, 74f + 428f, w, h);
-            box.localEulerAngles = new Vector3(0, 0, -1.7f);
-            Image paper = Img(box, null, "Bord"); paper.color = UiKit.Cream; Local(paper.rectTransform, 0, 0, w, h);
-            Image dark = Img(box, null, "Dos"); dark.color = UiKit.Hex(0x15131a); Local(dark.rectTransform, 0, 0, w - 16f, h - 16f);
-            // le filet jaune : quatre traits fins, en retrait du bord
-            float fw = w - 64f, fh = h - 64f;
-            foreach ((float x, float y, float lw, float lh) in new[] { (0f, -fh * 0.5f, fw, 4f), (0f, fh * 0.5f, fw, 4f), (-fw * 0.5f, 0f, 4f, fh), (fw * 0.5f, 0f, 4f, fh) })
-            {
-                Image line = Img(box, null, "Filet"); line.color = UiKit.Ochre; Local(line.rectTransform, x, y, lw, lh);
-            }
-            // le rond et son point d'interrogation
-            Image ring = Img(box, "pastille_compte", "Rond"); ring.color = UiKit.Ochre; Local(ring.rectTransform, 0, 0, 272, 272);
-            Image hole = Img(box, "pastille_compte", "Rond sombre"); hole.color = UiKit.Hex(0x15131a); Local(hole.rectTransform, 0, 0, 260, 260);
-            if (ring.sprite == null) { ring.enabled = false; hole.enabled = false; }
-            TextMeshProUGUI q = Txt(box, "?", 190, UiKit.Ochre, true, TextAlignmentOptions.Center);
-            Local(q.rectTransform, 0, -4f, 240, 240);
-            _bigCard = box;
+            // la carte et ses morceaux déjà gagnés : même place et même pente que celle d'un héros
+            _bigCard = (RectTransform)TornCard.Make(_page, _art, cls, have).transform;
+            Place(_bigCard, 1176f + 274f, 74f + 428f, TornShapes.W, TornShapes.H);
+            _bigCard.localScale = Vector3.one * (548f / TornShapes.W);
+            _bigCard.localEulerAngles = new Vector3(0, 0, -1.7f);
+            DebugPieces = have;
         }
+        /// <summary>Pour le test : les morceaux de carte montrés sur la fiche d'un héros caché.</summary>
+        public int DebugPieces;
 
         private RectTransform HeroCard(Transform parent, string cls, float cx, float cy, float w, float tilt)
         {

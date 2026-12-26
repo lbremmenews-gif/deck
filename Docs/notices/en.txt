@@ -19,7 +19,7 @@ TO PLAY TOGETHER
 - Only one player opens the table: [[JOUER À PLUSIEURS]], then [[CRÉER]]. The table code appears at the top left (six letters and digits). That player copies it ([[COPIER]]) and sends it to the others.
 - The others: [[JOUER À PLUSIEURS]], then [[REJOINDRE]]. They type the code, or paste it ([[COLLER LE CODE]]).
 - Everyone writes their name on the left ("[[Ton nom]]"), then clicks their class at the bottom: the Rat, the Toad, the Owl or the Snake (one class per player).
-- Two more heroes are still hidden behind a "?". It is up to you to find out how to bring them in.
+- Two more heroes are still hidden behind a "?": their cards were torn up. Each victory gives you back a piece.
 - When you are ready, click the green check mark on the right ("[[prêt]]"). The game starts by itself once everyone is ready.
 - You can play with 2 to 4 people. Bots fill the empty seats.
 - Everyone must have exactly the same version of the game. It is written at the bottom right of the home screen. If it is not the same, the game refuses the table.

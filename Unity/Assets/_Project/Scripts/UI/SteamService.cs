@@ -229,6 +229,7 @@ namespace Deck.UI
         {
             Load();
             foreach (string id in _have) PushToSteam(id);
+            Heroes();
             Flush();
         }
 
@@ -276,6 +277,13 @@ namespace Deck.UI
 #endif
         }
 
+        /// <summary>Les héros cachés dont ce joueur a la carte entière : quand elle se recolle à l'écran (CombatScreen.SteamHeroCheck), et au lancement suivant s'il est parti avant.</summary>
+        public static void Heroes()
+        {
+            if (Profile.Earned("poisson")) Unlock("POISSON");
+            if (Profile.Earned("chien")) Unlock("CHIEN");
+        }
+
         /// <summary>
         /// La fin d'une partie, vue par ce joueur (appelé une fois par l'écran de fin) : quels succès elle donne.
         /// online : partie en ligne avec au moins un autre joueur humain.
@@ -292,8 +300,6 @@ namespace Deck.UI
             if (restes && !possessed) Unlock("VICTOIRE_RESTES");
             if (!restes && possessed) Unlock("VICTOIRE_POSSEDE");
             if (restes && o.exorcisms > 0 && !possessed) Unlock("EXORCISTE");
-            if (o.unlock == "poisson") Unlock("POISSON");
-            if (o.unlock == "chien") Unlock("CHIEN");
             if (o.awards != null)
                 foreach (Deck.Rules.Flow.AwardV a in o.awards)
                 {

@@ -19,7 +19,7 @@ PARA JUGAR JUNTOS
 - Un solo jugador abre la mesa: [[JOUER À PLUSIEURS]] y luego [[CRÉER]]. El código de la mesa aparece arriba a la izquierda (seis letras y cifras). Lo copia ([[COPIER]]) y se lo envía a los demás.
 - Los demás: [[JOUER À PLUSIEURS]] y luego [[REJOINDRE]]. Escriben el código o lo pegan ([[COLLER LE CODE]]).
 - Cada cual escribe su nombre a la izquierda («[[Ton nom]]») y luego hace clic en su clase, abajo: la Rata, el Sapo, el Búho o la Serpiente (una clase por jugador).
-- Dos héroes siguen ocultos tras un «?». Os toca descubrir cómo hacerlos venir.
+- Dos héroes siguen ocultos tras un «?»: alguien ha roto sus cartas en pedazos. Cada victoria te devuelve un trozo.
 - Cuando termines, haz clic en la marca verde de la derecha («[[prêt]]»). La partida empieza sola cuando todo el mundo está listo.
 - Se juega de 2 a 4. Los robots ocupan los sitios vacíos.
 - Todo el mundo debe tener exactamente la misma versión del juego. Está escrita abajo a la derecha en la pantalla de inicio. Si no es la misma, el juego rechaza la mesa.

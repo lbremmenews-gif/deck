@@ -683,3 +683,10 @@ Lignes {0}
 planche absente
 copie impossible
 la copie ne ressemble pas à l'image
+Miettes de papier
+Carte déchirée
+Ombre du morceau {0}
+Morceau {0}
+Adhésif
+Carte vide
+Pointillés

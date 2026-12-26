@@ -19,7 +19,7 @@ PER GIOCARE INSIEME
 - Un solo giocatore apre il tavolo: [[JOUER À PLUSIEURS]], poi [[CRÉER]]. Il codice del tavolo appare in alto a sinistra (sei lettere e cifre). Lo copia ([[COPIER]]) e lo manda agli altri.
 - Gli altri: [[JOUER À PLUSIEURS]], poi [[REJOINDRE]]. Scrivono il codice o lo incollano ([[COLLER LE CODE]]).
 - Ognuno scrive il proprio nome a sinistra («[[Ton nom]]»), poi clicca la sua classe in basso: il Ratto, il Rospo, il Gufo o il Serpente (una classe per giocatore).
-- Due eroi sono ancora nascosti dietro un «?». Sta a voi scoprire come farli arrivare.
+- Due eroi sono ancora nascosti dietro un «?»: le loro carte sono state strappate. Ogni vittoria te ne restituisce un pezzo.
 - Quando hai finito, clicca la spunta verde a destra («[[prêt]]»). La partita parte da sola quando tutti sono pronti.
 - Si gioca da 2 a 4. I posti vuoti li occupano i robot.
 - Tutti devono avere esattamente la stessa versione del gioco. È scritta in basso a destra nella schermata iniziale. Se non è la stessa, il gioco rifiuta il tavolo.
