@@ -570,6 +570,7 @@ namespace Deck.Rules.Flow
         public List<int> selfBled = new List<int>(), bledBack = new List<int>();
         public List<AwardV> recap = new List<AwardV>();   // le combat qui vient de finir : clés recap (une par héros), recap_gros_coup, recap_enchainement
         public bool hidden;               // souvenirs gagnés dans un choix personnel (Les Deux Casiers) : personne ne voit qui choisit, seats[i].ready reste faux
+        public bool fight;                // elle suit un combat : la feuille de Victoire d'abord. Faux (la Longue-Vue, le Sacre, la Révélation) : le choix des cartes tout de suite
     }
 
     /// Un paquet de cartes proposé après un combat. Les cartes d'un paquet se prennent ensemble.

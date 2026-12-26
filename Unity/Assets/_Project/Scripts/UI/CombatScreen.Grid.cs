@@ -179,7 +179,7 @@ namespace Deck.UI
             switch (k)
             {
                 case 1: return "La table est partie d'ici.";
-                case 2: return "Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.";
+                case 2: return "Un combat contre des anges. Après la victoire, chacun choisit une carte.";
                 case 3: return "Un combat plus dur, mieux payé.";
                 case 4: return "Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.";
                 case 5: return "Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.";

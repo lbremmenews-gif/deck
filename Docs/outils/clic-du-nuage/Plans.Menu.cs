@@ -34,6 +34,7 @@ public static class Menus
         else while (!Application.Fini && Time.unscaledTime < max) yield return null;
         System.IO.Directory.CreateDirectory(Application.persistentDataPath); LocBoot.DumpMissing();
         if (Time.unscaledTime >= max) Juge(false, "essai coupé à " + max + " s");
+        Croise.Bilan();
         Console.WriteLine("[MENU] fin : " + _bons + " OK, " + _rates + " échecs, " + Moteur.Errors + " erreurs du jeu");
     }
 

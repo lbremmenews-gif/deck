@@ -1853,7 +1853,7 @@ Un ange majeur	Ein höherer Engel
 Le possédé avait lâché ici un ange majeur.	Der Besessene hatte hier einen höheren Engel losgelassen.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Ein Fernrohr am Wolkenrand, eine Truhe zu seinen Füßen. Nur eine Wahl.
 Regarder : un fait vrai sur la Porte, dit à tous	Schauen: eine wahre Tatsache über die Tür, für alle
-Fouiller : un paquet de cartes pour chacun	Durchsuchen: ein Kartenpaket für jeden
+Fouiller : une carte pour chacun, au choix	Durchsuchen: eine Karte nach Wahl für jeden
 Le Sacre	Die Krönung
 Le Bras droit	Die rechte Hand
 La cloche sonne dans le vide. Rien ne bouge.	Die Glocke läutet ins Leere. Nichts rührt sich.
@@ -1932,7 +1932,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	Er hatte Zeit, sich vorzubereit
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	Nur für dich: Entfernung zur Tür: {0}. Sag dem Tisch, was du willst.
 {0} annonce : la Porte est à {1}.	{0} verkündet: Entfernung zur Tür: {1}.
 Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Dieses Feld war manipuliert: Die Tür ist woandershin gesprungen. Frühere Ansagen gelten nicht mehr. {0}
-Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	Nur eine Krone. Wer sie trägt, erhält {0} max. LP, volle Heilung, {1} verbesserte Karten und ein Kartenpaket.
+Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte.	Nur eine Krone. Wer sie trägt, erhält {0} max. LP, volle Heilung, {1} verbesserte Karten und eine neue Karte.
 Le bras de {0}	Der Arm von {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Ein Hackklotz. Wer seinen Arm gibt, hat jeden zweiten Zug keine Energie. Dafür erhält jeder ein Relikt und {0} verbesserte Karten.
 La cloche sonne : la Porte a bougé de {0} cases.	Die Glocke läutet: Die Tür hat sich um {0} Felder bewegt.
@@ -1947,7 +1947,7 @@ Les Autels : Melchisedec a {0} % de PV en plus.	Die Altäre: Melchisedec hat {0}
  et la Nuit : Melchisedec a {0} % de PV en plus.	 und die Nacht: Melchisedec hat {0} % mehr LP.
 La Nuit : Melchisedec a {0} % de PV en plus.	Die Nacht: Melchisedec hat {0} % mehr LP.
  : Melchisedec a {0} % de PV en plus.	: Melchisedec hat {0} % mehr LP.
-{0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} trägt die Krone: +{1} max. LP, volle Heilung und ein Kartenpaket.
+{0} porte la couronne : +{1} PV max, un soin complet et une nouvelle carte.	{0} trägt die Krone: +{1} max. LP, volle Heilung und eine neue Karte.
 La table fouille la malle : une carte pour chacun, au choix.	Der Tisch durchsucht die Truhe: eine Karte nach Wahl für jeden.
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0} gibt einen Arm: Jeden zweiten Zug fehlt die Energie. Ein verborgenes Feld lässt Arme nachwachsen.
 Chacun paie {0} pièces. Les anges s'écartent.	Jeder zahlt {0} Münzen. Die Engel treten beiseite.
@@ -3905,7 +3905,7 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 La Porte de l'étage, gardée par un sous-boss.	Die Tür des Stockwerks, bewacht von einem Zwischenboss.
 La dernière Porte : Melchisedec et le combat final.	Die letzte Tür: Melchisedec und der Endkampf.
 La table est partie d'ici.	Von hier ist der Tisch aufgebrochen.
-Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Ein Kampf gegen Engel. Nach dem Sieg wählt jeder ein Kartenpaket.
+Un combat contre des anges. Après la victoire, chacun choisit une carte.	Ein Kampf gegen Engel. Nach dem Sieg wählt jeder eine Karte.
 Un combat plus dur, mieux payé.	Ein härterer Kampf, besser bezahlt.
 Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	Eine Begegnung: eine Wahl per Abstimmung oder ein Minispiel für den ganzen Tisch.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Nichts zu bekämpfen. Jeder verbessert eine gewonnene Karte oder verliert eine Startkarte.
@@ -4290,7 +4290,7 @@ L'un de vous donne son bras	Einer von euch gibt seinen Arm
 Il n'a plus d'énergie un tour sur deux	Keine Energie mehr in jedem zweiten Zug
 Porte le fardeau : {0} cartes mortes dans son jeu.	Trägt die Last: {0} tote Karten im Deck.
 Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et {0} cartes améliorées.	Ein Hackklotz, ein sauberes Tuch. Für einen Arm erhält jeder ein Relikt und {0} verbesserte Karten.
-Il gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes	Erhält {0} max. LP, volle Heilung, {1} verbesserte Karten und ein Kartenpaket
+Il gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte	Erhält {0} max. LP, volle Heilung, {1} verbesserte Karten und eine neue Karte
 
 # CombatScreen.MapV2.cs
 Carte du chapitre (C)	Karte des Kapitels (C)

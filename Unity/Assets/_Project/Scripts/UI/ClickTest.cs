@@ -5514,7 +5514,7 @@ namespace Deck.UI
         /// <summary>
         /// Lot A (avec « -deck-films ») : le film de la Délivrance. Un tribunal qui condamne le possédé, un tribunal qui condamne un innocent
         /// (pas de film), puis un Jugement qui désigne le possédé. Le film part une fois, sans bruitage, avec du son ; le compte rendu est là
-        /// après ; la cinématique de possession du nouvel hôte vient après le film.
+        /// après ; la cinématique de possession du nouvel hôte vient une fois qu'il est lu.
         /// </summary>
         private IEnumerator LotDelivrance(int me)
         {
@@ -5609,20 +5609,25 @@ namespace Deck.UI
             for (float w = 0f; FilmPlayer.Playing && w < 30f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
             int sfxDuring = Sfx.Played - sfx0;
             Check(sfxDuring == 0, "Délivrance (" + where + ") : aucun bruitage pendant le film (" + sfxDuring + ")");
+            // une chose à la fois : le compte rendu se lit d'abord, la cinématique du nouvel hôte attend qu'on le referme
+            int host = _c.Authority.Players.FirstOrDefault(p => View(p).isTraitor);
+            bool early = false;
+            for (float w = 0f; w < 1.2f; w += 0.1f) { early |= _c.Ui.CinematicPlaying; yield return new WaitForSecondsRealtime(0.1f); }
+            Check(Screen.DebugNoticeOpen && !early, "Délivrance (" + where + ") : le compte rendu se lit après le film, avant la cinématique du nouvel hôte");
+            yield return Shot("../animations/unity_delivrance_" + where + "_apres" + (host == me ? "_hote" : "") + ".png");
+            string all = string.Join(" ", FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None).Where(t => t.isActiveAndEnabled).Select(t => t.text));
+            Check(all.IndexOf(title, System.StringComparison.OrdinalIgnoreCase) >= 0, "Délivrance (" + where + ") : le compte rendu « " + title + " » est là après le film (écran " + Screen.DebugClueScreen + ")");
+            Screen.DebugDismissNotice();
             bool cinema = false;
             for (float w = 0f; w < 4f && !cinema; w += 0.1f) { cinema = _c.Ui.CinematicPlaying; yield return new WaitForSecondsRealtime(0.1f); }
-            int host = _c.Authority.Players.FirstOrDefault(p => View(p).isTraitor);
             // au Jugement toute la table voit la cinématique (« est entré en toi » ou « dans une autre âme ») ; au tribunal, le seul nouvel hôte
             bool want = where == "jugement" || host == me;
-            Debug.Log("[CLIC] lot A : après le film, nouvel hôte siège " + host + ", cinématique de possession " + (cinema ? "vue" : "pas vue") + " sur l'écran du siège " + _c.Seat + (want ? "" : " (il n'est pas le nouvel hôte)"));
-            if (want) Check(cinema, "Délivrance (" + where + ") : la cinématique de possession vient après le film" + (host == me ? " (chez le nouvel hôte)" : ""));
+            Debug.Log("[CLIC] lot A : après le compte rendu, nouvel hôte siège " + host + ", cinématique de possession " + (cinema ? "vue" : "pas vue") + " sur l'écran du siège " + _c.Seat + (want ? "" : " (il n'est pas le nouvel hôte)"));
+            if (want) Check(cinema, "Délivrance (" + where + ") : la cinématique de possession vient une fois le compte rendu lu" + (host == me ? " (chez le nouvel hôte)" : ""));
             else Check(!cinema, "Délivrance (" + where + ") : un loyal ne voit pas la cinématique du nouvel hôte");
             if (cinema) { yield return new WaitForSecondsRealtime(1f); yield return Shot("../animations/unity_delivrance_" + where + "_possession" + (host == me ? "_hote" : "") + ".png"); }
             for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
             yield return new WaitForSecondsRealtime(0.8f);
-            yield return Shot("../animations/unity_delivrance_" + where + "_apres" + (host == me ? "_hote" : "") + ".png");
-            string all = string.Join(" ", FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None).Where(t => t.isActiveAndEnabled).Select(t => t.text));
-            Check(all.IndexOf(title, System.StringComparison.OrdinalIgnoreCase) >= 0, "Délivrance (" + where + ") : le compte rendu « " + title + " » est là après le film (écran " + Screen.DebugClueScreen + ")");
             if (host == me && SalemGuide.Enabled)
             {
                 // Salem attend « j'accepte » : aucune bulle sous l'écran « le sort est tombé sur toi », la bulle revient après

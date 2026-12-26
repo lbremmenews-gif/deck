@@ -208,6 +208,7 @@ namespace Deck.FlowTests
                 FlowView v = g.ViewFor(i);
                 Assert.NotEmpty(v.reward.offers);
                 Assert.False(v.reward.hidden);
+                Assert.False(v.reward.fight);   // un cadeau, pas une victoire : l'écran ne remontre pas la feuille du combat d'avant
                 Assert.Empty(v.publicPistes);
             }
         }

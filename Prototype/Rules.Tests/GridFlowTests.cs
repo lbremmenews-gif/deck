@@ -789,6 +789,7 @@ namespace Deck.Rules.Tests
                         FlowView v = g.ViewFor(seat);
                         Assert.Contains(v.notice.lines, s => s.Contains(tr.Name) && s.Contains(tr.Text));
                         Assert.Contains(v.notice.lines, s => s.Contains("Personne ne sait qui"));
+                        Assert.Equal((FlowPhase.Reward, false), (g.Phase, v.reward.fight));   // la page a tout dit : une carte à choisir, sans feuille de Victoire
                         foreach (SeatV sv in v.seats)
                         {
                             Assert.Equal(sv.player != poss, sv.relics.Any(r => r.id == tr.Id && r.trophy && r.how.Length > 0));   // public, et marqué « trophée »

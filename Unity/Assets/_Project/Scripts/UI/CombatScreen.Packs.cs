@@ -28,10 +28,13 @@ namespace Deck.UI
 
         private static string Plural(int n, string one, string many) => n + " " + (n > 1 ? many : one);
 
+        private void SouvenirRibbon() => TitleRibbon("UN SOUVENIR REVIENT", 134, 820, 76, UiKit.Ochre, UiKit.Ink, 40);
+
         /// <summary>Le titre de l'écran et ce qui entre et sort du deck, en une ligne.</summary>
         private void RewardRibbon(F.RewardV r, bool packs)
         {
-            TitleRibbon(packs ? "CHOISIS UN PAQUET" : "UN SOUVENIR REVIENT", 134, 820, 76, UiKit.Ochre, UiKit.Ink, 40);
+            if (packs) TitleRibbon("CHOISIS UN PAQUET", 134, 820, 76, UiKit.Ochre, UiKit.Ink, 40);
+            else SouvenirRibbon();
             string sub = "Choisis une carte à ajouter à ton deck";
             if (packs)
             {

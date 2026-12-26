@@ -111,7 +111,7 @@ namespace Deck.UI
         {
             switch (place)
             {
-                case "sacre": return ("Qui portera la couronne ?", "Il gagne " + F.ArcanaGame.SacreMaxHp + " PV max, un soin complet, " + F.ArcanaGame.SacreUpgrades + " cartes améliorées et un paquet de cartes");
+                case "sacre": return ("Qui portera la couronne ?", "Il gagne " + F.ArcanaGame.SacreMaxHp + " PV max, un soin complet, " + F.ArcanaGame.SacreUpgrades + " cartes améliorées et une nouvelle carte");
                 case "bras": return ("L'un de vous donne son bras", "Il n'a plus d'énergie un tour sur deux");
                 case F.ArcanaGame.PrisonPlace: return ("Qui entre en prison ?", "Il se bat depuis sa cellule, sans son jeu");
                 default: return ("", "");

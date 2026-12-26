@@ -2,7 +2,7 @@
 // les autres essais coupent : l'aide de Salem, l'entracte, les avis de cartes améliorées, l'arrivée des anges, les bandeaux, les mini-jeux en temps réel,
 // les robots qui attendent mon tour. Mon siège est tenu par un joueur qui prend son temps : il lit une page deux secondes, puis clique son bouton à la souris ;
 // en combat, un geste par seconde (les choix sont ceux des robots).
-//   nuage Joueur --parle --graine 7 --heros serpent [--langue de] [--max 900] [--croise 1] [--photos 5] [--finales 2] [--pages 2] [--souvenir 1] [--evenements fez,cene] [--prison 1] [--revelation 1]
+//   nuage Joueur --parle --graine 7 --heros serpent [--langue de] [--max 900] [--croise 1] [--photos 5] [--finales 2] [--pages 2] [--souvenir 1] [--evenements fez,cene] [--prison 1] [--revelation 1] [--tribunal 1]
 // Il dit ce qui cloche (« ÉCHEC »), et combien de temps le joueur attend.
 using System;
 using System.Collections;
@@ -33,7 +33,7 @@ public static class UnJoueur
     private static PlayerView Vue { get { if (Time.frameCount - _vueA >= 3) { _vueA = Time.frameCount; _vue = C.Authority?.ViewFor(C.Seat); } return _vue; } }
     private static FlowPhase Phase => Vue != null && Vue.hasFlow ? (FlowPhase)Vue.flow.phase : FlowPhase.Bag;
     private static bool Combat => Vue != null && Vue.phase == "Combat" && !Vue.over;
-    private static string Spectacle => FilmPlayer.Playing ? "film " + FilmPlayer.Current : C.Ui.CinematicPlaying ? "la possession" : C.Ui.Entracte != null ? "l'entracte" : "";
+    private static string Spectacle => FilmPlayer.Playing ? "film " + FilmPlayer.Current : C.Ui.CinematicPlaying ? "la possession" : C.Ui.Entracte != null ? "l'entracte" : Ecran != null && Ecran.TrophyOpen ? "le trophée" : "";
 
     // ------------------------------------------------------------------ la partie
 
@@ -108,7 +108,7 @@ public static class UnJoueur
         C.SelectSeat(C.Seat); Ecran.DebugFioleArrival("sirop_de_cierge", 0); Dit("un souvenir et une fiole arrivent avec cette fin de combat"); return true;
     }
     private static bool _combattait; private static int _finales, _pagesVues; private static float _finaleJusqu = -1f, _finaleA = -1f, _pageJusqu = -1f, _pageA = -1f;
-    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte
+    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte (longue_vue et sacre aussi, voir Lieu)
     private static readonly Queue<string> _forces = new Queue<string>((Film.O("evenements") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
     private static void Prends() { if (++_photos <= 900) Film.Photo("p_" + ((int)(Heure * 10f)).ToString("00000") + "_" + Regex.Replace(_clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
 
@@ -144,20 +144,55 @@ public static class UnJoueur
         if (Combat) { if (Heure - _agi < 1f || !C.Authority.Game.SeatCanAct(C.Seat) && !Vue.flow.combat.announcing) return null; }
         else if (Heure - _agi < 2.4f) return null;
         if (Demande()) return null;
-        if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern)) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
+        if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern)) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); if (!Lieu(id)) C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
         _agi = Heure; C.StepMine(); return null;
     }
 
+    // deux lieux de la carte se demandent comme un événement, et la table y prend la carte à choisir : la malle de la Longue-Vue, la couronne du Sacre (pour un autre que moi)
+    private static string _lieu = ""; private static float _robotsA = -1f;
+    private static bool Lieu(string id)
+    {
+        if (id != "longue_vue" && id != "sacre") return false;
+        ArcanaGame g = C.Authority.Game; _lieu = id;
+        System.Reflection.MethodInfo ouvre = typeof(ArcanaGame).GetMethod("StartPlace", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        ouvre.Invoke(g, id == "sacre"
+            ? new object[] { id, "Le Sacre", "Une seule couronne. Celui qui la porte gagne 12 PV max, un soin complet, 2 cartes améliorées et une nouvelle carte.", g.Run.Party.Select(l => l.Name).ToList() }
+            : new object[] { id, "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.", new List<string> { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : une carte pour chacun, au choix" } });
+        return true;
+    }
+
     // --prison 1 : le premier mystère est la prison, et la table m'y enferme. --revelation 1 : au premier combat, le possédé se révèle ; au deuxième tour il ne
-    // lui reste presque rien et la table gagne (--revelation 2 : il garde ses PV). Le journal dit qui il est : une autre graine pour l'être ou ne pas l'être.
-    private static bool _enferme, _revele, _tombe;
+    // lui reste presque rien et la table gagne (--revelation 2 : il garde ses PV). --tribunal 1 : au premier tribunal, la table désigne le possédé ; --tribunal 2 :
+    // elle me condamne, ou un innocent si je suis possédé. Le journal dit qui est le possédé : une autre graine pour l'être ou ne pas l'être.
+    private static bool _enferme, _revele, _tombe, _juge;
     private static bool Demande()
     {
         ArcanaGame g = C.Authority.Game; int n = (int)Film.N("revelation", 0f);
+        if (_robotsA > 0f)
+        {
+            if (Heure < _robotsA) return true;
+            _robotsA = -1f; _agi = Heure; C.botsForOtherSeats = true; typeof(LocalGameController).GetMethod("RunBots", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(C, null); C.SelectSeat(C.Seat); return true;
+        }
         if (Film.N("prison", 0f) > 0f && !_enferme && Phase == FlowPhase.Place && Vue.flow.grid.placeId == ArcanaGame.PrisonPlace)
         {
             _enferme = true; _agi = Heure; Dit("la table m'enferme");
             foreach (int p in C.Authority.Players) C.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.PlaceVote, C.Seat)); C.SelectSeat(C.Seat); return true;
+        }
+        if (_lieu != "" && Phase == FlowPhase.Place && Vue.flow.grid.placeId == _lieu)
+        {
+            int choix = _lieu == "sacre" ? (C.Seat + 1) % g.Run.Party.Count : 1; _agi = Heure;
+            if (_lieu == "sacre") { C.botsForOtherSeats = false; _robotsA = Heure + 10f; }   // le couronné prend dix secondes pour choisir sa carte, comme un vrai joueur : l'écran de ceux qui attendent
+            _lieu = ""; Dit("la table choisit « " + Vue.flow.grid.options[choix] + " »");
+            foreach (int q in C.Authority.Players.OrderBy(x => x == C.Seat)) C.SubmitAs(PlayerIntent.Flow(q, Deck.Rules.Flow.IntentKind.PlaceVote, choix)); C.SelectSeat(C.Seat); return true;
+        }
+        if (Film.N("tribunal", 0f) > 0f && !_juge && Phase == FlowPhase.Tribunal)
+        {
+            // les robots ont peut-être déjà voté : le tribunal se rouvre, et tous votent d'un coup, avant qu'un robot ne parle
+            C.botsForOtherSeats = false; typeof(ArcanaGame).GetMethod("StartTribunal", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(g, null);
+            _juge = true; _agi = Heure; int p = g.Run.Possessed, vise = Film.N("tribunal", 0f) < 2f ? p : C.Seat != p ? C.Seat : (p + 1) % g.Run.Party.Count;
+            int voix = C.Authority.Players.ToList().Count(q => C.SubmitAs(PlayerIntent.Flow(q, Deck.Rules.Flow.IntentKind.Accuse, q == vise ? (q + 1) % g.Run.Party.Count : vise)));
+            C.botsForOtherSeats = true; C.SelectSeat(C.Seat); Dit("la table désigne (" + voix + " voix) le siège " + vise + (vise == C.Seat ? " (moi)" : "") + ", " + (vise == p ? "le possédé" : "un innocent"));
+            _finales++; _finaleJusqu = Heure + 26f; _finaleA = Heure; return true;   // la suite image par image : le film, le compte rendu, le nouvel hôte
         }
         if (n > 0 && Combat && !_revele && Vue.flow.combat.round >= 2)
         {

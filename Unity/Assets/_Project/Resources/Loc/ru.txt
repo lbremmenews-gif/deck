@@ -1858,7 +1858,7 @@ Un ange majeur	Старший ангел
 Le possédé avait lâché ici un ange majeur.	Одержимый выпустил здесь старшего ангела.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Подзорная труба на краю облака, у ног сундук. Выбор один.
 Regarder : un fait vrai sur la Porte, dit à tous	Посмотреть: верный факт о Двери, сообщённый всем
-Fouiller : un paquet de cartes pour chacun	Обыскать: каждому по пачке карт
+Fouiller : une carte pour chacun, au choix	Обыскать: каждому по карте на выбор
 Le Sacre	Коронация
 Le Bras droit	Правая рука
 La cloche sonne dans le vide. Rien ne bouge.	Колокол звонит в пустоту. Ничто не движется.
@@ -1937,7 +1937,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	У него было время
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	Только для тебя: до Двери {0}. Скажи столу, что хочешь.
 {0} annonce : la Porte est à {1}.	{0} объявляет: до Двери {1}.
 Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Эта клетка была с подвохом: Дверь перескочила в другое место. Прежние объявления больше ничего не стоят. {0}
-Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	Корона одна. Кто её наденет, получит {0} макс. ОЗ, полное лечение, улучшенные карты ({1}) и пачку карт.
+Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte.	Корона одна. Кто её наденет, получит {0} макс. ОЗ, полное лечение, улучшенные карты ({1}) и новую карту.
 Le bras de {0}	Рука: {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Плаха. Отдавший руку остаётся без энергии через ход. Взамен каждый получает реликвию и улучшенные карты: {0}.
 La cloche sonne : la Porte a bougé de {0} cases.	Колокол звонит: Дверь сдвинулась на {0} [клетку|клетки|клеток].
@@ -1952,7 +1952,7 @@ Les Autels : Melchisedec a {0} % de PV en plus.	Алтари: у Melchisedec н�
  et la Nuit : Melchisedec a {0} % de PV en plus.	 и Ночь: у Melchisedec на {0} % больше ОЗ.
 La Nuit : Melchisedec a {0} % de PV en plus.	Ночь: у Melchisedec на {0} % больше ОЗ.
  : Melchisedec a {0} % de PV en plus.	: у Melchisedec на {0} % больше ОЗ.
-{0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} надевает корону: +{1} макс. ОЗ, полное лечение и пачка карт.
+{0} porte la couronne : +{1} PV max, un soin complet et une nouvelle carte.	{0} надевает корону: +{1} макс. ОЗ, полное лечение и новая карта.
 La table fouille la malle : une carte pour chacun, au choix.	Стол обыскивает сундук: каждому по карте на выбор.
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0} отдаёт руку: через ход не будет энергии. Скрытая клетка отращивает руки.
 Chacun paie {0} pièces. Les anges s'écartent.	Каждый платит {0} [монету|монеты|монет]. Ангелы расступаются.
@@ -3908,7 +3908,7 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 La Porte de l'étage, gardée par un sous-boss.	Дверь этажа, которую охраняет мини-босс.
 La dernière Porte : Melchisedec et le combat final.	Последняя Дверь: Melchisedec и финальный бой.
 La table est partie d'ici.	Отсюда стол отправился в путь.
-Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Бой с ангелами. После победы каждый выбирает набор карт.
+Un combat contre des anges. Après la victoire, chacun choisit une carte.	Бой с ангелами. После победы каждый выбирает карту.
 Un combat plus dur, mieux payé.	Бой потяжелее, и платят лучше.
 Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	Встреча: выбор голосованием или мини-игра для всего стола.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Сражаться не с кем. Каждый улучшает полученную карту или теряет начальную.
@@ -4293,7 +4293,7 @@ Il n'a plus d'énergie un tour sur deux	Без энергии через ход
 Porte le fardeau : {0} cartes mortes dans son jeu.	Берёт бремя. Мёртвых карт в колоду: {0}.
 Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et {0} cartes améliorées.	Колода, чистая тряпица. В обмен на руку каждый получает реликвию, улучшенных карт: {0}.
 {0} cartes mortes dans son jeu	Мёртвых карт в колоде: {0}
-Il gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes	Получает {0} макс. ОЗ, полное лечение, набор карт и улучшения, карт: {1}
+Il gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte	Получает {0} макс. ОЗ, полное лечение, новую карту и улучшения, карт: {1}
 
 # CombatScreen.MapV2.cs
 Carte du chapitre (C)	Карта главы (C)

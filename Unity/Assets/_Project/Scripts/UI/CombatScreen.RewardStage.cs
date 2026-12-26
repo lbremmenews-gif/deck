@@ -39,15 +39,26 @@ namespace Deck.UI
             g.raycastTarget = false;
         }
 
-        /// <summary>Mon choix est fait : le bilan du combat, les fioles trouvées, ce que j'ai pris, et l'attente des autres.</summary>
+        /// <summary>Mon choix est fait : le bilan du combat (après un combat), les fioles trouvées, ce que j'ai pris, et l'attente des autres.</summary>
         private void DrawRewardDone(F.FlowView f, F.RewardV r)
         {
-            float y = DrawRecap(f);
+            float y = r.fight ? DrawRecap(f) : DrawChoosing(f);
             if (_fiolesFound.Count > 0) { DrawFiolesFound(f, y + 58f); y += 84f; }
             DrawRewardTaken(r, y + 64f);
-            TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 30, WsGold, true);
+            // au Sacre, je n'ai rien eu à choisir : dire qui l'on attend, pas « Choix fait »
+            TextMeshProUGUI w = Txt(_phase, _rewardMine ? "Choix fait. En attente des autres…" : WaitFor(f), 30, WsGold, true);
             Place(w.rectTransform, 960, y + 128f, 1200, 60);
             WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
+        }
+
+        /// <summary>Aucun combat à raconter (la Longue-Vue, le Sacre, une Révélation) : à la place des affiches, les cartes de ceux qui choisissent encore. Rend leur bord bas.</summary>
+        private float DrawChoosing(F.FlowView f)
+        {
+            const float w = 230f, h = w * 1.5625f, cy = 440f;
+            List<F.SeatV> late = f.seats.Where(s => !s.ready && s.player != _v.playerId).ToList();
+            for (int i = 0; i < late.Count; i++)
+                BigCard(_phase, FlipNamed(ClassOf(f, late[i].player)), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 960f + (i - (late.Count - 1) * 0.5f) * (w + 70f), cy, w, h, 0f);
+            return cy + h * 0.5f;
         }
 
         /// <summary>Le récapitulatif du combat (le même pour tous) : une affiche par héros, dégâts qui comptent jusqu'à leur valeur. Rend son bord bas.</summary>

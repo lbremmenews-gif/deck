@@ -1851,7 +1851,7 @@ Un ange majeur	Un angelo maggiore
 Le possédé avait lâché ici un ange majeur.	Il posseduto aveva scatenato qui un angelo maggiore.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Un cannocchiale sul bordo della nuvola, un baule ai suoi piedi. Una scelta sola.
 Regarder : un fait vrai sur la Porte, dit à tous	Guardare: un fatto vero sulla Porta, detto a tutti
-Fouiller : un paquet de cartes pour chacun	Frugare: un pacchetto di carte per ognuno
+Fouiller : une carte pour chacun, au choix	Frugare: una carta per ognuno, a scelta
 Le Sacre	L'Incoronazione
 Le Bras droit	Il Braccio Destro
 La cloche sonne dans le vide. Rien ne bouge.	La campana suona a vuoto. Niente si muove.
@@ -1931,7 +1931,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	Ha avuto il tempo di prepararsi
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	Solo per te: la Porta è a {0}. Di' quel che vuoi al tavolo.
 {0} annonce : la Porte est à {1}.	{0} annuncia: la Porta è a {1}.
 Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Questa casella era truccata: la Porta è saltata altrove. Gli annunci di prima non valgono più nulla. {0}
-Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	Una corona sola. Chi la porta ottiene {0} PV max, una cura completa, {1} carte migliorate e un pacchetto di carte.
+Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte.	Una corona sola. Chi la porta ottiene {0} PV max, una cura completa, {1} carte migliorate e una nuova carta.
 Le bras de {0}	Il braccio di {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Un ceppo. Chi dà il braccio non ha più energia un turno su due. In cambio, ognuno riceve una reliquia e {0} carte migliorate.
 La cloche sonne : la Porte a bougé de {0} cases.	Suona la campana: la Porta si è spostata di {0} caselle.
@@ -1946,7 +1946,7 @@ Les Autels : Melchisedec a {0} % de PV en plus.	Gli Altari: Melchisedec ha il {0
  et la Nuit : Melchisedec a {0} % de PV en plus.	 e la Notte: Melchisedec ha il {0}% di PV in più.
 La Nuit : Melchisedec a {0} % de PV en plus.	La Notte: Melchisedec ha il {0}% di PV in più.
  : Melchisedec a {0} % de PV en plus.	: Melchisedec ha il {0}% di PV in più.
-{0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} porta la corona: +{1} PV max, una cura completa e un pacchetto di carte.
+{0} porte la couronne : +{1} PV max, un soin complet et une nouvelle carte.	{0} porta la corona: +{1} PV max, una cura completa e una nuova carta.
 La table fouille la malle : une carte pour chacun, au choix.	Il tavolo fruga nel baule: una carta per ognuno, a scelta.
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0} dà il suo braccio: non avrà più energia un turno su due. Una casella nascosta fa ricrescere le braccia.
 Chacun paie {0} pièces. Les anges s'écartent.	Ognuno paga {0} monete. Gli angeli si scostano.
@@ -3886,7 +3886,7 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 La Porte de l'étage, gardée par un sous-boss.	La Porta del piano, sorvegliata da un mini-boss.
 La dernière Porte : Melchisedec et le combat final.	L'ultima Porta: Melchisedec e il combattimento finale.
 La table est partie d'ici.	Il tavolo è partito da qui.
-Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Un combattimento contro degli angeli. Dopo la vittoria, ognuno sceglie un pacchetto di carte.
+Un combat contre des anges. Après la victoire, chacun choisit une carte.	Un combattimento contro degli angeli. Dopo la vittoria, ognuno sceglie una carta.
 Un combat plus dur, mieux payé.	Un combattimento più duro, meglio pagato.
 Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	Un incontro: una scelta da votare, o un minigioco per tutto il tavolo.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Niente da combattere. Ognuno migliora una carta vinta, o perde una carta iniziale.
@@ -4268,7 +4268,7 @@ L'un de vous donne son bras	Uno di voi dà il suo braccio
 Il n'a plus d'énergie un tour sur deux	Non ha più energia un turno su due
 Porte le fardeau : {0} cartes mortes dans son jeu.	Porta il fardello: {0} carte morte nel suo mazzo.
 Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et {0} cartes améliorées.	Un ceppo, un panno pulito. In cambio di un braccio, ognuno riceve una reliquia e {0} carte migliorate.
-Il gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes	Ottiene {0} PV max, una cura completa, {1} carte migliorate e un pacchetto di carte
+Il gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte	Ottiene {0} PV max, una cura completa, {1} carte migliorate e una nuova carta
 
 # CombatScreen.MapV2.cs
 Carte du chapitre (C)	Mappa del capitolo (C)

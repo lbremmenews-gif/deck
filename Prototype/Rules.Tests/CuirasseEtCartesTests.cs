@@ -140,13 +140,15 @@ namespace Deck.Rules.Tests
             g.Cat.Balance.PackEarly = early;
             var seen = new List<(int, int, int)>();
             int before = 0;
+            bool duel = false;
             FlowPhase last = g.Phase;
             GridFlowTests.Play(g, seed, null, x =>
             {
-                if (x.Phase == FlowPhase.Combat) before = x.Run.CombatRewards;
+                if (x.Phase == FlowPhase.Combat) { before = x.Run.CombatRewards; duel = x.InRevelation; }
                 if (x.Phase == FlowPhase.Reward && last == FlowPhase.Combat)
                 {
                     RewardV r = x.ViewFor(0).reward;
+                    Assert.Equal(!duel, r.fight);   // la feuille de Victoire ouvre la récompense d'un combat, et d'elle seule
                     seen.Add((before, r.packSize, r.packs.Count));
                 }
                 last = x.Phase;

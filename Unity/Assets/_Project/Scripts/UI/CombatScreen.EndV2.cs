@@ -21,6 +21,7 @@ namespace Deck.UI
         public event Action QuitToTitleRequested;
 
         private bool _rewardIntroDone;
+        private bool _rewardMine;   // j'ai eu une carte à choisir (au Sacre, seul le couronné choisit : les autres attendent)
         private float _rewardShownAt = -1f;
 
         private void TitleRibbon(string title, float cy, float w, float h, Color tint, Color text, float size)
@@ -51,7 +52,10 @@ namespace Deck.UI
         private void DrawRewardV2(PlayerView v, F.FlowView f)
         {
             F.RewardV r = f.reward;
-            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; _arrived.Clear(); TriReset(); Confetti(); }
+            if (!_rewardSeen) { _rewardSeen = true; _rewardMine = false; Sfx.Play("butin"); _rewardShownAt = -1f; _arrived.Clear(); TriReset(); Confetti(); }
+            if (!r.done) _rewardMine = true;
+            // la carte d'un lieu ou d'une Révélation : aucun combat à raconter, on choisit tout de suite (sinon revenait la feuille du combat d'avant)
+            if (!r.fight) _rewardIntroDone = true;
             if (!_rewardIntroDone && !r.done)
             {
                 // en mode enquête : le procès-verbal du combat et la piste glissée, à la place du simple ruban
@@ -68,7 +72,8 @@ namespace Deck.UI
             RewardStage(); // la scène sauge du compte rendu, qui reste ouverte (CombatScreen.RewardStage.cs)
             // pendant le choix, le ruban dit quoi faire (RewardRibbon) et le bilan des dégâts, déjà lu sur le procès-verbal, laisse la place aux
             // cartes ; il revient quand on attend les autres
-            if (r.done) TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
+            if (r.done && r.fight) TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
+            else if (r.done) SouvenirRibbon();
             RewardCoins(r.goldGained);
             if (_rewardShownAt < 0f) { _rewardShownAt = Now; if (r.goldGained > 0) FlyCoins(RsCoinX, RsCoinY, r.goldGained); }   // les pièces gagnées filent au compteur
 

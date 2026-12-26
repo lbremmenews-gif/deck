@@ -111,6 +111,7 @@ namespace Deck.Rules.Flow
         private int _abductChapter = -1;
         // souvenirs gagnés dans un choix personnel (Les Deux Casiers) : on ne montre pas qui choisit
         private bool _rewardHidden;
+        private bool _rewardFight;   // cette récompense suit un combat (RewardV.fight)
         private List<int> _eventCardsFor;           // l'événement offre un écran de souvenirs à ces joueurs seulement (null : à tous)
         // compte rendu
         private int _noticeId;
@@ -974,7 +975,7 @@ namespace Deck.Rules.Flow
             _treasureChest = k.Won && k.Encounter != null && k.Encounter.Chest;
             _treasureInsigne = k.Won && k.Encounter != null && k.Encounter.Insigne;
             _insigneNext = 0;
-            StartReward(wasBoss && !LastChapter, -1, null, false, true);
+            StartReward(wasBoss && !LastChapter, -1, null, false, true, true);
             Run.CombatRewards++;   // les premières récompenses sont des paquets, ensuite une carte (Balance.PackEarly)
         }
 
@@ -982,11 +983,13 @@ namespace Deck.Rules.Flow
 
         /// only : seuls ces joueurs choisissent un souvenir (un événement qui ne paie qu'eux) ; hidden : on ne montre pas qui choisit.
         /// packs : après un combat, des paquets de cartes (Run.PackOffers) ; sinon (événements) des souvenirs seuls, à ajouter ou à troquer.
-        private void StartReward(bool thenHotel, int tier = -1, List<int> only = null, bool hidden = false, bool packs = false)
+        /// fight : elle suit un combat, l'écran montre d'abord sa feuille de Victoire (RewardV.fight).
+        private void StartReward(bool thenHotel, int tier = -1, List<int> only = null, bool hidden = false, bool packs = false, bool fight = false)
         {
             Phase = FlowPhase.Reward;
             _thenHotel = thenHotel;
             _rewardHidden = hidden;
+            _rewardFight = fight;
             _offers = new List<ArcanaCard>[N];
             _packs = new List<CardPack>[N];
             _packTook = new string[N];
@@ -2081,6 +2084,7 @@ namespace Deck.Rules.Flow
                 v.reward.selfBled.AddRange(_lastBled); v.reward.bledBack.AddRange(_lastBack);
                 v.reward.recap.AddRange(_lastRecap);
                 v.reward.hidden = _rewardHidden;
+                v.reward.fight = _rewardFight;
                 if (seat < _packTook.Length) { v.reward.took = _packTook[seat] ?? ""; if (_packGone[seat] != null) v.reward.gone.AddRange(_packGone[seat]); }
                 if (!v.reward.done && seat < _packs.Length && _packs[seat] != null)
                 {

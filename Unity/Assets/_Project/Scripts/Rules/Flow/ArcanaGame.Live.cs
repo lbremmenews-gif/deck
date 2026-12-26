@@ -296,7 +296,7 @@ namespace Deck.Rules.Flow
             // les cartes améliorées se lisent ensuite, dans leur propre message (ArcanaGame.Changes.cs)
             if (changes.Count > 0) ChangesNotice(LiveTitle(id), "Voici les cartes améliorées.", changes);
             if (chest) { _treasureChest = true; if (StartTreasure()) return true; }
-            if (crowned >= 0) { StartReward(false, 1, new List<int> { crowned }, false, true); return true; }   // son paquet de cartes, comme au vote
+            if (crowned >= 0) { StartReward(false, 1, new List<int> { crowned }, false, true); return true; }   // la carte qu'il choisit, comme au vote
             GridOrMapResume();
             return true;
         }
@@ -900,7 +900,7 @@ namespace Deck.Rules.Flow
         private int SacreEnd(LiveResult r, List<string> lines, List<TileV> tiles, List<DeckChangeV> changes)
         {
             int win = Math.Min(N - 1, r.N & 7), bear = r.N >> 3 & 7; Crown(win, changes);
-            lines.Add(NameOf(win) + " porte la couronne : +" + SacreMaxHp + " PV max, un soin complet et un paquet de cartes.");
+            lines.Add(NameOf(win) + " porte la couronne : +" + SacreMaxHp + " PV max, un soin complet et une nouvelle carte.");
             tiles.Add(PictureTile("mini_sacre_couronne", "La couronne", NameOf(win), "+" + SacreMaxHp + " PV max, un soin complet et " + SacreUpgrades + " cartes améliorées."));
             if (bear < N && bear != win)
             {

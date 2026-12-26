@@ -555,7 +555,7 @@ namespace Deck.Rules.Flow
                     else if (Grid.Quest == null && TresorOdds > 0 && Rng.Next(TresorOdds) == 0 && TreasureMap()) EventsChosen++;
                     else if (Rng.Next(BrokenBreadOdds) == 0) { BrokenBread(); EventsChosen++; }
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.",
-                        new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
+                        new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : une carte pour chacun, au choix" });
                     else StartEvent(false);
                     break;
                 case CaseKind.Secret: StartEvent(true); break;
@@ -573,7 +573,7 @@ namespace Deck.Rules.Flow
                         if (LiveOn && Array.IndexOf(LiveGame.Drafts, "sacre") < 0 && LivePlayed.All(k => k.Key != "sacre")) { StartLive("sacre"); break; }
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add(NameOf(i));
-                        StartPlace("sacre", "Le Sacre", "Une seule couronne. Celui qui la porte gagne " + SacreMaxHp + " PV max, un soin complet, " + SacreUpgrades + " cartes améliorées et un paquet de cartes.", opts);
+                        StartPlace("sacre", "Le Sacre", "Une seule couronne. Celui qui la porte gagne " + SacreMaxHp + " PV max, un soin complet, " + SacreUpgrades + " cartes améliorées et une nouvelle carte.", opts);
                         break;
                     }
                 case CaseKind.Bras:
@@ -741,7 +741,7 @@ namespace Deck.Rules.Flow
             Narrate("lieu_" + id);
         }
 
-        /// La couronne du Sacre : des PV max, un soin complet, des cartes améliorées. Son paquet de cartes vient ensuite (StartReward).
+        /// La couronne du Sacre : des PV max, un soin complet, des cartes améliorées. La carte qu'il choisit vient ensuite (StartReward).
         private void Crown(int seat, List<DeckChangeV> changes)
         {
             HeroLoadout l = Run.Party[seat]; l.MaxHp = Run.MaxHpOf(seat) + SacreMaxHp; l.Hp = l.MaxHp; UpgradeSome(seat, SacreUpgrades, changes);
@@ -771,7 +771,7 @@ namespace Deck.Rules.Flow
                     {
                         var changes = new List<DeckChangeV>(); Crown(win, changes);
                         Say("lieu", "Le Sacre", 0, -1, "sacre"); Narrate("sacre");
-                        ChangesNotice("Le Sacre", NameOf(win) + " porte la couronne : +" + SacreMaxHp + " PV max, un soin complet et un paquet de cartes.", changes);
+                        ChangesNotice("Le Sacre", NameOf(win) + " porte la couronne : +" + SacreMaxHp + " PV max, un soin complet et une nouvelle carte.", changes);
                         StartReward(false, 1, new List<int> { win }, false, true);
                         break;
                     }

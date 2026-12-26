@@ -713,6 +713,7 @@ namespace Deck.UI
         private void ClearNotice()
         {
             if (_noticeLayer != null) UiKit.Clear(_noticeLayer);
+            InkAfterPage();
             _noticeShownId = -1;
             DebugNoticeSceneId = ""; // l'avis refermé ne laisse pas son lieu aux essais
         }

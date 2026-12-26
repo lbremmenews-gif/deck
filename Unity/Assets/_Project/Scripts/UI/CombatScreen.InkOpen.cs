@@ -71,6 +71,13 @@ namespace Deck.UI
             TickInkOpen(Now);
         }
 
+        /// <summary>La page lue avant le combat se referme : l'encre prend sa place dans l'image même (le combat se voyait un instant entre les deux).</summary>
+        private void InkAfterPage()
+        {
+            if (!DebugInkUnderPage || Now - _inkOpenAt >= InkOpenHole) return;
+            _inkUnderPage = false; _inkOpenCg.alpha = 1f;
+        }
+
         private void InkOpenFill(Rect uv, Texture tex, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
         {
             RectTransform rt = UiKit.Rect("Encre autour", _inkOpenBlot);

@@ -25,7 +25,8 @@ namespace Deck.UI
 
         /// <summary>Le film de la Délivrance dure 10,8 s : le décompte de la boule de voyance attend (comme pour l'intro).</summary>
         public const float DeliveranceBallHold = 12f;
-        private bool _possessionAfterFilm, _possessionAfterTrophy;
+        /// <summary>Melchisedec a changé d'hôte : sa cinématique attend son tour (NewHostTurn).</summary>
+        private bool _newHostWaits;
 
         /// <summary>Pour les essais : films de la Délivrance lancés sur cet écran, et le nom du dernier.</summary>
         public int DebugDeliveranceFilms { get; private set; }
@@ -39,8 +40,7 @@ namespace Deck.UI
             _introFilmDone = false;
             DebugIntroBeforePossession = false;
             _fusionFilmDone = false;
-            _possessionAfterFilm = false;
-            _possessionAfterTrophy = false;
+            _newHostWaits = false;
             FilmPlayer.Stop();
         }
 
@@ -109,7 +109,7 @@ namespace Deck.UI
         /// Le possédé est démasqué au tribunal ou au Jugement (ligne publique « film_delivrance » des règles, siège du délivré) :
         /// son film (une version par table et par démasqué) part avant que l'écran de combat lise les mêmes lignes, si bien que leurs
         /// bruitages se taisent et que le compte rendu se dessine dessous. Le film ne montre jamais le nouvel hôte ; sa cinématique
-        /// de possession attend la fin du film. Rien sans fichier, ni pendant les essais (FilmPlayer.Enabled).
+        /// de possession vient après le film et le compte rendu (NewHostTurn). Rien sans fichier, ni pendant les essais (FilmPlayer.Enabled).
         /// </summary>
         private void DeliveranceFilm(PlayerView v, IReadOnlyList<EventLine> fresh)
         {
@@ -118,7 +118,7 @@ namespace Deck.UI
             if (l == null) return;
             string freed = TableClass(v, l.targetId);
             string name = freed != null ? FilmNames.Delivrance(TableClasses(v), freed) : null;
-            if (name == null || !FilmPlayer.Play(name, AfterDeliveranceFilm)) return;
+            if (name == null || !FilmPlayer.Play(name, Redraw)) return;
             DebugDeliveranceFilms++;
             DebugDeliveranceFilm = name;
             ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + DeliveranceBallHold);
@@ -141,7 +141,7 @@ namespace Deck.UI
                 name = hero != null ? FilmNames.PacteSigne(hero) : null;
             }
             else if (fresh.Any(x => x.kind == Deck.Rules.Flow.ArcanaGame.PactFilm)) name = FilmNames.Pacte(TableClasses(v));
-            if (name == null || !FilmPlayer.Play(name, AfterDeliveranceFilm)) return;
+            if (name == null || !FilmPlayer.Play(name, Redraw)) return;
             DebugPactFilms++;
             DebugPactFilm = name;
             ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + PactBallHold);
@@ -183,12 +183,19 @@ namespace Deck.UI
         private static bool DeliveranceFilmOn => FilmPlayer.Playing
             && (FilmPlayer.Current.StartsWith("delivrance_", StringComparison.Ordinal) || FilmPlayer.Current.StartsWith("pacte_", StringComparison.Ordinal));
 
-        private void AfterDeliveranceFilm()
+        /// <summary>
+        /// Une chose à la fois : le film de la Délivrance ou le trophée de la Révélation, puis la page qui raconte ce qui vient d'arriver, et quand on l'a
+        /// lue, la cinématique du nouvel hôte. Avant (parties jouées comme un joueur, 26 décembre), elle couvrait la page, qui revenait après elle.
+        /// À la fin de l'image : elle part dans celle même où la page se ferme (l'écran du dessous se voyait un instant).
+        /// </summary>
+        private void NewHostTurn()
         {
-            bool replay = _possessionAfterFilm;
-            _possessionAfterFilm = false;
-            if (replay) PossessionCinematic(_view);
-            Redraw();
+            if (_newHostWaits && !DeliveranceFilmOn && (_combat == null || !(_combat.TrophyOpen || _combat.PageOpen)))
+            {
+                _newHostWaits = false;
+                PossessionCinematic(_view);
+            }
+            if (_combat != null) _combat.HostWaits = _newHostWaits || CinematicPlaying;
         }
 
         /// <summary>Les classes des quatre sièges de la table (robots compris).</summary>

@@ -1852,7 +1852,7 @@ Un ange majeur	Un ángel mayor
 Le possédé avait lâché ici un ange majeur.	El poseído había soltado aquí un ángel mayor.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Un catalejo al borde de la nube, un baúl a sus pies. Una sola elección.
 Regarder : un fait vrai sur la Porte, dit à tous	Mirar: un hecho verdadero sobre la Puerta, dicho a todos
-Fouiller : un paquet de cartes pour chacun	Registrar: un paquete de cartas para cada uno
+Fouiller : une carte pour chacun, au choix	Registrar: una carta para cada uno, a elegir
 Le Sacre	La Coronación
 Le Bras droit	El Brazo Derecho
 La cloche sonne dans le vide. Rien ne bouge.	La campana suena en el vacío. Nada se mueve.
@@ -1932,7 +1932,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	Ha tenido tiempo de prepararse:
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	Solo para ti: la Puerta está a {0}. Di lo que quieras a la mesa.
 {0} annonce : la Porte est à {1}.	{0} anuncia: la Puerta está a {1}.
 Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	Esta casilla estaba trucada: la Puerta ha saltado a otra parte. Los anuncios anteriores ya no valen nada. {0}
-Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	Una sola corona. Quien la lleva gana {0} PV máx., una cura completa, {1} cartas mejoradas y un paquete de cartas.
+Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte.	Una sola corona. Quien la lleva gana {0} PV máx., una cura completa, {1} cartas mejoradas y una carta nueva.
 Le bras de {0}	El brazo de {0}
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	Un tajo. Quien da su brazo se queda sin energía un turno de cada dos. A cambio, cada uno recibe una reliquia y {0} cartas mejoradas.
 La cloche sonne : la Porte a bougé de {0} cases.	Suena la campana: la Puerta se ha movido {0} casillas.
@@ -1947,7 +1947,7 @@ Les Autels : Melchisedec a {0} % de PV en plus.	Los Altares: Melchisedec tiene u
  et la Nuit : Melchisedec a {0} % de PV en plus.	 y la Noche: Melchisedec tiene un {0} % más de PV.
 La Nuit : Melchisedec a {0} % de PV en plus.	La Noche: Melchisedec tiene un {0} % más de PV.
  : Melchisedec a {0} % de PV en plus.	: Melchisedec tiene un {0} % más de PV.
-{0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} lleva la corona: +{1} PV máx., una cura completa y un paquete de cartas.
+{0} porte la couronne : +{1} PV max, un soin complet et une nouvelle carte.	{0} lleva la corona: +{1} PV máx., una cura completa y una carta nueva.
 La table fouille la malle : une carte pour chacun, au choix.	La mesa registra el baúl: una carta para cada uno, a elegir.
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0} da su brazo: se quedará sin energía un turno de cada dos. Una casilla oculta hace crecer los brazos.
 Chacun paie {0} pièces. Les anges s'écartent.	Cada uno paga {0} monedas. Los ángeles se apartan.
@@ -3888,7 +3888,7 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 La Porte de l'étage, gardée par un sous-boss.	La Puerta del piso, guardada por un miniboss.
 La dernière Porte : Melchisedec et le combat final.	La última Puerta: Melchisedec y el combate final.
 La table est partie d'ici.	La mesa salió de aquí.
-Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	Un combate contra ángeles. Tras la victoria, cada uno elige un paquete de cartas.
+Un combat contre des anges. Après la victoire, chacun choisit une carte.	Un combate contra ángeles. Tras la victoria, cada uno elige una carta.
 Un combat plus dur, mieux payé.	Un combate más duro, mejor pagado.
 Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	Un encuentro: una elección por votar, o un minijuego para toda la mesa.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Nada que combatir. Cada uno mejora una carta ganada, o pierde una carta inicial.
@@ -4271,7 +4271,7 @@ L'un de vous donne son bras	Uno de vosotros da su brazo
 Il n'a plus d'énergie un tour sur deux	Se queda sin energía un turno de cada dos
 Porte le fardeau : {0} cartes mortes dans son jeu.	Carga con el fardo: {0} cartas muertas en su mazo.
 Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et {0} cartes améliorées.	Un tajo, un paño limpio. A cambio de un brazo, cada uno recibe una reliquia y {0} cartas mejoradas.
-Il gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes	Gana {0} PV máx., una cura completa, {1} cartas mejoradas y un paquete de cartas
+Il gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte	Gana {0} PV máx., una cura completa, {1} cartas mejoradas y una carta nueva
 
 # CombatScreen.MapV2.cs
 Carte du chapitre (C)	Mapa del capítulo (C)

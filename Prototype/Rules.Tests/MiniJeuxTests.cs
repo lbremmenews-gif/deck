@@ -1802,7 +1802,7 @@ namespace Deck.Rules.Tests
                 NoticeV note = g.ViewFor(0).notice; string name = g.ViewFor(0).seats[win].name; Assert.StartsWith(name + " porte la couronne", note.lines[0]); Assert.Equal(bear == 4 ? 1 : 2, note.lines.Count); Assert.Equal(bear == 4 ? 2 : 3, note.tiles.Count);
                 Assert.All(note.tiles, t => { Assert.True(t.big.Length <= ArcanaGame.TileBigMax, t.big); Assert.True(t.text.Length <= ArcanaGame.TileTextMax, t.text); }); Assert.All(note.lines, t => Assert.True(t.Length <= 105, t));
                 Assert.Equal("5 rubans tirés, et " + (fell == 0 ? "personne n'est tombé." : fell == 1 ? "1 chute." : "2 chutes."), note.tiles.Last().text);
-                NoticeV up = g.ViewFor(0).upgrades.Single(x => x.title == note.title); Assert.Equal(new[] { win, win }, up.changes.Select(c => c.player)); Assert.Equal(FlowPhase.Reward, g.Phase);   // ses deux cartes améliorées se voient, puis son paquet
+                NoticeV up = g.ViewFor(0).upgrades.Single(x => x.title == note.title); Assert.Equal(new[] { win, win }, up.changes.Select(c => c.player)); Assert.Equal((FlowPhase.Reward, false), (g.Phase, g.ViewFor(0).reward.fight));   // ses deux cartes améliorées se voient, puis la carte qu'il choisit
             }
         }
 

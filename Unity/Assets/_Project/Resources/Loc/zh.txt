@@ -1847,7 +1847,7 @@ Un ange majeur	一位大天使
 Le possédé avait lâché ici un ange majeur.	附身者在这里放出了一位大天使。
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	云边一架望远镜，脚下一只箱子。只能选一个。
 Regarder : un fait vrai sur la Porte, dit à tous	观察：关于门的一条真相，告诉所有人
-Fouiller : un paquet de cartes pour chacun	翻找：每人一包牌
+Fouiller : une carte pour chacun, au choix	翻找：每人自选一张牌
 Le Sacre	加冕
 Le Bras droit	左膀右臂
 La cloche sonne dans le vide. Rien ne bouge.	钟声在虚空中响起。什么都没动。
@@ -1926,7 +1926,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	他有时间准备：生命+{0}
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	只有你知道：门距此{0}。想跟全桌说什么随你。
 {0} annonce : la Porte est à {1}.	{0}宣布：门距此{1}。
 Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	这一格被动了手脚：门跳到了别处。之前的报数全部作废。{0}
-Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	只有一顶王冠。戴上它的人获得{0}点最大生命、完全治疗、{1}张已升级的牌和一包牌。
+Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte.	只有一顶王冠。戴上它的人获得{0}点最大生命、完全治疗、{1}张已升级的牌和一张新牌。
 Le bras de {0}	{0}的手臂
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	一块砧木。献出手臂的人每隔一回合就没有能量。作为交换，每人获得一件遗物和{0}张已升级的牌。
 La cloche sonne : la Porte a bougé de {0} cases.	钟声响起：门移动了{0}格。
@@ -1941,7 +1941,7 @@ Les Autels : Melchisedec a {0} % de PV en plus.	祭坛：Melchisedec生命增加
  et la Nuit : Melchisedec a {0} % de PV en plus.	与黑夜：Melchisedec生命增加{0}%。
 La Nuit : Melchisedec a {0} % de PV en plus.	黑夜：Melchisedec生命增加{0}%。
  : Melchisedec a {0} % de PV en plus.	：Melchisedec生命增加{0}%。
-{0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0}戴上王冠：最大生命+{1}，完全治疗，以及一包牌。
+{0} porte la couronne : +{1} PV max, un soin complet et une nouvelle carte.	{0}戴上王冠：最大生命+{1}，完全治疗，以及一张新牌。
 La table fouille la malle : une carte pour chacun, au choix.	全桌翻找箱子：每人自选一张牌。
 {0} donne son bras : il n'aura plus d'énergie un tour sur deux. Une case cachée fait repousser les bras.	{0}献出了手臂：每隔一回合没有能量。有个隐藏格子能让手臂长回来。
 Chacun paie {0} pièces. Les anges s'écartent.	每人支付{0}枚金币。天使们让开了。
@@ -3880,7 +3880,7 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 La Porte de l'étage, gardée par un sous-boss.	本层之门，由一名小头目把守。
 La dernière Porte : Melchisedec et le combat final.	最后一扇门：Melchisedec与最终战。
 La table est partie d'ici.	全桌从这里出发。
-Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	与天使战斗。胜利后，每人选择一包牌。
+Un combat contre des anges. Après la victoire, chacun choisit une carte.	与天使战斗。胜利后，每人选择一张牌。
 Un combat plus dur, mieux payé.	更难的战斗，报酬也更高。
 Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	一次遭遇：一个需要投票的选择，或者一个全桌一起玩的小游戏。
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	没有战斗。每人升级一张赢得的牌，或失去一张初始牌。
@@ -4261,7 +4261,7 @@ L'un de vous donne son bras	你们中的一位献出手臂
 Il n'a plus d'énergie un tour sur deux	每隔一回合没有能量
 Porte le fardeau : {0} cartes mortes dans son jeu.	背起重担：牌组中加入{0}张死牌。
 Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et {0} cartes améliorées.	一块砧板，一块干净的布。用一只手臂，换取每人一件遗物和{0}张升级的牌。
-Il gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes	他获得{0}点生命上限、完全治疗、{1}张升级的牌和一包牌
+Il gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte	他获得{0}点生命上限、完全治疗、{1}张升级的牌和一张新牌
 
 # CombatScreen.MapV2.cs
 Carte du chapitre (C)	本章地图（C）

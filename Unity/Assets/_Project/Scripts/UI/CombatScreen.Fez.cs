@@ -375,7 +375,16 @@ namespace Deck.UI
 
         /// <summary>Au combat final, la note d'entrée du Fez (comme celles des sceaux) : une bande de papier sous la barre du haut.</summary>
         private readonly Queue<string> _entryNotes = new Queue<string>();
-        private bool NoticeOpen => _noticeLayer != null && _noticeLayer.childCount > 0;
+        private bool NoticeOpen
+        {
+            get
+            {
+                // une page qu'on vient de refermer garde ses enfants, éteints, jusqu'à la fin de l'image (UiKit.Clear)
+                if (_noticeLayer != null)
+                    for (int i = 0; i < _noticeLayer.childCount; i++) if (_noticeLayer.GetChild(i).gameObject.activeSelf) return true;
+                return false;
+            }
+        }
 
         /// <summary>Notes d'entrée du combat final (Fez, sceaux) : une à la fois, et seulement quand aucun compte rendu n'est ouvert.</summary>
         private void ShowFezNote(string text) { if (!string.IsNullOrEmpty(text)) _entryNotes.Enqueue(text); }

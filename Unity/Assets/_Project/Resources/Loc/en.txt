@@ -2212,7 +2212,7 @@ Le possédé avait lâché ici un ange majeur.	The Possessed had released a majo
 La Longue-Vue	The Spyglass
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	A spyglass on the edge of the cloud, a trunk at its feet. A single choice.
 Regarder : un fait vrai sur la Porte, dit à tous	Look: a true fact about the Door, told to all
-Fouiller : un paquet de cartes pour chacun	Rummage: a pack of cards each
+Fouiller : une carte pour chacun, au choix	Rummage: everyone picks a card
 Le Sacre	The Crowning
 Le Bras droit	The Right Arm
 La cloche sonne dans le vide. Rien ne bouge.	The bell rings into the void. Nothing moves.
@@ -2297,7 +2297,7 @@ Il a eu le temps de se préparer : +{0} % de PV.	He had time to prepare: +{0}% H
 Pour toi seul : la Porte est à {0}. Dis ce que tu veux à la table.	For you alone: the Door is {0} away. Tell the table whatever you want.
 {0} annonce : la Porte est à {1}.	{0} announces: the Door is {1} away.
 Cette case était faussée : la Porte a sauté ailleurs. Les annonces d'avant ne valent plus rien. {0}	This tile was rigged: the Door jumped elsewhere. The earlier announcements are worthless now. {0}
-Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes.	A single crown. Whoever wears it gains {0} max HP, a full heal, {1} upgraded cards and a pack of cards.
+Une seule couronne. Celui qui la porte gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte.	A single crown. Whoever wears it gains {0} max HP, a full heal, {1} upgraded cards and a new card.
 Le bras de {0}	{0}'s arm
 Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En échange, chacun reçoit une relique et {0} cartes améliorées.	A chopping block. Whoever gives their arm has no energy every other turn. In exchange, everyone receives a relic and {0} upgraded cards.
 La cloche sonne : la Porte a bougé de {0} cases.	The bell rings: the Door has moved {0} tiles.
@@ -2314,7 +2314,7 @@ Les Autels : Melchisedec a {0} % de PV en plus.	The Altars: Melchisedec has {0}%
 La Nuit : Melchisedec a {0} % de PV en plus.	The Night: Melchisedec has {0}% more HP.
  : Melchisedec a {0} % de PV en plus.	: Melchisedec has {0}% more HP.
 Égalité. Le Chef tranche : {0}.	A tie. The Chief decides: {0}.
-{0} porte la couronne : +{1} PV max, un soin complet et un paquet de cartes.	{0} wears the crown: +{1} max HP, a full heal and a pack of cards.
+{0} porte la couronne : +{1} PV max, un soin complet et une nouvelle carte.	{0} wears the crown: +{1} max HP, a full heal and a new card.
 La table fouille la malle : un paquet de cartes pour chacun.	The table rummages through the trunk: a pack of cards each.
 La table fouille la malle : une carte pour chacun, au choix.	The table rummages through the trunk: everyone picks a card.
 {0} donne son bras.	{0} gives their arm.
@@ -4658,7 +4658,7 @@ Un combat dur. Une fois vaincu, le Gardien dit la vraie distance jusqu'à la Por
 La Porte de l'étage, gardée par un sous-boss.	The floor's Door, guarded by a sub-boss.
 La dernière Porte : Melchisedec et le combat final.	The last Door: Melchisedec and the final combat.
 La table est partie d'ici.	The table left from here.
-Un combat contre des anges. Après la victoire, chacun choisit un paquet de cartes.	A combat against angels. After the victory, everyone chooses a pack of cards.
+Un combat contre des anges. Après la victoire, chacun choisit une carte.	A combat against angels. After the victory, everyone chooses a card.
 Un combat plus dur, mieux payé.	A harder combat, better paid.
 Une rencontre : un choix à voter, ou un mini-jeu pour toute la table.	An encounter: a choice to vote on, or a mini-game for the whole table.
 Rien à combattre. Chacun améliore une carte gagnée, ou perd une carte de départ.	Nothing to fight. Everyone upgrades a won card, or loses a starting card.
@@ -5098,7 +5098,7 @@ Il n'a plus d'énergie un tour sur deux	They have no energy every other turn
 Porte le fardeau : {0} cartes mortes dans son jeu.	Carries the burden: {0} dead cards in their deck.
 Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et {0} cartes améliorées.	A chopping block, a clean cloth. In exchange for an arm, everyone receives a relic and {0} upgraded cards.
 {0} cartes mortes dans son jeu	{0} dead cards in their deck
-Il gagne {0} PV max, un soin complet, {1} cartes améliorées et un paquet de cartes	They gain {0} max HP, a full heal, {1} upgraded cards and a pack of cards
+Il gagne {0} PV max, un soin complet, {1} cartes améliorées et une nouvelle carte	They gain {0} max HP, a full heal, {1} upgraded cards and a new card
 
 # CombatScreen.MapV2.cs
 Carte du chapitre (C)	Chapter map (C)
@@ -9696,7 +9696,7 @@ Il a eu le temps de se préparer : +	He had time to prepare: +
 Pour toi seul : la Porte est à 	For you alone: the Door is 
 . Dis ce que tu veux à la table.	. Tell the table whatever you want.
  annonce : la Porte est à 	 announces: the Door is 
- cartes améliorées et un paquet de cartes.	 upgraded cards and a pack of cards.
+ cartes améliorées et une nouvelle carte.	 upgraded cards and a new card.
 La cloche sonne : la Porte a bougé de 	The bell rings: the Door has moved 
 Les annonces d'avant ne valent plus rien. 	The earlier announcements are worthless now. 
 Chacun perd 	Everyone loses 
@@ -10552,7 +10552,7 @@ Un billot. Celui qui donne son bras n'a plus d'énergie un tour sur deux. En éc
 Un coffre ! Chacun gagne 	A chest! Everyone gains 
  PV, et la table reçoit une relique.	 HP, and the table receives a relic.
  porte la couronne : +	 wears the crown: +
- PV max, un soin complet et un paquet de cartes.	 max HP, a full heal and a pack of cards.
+ PV max, un soin complet et une nouvelle carte.	 max HP, a full heal and a new card.
  donne son bras : il n'aura plus d'énergie un tour sur deux.	 gives their arm: they will have no energy every other turn.
  Une case cachée fait repousser les bras.	 A hidden tile makes arms grow back.
 Payer 	Pay 
@@ -10713,7 +10713,7 @@ Porte le fardeau : 	Carries the burden:
 Un billot, un linge propre. En échange d'un bras, chacun reçoit une relique et 	A chopping block, a clean cloth. In exchange for an arm, everyone receives a relic and 
  cartes mortes dans son jeu	 dead cards in their deck
 Il gagne 	They gain 
- cartes améliorées et un paquet de cartes	 upgraded cards and a pack of cards
+ cartes améliorées et une nouvelle carte	 upgraded cards and a new card
 Souvenirs 	Keepsakes 
 Relique 	Relic 
 Événement 	Event 
