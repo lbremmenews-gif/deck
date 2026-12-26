@@ -28,9 +28,9 @@ namespace Deck.UI
             return c.id == F.ArcanaGame.CoupDoor ? "griffe_porte" : c.id == F.ArcanaGame.CoupDetour ? "griffe_detour" : "griffe_oeil";
         }
 
-        private void GriffeHead(string title, float y)
+        private void GriffeHead(string title, float y, Transform into = null)
         {
-            TextMeshProUGUI h = Txt(_phase, title, 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI h = Txt(into != null ? into : _phase, title, 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             if (Gothic(h, title).font == _cardTitleFont && _cardTitleFont != null) h.fontSize = 27f;
             PlaceTL(h.rectTransform, GridRx, y - 17f, 480f, 34f);
             OngletFit(h, 15f, h.fontSize, false);
@@ -166,43 +166,46 @@ namespace Deck.UI
         /// <summary>Pour le reste de la table : la Porte et le détour (une fois par étage), et les sabotages qui restent (jamais lesquels).</summary>
         private void GridPowersLeft(F.FlowView f, F.GridV g)
         {
-            GriffeHead("Ce que le possédé peut encore faire", GfLeftHeadY);
-            GriffeLeft(0, "griffe_porte", F.ArcanaGame.DoorMoveName, f.doorMoveLeft, DoorLeftTip(f));
-            GriffeLeft(1, "griffe_detour", F.ArcanaGame.DetourName, f.detourLeft, DetourLeftTip(f));
+            // un seul bloc : la bulle de Salem se pose à sa place et le cache le temps d'être lue, au lieu d'en couper les mots (26 décembre)
+            RectTransform block = UiKit.Rect("Ce qui reste au possédé", _phase); UiKit.Stretch(block);
+            GuideDouble(block);
+            GriffeHead("Ce que le possédé peut encore faire", GfLeftHeadY, block);
+            GriffeLeft(block, 0, "griffe_porte", F.ArcanaGame.DoorMoveName, f.doorMoveLeft, DoorLeftTip(f));
+            GriffeLeft(block, 1, "griffe_detour", F.ArcanaGame.DetourName, f.detourLeft, DetourLeftTip(f));
             DebugGridDoorLine = f.doorMoveLeft ? "encore" : "fait";
             DebugGridDetourLine = f.detourLeft ? "encore" : "fait";
             if (g.sabotagesLeft < 0) return;
             // avec les yeux, « Fausser la Porte » n'existe plus (ArcanaGame.SabGone) : deux sabotages de cases, et la boule
             int left = g.sabotagesLeft, total = Mathf.Max(left, 2 + F.ArcanaGame.BallSabotages);
             float x = GridRx + 2f * GfLeftStep;
-            TextMeshProUGUI t = Txt(_phase, "Sabotages", 20, left == 0 ? CountGrey : UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI t = Txt(block, "Sabotages", 20, left == 0 ? CountGrey : UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             if (left == 0) t.fontStyle |= FontStyles.Strikethrough;
             PlaceTL(t.rectTransform, x, GfLeftY - 30f, 280f, 28f);
             OngletFit(t, 13f, 20f, false);
             for (int k = 0; k < total; k++)
             {
-                Image drop = Img(_phase, k < left ? "sabot_reste" : "sabot_parti", k < left ? "Sabotage qui lui reste" : "Sabotage parti");
+                Image drop = Img(block, k < left ? "sabot_reste" : "sabot_parti", k < left ? "Sabotage qui lui reste" : "Sabotage parti");
                 drop.raycastTarget = false;
                 Place(drop.rectTransform, x + 15f + k * 36f, GfLeftY + 17f, 32f, 32f);
             }
-            Image hit = GridBox(_phase, new Color(1f, 1f, 1f, 0f), "Sabotages du possédé (survol)");
+            Image hit = GridBox(block, new Color(1f, 1f, 1f, 0f), "Sabotages du possédé (survol)");
             PlaceTL(hit.rectTransform, x - 6f, GfLeftY - 34f, 286f, 72f);
             TipOnText(hit.rectTransform, "Les sabotages du possédé", "En plus de ses trois yeux, le possédé a quatre sabotages : gâter un événement, lâcher un ange majeur (une fois chacun), et troubler la boule " + F.ArcanaGame.BallSabotages + " fois. On ne sait jamais lequel est parti. Un nouveau possédé les retrouve tous.");
             DebugGridSabDrops = left;
         }
 
-        private void GriffeLeft(int slot, string seal, string name, bool left, string tip)
+        private void GriffeLeft(Transform block, int slot, string seal, string name, bool left, string tip)
         {
             float x = GridRx + slot * GfLeftStep, tw = GfLeftStep - GfLeftSeal - 34f;
-            Image wax = Img(_phase, seal, name);
+            Image wax = Img(block, seal, name);
             wax.raycastTarget = false;
             if (wax.sprite == null) wax.enabled = false; else wax.color = new Color(1f, 1f, 1f, left ? 1f : 0.35f);
             Place(wax.rectTransform, x + GfLeftSeal * 0.5f, GfLeftY, GfLeftSeal, GfLeftSeal);
-            TextMeshProUGUI t = Txt(_phase, name, 20, left ? UiKit.Ink : CountGrey, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI t = Txt(block, name, 20, left ? UiKit.Ink : CountGrey, true, TextAlignmentOptions.MidlineLeft);
             if (!left) t.fontStyle |= FontStyles.Strikethrough;
             PlaceTL(t.rectTransform, x + GfLeftSeal + 12f, GfLeftY - 28f, tw, 56f);
             OngletFit(t, 13f, 20f, true);
-            Image hit = GridBox(_phase, new Color(1f, 1f, 1f, 0f), name + " (survol)");
+            Image hit = GridBox(block, new Color(1f, 1f, 1f, 0f), name + " (survol)");
             PlaceTL(hit.rectTransform, x, GfLeftY - 34f, GfLeftStep - 16f, 68f);
             TipOnText(hit.rectTransform, name, tip);
         }

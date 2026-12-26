@@ -37,9 +37,9 @@ namespace Deck.UI
             return System.Text.RegularExpressions.Regex.Replace(s, "[^\\s<>]+ [^\\s<>]{1,7}$", m => "<nobr>" + m.Value + "</nobr>");
         }
 
-        private void NoticeRibbon(string title, float cy)
+        private void NoticeRibbon(string title, float cy, RectTransform layer = null)
         {
-            Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
+            Image rib = Img(layer != null ? layer : _noticeLayer, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, cy, 860, 92);
             rib.color = UiKit.Hex(0xe8573f);
             TextMeshProUGUI t = Txt(rib.rectTransform, Caps(title), 36, UiKit.Cream, true, TextAlignmentOptions.Center, 7);

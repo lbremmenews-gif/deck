@@ -1,0 +1,227 @@
+// Une partie entière comme chez un joueur (à lancer par joueur.sh). Aucun argument « -deck-… » : le jeu ne sait pas qu'on l'essaie, il montre tout ce que
+// les autres essais coupent : l'aide de Salem, l'entracte, les avis de cartes améliorées, l'arrivée des anges, les bandeaux, les mini-jeux en temps réel,
+// les robots qui attendent mon tour. Mon siège est tenu par un joueur qui prend son temps : il lit une page deux secondes, puis clique son bouton à la souris ;
+// en combat, un geste par seconde (les choix sont ceux des robots).
+//   nuage Joueur --parle --graine 7 --heros serpent [--langue de] [--max 900] [--croise 1] [--photos 5] [--finales 2] [--pages 2] [--souvenir 1] [--evenements fez,cene] [--prison 1] [--revelation 1]
+// Il dit ce qui cloche (« ÉCHEC »), et combien de temps le joueur attend.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using Deck.Authority;
+using Deck.Rules.Flow;
+using Deck.UI;
+
+public static partial class Plans { public static IEnumerator Joueur() => UnJoueur.Joue(); }
+
+public static class UnJoueur
+{
+    private static LocalGameController C => Plateau.Jeu;
+    private static CombatScreen Ecran => C.Ui != null ? C.Ui.Combat : null;
+    private static float Heure => Time.unscaledTime;
+    private static int _echecs; private static readonly HashSet<string> _dits = new HashSet<string>();
+    private static void Dit(string s) => Console.WriteLine("[JOUEUR] " + Heure.ToString("0.0").PadLeft(6) + " s : " + s);
+    private static void Echec(string s) { if (!_dits.Add(Regex.Replace(s, "[0-9]+", "#"))) return; _echecs++; Dit("ÉCHEC : " + s); Film.Photo("echec_" + _echecs); }
+
+    private static PlayerView _vue; private static int _vueA = -9;
+    private static PlayerView Vue { get { if (Time.frameCount - _vueA >= 3) { _vueA = Time.frameCount; _vue = C.Authority?.ViewFor(C.Seat); } return _vue; } }
+    private static FlowPhase Phase => Vue != null && Vue.hasFlow ? (FlowPhase)Vue.flow.phase : FlowPhase.Bag;
+    private static bool Combat => Vue != null && Vue.phase == "Combat" && !Vue.over;
+    private static string Spectacle => FilmPlayer.Playing ? "film " + FilmPlayer.Current : C.Ui.CinematicPlaying ? "la possession" : C.Ui.Entracte != null ? "l'entracte" : "";
+
+    // ------------------------------------------------------------------ la partie
+
+    public static IEnumerator Joue()
+    {
+        Moteur.EachFrame.Clear(); InputSystem.devices.Clear(); InputSystem.devices.Add(Mouse.current); InputSystem.devices.Add(Keyboard.current); Moteur.EachFrame.Add(InputSystem.Flush); Croise.Branche();
+        UnityEngine.Video.VideoPlayer.Duree = Film.N("film", 4f);   // pas de vidéo dans le nuage : un film est un écran d'encre de quatre secondes
+        ArcanaAuthority.GrandMapMode = true; GameLaunch.Solo(true, Film.O("heros", "rat"));
+        Plateau.Partie((int)Film.N("graine", 3), true); if (Film.N("prison", 0f) > 0f) ArcanaGame.PrisonOdds = 1; if (Film.N("revelation", 0f) > 0f) ArcanaGame.BotsReveal = false;
+        float max = Film.N("max", 5400), dit = 0f; var montre = System.Diagnostics.Stopwatch.StartNew(); IEnumerator geste = null; float fin = -1f;
+        while (!Application.Fini && Heure < max)
+        {
+            Surveille();
+            if (geste != null) { if (!geste.MoveNext()) geste = null; }
+            else geste = Decide();
+            if (C.Authority != null && C.Over && fin < 0f) { fin = Heure; Dit("la partie est finie"); }
+            if (fin >= 0f && Heure - fin > 14f) break;
+            if (_bloque) break;
+            yield return null;
+            if (Heure > dit + 60f) { dit = Heure; Dit("(" + montre.Elapsed.TotalSeconds.ToString("0") + " s de calcul)"); }
+        }
+        Film.Photo("zz_dernier_ecran");
+        System.IO.Directory.CreateDirectory(Application.persistentDataPath); LocBoot.DumpMissing();
+        Dit("temps : " + string.Join(", ", _temps.OrderByDescending(p => p.Value).Select(p => p.Key + " " + (p.Value / 60f).ToString("0.0") + " min")));
+        if (_attentes.Count > 0) Dit("en combat, du dernier geste à la main suivante : " + _attentes.Average().ToString("0.0") + " s en moyenne, " + _attentes.Max().ToString("0.0") + " s au plus, sur " + _attentes.Count + " tours");
+        Croise.Bilan();
+        Dit("fin : " + (C.Over ? "partie finie" : _bloque ? "BLOQUÉE" : "partie coupée") + ", " + _echecs + " échecs, " + Moteur.Errors + " erreurs du jeu");
+    }
+
+    // ------------------------------------------------------------------ ce qu'il regarde
+
+    private static string _clef = ""; private static float _photo1 = -1f, _photo2 = -1f, _photoSuite; private static int _photos; private static bool _sale;
+    private static readonly Dictionary<string, float> _temps = new Dictionary<string, float>(); private static readonly List<float> _attentes = new List<float>(); private static float _finTour = -1f;
+
+    private static void Surveille()
+    {
+        CombatScreen e = Ecran; if (e == null || Vue == null) return;
+        string film = Spectacle, mess = e.DebugMess();
+        if (mess != "" && !_sale) Echec(mess); _sale = mess != "";
+        string evt = Vue.hasFlow && Phase == FlowPhase.Event ? Vue.flow.evt.id : "", page = Page(out _);
+        string ou = film != "" ? film : Combat ? "combat, tour " + Vue.flow.combat.round : Phase + (evt != "" ? " " + evt : "") + (e.DebugLiveId != "" ? " " + e.DebugLiveId : "");
+        string clef = ou + (page != "" ? " · " + page : "");
+        string genre = film.StartsWith("film") ? "films" : film != "" ? film : page != "" ? "pages à lire" : Combat ? (C.Authority.Game.SeatCanAct(C.Seat) ? "mes tours" : "tours des autres") : e.DebugLiveId != "" ? "mini-jeux" : "la carte, les choix";
+        _temps[genre] = (_temps.TryGetValue(genre, out float s) ? s : 0f) + Time.unscaledDeltaTime;
+        if (Combat && film == "")
+        {
+            bool moi = C.Authority.Game.SeatCanAct(C.Seat);
+            if (!moi && _finTour < 0f) _finTour = Heure; if (moi && _finTour >= 0f) { _attentes.Add(Heure - _finTour); _finTour = -1f; }
+        }
+        else _finTour = -1f;
+        // un écran neuf hors combat : le joueur le regarde avant de choisir (au moins 2,4 s), le dernier coup et la feuille de Victoire compris (6 s)
+        if (clef != _clef && !Combat) _agi = Mathf.Max(_agi, Heure + (Phase == FlowPhase.Reward && page == "" ? 3.6f : 0f));
+        bool nouvelle = clef != _clef;
+        if (nouvelle) { _clef = clef; Dit(clef); _photo1 = Heure + 0.45f; _photo2 = Heure + 1.7f; _photoSuite = Heure + Film.N("photos", 6f); }
+        if (_photo1 > 0f && Heure >= _photo1) { _photo1 = -1f; Prends(); } if (_photo2 > 0f && Heure >= _photo2) { _photo2 = -1f; Prends(); }
+        if (Heure >= _photoSuite) { _photoSuite = Heure + Film.N("photos", 6f); Prends(); }
+        // --finales 2 : les deux premières fins de combat image par image (tous les cinquièmes de seconde, pendant six secondes) : le dernier coup, puis la page d'après
+        bool combat = Combat && film == ""; if (_combattait && !Combat && _finales < (int)Film.N("finales", 0f)) { _finales++; _finaleJusqu = Heure + (Offre() ? 16f : 6f); _finaleA = Heure; } _combattait = combat || (_combattait && Combat);
+        // --pages 2 : pareil pour les deux premières pages à lire (rideau qui s'ouvre, chapeau qui tombe…), pendant quatre secondes
+        if (nouvelle && page != "" && page != "Salem" && _pagesVues < (int)Film.N("pages", 0f)) { _pagesVues++; _pageJusqu = Heure + 4f; _pageA = Heure; }
+        if (Heure < _pageJusqu && Heure >= _pageA) { _pageA = Heure + 0.2f; Film.Photo("g" + _pagesVues + "_" + ((int)(Heure * 100f)).ToString("000000") + "_" + Regex.Replace(clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
+        if (Heure < _finaleJusqu && Heure >= _finaleA) { _finaleA = Heure + 0.2f; Film.Photo("f" + _finales + "_" + ((int)(Heure * 100f)).ToString("000000") + "_" + Regex.Replace(clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
+    }
+    // --souvenir 1 : à la première de ces fins de combat, le souvenir interdit et une nouvelle fiole arrivent ensemble (chez un joueur : après le premier gardien)
+    private static bool Offre()
+    {
+        if (_finales != (int)Film.N("souvenir", 0f)) return false;
+        Deck.Rules.Arcana.ArcanaCard carte = C.Authority.Game.Run.GiveForbidden(C.Seat); if (carte == null) return false;
+        const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic; Type t = typeof(CombatScreen);
+        ((IDictionary)t.GetField("_memoryPending", F).GetValue(Ecran))[C.Seat] = new EventLine { kind = "souvenir_interdit", card = carte.Id, text = "Un souvenir te revient : « " + carte.Name + " ». " };
+        t.GetField("_memoryNew", F).SetValue(Ecran, true);
+        C.SelectSeat(C.Seat); Ecran.DebugFioleArrival("sirop_de_cierge", 0); Dit("un souvenir et une fiole arrivent avec cette fin de combat"); return true;
+    }
+    private static bool _combattait; private static int _finales, _pagesVues; private static float _finaleJusqu = -1f, _finaleA = -1f, _pageJusqu = -1f, _pageA = -1f;
+    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte
+    private static readonly Queue<string> _forces = new Queue<string>((Film.O("evenements") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+    private static void Prends() { if (++_photos <= 900) Film.Photo("p_" + ((int)(Heure * 10f)).ToString("00000") + "_" + Regex.Replace(_clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
+
+    // ------------------------------------------------------------------ ce qu'il fait
+
+    private static readonly string[] Couches = { "Révélation", "Fenêtres", "Souvenir interdit", "Compte rendu", "Salem" };
+    private static string _page = ""; private static float _pageDepuis, _bouge, _agi; private static int _pas = -1, _essais; private static bool _bloque;
+
+    /// <summary>La page ouverte devant la partie : la première couche de devant qui a un bouton qu'on peut atteindre.</summary>
+    private static string Page(out List<Bouton> boutons)
+    {
+        foreach (string nom in Couches)
+        {
+            Transform c = Couche(nom); if (c == null || c.childCount == 0) continue;
+            boutons = Boutons(c); if (boutons.Count > 0) return nom;
+        }
+        boutons = null; return "";
+    }
+    private static readonly Dictionary<string, Transform> _couches = new Dictionary<string, Transform>();
+    private static Transform Couche(string nom) { if (!_couches.TryGetValue(nom, out Transform t) || t == null) _couches[nom] = t = Moteur.All<RectTransform>(false).FirstOrDefault(r => r.name == nom); return t != null && t.gameObject.activeInHierarchy ? t : null; }
+
+    private static IEnumerator Decide()
+    {
+        if (C.Authority == null || Ecran == null || C.Over) return null;
+        int pas = C.Authority.Journal != null ? C.Authority.Journal.Count : 0; string film = Spectacle;
+        if (pas != _pas || film != "") { _pas = pas; _bouge = Heure; }
+        if (film != "") return null;
+        string page = Page(out List<Bouton> boutons);
+        if (page != _page) { _page = page; _pageDepuis = Heure; _essais = 0; }
+        if (page != "") return Heure - _pageDepuis < 2.2f ? null : Ferme(page, boutons);
+        if (Ecran.DebugLiveId != "") return MiniJeu();
+        if (Heure - _bouge > 75f) { _bloque = true; Echec("plus rien ne bouge depuis " + (Heure - _bouge).ToString("0") + " s (" + _clef + ") ; boutons : " + string.Join(", ", Boutons(null).Select(b => "« " + b.dit + " »"))); return null; }
+        if (Combat) { if (Heure - _agi < 1f || !C.Authority.Game.SeatCanAct(C.Seat) && !Vue.flow.combat.announcing) return null; }
+        else if (Heure - _agi < 2.4f) return null;
+        if (Demande()) return null;
+        if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern)) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
+        _agi = Heure; C.StepMine(); return null;
+    }
+
+    // --prison 1 : le premier mystère est la prison, et la table m'y enferme. --revelation 1 : au premier combat, le possédé se révèle ; au deuxième tour il ne
+    // lui reste presque rien et la table gagne (--revelation 2 : il garde ses PV). Le journal dit qui il est : une autre graine pour l'être ou ne pas l'être.
+    private static bool _enferme, _revele, _tombe;
+    private static bool Demande()
+    {
+        ArcanaGame g = C.Authority.Game; int n = (int)Film.N("revelation", 0f);
+        if (Film.N("prison", 0f) > 0f && !_enferme && Phase == FlowPhase.Place && Vue.flow.grid.placeId == ArcanaGame.PrisonPlace)
+        {
+            _enferme = true; _agi = Heure; Dit("la table m'enferme");
+            foreach (int p in C.Authority.Players) C.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.PlaceVote, C.Seat)); C.SelectSeat(C.Seat); return true;
+        }
+        if (n > 0 && Combat && !_revele && Vue.flow.combat.round >= 2)
+        {
+            _revele = true; _agi = Heure; int p = g.Run.Possessed, etage = g.Grid.Floor;
+            g.Grid.Floor = Mathf.Max(etage, ArcanaGame.RevealFirstFloor); bool ok = C.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.Reveal)); g.Grid.Floor = etage; C.SelectSeat(C.Seat);   // chez un joueur : à partir du deuxième étage
+            Dit("le possédé (siège " + p + (p == C.Seat ? ", moi" : "") + ") se révèle : " + (ok ? "oui" : "NON")); return true;
+        }
+        if (n == 1 && _revele && !_tombe && g.Duel != null && Combat && Vue.flow.combat.round >= 2)
+        {
+            _tombe = true; g.Duel.Rogue.Hp = Mathf.Min(g.Duel.Rogue.Hp, 8); g.Duel.Sync(); C.SelectSeat(C.Seat); Dit("il ne reste que 8 PV au révélé"); return true;
+        }
+        return false;
+    }
+
+    private static IEnumerator Ferme(string page, List<Bouton> boutons)
+    {
+        // une fenêtre (le tableau d'enquête, ouvert par la bulle de Salem au tribunal) se ferme par sa croix, ou par Échap si elle n'en a pas
+        Bouton b = page == "Fenêtres" ? boutons.LastOrDefault(x => Regex.IsMatch(x.dit + "|" + x.nom, "(?i)ferm|retour|croix|[✕×]"))
+            : boutons.LastOrDefault(x => Regex.IsMatch(x.dit, "(?i)compris|suite|accepte|continuer|fermer|ouvrir")) ?? boutons[boutons.Count - 1];
+        string avant = Contenu(page); Dit(b != null ? "je clique « " + b.dit + " » (" + page + ")" : "j'appuie sur Échap (" + page + ")");
+        IEnumerator g = b != null ? Clique(b.ou) : Touche(Key.Escape); while (g.MoveNext()) yield return null;
+        for (int k = 0; k < 40; k++) yield return null;
+        if (Contenu(page) != avant) { _pageDepuis = Heure; _essais = 0; yield break; }
+        if (++_essais == 3) { Echec("la page « " + page + " » ne se ferme pas : « " + (b != null ? b.dit : "Échap") + " », trois fois ; boutons : " + string.Join(", ", boutons.Select(x => "« " + x.dit + " »"))); if (page == "Compte rendu" || page == "Souvenir interdit") Ecran.DebugDismissNotice(); }
+        if (_essais >= 6) _bloque = true;
+    }
+    private static string Contenu(string couche) { Transform c = Couche(couche); return c == null ? "" : string.Join("|", Moteur.Walk<TMP_Text>(c, false).Select(t => t.text).Take(30)) + c.childCount; }
+
+    private static IEnumerator MiniJeu()
+    {
+        LiveInfoV l = Vue.flow.live; _bouge = Heure;
+        if (l.stage == 0)
+        {
+            for (int k = 0; k < 150; k++) yield return null;   // il lit la consigne
+            if (Vue.flow.live.on && !Vue.flow.live.ready) { Vector2 p = Ecran.DebugStageToScreen(Ecran.DebugLiveReady); IEnumerator g = Clique(p); while (g.MoveNext()) yield return null; }
+            for (int k = 0; k < 40; k++) yield return null; yield break;
+        }
+        float t = Heure * 0.9f; var m = new MouseState { position = Ecran.DebugStageToScreen(new Vector2(960f + 520f * Mathf.Cos(t), 610f + 270f * Mathf.Sin(t))) };
+        InputSystem.QueueStateEvent(Mouse.current, Time.frameCount % 90 < 6 ? m.WithButton(MouseButton.Left) : m);
+    }
+
+    // ------------------------------------------------------------------ sa main
+
+    private sealed class Bouton { public string dit, nom; public Vector2 ou; }
+    private static readonly List<RaycastResult> _dessous = new List<RaycastResult>();
+    private static List<Bouton> Boutons(Transform dans)
+    {
+        var l = new List<Bouton>(); if (EventSystem.current == null) return l;
+        foreach (UnityEngine.UI.Button b in dans != null ? Moteur.Walk<UnityEngine.UI.Button>(dans, false) : Moteur.All<UnityEngine.UI.Button>(false))
+        {
+            if (!b.enabled || !b.IsInteractable()) continue; var r = (RectTransform)b.transform; Canvas toile = b.GetComponentInParent<Canvas>(); if (toile == null) continue;
+            Vector2 p = RectTransformUtility.WorldToScreenPoint(toile.renderMode == RenderMode.ScreenSpaceOverlay ? null : toile.worldCamera, r.TransformPoint(r.rect.center)); if (p.x < 0 || p.y < 0 || p.x > 1920 || p.y > 1080) continue;
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = p }, _dessous); if (_dessous.Count == 0) continue;
+            Transform h = _dessous[0].gameObject.transform; while (h != null && !ReferenceEquals(h, b.transform)) h = h.parent; if (h == null) continue;   // autre chose est devant
+            string dit = string.Join(" ", Moteur.Walk<TMP_Text>(b.transform, false).Select(t => Regex.Replace(t.text ?? "", "<[^>]*>", ""))).Trim(); l.Add(new Bouton { dit = dit != "" ? dit : b.name, nom = b.name, ou = p });
+        }
+        return l;
+    }
+    private static IEnumerator Touche(Key k) { InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(k)); for (int i = 0; i < 4; i++) yield return null; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return null; }
+    private static Vector2 _souris = new Vector2(960f, 40f);
+    private static IEnumerator Clique(Vector2 but)
+    {
+        Vector2 de = _souris;
+        for (int k = 1; k <= 14; k++) { _souris = Vector2.Lerp(de, but, k / 14f); InputSystem.QueueStateEvent(Mouse.current, new MouseState { position = _souris }); yield return null; }
+        for (int k = 0; k < 10; k++) { var m = new MouseState { position = _souris }; InputSystem.QueueStateEvent(Mouse.current, k >= 3 && k < 7 ? m.WithButton(MouseButton.Left) : m); yield return null; }
+    }
+}

@@ -173,9 +173,9 @@ namespace Deck.UI
             return face;
         }
 
-        private RectTransform ChangeWord(string text, float cx, float cy, float w, float h, float size, Color ink)
+        private RectTransform ChangeWord(string text, float cx, float cy, float w, float h, float size, Color ink, RectTransform layer = null)
         {
-            RectTransform paper = Ticket(_noticeLayer, "", "", "", cx, cy, w, h, 0f, null);
+            RectTransform paper = Ticket(layer != null ? layer : _noticeLayer, "", "", "", cx, cy, w, h, 0f, null);
             paper.name = "Gain";
             TextMeshProUGUI t = Txt(paper, KeepTogether(text), size, ink, true, TextAlignmentOptions.Center);
             t.textWrappingMode = TextWrappingModes.Normal;

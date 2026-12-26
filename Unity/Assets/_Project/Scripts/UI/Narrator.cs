@@ -192,6 +192,14 @@ namespace Deck.UI
         }
         private static float _yieldUntil, _yieldLast = -1f;
 
+        /// <summary>La même chose hors combat : la bulle de Salem est posée tout en bas, sur la ligne du Lecteur (la carte).</summary>
+        public static bool YieldLow
+        {
+            get => Time.realtimeSinceStartup < _yieldLowUntil;
+            set => _yieldLowUntil = value ? Time.realtimeSinceStartup + 0.3f : 0f;
+        }
+        private static float _yieldLowUntil;
+
         /// <summary>Un mini-jeu de la table est ouvert (CombatScreen.Live.cs) : le Lecteur se tait et sa bande s'efface, elle couvrait les noms et
         /// les bulles du bas (retour du PC, 24 décembre). Tenu à vrai à chaque image par le mini-jeu ; il retombe seul 0,3 s après.</summary>
         public static bool Quiet
@@ -229,7 +237,7 @@ namespace Deck.UI
             PlaceBox();
             float now = Time.realtimeSinceStartup;
             if (Quiet) { _hideAt = Mathf.Min(_hideAt, now); _group.alpha = 0f; return; }
-            if (((Yield || Covered) && !Bottom) || (FloorWaits && LastKey.StartsWith("chapitre_", System.StringComparison.Ordinal)))
+            if (((Yield || Covered) && !Bottom) || (YieldLow && Bottom) || (FloorWaits && LastKey.StartsWith("chapitre_", System.StringComparison.Ordinal)))
             {
                 if (_yieldLast >= 0f && now < _hideAt) _hideAt += now - _yieldLast;
                 _yieldLast = now;

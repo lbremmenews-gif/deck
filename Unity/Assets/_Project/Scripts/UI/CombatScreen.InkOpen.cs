@@ -22,9 +22,24 @@ namespace Deck.UI
         private const float InkOpenLife = 0.9f, InkOpenX = 960f, InkOpenY = 520f, InkOpenS0 = 700f, InkOpenS1 = 24000f;
         /// <summary>Débord des aplats autour du carré de la tache (assez pour couvrir l'écran depuis le plus petit carré, quel que soit l'angle).</summary>
         private const float InkOpenFar = 4000f;
+        /// <summary>Jusque-là, la tache couvre encore tout l'écran.</summary>
+        private const float InkOpenHole = 0.14f;
+        /// <summary>Au-delà, le combat n'attend plus une page laissée ouverte : les cartes des autres s'entasseraient derrière elle.</summary>
+        private const float InkPageMost = 10f;
+        private float _inkPageFor, _inkPageLast;     // depuis combien de temps on lit cette page
+        private bool _inkUnderPage;
         /// <summary>Pour l'essai : combien de fois la tache s'est ouverte, et si elle est à l'écran.</summary>
         public int DebugInkOpens;
         public bool DebugInkOpenShown => _inkOpenLayer != null && _inkOpenLayer.gameObject.activeSelf;
+        /// <summary>Tests : la tache attend, cachée, qu'une page ouverte avec le combat soit lue.</summary>
+        public bool DebugInkUnderPage => DebugInkOpenShown && _inkUnderPage;
+
+        /// <summary>
+        /// Une page à lire s'ouvre avec le combat (« Un ange majeur » : le possédé l'avait lâché là). Elle se lit d'abord ; l'encre tombe quand on la
+        /// referme, puis s'ouvre sur le combat, qui attendait (Juice.Hold, tenu par GreyboxUI). Avant (partie jouée comme un joueur, 26 décembre), la
+        /// tache restait sur la page, figée par la gueule d'un sabotage qui attendait elle aussi : un écran noir, et la page dans un petit trou.
+        /// </summary>
+        public bool PageHoldsFight => DebugInkOpenShown && NoticeOpen && Now - _inkOpenAt < InkOpenHole && _inkPageFor < InkPageMost;
 
         private void InkOpen()
         {
@@ -50,7 +65,7 @@ namespace Deck.UI
                 InkOpenFill(uv, tex, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(-E, -o), new Vector2(o, o));  // à gauche
                 InkOpenFill(uv, tex, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-o, -o), new Vector2(E, o));  // à droite
             }
-            _inkOpenAt = Now; _inkOpenHeld = false;
+            _inkOpenAt = Now; _inkOpenHeld = false; _inkUnderPage = false; _inkPageFor = 0f;
             DebugInkOpens++;
             _inkOpenLayer.gameObject.SetActive(true);
             TickInkOpen(Now);
@@ -72,10 +87,18 @@ namespace Deck.UI
             _inkOpenLayer.SetAsLastSibling();
             if (_omenLayer != null) _omenLayer.SetAsLastSibling(); // la gueule d'un sabotage s'ouvre sur l'encre, puis l'encre s'ouvre sur le combat
             if (Juice.Held) _inkOpenHeld = true;
+            if (!NoticeOpen) _inkUnderPage = false;
+            else if (t < InkOpenHole)
+            {
+                float real = Time.realtimeSinceStartup;
+                if (_inkUnderPage && !InputBlocked) _inkPageFor += Mathf.Min(0.25f, real - _inkPageLast);   // l'entracte, qui la cache, ne compte pas
+                _inkPageLast = real; _inkUnderPage = true;
+            }
+            if (_inkUnderPage) { _inkOpenCg.alpha = 0f; return; }
             // l'encre tombe (0,05 s), la tache attend un souffle, puis s'ouvre en accélérant ; les derniers instants s'effacent. Sous l'entracte, elle
             // est déjà tombée : la page de l'ange s'efface sur l'encre, pas sur le combat (elle le montrait un instant avant qu'il commence)
             _inkOpenCg.alpha = (_inkOpenHeld ? 1f : Mathf.Clamp01(t / 0.05f)) * Mathf.Clamp01((InkOpenLife - t) / 0.15f);
-            float u = Mathf.Clamp01((t - 0.14f) / (InkOpenLife - 0.14f));
+            float u = Mathf.Clamp01((t - InkOpenHole) / (InkOpenLife - InkOpenHole));
             float s = InkOpenS0 * Mathf.Pow(InkOpenS1 / InkOpenS0, Mathf.Pow(u, 1.6f));
             Place(_inkOpenBlot, InkOpenX, InkOpenY, s, s);
             _inkOpenBlot.localEulerAngles = new Vector3(0, 0, 12f * u);

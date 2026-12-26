@@ -445,7 +445,7 @@ namespace Deck.UI
             if (stampReward && !_stampRewardSeen) { _stampRewardSeen = true; _stampRewardAt = Time.realtimeSinceStartup; Juice.DropQueuedStamps(); DebugStampQueueDrops++; }
             if (!stampReward) _stampRewardSeen = false;
             Juice.StampsOn = stampPhase == (int)Deck.Rules.Flow.FlowPhase.Combat || stampPhase == (int)Deck.Rules.Flow.FlowPhase.Over
-                || (stampReward && Time.realtimeSinceStartup - _stampRewardAt < 0.8f);
+                || (stampReward && (Time.realtimeSinceStartup - _stampRewardAt < 0.8f || Now < _finaleUntil));
             _log = log ?? Array.Empty<EventLine>();
             _seats = seats ?? new GreyboxUI.SeatBarInfo();
             if (seatChanged) { CancelAim(); if (_fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); } ClosePopup(); }
@@ -480,7 +480,10 @@ namespace Deck.UI
             _banner.gameObject.SetActive(true); // « Nouveau héros » le cache le temps de son écran (DrawUnlock)
             _units.gameObject.SetActive(scene);
             _back.gameObject.SetActive(scene);
-            _focusLayer.gameObject.SetActive(combat);
+            // les cartes en vedette (celles qui frappent ou encaissent) restent là pendant le dernier coup : la couche s'éteignait avec le combat, et
+            // les héros comme le dernier ange disparaissaient à l'instant de la victoire (parties jouées comme un joueur, 26 décembre)
+            _focusLayer.gameObject.SetActive(scene);
+            if (_endRt != null) _endRt.gameObject.SetActive(combat);
             UpdateChapterDecor(scene);
             _hand.gameObject.SetActive(scene);
             _aim.gameObject.SetActive(combat);
@@ -1754,7 +1757,7 @@ namespace Deck.UI
             if (_colOpen) { CloseCollection(); return; }
             if (_popupOpen) { ClosePopup(); return; }
             // un souvenir interdit à l'écran : Échap vaut COMPRIS
-            if (_memoryLayer != null && _memoryLayer.childCount > 0) { if (_v != null) _memoryPending.Remove(_v.playerId); UiKit.Clear(_memoryLayer); return; }
+            if (_memoryLayer != null && _memoryLayer.childCount > 0) { if (_v != null) _memoryPending.Remove(_v.playerId); CloseMemory(); return; }
             if (CancelFiole()) { DebugEscapeBranch = "fiole"; return; }
             if (EscapeScreen()) { DebugEscapeBranch = "écran"; return; }
             if (_aimCard != null || _aimPower >= 0) { CancelAim(); return; }
@@ -1766,6 +1769,8 @@ namespace Deck.UI
             if (InputBlocked) return;
             if (_colOpen) return;
             if (_v == null || _v.phase != "Combat" || _v.over) return;
+            // une page à lire couvre la main : son clic « suite » prenait une carte dessous, et E finissait le tour
+            if (NoticeOpen) { if (_aimCard != null || _aimPower >= 0) CancelAim(); _press = null; _drag = null; _hover = null; return; }
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             bool sim = SimulatedPointer.HasValue;
@@ -2750,6 +2755,7 @@ namespace Deck.UI
                 Juice.OffScreen = !shown || _stepLayer != null || Now < _finaleCalmUntil || DebugBoardOpen; // le tableau d'enquête couvre l'écran : rien ne tremble dessous ; // feuille posée après le dernier coup : plus de secousse ni d'éclair dessus
             }
             if (NoticeOpen) Juice.TakeBand(); // une page à lire couvre tout : ni tampon (« ENCHAÎNEMENT ×5 ») ni bilan de tour sur son titre
+            TickFinale();
             FitStage(); // après le réglage de Juice.OffScreen : la secousse d'un combat fini ne passe plus une image de trop
             if (!Application.isPlaying) Juice.Tick();
             float now = Now;
@@ -3696,8 +3702,7 @@ namespace Deck.UI
         {
             if (_v != null && _v.hasFlow && _v.flow != null) { _noticeSeen[_v.playerId] = _v.flow.notice.id; _upgradeSeen[_v.playerId] = LastUpgrade(_v.flow); }
             ClearNotice();
-            _memoryPending.Clear();
-            if (_memoryLayer != null) UiKit.Clear(_memoryLayer);
+            DebugCloseMemory();
         }
     }
 }

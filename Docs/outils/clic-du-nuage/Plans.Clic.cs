@@ -7,7 +7,7 @@ public static partial class Plans
     public static IEnumerator Clic()
     {
         // la souris de la caméra ne sert pas : l'essai branche la sienne
-        Moteur.EachFrame.Clear(); InputSystem.devices.Clear(); InputSystem.devices.Add(Mouse.current); InputSystem.devices.Add(Keyboard.current); Moteur.EachFrame.Add(InputSystem.Flush);
+        Moteur.EachFrame.Clear(); InputSystem.devices.Clear(); InputSystem.devices.Add(Mouse.current); InputSystem.devices.Add(Keyboard.current); Moteur.EachFrame.Add(InputSystem.Flush); Croise.Branche();
         // comme le jeu exporté lancé avec -deck-click-test, ou avec -deck-solo-test pour une partie entière (Net/OnlineGame.cs)
         bool seul = SoloTest.DirFromArgs() != null, grande = seul && SoloTest.GrandFromArgs();
         if (grande) Deck.Authority.ArcanaAuthority.GrandMapMode = true;

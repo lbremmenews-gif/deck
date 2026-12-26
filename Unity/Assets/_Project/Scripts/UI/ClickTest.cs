@@ -3114,8 +3114,7 @@ namespace Deck.UI
             Check(eo != null && eo.id == "onction" && eo.myVote == 0, "un clic sur la fiole de gauche vote pour elle (vote " + (eo != null ? eo.myVote : -9) + ")");
             yield return Move(new Vector2(1400f, 160f));
             yield return Shot("../scenes/unity_onction_choisi.png");
-            // le Fez joué jusqu'au bout (13 décembre : le fez vide n'était capturé par aucun lot) : tout le monde désigne le même joueur,
-            // la carte de l'événement passe au fez vide (planche evt_fez_vide, lue dans Resources/CardFlips) et le fez s'envole vers son écusson
+            // le Fez joué jusqu'au bout : tout le monde désigne le même joueur, et le chapeau tombe sur sa tête, sur sa carte du compte rendu
             game.ForceEvent("fez");
             _c.SelectSeat(other); _c.SelectSeat(me);
             Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
@@ -3127,11 +3126,12 @@ namespace Deck.UI
                 int flights0 = Screen.DebugFezFlights;
                 foreach (int p in _c.Authority.Players) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.VoteEvent, chosen, -1, -1));
                 Settle();
-                for (float w = 0f; Screen.DebugFezFlights == flights0 && w < 4f; w += 0.1f) { Settle(); yield return new WaitForSecondsRealtime(0.1f); }
-                Check(Screen.DebugFezFlights > flights0 && Screen.DebugFezEmptyCard && View(me).flow.fez == chosen,
-                    "le Fez désigne son porteur : la carte passe au fez vide et le fez s'envole (envol " + (Screen.DebugFezFlights - flights0) + ", fez vide " + Screen.DebugFezEmptyCard + ", porteur " + View(me).flow.fez + ", voulu " + chosen + ")");
-                yield return new WaitForSecondsRealtime(0.6f); // le fez part 0,5 s après le résultat : la capture le prend au départ, au-dessus de la carte vide
-                yield return Shot("../scenes/unity_fez_vide.png");
+                for (float w = 0f; (Screen.DebugFezFlights == flights0 || Screen.DebugFezLanded == "") && w < 6f; w += 0.1f) { Settle(); yield return new WaitForSecondsRealtime(0.1f); }
+                string wears = View(me).flow.seats.First(x => x.player == chosen).classId;
+                Check(Screen.DebugFezFlights > flights0 && Screen.DebugFezLanded == wears && View(me).flow.fez == chosen,
+                    "le Fez désigne son porteur : il tombe sur sa tête, sur sa carte du compte rendu (envol " + (Screen.DebugFezFlights - flights0) + ", posé sur « " + Screen.DebugFezLanded + " », porteur " + View(me).flow.fez + ", voulu " + chosen + ")");
+                yield return new WaitForSecondsRealtime(0.5f); // la carte a fini son petit rebond : la capture montre le compte rendu entier, le héros coiffé
+                yield return Shot("../scenes/unity_fez_pose.png");
             }
             _c.botsForOtherSeats = botsL;
             Settle();
@@ -3668,7 +3668,7 @@ namespace Deck.UI
                     for (float w = 0f; Screen.DebugAbductionOpen && w < 10f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                     yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant
                     yield return Shot("../grande-carte/unity_evenement_nommer.png");
-                    yield return GuideOverlay("evenement", "evenement_nommer", true); // avec « NE PLUS M'AIDER », qui ne doit pas toucher COMPRIS
+                    yield return GuideOverlay("evenement", "evenement_nommer");
                     { int toys0 = Screen.DebugToyClicks; yield return Click(new Vector2(86f, 898f)); yield return new WaitForSecondsRealtime(0.5f);
                       if (Screen.DebugSceneOn) Debug.Log("[CLIC] page où l'on nomme : dans son lieu, pas de sablier (« " + Screen.DebugSceneId + " »)");
                       else Check(Screen.DebugToyClicks > toys0, "page où l'on nomme : le sablier répond au clic (« " + Screen.DebugToyLast + " »)");
@@ -5419,19 +5419,22 @@ namespace Deck.UI
                 Check(Screen.DebugTrophyLine.StartsWith("Gagné sur ") && !Screen.DebugTrophyLine.Contains("sur toi"), "lot TR : un vainqueur lit sur qui il l'a gagné (« " + Screen.DebugTrophyLine + " »)");
                 for (float w = 0f; Screen.TrophyOpen && w < 6f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                 Check(!Screen.TrophyOpen, "lot TR : la scène se referme seule");
-                bool cinema = false;
-                for (float w = 0f; w < 2f && !cinema; w += 0.1f) { cinema = _c.Ui.CinematicPlaying; yield return new WaitForSecondsRealtime(0.1f); }
-                Check(cinema, "lot TR : la cinématique du nouvel hôte passe après le trophée");
-                for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
-                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                yield return new WaitForSecondsRealtime(0.6f);
 
-                // 3) l'avis « La Révélation » dit le trophée ; chacun des vainqueurs le porte, le vaincu non
+                // 3) une chose à la fois : la page « La Révélation » s'ouvre quand le trophée s'efface, et la cinématique du nouvel hôte attend qu'elle
+                //    soit lue. Elle dit le trophée ; chacun des vainqueurs le porte, le vaincu non
+                yield return new WaitForSecondsRealtime(0.8f);
                 Deck.Rules.Flow.FlowView fv = View(loyal).flow;
+                Check(Screen.DebugNoticeOpen && !_c.Ui.CinematicPlaying, "lot TR : la page « La Révélation » se lit avant la cinématique du nouvel hôte");
                 Check(fv.notice != null && fv.notice.lines.Any(l => l.Contains("Le Diable par la Queue")), "lot TR : l'avis « La Révélation » dit le trophée");
                 yield return Shot(dir + "unity_trophee_3_avis.png");
                 Check(fv.seats.All(s => (s.player != poss) == s.relics.Any(r => r.trophy)), "lot TR : chaque vainqueur porte le trophée, le vaincu non");
-                Screen.DebugDismissNotice(); Screen.DebugCloseMemory();
+                Screen.DebugDismissNotice();
+                bool cinema = false;
+                for (float w = 0f; w < 2f && !cinema; w += 0.1f) { cinema = _c.Ui.CinematicPlaying; yield return new WaitForSecondsRealtime(0.1f); }
+                Check(cinema, "lot TR : la cinématique du nouvel hôte passe une fois la page lue");
+                for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                Screen.DebugCloseMemory();
                 yield return new WaitForSecondsRealtime(0.6f);
                 Check(Screen.DebugTrophyMarks > 0, "lot TR : la petite couronne est dessinée sur les pastilles (" + Screen.DebugTrophyMarks + ")");
                 Vector2 pill = Screen.DebugTrophyPillMine;
@@ -6260,15 +6263,17 @@ namespace Deck.UI
         /// sa place au journal, une capture dans salem/, puis on la retire.
         /// </summary>
         private bool _catShots, _stripShots;
-        private IEnumerator GuideOverlay(string key, string shot, bool withOff = false)
+        private IEnumerator GuideOverlay(string key, string shot)
         {
             // une cinématique (la possession, une révélation) peut couvrir l'écran : on la passe d'abord
             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
             Screen.DebugDismissNotice();
             yield return null;
-            RectTransform b = Screen.DebugGuideShow(key, withOff);
+            RectTransform b = Screen.DebugGuideShow(key, true); // avec « NE PLUS M'AIDER », comme chez un joueur
             Check(b != null, "Salem : la bulle « " + key + " » se pose sur cet écran");
             if (b == null) yield break;
+            float gap = SalemGuide.DebugButtonsGap(b);
+            Check(gap >= 6f, "Salem « " + key + " » : « NE PLUS M'AIDER » finit avant « COMPRIS » (" + Mathf.RoundToInt(gap) + " px de vide)");
             yield return new WaitForSecondsRealtime(0.3f);
             Debug.Log("[CLIC] bulle de Salem « " + key + " » : x " + Mathf.RoundToInt(b.anchoredPosition.x) + " à " + Mathf.RoundToInt(b.anchoredPosition.x + b.sizeDelta.x)
                       + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y) + (Screen.DebugGuideHidden > 0 ? " ; phrases cachées sous la bulle : " + Screen.DebugGuideHidden : ""));

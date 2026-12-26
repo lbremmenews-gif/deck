@@ -127,12 +127,19 @@ namespace Deck.UI
         /// </summary>
         private readonly List<(int id, string kinds)> _foeIntents = new List<(int, string)>();
 
+        /// <summary>
+        /// Le coup dessiné de chaque ange, tel que la vue d'avant le disait : quand le combat vient de finir, la vue n'a plus d'anges, mais leurs
+        /// derniers coups se jouent encore (26 décembre : l'éclat de la dernière Braise, et le coup qui fait perdre la table, tombaient en grandes mains).
+        /// </summary>
+        private readonly Dictionary<int, (string one, string all)> _foeStrikes = new Dictionary<int, (string, string)>();
+
         private void KeepFoeIntents(PlayerView old)
         {
             if (old == null || !old.hasFlow || old.flow == null || old.flow.combat == null) return;
             _foeIntents.Clear();
             foreach (var f in old.flow.combat.foes)
             {
+                _foeStrikes[f.id] = (f.strike, f.strikeAll);
                 var ks = new List<string>();
                 foreach (var it in f.intents) ks.Add(it.kind);
                 _foeIntents.Add((f.id, "," + string.Join(",", ks) + ","));
@@ -285,7 +292,8 @@ namespace Deck.UI
             }
             s.all = s.targets.Count >= 2;
             Deck.Rules.Flow.FoeV foe = FoeView(s.src);
-            s.name = foe == null ? "" : s.all && !string.IsNullOrEmpty(foe.strikeAll) ? foe.strikeAll : foe.strike;
+            (string one, string all) his = foe != null ? (foe.strike, foe.strikeAll) : _foeStrikes.TryGetValue(s.src, out var was) ? was : ("", "");
+            s.name = (s.all && !string.IsNullOrEmpty(his.all) ? his.all : his.one) ?? "";
             // Melchisédech : certaines de ses cartes ont leur propre coup (les Roues du Trône : la roue d'yeux). La carte est la dernière
             // ligne « carte jouée » de sa main avant ces coups (la Balle du Chien la redit sur sa ligne « balle »).
             for (int j = i - 1; j >= 0; j--)

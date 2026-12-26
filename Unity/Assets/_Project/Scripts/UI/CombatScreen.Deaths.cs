@@ -127,6 +127,10 @@ namespace Deck.UI
                 uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
                 uw.dyingPending = true;
                 _dying.Add(uw);
+                // comme dans SyncUnits : sa règle et ses états s'effacent tout de suite, le voisin resté debout élargit la sienne au même endroit
+                // (partie en russe, 26 décembre : deux règles l'une sur l'autre pendant les derniers coups)
+                DestroyChildren(uw.root, "Règle de l'ange");
+                if (uw.status != null) uw.status.gameObject.SetActive(false);
                 DebugFellMidFight++;
             }
         }
@@ -207,6 +211,7 @@ namespace Deck.UI
             else mess = _eyeStripRt != null ? "le bandeau d'un œil hors du combat" : Juice.DebugRibbonShown ? "le bilan du tour hors du combat" : Juice.DebugStampShown ? "un tampon hors du combat (« " + Juice.DebugStamp + " »)" : "";
             if (mess == "" && FloorSignOpen && PageToRead) mess = "la pancarte de l'étage par-dessus une page à lire";
             if (mess == "" && DebugOmenShown && PageToRead) mess = "la gueule d'un sabotage par-dessus une page à lire";
+            if (mess == "" && _guideBubble != null && (DebugOmenShown || _guideTop && (_eyeStripRt != null || Juice.DebugBandItems > 0))) mess = "la bulle de Salem sous une annonce";
             if (mess == "") { _messSince = -1f; return ""; }
             if (_messSince < 0f) _messSince = Now;
             return Now - _messSince > 0.5f ? mess : "";

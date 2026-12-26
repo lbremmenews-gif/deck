@@ -100,6 +100,14 @@ change('Divers.cs',
             for (int i = 0; i < d.Length; i++) d[i] = (i % 2 == 0 ? 0.1f : -0.1f) * v * volume;
         }'''))
 
+# un film : pas de vidéo ici. Il rate tout de suite, comme avant ; ou, si un essai donne une durée (Plans.Joueur.cs), c'est un écran d'encre qui dure ce temps-là
+change('Divers.cs',
+       ('public class VideoPlayer : Behaviour {', '''public class VideoPlayer : MonoBehaviour
+    {
+        public static float Duree; double _depart; void Update() { if (!isPlaying) return; time = Time.unscaledTime - _depart; frame = (long)(time * 30); if (time < length) return; isPlaying = false; loopPointReached?.Invoke(this); }'''),
+       ('public void Prepare() { errorReceived?.Invoke(this, "pas de vidéo dans le nuage"); } public void Play() { isPlaying = true; }',
+        'public void Prepare() { if (Duree <= 0f) { errorReceived?.Invoke(this, "pas de vidéo dans le nuage"); return; } length = Duree; frameRate = 30; isPrepared = true; prepareCompleted?.Invoke(this); } public void Play() { isPlaying = true; time = 0; frame = 0; _depart = Time.unscaledTime; }'))
+
 # la mémoire : la caméra garde chaque image lue, avec ses réductions, et un essai de dix minutes montait à 8 Go. Ici, une image que rien n'a montrée
 # depuis trois secondes est relâchée (elle sera relue ou repeinte au besoin), et une image rendue, refaite ou détruite par le jeu l'est aussi
 change('Divers.cs',
@@ -153,7 +161,25 @@ change('Plateau.cs', ('    static void Depart(', '    public static void Depart(
 change('Texte.cs',
        ('public float gTop, gBot; public int count; }', 'public float gTop, gBot; public int count; public bool cut; }'),
        ('{ Flush(); Break(); }   // un mot plus large que la place : coupé là', '{ block.cut = true; Flush(); Break(); }   // un mot plus large que la place : coupé là'),
-       ('bool Ok(Block b) => b.size2.y', 'bool Ok(Block b) => !b.cut && b.size2.y'))
+       ('bool Ok(Block b) => b.size2.y', 'bool Ok(Block b) => !b.cut && b.size2.y'),
+       # où chaque ligne est écrite, pour trouver les textes qui se touchent (Croise.cs)
+       ('        public TMP_TextInfo textInfo { get {',
+        '''        /// <summary>Ce qui est peint, dans la langue du jeu.</summary>
+        internal string Ecrit => _text;
+        /// <summary>La place de chaque ligne peinte, du pied au sommet des capitales, dans le repère du texte (y vers le haut), et ce qu'elle dit.</summary>
+        internal List<(SKRect, string)> Boites()
+        {
+            var tout = new List<(SKRect, string)>(); Rect r = rectTransform.rect; Block b = Laid(); (float sx, int vy) = Al(alignment); float left = r.x + margin.x, w = r.width - margin.x - margin.z, y = Top(b, r, vy);
+            bool clip = overflowMode == TextOverflowModes.Truncate || overflowMode == TextOverflowModes.Masking || overflowMode == TextOverflowModes.Ellipsis;
+            for (int li = 0; li < b.lines.Count; li++)
+            {
+                Line l = b.lines[li]; y += l.asc; if (clip && li > 0 && y + l.desc > -r.y + 2f) break; float ox = left + (w - l.width) * (l.al.HasValue ? Al(l.al.Value).sx : sx), x0 = 1e9f, x1 = -1e9f, haut = 0f; var dit = new StringBuilder();
+                foreach (Bit t in l.bits) { dit.Append(t.s); if (t.ink.a < 0.3f || string.IsNullOrWhiteSpace(t.s)) continue; x0 = MathF.Min(x0, ox + t.x); x1 = MathF.Max(x1, ox + t.x + t.w); haut = MathF.Max(haut, t.size * 0.7f + t.dy); }
+                if (x1 > x0) tout.Add((new SKRect(x0, -y, x1, -y + haut), dit.ToString())); y += l.desc + b.size * lineSpacing * 0.01f;
+            }
+            return tout;
+        }
+        public TMP_TextInfo textInfo { get {'''))
 # une copie posée nulle part : la table du jeu en ligne
 change('Objets.cs', ('(T)(Object)new Material(m) : throw new NotImplementedException("Instantiate " + typeof(T));', '(T)(Object)new Material(m) : Instantiate(o, null, false);'))
 

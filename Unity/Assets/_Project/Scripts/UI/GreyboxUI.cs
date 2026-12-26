@@ -253,7 +253,7 @@ namespace Deck.UI
             if (possession && _art != null && _art.possession != null && _cinemaLayer != null && !view.over)
             {
                 if (DeliveranceFilmOn) _possessionAfterFilm = true; // le film de la Délivrance d'abord (GreyboxUI.Films.cs)
-                else if (_combat != null && _combat.TrophyOpen) _possessionAfterTrophy = true; // le trophée de la Révélation d'abord (CombatScreen.Trophy.cs)
+                else if (_combat != null && _combat.TrophyOpen) _possessionAfterTrophy = _combat.HostWaits = true; // le trophée de la Révélation d'abord (CombatScreen.Trophy.cs)
                 else PossessionCinematic(view);
             }
         }
@@ -331,12 +331,13 @@ namespace Deck.UI
             TickCinematic();
             TickFilms();
             if (_cinema == CinemaState.NotPlayed && _view != null && !IntroHoldsTheStart) MaybeStartCinematic(); // l'intro est passée : la possession
-            // le possédé révélé vient d'être vaincu : la cinématique du nouvel hôte attend que le trophée ait fini de se montrer
-            if (_possessionAfterTrophy && (_combat == null || !_combat.TrophyOpen))
+            // le possédé révélé vient d'être vaincu : la cinématique du nouvel hôte attend que le trophée ait fini de se montrer, et sa page d'être lue
+            if (_possessionAfterTrophy && (_combat == null || !(_combat.TrophyOpen || _combat.PageOpen)))
             {
                 _possessionAfterTrophy = false;
                 PossessionCinematic(_view);
             }
+            if (_combat != null) _combat.HostWaits = _possessionAfterTrophy || CinematicPlaying;
             if (FightCovered) Juice.Hold(); // l'entracte, ou le film du combat final : l'ouverture du combat attend qu'on le voie
             if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null || FilmPlayer.Playing || _combat.TrophyOpen; // le trophée : ni raccourci ni bulle dessous
             // Salem se tait tant qu'un écran passe devant la partie : la révélation du rôle (avant « j'accepte »), une cinématique, un film
@@ -682,8 +683,8 @@ namespace Deck.UI
 
         /// <summary>L'entracte de l'ange aux yeux est à l'écran.</summary>
         public bool EntractePlaying => _entracte != null;
-        /// <summary>Un combat commence sous une page opaque : l'entracte, le film de la fusion au combat final (fondus compris), ou la gueule d'un sabotage.</summary>
-        private bool FightCovered => _entracte != null || (FilmPlayer.Playing && FilmPlayer.Current.StartsWith("fusion_", StringComparison.Ordinal)) || (_combat != null && _combat.OmenHoldsFight);
+        /// <summary>Un combat commence sous une page opaque : l'entracte, le film de la fusion au combat final (fondus compris), une page à lire, ou la gueule d'un sabotage.</summary>
+        private bool FightCovered => _entracte != null || (FilmPlayer.Playing && FilmPlayer.Current.StartsWith("fusion_", StringComparison.Ordinal)) || (_combat != null && (_combat.PageHoldsFight || _combat.OmenHoldsFight));
         public EntracteCinematic Entracte => _entracte;
 
         /// <summary>Avant chaque nouveau combat : l'ange aux yeux s'ouvre sur le papier, puis le nom des adversaires s'écrit à l'encre.</summary>

@@ -34,7 +34,7 @@ public static class Ligne
     {
         var pompe = new Pompe(); SynchronizationContext.SetSynchronizationContext(pompe);
         Moteur.EachFrame.Clear(); InputSystem.devices.Clear(); InputSystem.devices.Add(Mouse.current); InputSystem.devices.Add(Keyboard.current);
-        Moteur.EachFrame.Add(pompe.Passe); Moteur.EachFrame.Add(InputSystem.Flush);
+        Moteur.EachFrame.Add(pompe.Passe); Moteur.EachFrame.Add(InputSystem.Flush); Croise.Branche();
     }
 
     public static void Accueil()

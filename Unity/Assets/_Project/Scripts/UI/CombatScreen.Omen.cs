@@ -22,8 +22,9 @@ namespace Deck.UI
         /// Un combat commence pendant que la gueule annonce un sabotage : le combat attend qu'elle se referme (Juice.Hold, tenu par GreyboxUI), sinon elle
         /// passait devant la tache d'encre, les chaises qui tombent et les anges qui se retournent. (« … SE RÉVÈLE », en plein combat, n'arrête rien.)
         /// Jamais pendant le trophée de la Révélation : il avance à l'horloge du combat et la gueule l'attend ; à s'attendre l'un l'autre, le jeu restait figé.
+        /// Ni sous une page à lire, que la gueule attend aussi : c'est la page qui retient le combat, et pas plus longtemps qu'il ne faut (PageHoldsFight).
         /// </summary>
-        public bool OmenHoldsFight => _omenLayer != null && _omenThreat && !TrophyOpen && _v != null && _v.phase == "Combat" && !_v.over;
+        public bool OmenHoldsFight => _omenLayer != null && _omenThreat && !TrophyOpen && !NoticeOpen && _v != null && _v.phase == "Combat" && !_v.over;
         private const float OmenLife = 2.9f, OmenFade = 0.35f, OmenRead = 1.8f;
         // la gueule : son milieu, la hauteur d'une mâchoire et de sa gencive, l'écart entre le milieu et la gencive quand elle est ouverte, puis ce qu'elle dit
         private const float OmY = 520f, OmJawH = 200f, OmGum = 112f, OmOpen = 138f, OmLineY = -20f, OmSubY = 40f, OmEyeX = 780f;

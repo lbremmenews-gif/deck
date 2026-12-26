@@ -64,7 +64,7 @@ namespace Deck.UI
             {
                 float rt = Time.realtimeSinceStartup;
                 if (_realLast < 0f) { _realLast = rt; _realAcc = rt; }
-                if (!Held) _realAcc += Mathf.Max(0f, rt - _realLast) * AnimSpeed;
+                if (!Held) _realAcc += Mathf.Max(0f, rt - _realLast) * AnimSpeed * (Time.frameCount - _hurryFrame <= 1 ? _hurry : 1f);
                 _realLast = rt;
                 return _realAcc;
             }
@@ -78,6 +78,9 @@ namespace Deck.UI
         /// seul à l'image d'après (aucun risque d'écran figé pour de bon).
         /// </summary>
         public static void Hold() { if (Application.isPlaying) _heldFrame = Time.frameCount; }
+        private static int _hurryFrame = -10; private static float _hurry = 1f;
+        /// <summary>L'horloge du combat va plus vite, coups, nombres et bruits ensemble (la fin d'un combat : CombatScreen.Finale.cs). À redire à chaque image, comme Hold.</summary>
+        public static void Hurry(float times) { if (!Application.isPlaying) return; _hurryFrame = Time.frameCount; _hurry = Mathf.Max(1f, times); }
         /// <summary>Vrai tant qu'une page opaque couvre le combat.</summary>
         public static bool Held => Application.isPlaying && Time.frameCount - _heldFrame <= 1;
         private static int _speedTest = -1;

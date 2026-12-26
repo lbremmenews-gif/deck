@@ -1,4 +1,5 @@
-// La loge de Salem dans sa bulle d'aide (24 décembre) : une affiche ocre à rayons derrière le chat. salem_loge (bulle), salem_loge_bande (bande basse).
+// La loge de Salem dans sa bulle d'aide (24 décembre) : une affiche ocre à rayons derrière le chat. salem_loge (bulle), salem_loge_bande (bande basse, le chat
+// dépasse au-dessus), salem_loge_dedans (bande sous la barre du haut : le chat tient dedans, ajoutée le 26 décembre).
 //   node salem-loge.js <Resources/Ui | -> [maquette.png capture.jpg <bulle | bande>]
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), os = require('os');
 const cs = fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/Scripts/UI/SalemGuide.cs'), 'utf8'), LW = +cs.match(/LogeW = (\d+)f/)[1], SILL = +cs.match(/LogeSill = ([\d.]+)f/)[1];
@@ -8,8 +9,10 @@ const cs = fs.readFileSync(path.resolve(__dirname, '../../Unity/Assets/_Project/
     const loge = (n, w, h, cy, z) => { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const x = c.getContext('2d'); x.scale(2, 2); K.setAmp(1.1); const q = [[4, 4], [w - 5, 4], [w - 5, h - 7], [4, h - 7]]; x.fillStyle = 'rgba(21,19,26,.3)'; x.fillRect(8, 9, w - 9, h - 11); K.shape(x, K.rnd(s++), q, '#e0ac35', 0);
       x.save(); x.beginPath(); q.forEach((a, i) => i ? x.lineTo(...a) : x.moveTo(...a)); x.clip(); x.fillStyle = '#c9912a'; for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7 + .1; x.beginPath(); x.moveTo(w * .46, cy); x.lineTo(w * .46 + 400 * Math.cos(a), cy + 400 * Math.sin(a)); x.lineTo(w * .46 + 400 * Math.cos(a + .22), cy + 400 * Math.sin(a + .22)); x.fill(); }
       x.fillStyle = '#a8321f'; x.fillRect(0, z, w, h); x.fillStyle = '#8a5a33'; x.fillRect(0, z - 5, w, 10); [z - 5, z + 5].forEach(y => K.line(x, K.rnd(s++), [[0, y], [w, y]], 3, '#15131a', .7)); x.restore(); K.shape(x, K.rnd(s++), q, null, 4.5); res[n] = c.toDataURL(); };
-    loge('salem_loge', LW, 216, 84, 216 * SILL); loge('salem_loge_bande', 82, 74, 26, 16); return res; }, [LW, SILL]); await b.close();
-  const d = out === '-' ? fs.mkdtempSync(path.join(os.tmpdir(), 'salem-')) : path.resolve(out); for (const k in r) fs.writeFileSync(path.join(d, k + '.png'), Buffer.from(r[k].split(',')[1], 'base64')); if (!sortie) return;
+    loge('salem_loge', LW, 216, 84, 216 * SILL); loge('salem_loge_bande', 82, 74, 26, 16); loge('salem_loge_dedans', 58, 74, 28, 47); return res; }, [LW, SILL]); await b.close();
+  const d = out === '-' ? fs.mkdtempSync(path.join(os.tmpdir(), 'salem-')) : path.resolve(out); for (const k in r) { const f = path.join(d, k + '.png'); fs.writeFileSync(f, Buffer.from(r[k].split(',')[1], 'base64'));
+    if (out !== '-' && !fs.existsSync(f + '.meta')) fs.writeFileSync(f + '.meta', fs.readFileSync(path.join(d, 'salem_loge_bande.png.meta'), 'utf8').replace(/^guid: \w+/m, 'guid: ' + require('crypto').createHash('md5').update(k).digest('hex')).replaceAll('salem_loge_bande_0', k + '_0')); }
+  if (!sortie) return;
   await require('./outils/theatre')({ sortie, capture, images: { loge: path.join(d, 'salem_loge.png'), bande: path.join(d, 'salem_loge_bande.png'), chat: 'jouet_salem', billet: 'billet_papier' }, donnees: { LW, mode, SILL }, dessin: (g, { LW, mode, SILL }) => {
     const { x, im, t } = g; x.drawImage(im.capture, 0, 0, 1920, 1080);
     const papier = (a, b, w, h) => { const i = im.billet, m = 40, W = i.width, H = i.height, q = 24; [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(([u, v]) => { const sx = [0, m, W - m][u], sw = [m, W - 2 * m, m][u], sy = [0, m, H - m][v], sh = [m, H - 2 * m, m][v], dx = [0, q, w - q][u], dw = [q, w - 2 * q, q][u], dy = [0, q, h - q][v], dh = [q, h - 2 * q, q][v]; x.drawImage(i, sx, sy, sw, sh, a + dx, b + dy, dw, dh); }); };

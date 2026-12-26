@@ -37,6 +37,31 @@ fois : c'est ce qui trouve les défauts.
   carte. Chaque reste donne une ligne « [SOLO] DÉFAUT » et une photo `solo_defaut_n.png`.
 - Les robots jouent sans s'arrêter : les coups s'empilent bien plus que dans une vraie partie. Une photo chargée au milieu d'un tour n'est pas un défaut.
 
+## Une partie entière, comme chez un joueur
+
+Tous les autres essais passent au jeu un argument « -deck-… », et le jeu coupe alors ce qui les gênerait : l'aide de Salem, l'entracte, les avis de cartes
+améliorées, l'arrivée des anges, les bandeaux de tour, l'attente des robots. `joueur.sh <nom> [options]` n'en passe **aucun** : le jeu ne sait pas qu'on
+l'essaie. Mon siège est tenu par un joueur qui prend son temps (`Plans.Joueur.cs`) : il lit une page deux secondes, clique son bouton à la souris, et pose une
+carte par seconde. Une partie entière prend de 5 à 15 minutes, un cœur et 1 Go ; trois à la fois tiennent.
+
+`./joueur.sh vraie_de --graine 12 --heros serpent --langue de --croise 1`, puis **regarder toutes les photos** : `/tmp/clic-du-nuage/vraie_de/p_*.jpg`
+(deux par écran neuf, puis une toutes les six secondes). C'est là que se voient les choses que personne n'a pensé à vérifier.
+
+- `--max 130` : s'arrêter après 130 secondes de jeu. `--photos 3` : une photo toutes les trois secondes.
+- `--finales 2` : les deux premières fins de combat image par image (cinq par seconde, `f1_…`, `f2_…`). `--pages 3` : pareil pour les trois premières pages à
+  lire (`g1_…`).
+- Pour voir vite ce qui ne vient que tard ou rarement : `--evenements fez,cene` (ces événements d'abord), `--souvenir 1` (un souvenir interdit et une fiole à la
+  première fin de combat), `--prison 1` (la table m'enferme au premier mystère), `--revelation 1` (le possédé se révèle au premier combat et la table gagne ;
+  `2` : il garde ses PV).
+- « ÉCHEC » : un écran où plus rien ne bouge, une page qui ne se ferme pas, un reste d'un combat à l'autre. À la fin, le temps passé dans chaque genre d'écran.
+- Les films sont des écrans noirs de quatre secondes, et la page de l'entracte porte un carré blanc à la place de sa peinture : c'est l'outil, pas le jeu.
+
+## Les textes qui se touchent
+
+`--croise 1` fait chercher, une fois par seconde, tous les textes qui se touchent à l'écran (`Croise.cs`) ; `--croise tout` signale aussi ceux qui bougent. Avec
+`joueur.sh`, `clic.sh`, `menu.sh` et `enligne.sh`. Chaque endroit n'est dit qu'une fois : une ligne « [CROISE] » avec les deux textes, et une photo
+`croise_n.jpg` où ils sont encadrés. Ce n'est pas un échec, c'est une liste à regarder : un mot qui claque sur un chiffre pendant une demi-seconde est voulu.
+
 ## L'essai des menus
 
 `menu.sh <nom> [langue]` lance ensemble les deux essais, en moins de deux minutes. `./menu.sh menus`, ou `./menu.sh menus_de de` en allemand. La Collection

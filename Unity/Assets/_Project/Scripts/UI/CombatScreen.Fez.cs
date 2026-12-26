@@ -210,14 +210,27 @@ namespace Deck.UI
             _wasFezEvent = fezEvent;
         }
 
-        /// <summary>Pour le test (lot L) : envols du fez commencés, et la carte du fez vide (Resources/CardFlips/evt_fez_vide) posée au dernier.</summary>
+        /// <summary>Pour le test (lot L) : envols du fez commencés, et le héros sur la carte duquel le dernier s'est posé (vide : pas encore, ou il a volé vers l'écusson).</summary>
         public int DebugFezFlights;
-        public bool DebugFezEmptyCard;
+        public string DebugFezLanded = "";
 
-        /// <summary>La carte de l'événement passe à evt_fez_vide, le fez s'envole jusqu'à l'écusson du désigné (0,6 s, petit rebond).</summary>
+        /// <summary>Le milieu du fez sur la carte de chaque héros, en part de sa largeur et de sa hauteur (planches flip_&lt;classe&gt;_fez).</summary>
+        private static readonly Dictionary<string, Vector2> FezHeads = new Dictionary<string, Vector2>
+        {
+            ["rat"] = new Vector2(0.46f, 0.215f), ["crapaud"] = new Vector2(0.50f, 0.23f), ["hibou"] = new Vector2(0.50f, 0.19f),
+            ["serpent"] = new Vector2(0.77f, 0.23f), ["poisson"] = new Vector2(0.57f, 0.39f), ["chien"] = new Vector2(0.50f, 0.19f),
+        };
+
+        /// <summary>
+        /// Le fez a choisi sa tête. Le compte rendu du vote s'ouvre dans la même vue : le temps de le voir, et le chapeau tombe d'en haut sur la carte du
+        /// porteur, et la carte le garde. Avant, une grande carte (evt_fez_vide) se posait une seconde sur le compte rendu : elle cachait deux héros et
+        /// la moitié de la phrase (partie entière en allemand du 26 décembre). Sans compte rendu, il vole jusqu'à l'écusson du porteur.
+        /// </summary>
         private void FezFlight(F.FlowView f, int me)
         {
             if (_topStage == null) return;
+            F.SeatV who = f.seats.FirstOrDefault(s => s.player == f.fez);
+            if (who == null) return;
             RectTransform layer = UiKit.Rect("Envol du fez", _topStage);
             layer.anchorMin = layer.anchorMax = new Vector2(0f, 1f);
             layer.pivot = new Vector2(0f, 1f);
@@ -225,35 +238,68 @@ namespace Deck.UI
             layer.anchoredPosition = Vector2.zero;
             var cg = layer.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
-            Texture2D empty = _art != null ? _art.EventSheet("fez_vide") : null;
-            RectTransform card = empty != null ? BigCard(layer, empty, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f) : null;
+            cg.alpha = 0f;
             DebugFezFlights++;
-            DebugFezEmptyCard = card != null;
+            DebugFezLanded = "";
             Image hat = Img(layer, "fez", "Fez qui s'envole");
-            Vector2 from = new Vector2(590, 300), to = SeatSignPos(f, me, f.fez);
-            to += new Vector2(10f, -18f);
-            float start = Now + 0.5f;
-            Place(hat.rectTransform, from.x, from.y, 190, 190);
-            bool landed = false;
+            Vector2 sign = SeatSignPos(f, me, f.fez) + new Vector2(10f, -18f);
+            float born = Now, start = born + 0.55f;
+            RectTransform card = null;
+            bool looked = false, onCard = false, landed = false;
             _fezAnim.Add(now =>
             {
                 if (layer == null) return false;
+                if (!looked)
+                {
+                    looked = true;
+                    if (NoticeOpen && _noticeLayer != null) foreach (Transform c in _noticeLayer) if (c.name == "Compte rendu : " + who.name) card = (RectTransform)c;
+                    onCard = card != null;
+                    if (!onCard) start = born + 0.2f;
+                }
+                if (onCard && card == null) { Destroy(layer.gameObject); return false; }   // la page est déjà refermée
                 float k = (now - start) / 0.6f;
-                if (k < 0f) { hat.rectTransform.localScale = Vector3.one; return true; }
+                if (k < 0f) return true;
                 float e = Mathf.Clamp01(k);
+                if (onCard)
+                {
+                    Vector2 head = FezHeads.TryGetValue(who.classId, out Vector2 h) ? h : new Vector2(0.5f, 0.2f);
+                    float worn = card.rect.width * 0.225f / 0.795f;   // le chapeau remplit 79,5 % de son image, un peu plus bas que son milieu
+                    Vector3 l = _stage.InverseTransformPoint(card.TransformPoint(new Vector3((head.x - 0.5f) * card.rect.width, (0.5f - head.y) * card.rect.height, 0f)));
+                    var to = new Vector2(l.x + StageW * 0.5f, StageH * 0.5f - l.y - worn * 0.0875f);
+                    float drop = e * e;
+                    float size = Mathf.Lerp(150f, worn, drop);
+                    Place(hat.rectTransform, to.x + Mathf.Sin(e * Mathf.PI * 2f) * 34f * (1f - e), Mathf.Lerp(-120f, to.y, drop), size, size);
+                    hat.rectTransform.localEulerAngles = new Vector3(0, 0, Mathf.Sin(e * Mathf.PI * 3f) * 16f * (1f - e * 0.6f));
+                    cg.alpha = 1f;
+                    if (k >= 1f && !landed) { landed = true; Sfx.Play("carte_prise", 0.8f); FezWorn(card, who.classId, hat); DebugFezLanded = who.classId; }
+                    float pop = Mathf.Clamp01((k - 1f) / 0.5f);
+                    card.localScale = Vector3.one * (1f + Mathf.Sin(pop * Mathf.PI) * 0.07f);
+                    if (k < 1.5f) return true;
+                    card.localScale = Vector3.one;
+                    Destroy(layer.gameObject);
+                    return false;
+                }
                 float ease = 1f - Mathf.Pow(1f - e, 3f);
-                Vector2 p = Vector2.Lerp(from, to, ease);
+                Vector2 from = new Vector2(590, 300), p = Vector2.Lerp(from, sign, ease);
                 p.y -= Mathf.Sin(e * Mathf.PI) * 140f;
-                float size = Mathf.Lerp(190f, 50f, ease);
-                if (k > 1f && k < 1.5f) size *= 1f + Mathf.Sin((k - 1f) / 0.5f * Mathf.PI) * 0.18f; // petit rebond
-                Place(hat.rectTransform, p.x, p.y, size, size);
+                float s = Mathf.Lerp(190f, 50f, ease);
+                if (k > 1f && k < 1.5f) s *= 1f + Mathf.Sin((k - 1f) / 0.5f * Mathf.PI) * 0.18f; // petit rebond
+                Place(hat.rectTransform, p.x, p.y, s, s);
                 hat.rectTransform.localEulerAngles = new Vector3(0, 0, Mathf.Lerp(0f, -14f, ease) + Mathf.Sin(e * Mathf.PI * 2f) * 12f);
+                cg.alpha = k > 2.2f ? Mathf.Clamp01(1f - (k - 2.2f) / 0.4f) : 1f;
                 if (k >= 1f && !landed) { landed = true; Sfx.Play("carte_prise", 0.8f); }
-                if (card != null) card.gameObject.SetActive(k < 1.2f);
-                if (k > 2.2f) cg.alpha = Mathf.Clamp01(1f - (k - 2.2f) / 0.4f);
                 if (k > 2.7f) { Destroy(layer.gameObject); return false; }
                 return true;
             });
+        }
+
+        /// <summary>Le fez est posé : la carte du compte rendu passe à la planche du héros coiffé ; sans elle, le chapeau reste collé à la carte.</summary>
+        private void FezWorn(RectTransform card, string classId, Image hat)
+        {
+            SheetPlayer sheet = card.GetComponentInChildren<SheetPlayer>();
+            Texture2D worn = FezVariant(FlipNamed(classId));
+            if (sheet != null && worn != null) { sheet.GetComponent<RawImage>().texture = worn; hat.enabled = false; }
+            else hat.transform.SetParent(card, true);
         }
 
         /// <summary>Le souffle : une ligne pour moi seul, en italique, sur une bande de papier, 6 secondes : en bas au milieu, ou en haut pendant un combat.</summary>

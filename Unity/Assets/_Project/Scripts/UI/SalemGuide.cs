@@ -107,6 +107,18 @@ namespace Deck.UI
             return true;
         }
 
+        /// <summary>Tests : le vide entre les mots « NE PLUS M'AIDER » (eux, pas leur boîte) et le bouton « COMPRIS » ; négatif, le bouton en cache la fin.</summary>
+        public static float DebugButtonsGap(RectTransform bubble)
+        {
+            var off = bubble != null ? bubble.Find("Ne plus m'aider") as RectTransform : null;
+            var ok = bubble != null ? bubble.Find("Compris") as RectTransform : null;
+            TMP_Text t = off != null ? off.GetComponentInChildren<TMP_Text>() : null;
+            if (t == null || ok == null) return 999f;
+            float room = off.sizeDelta.x, w = t.textWrappingMode == TextWrappingModes.NoWrap ? t.Measure(t.text).x : t.Measure(t.text, room - t.margin.x, 0f).x;
+            float right = t.alignment == TextAlignmentOptions.Center ? (room + w) * 0.5f : t.margin.x + w;
+            return ok.anchoredPosition.x - off.anchoredPosition.x - right;
+        }
+
         // ------------------------------------------------------------------ ce que dit Salem
 
         /// <summary>Une bulle : son texte, et où elle se pose sur la toile 1920 x 1080 (x du bord gauche ; y du haut, ou du bas si bottom).</summary>
@@ -117,6 +129,7 @@ namespace Deck.UI
             public bool bottom;
             public float w;          // largeur (0 : W) ; Salem compris
             public bool reader;      // posée dans la bande du Lecteur (combat) : sa phrase attend sous la bulle
+            public bool low;         // posée tout en bas, sur la ligne du Lecteur (la carte) : sa phrase attend aussi
             public bool strip;       // une bande basse sur une ligne ou deux (66 de haut), pour les écrans pleins : Salem dépasse au-dessus, à gauche
             public string okLabel;   // le bouton de droite (vide : « COMPRIS ») ; « OUVRIR LE TABLEAU » au tribunal
             public bool catIn;       // bande : Salem assis dedans, en petit (sous la barre du haut, il n'a pas la place de dépasser)
@@ -124,10 +137,11 @@ namespace Deck.UI
             public Tip At(float nx, float ny, bool nbottom) => new Tip { key = key, text = text, x = nx, y = ny, bottom = nbottom, w = w, reader = false };
         }
 
-        // Places : en combat, la bande libre sous la barre du haut, entre les autres joueurs et les bulles des anges ;
-        // sur la carte, le bas de la page de droite ; ailleurs, le bas de l'écran, au-dessus de la ligne du Lecteur.
+        // Places : en combat, la bande libre sous la barre du haut, entre les autres joueurs et les bulles des anges ; sur la carte, le bas de la
+        // page de droite, à la place de ce qui reste au possédé (caché pendant ce temps : la bulle, plus haute, coupait ces mots et les dernières
+        // lignes de « Ce qui a été dit sur la Porte ») ; ailleurs, le bas de l'écran, au-dessus de la ligne du Lecteur.
         private static Tip Fight(string key, string text) => new Tip { key = key, text = text, x = 430f, y = 82f, reader = true };
-        private static Tip Map(string key, string text) => new Tip { key = key, text = text, x = 1180f, y = 992f, bottom = true };
+        private static Tip Map(string key, string text) => new Tip { key = key, text = text, x = 950f, y = 1072f, w = 910f, bottom = true, low = true };
         private static Tip Low(string key, string text) => new Tip { key = key, text = text, x = 620f, y = 1000f, bottom = true };
 
         public static readonly Tip[] Tips =
@@ -247,10 +261,13 @@ namespace Deck.UI
             if (onOff != null)
             {
                 Image off = Box(root, "Ne plus m'aider", new Color(0f, 0f, 0f, 0f));
-                // bulle étroite : le bouton s'arrête avant « COMPRIS »
-                TL(off.rectTransform, textX - 6f, by, Mathf.Min(230f, bw - pad - okW - (textX - 6f) - 6f), 50f);
-                TextMeshProUGUI offT = Label(off.transform, art, "<u>NE PLUS M'AIDER</u>", 15f, UiKit.Muted, true, TextAlignmentOptions.MidlineLeft);
-                offT.characterSpacing = 3f; UiKit.Stretch(offT.rectTransform); offT.margin = new Vector4(6f, 0f, 0f, 0f);
+                // bulle étroite : le bouton s'arrête avant « COMPRIS », et ses mots passent sur deux lignes (« NE PLUS M'AI » : COMPRIS cachait la fin, 26 décembre)
+                float offW = Mathf.Min(230f, bw - pad - okW - (textX - 6f) - 6f);
+                bool two = offW < 200f;
+                TL(off.rectTransform, textX - 6f, by, offW, 50f);
+                TextMeshProUGUI offT = Label(off.transform, art, "<u>NE PLUS M'AIDER</u>", two ? 14f : 15f, UiKit.Muted, true, TextAlignmentOptions.MidlineLeft);
+                offT.characterSpacing = two ? 2f : 3f; UiKit.Stretch(offT.rectTransform); offT.margin = new Vector4(6f, 0f, 0f, 0f);
+                if (two) offT.textWrappingMode = TextWrappingModes.Normal;
                 Click(off, onOff);
             }
 
@@ -322,12 +339,12 @@ namespace Deck.UI
             body.enableAutoSizing = true; body.fontSizeMin = 13f; body.fontSizeMax = 21f;
             TL(body.rectTransform, textX, 6f, right - 14f - textX, h - 12f);
 
-            // Salem devant sa petite affiche ocre : il dépasse au-dessus de la bande (70 x 112) ; ou il tient dedans, en petit (36 x 58)
-            Loge(root, art, "salem_loge_bande", logeW, h);
+            // Salem devant sa petite affiche ocre : il dépasse au-dessus de la bande (70 x 112) ; ou il tient dedans, en petit, assis sur un comptoir plus bas (41 x 66)
+            Loge(root, art, tip.catIn ? "salem_loge_dedans" : "salem_loge_bande", logeW, h);
             Sprite cat = art != null ? art.Ui("jouet_salem") : null;
             Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
             salem.sprite = cat;
-            if (tip.catIn) TL(salem.rectTransform, 13f, 4f, cat != null ? 36f : 30f, cat != null ? 58f : 40f);
+            if (tip.catIn) TL(salem.rectTransform, 11f, 47f - 118f / 224f * 66f, cat != null ? 41f : 30f, cat != null ? 66f : 34f);
             else TL(salem.rectTransform, 11f, h - 112f - 5f, cat != null ? 70f : 44f, cat != null ? 112f : 56f);
             CatParts(salem, art);
             return root;
@@ -499,7 +516,7 @@ namespace Deck.UI
         {
             float x = Mathf.Clamp(tip.x, 8f, stageW - (tip.w > 0f ? tip.w : W) - 14f);
             float y = tip.bottom ? tip.y - height : tip.y;
-            y = Mathf.Clamp(y, 70f, stageH - height - 64f);
+            y = Mathf.Clamp(y, 70f, stageH - height - (tip.low ? 8f : 64f));
             bubble.anchoredPosition = new Vector2(x, -y);
         }
     }

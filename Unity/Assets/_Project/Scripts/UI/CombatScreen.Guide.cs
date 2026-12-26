@@ -29,6 +29,7 @@ namespace Deck.UI
         private RectTransform _carnetIconRt;        // l'icône du tableau d'enquête dans la barre du haut (CarnetIcon)
         private RectTransform _guideLine, _guideRing; // le trait d'encre et l'anneau de Salem vers cette icône
         private bool _guideTop;   // la bulle à l'écran est posée en haut (combat) : elle prend la bande du Lecteur
+        private bool _guideLow;   // … ou tout en bas (la carte), sur sa ligne
         // les phrases que la bulle couvrirait et qu'elle redit (sous-titre de la Veillée, « Clique une porte » des Backrooms) :
         // cachées tant que la bulle est là (règle de Loïc : rien ne chevauche rien, même une phrase qui dit la même chose)
         private readonly List<GameObject> _guideDoubles = new List<GameObject>();
@@ -79,7 +80,7 @@ namespace Deck.UI
             if (tip == null || _stage == null || _popup == null) return null;
             if (_guideLayer == null) _guideLayer = Layer("Salem");
             _guideLayer.SetSiblingIndex(Mathf.Max(0, _popup.GetSiblingIndex() - 1));
-            _guideKey = key; _guideSince = Now; _guideHold = true; _guideTop = tip.reader;
+            _guideKey = key; _guideSince = Now; _guideHold = true; _guideTop = tip.reader; _guideLow = tip.low;
             _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, () => DebugGuideShow(null), withOff ? (System.Action)(() => DebugGuideShow(null)) : null, out _guideH);
             SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
             GuideDoubles(false);
@@ -168,8 +169,12 @@ namespace Deck.UI
         private void TickGuide(float now)
         {
             if (_stage == null || _popup == null) return;
-            if (_guideHold) { if (_guideBubble != null) { Narrator.Yield = _guideTop; TickGuidePointer(now); return; } _guideHold = false; }
-            bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen || DebugSilencePopup;
+            if (_guideHold) { if (_guideBubble != null) { Narrator.Yield = _guideTop; Narrator.YieldLow = _guideLow; TickGuidePointer(now); return; } _guideHold = false; }
+            // la gueule d'un sabotage, et en combat l'encre de l'ouverture, le bandeau d'un œil ou une bande de papier (ils tiennent la même place) : la bulle
+            // leur laisse l'écran et revient après (partie jouée comme un joueur, 26 décembre : on ne voyait plus que « COMPRIS » sous « L'ŒIL QUI FRAPPE »)
+            bool fight = _v != null && _v.phase == "Combat" && !_v.over;
+            bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen || DebugSilencePopup || DebugMemoryShown || now < _finaleUntil
+                          || _omenLayer != null || (fight && (_eyeStripRt != null || DebugInkOpenShown || Juice.Held || _paperStrips.Exists(b => b != null)));
             string key = SalemGuide.Enabled && !hidden ? GuideKey() : null;
             if (_guideBubble != null && _guideKey == GuideBye)
             {
@@ -188,16 +193,18 @@ namespace Deck.UI
                 if (key == null || now < _guideNextAt) return;
                 SalemGuide.Tip tip = GuidePlace(SalemGuide.Get(key));
                 if (tip == null) return;
+                if (tip.reader && Juice.DebugBandItems > 0) return; // un tampon ou le bilan du tour finit d'abord dans la bande du haut
                 if (_guideLayer == null) _guideLayer = Layer("Salem");
                 _guideKey = key; _guideSince = now;
                 _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, key == "tribunal_tableau" ? (System.Action)GuideOpenBoard : GuideOk, GuideOff, out _guideH);
                 SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
                 GuideDoubles(false);
-                _guideTop = tip.reader;
+                _guideTop = tip.reader; _guideLow = tip.low;
                 Sfx.Varied("miaou", 0.35f, 0.08f);
             }
-            // une bulle posée en haut (combat) prend la bande du Lecteur : sa phrase attend que la bulle s'en aille
-            Narrator.Yield = _guideTop;
+            // une bulle posée en haut (combat) prend la bande du Lecteur : sa phrase attend que la bulle s'en aille ; ni tampon ni bilan de tour par-dessus
+            Narrator.Yield = _guideTop; Narrator.YieldLow = _guideLow;
+            if (_guideTop) Juice.TakeBand();
             // sous les fenêtres (menu Échap, deck), au-dessus de tout le reste de la partie
             _guideLayer.SetSiblingIndex(Mathf.Max(0, _popup.GetSiblingIndex() - 1));
             // la bulle arrive en grossissant un peu ; Salem respire
@@ -223,15 +230,27 @@ namespace Deck.UI
             if (tip.text != null && tip.text.Contains("{objectif}"))
             {
                 string o = f != null && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) ? "« " + f.secret.objectiveName + " »" : "dans l'ONGLET SOMBRE";
-                tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip, catIn = tip.catIn, okLabel = tip.okLabel };
+                tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, low = tip.low, strip = tip.strip, catIn = tip.catIn, okLabel = tip.okLabel };
             }
+            // un combat depuis la prison : la pancarte de la cage dépasse au-dessus de ma carte (y 260), la bulle haute (jusqu'à y 278) en cachait la
+            // moitié (partie du 26 décembre). Une bande ; pas de fioles pendues ici, un prisonnier a rendu les siennes. À gauche de l'ONGLET SOMBRE (x 1708)
+            if (f != null && tip.reader && (F.FlowPhase)f.phase == F.FlowPhase.Combat && f.combat != null && f.combat.heroes.Exists(h => h.id == f.combat.myHero && h.cell && h.alive))
+                return new SalemGuide.Tip { key = tip.key, text = tip.text, x = 430f, y = 84f, w = 1250f, reader = true, strip = true, catIn = true };
             bool vote = f != null && ((F.FlowPhase)f.phase == F.FlowPhase.Event || (F.FlowPhase)f.phase == F.FlowPhase.Place);
             // les Backrooms : au mur, à gauche des portes (x 475), sous la colonne des PV
             if (vote && DebugBackroomsRoom) { var bt = tip.At(8f, 300f, false); bt.w = 455f; return bt; }
-            // un événement ou un lieu de la carte à réponses (CombatScreen.Scenes.cs) : en haut à droite, le chat assis au bout du ruban du titre
-            // (trois réponses : la colonne monte et la bulle couvrait la fin du récit, revue 47 ; elle passe alors à gauche de la colonne)
-            if (vote && DebugSceneOn && DebugSceneObjets > 0 && !DebugChristOn && _sceneStoryTop < 270f) { var lt = tip.At(_sceneColLeft - 660f, 72f, false); lt.w = 630f; return lt; }
-            if (vote && DebugSceneOn && DebugSceneObjets > 0) { var st = tip.At(1446f, 72f, false); st.w = 460f; return st; }
+            // un événement ou un lieu de la carte à réponses (CombatScreen.Scenes.cs) : une bande au-dessus du ruban du titre, centrée sur la colonne. La bulle
+            // haute, assise au bout du ruban, en couvrait la queue et bien plus de décor. Une colonne pleine (quatre réponses) monte jusqu'en haut : à sa gauche.
+            if (vote && DebugSceneOn && DebugSceneObjets > 0)
+            {
+                const float at = 76f;
+                if (_sceneStoryTop - TitleH < at + SalemGuide.StripH + 8f) { var lt = tip.At(_sceneColLeft - 660f, 72f, false); lt.w = 630f; return lt; }
+                // assez large pour une ligne, ou deux si la phrase est longue
+                float line = (tip.text ?? "").Length * 10.6f, w = 540f + (line <= 750f ? line : line * 0.56f);
+                var st = tip.At(_sceneColLeft + (ColW - w) * 0.5f, at, false);
+                st.w = w; st.strip = st.catIn = true;
+                return st;
+            }
             // le compte rendu du Christ cosmique : au bas de la feuille de droite
             if (f != null && DebugChristOn) return tip.At(960f, 918f, true);
             // un événement où l'on nomme un joueur (Le Fez) : les cartes des joueurs prennent la page (x 525 à 1535, la mienne comprise).
@@ -245,7 +264,9 @@ namespace Deck.UI
             const float h = 214f; // une bulle de quatre lignes
             // en haut si la rangée au-dessus de l'épingle commence sous la bulle ; sinon en bas
             bool up = top + (f.grid.y - 1) * cell >= GridY0 + 4f + h;
-            return up ? tip.At(GridX0, GridY0 + 4f, false) : tip.At(GridX0, GridY0 + GridSide - 4f, true);
+            var on = up ? tip.At(GridX0, GridY0 + 4f, false) : tip.At(GridX0, GridY0 + GridSide - 4f, true);
+            on.w = 0f; // la largeur ordinaire : celle de la page de droite dépasserait du plateau
+            return on;
         }
 
         /// <summary>« OUVRIR LE TABLEAU » : la bulle est lue, le tableau d'enquête s'ouvre.</summary>
@@ -300,8 +321,8 @@ namespace Deck.UI
             _guideBubble = null;
             if (_guideLine != null) { DestroyNow(_guideLine.gameObject); _guideLine = null; }
             if (_guideRing != null) { DestroyNow(_guideRing.gameObject); _guideRing = null; }
-            _guideTop = false;
-            Narrator.Yield = false;
+            _guideTop = _guideLow = false;
+            Narrator.Yield = Narrator.YieldLow = false;
             GuideDoubles(true);
         }
 
@@ -320,12 +341,12 @@ namespace Deck.UI
             SalemGuide.Wanted = false;
             DropGuide();
             if (from == null || _guideLayer == null) return;
-            var bye = new SalemGuide.Tip { key = GuideBye, text = "Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.", x = from.x, y = from.y, bottom = from.bottom, w = from.w, reader = from.reader, strip = from.strip, catIn = from.catIn };
+            var bye = new SalemGuide.Tip { key = GuideBye, text = "Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.", x = from.x, y = from.y, bottom = from.bottom, w = from.w, reader = from.reader, low = from.low, strip = from.strip, catIn = from.catIn };
             _guideKey = GuideBye; _guideSince = Now;
             _guideBubble = SalemGuide.Build(_guideLayer, _art, bye, DropGuide, null, out _guideH);
             SalemGuide.Place(_guideBubble, bye, _guideH, StageW, StageH);
             GuideDoubles(false);
-            _guideTop = bye.reader;
+            _guideTop = bye.reader; _guideLow = bye.low;
         }
     }
 }

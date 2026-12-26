@@ -718,6 +718,9 @@ namespace Deck.UI
             if (_arriving != null) StepArrival(now);
         }
 
+        /// <summary>Une fiole neuve n'a pas encore été montrée : elle attend son tour, ou sa fiche est encore à l'écran.</summary>
+        private bool FioleToShow => _arrivals.Count > 0 || (_arriving != null && _arriveFlyAt < 0f);
+
         /// <summary>Un écran où l'on ne reçoit jamais de fiole et où chacun doit voter ou lire : pas d'annonce.</summary>
         private bool ArrivalCeremony()
         {
@@ -879,6 +882,7 @@ namespace Deck.UI
                     if (g != null) g.canvasRenderer.SetAlpha(fly > 0f ? 1f - Mathf.Clamp01(fly * 3f) : Mathf.Clamp01((t - 0.3f) / 0.3f));
                 }
             }
+            if (_arriveFlyAt >= 0f) SheetMayOpen(); // gagnée en combat : la feuille de Victoire s'ouvre pendant que la fiole file dans sa poche
             if (fly >= 1f) FinishArrival(now);
         }
 

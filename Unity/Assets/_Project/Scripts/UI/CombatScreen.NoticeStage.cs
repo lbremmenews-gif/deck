@@ -39,10 +39,11 @@ namespace Deck.UI
             rays.color = UiKit.Glow(NsFlats[hue], NsRays);
             Place(rays.rectTransform, StageW * 0.5f, raysY, NsRaysSize, NsRaysSize);
             RectTransform rrt = rays.rectTransform;
-            _fezAnim.Add(now =>
+            _fezAnim.Add(_ =>
             {
                 if (rrt == null) return false;
-                rrt.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(now * 8f) * 0.15f % 360f);   // par à-coups, comme les affiches
+                // par à-coups, comme les affiches ; à l'heure vraie : l'horloge du combat s'arrête sous une page lue avant lui (PageHoldsFight)
+                rrt.localEulerAngles = new Vector3(0f, 0f, Mathf.Floor(Time.realtimeSinceStartup * 8f) * 0.15f % 360f);
                 return true;
             });
             // écran plus large que 16/9 : le rideau continue de chaque côté, sinon une bande du fond restait à découvert derrière lui

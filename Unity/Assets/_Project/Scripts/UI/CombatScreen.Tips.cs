@@ -126,6 +126,8 @@ namespace Deck.UI
             else if (!InputBlocked)
             {
                 bool fought = _v != null && _hud != null && (_v.phase != "Combat" || _v.over);
+                // la bulle de Salem est une feuille posée devant : ce qu'elle couvre ne répond pas (la souris sur « COMPRIS » ouvrait la bulle d'un sabotage écrit dessous)
+                bool salem = _guideBubble != null && StageRectOf(_guideBubble).Contains(m);
                 for (int i = _tipZones.Count - 1; i >= 0; i--)
                 {
                     TipZone z = _tipZones[i];
@@ -137,6 +139,7 @@ namespace Deck.UI
                     if (_stepLayer != null && !z.rt.IsChildOf(_stepLayer)) continue;
                     // de même pour un compte rendu plein écran : la bulle d'une case de la carte restait posée sur ses papiers (revue 46, la Planche Ouija)
                     if (NoticeOpen && !z.rt.IsChildOf(_noticeLayer)) continue;
+                    if (salem && !z.rt.IsChildOf(_guideLayer)) continue;
                     // combat fini : la scène reste sous la feuille de Victoire, mais ses boutons et ses anges ne parlent plus (revue 47 : « FIN DU TOUR »)
                     if (fought && (z.rt.IsChildOf(_hud) || z.rt.IsChildOf(_units))) continue;
                     Rect r = StageRectOf(z.rt);

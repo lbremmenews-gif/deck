@@ -142,53 +142,81 @@ namespace Deck.UI
 
         private RectTransform _memoryLayer;
         private readonly Dictionary<int, EventLine> _memoryPending = new Dictionary<int, EventLine>();
+        private bool _memoryNew;
         /// <summary>Tests : referme le souvenir interdit en attente (il cacherait les écrans à capturer).</summary>
-        public void DebugCloseMemory() { _memoryPending.Clear(); if (_memoryLayer != null) UiKit.Clear(_memoryLayer); }
+        public void DebugCloseMemory() { _memoryPending.Clear(); CloseMemory(); }
+
+        private bool _sheetWaits;
+        /// <summary>Le souvenir est lu (il n'est déjà plus dans _memoryPending) : la page s'en va, et la feuille de Victoire qui l'attendait s'ouvre.</summary>
+        private void CloseMemory()
+        {
+            if (_memoryLayer != null) UiKit.Clear(_memoryLayer);
+            SheetMayOpen();
+        }
+
+        private float _memoryAt;
+        private const float MemoryCardW = 400f, MemoryCardY = 586f;
 
         /// <summary>
-        /// Ligne privée « souvenir_interdit » : elle n'arrive qu'à son destinataire. Un petit compte rendu à fermer, avec la carte.
+        /// Ligne privée « souvenir_interdit » : elle n'arrive qu'à son destinataire. Une scène violette, comme les avis : la carte en grand au
+        /// milieu des rayons, qui remonte de l'ombre, et une phrase. (26 décembre : c'était une feuille nue, avec le texte de la carte écrit deux fois.)
         /// </summary>
         private void DrawMemory(PlayerView v, IReadOnlyList<EventLine> newLines)
         {
             if (_memoryLayer == null || v == null) return;
-            bool fresh = false;
             int seat = v.playerId;
             if (newLines != null)
                 foreach (EventLine l in newLines)
-                    if (l.kind == "souvenir_interdit") { _memoryPending[seat] = l; fresh = true; }
+                    if (l.kind == "souvenir_interdit") { _memoryPending[seat] = l; _memoryNew = true; }
             UiKit.Clear(_memoryLayer);
             if (!_memoryPending.TryGetValue(seat, out EventLine m)) return;
-            Image veil = Img(_memoryLayer, "__aucun", "Voile");
-            veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.62f);
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
-            RectTransform panel = PaperPanel(_memoryLayer, 960, 540, 1080, 620);
-            panel.name = "Souvenir interdit";
-            TextMeshProUGUI t = Txt(panel, "UN SOUVENIR TE REVIENT", 32, UiKit.Red, true, TextAlignmentOptions.Center, 8);
-            Local(t.rectTransform, 0, -250, 1000, 50);
+            if (WaitsForFinale("souvenir", () => DrawMemory(_v, null))) return;
+            if (_memoryNew) { _memoryAt = Now; Sfx.Play("murmure"); }
+            _memoryNew = false;
+            Stage(_memoryLayer, 2, MemoryCardY, 0f);
+            NoticeRibbon("UN SOUVENIR TE REVIENT", 150f, _memoryLayer);
+            TextMeshProUGUI hush = Txt(_memoryLayer, "Toi seul le sais.", 27, UiKit.Cream, false, TextAlignmentOptions.Center);
+            Place(hush.rectTransform, 960f, 232f, 1500f, 40f);
             F.CardV card = v.hasFlow && v.flow != null ? v.flow.deck.FirstOrDefault(c => c.id == m.card) : null;
-            float textX = 0f, textW = 940f;
             if (card != null)
             {
-                float scale = 260f / FaceW;
-                RectTransform face = BuildFace(panel, "Souvenir " + card.name, card.classId, FlowType(card.kind), card.glyph, card.name, card.text, card.cost, out _, out _, out _, card.id, card);
-                Local(face, -330f, 20f, FaceW, FaceH);
+                float scale = MemoryCardW / FaceW;
+                RectTransform face = BuildFace(_memoryLayer, "Souvenir " + card.name, card.classId, FlowType(card.kind), card.glyph, card.name, card.text, card.cost, out _, out _, out _, card.id, card);
+                Place(face, 960f, MemoryCardY, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
-                textX = 150f; textW = 620f;
+                RectTransform word = ChangeWord("Nouvelle carte.", 960f, MemoryCardY + MemoryCardW * FaceH / FaceW * 0.5f + 46f, 360f, 54f, 26f, UiKit.Ink, _memoryLayer);
+                MemoryRises(face, scale, word, _memoryAt);
             }
-            TextMeshProUGUI body = Txt(panel, (m.text ?? "").Replace("Un souvenir te revient : ", ""), 22, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            Local(body.rectTransform, textX, 0f, textW, 300f);
-            body.textWrappingMode = TextWrappingModes.Normal;
-            TextMeshProUGUI hush = Txt(panel, "Toi seul le sais.", 18, UiKit.Muted, false);
-            Local(hush.rectTransform, textX, 150f, textW, 30f);
-            Button ok = KitButton(panel, "bouton_creme", "COMPRIS", 0, 0, 240, 70, 22, UiKit.Ink, () => { _memoryPending.Remove(seat); UiKit.Clear(_memoryLayer); });
-            Center(ok, 0, 250);
-            if (fresh) Sfx.Play("murmure");
+            else
+            {
+                // la carte n'est pas dans la vue : au moins ce qu'elle fait
+                RectTransform sheet = Ticket(_memoryLayer, "", "", "", 960f, MemoryCardY, 900f, 300f, 0f, null);
+                TextMeshProUGUI body = Txt(sheet, KeepTogether((m.text ?? "").Replace("Un souvenir te revient : ", "")), 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+                body.textWrappingMode = TextWrappingModes.Normal;
+                body.enableAutoSizing = true; body.fontSizeMin = 18; body.fontSizeMax = 28;
+                Local(body.rectTransform, 0f, 0f, 800f, 250f);
+            }
+            SuiteTab(_memoryLayer, "suite", () => { _memoryPending.Remove(seat); CloseMemory(); });
+            StageOpens(_memoryLayer, 2, 0f, _memoryAt);
         }
 
-        // ------------------------------------------------------------------ bandeau
-
+        /// <summary>Le rideau s'ouvre, la carte remonte de l'ombre, un peu de travers, puis se pose ; son étiquette arrive après. Redessinée plus tard, elle est déjà là.</summary>
+        private void MemoryRises(RectTransform face, float scale, RectTransform word, float since)
+        {
+            if (ChangeTurn.Still) return; // essais : la page tout de suite
+            CanvasGroup card = face.gameObject.AddComponent<CanvasGroup>(), label = word.gameObject.AddComponent<CanvasGroup>();
+            bool Pose(float now)
+            {
+                float u = Mathf.Clamp01((now - since - 0.35f) / 0.8f), e = 1f - (1f - u) * (1f - u) * (1f - u);
+                card.alpha = e;
+                face.localScale = Vector3.one * (scale * Mathf.Lerp(0.82f, 1f, e));
+                face.localEulerAngles = new Vector3(0f, 0f, -5f * (1f - e));
+                float k = Mathf.Clamp01((now - since - 1.1f) / 0.25f);
+                label.alpha = k;
+                return k < 1f;
+            }
+            if (Pose(Now)) _fezAnim.Add(now => face != null && word != null && Pose(now));
+        }
 
         // ------------------------------------------------------------------ onglet sombre (le possédé seulement)
 
@@ -715,6 +743,9 @@ namespace Deck.UI
                 return;
             }
             if (_noticeShownId == f.notice.id && _noticeShownSeat == seat) return;
+            if (WaitsForFinale("compte rendu", () => { if (Flow != null) DrawNotice(_v, Flow); })) return;
+            if (TrophyShines) { _noticeAfterTrophy = true; return; }   // le trophée d'abord, seul ; il ouvre la page quand il s'efface
+            _noticeAfterTrophy = false;
             ClearNotice();
             _noticeShownId = f.notice.id;
             _noticeShownSeat = seat;

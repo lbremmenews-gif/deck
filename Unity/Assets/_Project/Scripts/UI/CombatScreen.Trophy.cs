@@ -14,7 +14,8 @@ namespace Deck.UI
     /// « trophee » (card = identifiant de la relique, source = siège du vaincu, amount = nombre de vainqueurs) à la fin d'une Révélation
     /// perdue par le possédé. L'écran en fait un moment de gloire de six secondes, par-dessus tout : la nuit, des rayons d'or, la relique
     /// en grand, son nom, ce qu'elle fait, sur qui elle a été gagnée, puis un petit exemplaire part vers chacun des vainqueurs.
-    /// Un clic la passe. L'avis « La Révélation » attend dessous ; la cinématique du nouvel hôte attend la fin (GreyboxUI).
+    /// Un clic la passe. Ensuite, une chose à la fois : l'avis « La Révélation » s'ouvre quand le trophée s'efface (avant, on le voyait un instant
+    /// sous lui, puis la cinématique le couvrait) ; une fois lu, la cinématique du nouvel hôte (GreyboxUI) ; puis la feuille de Victoire.
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -23,7 +24,17 @@ namespace Deck.UI
         /// <summary>Pour le test : scènes jouées, ce qu'elles ont écrit (nom, effet, phrase), vainqueurs montrés, et si la scène est à l'écran.</summary>
         public int DebugTrophies, DebugTrophyWinners;
         public string DebugTrophyName = "", DebugTrophyText = "", DebugTrophyLine = "";
-        public bool TrophyOpen => _trophyLayer != null;
+        public bool TrophyOpen => _trophyLayer != null || _afterFinale.Exists(a => a.Key == "trophée");
+        /// <summary>L'heure du trophée où il commence à s'effacer.</summary>
+        private const float TrophyEnds = 5.6f;
+        /// <summary>L'avis « La Révélation » attend que le trophée s'efface.</summary>
+        private bool _noticeAfterTrophy;
+        /// <summary>Le trophée est à l'écran, et pas encore en train de s'effacer : la page d'après attend.</summary>
+        private bool TrophyShines => TrophyOpen && (_trophyLayer == null || Now - _trophyStart < TrophyEnds);
+        /// <summary>Une page à lire est ouverte, ou va l'être dès que le trophée s'efface : la cinématique du nouvel hôte l'attend (GreyboxUI).</summary>
+        public bool PageOpen => NoticeOpen || (_noticeAfterTrophy && TrophyOpen);
+        /// <summary>Melchisedec a changé d'hôte et sa cinématique n'est pas finie (dit par GreyboxUI) : la feuille de Victoire attend son tour.</summary>
+        [System.NonSerialized] public bool HostWaits;
         /// <summary>Pour le test : depuis combien de secondes la scène tourne (-1 quand elle n'est pas à l'écran).</summary>
         public float DebugTrophyAge => _trophyLayer != null ? Now - _trophyStart : -1f;
         private float _trophyStart;
@@ -49,7 +60,13 @@ namespace Deck.UI
         {
             if (newLines == null || f == null) return;
             foreach (EventLine l in newLines)
-                if (l.kind == "trophee") { TrophyShow(f, string.IsNullOrEmpty(l.card) ? l.key : l.card, l.sourceId, me, null); return; }
+                if (l.kind == "trophee")
+                {
+                    string id = string.IsNullOrEmpty(l.card) ? l.key : l.card;
+                    int loser = l.sourceId;
+                    if (!WaitsForFinale("trophée", () => TrophyShow(f, id, loser, me, null))) TrophyShow(f, id, loser, me, null); // la chute du révélé d'abord
+                    return;
+                }
         }
 
         /// <summary>Pour le test : rejoue la scène comme si ce siège venait d'être vaincu (les autres sièges sont les vainqueurs).</summary>
@@ -171,7 +188,7 @@ namespace Deck.UI
                 copies.Add(c);
             }
 
-            const float popAt = 0.25f, wordsAt = 0.7f, rowAt = 1.9f, flyAt = 2.5f, flyGap = 0.22f, flyLife = 0.55f, endAt = 5.6f;
+            const float popAt = 0.25f, wordsAt = 0.7f, rowAt = 1.9f, flyAt = 2.5f, flyGap = 0.22f, flyLife = 0.55f, endAt = TrophyEnds;
             _trophyStart = Now;
             int ticks = 0;
             bool skipped = false, popped = false;
@@ -185,6 +202,7 @@ namespace Deck.UI
                 // l'horloge part à la deuxième image : une image longue à l'ouverture (la fin du combat à dessiner) ne mange pas le début
                 if (ticks < 2) { ticks++; _trophyStart = now; }
                 float t = now - _trophyStart;
+                if (t >= endAt && _noticeAfterTrophy) { _noticeAfterTrophy = false; if (Flow != null) DrawNotice(_v, Flow); }
                 cg.alpha = t < endAt ? Mathf.Clamp01(t / 0.35f) : Mathf.Clamp01(1f - (t - endAt) / 0.45f);
                 // les rayons tournent ; chacun s'allonge en passant à l'horizontale et se raccourcit en passant à la verticale :
                 // une gloire large, qui ne passe jamais derrière l'en-tête ni derrière le nom (185 px au plus au-dessus et au-dessous)
