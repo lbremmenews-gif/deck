@@ -229,9 +229,7 @@
     c.save(); c.globalAlpha = 0.1; K.shape(c, r, rond(100, 96, 88, 86, 44), '#bfe6ff', 0); c.restore(); K.line(c, r, ferme(rond(100, 96, 88, 86, 44)), 13, INK, 0.4); K.line(c, r, ferme(rond(100, 96, 86, 84, 44)), 5, '#dff3ff', 0.4);
     K.shape(c, r, arrondi(42, 168, 158, 196, 12, 5), '#dba23f', 8); [66, 100, 134].forEach(x => K.blob(c, r, x, 182, 5, 5, '#fff1c2', 0)); reflet(c, r, arc(100, 96, 66, 64, -2.75, -1.95, 10), 11, 0.95, '#ffffff'); reflet(c, r, arc(100, 96, 66, 64, -1.75, -1.6, 4), 10, 0.95, '#ffffff');
   }
-  // la tache sur l'écran, le trait qui balaie, et la flèche de celui qui montre
-  function tache(c, r) { const g = c.createRadialGradient(80, 80, 6, 80, 80, 78); g.addColorStop(0, 'rgba(230,255,236,1)'); g.addColorStop(0.3, 'rgba(120,245,150,0.95)'); g.addColorStop(0.62, 'rgba(60,200,100,0.42)'); g.addColorStop(1, 'rgba(60,200,100,0)'); c.fillStyle = g; c.fillRect(0, 0, 160, 160); K.line(c, r, ferme(rond(80, 80, 46, 46, 30)), 6, '#eafff0', 0.4); K.line(c, r, ferme(rond(80, 80, 64, 64, 30)), 3.4, '#9df7b4', 0.4); }
-  function balai(c) { const g = c.createLinearGradient(0, 0, 260, 0); g.addColorStop(0, 'rgba(90,240,130,0)'); g.addColorStop(0.85, 'rgba(90,240,130,0.3)'); g.addColorStop(0.985, 'rgba(210,255,220,0.95)'); g.addColorStop(1, 'rgba(210,255,220,0)'); c.fillStyle = g; c.fillRect(0, 0, 260, 16); }
+  // la flèche qui montre Salem, puis la navette
   function fleche(c, r) { K.shape(c, r, [[36, 10], [84, 10], [84, 62], [112, 62], [60, 122], [8, 62], [36, 62]], '#ffffff', 10); }
 
   // des blancs à teinter : un anneau cerclé d'encre (150), une onde (160) ; l'ombre au sol (120 x 52), et les yeux de Salem dans un conduit (64 x 34)
@@ -240,5 +238,5 @@
   function ombreAuSol(c) { c.fillStyle = INK; c.beginPath(); c.ellipse(60, 26, 58, 24, 0, 0, TAU); c.fill(); }
   function yeuxSeuls(c, r) { [19, 45].forEach(x => { K.blob(c, r, x, 17, 14, 14, INK, 0); K.blob(c, r, x, 17, 8.5, 9.5, JOUR, 0); K.blob(c, r, x + 1.5, 17, 3, 6.4, INK, 0); }); }
 
-  Object.assign(window.minijeux, { anneauPassager: anneau, ondePassager: onde, ombrePassager: ombreAuSol, yeuxPassager: yeuxSeuls, vaisseauPassager: vaisseau, salemPassager: salem, panierSalem: panier, chosePassager: chose, oeufPassager: oeuf, navette, flammeNavette, bocalPassager: bocal, tachePassager: tache, balaiPassager: balai, flechePassager: fleche });
+  Object.assign(window.minijeux, { anneauPassager: anneau, ondePassager: onde, ombrePassager: ombreAuSol, yeuxPassager: yeuxSeuls, vaisseauPassager: vaisseau, salemPassager: salem, panierSalem: panier, chosePassager: chose, oeufPassager: oeuf, navette, flammeNavette, bocalPassager: bocal, flechePassager: fleche });
 })();

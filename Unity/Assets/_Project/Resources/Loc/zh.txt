@@ -1413,7 +1413,7 @@ Le jeu de {0} ne change pas.	{0}的牌组没有变化。
 Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.	只有他能看到周围的格子并解读水晶球：由他报出到门的步数。
 S'il est possédé, il peut mentir sur ce nombre.	若他是附身者，他可以谎报这个数字。
 Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.	每层有两处秘密会议，地图上可见，可以更换首领。太慢的首领会被替换。
-Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.	每层有一处秘密会议可更换首领，太慢的首领也会被替换。Carole Hotel的拿破仑出售这个职位和他的双角帽，整局有效。
+Un Conclave par étage peut le changer. Au Carole Hotel, Napoléon vend la place pour toute la partie.	每层一次秘密会议可以更换他。在Carole Hotel，拿破仑出售这个职位，整局有效。
 On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.	重新投票选首领。平票时现任首领留任。
 Le Chef relira la boule.	首领将再次解读水晶球。
 Les pistes de la Taupe	鼹鼠的线索
@@ -7274,9 +7274,9 @@ La colle s'arrache d'un coup.	胶水只能一把撕下来。
 La clé de {0} dormait chez {1}.	{0}的钥匙一直睡在{1}的浴缸里。
 La clé de {0} dormait chez {1} et chez {2}.	{0}的钥匙一直睡在{1}和{2}的浴缸里。
 Le Passager en Trop	多出来的乘客
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	早餐的蛋里钻出了一个会扑脸的东西。站在绿色屏幕前的玩家看得见它，要提醒其他人。把黑猫塞勒姆堵住，然后带着他一起回到飞船。
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	点击飞船上的一个地方，你就会走过去。从塞勒姆身上走过就能抱起他，从朋友身上走过就能扯下那东西。右键：给全桌指出一个地方。
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	你一直都能看见那东西。它从不碰你，而且你往哪里喊，它就往哪里去。
+Attrapez Salem le chat et ramenez-le à la navette.	抓住黑猫塞勒姆，把他带回飞船。
+Clique où tu veux aller.	想去哪里，就点哪里。
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	那东西永远不会抱你。假装在跑，让塞勒姆溜掉。
 Une carte de chacun ne quitte plus sa main.	每人有一张牌从此不再离开手牌。
 Aucun câlin	没有拥抱
 {0} câlins	{0}次拥抱
@@ -7286,46 +7286,34 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	�
 Il ne dit pas merci. Il ronronne.	他没说谢谢。他在打呼噜。
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}：“{1}”回合结束后仍会留在手中。
 Veilleuse : reste en main d'un tour à l'autre.	长明：回合结束后仍留在手中。
-{0} rentre à pied. Dans l'espace, c'est long.	{0}走路回家。在太空里，这要走很久。
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	塞勒姆得救了，但没有全员上船。他付了回程的出租车钱：每人{0}枚金币。
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0}把他抱上了飞船。塞勒姆在打呼噜。
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	飞船没带上塞勒姆就走了。船上有个钱箱：每人{0}枚金币。
 Resté là-haut	还留在上面
 Il vous regarde partir. Il s'en souviendra.	他看着你们离开。他会记住的。
 La chose	那个东西
 Au visage, et sans demander.	直接扑到脸上，问都不问。
-C'est pour le taxi.	这是出租车钱。
 La caisse de bord.	船上的钱箱。
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	飞船没等你们就走了。那东西非常黏人：每人失去{0}点生命。
 Demain, pas d'œuf au petit déjeuner.	明天早餐不吃蛋了。
-BLOQUE ICI !	堵住这里！
-SALEM EST LÀ !	塞勒姆在这！
 DÉCOLLAGE	起飞
-PRESQUE TOUS À BORD	只差一点
+SALEM RESTE LÀ-HAUT	塞勒姆留在上面了
 LA NAVETTE EST PARTIE	飞船已经走了
 Salem est à bord. Il a déjà pris votre place.	塞勒姆上船了。他已经占了你们的座位。
-Il en manque toujours un. C'est souvent Salem.	总是少一个。多半是塞勒姆。
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	你们把他抱在怀里了。他不喜欢这样。
 Dans l'espace, personne ne vous entend miauler.	在太空里，没有谁听得见你们喵喵叫。
 CÂLIN !	抱抱！
 IL A FILÉ !	他跑了！
 ATTRAPÉ !	抓到了！
 SALEM EST À BORD !	塞勒姆上船了！
 Tu ne vois plus rien. Un ami doit te toucher.	你什么都看不见了。得有朋友来碰你一下。
-Tu es à bord. On attend les autres.	你已经上船了。等等其他人。
-Salem est à bord : rentre à la navette !	塞勒姆上船了：快回飞船！
 Tu tiens Salem : à la navette, vite !	你抱着塞勒姆：快去飞船！
-Reste là : sans toi, personne ne voit la chose.	留在这里：没有你，谁都看不见那东西。
-Salem fuit : il faut boucher toutes ses issues.	塞勒姆会逃跑：要把他的出路全都堵住。
-DÉPART : {0}	出发：{0}
+Un ami tient Salem : attire la chose ailleurs !	朋友抱着塞勒姆：把那东西引到别处去！
+Salem file ? Arrivez des deux côtés à la fois !	塞勒姆跑了？从两边一起包抄！
 Le Casse-Tête	烧脑盒子
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	一扇有陷阱的门在对你眨眼：喊出是哪一扇。每人只看得见自己的那扇：没人提到的门才是对的。通过四个房间，小心会说谎的门。
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	点击一扇门，走到它前面。拿起你的靴子，在一扇门上松开：有陷阱会立刻现形。右键点击一扇门：喊出它有陷阱。
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	你知道哪扇门是对的。把你的叉放在上面：大家会以为是门骗了你。
+Trouvez ensemble la seule porte qui n'est pas piégée.	一起找出唯一没有陷阱的门。
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	有扇门在看你？那是陷阱：点它。然后点没有叉的门：那就是出口。
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	你知道哪扇门是对的。把你的叉放在上面：就说你看错了。
 Le plan des alentours, et {0} pièces chacun.	一张周围的地图，每人{0}枚金币。
-PIÈGE EN FACE !	正前方有陷阱！
-PIÈGE AU PLAFOND !	天花板有陷阱！
-PIÈGE À DROITE !	右边有陷阱！
-PIÈGE AU SOL !	地上有陷阱！
-PIÈGE À GAUCHE !	左边有陷阱！
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	你们走出盒子，原来地图就印在盒底。每人还捡到{0}枚金币。
 {0} cases autour de vous se retournent pour toute la table.	你们周围有{0}个格子为全桌翻开。
 Une case autour de vous se retourne pour toute la table.	你们周围有一个格子为全桌翻开。
@@ -7346,18 +7334,15 @@ Elle se lasse et vous recrache.	它玩腻了，把你们吐了出来。
 Elles sont un peu carrées.	它们有点方。
 Quelqu'un la remélange.	它又被打乱了。
 Et une botte dans la figure.	脸上还挨了一靴子。
-Rien n'a bougé : c'est la bonne porte !	什么都没动：就是这扇门！
 La porte dorée est la bonne. Dis le contraire !	金色的门才是对的。反着说！
-Une porte te fait de l'œil. Crie-la aux autres !	一扇门在对你眨眼。快喊给大家听！
-Écoute bien : quelle porte personne ne nomme ?	仔细听：哪扇门没人提到？
+Une porte te regarde ? C'est un piège : clique-la !	有扇门在看你？那是陷阱：快点它！
+Ta croix est posée. Tu peux encore la déplacer.	你的叉已经打上了。还可以换一扇门。
+Par où sortir ? Clique la porte sans croix !	从哪里出去？点那扇没有叉的门！
 Tu as choisi. Tu peux encore changer.	你已经选好了。还可以改。
 ÇA S'OUVRE : {0}	开门：{0}
-TA BOTTE	你的靴子
-PLUS DE BOTTE	没有靴子了
+VITE : {0}	快点：{0}
 ON PASSE !	通过！
 REMÉLANGÉS !	打乱了！
-PIÈGE !	陷阱！
-RIEN NE BOUGE !	什么都没动！
 VOUS ÊTES SORTIS	你们出来了
 PRESQUE DEHORS	差一点就出来了
 ON VOUS REMÉLANGE	你们又被打乱了
@@ -7365,8 +7350,8 @@ Dehors, quelqu'un vous tient dans sa main.	外面，不知是谁把你们拿在�
 On vous a tournés du mauvais côté.	你们被转错了方向。
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	不知是谁在拿你们玩，而且玩得很差。
 Au Coin du Bois	林中面壁
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	拍下女老师：只有拿着摄像机的人看得见她。咔嚓！她在某人背后：喊他的名字，他就会转身。哪里都没有她？那她就在你背后。
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	移动鼠标，让女老师留在画面里。点击一位朋友，把摄像机扔给他；手里没有摄像机时，点击就转身。右键点击一位朋友：喊她在他背后。
+Filmez la Maîtresse : seule la caméra la voit.	拍下女老师：只有摄像机看得见她。
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	摄像机在你手里？让女老师留在画面里。有人喊你的名字？她就在你背后：快点击！
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	你一直看得见她。故意拍偏，或者喊错名字。站在角落里，没人会怀疑你。
 DERRIÈRE TOI !	在你背后！
 La Maîtresse	女老师
@@ -7391,20 +7376,19 @@ PERSONNE	没有人
 C'est elle qui a eu peur.	被吓到的是她。
 Juste un champignon. La tête te tourne.	只是一朵蘑菇。你头晕了。
 Je ne filmerai plus la Maîtresse.	我再也不拍女老师了。
-Clique pour écrire plus vite !	连续点击，写得更快！
 TON DOS	你的背后
 REC	REC
 FIN DE BANDE	磁带到头了
 {0} s sur {1}	{0}秒，共{1}秒
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	她就在你背后！把摄像机扔出去，赶快转身！
-Elle ne filme plus que ton nez : lance-la à un ami !	它只拍得到你的鼻子了：快扔给一位朋友！
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	找到她。要是哪里都没有，她就在你背后！
-Elle est derrière quelqu'un : clic droit, vite !	她在某人背后：快点右键！
+Elle n'est nulle part ? Elle est derrière toi : clique !	哪里都没有她？她就在你背后：快点击！
+À TOI DE FILMER !	轮到你拍了！
+Suis-la avec ta souris !	用鼠标跟着她！
+Crie « {0} » : elle est dans son dos !	快喊“{0}”：她就在那人背后！
 Garde-la dans le cadre.	让她留在画面里。
 Tu as le tournis : tu ne peux plus te retourner.	你头晕了：暂时不能转身。
-{0} filme son nez.	{0}在拍自己的鼻子。
-{0} l'a dans le cadre. Écoute !	{0}拍到她了。仔细听！
-{0} ne la voit pas…	{0}看不见她……
+Attrape ! C'est à toi de filmer.	接住！轮到你拍了。
+{0} filme. On crie ton nom ? Clique !	{0}在拍。有人喊你的名字？快点击！
+La caméra passe au joueur suivant.	摄像机传给下一位玩家。
 C'EST DANS LA BOÎTE	拍到她了
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	她在影片里看见了自己。她自己走去面壁了。
 PLUS DE BANDE	没有磁带了

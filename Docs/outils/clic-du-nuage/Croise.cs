@@ -1,8 +1,10 @@
 // Les textes qui se touchent, trouvés tout seuls. Six fois par seconde, chaque ligne écrite à l'écran est mesurée là où elle est peinte ; deux lignes de deux
 // textes différents, visibles toutes les deux, ne doivent pas se croiser. S'ajoute à n'importe quel essai (clic.sh, seul.sh, menu.sh, joueur.sh) avec --croise 1.
 //   [CROISE] n° 3 à 41.2 s, touchent : « Garde 12 » et « FORGE 4 » (38 x 9 points) ; <où sont ces textes dans l'interface>      + une photo, croise_3.jpg, les deux lignes encadrées
-// Trois sortes : « touchent » (deux textes l'un sur l'autre), « dépasse » (un texte coupé par le bord de l'écran), « caché » (une image pose un bord sur un texte).
-// Ce qui ne dure pas ne compte pas : un nombre qui saute, une page qui glisse.
+// Quatre sortes : « touchent » (deux textes l'un sur l'autre), « dépasse » (un texte coupé par le bord de l'écran), « sort du cadre » (un mot plus long que le petit
+// papier, le bouton ou le tampon peint sous lui), « caché » (une image pose un bord sur un texte ; seulement avec --croise tout).
+// Ce qui ne dure pas ne compte pas : un nombre qui saute, une page qui glisse. Avec --croise vite, un cinquième de ce temps suffit : l'essai des menus passe
+// chaque écran en une demi-seconde.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,17 +17,17 @@ using UnityEngine.UI;
 public static class Croise
 {
     private sealed class Mot { public TMP_Text t; public string dit; public SKRect boite; public int ordre; public bool[] vu; public int vus; }
-    private sealed class Fond { public Graphic g; public SKMatrix retour; public Rect r; public SKRect boite; public int ordre; public float alpha; }
+    private sealed class Fond { public Graphic g; public SKMatrix retour; public Rect r; public SKRect boite, tout; public int ordre; public float alpha; }
     private sealed class Suivi { public float depuis, vu; public bool dit; }
 
     private const int Points = 7;
     private static readonly List<Mot> mots = new List<Mot>(); private static readonly List<Fond> fonds = new List<Fond>();
     private static readonly Dictionary<string, Suivi> suivis = new Dictionary<string, Suivi>();
     private static readonly Dictionary<int, SKBitmap> pochoirs = new Dictionary<int, SKBitmap>();
-    private static int ordre, image; public static int Trouves; private static bool sortes;
+    private static int ordre, image; public static int Trouves; private static bool sortes, vite;
 
     /// <summary>À appeler par chaque essai, une fois ses gestes branchés.</summary>
-    public static void Branche() { if (Film.O("croise") != null) { sortes = Film.O("croise") == "tout"; Moteur.EachFrame.Add(Passe); } }
+    public static void Branche() { if (Film.O("croise") != null) { sortes = Film.O("croise") == "tout"; vite = Film.O("croise") == "vite"; Moteur.EachFrame.Add(Passe); } }
     public static void Bilan() { if (Film.O("croise") != null) Console.WriteLine("[CROISE] fin : " + Trouves + " endroit(s) à regarder"); }
 
     private static void Passe()
@@ -39,7 +41,7 @@ public static class Croise
         for (int i = 0; i < mots.Count; i++)
         {
             Mot a = mots[i]; if (a.vus == 0) continue;
-            if (a.vus >= Points - 1) Bord(a, t);
+            if (a.vus >= Points - 1) { Bord(a, t); Cadre(a, t); }
             for (int j = i + 1; j < mots.Count; j++)
             {
                 Mot b = mots[j]; if (b.vus == 0 || ReferenceEquals(a.t, b.t) || a.dit == b.dit) continue;
@@ -70,15 +72,20 @@ public static class Croise
         ordre++; Rect r = g.rectTransform.rect;
         if (g is TMP_Text t)
         {
-            if (t.color.a * alpha < 0.4f || string.IsNullOrWhiteSpace(t.Ecrit) || t.maxVisibleCharacters <= 0) return;
+            if (t.color.a * alpha < 0.45f || string.IsNullOrWhiteSpace(t.Ecrit) || t.maxVisibleCharacters <= 0) return;
             if (Math.Abs(m.SkewY) > 0.2f * Math.Abs(m.ScaleX)) return;   // un texte penché : sa boîte droite serait trop grande
-            foreach ((SKRect q, string dit) in t.Boites()) { SKRect e = m.MapRect(q), c = SKRect.Intersect(e, coupe); if (c.Width * c.Height < 0.5f * e.Width * e.Height && !Touche(e)) continue; if (e.Width < 6f || e.Height < 5f) continue; mots.Add(new Mot { t = t, dit = dit, boite = e, ordre = ordre }); }
+            bool entier = coupe.Left <= 0 && coupe.Top <= 0 && coupe.Right >= 1920 && coupe.Bottom >= 1080;   // sinon une liste qui défile : ce qui passe sous son bord ne se voit pas
+            foreach ((SKRect q, string dit) in t.Boites())
+            {
+                SKRect e = m.MapRect(q), c = SKRect.Intersect(e, coupe); if (e.Width < 6f || e.Height < 5f) continue;
+                if (entier ? !Touche(e) : c.IsEmpty || c.Width * c.Height < 0.5f * e.Width * e.Height) continue; mots.Add(new Mot { t = t, dit = dit, boite = entier ? e : c, ordre = ordre });
+            }
             return;
         }
         float a = g.color.a * alpha; if (a < 0.8f || r.width < 4f || r.height < 4f) return;
         Material mat = g.material; string nuancier = mat != null && mat.shader != null ? mat.shader.name : ""; if (nuancier.Contains("Vfx") || nuancier.Contains("Possession")) return;
-        if (!m.TryInvert(out SKMatrix retour)) return; SKRect b = SKRect.Intersect(coupe, m.MapRect(new SKRect(r.x, r.y, r.xMax, r.yMax))); if (b.IsEmpty) return;
-        fonds.Add(new Fond { g = g, retour = retour, r = r, boite = b, ordre = ordre, alpha = a });
+        if (!m.TryInvert(out SKMatrix retour)) return; SKRect tout = m.MapRect(new SKRect(r.x, r.y, r.xMax, r.yMax)), b = SKRect.Intersect(coupe, tout); if (b.IsEmpty) return;
+        fonds.Add(new Fond { g = g, retour = retour, r = r, boite = b, tout = tout, ordre = ordre, alpha = a });
     }
     private static bool Touche(SKRect e) => e.Left < 1920 && e.Right > 0 && e.Top < 1080 && e.Bottom > 0;
 
@@ -135,6 +142,26 @@ public static class Croise
         Note("dépasse", m, null, b, t, 1.2f);
     }
 
+    /// <summary>Le petit papier peint juste sous ce texte : le mot n'en sort pas (« ausgeschlossen » dépassait de son tampon des deux côtés).</summary>
+    private static void Cadre(Mot m, float t)
+    {
+        Fond f = null; float aire = 0.12f * 1920 * 1080, x = m.boite.MidX, y = m.boite.MidY;
+        foreach (Fond k in fonds)
+        {
+            if (k.ordre > m.ordre) break; float w = k.boite.Width, h = k.boite.Height;
+            if (w * h >= aire || w < 0.6f * m.boite.Width || h < 0.75f * m.boite.Height || !(k.g is Image im) || (im.sprite != null && im.sprite.name.Contains("plein")) || im.name == "Traînée" || !Voisins(im.transform, m.t.transform) || !Couvre(k, x, y)) continue;   // « plein » : une barre de vie
+            f = k; aire = w * h;
+        }
+        if (f == null) return;
+        float cote = Math.Max(f.tout.Left - m.boite.Left, m.boite.Right - f.tout.Right), haut = Math.Max(f.tout.Top - m.boite.Top, m.boite.Bottom - f.tout.Bottom);
+        if (cote >= 3f || haut >= 0.3f * m.boite.Height) Note("sort du cadre", m, null, f.boite, t, 1.2f, Chemin(f.g.transform));
+    }
+    /// <summary>L'image porte ce texte : elle est sa mère, sa sœur, ou sa grand-mère.</summary>
+    private static bool Voisins(Transform image, Transform mot)
+    {
+        Transform p = mot.parent; for (int i = 0; i < 2 && p != null; i++, p = p.parent) if (ReferenceEquals(image, p) || ReferenceEquals(image.parent, p)) return true; return false;
+    }
+
     private static readonly Regex Balises = new Regex("<[^>]*>"), Chiffres = new Regex("[0-9]+");
     private static string Net(string s) { s = Balises.Replace(s ?? "", "").Replace('\n', ' ').Trim(); return s.Length > 60 ? s.Substring(0, 57) + "…" : s; }
     private static string Chemin(Transform t) { var l = new List<string>(); for (int k = 0; k < 5 && t != null; k++, t = t.parent) l.Add(Net(t.name)); l.Reverse(); return string.Join(" / ", l); }
@@ -143,7 +170,7 @@ public static class Croise
     {
         string cle = sorte + "|" + Chiffres.Replace(Net(a.dit), "#") + "|" + (b != null ? Chiffres.Replace(Net(b.dit), "#") : parQui);
         if (!suivis.TryGetValue(cle, out Suivi s)) suivis[cle] = s = new Suivi { depuis = t, vu = t };
-        if (t - s.vu > 0.6f) s.depuis = t; s.vu = t; if (s.dit || t - s.depuis < duree) return; s.dit = true; Trouves++;
+        if (t - s.vu > 0.6f) s.depuis = t; s.vu = t; if (s.dit || t - s.depuis < duree * (vite ? 0.2f : 1f)) return; s.dit = true; Trouves++;
         Console.WriteLine("[CROISE] n° " + Trouves + " à " + t.ToString("0.0") + " s, " + sorte + " : « " + Net(a.dit) + " »" + (b != null ? " et « " + Net(b.dit) + " »" : "") + " (" + q.Width.ToString("0") + " x " + q.Height.ToString("0") + " points, vers " + q.MidX.ToString("0") + "," + q.MidY.ToString("0") + ") ; "
                           + Chemin(a.t.transform) + (b != null ? "  ||  " + Chemin(b.t.transform) : parQui != null ? "  ||  " + parQui : ""));
         if (Trouves > 120) return;

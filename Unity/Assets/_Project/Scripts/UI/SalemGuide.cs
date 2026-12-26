@@ -17,7 +17,7 @@ namespace Deck.UI
     public static class SalemGuide
     {
         public const string OnKey = "salem_guide", SeenKey = "salem_vus";
-        public const float W = 720f, MinH = 196f, LogeW = 124f, LogeSill = 0.6f;
+        public const float W = 720f, MinH = 196f, FightH = 170f, LogeW = 124f, LogeSill = 0.6f;
 
         private static bool _argsRead, _testOff;
         private static HashSet<string> _seen;
@@ -114,7 +114,8 @@ namespace Deck.UI
             var ok = bubble != null ? bubble.Find("Compris") as RectTransform : null;
             TMP_Text t = off != null ? off.GetComponentInChildren<TMP_Text>() : null;
             if (t == null || ok == null) return 999f;
-            float room = off.sizeDelta.x, w = t.textWrappingMode == TextWrappingModes.NoWrap ? t.Measure(t.text).x : t.Measure(t.text, room - t.margin.x, 0f).x;
+            float room = off.sizeDelta.x, sides = t.margin.x + t.margin.z;   // TextMeshPro ajoute les marges à ce qu'il mesure
+            float w = (t.textWrappingMode == TextWrappingModes.NoWrap ? t.Measure(t.text).x : t.Measure(t.text, room - sides, 0f).x) - sides;
             float right = t.alignment == TextAlignmentOptions.Center ? (room + w) * 0.5f : t.margin.x + w;
             return ok.anchoredPosition.x - off.anchoredPosition.x - right;
         }
@@ -140,7 +141,7 @@ namespace Deck.UI
         // Places : en combat, la bande libre sous la barre du haut, entre les autres joueurs et les bulles des anges ; sur la carte, le bas de la
         // page de droite, à la place de ce qui reste au possédé (caché pendant ce temps : la bulle, plus haute, coupait ces mots et les dernières
         // lignes de « Ce qui a été dit sur la Porte ») ; ailleurs, le bas de l'écran, au-dessus de la ligne du Lecteur.
-        private static Tip Fight(string key, string text) => new Tip { key = key, text = text, x = 430f, y = 82f, reader = true };
+        private static Tip Fight(string key, string text) => new Tip { key = key, text = text, x = 430f, y = 72f, reader = true };
         private static Tip Map(string key, string text) => new Tip { key = key, text = text, x = 950f, y = 1072f, w = 910f, bottom = true, low = true };
         private static Tip Low(string key, string text) => new Tip { key = key, text = text, x = 620f, y = 1000f, bottom = true };
 
@@ -186,7 +187,7 @@ namespace Deck.UI
             Fight("combat_anges", "Au-dessus des anges : le coup qu'ils préparent. Pare avec de l'Armure : elle ne tient qu'un tour."),
             Fight("combat_fin", "Plus d'énergie ? Clique FIN DU TOUR, à droite."),
             Fight("combat_mots", "Un mot, une pastille, un ange t'échappe ? Laisse ta souris dessus."),
-            new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisedec. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
+            new Tip { key = "melchisedech", x = 600f, y = 72f, reader = true, text = "Te voilà Melchisedec. Pose tes cartes sur les héros : elles tombent après leur tour. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
 
             // les paquets et le souvenir : l'écran est plein (ruban VICTOIRE, bilan des héros, cartes, PRENDRE). Une bande basse, sous les
             // boutons PRENDRE (y 935), à gauche de PASSER (x 1500) et au-dessus de la ligne du Lecteur (y 1012) : plus rien n'est couvert.
@@ -245,17 +246,21 @@ namespace Deck.UI
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 4f;
             float th = body.Measure(tip.text ?? "", textW, 0f).y;
-            float h = Mathf.Max(MinH, 12f + 36f + 4f + th + 12f + 50f + 16f);
+            // en combat, la bulle tient entre la barre du haut et les intentions des anges (y 253) : elle les mordait, et sur trois lignes
+            // elle descendait sur l'étiquette « −5 PV » de ma carte. Le nom, le texte et les boutons s'y serrent un peu
+            bool tight = tip.reader;
+            float nameY = tight ? 6f : 11f, textY = tight ? 40f : 51f, okH = tight ? 44f : 50f, foot = tight ? 12f : 16f;
+            float h = Mathf.Max(tight ? FightH : MinH, textY + 1f + th + (tight ? 4f : 12f) + okH + foot);
             height = h;
             root.sizeDelta = new Vector2(bw, h);
 
             Paper(root, art, paperX, bw - paperX, h);
-            NameTag(root, art, textX, 11f, 34f, 30f);
+            NameTag(root, art, textX, nameY, 34f, 30f);
             body.transform.SetAsLastSibling();
-            TL(body.rectTransform, textX, 51f, textW, th + 4f);
+            TL(body.rectTransform, textX, textY, textW, th + 4f);
 
             // en bas : couper le guide (à gauche, discret), et « compris » (à droite)
-            float by = h - 16f - 50f;
+            float by = h - foot - okH;
             string okText = string.IsNullOrEmpty(tip.okLabel) ? "COMPRIS" : tip.okLabel;
             float okW = Mathf.Max(170f, 40f + okText.Length * 13f);
             if (onOff != null)
@@ -264,9 +269,9 @@ namespace Deck.UI
                 // bulle étroite : le bouton s'arrête avant « COMPRIS », et ses mots passent sur deux lignes (« NE PLUS M'AI » : COMPRIS cachait la fin, 26 décembre)
                 float offW = Mathf.Min(230f, bw - pad - okW - (textX - 6f) - 6f);
                 bool two = offW < 200f;
-                TL(off.rectTransform, textX - 6f, by, offW, 50f);
+                TL(off.rectTransform, textX - 6f, by, offW, okH);
                 TextMeshProUGUI offT = Label(off.transform, art, "<u>NE PLUS M'AIDER</u>", two ? 14f : 15f, UiKit.Muted, true, TextAlignmentOptions.MidlineLeft);
-                offT.characterSpacing = two ? 2f : 3f; UiKit.Stretch(offT.rectTransform); offT.margin = new Vector4(6f, 0f, 0f, 0f);
+                offT.characterSpacing = two ? 2f : 3f; UiKit.Stretch(offT.rectTransform); offT.margin = new Vector4(6f, 0f, two ? 8f : 0f, 0f);   // un vrai blanc avant « COMPRIS » (l'espagnol le touchait presque)
                 if (two) offT.textWrappingMode = TextWrappingModes.Normal;
                 Click(off, onOff);
             }
@@ -275,7 +280,7 @@ namespace Deck.UI
             Image ok = Box(root, "Compris", kit != null ? Color.white : UiKit.Ochre);
             ok.sprite = kit;
             if (kit == null) UiKit.InkOutline(ok.gameObject, 3f);
-            TL(ok.rectTransform, bw - pad - okW, by, okW, 50f);
+            TL(ok.rectTransform, bw - pad - okW, by, okW, okH);
             TextMeshProUGUI okT = Label(ok.transform, art, okText, 18f, UiKit.Ink, true, TextAlignmentOptions.Center);
             okT.characterSpacing = 3f; UiKit.Stretch(okT.rectTransform);
             if (kit != null) okT.margin = new Vector4(8f, 0f, 14f, 8f); // les boutons du kit portent leur ombre en bas à droite

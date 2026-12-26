@@ -1601,34 +1601,40 @@ namespace Deck.UI
         {
             int n = Mathf.Max(1, g.floors);
             const float gap = 8f, h = 34f;
-            bool nowLast = g.floor >= n - 1;
-            float wide = nowLast ? 360f : 300f, lastW = nowLast ? 0f : 196f;
-            int others = n - 1 - (nowLast ? 0 : 1);
-            float small = others > 0 ? (w - wide - lastW - gap * (n - 1)) / others : 0f;
+            // chaque case prend la place de ses mots, tous à la même échelle : avec des largeurs fixes, l'étage où l'on est s'écrivait
+            // en tout petit, et « STOCKWERK 2 · DER ZOLL DES PARADIESES » sortait de sa case (26 décembre)
+            var boxes = new Image[n]; var texts = new TextMeshProUGUI[n]; var need = new float[n];
+            float words = 0f, blank = gap * (n - 1);
+            for (int i = 0; i < n; i++)
+            {
+                bool cur = i == g.floor, past = i < g.floor, last = i == n - 1;
+                boxes[i] = GridBox(parent, cur ? GridSeenPaper : past ? GridDonePaper : GridBack, "Étage " + (i + 1));
+                // au dernier étage, la case dit les deux noms : le lieu (comme le titre de la carte) et celui qui garde sa Porte
+                string label = last && !cur ? "MELCHISEDEC" : "ÉTAGE " + (i + 1) + (cur ? "  ·  " + Caps(g.floorName) + (last ? "  ·  MELCHISEDEC" : "") : past ? "  ·  PASSÉ" : "");
+                TextMeshProUGUI t = Txt(boxes[i].transform, label, cur ? 18 : 16, cur ? UiKit.Ink : past ? CountGrey : UiKit.Cream, cur || last, TextAlignmentOptions.Center, 1);
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                texts[i] = t; need[i] = t.Measure(label).x * 1.03f;
+                words += need[i];
+                blank += cur ? 38f + 14f : 24f;   // la pastille de couleur (jusqu'à 24 px du bord), puis un vrai blanc avant le mot : il la touchait presque
+            }
+            float k = Mathf.Min(1f, (w - blank) / Mathf.Max(1f, words)), spare = Mathf.Max(0f, w - blank - words * k) / n;
             float x = x0;
             DebugGridFloorBoxes = 0; DebugGridFloorNow = g.floor + 1;
             for (int i = 0; i < n; i++)
             {
-                bool cur = i == g.floor, past = i < g.floor, last = i == n - 1;
-                float bw = cur ? wide : last ? lastW : small;
-                Image box = GridBox(parent, cur ? GridSeenPaper : past ? GridDonePaper : GridBack, "Étage " + (i + 1));
+                bool cur = i == g.floor, past = i < g.floor;
+                Image box = boxes[i];
+                float left = cur ? 38f : 12f, right = cur ? 14f : 12f, bw = need[i] * k + left + right + spare;
                 PlaceTL(box.rectTransform, x, y, bw, h);
-                if (cur) GridFrameRect(box.transform, bw, h, UiKit.Red, 4f);
-                float pad = 10f;
+                texts[i].fontSize *= k;
+                Local(texts[i].rectTransform, (left - right) * 0.5f, 0f, bw - left - right, h - 8f);
                 if (cur)
                 {
+                    GridFrameRect(box.transform, bw, h, UiKit.Red, 4f);
                     Image chip = GridBox(box.transform, UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), "Couleur de l'étage");
                     Local(chip.rectTransform, -bw * 0.5f + 17f, 0f, 14f, 14f);
                     UiKit.InkOutline(chip.gameObject, 2f);
-                    pad = 38f; // la pastille de couleur (jusqu'à 24 px du bord) puis un vrai blanc avant le mot : il la touchait presque
                 }
-                // au dernier étage, la case dit les deux noms : le lieu (comme le titre de la carte) et celui qui garde sa Porte
-                string label = last && !cur ? "MELCHISEDEC" : "ÉTAGE " + (i + 1) + (cur ? "  ·  " + Caps(g.floorName) + (last ? "  ·  MELCHISEDEC" : "") : past ? "  ·  PASSÉ" : "");
-                TextMeshProUGUI t = Txt(box.transform, label, cur ? 18 : 16, cur ? UiKit.Ink : past ? CountGrey : UiKit.Cream, cur || last, TextAlignmentOptions.Center, 1);
-                t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = cur ? 18 : 16;
-                t.textWrappingMode = TextWrappingModes.NoWrap;
-                if (cur) Local(t.rectTransform, (pad - 12f) * 0.5f, 0f, bw - pad - 12f, h - 8f);
-                else Local(t.rectTransform, 0f, 0f, bw - 12f, h - 8f);
                 TipOnText(box.rectTransform, "Les étages", "Le Paradis a " + n + " étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec."
                     + (cur ? " Vous êtes ici." : past ? " Celui-ci est derrière vous." : ""));
                 DebugGridFloorBoxes++;

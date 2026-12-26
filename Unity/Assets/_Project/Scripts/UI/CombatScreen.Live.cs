@@ -411,8 +411,8 @@ namespace Deck.UI
             }
             else if (v.id == "passager")
             {
-                big = l == 2 ? "DÉCOLLAGE" : l == 1 ? "PRESQUE TOUS À BORD" : "LA NAVETTE EST PARTIE";
-                small = l == 2 ? "Salem est à bord. Il a déjà pris votre place." : l == 1 ? "Il en manque toujours un. C'est souvent Salem." : "Dans l'espace, personne ne vous entend miauler.";
+                big = l == 2 ? "DÉCOLLAGE" : l == 1 ? "SALEM RESTE LÀ-HAUT" : "LA NAVETTE EST PARTIE";
+                small = l == 2 ? "Salem est à bord. Il a déjà pris votre place." : l == 1 ? "Vous l'avez tenu dans vos bras. Il n'a pas aimé ça." : "Dans l'espace, personne ne vous entend miauler.";
             }
             else if (v.id == "cube")
             {

@@ -524,8 +524,8 @@ namespace Deck.UI
             RectTransform holder = UiKit.Rect("Tampon " + word, parent);
             TextMeshProUGUI t = Txt(holder, word, 24, StampGreen, true, TextAlignmentOptions.Center);
             // le cadre suit le mot : « ausgeschlossen » en sortait des deux côtés. Jamais plus large que la carte, et le mot rétrécit au-delà
-            float wide = t.Measure(word).x * 1.07f, w = Mathf.Clamp(wide + 30f, 100f, 190f);
-            if (wide > w - 24f) t.fontSize = 24f * (w - 24f) / wide;
+            float wide = t.Measure(word).x * 1.07f, w = Mathf.Clamp(wide + 24f, 100f, 184f);
+            if (wide > w - 20f) t.fontSize = 24f * (w - 20f) / wide;
             t.textWrappingMode = TextWrappingModes.NoWrap;
             Place(holder, cx, cy, w, 44f);
             holder.localEulerAngles = new Vector3(0, 0, -tilt);

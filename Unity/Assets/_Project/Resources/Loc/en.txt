@@ -1744,7 +1744,7 @@ Le jeu de {0} ne change pas.	{0}'s deck doesn't change.
 Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.	Only they see the tiles around and read the crystal ball: they give the number of steps to the Door.
 S'il est possédé, il peut mentir sur ce nombre.	If they are possessed, they can lie about that number.
 Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.	Two Conclaves per floor, visible on the map, let you change them. A Chief who is too slow is replaced.
-Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.	One Conclave per floor lets you change them, and a Chief who is too slow is replaced. Napoleon, at the Carole Hotel, sells the seat and his bicorne for the whole game.
+Un Conclave par étage peut le changer. Au Carole Hotel, Napoléon vend la place pour toute la partie.	One Conclave per floor can change them. At the Carole Hotel, Napoleon sells the seat for the whole game.
 On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.	You vote again for Chief. On a tie, the current Chief keeps their seat.
 Le Chef relira la boule.	The Chief will read the ball again.
 On élit un nouveau Chef.	A new Chief is elected.
@@ -8446,9 +8446,9 @@ La colle s'arrache d'un coup.	The glue comes off in one go.
 La clé de {0} dormait chez {1}.	The key for {0} was sleeping in the tub of {1}.
 La clé de {0} dormait chez {1} et chez {2}.	The key for {0} was sleeping in the tubs of {1} and {2}.
 Le Passager en Trop	One Passenger Too Many
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	A thing that jumps at faces came out of the breakfast egg. At the green screen, one player can see it and warns the others. Corner Salem the cat, then all get back to the shuttle with him.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Click a spot on the ship to go there. Walk over Salem to grab him, and over a friend to pull the thing off. Right-click to show a spot to the whole table.
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	You always see the thing. It never touches you, and it goes wherever you shout.
+Attrapez Salem le chat et ramenez-le à la navette.	Catch Salem the cat and bring him back to the shuttle.
+Clique où tu veux aller.	Click where you want to go.
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	The thing will never hug you. Pretend to run, and let Salem slip away.
 Une carte de chacun ne quitte plus sa main.	Each player keeps one card in hand for good.
 Aucun câlin	No hugs
 {0} câlins	{0} hugs
@@ -8458,46 +8458,34 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Sa
 Il ne dit pas merci. Il ronronne.	He doesn't say thank you. He purrs.
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}: "{1}" will stay in hand from one turn to the next.
 Veilleuse : reste en main d'un tour à l'autre.	Watchful: stays in hand from one turn to the next.
-{0} rentre à pied. Dans l'espace, c'est long.	{0} walks home. In space, that takes a while.
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem is safe, but you didn't all make it aboard. He pays for the taxi home: {0} coins each.
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0} carried him to the shuttle. Salem is purring.
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	The shuttle leaves without Salem. There was a cash box on board: {0} coins each.
 Resté là-haut	Still up there
 Il vous regarde partir. Il s'en souviendra.	He watches you leave. He will remember this.
 La chose	The thing
 Au visage, et sans demander.	Right in the face, without asking.
-C'est pour le taxi.	It's for the taxi.
 La caisse de bord.	The ship's cash box.
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	The shuttle leaves without you. The thing is very affectionate: each player loses {0} HP.
 Demain, pas d'œuf au petit déjeuner.	Tomorrow, no eggs for breakfast.
-BLOQUE ICI !	BLOCK HERE!
-SALEM EST LÀ !	SALEM'S HERE!
 DÉCOLLAGE	LIFTOFF
-PRESQUE TOUS À BORD	ALMOST ALL ABOARD
+SALEM RESTE LÀ-HAUT	SALEM STAYS UP THERE
 LA NAVETTE EST PARTIE	THE SHUTTLE IS GONE
 Salem est à bord. Il a déjà pris votre place.	Salem is on board. He already took your seat.
-Il en manque toujours un. C'est souvent Salem.	There's always one missing. It's usually Salem.
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	You held him in your arms. He didn't like it.
 Dans l'espace, personne ne vous entend miauler.	In space, no one can hear you meow.
 CÂLIN !	HUG!
 IL A FILÉ !	HE GOT AWAY!
 ATTRAPÉ !	GOT HIM!
 SALEM EST À BORD !	SALEM IS ON BOARD!
 Tu ne vois plus rien. Un ami doit te toucher.	You can't see a thing. A friend has to touch you.
-Tu es à bord. On attend les autres.	You're on board. We're waiting for the others.
-Salem est à bord : rentre à la navette !	Salem is on board: get back to the shuttle!
 Tu tiens Salem : à la navette, vite !	You've got Salem: to the shuttle, quick!
-Reste là : sans toi, personne ne voit la chose.	Stay here: without you, nobody can see the thing.
-Salem fuit : il faut boucher toutes ses issues.	Salem runs away: block all his exits.
-DÉPART : {0}	LEAVING: {0}
+Un ami tient Salem : attire la chose ailleurs !	A friend has Salem: lure the thing away!
+Salem file ? Arrivez des deux côtés à la fois !	Salem runs away? Come from both sides at once!
 Le Casse-Tête	The Brain Teaser
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	A trapped door is winking at you: shout which one. Everyone sees their own: the one nobody mentions is the right door. Get through four rooms, and beware of doors that lie.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Click a door to go to it. Grab your boot and drop it on a door: a trap shows itself at once. Right-click a door: shout that it is trapped.
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	You know the right door. Put your cross on it: they will think a door lied to you.
+Trouvez ensemble la seule porte qui n'est pas piégée.	Together, find the only door that isn't trapped.
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	Is a door looking at you? It's a trap: click it. Then click the door with no cross: that's the way out.
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	You know the right door. Put your cross on it: you can say you didn't see well.
 Le plan des alentours, et {0} pièces chacun.	A map of the area, and {0} coins each.
-PIÈGE EN FACE !	TRAP STRAIGHT AHEAD!
-PIÈGE AU PLAFOND !	TRAP ON THE CEILING!
-PIÈGE À DROITE !	TRAP ON THE RIGHT!
-PIÈGE AU SOL !	TRAP ON THE FLOOR!
-PIÈGE À GAUCHE !	TRAP ON THE LEFT!
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	You get out of the box, and the map was printed underneath. Everyone also finds {0} coins.
 {0} cases autour de vous se retournent pour toute la table.	{0} tiles around you flip over for the whole table.
 Une case autour de vous se retourne pour toute la table.	One tile next to you flips over for the whole table.
@@ -8518,18 +8506,15 @@ Elle se lasse et vous recrache.	It gets bored and spits you out.
 Elles sont un peu carrées.	They are slightly square.
 Quelqu'un la remélange.	Someone is scrambling it again.
 Et une botte dans la figure.	And a boot in the face.
-Rien n'a bougé : c'est la bonne porte !	Nothing moved: this is the right door!
 La porte dorée est la bonne. Dis le contraire !	The golden door is the right one. Say the opposite!
-Une porte te fait de l'œil. Crie-la aux autres !	A door is winking at you. Shout it to the others!
-Écoute bien : quelle porte personne ne nomme ?	Listen closely: which door does nobody mention?
+Une porte te regarde ? C'est un piège : clique-la !	Is a door looking at you? It's a trap: click it!
+Ta croix est posée. Tu peux encore la déplacer.	Your cross is on. You can still move it.
+Par où sortir ? Clique la porte sans croix !	Which way out? Click the door with no cross!
 Tu as choisi. Tu peux encore changer.	You have chosen. You can still change.
 ÇA S'OUVRE : {0}	OPENING: {0}
-TA BOTTE	YOUR BOOT
-PLUS DE BOTTE	NO BOOT LEFT
+VITE : {0}	QUICK: {0}
 ON PASSE !	WE'RE THROUGH!
 REMÉLANGÉS !	SCRAMBLED!
-PIÈGE !	TRAP!
-RIEN NE BOUGE !	NOTHING MOVES!
 VOUS ÊTES SORTIS	YOU ARE OUT
 PRESQUE DEHORS	ALMOST OUT
 ON VOUS REMÉLANGE	SCRAMBLED AGAIN
@@ -8537,8 +8522,8 @@ Dehors, quelqu'un vous tient dans sa main.	Outside, someone is holding you in th
 On vous a tournés du mauvais côté.	Someone turned you the wrong way.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Someone is playing with you, and they're not very good at it.
 Au Coin du Bois	The Corner of the Woods
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Film the Teacher: only the one holding the camera can see her. Crack! She's behind someone: shout their name, and they turn around. She's nowhere? Then she's behind you.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Move the mouse to keep the Teacher in your frame. Click a friend to throw them the camera; without it, click to turn around. Right-click a friend: shout that she's behind them.
+Filmez la Maîtresse : seule la caméra la voit.	Film the Teacher: only the camera can see her.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	Got the camera? Keep the Teacher in the frame. Is someone shouting your name? She's behind you: click!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	You can always see her. Film right next to her, or shout the wrong name. In the corner, nobody suspects you.
 DERRIÈRE TOI !	BEHIND YOU!
 La Maîtresse	The Teacher
@@ -8562,20 +8547,19 @@ BOUH !	BOO!
 C'est elle qui a eu peur.	She's the one who got scared.
 Juste un champignon. La tête te tourne.	Just a mushroom. Your head is spinning.
 Je ne filmerai plus la Maîtresse.	I will not film the Teacher.
-Clique pour écrire plus vite !	Click to write faster!
 TON DOS	YOUR BACK
 REC	REC
 FIN DE BANDE	END OF TAPE
 {0} s sur {1}	{0} s of {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	She's right behind you! Throw the camera and turn around!
-Elle ne filme plus que ton nez : lance-la à un ami !	It only films your nose now: throw it to a friend!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Find her. If she's nowhere, she's behind you!
-Elle est derrière quelqu'un : clic droit, vite !	She's behind someone: right-click, quick!
+Elle n'est nulle part ? Elle est derrière toi : clique !	She's nowhere? She's behind you: click!
+À TOI DE FILMER !	YOUR TURN TO FILM!
+Suis-la avec ta souris !	Follow her with your mouse!
+Crie « {0} » : elle est dans son dos !	Shout "{0}": she's right behind them!
 Garde-la dans le cadre.	Keep her in the frame.
 Tu as le tournis : tu ne peux plus te retourner.	You're dizzy: you can't turn around for now.
-{0} filme son nez.	{0} is filming their own nose.
-{0} l'a dans le cadre. Écoute !	{0} has her in the frame. Listen!
-{0} ne la voit pas…	{0} can't see her…
+Attrape ! C'est à toi de filmer.	Catch! It's your turn to film.
+{0} filme. On crie ton nom ? Clique !	{0} is filming. Is someone shouting your name? Click!
+La caméra passe au joueur suivant.	The camera goes to the next player.
 C'EST DANS LA BOÎTE	IT'S IN THE CAN
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	She saw herself in the film. She went to the corner all by herself.
 PLUS DE BANDE	OUT OF TAPE

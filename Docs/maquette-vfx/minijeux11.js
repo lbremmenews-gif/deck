@@ -206,11 +206,11 @@
 
   // ================================================================== LA CAMÉRA
   // le caméscope (190 x 150), l'objectif est un œil ; il regarde à droite
-  function camera(c, r, nez) {
-    K.shape(c, r, lisse([[60, 26], [70, 8], [118, 8], [126, 28]]), '#4a4f73', 7); P.forme(c, r, arrondi(22, 26, 134, 112, 14, 5), '#6a7099', '#3a3e60', 9); K.shape(c, r, arrondi(8, 40, 32, 84, 8, 4), '#262a44', 7); P.forme(c, r, [[132, 44], [150, 36], [150, 104], [132, 96]], '#8d97b8', '#565c80', 7); P.forme(c, r, lisse(rond(156, 70, 24, 38, 16), 3), '#aab2cc', '#5d6687', 8); P.oeil(c, r, 157, 70, 18, nez ? RED : COBALT, 1.05, { lw: 4 });
+  function camera(c, r) {
+    K.shape(c, r, lisse([[60, 26], [70, 8], [118, 8], [126, 28]]), '#4a4f73', 7); P.forme(c, r, arrondi(22, 26, 134, 112, 14, 5), '#6a7099', '#3a3e60', 9); K.shape(c, r, arrondi(8, 40, 32, 84, 8, 4), '#262a44', 7); P.forme(c, r, [[132, 44], [150, 36], [150, 104], [132, 96]], '#8d97b8', '#565c80', 7); P.forme(c, r, lisse(rond(156, 70, 24, 38, 16), 3), '#aab2cc', '#5d6687', 8); P.oeil(c, r, 157, 70, 18, COBALT, 1.05, { lw: 4 });
     K.shape(c, r, arrondi(42, 48, 104, 90, 7, 4), '#2f3352', 5); K.line(c, r, ferme(rond(60, 69, 11, 11, 16)), 4, '#f3ead0', 0.4); K.line(c, r, ferme(rond(87, 69, 11, 11, 16)), 4, '#f3ead0', 0.4); K.blob(c, r, 116, 42, 7, 7, '#ff5a3c', 4); K.line(c, r, fil([[30, 108], [60, 138], [112, 134], [130, 108]]), 14, INK, 0.6); K.line(c, r, fil([[30, 108], [60, 138], [112, 134], [130, 108]]), 7, '#e0604a', 0.6);
   }
-  // le cadre du viseur (640 x 500, le trou fait 560 x 420) ; nez : le cadre penché du selfie
+  // le cadre du viseur (640 x 500, le trou fait 560 x 420)
   function cadreViseur(c, r) {
     const a = arrondi(28, 28, 612, 472, 22, 6), b = arrondi(40, 40, 600, 460, 14, 6); c.save(); c.beginPath(); a.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); b.slice().reverse().forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = '#2b2f4a'; c.fill(); c.restore(); K.line(c, r, ferme(a), 9, INK, 0.7); K.line(c, r, ferme(b), 7, INK, 0.7);
     [[64, 64, 1, 1], [576, 64, -1, 1], [576, 436, -1, -1], [64, 436, 1, -1]].forEach(q => { const p = [[q[0], q[1] + q[3] * 46], [q[0], q[1]], [q[0] + q[2] * 46, q[1]]]; K.line(c, r, p, 13, INK, 0.4); K.line(c, r, p, 6.5, '#fbf4df', 0.4); }); alpha(c, 0.8, () => { K.line(c, r, [[302, 250], [338, 250]], 4, '#fbf4df', 0.3); K.line(c, r, [[320, 232], [320, 268]], 4, '#fbf4df', 0.3); });
@@ -271,13 +271,6 @@
     P.lumiere(c, { ombre: '#141a3e', force: 0.34, haut: 0.1, bas: 0.24, feux: [{ x: 960, y: 560, r: 820, k: 1, c: '255,240,196', a: 0.34 }] }); P.matiere(c, { pigment: 0.32, grain: 0.48 }); L.vignette(c, 0.42, 960, 560, 560, 1240);
   }
 
-  // ---- le nez, quand la caméra se retourne : un gros plan pris sur la carte du héros (560 x 420), éclairé par en dessous
-  const NEZ = { rat: [344, 268, 262], crapaud: [256, 318, 250], hibou: [256, 292, 190], serpent: [384, 248, 190], poisson: [328, 392, 200], chien: [256, 284, 190] };
-  function nez(c, r, im, h) {
-    const n = NEZ[h], w = n[2], q = w * 0.75; c.fillStyle = '#1a2248'; c.fillRect(0, 0, 560, 420); c.imageSmoothingQuality = 'high'; c.save(); c.translate(280, 214); c.rotate(-0.09); c.drawImage(im, n[0] - w / 2, n[1] - q / 2, w, q, -318, -238, 636, 476); c.restore();
-    c.save(); c.globalCompositeOperation = 'multiply'; const g = c.createRadialGradient(280, 300, 70, 280, 240, 360); g.addColorStop(0, '#fff6d8'); g.addColorStop(0.5, '#c9b6a6'); g.addColorStop(1, '#2a2c58'); c.fillStyle = g; c.fillRect(0, 0, 560, 420); c.restore(); P.halo(c, 280, 420, 330, '255,240,190', 0.5, 0.6);
-  }
-
   // ---- la nuit vue par la caméra : tout devient vert. On garde la transparence
   function nuitVerte(cv, gain) {
     const c = cv.getContext('2d'), d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, S = [[0, 4, 24, 14], [0.22, 10, 74, 40], [0.5, 46, 150, 80], [0.76, 132, 222, 138], [1, 232, 255, 222]];
@@ -285,5 +278,5 @@
     c.putImageData(d, 0, 0);
   }
 
-  Object.assign(window.minijeux, { maitresseBois: maitresse, bonnetBois: bonnet, regleBois: regle, nuitVerte, clairiereBois: clairiere, pierresBois: pierres, feuBois: feu, fumeeBois: fumee, arbreBois: arbre, sacBois: sac, tournisBois: tournis, cameraBois: camera, cadreBois: cadreViseur, lampeBois: lampe, cassetteBois: cassette, bobineBois: bobine, petiteBois: petite, cracBois: crac, doigtsBois: doigts, derriereBois: derriere, champignonBois: champignon, ecorceBois: ecorce, finBois: fin, nezBois: nez });
+  Object.assign(window.minijeux, { maitresseBois: maitresse, bonnetBois: bonnet, regleBois: regle, nuitVerte, clairiereBois: clairiere, pierresBois: pierres, feuBois: feu, fumeeBois: fumee, arbreBois: arbre, sacBois: sac, tournisBois: tournis, cameraBois: camera, cadreBois: cadreViseur, lampeBois: lampe, cassetteBois: cassette, bobineBois: bobine, petiteBois: petite, cracBois: crac, doigtsBois: doigts, derriereBois: derriere, champignonBois: champignon, ecorceBois: ecorce, finBois: fin });
 })();
