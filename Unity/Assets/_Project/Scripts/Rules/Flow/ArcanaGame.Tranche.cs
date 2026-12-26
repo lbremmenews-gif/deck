@@ -83,6 +83,7 @@ namespace Deck.Rules.Flow
                 DropAnnounce();
                 Phase = FlowPhase.Election;
                 _gConclave = false;
+                _gMute = false;
                 ResetVotes();
                 return true;
             }

@@ -37,8 +37,7 @@ namespace Deck.UI
         public void DebugReadNotice()
         {
             if (_v == null || _noticeShownId < 0) return;
-            if (_noticeShownId >= UpgradeIds) _upgradeSeen[_v.playerId] = _noticeShownId - UpgradeIds; else _noticeSeen[_v.playerId] = _noticeShownId;
-            ClearNotice();
+            NoticeRead(_v.playerId, _noticeShownId);
         }
 
         private static int LastUpgrade(F.FlowView f) => f != null && f.upgrades != null && f.upgrades.Count > 0 ? f.upgrades[f.upgrades.Count - 1].id : 0;

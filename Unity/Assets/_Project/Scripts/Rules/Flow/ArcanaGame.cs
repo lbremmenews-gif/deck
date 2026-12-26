@@ -145,6 +145,8 @@ namespace Deck.Rules.Flow
             Say("possession", "Melchisedec est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
             for (int i = 0; i < N; i++)
                 if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");
+            Hush();
+            _noticeRead = new int[N];
             Jingle("jingle_possession");
             EyesStart();
             InitClues();
@@ -191,8 +193,10 @@ namespace Deck.Rules.Flow
             if (it.a < 0 || it.a >= offers.Count) return false;
             if (!Run.TakeBag(p, offers[it.a].Id)) return false;
             _bagDone[p] = true;
-            Say("bagage", NameOf(p) + " prend « " + offers[it.a].Name + " ».", 0, -1, "bagage_pris");
-            if (_bagDone.All(d => d)) EnterChapter(0);
+            if (!_bagDone.All(d => d)) return true;
+            // on ne dit qu'à la fin qui a pris quoi : le dernier à choisir est souvent le possédé, qui lisait son rôle (Hush)
+            for (int i = 0; i < N; i++) if (BagNameOf(i).Length > 0) Say("bagage", NameOf(i) + " prend « " + BagNameOf(i) + " ».", 0, -1, "bagage_pris");
+            EnterChapter(0);
             return true;
         }
 
@@ -259,10 +263,12 @@ namespace Deck.Rules.Flow
                 Say("possession", i != Run.Possessed ? "Melchisedec est entré dans une autre âme. Ce n'est pas toi."
                     : i == was ? "Melchisedec revient en toi. Tu as mangé, encore." : "Melchisedec est entré en toi. Tu as mangé.",
                     1, i, i == Run.Possessed ? "possession_traitre" : "possession_loyal");
+            Hush();
         }
 
         private void Notice(string title, IEnumerable<string> lines)
         {
+            KeepUnread();
             _noticeId++;
             _noticeTitle = title;
             _noticeCard = null;
@@ -1799,9 +1805,33 @@ namespace Deck.Rules.Flow
         public bool Apply(FlowIntent it)
         {
             UpSource from = UpgradeSource();
+            FlowPhase before = Phase;
+            int had = _noticeId;
             bool ok = ApplyIntent(it);
+            if (ok) _noticeRead[it.player] = Math.Max(_noticeRead[it.player], had);
             NoteUpgrades(from);   // toute carte améliorée, quelle qu'en soit la cause, se montre (ArcanaGame.Changes.cs)
+            if (ok && _mum) Heard(it.player, before);
             return ok;
+        }
+
+        // ---- le possédé vient d'être tiré : lui seul a une page de plus à lire (son rôle). « On attend Zoé… » et sa pastille vide disaient alors à
+        // ---- toute la table qui c'était (partie en ligne du 26 décembre). Tant que chacun n'a pas fait un geste depuis le tirage, et jusqu'à la fin
+        // ---- de l'écran en cours, personne ne voit qui a déjà choisi : ni pastille, ni nom, ni bagage.
+        private bool _mum;
+        private readonly HashSet<int> _unheard = new HashSet<int>();
+
+        private void Hush()
+        {
+            _mum = true;
+            _unheard.Clear();
+            for (int i = 0; i < N; i++) _unheard.Add(i);
+        }
+
+        private void Heard(int seat, FlowPhase before)
+        {
+            _unheard.Remove(seat);
+            _unheard.RemoveWhere(i => Run.Party[i].InPrison);   // lui n'a rien à faire, et toute la table le sait
+            if (_unheard.Count == 0 && Phase != before) _mum = false;
         }
 
         private bool ApplyIntent(FlowIntent it)
@@ -2132,10 +2162,12 @@ namespace Deck.Rules.Flow
             FillEyes(v);
             v.possessed = poss; v.gold = me.Gold; v.hp = me.Hp; v.maxHp = Run.MaxHpOf(seat); v.classId = me.ClassId;
             v.voiceChat = Phase == FlowPhase.Tribunal || Phase == FlowPhase.Trial || Phase == FlowPhase.Council || (Phase == FlowPhase.Event && _ev != null && _ev.Vocal);
+            bool mum = _mum && Phase != FlowPhase.Combat;
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, prison = l.InPrison, dejaVu = l.DejaVu, fez = Run.Fez == i, bicorne = ChiefForLife == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                bool told = !mum || i == seat;
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = told && SeatReady(i), bag = told || Phase != FlowPhase.Bag ? BagNameOf(i) : "", robotLimb = l.RobotLimb, lostArm = l.LostArm, prison = l.InPrison, dejaVu = l.DejaVu, fez = Run.Fez == i, bicorne = ChiefForLife == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.sheep = Run.SheepFights;
@@ -2143,18 +2175,9 @@ namespace Deck.Rules.Flow
             v.cats = Run.Cats.On; v.catLife = Run.Cats.On && Run.Cats.Life; v.catCard = me.CatCard;
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
-            v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
-            v.notice.tiles = _noticeTiles.Select(t => t.Copy()).ToList();
-            v.notice.sub = _noticeSub;
+            v.notice = NoticeNow();
+            FillUnread(v, seat);
             FillUpgrades(v, seat);
-            if (_noticeCard != null)
-            {
-                NoticeV c = _noticeCard, n = v.notice;
-                n.votes = new List<int>(c.votes); n.choices = new List<string>(c.choices); n.tally = new List<int>(c.tally);
-                n.focus = c.focus; n.winner = c.winner; n.stamp = c.stamp; n.verdict = c.verdict; n.rest = new List<string>(c.rest);
-                if (c.sub.Length > 0) n.sub = c.sub;
-                n.gifts = c.gifts.Select(g => new GiftV { player = g.player, kind = g.kind, id = g.id, name = g.name, text = g.text }).ToList();
-            }
 
             // la carte du chapitre (toujours envoyée : l'onglet CARTE s'ouvre à tout moment)
             foreach (MapNode n in Nodes)

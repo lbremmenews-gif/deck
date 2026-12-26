@@ -4597,6 +4597,9 @@ namespace Deck.UI
                             Vector2 left = Screen.DebugGridPoint(0f, 0f), right = Screen.DebugGridPoint(g2.n, r2);
                             Check(Mathf.Abs((left.x + right.x) * 0.5f - (80f + CombatScreen.DebugGridSide * 0.5f)) < 1f, "le plateau du deuxième étage est centré dans sa page (de x " + left.x.ToString("0") + " à x " + right.x.ToString("0") + ")");
                         }
+                        // le Chef de l'étage d'avant n'est pas rééligible, mais il vote : sa note ne dit plus « ne vote pas » (26 décembre)
+                        if (View(me).flow.phase == Elec && View(me).flow.grid.outgoing >= 0)
+                            Check(Screen.DebugElectNote == "Chef sortant" && !Screen.DebugElectHint.StartsWith("Trop lent"), "à l'élection du deuxième étage, le Chef d'avant est « " + Screen.DebugElectNote + " » : il vote comme les autres (« " + Screen.DebugElectHint + " »)");
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot("../grande-carte/unity_etage_2.png");
                     }
@@ -4661,6 +4664,13 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(3f); Settle(); yield return null;
                     int leftSeen = Screen.DebugBallLeft;
                     yield return Shot("../grande-carte/unity_boule_decompte_chef.png");
+                    // une page vient cacher la boule au Chef : son décompte attend qu'il l'ait lue, puis repart à quinze (partie en ligne du 26 décembre)
+                    Screen.DebugShowNotice(new Deck.Rules.Flow.NoticeV { id = 999, title = "La nuée", lines = new List<string> { "Une page à lire." } });
+                    yield return new WaitForSecondsRealtime(3f);
+                    int leftUnder = Screen.DebugBallLeft;
+                    Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(2f);
+                    Check(leftUnder == Deck.Rules.Flow.ArcanaGame.BallSeconds && Screen.DebugBallLeft >= 13 && View(me).flow.phase == Lant,
+                        "une page lui cache la boule : le décompte du Chef attend (" + leftUnder + " s sous la page, " + Screen.DebugBallLeft + " s deux secondes après)");
                     _c.SelectSeat(watcher); Settle(); yield return new WaitForSecondsRealtime(0.5f);
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     yield return Shot("../grande-carte/unity_boule_decompte_table.png");
@@ -4676,6 +4686,7 @@ namespace Deck.UI
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                         Check(Screen.DebugElectCards.Count == ge.seats.Count && Screen.DebugTargetStage("grid:elect" + chief).x < -900f,
                             "l'élection du Chef trop lent : les cartes des héros, le Chef sortant ne se clique pas");
+                        Check(Screen.DebugElectNote == "Chef sortant · ne vote pas", "… et sa note dit qu'il ne vote pas cette fois (« " + Screen.DebugElectNote + " »)");
                         yield return Shot("../grande-carte/unity_chef_trop_lent_election.png");
                     }
                     _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != Elec, 200);
@@ -9036,7 +9047,11 @@ namespace Deck.UI
                     "lot YX : un autre joueur lit en bas « le possédé peut encore déplacer la Porte » et voit la petite porte en haut (« " + Screen.DebugGridDoorLine + " », « " + Screen.DebugTopDoor + " »)");
                 SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot(dir + "unity_yeux_03d_carte_vue_par_un_autre.png");
+                Screen.DebugDismissNotice();
                 _c.SelectSeat(poss); yield return BeauCalm(1.0f);
+                // un compte rendu que l'autre joueur n'a pas encore pu lire quand la Porte s'en va (26 décembre : il disparaissait)
+                var tell = typeof(Deck.Rules.Flow.ArcanaGame).GetMethod("Notice", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (tell != null) tell.Invoke(game, new object[] { "Seau", new[] { "Chacun gagne 40 pièces." } });
                 var oldDoor = m.Door; int d0 = m.DoorDistance;
                 Vector2 dAt = Screen.DebugTargetStage("grid:coup" + Deck.Rules.Flow.ArcanaGame.CoupDoor);
                 if (dAt.x > -900f) { yield return Click(dAt); yield return new WaitForSecondsRealtime(0.8f); }
@@ -9063,7 +9078,14 @@ namespace Deck.UI
                     for (float w = 0f; FilmPlayer.Playing && w < 12f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                     Check(!FilmPlayer.Playing, "lot YX : le film de la Porte finit seul");
                 }
-                _c.SelectSeat(other); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                _c.SelectSeat(other); yield return new WaitForSecondsRealtime(1.2f);
+                if (tell != null)
+                {
+                    bool first = Screen.DebugNoticeOpen && View(other).flow.earlier.Any(n => n.title == "Seau");
+                    yield return Click(new Vector2(1835f, 950f)); yield return new WaitForSecondsRealtime(0.6f);
+                    Check(first && !Screen.DebugNoticeOpen, "lot YX : le compte rendu d'avant se lit d'abord, la Porte déplacée vient derrière (page ouverte : " + first + ", refermée d'un clic : " + !Screen.DebugNoticeOpen + " ; en attente : " + string.Join(", ", View(other).flow.earlier.Select(n => n.id + " " + n.title)) + ")");
+                }
+                Settle(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
                 SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot(dir + "unity_yeux_03e_porte_deplacee_avis.png");
                 _c.SelectSeat(poss);

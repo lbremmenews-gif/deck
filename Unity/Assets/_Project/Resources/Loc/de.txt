@@ -5075,7 +5075,7 @@ Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gab
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	Der Mond. Er bestätigt alles, was man will. Fragt ihn, ob ihr gewinnt. Ihr werdet sehen, er ist reizend.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Hier ist der Mond. Er steckt auf einer Stange. Sprecht ihn nicht darauf an.
 Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Das Lebendige Wesen. Vier Gesichter, ein Flammenschwert und ein Garten, den es zu hüten gilt. Ihr seid über den Rasen gelaufen.
-Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	Es hat drei Gesichter. Keines wirkt erfreut, euch zu sehen. Ich habe alle drei überprüft.
+Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre.	Es hat vier Gesichter. Keines wirkt erfreut, euch zu sehen. Ich habe alle vier überprüft.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	Der Seraph. Er bedeckt sein Gesicht mit zwei Flügeln. Nehmt es nicht persönlich. Doch. Ein bisschen.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Er hält eine glühende Kohle. Er will sie euch auf die Lippen legen. Bei ihnen gilt das als höflich. Lehnt ab.
 La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.	Die Gerechtigkeit. Eine Waage, ein Schwert, ein Pult. Sie ist nicht gegen euch. Sie ist bei der Akte. Die Akte allerdings ist gegen euch.
@@ -5092,7 +5092,7 @@ Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va p
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	Ah. Ihr habt ihn verärgert. Ich hätte das nicht getan. Aber ich tue ja nie etwas.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Zweite Hälfte des Kampfes. Die erste war die leichte. Ich sage es euch jetzt.
 Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Alle sind fertig, bis auf einen. Ich sage nicht, wer. Alle schauen ihn schon an.
-Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Lasst euch Zeit. Ihr habt fünf Karten. Fünf, das ist wirklich viel.
+Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué.	Lasst euch Zeit. Auf der einen Seite Karten, auf der anderen Engel. Zugegeben, das ist kompliziert.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	Wir warten. Die Engel warten. Selbst ihnen wird es langsam zu lang, und die sind ewig.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Jemand schwankt zwischen zwei Karten. Beide sind schlecht. Ich spare euch Zeit.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	Wenn das eine Strategie ist, ist sie sehr langsam. Wenn nicht, ist es ebenfalls sehr langsam.
@@ -5104,7 +5104,7 @@ Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	Der
 Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	Der Hund hat einen Engel gebissen. Man hatte ihm Nein gesagt. Er hat Ja gehört.
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	Die Kröte zögert. Zwischen einer Verteidigung und einer Verteidigung, nehme ich an.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	Die Eule meditiert. Sie hebt ihre Karten für später auf. In diesem Tempo gibt es kein Später.
-Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	Die Schlange rechnet. Sie hat noch Energie, noch Karten und keine einzige Entscheidung.
+Le Serpent calcule. Il a un plan, un autre plan, et aucune décision.	Die Schlange rechnet. Sie hat einen Plan, noch einen Plan und keine einzige Entscheidung.
 Il restait de l'énergie sur la table. Je le signale. Je ne juge pas. Si. Je juge.	Es lag noch Energie auf dem Tisch. Ich merke es nur an. Ich urteile nicht. Doch. Ich urteile.
 Fin du tour, et de l'énergie non dépensée. Vous la gardez pour quoi, au juste. Elle ne se garde pas.	Zugende, und Energie übrig. Wofür hebt ihr sie eigentlich auf? Sie hält sich nicht.
 Quelqu'un a fini son tour avec de quoi jouer. Je ne dis pas que c'est louche. Je dis que c'est noté.	Jemand hat seinen Zug beendet, obwohl er noch spielen konnte. Ich sage nicht, dass das verdächtig ist. Ich sage, es ist notiert.
@@ -5198,12 +5198,12 @@ Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.	Ke
 Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Schon vorbei. Die Engel hatten nicht einmal Zeit, höflich zu sein.
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	Er hat nichts genommen. Drei Andenken im Angebot, und nichts. Er will sich lieber nicht erinnern. Ich verstehe ihn.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Keine Karte. Entweder Disziplin oder Schmollen. Von hier aus lässt sich das nicht unterscheiden.
-Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Drei Karten. Ihr nehmt nur eine. Es ist keine Hochzeit. Wählt.
+Une seule carte. Ce n'est pas un mariage. Choisissez.	Nur eine Karte. Es ist keine Hochzeit. Wählt.
 Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Da liest jemand die Karten. Alle. Bis zum Ende. Das gab es noch nie.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	Das war's. Alle sind gefallen. Zurück an den Rand. Ich klappe zu.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	Es ist vorbei. Ich wusste es seit Seite eins, aber man hat mich gebeten, alles zu lesen.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Vier Tiere, keines steht mehr. Einer von euch hat übrigens gewonnen. Gratuliert ihm. Endlich erfahrt ihr, wer es ist.
-Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.	Niederlage. Seid nicht traurig. Ein Rest bleibt immer. Es steht ganz klein da.
+Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels.	Niederlage. Seid nicht traurig. Andere waren schlechter. Ich suche noch, welche.
 Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.	Ihr seid gefallen. Gemeinsam. Das Einzige, was euch als Team gelungen ist.
 Fin. On passe la gomme. Soufflez sur les pelures en sortant.	Ende. Jetzt kommt der Radiergummi. Pustet beim Hinausgehen die Krümel weg.
 Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.	Eine Abstimmung. Mein Lieblingsmoment. Vier Tiere entdecken, dass sie sich in nichts einig sind.
@@ -5368,7 +5368,7 @@ Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vi
 On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote.	Man kann darin die Tür sehen, ein wenig. Oder sich aus der Truhe bedienen. Beides passt nicht in eine Abstimmung.
 Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire.	Ein Hackklotz, ein sauberes Tuch. Man bietet euch einen Handel an. Es fehlt nur noch ein Freiwilliger.
 Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre.	Ein Arm gegen Geschenke. Stimmt ab. Achtet genau darauf, wer die Pfote für den Arm eines anderen hebt.
-C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.	Erledigt. Er wird jeden zweiten Zug nur mit einer Pfote spielen. Bedankt euch. Jetzt.
+C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant.	Erledigt. Jeden zweiten Zug wird er euch beim Spielen zusehen. Bedankt euch. Jetzt.
 Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier.	Ein Arm weniger am Tisch. Die Geschenke sind da. Niemand traut sich, sie als Erster zu öffnen.
 Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage.	Ihr lehnt ab. Der Hackklotz bleibt sauber. Das ist gut. Vielleicht ist es schade.
 Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout.	Eine lauwarme Quelle. Man taucht die Schulter hinein, und der Arm kommt zurück. Hier wächst alles nach. Fast alles.
@@ -5461,7 +5461,7 @@ Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été ente
 Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête.	Seht, wohin es blickt. Dann seht, wer von euch den Kopf nicht hebt.
 L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers.	Der Engel erhebt sich wieder. Seine Wunden schließen sich wie eine Seite, die man zurückblättert.
 Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note.	Jemand hier hat die Engel lieber bei guter Gesundheit. Ich urteile nicht. Ich notiere.
-Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.	Er lag fast am Boden. Man hat ihm wieder Kraft gegeben. Der Himmel war es nicht.
+On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille.	Man hat ihn gerade wieder zugenäht. Der Himmel hielt die Nadel nicht.
 Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.	Ein Feld ganz in der Nähe hat seine Meinung über euch geändert. Welches, sage ich nicht.
 Quelque part à côté, le chemin s'est mis à attendre quelqu'un.	Irgendwo nebenan hat der Weg begonnen, auf jemanden zu warten.
 Un œil s'est ouvert sur la carte. Marchez doucement.	Auf der Karte hat sich ein Auge geöffnet. Tretet leise auf.
@@ -8052,3 +8052,5 @@ Personne ne saura qu'elle vient de toi.	Niemand erfährt, dass er von dir ist.
 Tu repars : plus d'enveloppe à ce passage.	Du ziehst weiter: kein Umschlag mehr bei diesem Besuch.
 Il faut au moins {0} pièces pour une enveloppe.	Es braucht mindestens {0} Münzen für einen Umschlag.
 Tu en as {0}.	Du hast {0}.
+Trop lent : tu ne votes pas.	Zu langsam: Du stimmst nicht ab.
+Trop lent : tu ne votes pas. On attend {0}.	Zu langsam: Du stimmst nicht ab. Warten auf {0}.

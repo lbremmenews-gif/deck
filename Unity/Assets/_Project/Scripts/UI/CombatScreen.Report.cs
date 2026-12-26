@@ -78,7 +78,7 @@ namespace Deck.UI
             for (int i = first; i < _noticeLayer.childCount; i++) ((RectTransform)_noticeLayer.GetChild(i)).anchoredPosition += new Vector2(0f, -down);
             DebugNoticeSheet = new Rect(300f, 140f + down, 1320f, Mathf.Max(100f, y - 140f));
             DebugReportFocus = designate ? n.focus : -2; DebugReportStamp = n.stamp ?? ""; DebugReportGifts = n.gifts.Count; DebugReportWinner = designate ? -2 : n.winner;
-            SuiteTab(_noticeLayer, "suite", () => { _noticeSeen[seat] = id; ClearNotice(); });
+            SuiteTab(_noticeLayer, "suite", () => NoticeRead(seat, id));
             return true;
         }
 

@@ -91,6 +91,50 @@ namespace Deck.Rules.Tests
             Assert.True(done > 0, "Aucun tribunal atteint.");
         }
 
+        /// Les trois autres jouent, le possédé lit encore son rôle : aucune pastille ne dit qu'on n'attend plus que lui.
+        private static void NobodyLooksLate(ArcanaGame g, ulong seed)
+        {
+            var rng = new Rng(seed);
+            FlowPhase first = g.Phase;
+            for (int step = 0; step < 40; step++)
+                for (int p = 0; p < 4; p++)
+                {
+                    if (p == g.Run.Possessed || g.Phase != first) continue;
+                    FlowIntent it = FlowBot.Act(g.ViewFor(p), rng);
+                    if (it == null || !g.Apply(it)) continue;
+                    if (g.Phase == first) Assert.All(Enumerable.Range(0, 4), v => Assert.All(g.ViewFor(v).seats.Where(s => s.player != v), s => Assert.False(s.ready)));
+                }
+            // tout le monde a joué, l'écran a changé : les pastilles reviennent
+            Assert.True(GridFlowTests.Play(g, seed, x => x.Phase != FlowPhase.Combat && x.ViewFor(0).seats.Any(s => s.player != 0 && s.ready)), "Les pastilles ne reviennent jamais.");
+        }
+
+        [Fact]
+        public void Le_nouvel_hote_qui_lit_son_role_n_est_pas_trahi_par_son_retard()
+        {
+            int tribunals = 0, reveals = 0;
+            bool was = ArcanaGame.BotsReveal;
+            ArcanaGame.BotsReveal = false;
+            try
+            {
+                for (ulong seed = 1; seed <= 30 && (tribunals < 2 || reveals < 2); seed++)
+                {
+                    ArcanaGame g = Weak(seed);
+                    if (tribunals < 2 && ToTribunal(g, seed)) { Judge(g, g.Run.Possessed); NobodyLooksLate(g, seed); tribunals++; continue; }
+                    g = Weak(seed);
+                    if (reveals >= 2 || !GridFlowTests.Play(g, seed, x => x.Phase == FlowPhase.Combat && x.ViewFor(x.Run.Possessed).grid.canReveal)) continue;
+                    Assert.True(g.Apply(FlowIntent.Of(g.Run.Possessed, IntentKind.Reveal)));
+                    g.Duel.Rogue.Hp = 1; g.Duel.Sync();
+                    GridFlowTests.Play(g, seed, x => !x.InRevelation);
+                    if (g.Phase == FlowPhase.Over) continue;
+                    Assert.Equal(FlowPhase.Reward, g.Phase);
+                    NobodyLooksLate(g, seed);
+                    reveals++;
+                }
+            }
+            finally { ArcanaGame.BotsReveal = was; }
+            Assert.True(tribunals == 2 && reveals == 2, tribunals + " tribunaux, " + reveals + " Révélations.");
+        }
+
         [Fact]
         public void Les_vraies_pistes_laissent_toujours_au_moins_deux_suspects()
         {

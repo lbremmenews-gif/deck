@@ -295,7 +295,7 @@ namespace Deck.UI
             sb.Append(g.floor).Append('/').Append(g.n).Append('x').Append(g.rows).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append(g.announceWaiting ? 'a' : '-').Append(g.conclave ? 'C' : '-').Append('|');
             sb.Append(g.x).Append(',').Append(g.y).Append('|').Append(g.steps).Append('|').Append(g.chief).Append('|').Append(g.since).Append('|').Append(g.doorMoves)
               .Append('|').Append(g.lantern).Append('|').Append(g.placeId).Append('|').Append(g.title).Append('|').Append(g.acked).Append('|').Append(g.dime).Append(g.fog)
-              .Append('|').Append(g.outgoing).Append('|').Append(g.lostArm).Append('|').Append(g.doorX).Append(',').Append(g.doorY).Append('|');
+              .Append('|').Append(g.outgoing).Append(g.outgoingMute ? "m" : "").Append('|').Append(g.lostArm).Append('|').Append(g.doorX).Append(',').Append(g.doorY).Append('|');
             foreach (int x in g.votes) sb.Append(x).Append(',');
             sb.Append('|');
             foreach (int d in g.dirs) sb.Append(d);
@@ -758,7 +758,7 @@ namespace Deck.UI
         /// depuis qu'il voit cette attente (même case, même Chef) et réécrit « format » chaque seconde ({0} = secondes restantes).</summary>
         private void BallCountdown(F.GridV g, TextMeshProUGUI t, string format)
         {
-            string key = g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief + (g.announceWaiting ? ":annonce" : "") + (g.routeWaiting ? ":route" : "");
+            string key = WaitKey(g);
             if (key != _ballClockKey) { _ballClockKey = key; _ballClockAt = Now; }
             int secs = g.waitSeconds > 0 ? g.waitSeconds : F.ArcanaGame.BallSeconds;   // 15 s pour la boule, 30 s pour l'annonce, 30 s pour la direction (le Chef tranche)
             float at = _ballClockAt;
@@ -777,6 +777,46 @@ namespace Deck.UI
                 }
                 return true;
             });
+        }
+
+        /// <summary>Une attente du Chef : même case, même Chef, même geste.</summary>
+        private static string WaitKey(F.GridV g) => g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief
+            + (g.announceWaiting ? ":annonce" : "") + (g.routeWaiting ? ":route" : "");
+
+        /// <summary>En ligne (NetTable) : le Chef prévient l'hôte qu'une page lui cache encore la boule. Vide en solo.</summary>
+        public static System.Action ChiefReads;
+        /// <summary>En ligne, un Chef parti en laissant sa page ouverte ne bloque pas la table : au bout de ce temps, le décompte court quand même.</summary>
+        public const float ChiefReadMost = 60f;
+        /// <summary>Melchisedec vient de choisir une âme : jusqu'à cette heure (Time.unscaledTime), son joueur lit peut-être son rôle (GreyboxUI).</summary>
+        [System.NonSerialized] public float RoleUntil;
+        public const float RoleRead = 12f;
+        private string _chiefReadKey;
+        private float _chiefReadFor, _chiefReadSaid = -10f;
+
+        /// <summary>
+        /// À chaque image, chez le Chef : tant qu'une page venue toute seule (le pas sur la carte, la nuée, un compte rendu) lui cache la boule, son
+        /// décompte attend, comme pendant un film (BallClock.HoldUntil). Partie en ligne du 26 décembre : il lisait ses quatre cartes de la nuée, et
+        /// il ne lui restait que six secondes sur quinze ; plus lent, il perdait sa place sans avoir vu la boule. Une fenêtre qu'il ouvre lui-même
+        /// (son jeu, la carte) ne compte pas. Son rôle de possédé à lire non plus : la table verrait que lui seul lit quelque chose. À la place, le
+        /// décompte attend un moment après la cinématique, chez n'importe quel Chef (RoleUntil).
+        /// </summary>
+        private void TickChiefReads(float now)
+        {
+            if (_v == null || _v.over || !_v.hasFlow || _v.flow == null) return;
+            F.GridV g = _v.flow.grid;
+            if (g == null || !g.on || g.waitSeconds <= 0 || g.chief != _v.playerId) return;
+            bool next = !(TestArgs && !UpgradesForce) && _upgradeSeen.TryGetValue(_v.playerId, out int seen) && LastUpgrade(_v.flow) > seen;   // sa page va s'ouvrir
+            bool hidden = next || NoticeOpen || now < RoleUntil || InputBlocked || _stepLayer != null || _omenLayer != null || now < _finaleUntil
+                || DebugAbductionOpen || DebugSilencePopup || DebugMemoryShown;
+            if (!hidden) return;
+            string key = WaitKey(g);
+            if (key != _chiefReadKey) { _chiefReadKey = key; _chiefReadFor = 0f; }
+            _chiefReadFor += Time.unscaledDeltaTime;
+            if (ChiefReads != null && _chiefReadFor > ChiefReadMost) return;
+            Deck.Authority.ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(Deck.Authority.ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + 0.5f);
+            if (ChiefReads == null || (now >= _chiefReadSaid && now - _chiefReadSaid < 1f)) return;
+            _chiefReadSaid = now;
+            ChiefReads();
         }
 
         /// <summary>Retour des bêta-testeurs (Loïc, 9 décembre au soir) : « ajoute une indication à côté de la boule de la voyante pour dire au

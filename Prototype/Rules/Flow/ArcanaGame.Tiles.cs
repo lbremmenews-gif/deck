@@ -18,6 +18,41 @@ namespace Deck.Rules.Flow
 
         private void Tiles(params TileV[] tiles) { _noticeTiles.Clear(); _noticeTiles.AddRange(tiles.Where(t => t != null)); }
 
+        // ---------------------------------------------------------------- un avis qui en suit un autre de trop près
+
+        // Le possédé déplace la Porte, la Nuit tombe, le Gardien parle, un Atout attend derrière la Porte : cet avis-là arrivait dans le même instant que
+        // le compte rendu d'avant et prenait sa place. Personne ne lisait ce que l'événement ou le coffre lui avait donné (vu le 26 décembre, une partie
+        // sur cinq pour la Porte, presque toutes pour le coffre). L'avis d'avant reste dans la vue de ceux qui n'ont fait aucun geste depuis : une page
+        // couvre tout l'écran, un geste dit donc qu'elle est refermée. L'écran les ouvre l'un après l'autre (CombatScreen.Flow.cs, NoticeNext).
+        public const int NoticesKept = 3;
+        private readonly List<NoticeV> _noticesBefore = new List<NoticeV>();
+        private int[] _noticeRead = new int[0];   // par siège : le dernier avis qui était là quand il a fait un geste
+
+        /// L'avis du moment, prêt à partir dans une vue.
+        private NoticeV NoticeNow()
+        {
+            var n = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines), tiles = _noticeTiles.Select(t => t.Copy()).ToList(), sub = _noticeSub };
+            NoticeV c = _noticeCard;
+            if (c == null) return n;
+            n.votes = new List<int>(c.votes); n.choices = new List<string>(c.choices); n.tally = new List<int>(c.tally);
+            n.focus = c.focus; n.winner = c.winner; n.stamp = c.stamp; n.verdict = c.verdict; n.rest = new List<string>(c.rest);
+            if (c.sub.Length > 0) n.sub = c.sub;
+            n.gifts = c.gifts.Select(g => new GiftV { player = g.player, kind = g.kind, id = g.id, name = g.name, text = g.text }).ToList();
+            return n;
+        }
+
+        private void KeepUnread()
+        {
+            if (_noticeId == 0) return;
+            _noticesBefore.Add(NoticeNow());
+            if (_noticesBefore.Count > NoticesKept) _noticesBefore.RemoveAt(0);
+        }
+
+        private void FillUnread(FlowView v, int seat)
+        {
+            if (seat >= 0 && seat < _noticeRead.Length) v.earlier.AddRange(_noticesBefore.Where(n => n.id > _noticeRead[seat]));
+        }
+
         private TileV HeroTile(int player, string tag, string text, string badge = "") => new TileV { kind = "heros", player = player, tag = tag, big = NameOf(player), text = text, badge = badge };
         private static TileV PictureTile(string sprite, string tag, string big, string text) => new TileV { kind = "image", id = sprite, tag = tag, big = big, text = text };
         private static TileV RelicTile(Relic r, string tag, int player = -1) => new TileV { kind = "relique", id = r.Id, player = player, tag = tag, big = r.Name, text = r.Text };

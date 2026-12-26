@@ -87,9 +87,10 @@ namespace Deck.UI
             return b;
         }
 
-        /// <summary>Un billet de papier un peu de travers : titre, texte, petite ligne ; sombre pour le possédé.</summary>
+        /// <summary>Un billet de papier un peu de travers : titre, texte, petite ligne ; sombre pour le possédé. verses : le texte se coupe où la voix
+        /// s'arrêterait (Typo.PutVerses), sans mot tout seul sur la dernière ligne.</summary>
         private RectTransform Ticket(Transform parent, string title, string text, string sub, float cx, float cy, float w, float h, float tilt,
-                                     Action click, bool dim = false, bool dark = false, bool chosen = false)
+                                     Action click, bool dim = false, bool dark = false, bool chosen = false, bool verses = false)
         {
             RectTransform holder = UiKit.Rect("Billet " + title, parent);
             Place(holder, cx, cy, w, h);
@@ -134,6 +135,7 @@ namespace Deck.UI
                 bt.textWrappingMode = TextWrappingModes.Normal;
                 bt.enableAutoSizing = true; bt.fontSizeMin = 13; bt.fontSizeMax = 20;
                 Local(bt.rectTransform, 0, y + th * 0.5f, w - 44f, th);
+                if (verses) Typo.PutVerses(bt, text, (w - 44f) * 0.98f, 17f, 2);
             }
             if (!string.IsNullOrEmpty(sub))
             {

@@ -205,9 +205,10 @@ namespace Deck.UI
                 t.textWrappingMode = TextWrappingModes.NoWrap; t.enableAutoSizing = true; t.fontSizeMin = 34; t.fontSizeMax = 66;
                 Place(t.rectTransform, 960, 124, 1000, 80);
                 // (entre la balance et l'horloge : x 460 à 1460)
-                TextMeshProUGUI sub = Txt(_phase, KeepTogether(ask), 25, UiKit.Cream, false, TextAlignmentOptions.Center);
+                TextMeshProUGUI sub = Txt(_phase, ask, 25, UiKit.Cream, false, TextAlignmentOptions.Center);
                 sub.textWrappingMode = TextWrappingModes.Normal; sub.enableAutoSizing = true; sub.fontSizeMin = 16; sub.fontSizeMax = 25; sub.lineSpacing = 6;
                 Place(sub.rectTransform, 960, 210, 800, 78);
+                Typo.PutVerses(sub, ask, 784f, 21f, 2);
             }
             else ClueTitle(_phase, "Le tribunal", ask, "", "");
             BallotLine(tr.votedCount, f.playerCount, room ? 296f : 286f, room ? UiKit.Hex(0xf0c04a) : (Color?)null);
@@ -215,7 +216,7 @@ namespace Deck.UI
             VoteCards(f, me, "tribunal", p => cand.TryGetValue(p, out bool a) && a, tr.myVote, p => PlayFlow(FK.Accuse, p),
                 "Fiche blanche", "tu n'accuses personne", null, true, room ? ArrivedAt(F.FlowPhase.Tribunal.ToString()) : -1f);
             // sous les cartes : ce que valent les pistes (écrit avant sur l'écran des dépositions, retiré le 22 décembre)
-            if (F.FlowOptions.GrandMap().Doubt && f.clues) Ticket(_phase, "Toujours deux suspects", F.ArcanaGame.DoubtLine, "", 1030f, room ? 957f : 890f, 520f, 116f, -0.6f, null);
+            if (F.FlowOptions.GrandMap().Doubt && f.clues) Ticket(_phase, "Toujours deux suspects", F.ArcanaGame.DoubtLine, "", 1030f, room ? 957f : 890f, 540f, 116f, -0.6f, null, verses: true);
             DebugClueScreen = "tribunal_vote";
         }
 

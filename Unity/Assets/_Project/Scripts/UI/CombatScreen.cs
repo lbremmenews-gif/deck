@@ -3653,6 +3653,7 @@ namespace Deck.UI
         private void TickPhase(float now, float st)
         {
             TickUpgrades(now);
+            TickChiefReads(now); // le décompte de la boule attend un Chef qui lit encore (CombatScreen.Grid.cs)
             foreach (RectTransform r in _spinners) if (r != null) r.localEulerAngles = new Vector3(0, 0, -now * 9f); // tourne sans à-coups
             if (_hoverables.Count == 0) return;
             Vector2 m = MouseMock();

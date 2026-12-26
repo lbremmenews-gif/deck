@@ -54,6 +54,7 @@ namespace Deck.Net
         {
             Instance = this;
             Deck.UI.LiveLink.Clear();
+            Deck.UI.CombatScreen.ChiefReads = SendChiefReads;
             if (IsServer)
             {
                 Lobby.build = BuildStamp.Value;
@@ -73,7 +74,7 @@ namespace Deck.Net
                 NetworkManager.OnClientConnectedCallback -= OnClientConnected;
                 NetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
             }
-            if (Instance == this) Instance = null;
+            if (Instance == this) { Instance = null; Deck.UI.CombatScreen.ChiefReads = null; }
         }
 
         // ================================================================ côté client : demandes
@@ -308,6 +309,33 @@ namespace Deck.Net
             if (_autoPlayers.Contains(player)) { if (!i.held && i.act < 0) return; _autoPlayers.Remove(player); }
             _auth.LiveHand(player, i);
         }
+
+        // le Chef lit encore la page qui lui cache la boule : son écran le dit à l'hôte une fois par seconde, et le décompte attend chez tout le monde
+        [Rpc(SendTo.Server)]
+        private void ChiefReadsRpc(RpcParams rpc = default) => HandleChiefReads(rpc.Receive.SenderClientId);
+
+        private void SendChiefReads()
+        {
+            if (IsServer) HandleChiefReads(NetworkManager.LocalClientId);
+            else if (IsSpawned) ChiefReadsRpc();
+        }
+
+        private void HandleChiefReads(ulong client)
+        {
+            if (_auth == null || _auth.BallWaitKey == null || !_clientToPlayer.TryGetValue(client, out int player) || _auth.Game.Grid.Chief != player) return;
+            HoldBall();
+            foreach (ulong id in NetworkManager.ConnectedClientsIds)
+                if (id != client && id != NetworkManager.LocalClientId) HoldBallRpc(RpcTarget.Single(id, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void HoldBallRpc(RpcParams rpc)
+        {
+            if (FromHost(rpc)) HoldBall();
+        }
+
+        /// <summary>Un peu plus que la seconde qui sépare deux messages : un message en retard ne relance pas le décompte.</summary>
+        private static void HoldBall() => ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + 1.8f);
 
         /// <summary>Vrai (le jeu) : les mini-jeux se jouent en temps réel. Faux (essais automatiques en ligne) : des robots les jouent d'un coup.</summary>
         public static bool LiveRealTime = true;

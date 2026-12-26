@@ -100,14 +100,18 @@ namespace Deck.FlowTests
             Assert.True(pick.cards.Count >= 2 && pick.remove == 0);
             foreach (CardV c in pick.cards) Assert.Contains(mine.deck, d => d.id == c.id);
             Assert.All(mine.deck.Where(d => pick.cards.Any(c => c.id == d.id)), d => Assert.Equal(pick.style, d.style));
-            // public une fois pris
+            // les autres n'en voient rien tant que tous n'ont pas pris le leur : le dernier est souvent le possédé, qui lisait son rôle (26 décembre)
+            Assert.True(mine.seats[0].ready);
             FlowView other = g.ViewFor(1);
-            Assert.Equal(pick.name, other.seats[0].bag);
-            Assert.True(other.seats[0].ready);
-            Assert.Contains(g.Drain(), e => e.vis == 0 && e.key == "bagage_pris" && e.text.Contains(pick.name));
+            Assert.Equal("", other.seats[0].bag);
+            Assert.False(other.seats[0].ready);
+            Assert.DoesNotContain(g.Drain(), e => e.key == "bagage_pris");
             Assert.Equal(FlowPhase.Bag, g.Phase);
 
             for (int i = 1; i < 4; i++) Assert.True(Act(g, i, IntentKind.Bag, 0));
+            // puis tout devient public
+            Assert.Equal(pick.name, g.ViewFor(1).seats[0].bag);
+            Assert.Equal(new[] { 0, 1, 2, 3 }, g.Drain().Where(e => e.vis == 0 && e.key == "bagage_pris").Select((e, i) => e.text.Contains(g.ViewFor(0).seats[i].bag) ? i : -1));
             Assert.Equal(FlowPhase.Map, g.Phase);
             Assert.NotEmpty(g.ViewFor(0).map.options);
             Assert.All(g.ViewFor(2).seats, s => Assert.NotEqual("", s.bag));

@@ -35,6 +35,8 @@ namespace Deck.UI
         public readonly Dictionary<int, Vector2> DebugElectCards = new Dictionary<int, Vector2>();
         public bool DebugElectCrown { get; private set; }
         public string DebugElectHint { get; private set; } = "";
+        /// <summary>Pour les tests : la note sous la carte du Chef sortant, avant traduction (vide : pas de Chef sortant).</summary>
+        public string DebugElectNote { get; private set; } = "";
 
         /// <summary>Les pièces de la nouvelle élection sont là (le sol ocre ; le reste existe depuis longtemps).</summary>
         private bool GridElectStage => _art != null && _art.Ui("sol_chef") != null && _art.Ui("picto_couronne") != null;
@@ -48,6 +50,7 @@ namespace Deck.UI
             int myVote = voted ? _gridElectPick : -2;
             DebugGridElectRing = myVote;
             DebugElectCards.Clear();
+            DebugElectNote = "";
             int n = f.seats.Count;
 
             Image cloth = Img(_phase, "election_tenture", "Tenture"); cloth.raycastTarget = false;
@@ -96,8 +99,9 @@ namespace Deck.UI
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 24;
                 Place(nm.rectTransform, cx, ElectNameY, 172f, 32f);
                 float tw = Mathf.Min(172f, nm.Measure(label).x);
-                // Chef par étage : un Chef sortant l'est parce qu'il a été trop lent ; il ne vote pas (bulletin blanc d'office) : pas de coche, la note le dit
-                bool silent = outgoing && g.chiefPerFloor;
+                // un Chef trop lent ne vote pas (bulletin blanc d'office) : pas de coche, la note le dit. Celui de l'étage d'avant, lui, vote comme les
+                // autres (26 décembre, vu en ligne : la note disait « ne vote pas » pendant que toute la table attendait son bulletin)
+                bool silent = outgoing && g.outgoingMute;
                 if (!silent)
                 {
                     Image mark = Img(_phase, s.ready ? "coche_encre" : "attente_encre", s.ready ? "A voté" : "Réfléchit encore");
@@ -105,7 +109,8 @@ namespace Deck.UI
                 }
                 if (outgoing)
                 {
-                    TextMeshProUGUI no = Txt(_phase, silent ? "Chef sortant · ne vote pas" : "Chef sortant", 18, UiKit.Ink, false);
+                    DebugElectNote = silent ? "Chef sortant · ne vote pas" : "Chef sortant";
+                    TextMeshProUGUI no = Txt(_phase, DebugElectNote, 18, UiKit.Ink, false);
                     no.fontStyle = FontStyles.Italic;
                     no.textWrappingMode = TextWrappingModes.NoWrap;
                     no.enableAutoSizing = true; no.fontSizeMin = 12; no.fontSizeMax = 18;
@@ -143,7 +148,7 @@ namespace Deck.UI
             List<string> waiting = f.seats.Where(s => !s.ready && s.player != me).Select(s => MidName(ClueName(f, s.player, me))).ToList();
             string hint = !voted ? (g.conclave ? (g.chief == me ? "Tu es le Chef en place : vote pour un autre, ou blanc." : "Clique la carte de celui que tu veux pour Chef.") : "Clique la carte de celui que tu veux pour Chef.")
                 : waiting.Count == 0 ? "Tout le monde a voté."
-                : (myVote == -1 ? "Tu votes blanc. " : "Ton bulletin est posé. ") + "On attend " + JoinEt(waiting) + ".";
+                : (me == g.outgoing && g.outgoingMute ? "Trop lent : tu ne votes pas. " : myVote == -1 ? "Tu votes blanc. " : "Ton bulletin est posé. ") + "On attend " + JoinEt(waiting) + ".";
             DebugElectHint = hint;
             TextMeshProUGUI ht = Txt(_phase, hint, 25, voted ? CountGrey : UiKit.Ink, !voted, TextAlignmentOptions.MidlineLeft);
             if (voted) ht.fontStyle = FontStyles.Italic;

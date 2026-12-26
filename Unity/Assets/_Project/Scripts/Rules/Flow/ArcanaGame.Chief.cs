@@ -54,6 +54,7 @@ namespace Deck.Rules.Flow
         public int Conclaves, ConclaveFalls, ChiefTimeouts, AnnounceTimeouts;
 
         private bool _gConclave, _gChiefExplained, _gMoleExplained;
+        private bool _gMute;   // cette élection remplace un Chef trop lent : lui ne vote pas (GridV.outgoingMute)
 
         /// L'avis « Les pistes de la Taupe », le tout premier de la partie. Demande de Loïc du 22 décembre : « préciser au début que le traître
         /// peut donner de fausses pistes. Comme ça, les joueurs savent que les indices donnés par la Taupe peuvent être faussés ».
@@ -110,6 +111,7 @@ namespace Deck.Rules.Flow
             if (ChiefForLife >= 0) { if (!StartCurio()) GridResume(); return; }
             Phase = FlowPhase.Election;
             _gConclave = true;
+            _gMute = false;
             ResetVotes();
             Say("conclave", "Le Conclave : on revote pour le Chef de l'étage. " + NameOf(Grid.Chief) + " reste Chef si vous votez pour lui, ou en cas d'égalité.", 0, -1, "conclave");
             Narrate("conclave");

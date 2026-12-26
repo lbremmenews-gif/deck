@@ -49,7 +49,7 @@ namespace Deck.UI
 
         private void NoticeSuite(int seat, int id)
         {
-            SuiteTab(_noticeLayer, "suite", () => { if (id >= UpgradeIds) _upgradeSeen[seat] = id - UpgradeIds; else _noticeSeen[seat] = id; ClearNotice(); });
+            SuiteTab(_noticeLayer, "suite", () => NoticeRead(seat, id));
         }
 
         /// <summary>L'avis en vignettes ; faux s'il n'en a pas.</summary>

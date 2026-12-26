@@ -97,6 +97,7 @@ namespace Deck.UI
 
         private int _doorFilmMoves = -1, _doorFilmFloor = -1;   // le compte public des déplacements de la Porte (GridV.doorMoves) déjà vu, et à quel étage
         private int _doorFilmPending;                           // un film attend son tour : 1 l'œil, 2 la Cloche
+        private bool _doorFilmHeld;                             // … derrière un compte rendu pas encore lu (NoticeRead le relance)
 
         /// <summary>
         /// Appelé à chaque vue. La Porte de l'étage vient de changer de place (GridV.doorMoves monte : « Déplacer la Porte » du possédé, pacte du
@@ -108,9 +109,9 @@ namespace Deck.UI
         private void DoorFilmWatch(PlayerView v, F.FlowView f, IReadOnlyList<EventLine> newLines)
         {
             F.GridV g = f != null ? f.grid : null;
-            if (v == null || g == null || !g.on || v.over) { _doorFilmMoves = -1; _doorFilmFloor = -1; _doorFilmPending = 0; return; }
+            if (v == null || g == null || !g.on || v.over) { _doorFilmMoves = -1; _doorFilmFloor = -1; _doorFilmPending = 0; _doorFilmHeld = false; return; }
             // un nouvel étage, une partie reprise en route : le compte repart de là, sans film
-            if (_doorFilmMoves < 0 || g.floor != _doorFilmFloor) { _doorFilmFloor = g.floor; _doorFilmMoves = g.doorMoves; _doorFilmPending = 0; return; }
+            if (_doorFilmMoves < 0 || g.floor != _doorFilmFloor) { _doorFilmFloor = g.floor; _doorFilmMoves = g.doorMoves; _doorFilmPending = 0; _doorFilmHeld = false; return; }
             F.FlowPhase phase = (F.FlowPhase)f.phase;
             bool fresh = g.doorMoves > _doorFilmMoves;
             if (fresh)
@@ -124,9 +125,10 @@ namespace Deck.UI
             if (fresh) DebugDoorFilmWanted = FilmNames.Porte(f.seats.Select(s => s.classId).ToList(), _doorFilmPending == 2);
             if (!DoorFilmOn || !FilmPlayer.Enabled) { _doorFilmPending = 0; return; }
             if (FilmPlayer.Playing) return;                               // le film du pacte passe d'abord
-            if (!fresh && phase == F.FlowPhase.MapInfo) return;           // … puis son avis : la Porte part quand la carte revient
+            if (EarlierToRead(v, f)) { _doorFilmHeld = true; return; }    // le compte rendu de l'événement d'avant n'est pas encore lu : le film le couvrirait
+            if (!fresh && !_doorFilmHeld && phase == F.FlowPhase.MapInfo) return;   // … puis son avis : la Porte part quand la carte revient
             string name = FilmNames.Porte(f.seats.Select(s => s.classId).ToList(), _doorFilmPending == 2);
-            _doorFilmPending = 0;
+            _doorFilmPending = 0; _doorFilmHeld = false;
             if (!FilmPlayer.Play(name, () => Redraw())) return;
             DebugDoorFilm = name; DebugDoorFilms++;
             ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + DoorBallHold);

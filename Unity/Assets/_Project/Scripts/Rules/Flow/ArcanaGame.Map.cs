@@ -85,6 +85,7 @@ namespace Deck.Rules.Flow
         public List<int> lastVotes = new List<int>();      // le dernier vote de direction
         public int detourWant = -1, detourTook = -1;       // phase MapInfo, avis « La table a été détournée » : la direction du vote, et celle où elle est partie
         public int outgoing = -1; // phase Election : le Chef sortant, qu'on ne peut pas réélire tout de suite (-1 au Conclave : le Chef en place est rééligible)
+        public bool outgoingMute; // phase Election : le Chef sortant ne vote pas non plus, il a été trop lent (BallTimeout) ; en arrivant à un étage, il vote comme les autres
         public bool chiefPerFloor; // un Chef par étage (essai du 13 décembre) : élu en arrivant à l'étage, il le reste jusqu'à la Porte, sauf Conclave, Suite présidentielle ou lenteur
         public bool chiefForLife; // le Chef en place est Chef à vie (la place achetée à Napoléon) : plus d'élection, il porte le bicorne
         public bool conclave;     // phase Election : c'est le Conclave (on revote pour le Chef en place, rééligible ; à égalité, il reste) ; règle : ArcanaGame.ConclaveRules
@@ -371,6 +372,7 @@ namespace Deck.Rules.Flow
             if (ExplainChief()) return;   // un Chef par étage : la règle, dite à toute la table avant la toute première élection (ArcanaGame.Chief.cs)
             Phase = FlowPhase.Election;
             _gConclave = false;
+            _gMute = false;
             ResetVotes();
             Say("election", ElectionLine(), 0, -1, "election");
             Narrate("election");
@@ -461,6 +463,7 @@ namespace Deck.Rules.Flow
             }
             Phase = FlowPhase.Election;
             _gConclave = false;
+            _gMute = true;
             ResetVotes();
             _gVotes[old] = -1;
             Say("election", why + " On élit un autre Chef" + (ChiefPerFloor ? " pour l'étage." : ".") + " " + NameOf(old) + " ne vote pas cette fois.", 0, -1, "chef_trop_lent");
@@ -1318,7 +1321,7 @@ namespace Deck.Rules.Flow
                 for (int i = 0; i < g.votes.Count; i++) if (i != seat && g.votes[i] != -2) g.votes[i] = -3;
             g.chiefPerFloor = m.K.ChiefPerFloor;
             g.chiefForLife = m.Chief >= 0 && m.Chief == ChiefForLife;
-            if (Phase == FlowPhase.Election) { g.conclave = _gConclave; g.outgoing = _gConclave ? -1 : m.Chief; }
+            if (Phase == FlowPhase.Election) { g.conclave = _gConclave; g.outgoing = _gConclave ? -1 : m.Chief; g.outgoingMute = !_gConclave && _gMute; }
             if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
             g.ballWaiting = Phase == FlowPhase.Lantern && !_gBallSeen;
             g.announceWaiting = Phase == FlowPhase.Lantern && _gBallSeen;
