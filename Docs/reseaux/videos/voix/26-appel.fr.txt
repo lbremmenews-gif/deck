@@ -1,0 +1,34 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres
+bouge|s10|0.11|1.31|rat|1.12|0||0.11 PERSONNE|0.72 _NE BOUGE._
+cac1|s10|1.87|3.28|serpent|1.16|0||1.87 JE SUIS UN|2.40 *CACTUS.*
+cac2|s10|3.71|4.98|hibou|1.14|0||3.71 JE SUIS UN|4.24 *CACTUS.*
+cac3|s10|6.10|7.91|crapaud|1.16|0||6.10 JE SUIS|6.60 _LE_|7.21 *CACTUS.*
+eteint|s10|8.13|8.86|rat|1.10|0||8.13 C’EST *ÉTEINT !*
+go|s10|9.05|10.42|rat|1.12|1||9.05 *ALLEZ !*|9.48 *ALLEZ !*|9.86 *ALLEEEZ !*
+stop1|s10|10.71|11.52|serpent|1.10|1||10.71 _STOP !!_
+eternue|s10|11.98|13.03|hibou|1.10|0||11.98 J’AI *ÉTERNUÉ !*
+pas|s10|13.50|15.70|serpent|1.18|0||13.50 UN CACTUS,|14.62 ÇA N’ÉTERNUE|15.22 _PAS !!_
+amoi|s10|16.04|16.47|rat|1.0|0||16.04 À MOI.
+jum|s10|16.79|17.67|rat|1.06|0||16.79 J’AI|17.10 *LES JUMELLES.*
+stop2|s10|18.00|18.69|rat|1.04|1||18.00 _STOP !!_
+ha|s10|19.10|19.59|hibou|1.0|0||19.10 *HA !*
+fort|s10|19.85|21.13|hibou|1.10|0||19.85 ON EST|20.24 TROP *FORTS !*
+amoi2|s10|21.58|22.36|crapaud|1.08|0||21.58 À MON TOUR.
+bon1|s10|22.78|23.25|crapaud|1.0|0||22.78 C’EST BON.
+avance|s10|23.80|24.35|crapaud|1.0|0||23.80 AVANCEZ.
+bon2|s10|25.06|26.16|crapaud|1.0|0||25.06 C’EST|25.30 *BOOOON…*
+quoi|s10|26.57|27.08|rat|1.0|1||26.57 _QUOI ?!_
+dit|s10|27.45|28.81|hibou|1.08|0||27.45 MAIS T’AS PAS DIT|28.18 _STOP !!_
+oups1|s10|29.22|29.81|crapaud|1.0|0||29.22 OUPS.
+bon3|s10|30.17|30.79|crapaud|1.0|0||30.17 C’EST BON.
+aah|s10|31.19|32.17|hibou|1.0|0||31.19 _AAAAAH !!_
+oups2|s10|32.69|33.28|crapaud|1.0|0||32.69 OUPS.
+ici|s10|33.69|34.45|crapaud|1.0|0||33.69 J’Y *SUIS !*
+toi|s10|34.85|36.30|serpent|1.12|0||34.85 COMMENT|35.20 T’AS FAIT,|35.70 _TOI ?_
+tresbon|s10|36.77|38.65|crapaud|1.10|0||36.77 JE SUIS|37.20 UN TRÈS BON|37.85 *CACTUS.*
+ok|s10|38.91|39.39|serpent|1.0|0||38.91 BON.
+traitre|s10|39.73|41.25|serpent|1.08|0||39.73 L’UN DE NOUS|40.38 EST LE _TRAÎTRE._
+rat1|s10|41.74|42.34|crapaud|1.0|0||41.74 LE *RAT.*
+rat2|s10|42.75|44.10|hibou|1.10|0||42.75 OUAIS.|43.54 LE *RAT.*
+rat3|s10|44.44|46.02|serpent|1.10|0||44.44 C’EST SÛR.|45.46 LE *RAT.*
+quoi2|s10|46.28|46.92|rat|1.0|1||46.28 _QUOI ?!_

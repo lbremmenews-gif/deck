@@ -87,4 +87,41 @@ public static partial class Plans
         Vector2 p = new Vector2(-999, -999); if (Film.O("carte") != null) R.E.DebugVoteCards.TryGetValue((int)Film.N("carte", 0), out p); else p = R.E.DebugTargetStage("event:" + (int)Film.N("reponse", 0)); Console.WriteLine("cartes : " + string.Join(", ", R.E.DebugVoteCards.Select(k => k.Key + " en " + k.Value)) + " ; je clique en " + p);
         float geste = Film.N("geste", 0.35f); int but = (int)Film.N("quand", 40); while (Film.Index < but - (int)(geste * 60)) yield return null; if (p.x > -900) { yield return Film.Va(p.x, p.y, geste); Console.WriteLine("clic à l'image " + Film.Index); yield return Film.Clic(); } if (Film.O("bots") == "1") R.C.StepOthers(R.Moi); yield return Film.N("apres", 1f); Film.Tourne = false;
     }
+    static Transform Trouve(Transform t, string nom) { if (t.name == nom) return t; for (int i = 0; i < t.childCount; i++) { Transform r = Trouve(t.GetChild(i), nom); if (r != null) return r; } return null; }
+    /// <summary>La Zone 51, mise en scène. Tous les sièges font ce qu'on écrit (0 Rat, 1 Crapaud, 2 Hibou, 3 Serpent), le jeu fait le reste (repérés, sauvés, sirène).
+    /// --vue : le siège qu'on filme ; --x « 40,30,20,10 » : où en est chacun au départ ; --tours « 3,0,1,1 » : qui a les jumelles, tour après tour ; --allume 1 : la lumière est déjà allumée ;
+    /// --ordre : « image:court/0,1,2 » (ceux-là courent, les autres se cachent) ; « image:lumiere » (elle change ; les jumelles préviennent 1,1 s avant) ; « image:cri/3/STOP ! » ; « image:x/1/92 » ; « image:vite/2.5 » (tout le monde court plus vite) ;
+    /// --suit « zoom/y/avance » : la caméra suit la troupe (ou seulement les sièges « 0+2+3 » d'un quatrième nombre ; « zoom/y/=720 » : elle ne bouge pas) ; « image:cam/zoom/y/avance » : une coupe franche vers un autre cadre.</summary>
+    public static IEnumerator Zone()
+    {
+        yield return LanceLive("zone51"); var g = (LiveZone)R.G.LiveNow; R.C.botsForOtherSeats = false; int vue = (int)Film.N("vue", 0); if (vue != R.Moi) { R.C.SelectSeat(vue); R.E.DebugDismissNotice(); }
+        var x = Dedans<float[]>(g, "_x"); var tours = Dedans<List<int>>(g, "_turns"); var t0 = Film.O("tours", "3,0,1,2").Split(',').Select(int.Parse).ToArray(); for (int i = 0; i < tours.Count; i++) tours[i] = t0[i % t0.Length]; Range(g, "_watch", 0);
+        var pas = (Film.O("ordre") ?? "").Split('|').Where(q => q.Length > 0).Select(q => (image: int.Parse(q.Split(':')[0]), quoi: q.Substring(q.IndexOf(':') + 1).Split('/'))).OrderBy(q => q.image).ToList();
+        var court = new HashSet<int>((Film.O("court") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(int.Parse)); var crie = typeof(LiveGame).GetMethod("Bark", Cache); Vector2 souris = new Vector2(Film.N("mx", 1915), Film.N("my", 1075)); float vite = LiveZone.RunSeconds;
+        var depart = Film.O("x", "40,30,20,10").Split(',').Select(float.Parse).ToArray(); Action pose = () => { for (int k = 0; k < x.Length; k++) x[k] = depart[k]; };
+        Action main = () => { for (int k = 0; k < x.Length; k++) g.Input(k, new LiveInput { held = court.Contains(k), x = souris.x, y = souris.y }); Film.Pose(souris, court.Contains(vue)); };
+        // la mise en place : la lumière voulue, chacun à sa place, assez longtemps pour que tout soit posé
+        Range(g, "_next", Film.O("allume") == "1" ? g.T : 1e9f); for (int i = 0; i < 70; i++) { pose(); main(); if (i > 2) Range(g, "_next", 1e9f); yield return null; }
+        Transform aide = Trouve(R.E.transform, "Aide"); if (aide != null) { aide.parent.GetChild(aide.GetSiblingIndex() + 1).gameObject.SetActive(false); aide.gameObject.SetActive(false); } // « Clic droit : … » : coupé en deux par nos cadres serrés
+        string[] suit = Film.O("suit")?.Split('/'); float cx = -1f; float[] de = { 424, 354, 284, 214 }, vers = { 1620, 1578, 1536, 1494 };
+        Action cadre = () =>
+        {
+            if (suit == null) return; if (suit[2][0] == '=') { Cadre.Coupe(float.Parse(suit[2].Substring(1)), float.Parse(suit[1]), float.Parse(suit[0])); return; } // « =720 » : la caméra ne bouge pas
+            float but = 0f; int n = 0; for (int k = 0; k < x.Length; k++) if (suit.Length < 4 || suit[3].Split('+').Select(int.Parse).Contains(k)) { but += Mathf.Lerp(de[k], vers[k], x[k] / 100f); n++; }
+            but = but / n + float.Parse(suit[2]); cx = cx < 0f ? but : cx + (but - cx) * 0.12f; Cadre.Coupe(cx, float.Parse(suit[1]), float.Parse(suit[0]));
+        };
+        Cadrage(); cadre(); Film.Tourne = true; float fin = Film.T + Film.N("sec", 10); int fait = 0, etat = -1, bascules = 0; bool avant = g.Light; var lampe = pas.Where(q => q.quoi[0] == "lumiere").Select(q => q.image).ToList();
+        while (Film.T < fin && R.G.LiveNow != null)
+        {
+            if (g.Light != avant) { avant = g.Light; bascules++; } // la prochaine bascule de la lumière est écrite d'avance : les jumelles la voient venir
+            Range(g, "_next", bascules < lampe.Count ? g.T + Math.Max(0, lampe[bascules] - Film.Index) / 60f : 1e9f);
+            while (fait < pas.Count && Film.Index >= pas[fait].image)
+            {
+                var q = pas[fait++].quoi; if (q[0] == "court") { court.Clear(); foreach (string k in q[1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) court.Add(int.Parse(k)); }
+                else if (q[0] == "cri") crie.Invoke(g, new object[] { int.Parse(q[1]), q[2] }); else if (q[0] == "x") x[int.Parse(q[1])] = float.Parse(q[2]); else if (q[0] == "cam") { suit = q.Skip(1).ToArray(); cx = -1f; } else if (q[0] == "vite") LiveZone.RunSeconds = vite / float.Parse(q[1]);
+            }
+            main(); cadre(); yield return null; int e = (g.Light ? 1 : 0) + 2 * Dedans<int>(g, "_caught"); if (e != etat) { etat = e; Console.WriteLine("lumière " + g.Light + ", repérés " + e / 2 + " à l'image " + Film.Index + " ; " + string.Join(" / ", x.Select(q => q.ToString("0")))); }
+        }
+        LiveZone.RunSeconds = vite; Film.Tourne = false;
+    }
 }

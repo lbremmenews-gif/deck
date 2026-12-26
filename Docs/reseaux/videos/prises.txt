@@ -94,3 +94,10 @@ k_triangle|1706x1920|0:480/540/2.0|60-130|Evt --propre --id triangle --seul 1 --
 # ---- short 10 (les anges) : un coup différent pour chacun
 v_amour|1080x1920|0:1430/545/3.4|43-74|Jeu --rencontre ch3_elite --heros crapaud --propre --souris 1915/5 --main bond+,gifle+,epee --forge 40 --energie 9 --pv 400,120 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@20,bond+:0,@50,autres" --apres 0.8
 v_gabriel2|1080x1920|0:1430/545/3.4|44-74|Jeu --rencontre ch1_boss --heros serpent --propre --souris 1915/5 --main deluge+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,deluge+:0,@60,tous" --apres 0.8
+# ---- 26. « tu es un cactus » (26-appel) : une partie de Zone 51 mise en scène (Zone, dans camera/Plans.Reseaux.cs), à filmer avec CAMERA=/root/film/camera3
+y_cactus|1080x1500||0-130,150-240,260-350,370-410,480-565|Zone --vue 0 --court 0,1,2,3 --x 28,19,49,38 --tours 2,3,1,1 --suit "2.6/560/=830" --ordre "2:vite/2|30:court/|34:lumiere|150:cam/7.6/836/=800|260:cam/8/757/=984|370:cam/8.8/690/=678|480:cam/17/648/=668" --sec 9.6
+y_court|1080x1500||0-140,160-264|Zone --vue 0 --allume 1 --x 33,24,53,43 --tours 2,3,1,1 --suit "2.9/590/60" --ordre "4:lumiere|8:court/0,1,2,3|8:vite/1.8|160:cam/2.75/592/=1330|164:cri/3/STOP !|166:court/2|190:lumiere" --sec 4.6
+y_rat|1080x1500||0-232,300-420|Zone --vue 0 --x 18,10,28,16 --tours 0,3,1,1 --suit "2.6/560/=722" --ordre "2:court/0,1,2,3|2:vite/1.1|150:cri/0/STOP !|156:court/|198:lumiere|300:cam/4.4/757/=785" --sec 7.1
+y_crapaud|1080x1500||0-400|Zone --vue 1 --x 20,12,26,15 --tours 1,1,1,1 --suit "2.6/560/=722" --ordre "2:court/0,1,2,3|2:vite/1.1|170:cam/3.7/420/=722|206:court/0,2,3|236:lumiere|238:cam/2.6/560/=722|270:court/" --sec 6.8
+y_encore|1080x1500||4-150|Zone --vue 1 --x 20,45,20,31 --tours 1,1,1,1 --suit "3.3/676/=722" --ordre "2:court/0,2,3|2:vite/1.6|60:lumiere|90:court/" --sec 2.7
+y_arrive|1080x1500||0-90,92-190,202-300,322-440|Zone --vue 1 --x 14,97.4,4,22 --tours 0,0,0,0 --suit "2.6/560/=1530" --ordre "2:court/1|40:lumiere|90:cam/2.6/560/=470|200:cam/7.6/836/=520|320:cam/7.4/856/=1655" --sec 7.5
