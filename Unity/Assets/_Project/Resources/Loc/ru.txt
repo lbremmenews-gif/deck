@@ -7171,45 +7171,52 @@ TOI, TU VOIS	А ТЫ ВИДИШЬ
 ENGAGÉ !	ЕСТЬ!
 RATÉ !	МИМО!
 Le Machin	Нечто этакое
-Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Во льду все видят один и тот же предмет, кроме копии: она этого не знает. Опишите его, не называя. Потом уколите кровь, которая не согласна.
-Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Нажми на строку в листке, и её услышат все: дважды на каждый предмет. Нажми на блюдце с кровью, чтобы обвинить его, можно и своё.
-Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Ты знаешь, кто копия. Пусть уколют кого-то другого. Но если её найдут, ложь станет видна.
+L'un de vous voit un autre objet que les autres : trouvez qui.	Один из вас видит другой предмет: найдите, кто это.
+Clique une phrase vraie pour ton objet. Puis clique le sang de celui qui voit autre chose.	Нажми на фразу, верную для твоего предмета. Потом нажми на кровь того, кто видит другое.
+Toi, tu sais qui c'est. Fais piquer quelqu'un d'autre. Mais à la fin, une phrase fausse se voit.	Ты знаешь, кто это. Пусть уколют кого-нибудь другого. Но в конце ложную фразу видно.
 Une carte de départ de chacun devient une carte rare.	Одна начальная карта каждого становится редкой.
-Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Копии сидят в банках. Они всё ещё подражают: одна начальная карта каждого становится редкой.
+Les machins sont en bocal. Ils imitent encore : une carte de départ de chacun devient rare.	Нечто сидят в банках. Они всё ещё подражают: одна начальная карта каждого становится редкой.
 En bocal	В банке
 EN BOCAL	В БАНКЕ
 EN BOCAL : {0} SUR {1}	В БАНКАХ: {0} ИЗ {1}
-Aucune copie trouvée	Копий не найдено
-{0} copies trouvées	Найдено копий: {0}
-{0} copie trouvée	Найдено копий: {0}
-Elles font semblant d'être des cornichons.	Они притворяются огурчиками.
+Aucun machin trouvé	Нечто не найдено
+{0} machins trouvés	Найдено нечто: {0}
+{0} machin trouvé	Найдено нечто: {0}
+Ils font semblant d'être des cornichons.	Они притворяются огурчиками.
 {0} : « {1} » devient « {2} ».	{0}: карта «{1}» становится картой «{2}».
 Avant, c'était « {0} ».	Раньше это была карта «{0}».
-Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	В банке только одна копия. Она возвращает каждому {0} [монету|монеты|монет]: она их проглотила.
+Un seul machin est en bocal. Il rend {0} pièces à chacun : il les avait avalées.	В банке только одно нечто. Оно возвращает каждому {0} [монету|монеты|монет]: оно их проглотило.
 Les autres courent encore dans la station.	Остальные ещё бегают по станции.
-La copie les avait avalées.	Копия их проглотила.
-Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Ни одной копии в банке. Ночью кто-то кусается: каждый теряет {0} ОЗ.
+Le machin les avait avalées.	Нечто их проглотило.
+Aucun machin n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Ни одного нечто в банке. Ночью кто-то кусается: каждый теряет {0} ОЗ.
+A visé à côté	Мимо цели
+{0} fois sur un sang normal.	Обычная кровь, раз: {0}.
+A dit faux	Автор неправды
+Une phrase fausse, vue par tous.	Одна ложная фраза, и все её видели.
+{0} phrases fausses, vues par tous.	Ложных фраз: {0}, и все их видели.
 Le bocal est vide. Ou bien il imite un bocal vide.	Банка пуста. Или притворяется пустой.
 La nuit, quelqu'un mord.	Ночью кто-то кусается.
 TU VOIS : {0}	ТЫ ВИДИШЬ: {0}
-LES AUTRES	ОСТАЛЬНЫЕ
-LA COPIE	КОПИЯ
-LA COPIE : {0}	КОПИЯ: {0}
+LES AUTRES VOYAIENT	ОСТАЛЬНЫЕ ВИДЕЛИ
+TOI, TU VOYAIS	ТЫ ВИДИШЬ
+{0} VOYAIT	{0} ВИДИТ
+LES AUTRES VOIENT	ОСТАЛЬНЫЕ ВИДЯТ
+{0} VOIT	{0} ВИДИТ
+Ne dis pas son nom !	Не называй его!
 TOI, TU SAIS	ТЫ ЗНАЕШЬ
-ON PIQUE !	КОЛЕМ!
-ENCORE 2 À DIRE	СКАЖИ ЕЩЁ 2
-ENCORE 1 À DIRE	СКАЖИ ЕЩЁ 1
-TU AS TOUT DIT	ВСЁ СКАЗАНО
+CLIQUE UNE PHRASE VRAIE	НАЖМИ НА ВЕРНУЮ ФРАЗУ
+ON ATTEND LES AUTRES	ЖДЁМ ОСТАЛЬНЫХ
+QUI VOIT AUTRE CHOSE ?	КТО ВИДИТ ДРУГОЕ?
+Clique son sang.	Нажми на кровь.
+Tu peux changer d'avis.	Можно передумать.
+C'est peut-être toi !	А вдруг это ты!
 PERSONNE ?	НИКОГО?
-ÇA BOUGE !	ОНО ШЕВЕЛИТСЯ!
-SANG NORMAL !	КРОВЬ КАК КРОВЬ!
-C'EST {0} !	ЭТО {0}!
-C'EST MOI !	ЭТО Я!
+TROUVÉ !	ЕСТЬ!
 IL EN RESTE	ОСТАЛИСЬ ЕЩЁ
 LUMIÈRES ÉTEINTES	СВЕТ ПОГАС
 La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	Буря стихает. Снаружи вам машет снеговик. Никто его не лепил.
-Une copie est en bocal. Les autres reprennent du thé avec vous.	Одна копия в банке. Остальные пьют с вами ещё по чашке чая.
-Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Ни одной копии в банке. И кто-то дышит прямо у вас за спиной.
+Un machin est en bocal. Un autre reprend du thé avec vous.	Одно нечто в банке. Другое пьёт с вами ещё чашку чая.
+Aucun machin n'est en bocal. Et quelqu'un respire juste derrière vous.	Ни одного нечто в банке. И кто-то дышит прямо у вас за спиной.
 UN BEIGNET	ПОНЧИК
 UN PNEU	ШИНА
 UN SAUCISSON	КОЛБАСА
@@ -7286,7 +7293,6 @@ LES MINI-JEUX	МИНИ-ИГРЫ
 La Chambre Rouge : ici, on parle à l'envers.	Красная комната: здесь говорят задом наперёд.
 Aux Frontières du Champ : photographiez-la vite.	Скотные материалы: снимите её, да поскорее.
 La Porte des Étables : des signes à décrire.	Звериные врата: опишите странные знаки.
-Le Machin : l'un de vous est une copie.	Нечто этакое: один из вас копия.
 Quatre mini-jeux de plus, à toute la table.	Ещё четыре мини-игры для всего стола.
 Seau	Ведро: игра на выживание
 Trouvez les clés avant que les seaux se renversent.	Найдите ключи, пока вёдра не опрокинулись.
@@ -7441,7 +7447,6 @@ C'EST DANS LA BOÎTE	СТОП, СНЯТО!
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Она увидела себя на плёнке. И сама встала в угол.
 PLUS DE BANDE	ПЛЁНКА КОНЧИЛАСЬ
 Toute la classe est punie. Et sans rature.	Наказан весь класс. И без помарок.
-{0} EN BOCAL !	{0} В БАНКАХ!
 LE RAT	КРЫСА
 LE SERPENT	ЗМЕЯ
 LE RAT, {0}	КРЫСА, {0}

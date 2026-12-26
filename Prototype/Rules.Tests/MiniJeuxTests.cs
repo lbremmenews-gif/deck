@@ -58,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "garde", "pape", "chambre", "champ", "machin", "borgne" };
+        private static readonly string[] TooLong = { "garde", "pape", "chambre", "champ", "borgne" };
 
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
@@ -815,14 +815,16 @@ namespace Deck.Rules.Tests
             Assert.True(good >= all * 0.93, good + " sur " + all);
         }
 
-        // ------------------------------------------------------------------ Le Machin
+        // ------------------------------------------------------------------ Le Machin (refait le 26 décembre : une phrase chacun, retournées ensemble, puis un sang)
 
-        /// Attend que l'aiguille ou le sang en soit à cette phase.
-        private static void Until(LiveMachin g, int phase) { for (int k = 0; k < 900 && (g.Round < 0 || g.Phase != phase) && !g.Over; k++) g.Step(1f / 30f); Assert.Equal(phase, g.Phase); }
+        /// Attend que le bloc en soit à cette étape.
+        private static void Until(LiveMachin g, int phase) { for (int k = 0; k < 1500 && (g.Round < 0 || g.Phase != phase) && !g.Over; k++) g.Step(1f / 30f); Assert.Equal(phase, g.Phase); }
         private static void Say(LiveGame g, int seat, int act) { g.Input(seat, new LiveInput(960, 500, false, act)); g.Step(1f / 30f); }
+        /// La première ligne de la fiche qui est vraie (ou fausse) pour ce que voit ce siège.
+        private static int Line(LiveMachin g, int seat, bool right = true) => Enumerable.Range(0, LiveMachin.Lines).First(i => LiveMachin.True(g.Form[i], g.Sees(seat)) == right);
 
         [Fact]
-        public void Machin_chaque_paire_a_deux_lignes_a_elle_deux_a_l_autre_et_deux_pour_les_deux()
+        public void Machin_chaque_paire_a_deux_phrases_a_elle_deux_a_l_autre_et_deux_pour_les_deux()
         {
             Assert.Equal(LiveMachin.Things.Length * 3, LiveMachin.Facts.Length); Assert.Equal(LiveMachin.Facts.Length, LiveMachin.Facts.Distinct().Count());
             for (int thing = 0; thing < LiveMachin.Things.Length; thing++)
@@ -835,66 +837,83 @@ namespace Deck.Rules.Tests
         [Theory]
         [InlineData(3)]
         [InlineData(4)]
-        public void Machin_tous_voient_le_meme_objet_sauf_la_copie_et_seul_le_possede_le_sait(int seats)
+        public void Machin_tous_voient_le_meme_objet_sauf_un_et_seul_le_possede_le_sait_avant_la_fin(int seats)
         {
             for (ulong seed = 1; seed <= 12; seed++)
             {
                 int bad = (int)seed % seats; var g = (LiveMachin)LiveGame.Make("machin", seats, bad, seed); var shown = new HashSet<int>(); int rounds = 0;
-                for (int k = 0; k < 2400 && !g.Over; k++)
+                for (int k = 0; k < 4500 && !g.Over; k++)
                 {
                     g.Step(1f / 30f); if (g.Round < 0) continue;
                     if (shown.Add(g.Round * 100 + g.Thing / 2)) rounds++;
+                    int[] form = g.Form; int Fit(int thing) => form.Count(q => LiveMachin.True(q, thing)); Assert.Equal((3, 3, 2), (Fit(g.Thing), Fit(g.Thing ^ 1), form.Count(LiveMachin.Both)));   // une phrase pour l'un, une pour l'autre, deux pour les deux
                     for (int p = 0; p < seats; p++)
                     {
                         MachinV v = g.ViewFor(p).machin; Assert.Equal(p == g.Copy ? g.Thing ^ 1 : g.Thing, v.mine);
-                        Assert.Equal(p == bad ? (g.Copy, v.mine ^ 1) : (-1, -1), (v.copy, v.other));   // personne n'accuse, donc personne ne trouve : le secret tient jusqu'au bout
-                        Assert.Equal(6, v.facts.Distinct().Count()); Assert.All(v.facts, f => Assert.Equal(g.Thing / 2, f / 6)); Assert.Equal(g.ViewFor(0).machin.facts, v.facts);
+                        Assert.Equal(p == bad || g.Phase == 3 ? (g.Copy, v.mine ^ 1) : (-1, -1), (v.copy, v.other)); Assert.Equal(form, v.facts);
                     }
                 }
                 Assert.True(g.Over); Assert.Equal(g.Rounds, rounds); Assert.Equal(g.Rounds, shown.Select(x => x % 100).Distinct().Count());   // jamais deux fois la même paire
-                Assert.Equal((0, 0, g.Rounds), (g.Result.Level, g.Result.N, g.Result.M));
+                Assert.Equal((0, 0, 0), (g.Result.Level, g.Result.N, g.Result.M));   // personne n'a rien fait : rien à reprocher à personne
             }
         }
 
         [Fact]
-        public void Machin_deux_lignes_chacun_jamais_la_meme_et_la_table_les_lit()
+        public void Machin_chacun_choisit_une_phrase_cachee_et_toutes_se_retournent_ensemble()
         {
-            var g = (LiveMachin)LiveGame.Make("machin", 4, -1, 5); Until(g, 0);
-            Say(g, 2, 4); Assert.Equal(LiveMachin.Facts[g.Form[4]], g.ViewFor(0).barks.Single().text); Assert.Equal(2, g.ViewFor(0).barks.Single().seat);
-            Say(g, 2, 4); Say(g, 2, 1); Say(g, 2, 0); Say(g, 1, 4);
-            Assert.All(Enumerable.Range(0, 4), p => Assert.Equal(new[] { 24, 21, 14 }, g.ViewFor(p).machin.said));
+            var g = (LiveMachin)LiveGame.Make("machin", 4, -1, 5); Until(g, 0); float at = g.T; Say(g, 2, 3); Say(g, 2, 1); Say(g, 1, 0);   // on peut changer d'avis
+            Assert.Equal(new[] { -1, -2, 1, -1 }, g.ViewFor(2).machin.said); Assert.Equal(new[] { -1, 0, -2, -1 }, g.ViewFor(1).machin.said); Assert.Equal(new[] { -1, -2, -2, -1 }, g.ViewFor(0).machin.said);
+            Say(g, 0, 2); Say(g, 3, LiveMachin.Blame + 1); Assert.Equal(-1, g.ViewFor(3).machin.votes[3]);   // pas encore le moment de montrer un sang
+            Say(g, 3, 2); Assert.Equal(0, g.Phase); Until(g, 1); Assert.True(g.T - at < 1.5f); for (int p = 0; p < 4; p++) Assert.Equal(new[] { 2, 0, 1, 2 }, g.ViewFor(p).machin.said);
+            Say(g, 0, 3); Assert.Equal(2, g.ViewFor(1).machin.said[0]);   // retournée, une phrase ne change plus
         }
 
         [Fact]
-        public void Machin_l_aiguille_part_des_que_tous_accusent_et_le_sang_de_la_copie_bondit()
+        public void Machin_sans_reponse_le_temps_passe_et_les_phrases_se_retournent_quand_meme()
+        {
+            var g = (LiveMachin)LiveGame.Make("machin", 4, -1, 6); Until(g, 0); float at = g.T; Say(g, 1, 0); Until(g, 1); Assert.InRange(g.T - at, LiveMachin.Say1 - 0.1f, LiveMachin.Say1 + 0.1f); Assert.Equal(new[] { -1, 0, -1, -1 }, g.ViewFor(0).machin.said);
+            Until(g, 2); Assert.Equal(-1, g.Target); Until(g, 3); Assert.Equal((false, g.Copy, "0"), (g.ViewFor(0).machin.hit, g.ViewFor(0).machin.copy, g.ViewFor(0).machin.marks));   // personne n'a montré personne : raté, mais on voit qui c'était
+        }
+
+        [Fact]
+        public void Machin_l_aiguille_part_des_que_tous_montrent_un_sang_et_deux_bons_suffisent()
         {
             var g = (LiveMachin)LiveGame.Make("machin", 4, -1, 5);
-            for (int round = 0; round < 3; round++)
+            for (int round = 0; round < 2; round++)
             {
-                Until(g, 0); int copy = g.Copy; float at = g.T; for (int p = 0; p < 4; p++) Say(g, p, LiveMachin.Blame + copy);
-                Assert.Equal(copy, g.ViewFor(1).machin.votes[copy]);   // on peut accuser son propre sang
-                Until(g, 1); Assert.InRange(g.T - at, LiveMachin.Calm, LiveMachin.Calm + 0.4f); MachinV v = g.ViewFor((copy + 1) % 4).machin; Assert.Equal((copy, false, -1), (v.target, v.hit, v.copy));
-                Until(g, 2); for (int p = 0; p < 4; p++) { v = g.ViewFor(p).machin; Assert.Equal((copy, true, copy, v.mine ^ 1), (v.target, v.hit, v.copy, v.other)); }   // trouvée : tout le monde voit les deux objets
+                Until(g, 0); for (int p = 0; p < 4; p++) Say(g, p, Line(g, p)); Until(g, 1); int copy = g.Copy; float at = g.T; for (int p = 0; p < 4; p++) Say(g, p, LiveMachin.Blame + copy);
+                Assert.Equal(copy, g.ViewFor(1).machin.votes[copy]);   // on peut montrer son propre sang
+                Until(g, 2); Assert.InRange(g.T - at, LiveMachin.Calm, LiveMachin.Calm + 0.4f); MachinV v = g.ViewFor((copy + 1) % 4).machin; Assert.Equal((copy, false, -1), (v.target, v.hit, v.copy));
+                Until(g, 3); for (int p = 0; p < 4; p++) { v = g.ViewFor(p).machin; Assert.Equal((copy, true, copy, v.mine ^ 1), (v.target, v.hit, v.copy, v.other)); }
                 Assert.Equal(new string('1', round + 1), v.marks);
             }
-            Run(g, 5f, p => new LiveInput()); Assert.True(g.Over); Assert.Equal((2, 3, 0), (g.Result.Level, g.Result.N, g.Result.M)); Assert.True(g.T < g.Length * 0.5f);
+            Run(g, 5f, p => new LiveInput()); Assert.True(g.Over); Assert.Equal((2, 2, 0), (g.Result.Level, g.Result.N, g.Result.M)); Assert.True(g.T < g.Length * 0.5f);
         }
 
         [Fact]
-        public void Machin_un_sang_pique_par_erreur_ne_dit_rien_a_personne()
+        public void Machin_rate_on_voit_quand_meme_qui_c_etait_et_le_jeu_retient_les_fautes()
         {
-            var g = (LiveMachin)LiveGame.Make("machin", 4, 3, 5); Until(g, 0); int wrong = (g.Copy + 1) % 4; for (int p = 0; p < 4; p++) Say(g, p, LiveMachin.Blame + wrong);
-            Until(g, 2); for (int p = 0; p < 3; p++) { MachinV v = g.ViewFor(p).machin; Assert.Equal((wrong, false, -1, -1, "0"), (v.target, v.hit, v.copy, v.other, v.marks)); }
+            var g = (LiveMachin)LiveGame.Make("machin", 4, 3, 5); Until(g, 0); int copy = g.Copy, wrong = (copy + 1) % 4; for (int p = 0; p < 4; p++) Say(g, p, Line(g, p, p != wrong)); Until(g, 1); for (int p = 0; p < 4; p++) Say(g, p, LiveMachin.Blame + (p == copy ? copy : wrong));
+            Until(g, 3); for (int p = 0; p < 4; p++) { MachinV v = g.ViewFor(p).machin; Assert.Equal((wrong, false, copy, v.mine ^ 1, "0"), (v.target, v.hit, v.copy, v.other, v.marks)); }
+            for (int p = 0; p < 4; p++) { Assert.Equal(p == copy ? 0 : 1, g.WrongOf(p)); Assert.Equal(p == wrong ? 1 : 0, g.FalseOf(p)); Assert.Equal((g.WrongOf(p), g.FalseOf(p)), (g.Result.M >> (2 * p) & 3, g.Result.M >> (8 + 2 * p) & 3)); }
         }
 
         [Fact]
-        public void Machin_a_trois_une_egalite_attire_l_aiguille_vers_la_copie()
+        public void Machin_a_trois_un_bloc_de_plus_et_une_egalite_attire_l_aiguille_vers_le_bon_sang()
         {
             for (ulong seed = 1; seed <= 12; seed++)
             {
-                var g = (LiveMachin)LiveGame.Make("machin", 3, -1, seed); Until(g, 0); for (int p = 0; p < 3; p++) Say(g, p, LiveMachin.Blame + (p + 1) % 3);
-                Until(g, 1); Assert.True(g.ViewFor(0).machin.tie); Assert.Equal(g.Copy, g.Target);
+                var g = (LiveMachin)LiveGame.Make("machin", 3, -1, seed); Assert.Equal(4, g.Rounds); Until(g, 1); for (int p = 0; p < 3; p++) Say(g, p, LiveMachin.Blame + (p + 1) % 3);
+                Until(g, 2); Assert.True(g.ViewFor(0).machin.tie); Assert.Equal(g.Copy, g.Target);
             }
+        }
+
+        [Fact]
+        public void Machin_perdu_le_compte_rendu_dit_qui_visait_a_cote_et_qui_disait_faux()
+        {
+            ArcanaGame g = Open("machin", true); Ready(g); Assert.True(g.LiveEnd("1,1," + (1 | 2 << 2 | 1 << (8 + 4)))); NoticeV note = g.ViewFor(0).notice; Assert.Equal(4, note.tiles.Count);
+            Assert.Equal((g.Run.Party[1].Name, "2 fois sur un sang normal."), (note.tiles[2].big, note.tiles[2].text)); Assert.Equal((g.Run.Party[2].Name, "Une phrase fausse, vue par tous."), (note.tiles[3].big, note.tiles[3].text));
+            g = Open("machin", true); Ready(g); Assert.True(g.LiveEnd("0,0," + (1 << 4 | 3 << (8 + 6)))); note = g.ViewFor(0).notice; Assert.Equal(3, note.tiles.Count); Assert.Equal((g.Run.Party[3].Name, "3 phrases fausses, vues par tous."), (note.tiles[2].big, note.tiles[2].text));   // un seul sang normal, ça arrive à tout le monde
         }
 
         // ------------------------------------------------------------------ Seau (refait le 26 décembre : un seul geste, le clic)

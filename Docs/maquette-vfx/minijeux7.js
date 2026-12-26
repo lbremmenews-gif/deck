@@ -379,10 +379,25 @@
   }
   // une coche au crayon rouge (70 x 60)
   function coche(c, r) { K.line(c, r, fil([[10, 30], [26, 48], [60, 8]]), 11, '#c23a2c', 0.8); }
-  // un bout de papier où l'on a noté ce qu'il a dit (440 x 54), déchiré à droite
-  function papier(c, r) { const p = [[6, 6], [418, 4]]; for (let i = 0; i <= 8; i++) p.push([i % 2 ? 434 : 422, 6 + i * 5]); p.push([8, 48]); K.shape(c, r, p.map(q => [q[0] + 2, q[1] + 4]), 'rgba(40,24,20,0.45)', 0); P.forme(c, r, p, '#fffaf0', '#f0e4c6', 5); }
+  // le papier où est notée la phrase qu'il a choisie (440 x 108), déchiré à droite ; dos : face cachée, avec un point d'interrogation au crayon
+  function papier(c, r, dos) {
+    const p = [[6, 6], [418, 4]]; for (let i = 0; i <= 8; i++) p.push([i % 2 ? 434 : 422, 6 + i * 11.5]); p.push([8, 100]);
+    K.shape(c, r, p.map(q => [q[0] + 2, q[1] + 5]), 'rgba(40,24,20,0.45)', 0); P.forme(c, r, p, dos ? '#ead9b0' : '#fffaf0', dos ? '#d3bb86' : '#f0e4c6', 6);
+    if (!dos) return; alpha(c, 0.5, () => [[34, 26, 150], [30, 50, 168], [36, 74, 140], [286, 28, 400], [270, 52, 404], [290, 76, 396]].forEach(q => K.line(c, r, [[q[0], q[1]], [q[2], q[1] + 1]], 3, '#8a6a34', 0.8)));
+    K.line(c, r, fil([[196, 36], [204, 20], [224, 15], [242, 26], [240, 44], [222, 56], [218, 70]]), 11, '#c23a2c', 0.7); K.blob(c, r, 218, 87, 7, 6.5, '#c23a2c', 0);
+  }
+  // deux vignettes de compte rendu (300 x 300) : l'aiguille dans un sang tout à fait normal, et une phrase fausse
+  function piqueRate(c, r) {
+    c.save(); c.translate(12, 138); c.scale(0.98, 0.98); coupelle(c, r, true); c.restore(); c.save(); c.translate(100, -52); c.scale(0.76, 0.76); aiguille(c, r); c.restore();
+    [[168, 96, 0.5], [30, 104, 0.36]].forEach(q => { c.save(); c.translate(q[0], q[1]); c.scale(q[2], q[2]); vapeur(c, r); c.restore(); });
+  }
+  function phraseFausse(c, r) {
+    c.save(); c.translate(150, 152); c.rotate(-0.1); c.translate(-150, -150); const p = [[34, 40], [266, 36], [272, 250], [240, 262], [212, 252], [176, 264], [140, 254], [104, 266], [70, 254], [38, 262]];
+    K.shape(c, r, p.map(q => [q[0] + 5, q[1] + 8]), 'rgba(40,24,20,0.45)', 0); P.forme(c, r, p, '#fffaf0', '#f0e4c6', 8); [[62, 84, 238], [62, 122, 218], [62, 160, 240], [62, 198, 176]].forEach(q => K.line(c, r, [[q[0], q[1]], [(q[0] + q[2]) / 2, q[1] - 3], [q[2], q[1] + 1]], 9, '#6c5a50', 1.4));
+    K.line(c, r, fil([[66, 62], [150, 146], [240, 236]]), 25, INK, 0.7); K.line(c, r, fil([[238, 58], [150, 150], [64, 240]]), 25, INK, 0.7); K.line(c, r, fil([[66, 62], [150, 146], [240, 236]]), 15, '#d8392c', 0.7); K.line(c, r, fil([[238, 58], [150, 150], [64, 240]]), 15, '#d8392c', 0.7); c.restore();
+  }
   // des yeux dans le noir (300 x 160), trois sortes
   function yeux(c, r, k) { [[[90, 80, 34, 20], [210, 76, 38, 22]], [[62, 92, 22, 22], [120, 54, 26, 26], [184, 88, 20, 20], [240, 58, 28, 28]], [[150, 80, 62, 40]]][k].forEach(q => { P.halo(c, q[0], q[1], Math.min(74, q[2] * 2.1), '255,210,90', 0.35); K.shape(c, r, lisse([[q[0] - q[2], q[1]], [q[0], q[1] - q[3]], [q[0] + q[2], q[1]], [q[0], q[1] + q[3]]], 6), '#ffd75e', 5); K.blob(c, r, q[0], q[1], q[3] * 0.24, q[3] * 0.78, INK, 0); }); }
 
-  Object.assign(window.minijeux, { OBJETS_GELES: OBJETS, objetGele: objet, MACHIN, machin, dehors, bonhomme, cadreFenetre, blocFond, blocDevant, cube, pinceGlace: pince, chaine, etiquette, coupelle, aiguille, vapeur, sang, bocal, ficheMachin: fiche, coche, papierDit: papier, yeuxNoirs: yeux });
+  Object.assign(window.minijeux, { OBJETS_GELES: OBJETS, objetGele: objet, MACHIN, machin, dehors, bonhomme, cadreFenetre, blocFond, blocDevant, cube, pinceGlace: pince, chaine, etiquette, coupelle, aiguille, vapeur, sang, bocal, ficheMachin: fiche, coche, papierDit: papier, piqueRate, phraseFausse, yeuxNoirs: yeux });
 })();

@@ -7139,45 +7139,52 @@ TOI, TU VOIS	你看得见
 ENGAGÉ !	锁定！
 RATÉ !	错了！
 Le Machin	怪东西
-Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	你们看到的冰里的东西都一样，只有复制体不同：它自己却不知道。描述它，但别说出名字。然后扎那份不同意的血。
-Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	点击表格上的一行，大家都会听到，每件东西可以说两次。点击一碟血来指控它，自己的也行。
-Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	你知道谁是复制体。让大家去扎别人。但如果它被找到，谎话就会露馅。
+L'un de vous voit un autre objet que les autres : trouvez qui.	你们当中有一位看到的东西不一样：找出是谁。
+Clique une phrase vraie pour ton objet. Puis clique le sang de celui qui voit autre chose.	点一句符合你的东西的话。然后，谁看到的不一样，就点谁的血。
+Toi, tu sais qui c'est. Fais piquer quelqu'un d'autre. Mais à la fin, une phrase fausse se voit.	你知道是谁。让针去扎别的那位。不过到最后，假话会露馅。
 Une carte de départ de chacun devient une carte rare.	每人的一张初始牌变成一张稀有牌。
-Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	复制体都进了罐子。它们还在模仿：每人的一张初始牌变成稀有牌。
+Les machins sont en bocal. Ils imitent encore : une carte de départ de chacun devient rare.	怪东西都进了罐子。它们还在模仿：每人的一张初始牌变成稀有牌。
 En bocal	进了罐子
 EN BOCAL	进了罐子
 EN BOCAL : {0} SUR {1}	进罐：{0}/{1}
-Aucune copie trouvée	一个复制体也没找到
-{0} copies trouvées	找到{0}个复制体
-{0} copie trouvée	找到{0}个复制体
-Elles font semblant d'être des cornichons.	它们假装自己是酸黄瓜。
+Aucun machin trouvé	一个怪东西也没找到
+{0} machins trouvés	找到{0}个怪东西
+{0} machin trouvé	找到{0}个怪东西
+Ils font semblant d'être des cornichons.	它们假装自己是酸黄瓜。
 {0} : « {1} » devient « {2} ».	{0}：“{1}”变成“{2}”。
 Avant, c'était « {0} ».	它以前是“{0}”。
-Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	只有一个复制体进了罐子。它还给每人{0}枚金币：都是它吞下去的。
+Un seul machin est en bocal. Il rend {0} pièces à chacun : il les avait avalées.	只有一个怪东西进了罐子。它还给每人{0}枚金币：都是它吞下去的。
 Les autres courent encore dans la station.	其余的还在站里乱跑。
-La copie les avait avalées.	都是复制体吞下去的。
-Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	没有一个复制体进罐子。夜里有谁在咬人：每人失去{0}点生命。
+Le machin les avait avalées.	都是怪东西吞下去的。
+Aucun machin n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	没有一个怪东西进罐子。夜里有谁在咬人：每人失去{0}点生命。
+A visé à côté	扎错了
+{0} fois sur un sang normal.	{0}次选了普通的血。
+A dit faux	说了假话
+Une phrase fausse, vue par tous.	说了一句假话，大家都看到了。
+{0} phrases fausses, vues par tous.	说了{0}句假话，大家都看到了。
 Le bocal est vide. Ou bien il imite un bocal vide.	罐子是空的。或者，它在模仿一个空罐子。
 La nuit, quelqu'un mord.	夜里，有谁在咬人。
 TU VOIS : {0}	你看到：{0}
-LES AUTRES	其他人
-LA COPIE	复制体
-LA COPIE : {0}	复制体：{0}
+LES AUTRES VOYAIENT	其他人看到的是
+TOI, TU VOYAIS	你看到的是
+{0} VOYAIT	{0}看到的是
+LES AUTRES VOIENT	其他人看到
+{0} VOIT	{0}看到
+Ne dis pas son nom !	别说出它的名字！
 TOI, TU SAIS	只有你知道
-ON PIQUE !	开扎！
-ENCORE 2 À DIRE	还能说2句
-ENCORE 1 À DIRE	还能说1句
-TU AS TOUT DIT	你都说完了
+CLIQUE UNE PHRASE VRAIE	点一句真话
+ON ATTEND LES AUTRES	等待其他人
+QUI VOIT AUTRE CHOSE ?	谁看到的不一样？
+Clique son sang.	点那位的血。
+Tu peux changer d'avis.	还可以改。
+C'est peut-être toi !	说不定就是你！
 PERSONNE ?	没有人？
-ÇA BOUGE !	它动了！
-SANG NORMAL !	普通的血！
-C'EST {0} !	是{0}！
-C'EST MOI !	是我！
+TROUVÉ !	找到了！
 IL EN RESTE	还有剩的
 LUMIÈRES ÉTEINTES	灯灭了
 La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	暴风雪停了。外面有个雪人在向你们招手。没有谁堆过它。
-Une copie est en bocal. Les autres reprennent du thé avec vous.	一个复制体进了罐子。其余的正和你们一起续茶。
-Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	没有一个复制体进罐子。而且，有谁正在你们背后呼吸。
+Un machin est en bocal. Un autre reprend du thé avec vous.	一个怪东西进了罐子。另一个正和你们一起续茶。
+Aucun machin n'est en bocal. Et quelqu'un respire juste derrière vous.	没有一个怪东西进罐子。而且，有谁正在你们背后呼吸。
 UN BEIGNET	甜甜圈
 UN PNEU	轮胎
 UN SAUCISSON	香肠
@@ -7254,7 +7261,6 @@ LES MINI-JEUX	小游戏
 La Chambre Rouge : ici, on parle à l'envers.	红房间：这里说话都是倒着的。
 Aux Frontières du Champ : photographiez-la vite.	牛档案：快把它拍下来。
 La Porte des Étables : des signes à décrire.	牲际之门：描述那些怪符号。
-Le Machin : l'un de vous est une copie.	怪东西：你们当中有一个是复制体。
 Quatre mini-jeux de plus, à toute la table.	新增四个全桌一起玩的小游戏。
 Seau	水桶惊魂
 Trouvez les clés avant que les seaux se renversent.	赶在水桶翻倒之前，把钥匙找出来。
@@ -7409,7 +7415,6 @@ C'EST DANS LA BOÎTE	拍到她了
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	她在影片里看见了自己。她自己走去面壁了。
 PLUS DE BANDE	没有磁带了
 Toute la classe est punie. Et sans rature.	全班受罚。而且不许涂改。
-{0} EN BOCAL !	{0}个进了罐子！
 LE RAT	老鼠
 LE SERPENT	蛇
 LE RAT, {0}	老鼠，{0}
