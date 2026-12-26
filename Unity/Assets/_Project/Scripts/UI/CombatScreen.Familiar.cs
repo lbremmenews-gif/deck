@@ -65,6 +65,10 @@ namespace Deck.UI
                     bottom = Mathf.Max(bottom, fw.home.y + fw.size * 0.5f + 40f + fw.lift + 18f + 10f);
             return bottom;
         }
+
+        /// <summary>Le familier de ce héros se lit encore (« PV », « Morsure ») : il est là, ou il attend le coup qui le tue ou le ravale.</summary>
+        private bool FamLabelsShown(int heroId) => _familiars.TryGetValue(heroId, out FamW fw) && fw != null && fw.root != null && fw.labels != null && !fw.mute && (!fw.leaving || Now < fw.leaveAt);
+
         /// <summary>Apparitions prévues par le lot en cours (héros → heure) : le nouveau familier est posé, caché, jusqu'à cette heure.</summary>
         private readonly Dictionary<int, float> _famArrive = new Dictionary<int, float>();
 
@@ -127,6 +131,8 @@ namespace Deck.UI
                     if (_unitsById.TryGetValue(h.id, out UnitW su) && su.root != null) { ShownMark(su, h); JailMark(su, h, f); CellMark(su, h); OpenMark(su, h, su.mine); }
                     if (!h.hasFamiliar || h.familiar == null || string.IsNullOrEmpty(h.familiar.id) || !_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
                     seen.Add(h.id);
+                    // vu d'un autre siège, son héros n'a plus la même taille : le familier est refait à la sienne
+                    if (_familiars.TryGetValue(h.id, out FamW old) && old.root != null && Mathf.Abs(old.size - FamiliarSize(uw)) > 1f) { DestroyNow(old.root.gameObject); _familiars.Remove(h.id); }
                     if (!_familiars.TryGetValue(h.id, out FamW fw) || fw.root == null || fw.id != h.familiar.id || fw.leaving || fw.going)
                     {
                         // un nouveau familier : il sort à l'heure de son effet ; sans effet (écran repris en plein combat), il est là, au repos

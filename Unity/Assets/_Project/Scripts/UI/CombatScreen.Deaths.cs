@@ -201,10 +201,12 @@ namespace Deck.UI
                         if (a.monster && b.monster && a.root != null && b.root != null && Mathf.Abs(a.center.x - b.center.x) < Mathf.Min(a.w, b.w) * 0.4f) mess = "un ange qui tombe sous un autre (n° " + a.id + " et n° " + b.id + ")";
                 if (_stepLayer != null) mess = "la carte du pas par-dessus le combat";
                 else if (PetsPiled()) mess = "deux familiers l'un sur l'autre";
+                else if (PetsOnStates()) mess = "les mots d'un familier sur les états de son héros";
                 else if (Juice.DebugBandItems > 1) mess = "deux mots à la fois dans la bande du haut (« " + Juice.DebugStamp + " »)";
             }
             else mess = _eyeStripRt != null ? "le bandeau d'un œil hors du combat" : Juice.DebugRibbonShown ? "le bilan du tour hors du combat" : Juice.DebugStampShown ? "un tampon hors du combat (« " + Juice.DebugStamp + " »)" : "";
             if (mess == "" && FloorSignOpen && PageToRead) mess = "la pancarte de l'étage par-dessus une page à lire";
+            if (mess == "" && DebugOmenShown && PageToRead) mess = "la gueule d'un sabotage par-dessus une page à lire";
             if (mess == "") { _messSince = -1f; return ""; }
             if (_messSince < 0f) _messSince = Now;
             return Now - _messSince > 0.5f ? mess : "";
@@ -220,6 +222,16 @@ namespace Deck.UI
                     if (!a.gameObject.activeSelf || !b.gameObject.activeSelf || Vector2.Distance(a.anchoredPosition, b.anchoredPosition) > a.sizeDelta.x * 0.4f) continue;
                     if (a.GetComponent<CanvasGroup>().alpha > 0.5f && b.GetComponent<CanvasGroup>().alpha > 0.5f) return true;
                 }
+            return false;
+        }
+
+        /// <summary>Les mots d'un familier (« Morsure 3 · Brûlure 1 ») écrits sur les pastilles de son héros.</summary>
+        private bool PetsOnStates()
+        {
+            foreach (FamW fw in _familiars.Values)
+                if (fw != null && fw.root != null && fw.labels != null && fw.labels.gameObject.activeSelf && fw.group.alpha > 0.5f
+                    && _unitsById.TryGetValue(fw.heroId, out UnitW uw) && uw.root != null && uw.status != null && uw.status.childCount > 0
+                    && -uw.root.anchoredPosition.y - uw.status.anchoredPosition.y < FamLabelsBottom(fw.heroId) - 2f) return true;
             return false;
         }
 

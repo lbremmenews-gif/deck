@@ -4484,10 +4484,12 @@ namespace Deck.UI
                     _c.SelectSeat(me);
                     Settle(); yield return new WaitForSecondsRealtime(0.6f); Settle(); yield return null;
                     int scenes = Screen.DebugGridFloorScenes, films = Screen.DebugPassageFilms;
-                    // la table condamne un innocent (pas de film de la Délivrance) ; mon vote tombe en dernier
+                    // la table condamne un innocent (pas de film de la Délivrance) ; mon vote tombe en dernier, pendant qu'un sabotage s'annonce
                     int blamed = _c.Authority.Players.First(p => !View(p).isTraitor);
+                    Screen.DebugOmen();
                     VoteAll(me, Deck.Rules.Flow.IntentKind.Accuse, p => p == blamed ? _c.Authority.Players.First(q => q != p) : blamed);
                     yield return new WaitForSecondsRealtime(1.5f);
+                    Check(Screen.DebugNoticeOpen && Screen.DebugOmenOpen && !Screen.DebugOmenShown, "la gueule d'un sabotage attend que le verdict soit lu (page ouverte : " + Screen.DebugNoticeOpen + ", gueule en attente : " + Screen.DebugOmenOpen + ", à l'écran : " + Screen.DebugOmenShown + ")");
                     Check(Screen.DebugNoticeOpen && View(me).flow.grid.floor == 1 && !Screen.DebugGridStepOpen && Screen.DebugGridFloorScenes == scenes && Screen.DebugPassageFilms == films,
                         "le verdict se lit avant l'annonce du nouvel étage (page ouverte : " + Screen.DebugNoticeOpen + ", étage " + (View(me).flow.grid.floor + 1) + ", pancarte à l'écran : " + Screen.DebugGridStepOpen + ")");
                     Check(!Narrator.LastKey.StartsWith("chapitre_", System.StringComparison.Ordinal) || !Narrator.DebugVisible, "la réplique du nouvel étage attend aussi (« " + Narrator.LastSubtitle + " »)");
@@ -4496,6 +4498,9 @@ namespace Deck.UI
                     Check(Screen.DebugGridFloorScenes == scenes + 1 || Screen.DebugPassageFilms == films + 1, "la page du verdict refermée, le deuxième étage s'annonce (« " + Screen.DebugGridFloorLine + " », film « " + Screen.DebugPassageFilm + " »)");
                     yield return Shot("../grande-carte/unity_etage_2_apres_verdict.png", false);
                     for (float w = 0f; (Screen.DebugGridStepOpen || FilmPlayer.Playing) && w < 4f; w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); yield return new WaitForSecondsRealtime(0.2f); }
+                    for (float w = 0f; !Screen.DebugOmenShown && w < 3f; w += 0.1f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); Screen.DebugReadNotice(); yield return new WaitForSecondsRealtime(0.1f); }
+                    Check(Screen.DebugOmenShown, "… puis elle s'ouvre, une fois la page et l'annonce de l'étage passées");
+                    for (float w = 0f; Screen.DebugOmenOpen && w < 5f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                 }
                 if (!judged) Debug.Log("[CLIC] lot V : aucune partie de robots n'arrive au tribunal du premier étage (fin " + _c.Over + ")");
             }

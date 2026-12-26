@@ -336,9 +336,10 @@ namespace Deck.UI
             {
                 if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
                 float t = uw.center.y + uw.h * 0.5f + 48f;
-                if (h.hasFamiliar && h.familiar != null && !string.IsNullOrEmpty(h.familiar.id))
+                if ((h.hasFamiliar && h.familiar != null && !string.IsNullOrEmpty(h.familiar.id)) || FamLabelsShown(h.id))
                 {
-                    // les étiquettes du familier (sa barre de vie et sa morsure) descendent jusque-là : voir FamiliarLabels et TickFamiliar
+                    // les étiquettes du familier (sa barre de vie et sa morsure) descendent jusque-là : voir FamiliarLabels et TickFamiliar. Mort dans
+                    // les règles, il se lit encore jusqu'au coup qui le tue : les pastilles s'écrivaient dessus (partie du 26 décembre sur le PC)
                     t = uw.center.y + uw.h * 0.5f + FamiliarSize(uw) * 0.117f + 72f;
                 }
                 rowY = Mathf.Max(rowY, t);
