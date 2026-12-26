@@ -77,7 +77,7 @@
       m(L('…TOAD?', '…CRAPAUD ?'), t.glisse + 92, t.bouton + 27, 1560, 170);
       if (f < t.dents) AMIS.forEach(a => { if (f >= a[1]) V.mots(c, L(a[4], a[5]), a[2], 1590, 92, f, a[1] + 3, { large: 320 }); });
       m(L('THE BOSS HAD *4.*', 'LE BOSS EN AVAIT *4.*'), t.duel + 4, t.duel + 60, 1020, 128); m(L('THE TOAD HAS _1268._', 'LE CRAPAUD, _1268._'), t.duel + 60, t.avait, 1020, 128); m(L('WE HAD IT.', 'ON L’AVAIT.'), t.avait, t.carton, 1020, 190);
-      if (f >= t.carton) { V.souhait(c, f, A, { y: 1050, pas: 126, b: 1390, sy: 1560 }); V.bandeau(c, L('+1 HP', '+1 PV'), 860, 700, 104, f, A.clic + 6, { rot: 0.06, fond: C.RED, col: C.CREAM }); }
+      if (f >= t.carton) { V.souhait(c, f, A, { y: 1050, pas: 126, b: 1390, sy: 1552, souris: { ecart: [232, 62] } }); V.bandeau(c, L('+1 HP', '+1 PV'), 860, 700, 104, f, A.clic + 6, { rot: 0.06, fond: C.RED, col: C.CREAM }); }
       V.grain(c, 0.28);
     },
     sons: () => { const s = []; const sn = (f, nom, g, pano, demi, d, o) => s.push([Math.round(f), nom, g || 0, pano || 0, demi || 0, d || 0, o || {}]);

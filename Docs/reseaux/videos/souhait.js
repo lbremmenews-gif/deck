@@ -4,10 +4,10 @@
   const V = window.V, TR = window.TR, CN = window.CN, C = CN.col, E = CN.E, L = V.L, INK = C.INK, { clamp, lerp, seg, hash, TAU, mixc } = CN;
   const VERT = '#3f9a55', APPUI = 5;
   // le déroulé. f0 : l'image où le nom tombe. Q = [[réplique, silence avant, options], …] ; { clic: 1 } : celle qui dit « wishlist » (pas de sous-titre, le bouton l'écrit) ; la souris clique sur ce mot-là
-  // o : reste (images après le dernier mot), clic (l'image du clic, si ce n'est pas le mot), bt (l'image où le bouton arrive), voix (un autre fichier de voix que « souhaits »), apres (le repère de V.suite d'un film qui a déjà ses voix)
+  // o : reste (images après le dernier mot), clic (l'image du clic, si ce n'est pas le mot), bt (l'image où le bouton arrive), voix (un autre fichier de voix que « souhaits »), des (la première image que la fin change, pour raccord.sh)
   V.appel = (f0, Q, o) => {
     o = o || {}; const S = V.suite(o.voix || 'souhaits', [['@avant', 0, { d: f0 }]].concat(Q.map(([id, av, p]) => [id, av, Object.assign({ muet: p && p.clic ? 1 : 0 }, p)]))), q = Q.find(r => r[2] && r[2].clic), r = q && S.P.find(p => p.id === q[0]), i = r ? Math.max(0, r.mots.findIndex(m => /WISHLIST/.test(m[1]))) : 0;
-    const clic = o.clic !== undefined ? (typeof o.clic === 'function' ? o.clic(S) : o.clic) : r ? r.f0 + r.mots[i][0] + 9 : f0 + 60, bt = o.bt !== undefined ? (typeof o.bt === 'function' ? o.bt(S) : o.bt) : Math.max(f0 + 12, Math.min(clic - 22, r ? r.f0 - 6 : f0 + 12)); return { S, t: S.t, fin: S.fin, f0, clic, bt, N: S.N + (o.reste === undefined ? 32 : o.reste), sans: o.sans || {} };
+    const clic = o.clic !== undefined ? (typeof o.clic === 'function' ? o.clic(S) : o.clic) : r ? r.f0 + r.mots[i][0] + 9 : f0 + 60, bt = o.bt !== undefined ? (typeof o.bt === 'function' ? o.bt(S) : o.bt) : Math.max(f0 + 12, Math.min(clic - 22, r ? r.f0 - 6 : f0 + 12)); return { S, t: S.t, fin: S.fin, f0, des: o.des === undefined ? f0 : o.des, clic, bt, N: S.N + (o.reste === undefined ? 32 : o.reste), sans: o.sans || {} };
   };
   // le bouton. o : k (grossissement), large. u : cliqué (0..1)
   const texte = () => L('WISHLIST ON STEAM', 'WISHLIST SUR STEAM');
@@ -24,8 +24,8 @@
     c.restore();
     if (fait) [[-0.52, -0.6, 70, 2], [0.5, -0.75, 84, 5], [0.56, 0.62, 62, 9], [-0.44, 0.72, 56, 12]].forEach(q => V.etincelle(c, x + q[0] * W * k, y + q[1] * H * k, q[2], f - A.clic - q[3]));
   };
-  // la souris : elle arrive d'en bas à droite, clique, et s'écarte. o : a (l'image où elle entre), route (f => [x, y])
-  V.ouSouris = (x, y, f, A, o) => { o = o || {}; if (o.route) return o.route(f); const a = o.a === undefined ? Math.max(A.bt + 2, A.clic - 30) : o.a, u = E.io3(seg(f, a, A.clic - 4)), v = E.io2(seg(f, A.clic + 12, A.clic + 34)); return [lerp(1130, x + 196, u) + 70 * v - 60 * Math.sin(Math.PI * u), lerp(y + 560, y + 14, u) + 96 * v]; };
+  // la souris : elle arrive d'en bas à droite, clique, et s'écarte. o : a (l'image où elle entre), de (d'où elle vient), ecart (où elle se range, compté depuis le clic), route (f => [x, y])
+  V.ouSouris = (x, y, f, A, o) => { o = o || {}; if (o.route) return o.route(f); const a = o.a === undefined ? Math.max(A.bt + 2, A.clic - 30) : o.a, u = E.io3(seg(f, a, A.clic - 4)), v = E.io2(seg(f, A.clic + 12, A.clic + 34)); const [x0, y0] = o.de || [1130, y + 560], [dx, dy] = o.ecart || [70, 96]; return [lerp(x0, x + 196, u) + dx * v - 60 * Math.sin(Math.PI * u), lerp(y0, y + 14, u) + dy * v]; };
   V.souris = (c, x, y, f, A, o) => { o = o || {}; if (f < (o.a === undefined ? Math.max(A.bt + 2, A.clic - 30) : o.a)) return; const P = V.ouSouris(x, y, f, A, o); V.curseur(c, P[0], P[1], 2.5, f >= A.clic - 2 && f < A.clic + APPUI); };
   // ce que dit le personnage, en dehors de la phrase du bouton : les mots s'ajoutent, et restent jusqu'à la fin
   const BASE = { crapaud: '#a7e07e', rat: '#ffb7a6', serpent: '#9fc6ff', pigeon: '#ff9b86' };

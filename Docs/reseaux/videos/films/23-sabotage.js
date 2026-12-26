@@ -4,7 +4,7 @@
   const V = window.V, TR = window.TR, CN = window.CN, C = CN.col, E = CN.E, D = TR.D, H = TR.H, L = V.L, INK = C.INK, { clamp, lerp, seg, hash, TAU, mixc } = CN, NUIT = '#0d0b10';
   const B = 3600 / 132.5, SUR = m => ({ cale: ['sabote', B, m] });  // un temps de la musique, en images ; SUR(m) : la réplique (ou son mot m) tombe sur un temps
   const S = V.suite('23-sabotage', [['sabote', 4], ['quatre', 2, SUR(1)], ['un', 4], ['traitre', 3, SUR(1)], ['vie', 12], ['vote', 4, SUR(0)], ['vire1', 4], ['rat', 8, SUR(0)], ['pasmoi', 6], ['oups1', 20], ['lendemain', 24], ['cartes', 5], ['chat', 6], ['vire2', 50, SUR(0)], ['taper', 6], ['oups2', 24], ['tete', 22, SUR(0)], ['which', 14], ['honnete', 5], ['mieux', 5], ['bref', 10], ['byebye', 6], ['serieux', 8], ['okay', 14], ['seul', 10], ['monjeu', 10], ['sur', 5], ['chut', 16, { tient: 14 }], ['@carte', 20, { d: 62 }], ['@carton', 0]]);
-  const t = S.t, fin = S.fin, A = V.appel(t.carton + 40, [['05a', -34], ['05b', 16, { clic: 1 }], ['05c', 8]], { reste: 46 }), CACHE = V.mot(A.S, '05c', 1) - 2, N = A.N, mot = (id, i) => V.mot(S, id, i), dit = (qui, F) => V.bouche(S, qui, F) || V.bouche(A.S, qui, F);
+  const t = S.t, fin = S.fin, A = V.appel(t.carton + 40, [['05a', -34], ['05b', 16, { clic: 1 }], ['05c', 8]], { reste: 46, des: t.carton }), CACHE = V.mot(A.S, '05c', 1) - 2, N = A.N, mot = (id, i) => V.mot(S, id, i), dit = (qui, F) => V.bouche(S, qui, F) || V.bouche(A.S, qui, F);
   const rayons = (c, y, a, b, F, x) => D.rayons(c, x === undefined ? 540 : x, y, 16, a, b, 0.1 + F * 0.003, 2600), hibou = (c, F, x, y, k, o) => V.tete(c, 'hibou', x, y, k, F, dit('hibou', F), o || {});
 
   // ================================================================ les accessoires
