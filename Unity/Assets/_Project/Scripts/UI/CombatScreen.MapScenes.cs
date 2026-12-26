@@ -36,6 +36,8 @@ namespace Deck.UI
             { "Le pacte", "lieu_pacte" },
             // la prison de Guantanamen (ArcanaGame.Prison.cs) : le vote et le refus, puis l'endroit de la clé
             { F.ArcanaGame.PrisonName, "lieu_prison" }, { F.ArcanaGame.CleName, "lieu_cle" },
+            // La Boîte de Schrödinger (ArcanaGame.Cats.cs) : le laboratoire et la boîte qui ronronne, puis le même plein de chats
+            { F.ArcanaGame.CatsName, "lieu_boite" }, { F.ArcanaGame.CatsOutName, "lieu_chats" },
         };
 
         /// <summary>Pour les tests : le lieu de la carte à l'écran (« lieu_peage »…), dans un vote, un compte rendu ou un avis.</summary>
@@ -89,6 +91,7 @@ namespace Deck.UI
                 case "bras":
                     if (o.StartsWith("Refuser", StringComparison.Ordinal)) return (o, "Personne ne gagne rien.");
                     return (After(o, "Le bras de "), "Il n'a plus d'énergie un tour sur deux.");
+                case F.ArcanaGame.CatsPlace: return (o, index == 0 ? "Juste pour voir." : "Trois tours de ruban adhésif, et on n'en parle plus.");
                 default: return (o, "");
             }
         }

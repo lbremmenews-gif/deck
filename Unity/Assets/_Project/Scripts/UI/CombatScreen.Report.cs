@@ -228,7 +228,7 @@ namespace Deck.UI
                 }
                 else if (g.kind == "carte")
                 {
-                    Texture2D art = Resources.Load<Texture2D>("CardArt/" + g.id);
+                    Texture2D art = CardArt(g.id);
                     if (art != null)
                     {
                         Image edge = Img(holder, "__aucun", "Bord"); edge.sprite = null; edge.color = UiKit.Ink;
@@ -237,7 +237,7 @@ namespace Deck.UI
                         var ri = rt.gameObject.AddComponent<RawImage>();
                         ri.texture = art; ri.raycastTarget = false;
                         Local(rt, ix, 0, 104, 72);
-                        CardTint.Back(ri, CardTint.OfArt(g.id));
+                        CardTint.Back(ri, CardTint.OfArt(g.id)); CatFace(ri, false);
                     }
                     else
                     {

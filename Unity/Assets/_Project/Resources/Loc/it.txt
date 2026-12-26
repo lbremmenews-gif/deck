@@ -7793,3 +7793,26 @@ III  ·  {0}	III  ·  {0}
 IV  ·  {0}	IV  ·  {0}
 V  ·  {0}	V  ·  {0}
 VI  ·  {0}	VI  ·  {0}
+
+# La Boîte de Schrödinger (26 décembre) : ArcanaGame.Cats.cs, ArcanaCats.cs, CombatScreen.Cats.cs
+La Boîte de Schrödinger	La scatola di Schrödinger
+Dans un vieux laboratoire, une boîte ronronne. L'étiquette : « Chat mort et vivant. Ne pas vérifier. »	In un vecchio laboratorio, una scatola fa le fusa. L'etichetta: «Gatto morto e vivo. Non controllare.»
+Ouvrir la boîte	Aprire la scatola
+Juste pour voir.	Solo per vedere.
+Refermer la boîte	Richiudere la scatola
+Trois tours de ruban adhésif, et on n'en parle plus.	Tre giri di nastro adesivo, e non se ne parla più.
+Des chats partout	Gatti ovunque
+Le chat est vivant. Tous les autres aussi.	Il gatto è vivo. Anche tutti gli altri.
+Trois tours de ruban. Le chat sort par l'autre côté, avec tous les autres.	Tre giri di nastro. Il gatto esce dall'altra parte, con tutti gli altri.
+Jusqu'à la fin de l'étage, toutes les cartes sont des chats. Elles font la même chose qu'avant.	Fino alla fine del piano, tutte le carte sono gatti. Fanno la stessa cosa di prima.
+Un chat retombe sur ses pattes : le premier héros qui tombe se relève avec {0} PV.	Un gatto cade sempre in piedi: il primo eroe che cade si rialza con {0} PV.
+Toutes les cartes sont des chats.	Tutte le carte sono gatti.
+Les cartes sont des chats : à cet étage, le premier héros qui tombe se relève avec {0} PV.	Le carte sono gatti: su questo piano, il primo eroe che cade si rialza con {0} PV.
+Neuf vies	Sette vite
+{0} retombe sur ses pattes, avec {1} PV.	{0} cade in piedi, con {1} PV.
+Sur ses pattes	In piedi
+Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le prochain tour.	Un gatto cade in piedi: nessun colpo d'angelo lo raggiunge prima del prossimo turno.
+À l'abri	Al sicuro
+Les chats sont partis. Un seul est resté, sur une carte de chacun.	I gatti se ne sono andati. Ne resta uno solo, su una carta di ciascuno.
+Les chats sont partis. Un seul est resté, sur une de tes cartes.	I gatti se ne sono andati. Ne resta uno solo, su una delle tue carte.
+Les chats sont partis.	I gatti se ne sono andati.

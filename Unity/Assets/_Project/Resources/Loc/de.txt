@@ -7867,3 +7867,26 @@ III  ·  {0}	III  ·  {0}
 IV  ·  {0}	IV  ·  {0}
 V  ·  {0}	V  ·  {0}
 VI  ·  {0}	VI  ·  {0}
+
+# La Boîte de Schrödinger (26 décembre) : ArcanaGame.Cats.cs, ArcanaCats.cs, CombatScreen.Cats.cs
+La Boîte de Schrödinger	Schrödingers Kiste
+Dans un vieux laboratoire, une boîte ronronne. L'étiquette : « Chat mort et vivant. Ne pas vérifier. »	In einem alten Labor schnurrt eine Kiste. Das Etikett: „Katze tot und lebendig. Nicht nachsehen.“
+Ouvrir la boîte	Die Kiste öffnen
+Juste pour voir.	Nur mal gucken.
+Refermer la boîte	Die Kiste wieder schließen
+Trois tours de ruban adhésif, et on n'en parle plus.	Dreimal Klebeband drum, und kein Wort mehr darüber.
+Des chats partout	Überall Katzen
+Le chat est vivant. Tous les autres aussi.	Die Katze lebt. Alle anderen auch.
+Trois tours de ruban. Le chat sort par l'autre côté, avec tous les autres.	Dreimal Klebeband drum. Die Katze kommt auf der anderen Seite heraus, mit allen anderen.
+Jusqu'à la fin de l'étage, toutes les cartes sont des chats. Elles font la même chose qu'avant.	Bis zum Ende des Stockwerks sind alle Karten Katzen. Sie tun dasselbe wie vorher.
+Un chat retombe sur ses pattes : le premier héros qui tombe se relève avec {0} PV.	Eine Katze landet immer auf den Pfoten: Der erste Held, der fällt, steht mit {0} LP wieder auf.
+Toutes les cartes sont des chats.	Alle Karten sind Katzen.
+Les cartes sont des chats : à cet étage, le premier héros qui tombe se relève avec {0} PV.	Die Karten sind Katzen: Auf diesem Stockwerk steht der erste Held, der fällt, mit {0} LP wieder auf.
+Neuf vies	Sieben Leben
+{0} retombe sur ses pattes, avec {1} PV.	{0} landet auf den Pfoten, mit {1} LP.
+Sur ses pattes	Auf den Pfoten
+Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le prochain tour.	Gerade auf den Pfoten gelandet: Vor dem nächsten Zug trifft ihn kein Engelsschlag.
+À l'abri	In Sicherheit
+Les chats sont partis. Un seul est resté, sur une carte de chacun.	Die Katzen sind weg. Nur eine ist geblieben, bei jedem auf einer Karte.
+Les chats sont partis. Un seul est resté, sur une de tes cartes.	Die Katzen sind weg. Nur eine ist geblieben, auf einer deiner Karten.
+Les chats sont partis.	Die Katzen sind weg.

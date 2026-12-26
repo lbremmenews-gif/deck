@@ -98,7 +98,7 @@ namespace Deck.UI
                     break;
                 case "Stunned": Sfx.Play("etourdi", 0.7f, 1f, delay); break;
                 case "Voice": Sfx.Play("murmure", 0.8f); break;
-                case "Revived": Sfx.Play("heros_releve", 0.8f); break;
+                case "Revived": Sfx.Play("heros_releve", 0.8f, 1f, delay); break;
                 case "FoeDied": Juice.After(delay, () => { Sfx.Play("mort_ange", 0.9f); Juice.Shake(7f, 0.3f); }); break;
                 case "Downed":
                     Juice.After(delay, () => { Sfx.Play("heros_tombe"); Juice.Shake(14f, 0.45f); Juice.HitStop(0.1f); Juice.Flash(UiKit.Red, 0.28f, 0.3f); });
@@ -135,6 +135,9 @@ namespace Deck.UI
                 case "tresor": Sfx.Play("or"); break;   // La Carte au trésor : le coffre est trouvé
                 case "prison": Sfx.Play("chaine"); break;        // la prison de Guantanamen se ferme
                 case "prison_ouvre": Sfx.Play("cles"); break;
+                case "chats":            // La Boîte de Schrödinger : ils sortent tous à la fois
+                    Sfx.Play("miaou", 0.8f); Sfx.Play("mini_passager_miaou", 0.6f, 0.8f, 0.35f); Sfx.Play("miaou", 0.5f, 1.4f, 0.7f); break;
+                case "chats_partent": Sfx.Play("mini_passager_miaou", 0.5f, 0.9f); break;
             }
         }
 

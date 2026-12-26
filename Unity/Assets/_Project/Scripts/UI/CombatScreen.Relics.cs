@@ -121,7 +121,7 @@ namespace Deck.UI
             sb.Append(wager ? "pari|" : "|");
             if (me != null) foreach (F.RelicV r in me.relics) sb.Append(r.id).Append(',');
             sb.Append(FioleSig(v));
-            sb.Append('|').Append(f.clues).Append(f.fiches.Count).Append('|').Append(f.chairs).Append('|').Append(f.quiet);
+            sb.Append('|').Append(f.clues).Append(f.fiches.Count).Append('|').Append(f.chairs).Append('|').Append(f.quiet).Append(f.catLife ? "|chat" : "");
             string sig = sb.ToString();
             if (sig == _myRelicsSig && _myRelics != null) return _myRelicsLeft;
             _myRelicsSig = sig;
@@ -166,6 +166,14 @@ namespace Deck.UI
                 RectTransform trike = UiKit.Rect("Tricycle", _myRelics); Place(trike, x + 34f, 32f, 60f, 50f);
                 Local(Img(trike, "mini_tricycle_ico_tricycle", "Image").rectTransform, 0f, 0f, 58f, 47f);
                 TipOnText(trike, "Le tricycle de l'hôtel", "Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.");
+            }
+            if (f.catLife)
+            {
+                // « La Boîte de Schrödinger » : la vie de chat, tant qu'elle n'a pas servi
+                x -= 58f;
+                RectTransform cat = UiKit.Rect("Neuf vies", _myRelics); Place(cat, x + 29f, 32f, 48f, 48f);
+                Local(Img(cat, "etat_neuf_vies", "Image").rectTransform, 0f, 0f, 48f, 48f);
+                TipOnText(cat, "Neuf vies", "Les cartes sont des chats : à cet étage, le premier héros qui tombe se relève avec " + Deck.Rules.Arcana.ArcanaCombat.CatLifeHp + " PV.");
             }
             x = CarnetIcon(_myRelics, f, x);
             _myRelicsLeft = x;

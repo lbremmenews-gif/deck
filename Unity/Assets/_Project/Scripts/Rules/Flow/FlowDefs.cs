@@ -181,6 +181,9 @@ namespace Deck.Rules.Flow
         /// « La prison de Guantanamen » (Loïc, 24 décembre : « c'est un test, je ne sais pas si je vais le garder ») : une fois par partie au plus,
         /// à la place d'un mystère de la grande carte (ArcanaGame.Prison.cs). Pour la retirer du jeu : enlever « Prison = true » de GrandMap().
         public bool Prison;
+        /// « La Boîte de Schrödinger » (Loïc, 26 décembre : « un événement qui fait que toutes les cartes du jeu […] soient remplacées par des chats ») :
+        /// une fois par partie au plus, à la place d'un mystère de la grande carte (ArcanaGame.Cats.cs). Faux : jamais.
+        public bool Cats;
         /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, sur la grande carte) : à la place des objectifs, de la Dîme,
         /// des Voix et du Conseil (ArcanaGame.Eyes.cs, Arcana/ArcanaEyes.cs). Faux : le possédé d'avant.
         public bool Eyes;
@@ -206,7 +209,7 @@ namespace Deck.Rules.Flow
         /// remplacées par d'autres événements aléatoires très cool » : plus de Conclave (0), deux Curiosités par étage (ArcanaGame.Curios.cs).
         /// 19 décembre, 16 h 32 : « laisse une case conclave par étage, sauf quand quelqu'un achète le fait d'être chef auprès de Napoléon, là plus
         /// de conclave, plus de moyen de changer le chef » : un Conclave et une Curiosité par étage ; l'achat ferme les Conclaves (CloseConclaves).
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Live = true, Prison = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, EyesSabotages = true, Doubt = true, Live = true, Prison = true, Cats = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 1, Curios = 1, ChiefDecides = false, Contest = false, SeeConclaves = true, Envelope = true, TribunalEveryFloor = true } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -1036,6 +1039,9 @@ namespace Deck.Rules.Flow
         public bool clues;                // la partie se joue avec les indices
         public int quiet;                 // « Pas Très Brillant » : combats à venir où les anges passent leur premier tour (0 : aucun)
         public int chairs, chairHit;      // « La Chaîne Fantôme » : combats à venir où une chaise tombera sur chaque ange, et ses dégâts (0 : aucune)
+        public bool cats;                 // « La Boîte de Schrödinger » : toutes les cartes sont des chats, jusqu'à la fin de l'étage (l'écran change leurs images)
+        public bool catLife;              // un chat retombe sur ses pattes : le premier héros qui tombe se relève (pas encore servi)
+        public string catCard = "";       // les chats sont partis, un seul est resté : la carte de MON jeu qui garde son chat jusqu'à la fin de la partie (son identifiant)
         public int night;                 // numéro de la dernière Veillée
         public List<FicheV> fiches = new List<FicheV>();   // mon carnet : les fiches que la Taupe m'a glissées (à moi seul)
         public RegisterV register = new RegisterV();

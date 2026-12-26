@@ -238,6 +238,7 @@ namespace Deck.Rules.Arcana
         public int IncomingFor(HeroUnit h)
         {
             // Ce qui le vise, plus ce qui vise ceux devant qui il s'est mis ; rien s'il est lui-même couvert.
+            if (h.CatRound == Round) return 0;   // retombé sur ses pattes (ArcanaCats.cs)
             bool sees = h.Has(PassiveKind.RevealIntents);
             int total = 0;
             foreach (HeroUnit x in AliveHeroes) if (Guardian(x) == h) total += RawIncoming(x, sees);

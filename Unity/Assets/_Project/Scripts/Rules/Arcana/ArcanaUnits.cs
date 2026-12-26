@@ -97,6 +97,8 @@ namespace Deck.Rules.Arcana
         /// L'Œil qui frappe (les trois yeux de Melchisédech, ArcanaEyes.cs) : le tour où il a été désigné ; ce tour-là, les coups d'ange
         /// sur lui font +EvilEyePercent % (le double).
         public int EvilEyeRound = -1;
+        /// Le tour où il est retombé sur ses pattes (ArcanaCats.cs) : plus aucun coup d'ange ne l'atteint avant le tour suivant.
+        public int CatRound = -1;
         /// PV perdus ce combat par les cartes du héros lui-même (Saignée, Sang Brûlant...).
         public int SelfBled;
         /// « Le Ventre » : Bouchées avalées depuis le début de la PARTIE (HeroLoadout.Belly). Certaines cartes de la Gueule frappent plus fort avec lui.
@@ -271,6 +273,8 @@ namespace Deck.Rules.Arcana
         /// « Le Bras droit » (grande carte) : la table a donné son bras. Il n'a aucune énergie un tour sur deux (les tours pairs),
         /// jusqu'à ce que la table trouve la Repousse. Public : sa carte est déchirée à l'épaule.
         public bool LostArm;
+        /// « La Boîte de Schrödinger » : les chats sont partis, un seul est resté, sur cette carte de son jeu (son identifiant). Une image, rien d'autre.
+        public string CatCard = "";
         /// « La prison de Guantanamen » (grande carte) : la table l'a mis en prison. Jusqu'à sa sortie, il se bat depuis sa cellule (ArcanaPrison.cs). Public.
         public bool InPrison;
         public bool Possessed;

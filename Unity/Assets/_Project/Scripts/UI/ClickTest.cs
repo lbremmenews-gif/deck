@@ -49,6 +49,7 @@ namespace Deck.UI
                 ArcanaAuthority.OldFloors = true;
                 Deck.Rules.Flow.ArcanaGame.LongueVueOdds = 4; Deck.Rules.Flow.ArcanaGame.TollOdds = 3; Deck.Rules.Flow.ArcanaGame.TollPerFloor = 0;
                 Deck.Rules.Flow.ArcanaGame.ComplotPercent = 0; Deck.Rules.Flow.ArcanaGame.PrisonOdds = 0;   // la prison : seulement au lot PRI
+                Deck.Rules.Flow.ArcanaGame.CatsOdds = 0;   // la Boîte de Schrödinger : seulement au lot CHATS (et toutes les cartes gardent leur image)
                 if (c.Authority != null && c.Authority.Game != null) c.Authority.Game.Cat.Balance.FoeDamagePercent = 100; // la partie déjà ouverte par la scène
             }
             Debug.Log("[CLIC] coups des anges : " + (ArcanaAuthority.SoftBlows ? "ceux d'avant le 19 décembre (100 %)" : "ceux du vrai jeu"));
@@ -202,6 +203,7 @@ namespace Deck.UI
                 if (lots.Contains("X")) yield return LotChrist(me);
                 if (lots.Contains("Y")) { _parkPointer = true; yield return LotLieuxCarte(me); _parkPointer = false; }
                 if (lots.Contains("PRI")) { _parkPointer = true; yield return LotPrison(me); _parkPointer = false; }
+                if (lots.Contains("CHATS")) yield return LotChats(me);   // la souris y est montrée : les yeux la suivent
                 if (lots.Contains("W")) yield return LotVictoire(me);
                 if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }

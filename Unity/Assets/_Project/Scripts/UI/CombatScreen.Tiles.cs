@@ -162,7 +162,7 @@ namespace Deck.UI
                 Local(card, 0, y, cw, h);
                 return;
             }
-            Texture2D tex = t.kind == "relique" ? RelicTex(t.id) : t.kind == "carte" ? Resources.Load<Texture2D>("CardArt/" + t.id) : null;
+            Texture2D tex = t.kind == "relique" ? RelicTex(t.id) : t.kind == "carte" ? CardArt(t.id) : null;
             if (tex != null)
             {
                 float k = Mathf.Min(w / tex.width, h * (t.kind == "relique" ? 0.84f : 0.9f) / tex.height), tw = tex.width * k, th = tex.height * k;
@@ -170,7 +170,7 @@ namespace Deck.UI
                 var ri = rt.gameObject.AddComponent<RawImage>();
                 ri.texture = tex; ri.raycastTarget = false;
                 Local(rt, 0, y, tw, th);
-                if (t.kind == "carte") CardTint.Back(ri, CardTint.OfArt(t.id));
+                if (t.kind == "carte") { CardTint.Back(ri, CardTint.OfArt(t.id)); CatFace(ri, false); }
             }
             else
             {

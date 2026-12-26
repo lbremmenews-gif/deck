@@ -125,7 +125,7 @@ namespace Deck.UI
                 Transform ill = c.frame.transform.Find("Illustration");
                 RawImage ri = ill != null ? ill.GetComponent<RawImage>() : null;
                 if (ri == null || want == null) continue;
-                if (ri.texture != want) ri.texture = want;
+                if (ri.texture != want) { ri.texture = want; CatFace(ri, true); }
                 DebugSwordArt = want.name;
             }
         }

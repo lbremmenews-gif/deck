@@ -148,6 +148,9 @@ namespace Deck.Rules.Tests
             }
         }
 
+        /// Un lieu (« lieu_boite ») se retient comme un récit, pour ne pas revenir de sitôt, mais il n'est écrit sur aucune page.
+        private static bool OnAPage(string id) => Cat.Events.TryGetValue(id, out VoteEvent ev) && ev.Page > 0;
+
         [Fact]
         public void Pages_fermees_une_partie_entiere_ne_croise_rien_de_ce_qui_est_ecrit_dessus()
         {
@@ -160,7 +163,7 @@ namespace Deck.Rules.Tests
                     Assert.DoesNotContain(l.Deck, c => c.Def.Page > 0);
                     Assert.DoesNotContain(l.Relics, id => Cat.Relics[id].Page > 0);
                 }
-                Assert.DoesNotContain(g.EventsShown, id => Cat.Events[id].Page > 0);
+                Assert.DoesNotContain(g.EventsShown, OnAPage);
             }
         }
 
@@ -174,7 +177,7 @@ namespace Deck.Rules.Tests
                 Assert.Equal(FlowPhase.Over, g.Phase);
                 Assert.Equal(ArcanaPages.Count, g.Run.Pages);
                 foreach (HeroLoadout l in g.Run.Party) foreach (CardInst c in l.Deck) if (c.Def.Page > 0) cards.Add(c.Def.Id);
-                foreach (string id in g.EventsShown) if (Cat.Events[id].Page > 0) events.Add(id);
+                events.UnionWith(g.EventsShown.Where(OnAPage));
             }
             Assert.True(cards.Count >= 4, "cartes des pages prises : " + string.Join(", ", cards));
             Assert.True(events.Count >= 3, "événements des pages vus : " + string.Join(", ", events));
