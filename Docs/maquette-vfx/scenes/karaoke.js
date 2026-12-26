@@ -50,7 +50,7 @@ window.SCENES.karaoke = S => {
   });
   // le néon grésille, les ampoules clignent une sur deux
   S.halo(250, 357, 230, { c: 'rose', min: 0.35, T: 0.7, sy: 0.5 });
-  const amp = k => S.piece('ampoules_' + k, 500, 20, 1420, 70, (x, r) => BULBS.forEach((b, i) => { if (i % 2 === k) S.glow(x, b[0], b[1] + 12, 26, 0.8, ['255,214,120', '255,140,170', '140,210,255'][i % 3]); }), { brut: 1 });
+  const amp = k => S.piece('ampoules_' + k, 470, 0, 1450, 120, (x, r) => BULBS.forEach((b, i) => { if (i % 2 === k) S.glow(x, b[0], b[1] + 12, 26, 0.8, ['255,214,120', '255,140,170', '140,210,255'][i % 3]); }), { brut: 1 });
   S.calque({ frames: [amp(0), amp(1)], durees: [0.6, 0.6] });
   // les éclats de la boule courent sur le rideau
   const dots = k => S.piece('eclats_' + k, 480, 340, 1420, 340, (x, r) => { const rr = K.rnd(40 + k); for (let i = 0; i < 26; i++) { const dx = 500 + rr() * 1380, dy = 360 + rr() * 300; x.save(); x.globalAlpha = 0.35 + rr() * 0.4; x.translate(dx, dy); x.rotate(rr()); x.fillStyle = '#fff6d8'; x.fillRect(-7, -5, 14, 10); x.restore(); } }, { brut: 1 });

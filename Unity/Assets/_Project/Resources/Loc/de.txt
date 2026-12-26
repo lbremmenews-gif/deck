@@ -7978,3 +7978,35 @@ Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le pr
 Les chats sont partis. Un seul est resté, sur une carte de chacun.	Die Katzen sind weg. Nur eine ist geblieben, bei jedem auf einer Karte.
 Les chats sont partis. Un seul est resté, sur une de tes cartes.	Die Katzen sind weg. Nur eine ist geblieben, auf einer deiner Karten.
 Les chats sont partis.	Die Katzen sind weg.
+Signe, et tu deviens le possédé.	Unterschreibe, und du wirst der Besessene.
+L'ancien possédé est délivré et reçoit {0} pièces.	Der alte Besessene ist erlöst und erhält {0} Münzen.
+La table saura qu'un pacte est signé, jamais par qui.	Der Tisch erfährt vom Pakt, nie von wem er ist.
+Melchisedec est en toi : tu es le possédé.	Melchisedec ist in dir: Du bist der Besessene.
+Ta place est vendue : Melchisedec est sorti de toi.	Dein Platz ist verkauft: Melchisedec hat dich verlassen.
+Ta part, {0} pièces, est dans ta bourse.	Dein Anteil, {0} Münzen, liegt in deinem Beutel.
+C'est ta place qu'il vend, {0} pièces.	Es ist dein Platz, den er verkauft: {0} Münzen.
+Si quelqu'un l'achète, Melchisedec sort de toi.	Kauft ihn jemand, verlässt dich Melchisedec.
+Si quelqu'un l'achète, il devient Chef à vie.	Wer ihn kauft, wird Anführer auf Lebenszeit.
+Tu touches alors {0} pièces.	Du kassierst dann {0} Münzen.
+Quelqu'un a déjà signé à ce passage.	Bei diesem Besuch hat schon jemand unterschrieben.
+Un seul contrat à la fois : reviens au prochain hôtel.	Nur ein Vertrag auf einmal: Komm beim nächsten Hotel wieder.
+Paie {0} pièces : tu es Chef jusqu'à la fin de la partie.	Zahle {0} Münzen: Du bist Anführer bis zum Spielende.
+Plus d'élection, plus de Conclave.	Keine Wahl mehr, kein Konklave mehr.
+Tu portes son bicorne : toute la table le verra.	Du trägst seinen Zweispitz: Der ganze Tisch sieht es.
+Tu es Chef à vie : plus d'élection, plus de Conclave.	Du bist Anführer auf Lebenszeit: keine Wahl, kein Konklave mehr.
+Ta place de Chef est vendue.	Dein Platz als Anführer ist verkauft.
+Ton parachute doré, {0} pièces, est dans ta bourse.	Deine Abfindung, {0} Münzen, liegt in deinem Beutel.
+Tu es Chef à vie.	Du bist Anführer auf Lebenszeit.
+Personne ne peut plus acheter ta place.	Niemand kann deinen Platz mehr kaufen.
+Napoléon a vendu son bicorne : il y a un Chef à vie.	Napoleon hat seinen Zweispitz verkauft: Es gibt einen Anführer auf Lebenszeit.
+Plus rien à acheter ici de toute la partie.	Hier gibt es im ganzen Spiel nichts mehr zu kaufen.
+Choisis une porte et une somme.	Wähle eine Tür und einen Betrag.
+L'enveloppe part tout de suite.	Der Umschlag geht sofort raus.
+La table saura qui a reçu combien, jamais de qui.	Der Tisch erfährt, wer wie viel bekam, nie von wem.
+Une enveloppe a glissé sous ta porte : {0} pièces.	Ein Umschlag ist unter deiner Tür durchgerutscht: {0} Münzen.
+Tu ne sais pas de qui.	Du weißt nicht, von wem.
+Ton enveloppe est sous la porte {0}, chez {1} : {2} pièces.	Dein Umschlag liegt unter Tür {0}, bei {1}: {2} Münzen.
+Personne ne saura qu'elle vient de toi.	Niemand erfährt, dass er von dir ist.
+Tu repars : plus d'enveloppe à ce passage.	Du ziehst weiter: kein Umschlag mehr bei diesem Besuch.
+Il faut au moins {0} pièces pour une enveloppe.	Es braucht mindestens {0} Münzen für einen Umschlag.
+Tu en as {0}.	Du hast {0}.

@@ -40,7 +40,7 @@ window.SCENES.templiers = S => {
   S.halo(150, 590, 200, { min: 0.55, T: 0.9 });
   { const jour = S.piece('jour', 0, 280, 540, 740, (x, r) => { x.save(); x.beginPath(); JOUR.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.clip(); P.poussiere(x, r, 60, 300, 500, 1000, 60, '255,240,200', { min: 1, max: 3 }); x.restore(); }, { brut: 1 }); S.calque({ frames: [jour], bob: 30, bobT: 14, bx: 10, alphaMin: 0.4, alphaT: 5 }); }
   // les bougies : elles tremblent
-  const flame = k => S.piece('bougies_' + k, 50, 540, 200, 160, (x, r) => [80, 140, 200].forEach((cx, i) => { S.box(x, r, cx - 9, 600, cx + 9, 670, '#f1e7cf', 3); K.blob(x, r, cx + ((i + k) % 2 ? 2 : -2), 588, 7, 13, '#ffd04a', 2); S.glow(x, cx, 590, 40, 0.4, '255,210,120'); }));
+  const flame = k => S.piece('bougies_' + k, 30, 536, 220, 164, (x, r) => [80, 140, 200].forEach((cx, i) => { S.box(x, r, cx - 9, 600, cx + 9, 670, '#f1e7cf', 3); K.blob(x, r, cx + ((i + k) % 2 ? 2 : -2), 588, 7, 13, '#ffd04a', 2); S.glow(x, cx, 590, 40, 0.4, '255,210,120'); }));
   S.calque({ frames: [flame(0), flame(1)], durees: [0.18, 0.22] });
   S.bruit('goutte', 4.5, 0.25, 1);
 };

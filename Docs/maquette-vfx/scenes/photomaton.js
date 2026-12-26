@@ -52,7 +52,7 @@ window.SCENES.photomaton = S => {
   S.calque({ frames: ['', flash, '', flash, '', flash, '', flash], durees: [4.2, 0.09, 0.85, 0.09, 0.85, 0.09, 0.85, 0.09], sons: ['', 'clic', '', 'clic', '', 'clic', '', 'clic'], volume: 0.3 });
   S.calque({ frames: [rideau] });
   // les ampoules de l'enseigne qui clignotent en chenillard
-  const ampoules = k => S.piece('ampoules_' + k, 86, 296, 450, 84, (x, r) => { for (let i = 0; i < 12; i++) { const on = (i % 2) === k, px = 104 + i * 37.5; K.blob(x, r, px, 310, 6, 6, on ? '#fff2a0' : '#7a5a2a', 2); if (on) P.halo(x, px, 310, 16, '255,230,140', 0.7); K.blob(x, r, px, 366, 6, 6, on ? '#7a5a2a' : '#fff2a0', 2); if (!on) P.halo(x, px, 366, 16, '255,230,140', 0.7); } });
+  const ampoules = k => S.piece('ampoules_' + k, 80, 288, 462, 100, (x, r) => { for (let i = 0; i < 12; i++) { const on = (i % 2) === k, px = 104 + i * 37.5; K.blob(x, r, px, 310, 6, 6, on ? '#fff2a0' : '#7a5a2a', 2); if (on) P.halo(x, px, 310, 16, '255,230,140', 0.7); K.blob(x, r, px, 366, 6, 6, on ? '#7a5a2a' : '#fff2a0', 2); if (!on) P.halo(x, px, 366, 16, '255,230,140', 0.7); } });
   S.calque({ frames: [ampoules(0), ampoules(1)], durees: [0.5, 0.5] });
   // la bande des quatre sourires, punaisée au mur : sourire
   const bande = S.piece('bande', 640, 400, 130, 420, (x, r) => {

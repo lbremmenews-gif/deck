@@ -128,12 +128,12 @@ window.SCENES.jugement = S => {
   const rose = k => S.piece('rosace_' + k, ROSE[0] - 50, ROSE[1] - 50, 100, 100, (x, r) => P.oeil(x, r, ROSE[0] + [0, -0.18, 0.18][k] * 20, ROSE[1], 36, C.RED, [0.85, 0.85, 0.85][k], { blanc: '#fbf2e6', lw: 3, dx: [0, -0.3, 0.3][k] }));
   S.calque({ frames: [rose(0), rose(1), rose(0), rose(2)], durees: [2.4, 1.8, 1.4, 2] });
   // le marteau dans la manche : il se lève, et tape (pivot au poignet)
-  const gavel = S.piece('marteau', 300, 470, 200, 160, (x, r) => {
+  const gavel = S.piece('marteau', 280, 456, 230, 184, (x, r) => {
     P.forme(x, r, [[300, 600], [338, 560], [358, 580], [322, 616]], '#2e2a3c', '#0a080e', 4);
     G.reflet(S, x, r, [[340, 572], [430, 512], [438, 522], [348, 584]], G.BOIS, [0, 512, 0, 584], 3);
     x.save(); x.translate(434, 516); x.rotate(0.6); G.reflet(S, x, r, [[-24, -40], [24, -40], [24, 40], [-24, 40]], ['#8a5a36', '#c98a5a', '#5a3820'], [-24, 0, 24, 0], 5);
     [-30, 30].forEach(yy => G.reflet(S, x, r, [[-26, yy - 6], [26, yy - 6], [26, yy + 6], [-26, yy + 6]], G.OR, [0, yy - 6, 0, yy + 6], 3)); x.restore();
   });
-  S.calque({ frames: [gavel, gavel], durees: [2.6, 0.35], sons: ['', 'marteau'], volume: 0.35, rot: 14, rotT: 2.95, px: 0.1, py: 0.8 });
+  S.calque({ frames: [gavel, gavel], durees: [2.6, 0.35], sons: ['', 'marteau'], volume: 0.35, rot: 14, rotT: 2.95, px: 40 / 230, py: 142 / 184 });
   S.bruit('murmure', 9, 0.12, 4);
 };

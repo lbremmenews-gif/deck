@@ -157,14 +157,7 @@ namespace Deck.UI
                 DebugDevilCard = true;
             }
             // sa réplique, sur un carton au-dessus de sa carte
-            Image note = Img(box, "carton_aide", "Réplique du Diable");
-            Place(note.rectTransform, ccx, 284, 720, 134);
-            if (note.sprite != null) note.color = Color.white;
-            TextMeshProUGUI said = Txt(note.rectTransform, d.line ?? "", 27, UiKit.Ink, false);
-            said.fontStyle = FontStyles.Italic;
-            said.textWrappingMode = TextWrappingModes.Normal;
-            Local(said.rectTransform, 0, -2, 650, 108);
-            said.enableAutoSizing = true; said.fontSizeMin = 15; said.fontSizeMax = 27;
+            SaidCard(box, "Réplique du Diable", d.line, ccx, 284f, 720f, 134f, 27f, true);
 
             // le contrat, au mur au-dessus du pupitre : signé si c'est moi qui ai signé à ce passage ; le prix à droite de la pile de pièces
             ToyPiece(box, d.boughtHere ? "diable_contrat_signe" : "diable_contrat", 1050, 210, 500, 560);
@@ -172,13 +165,7 @@ namespace Deck.UI
             Place(price.rectTransform, 1358, 474, 180, 84);
 
             // ce que ça fait, en clair, sur un carton posé sur le pupitre
-            Image help = Img(box, "carton_aide", "Carton du contrat");
-            Place(help.rectTransform, 1300, 824, 720, 142);
-            if (help.sprite != null) help.color = Color.white;
-            TextMeshProUGUI what = Txt(help.rectTransform, DevilExplain(d), 24, UiKit.Ink, false);
-            what.textWrappingMode = TextWrappingModes.Normal;
-            Local(what.rectTransform, 0, -2, 650, 116);
-            what.enableAutoSizing = true; what.fontSizeMin = 14; what.fontSizeMax = 24;
+            SaidCard(box, "Carton du contrat", DevilExplain(d), 1300f, 824f, 720f, 142f, 24f);
 
             // le bouton : signer (deux clics), ou pourquoi on ne peut pas
             bool can = d.canSign && !f.hotel.ready;
@@ -222,11 +209,11 @@ namespace Deck.UI
         /// <summary>Ce que fait le contrat, pour moi, en deux phrases sans jargon.</summary>
         private static string DevilExplain(F.DevilV d)
         {
-            if (d.boughtHere) return "Melchisedec est en toi : tu es le possédé. La table saura qu'un pacte a été signé, jamais par qui.";
-            if (d.soldMe) return "Ta place est vendue : Melchisedec est sorti de toi. Ta part, " + d.share + " pièces, est dans ta bourse.";
-            if (d.possessed) return "C'est ta place qu'il vend. Si quelqu'un pose " + d.price + " pièces, Melchisedec sort de toi, et tu touches " + d.share + " pièces.";
-            if (d.turnedAway) return "Quelqu'un a déjà signé à ce passage. Un seul contrat à la fois : reviens au prochain hôtel.";
-            return "Signe, et tu deviens le possédé : l'ancien est délivré et reçoit " + d.share + " pièces. La table saura qu'un pacte a été signé, jamais par qui.";
+            if (d.boughtHere) return "Melchisedec est en toi : tu es le possédé.\nLa table saura qu'un pacte est signé, jamais par qui.";
+            if (d.soldMe) return "Ta place est vendue : Melchisedec est sorti de toi.\nTa part, " + d.share + " pièces, est dans ta bourse.";
+            if (d.possessed) return "C'est ta place qu'il vend, " + d.price + " pièces.\nSi quelqu'un l'achète, Melchisedec sort de toi.\nTu touches alors " + d.share + " pièces.";
+            if (d.turnedAway) return "Quelqu'un a déjà signé à ce passage.\nUn seul contrat à la fois : reviens au prochain hôtel.";
+            return "Signe, et tu deviens le possédé.\nL'ancien possédé est délivré et reçoit " + d.share + " pièces.\nLa table saura qu'un pacte est signé, jamais par qui.";
         }
 
         /// <summary>Premier clic : « vraiment ? » ; second clic dans les 4 secondes : la plume gratte et le contrat part chez l'hôte.</summary>

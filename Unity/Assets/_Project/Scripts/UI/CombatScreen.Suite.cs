@@ -124,14 +124,7 @@ namespace Deck.UI
                 DebugSuiteCard = true;
             }
             // sa réplique, sur un carton au-dessus de sa carte
-            Image note = Img(box, "carton_aide", "Réplique de Napoléon");
-            Place(note.rectTransform, ccx, 284, 720, 134);
-            if (note.sprite != null) note.color = Color.white;
-            TextMeshProUGUI said = Txt(note.rectTransform, s.line ?? "", 27, UiKit.Ink, false);
-            said.fontStyle = FontStyles.Italic;
-            said.textWrappingMode = TextWrappingModes.Normal;
-            Local(said.rectTransform, 0, -2, 650, 108);
-            said.enableAutoSizing = true; said.fontSizeMin = 15; said.fontSizeMax = 27;
+            SaidCard(box, "Réplique de Napoléon", s.line, ccx, 284f, 720f, 134f, 27f, true);
 
             // l'affiche sur son chevalet : « À VENDRE » et le prix, ou « VENDU » sans rien écrire
             bool gone = s.sold || s.boughtHere || s.deposedMe;
@@ -143,13 +136,7 @@ namespace Deck.UI
             }
 
             // ce que ça fait, en clair, sur un carton posé devant le chevalet
-            Image help = Img(box, "carton_aide", "Carton de la Suite");
-            Place(help.rectTransform, 1300, 824, 720, 142);
-            if (help.sprite != null) help.color = Color.white;
-            TextMeshProUGUI what = Txt(help.rectTransform, SuiteExplain(s), 24, UiKit.Ink, false);
-            what.textWrappingMode = TextWrappingModes.Normal;
-            Local(what.rectTransform, 0, -2, 650, 116);
-            what.enableAutoSizing = true; what.fontSizeMin = 14; what.fontSizeMax = 24;
+            SaidCard(box, "Carton de la Suite", SuiteExplain(s), 1300f, 824f, 720f, 142f, 24f);
 
             // le bouton : se couronner (deux clics), ou pourquoi on ne peut pas
             bool can = s.canBuy && !f.hotel.ready;
@@ -201,20 +188,20 @@ namespace Deck.UI
             return confirm ? "VRAIMENT ? CLIQUE ENCORE" : (s.forLife ? "CHEF À VIE  ·  " : "SE COURONNER  ·  ") + s.price;
         }
 
-        /// <summary>Ce que fait la couronne, pour moi, en deux phrases sans jargon.</summary>
+        /// <summary>Ce que fait la couronne, pour moi, en deux ou trois phrases sans jargon, une par ligne.</summary>
         private static string SuiteExplain(F.SuiteV s)
         {
             if (s.forLife)
             {
-                if (s.boughtHere) return "Tu es Chef à vie : plus d'élection ni de Conclave jusqu'à la fin de la partie, et tu portes son bicorne. En revenant sur la carte, toute la table le saura.";
-                if (s.deposedMe) return "Ta place de Chef est vendue. Ton parachute doré, " + s.share + " pièces, est dans ta bourse.";
-                if (s.lifeChief >= 0 && s.isChief) return "Tu es Chef à vie. Personne ne peut plus acheter ta place.";
-                if (s.lifeChief >= 0 || s.sold) return "Napoléon a vendu son bicorne : il y a un Chef à vie, et plus rien à acheter ici de toute la partie.";
-                if (s.isChief) return "C'est ta place qu'il vend. Si quelqu'un pose " + s.price + " pièces, il devient Chef à vie, et tu touches " + s.share + " pièces.";
-                return "Paie " + s.price + " pièces : tu deviens Chef tout de suite, pour toute la partie, sans élection ni Conclave. Tu portes son bicorne : toute la table saura que c'est toi.";
+                if (s.boughtHere) return "Tu es Chef à vie : plus d'élection, plus de Conclave.\nTu portes son bicorne : toute la table le verra.";
+                if (s.deposedMe) return "Ta place de Chef est vendue.\nTon parachute doré, " + s.share + " pièces, est dans ta bourse.";
+                if (s.lifeChief >= 0 && s.isChief) return "Tu es Chef à vie.\nPersonne ne peut plus acheter ta place.";
+                if (s.lifeChief >= 0 || s.sold) return "Napoléon a vendu son bicorne : il y a un Chef à vie.\nPlus rien à acheter ici de toute la partie.";
+                if (s.isChief) return "C'est ta place qu'il vend, " + s.price + " pièces.\nSi quelqu'un l'achète, il devient Chef à vie.\nTu touches alors " + s.share + " pièces.";
+                return "Paie " + s.price + " pièces : tu es Chef jusqu'à la fin de la partie.\nPlus d'élection, plus de Conclave.\nTu portes son bicorne : toute la table le verra.";
             }
             if (s.boughtHere) return "Tu es Chef de l'étage, jusqu'à la Porte. La table saura que tu l'as achetée.";
-            if (s.deposedMe) return "Ta place de Chef est vendue. Ton parachute doré, " + s.share + " pièces, est dans ta bourse.";
+            if (s.deposedMe) return "Ta place de Chef est vendue.\nTon parachute doré, " + s.share + " pièces, est dans ta bourse.";
             if (s.isChief) return "C'est ta place qu'il vend. Si quelqu'un pose " + s.price + " pièces, il devient Chef à ta place, et tu touches " + s.share + " pièces.";
             if (s.sold) return "La couronne est déjà partie à ce passage : une seule par hôtel.";
             return "Paie " + s.price + " pièces : tu deviens Chef de l'étage, jusqu'à la Porte. L'ancien Chef touche " + s.share + " pièces. La table saura que c'est toi.";

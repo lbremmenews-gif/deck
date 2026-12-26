@@ -57,7 +57,7 @@ window.SCENES.archives = S => {
     S.box(x, r, 610, 744, 790, 768, C.CREAM, 3);
   });
   S.calque({ frames: [keeper(0), keeper(1), keeper(0)], durees: [6, 1.3, 0.1], sons: ['', 'paupiere', ''], volume: 0.25 });
-  const z = S.piece('zzz', 740, 500, 140, 110, (x, r) => { S.text(x, 'Z', 770, 590, 24, C.INK); S.text(x, 'Z', 806, 556, 32, C.INK); S.text(x, 'Z', 850, 520, 40, C.INK); });
+  const z = S.piece('zzz', 730, 484, 160, 130, (x, r) => { S.text(x, 'Z', 770, 590, 24, C.INK); S.text(x, 'Z', 806, 556, 32, C.INK); S.text(x, 'Z', 850, 520, 40, C.INK); });
   S.calque({ frames: [z], bob: 6, bobT: 2.5, alphaMin: 0.15, alphaT: 2.5 });
   S.halo(830, 680, 170, { min: 0.6, T: 0.7 });
   // le tiroir ouvert : des dossiers à vos noms

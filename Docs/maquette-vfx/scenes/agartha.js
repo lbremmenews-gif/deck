@@ -45,6 +45,6 @@ window.SCENES.agartha = S => {
   S.objet({ option: 0, piece: up, tag: [220, 950, 340, 112], son: 'clic' });
   S.objet({ option: 1, piece: down, tag: [640, 950, 340, 112], son: 'clic' });
   // une lueur orange monte d'en dessous : le soleil intérieur, peut-être
-  const sun = S.piece('soleil', 120, 760, 660, 120, (x, r) => S.glow(x, 450, 860, 300, 0.55, '255,170,60'));
+  const sun = S.piece('soleil', 120, 660, 660, 300, (x, r) => S.glow(x, 450, 860, 300, 0.55, '255,170,60'), { doux: [130, 0, 60, 0] });
   S.calque({ frames: [sun], alphaMin: 0.2, alphaT: 4.2, devant: true });
 };

@@ -10952,3 +10952,34 @@ Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le pr
 Les chats sont partis. Un seul est resté, sur une carte de chacun.	The cats have left. Only one stayed behind, on a card of each player.
 Les chats sont partis. Un seul est resté, sur une de tes cartes.	The cats have left. Only one stayed behind, on one of your cards.
 Les chats sont partis.	The cats have left.
+Signe, et tu deviens le possédé.	Sign, and you become the Possessed.
+L'ancien possédé est délivré et reçoit {0} pièces.	The former one is delivered and receives {0} coins.
+La table saura qu'un pacte est signé, jamais par qui.	The table will know a pact was signed, never by whom.
+Melchisedec est en toi : tu es le possédé.	Melchisedec is in you: you are the Possessed.
+Ta place est vendue : Melchisedec est sorti de toi.	Your seat is sold: Melchisedec has left you.
+Ta part, {0} pièces, est dans ta bourse.	Your share, {0} coins, is in your purse.
+C'est ta place qu'il vend, {0} pièces.	It's your seat he's selling, for {0} coins.
+Si quelqu'un l'achète, Melchisedec sort de toi.	If someone buys it, Melchisedec leaves you.
+Si quelqu'un l'achète, il devient Chef à vie.	Whoever buys it becomes Chief for life.
+Tu touches alors {0} pièces.	You then get {0} coins.
+Quelqu'un a déjà signé à ce passage.	Someone already signed on this visit.
+Un seul contrat à la fois : reviens au prochain hôtel.	Only one contract at a time: come back at the next hotel.
+Paie {0} pièces : tu es Chef jusqu'à la fin de la partie.	Pay {0} coins: you are Chief until the end of the game.
+Plus d'élection, plus de Conclave.	No more elections, no more Conclaves.
+Tu portes son bicorne : toute la table le verra.	You wear his bicorne: the whole table will see it.
+Tu es Chef à vie : plus d'élection, plus de Conclave.	You are Chief for life: no more elections, no more Conclaves.
+Ta place de Chef est vendue.	Your Chief's seat is sold.
+Ton parachute doré, {0} pièces, est dans ta bourse.	Your golden parachute, {0} coins, is in your purse.
+Tu es Chef à vie.	You are Chief for life.
+Personne ne peut plus acheter ta place.	No one can buy your seat anymore.
+Napoléon a vendu son bicorne : il y a un Chef à vie.	Napoleon sold his bicorne: there is a Chief for life.
+Plus rien à acheter ici de toute la partie.	Nothing left to buy here for the whole game.
+Choisis une porte et une somme.	Choose a door and an amount.
+L'enveloppe part tout de suite.	The envelope leaves right away.
+La table saura qui a reçu combien, jamais de qui.	The table will know who received how much, never from whom.
+Une enveloppe a glissé sous ta porte : {0} pièces.	An envelope slid under your door: {0} coins.
+Tu ne sais pas de qui.	You don't know from whom.
+Ton enveloppe est sous la porte {0}, chez {1} : {2} pièces.	Your envelope is under door {0}, {1}'s: {2} coins.
+Personne ne saura qu'elle vient de toi.	No one will know it came from you.
+Il faut au moins {0} pièces pour une enveloppe.	It takes at least {0} coins to fill an envelope.
+Tu en as {0}.	You have {0}.

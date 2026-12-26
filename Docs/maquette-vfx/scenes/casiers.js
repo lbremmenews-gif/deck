@@ -40,7 +40,7 @@ window.SCENES.casiers = S => {
     P.vignette(x, 0.26, 900, 600, 760, 1350, '10,40,50');
   });
   // le néon grésille : deux fois, puis il tient
-  const neon = S.piece('neon', -100, 150, 1300, 930, (x, r) => { x.filter = 'blur(40px)'; P.poly(x, [[552, 214], [868, 214], [1150, 1100], [-90, 1100]], 'rgba(200,255,230,0.14)'); x.filter = 'none'; P.halo(x, 710, 214, 230, '210,255,235', 0.5, 0.4); }, { brut: 1 });
+  const neon = S.piece('neon', -100, 90, 1300, 990, (x, r) => { x.filter = 'blur(40px)'; P.poly(x, [[552, 214], [868, 214], [1150, 1100], [-90, 1100]], 'rgba(200,255,230,0.14)'); x.filter = 'none'; P.halo(x, 710, 214, 230, '210,255,235', 0.5, 0.4); }, { brut: 1 });
   S.calque({ frames: [neon, '', neon, '', neon], durees: [4.6, 0.07, 0.1, 0.05, 2.2], sons: ['', 'neon', '', '', ''], volume: 0.12 });
   // un casier ouvert de chaque côté : la porte bat, dedans on voit ce qu'il y a
   const env = S.piece('casier_enveloppe', 130, 610, 160, 190, (x, r) => { S.box(x, r, 140, 620, 240, 780, '#1d1a23', 4); K.shape(x, r, [[154, 680], [226, 672], [230, 730], [158, 736]], C.CREAM, 3); K.line(x, r, [[158, 682], [192, 706], [226, 676]], 1.8, C.INK, 0.2); K.blob(x, r, 192, 706, 7, 7, C.RED, 2);

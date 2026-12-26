@@ -143,8 +143,9 @@ namespace Deck.UI
                 TextMeshProUGUI tx = Txt(paper, KeepTogether(says), small ? 21 : 26, UiKit.Ink, false, TextAlignmentOptions.Top);
                 tx.textWrappingMode = TextWrappingModes.Normal;
                 tx.lineSpacing = small ? 4f : 12f;
+                float even = Mathf.Min(inner, EvenText(tx, KeepTogether(says), small ? 21f : 26f, inner, th) + 6f);   // des lignes égales : jamais un mot seul au bout
                 tx.enableAutoSizing = true; tx.fontSizeMin = 15; tx.fontSizeMax = small ? 21 : 26;
-                Local(tx.rectTransform, 0, ty + th * 0.5f, inner, th);
+                Local(tx.rectTransform, 0, ty + th * 0.5f, even, th);
                 tx.ForceMeshUpdate();
                 DebugTileText = Mathf.Min(DebugTileText, tx.fontSize);
             }

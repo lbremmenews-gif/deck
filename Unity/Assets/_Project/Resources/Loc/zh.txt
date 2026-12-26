@@ -7899,3 +7899,35 @@ Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le pr
 Les chats sont partis. Un seul est resté, sur une carte de chacun.	猫都走了。只有一只留下，在每人的一张牌上。
 Les chats sont partis. Un seul est resté, sur une de tes cartes.	猫都走了。只有一只留下，在你的一张牌上。
 Les chats sont partis.	猫都走了。
+Signe, et tu deviens le possédé.	签下，你就成为附身者。
+L'ancien possédé est délivré et reçoit {0} pièces.	原来的附身者解脱，并获得{0}枚金币。
+La table saura qu'un pacte est signé, jamais par qui.	全桌会知道有人签了契约，但永远不知道是谁。
+Melchisedec est en toi : tu es le possédé.	Melchisedec在你体内：你就是附身者。
+Ta place est vendue : Melchisedec est sorti de toi.	你的位置卖掉了：Melchisedec已离开你。
+Ta part, {0} pièces, est dans ta bourse.	你的那份，{0}枚金币，已在钱袋里。
+C'est ta place qu'il vend, {0} pièces.	他卖的是你的位置：{0}枚金币。
+Si quelqu'un l'achète, Melchisedec sort de toi.	若有人买下，Melchisedec就离开你。
+Si quelqu'un l'achète, il devient Chef à vie.	谁买下，谁就成为终身首领。
+Tu touches alors {0} pièces.	那时你得到{0}枚金币。
+Quelqu'un a déjà signé à ce passage.	这次已经有人签了。
+Un seul contrat à la fois : reviens au prochain hôtel.	一次只有一份合同：下家旅馆再来。
+Paie {0} pièces : tu es Chef jusqu'à la fin de la partie.	付{0}枚金币：你就是首领，直到本局结束。
+Plus d'élection, plus de Conclave.	不再有选举，也不再有秘密会议。
+Tu portes son bicorne : toute la table le verra.	你戴着他的双角帽：全桌都会看到。
+Tu es Chef à vie : plus d'élection, plus de Conclave.	你是终身首领：不再有选举，也不再有秘密会议。
+Ta place de Chef est vendue.	你的首领之位卖掉了。
+Ton parachute doré, {0} pièces, est dans ta bourse.	你的遣散费，{0}枚金币，已在钱袋里。
+Tu es Chef à vie.	你是终身首领。
+Personne ne peut plus acheter ta place.	再没人能买走你的位置。
+Napoléon a vendu son bicorne : il y a un Chef à vie.	拿破仑卖掉了双角帽：已经有了终身首领。
+Plus rien à acheter ici de toute la partie.	本局这里再没有可买的东西。
+Choisis une porte et une somme.	选择一扇门和一个金额。
+L'enveloppe part tout de suite.	信封立即送出。
+La table saura qui a reçu combien, jamais de qui.	全桌会知道谁收到多少，但永远不知道是谁送的。
+Une enveloppe a glissé sous ta porte : {0} pièces.	有个信封塞进了你的门缝：{0}枚金币。
+Tu ne sais pas de qui.	你不知道是谁送的。
+Ton enveloppe est sous la porte {0}, chez {1} : {2} pièces.	你的信封在{0}号门下，{1}那里：{2}枚金币。
+Personne ne saura qu'elle vient de toi.	没人会知道是你送的。
+Tu repars : plus d'enveloppe à ce passage.	你离开了：这次不能再送信封。
+Il faut au moins {0} pièces pour une enveloppe.	装满一个信封至少要{0}枚金币。
+Tu en as {0}.	你有{0}枚。
