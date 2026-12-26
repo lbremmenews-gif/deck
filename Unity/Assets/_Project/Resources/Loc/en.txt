@@ -8446,9 +8446,9 @@ La colle s'arrache d'un coup.	The glue comes off in one go.
 La clé de {0} dormait chez {1}.	The key for {0} was sleeping in the tub of {1}.
 La clé de {0} dormait chez {1} et chez {2}.	The key for {0} was sleeping in the tubs of {1} and {2}.
 Le Passager en Trop	One Passenger Too Many
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	A thing that jumps at faces came out of the breakfast egg. At the green screen, one player can see it and warns the others. Corner Salem the cat, then all get back to the shuttle with him.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Click a spot on the ship to go there. Walk over Salem to grab him, and over a friend to pull the thing off. Right-click to show a spot to the whole table.
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	You always see the thing. It never touches you, and it goes wherever you shout.
+Attrapez Salem le chat et ramenez-le à la navette.	Catch Salem the cat and bring him back to the shuttle.
+Clique où tu veux aller.	Click where you want to go.
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	The thing will never hug you. Pretend to run, and let Salem slip away.
 Une carte de chacun ne quitte plus sa main.	Each player keeps one card in hand for good.
 Aucun câlin	No hugs
 {0} câlins	{0} hugs
@@ -8458,36 +8458,29 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Sa
 Il ne dit pas merci. Il ronronne.	He doesn't say thank you. He purrs.
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}: "{1}" will stay in hand from one turn to the next.
 Veilleuse : reste en main d'un tour à l'autre.	Watchful: stays in hand from one turn to the next.
-{0} rentre à pied. Dans l'espace, c'est long.	{0} walks home. In space, that takes a while.
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem is safe, but you didn't all make it aboard. He pays for the taxi home: {0} coins each.
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0} carried him to the shuttle. Salem is purring.
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	The shuttle leaves without Salem. There was a cash box on board: {0} coins each.
 Resté là-haut	Still up there
 Il vous regarde partir. Il s'en souviendra.	He watches you leave. He will remember this.
 La chose	The thing
 Au visage, et sans demander.	Right in the face, without asking.
-C'est pour le taxi.	It's for the taxi.
 La caisse de bord.	The ship's cash box.
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	The shuttle leaves without you. The thing is very affectionate: each player loses {0} HP.
 Demain, pas d'œuf au petit déjeuner.	Tomorrow, no eggs for breakfast.
-BLOQUE ICI !	BLOCK HERE!
-SALEM EST LÀ !	SALEM'S HERE!
 DÉCOLLAGE	LIFTOFF
-PRESQUE TOUS À BORD	ALMOST ALL ABOARD
+SALEM RESTE LÀ-HAUT	SALEM STAYS UP THERE
 LA NAVETTE EST PARTIE	THE SHUTTLE IS GONE
 Salem est à bord. Il a déjà pris votre place.	Salem is on board. He already took your seat.
-Il en manque toujours un. C'est souvent Salem.	There's always one missing. It's usually Salem.
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	You held him in your arms. He didn't like it.
 Dans l'espace, personne ne vous entend miauler.	In space, no one can hear you meow.
 CÂLIN !	HUG!
 IL A FILÉ !	HE GOT AWAY!
 ATTRAPÉ !	GOT HIM!
 SALEM EST À BORD !	SALEM IS ON BOARD!
 Tu ne vois plus rien. Un ami doit te toucher.	You can't see a thing. A friend has to touch you.
-Tu es à bord. On attend les autres.	You're on board. We're waiting for the others.
-Salem est à bord : rentre à la navette !	Salem is on board: get back to the shuttle!
 Tu tiens Salem : à la navette, vite !	You've got Salem: to the shuttle, quick!
-Reste là : sans toi, personne ne voit la chose.	Stay here: without you, nobody can see the thing.
-Salem fuit : il faut boucher toutes ses issues.	Salem runs away: block all his exits.
-DÉPART : {0}	LEAVING: {0}
+Un ami tient Salem : attire la chose ailleurs !	A friend has Salem: lure the thing away!
+Salem file ? Arrivez des deux côtés à la fois !	Salem runs away? Come from both sides at once!
 Le Casse-Tête	The Brain Teaser
 Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	A trapped door is winking at you: shout which one. Everyone sees their own: the one nobody mentions is the right door. Get through four rooms, and beware of doors that lie.
 Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Click a door to go to it. Grab your boot and drop it on a door: a trap shows itself at once. Right-click a door: shout that it is trapped.

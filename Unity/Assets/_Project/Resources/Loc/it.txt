@@ -7280,9 +7280,9 @@ La colle s'arrache d'un coup.	La colla si strappa in un colpo.
 La clé de {0} dormait chez {1}.	La chiave di {0} dormiva nella vasca di {1}.
 La clé de {0} dormait chez {1} et chez {2}.	La chiave di {0} dormiva nelle vasche di {1} e di {2}.
 Le Passager en Trop	Un Passeggero di Troppo
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Dall'uovo della colazione è uscita una cosa che salta in faccia. Davanti allo schermo verde, un giocatore la vede e avvisa gli altri. Mettete all'angolo il gatto Salem, poi tornate tutti alla navetta con lui.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Clicca un punto della nave e ci vai. Passa su Salem per prenderlo, e su un amico per staccargli la cosa. Clic destro: mostri un punto a tutto il tavolo.
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	Tu vedi sempre la cosa. Non ti tocca mai, e va dove gridi tu.
+Attrapez Salem le chat et ramenez-le à la navette.	Acchiappate il gatto Salem e riportatelo alla navetta.
+Clique où tu veux aller.	Clicca dove vuoi andare.
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	La cosa non abbraccerà mai te. Fingi di correre, e lascia scappare Salem.
 Une carte de chacun ne quitte plus sa main.	Una carta di ognuno non lascia più la mano.
 Aucun câlin	Nessun abbraccio
 {0} câlins	{0} abbracci
@@ -7292,36 +7292,29 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Sa
 Il ne dit pas merci. Il ronronne.	Non dice grazie. Fa le fusa.
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}: «{1}» resterà in mano da un turno all'altro.
 Veilleuse : reste en main d'un tour à l'autre.	Nottambula: resta in mano da un turno all'altro.
-{0} rentre à pied. Dans l'espace, c'est long.	{0} torna a piedi. Nello spazio, ci vuole un bel po'.
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem è salvo, ma non siete tutti a bordo. Paga il taxi del ritorno: {0} monete a testa.
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0} lo ha portato fino alla navetta. Salem fa le fusa.
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	La navetta parte senza Salem. C'era una cassa a bordo: {0} monete a testa.
 Resté là-haut	Rimasto lassù
 Il vous regarde partir. Il s'en souviendra.	Vi guarda partire. Se ne ricorderà.
 La chose	La cosa
 Au visage, et sans demander.	Dritto in faccia, e senza chiedere.
-C'est pour le taxi.	È per il taxi.
 La caisse de bord.	La cassa di bordo.
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	La navetta parte senza di voi. La cosa è molto affettuosa: ognuno perde {0} PV.
 Demain, pas d'œuf au petit déjeuner.	Domani, niente uova a colazione.
-BLOQUE ICI !	BLOCCA QUI!
-SALEM EST LÀ !	SALEM È QUI!
 DÉCOLLAGE	DECOLLO
-PRESQUE TOUS À BORD	QUASI TUTTI A BORDO
+SALEM RESTE LÀ-HAUT	SALEM RESTA LASSÙ
 LA NAVETTE EST PARTIE	LA NAVETTA È PARTITA
 Salem est à bord. Il a déjà pris votre place.	Salem è a bordo. Ha già preso il vostro posto.
-Il en manque toujours un. C'est souvent Salem.	Ne manca sempre uno. Di solito è Salem.
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	L'avete tenuto in braccio. Non gli è piaciuto.
 Dans l'espace, personne ne vous entend miauler.	Nello spazio, nessuno vi sente miagolare.
 CÂLIN !	ABBRACCIO!
 IL A FILÉ !	È SCAPPATO!
 ATTRAPÉ !	PRESO!
 SALEM EST À BORD !	SALEM È A BORDO!
 Tu ne vois plus rien. Un ami doit te toucher.	Non vedi più niente. Un amico deve toccarti.
-Tu es à bord. On attend les autres.	Sei a bordo. Aspettiamo gli altri.
-Salem est à bord : rentre à la navette !	Salem è a bordo: torna alla navetta!
 Tu tiens Salem : à la navette, vite !	Hai Salem: alla navetta, presto!
-Reste là : sans toi, personne ne voit la chose.	Resta qui: senza di te, nessuno vede la cosa.
-Salem fuit : il faut boucher toutes ses issues.	Salem scappa: bisogna chiudergli tutte le uscite.
-DÉPART : {0}	PARTENZA: {0}
+Un ami tient Salem : attire la chose ailleurs !	Un amico ha Salem: attira la cosa altrove!
+Salem file ? Arrivez des deux côtés à la fois !	Salem scappa? Arrivate dai due lati insieme!
 Le Casse-Tête	Il Rompicapo
 Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Una porta con una trappola ti fa l'occhiolino: grida quale. Ognuno vede la sua: quella che nessuno nomina è quella giusta. Superate quattro stanze, e attenti alle porte che mentono.
 Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Clicca una porta per andarci. Prendi il tuo stivale e lascialo su una porta: se c'è una trappola, si vede subito. Clic destro su una porta: gridare che ha una trappola.

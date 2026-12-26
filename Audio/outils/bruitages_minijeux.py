@@ -291,11 +291,6 @@ _tole = lambda k, g=1.0: env(filtre(bruit(0.2, 1200 + k), 300, 5200) * decay(0.2
 S['mini_passager_oeuf'] = pose(1.9, [(d, env(filtre(bruit(0.06, 1100 + k), 1100, 8800) * decay(0.06, 0.009)) + 0.4 * ton(1500 + 330 * k, 0.06, 0.008), 0.75) for k, d in enumerate((0.0, 0.17, 0.29))]
                                   + [(0.42, env(filtre(glisse(160, 330, 0.4, (1, 0.7, 0.5)) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 15 * t(0.4)))) + 0.7 * bruit(0.4, 1105), 180, 2400), 0.05, 0.1), 0.5)]
                                   + [(0.98 + 0.13 * k, gorge(0.11, [[0, 760 + 90 * (k % 2)], [1, 610]], [[0, 700], [1, 520]], [[0, 1900], [1, 1500]], 1110 + k, 0.2), 0.42 - 0.05 * k) for k in range(5)])
-# le bip : deux notes très courtes, et la coque qui répond
-_b = env(ton(1244, 0.085, None, (1, 0.12)), 0.004, 0.05); _b2 = env(ton(1864, 0.05, None, (1, 0.1)), 0.003, 0.035)
-S['mini_passager_bip'] = pose(0.85, [(0.0, _b, 0.9), (0.055, _b2, 0.35)] + [(0.13 * k, filtre(_b, 500, 1700), 0.3 * 0.5 ** k) for k in range(1, 5)] + [(0.0, env(glisse(82, 60, 0.12) * decay(0.12, 0.05)), 0.4)])
-# l'écran s'allume : un ronflement, un sifflement, un clic
-S['mini_passager_ecran'] = pose(0.9, [(0.0, env(filtre(bruit(0.04, 1120), 900, 7000) * decay(0.04, 0.008)), 0.8), (0.02, env(ton(100, 0.8, 0.4, (1, 0.7, 0.5, 0.35, 0.2)), 0.02, 0.3), 0.3), (0.04, env(glisse(3100, 5200, 0.5) * decay(0.5, 0.2), 0.05, 0.2), 0.1), (0.1, _b, 0.35)])
 # un pas dans le couloir : la semelle, la grille
 S['mini_passager_pas'] = pose(0.3, [(0.0, env(glisse(170, 82, 0.09) * decay(0.09, 0.025)), 0.9), (0.0, _tole(1, 0.7), 0.35)])
 # Salem : il s'en va, il crache, il se laisse prendre, il file entre les pattes, il ronronne

@@ -7274,9 +7274,9 @@ La colle s'arrache d'un coup.	胶水只能一把撕下来。
 La clé de {0} dormait chez {1}.	{0}的钥匙一直睡在{1}的浴缸里。
 La clé de {0} dormait chez {1} et chez {2}.	{0}的钥匙一直睡在{1}和{2}的浴缸里。
 Le Passager en Trop	多出来的乘客
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	早餐的蛋里钻出了一个会扑脸的东西。站在绿色屏幕前的玩家看得见它，要提醒其他人。把黑猫塞勒姆堵住，然后带着他一起回到飞船。
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	点击飞船上的一个地方，你就会走过去。从塞勒姆身上走过就能抱起他，从朋友身上走过就能扯下那东西。右键：给全桌指出一个地方。
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	你一直都能看见那东西。它从不碰你，而且你往哪里喊，它就往哪里去。
+Attrapez Salem le chat et ramenez-le à la navette.	抓住黑猫塞勒姆，把他带回飞船。
+Clique où tu veux aller.	想去哪里，就点哪里。
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	那东西永远不会抱你。假装在跑，让塞勒姆溜掉。
 Une carte de chacun ne quitte plus sa main.	每人有一张牌从此不再离开手牌。
 Aucun câlin	没有拥抱
 {0} câlins	{0}次拥抱
@@ -7286,36 +7286,29 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	�
 Il ne dit pas merci. Il ronronne.	他没说谢谢。他在打呼噜。
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}：“{1}”回合结束后仍会留在手中。
 Veilleuse : reste en main d'un tour à l'autre.	长明：回合结束后仍留在手中。
-{0} rentre à pied. Dans l'espace, c'est long.	{0}走路回家。在太空里，这要走很久。
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	塞勒姆得救了，但没有全员上船。他付了回程的出租车钱：每人{0}枚金币。
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0}把他抱上了飞船。塞勒姆在打呼噜。
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	飞船没带上塞勒姆就走了。船上有个钱箱：每人{0}枚金币。
 Resté là-haut	还留在上面
 Il vous regarde partir. Il s'en souviendra.	他看着你们离开。他会记住的。
 La chose	那个东西
 Au visage, et sans demander.	直接扑到脸上，问都不问。
-C'est pour le taxi.	这是出租车钱。
 La caisse de bord.	船上的钱箱。
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	飞船没等你们就走了。那东西非常黏人：每人失去{0}点生命。
 Demain, pas d'œuf au petit déjeuner.	明天早餐不吃蛋了。
-BLOQUE ICI !	堵住这里！
-SALEM EST LÀ !	塞勒姆在这！
 DÉCOLLAGE	起飞
-PRESQUE TOUS À BORD	只差一点
+SALEM RESTE LÀ-HAUT	塞勒姆留在上面了
 LA NAVETTE EST PARTIE	飞船已经走了
 Salem est à bord. Il a déjà pris votre place.	塞勒姆上船了。他已经占了你们的座位。
-Il en manque toujours un. C'est souvent Salem.	总是少一个。多半是塞勒姆。
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	你们把他抱在怀里了。他不喜欢这样。
 Dans l'espace, personne ne vous entend miauler.	在太空里，没有谁听得见你们喵喵叫。
 CÂLIN !	抱抱！
 IL A FILÉ !	他跑了！
 ATTRAPÉ !	抓到了！
 SALEM EST À BORD !	塞勒姆上船了！
 Tu ne vois plus rien. Un ami doit te toucher.	你什么都看不见了。得有朋友来碰你一下。
-Tu es à bord. On attend les autres.	你已经上船了。等等其他人。
-Salem est à bord : rentre à la navette !	塞勒姆上船了：快回飞船！
 Tu tiens Salem : à la navette, vite !	你抱着塞勒姆：快去飞船！
-Reste là : sans toi, personne ne voit la chose.	留在这里：没有你，谁都看不见那东西。
-Salem fuit : il faut boucher toutes ses issues.	塞勒姆会逃跑：要把他的出路全都堵住。
-DÉPART : {0}	出发：{0}
+Un ami tient Salem : attire la chose ailleurs !	朋友抱着塞勒姆：把那东西引到别处去！
+Salem file ? Arrivez des deux côtés à la fois !	塞勒姆跑了？从两边一起包抄！
 Le Casse-Tête	烧脑盒子
 Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	一扇有陷阱的门在对你眨眼：喊出是哪一扇。每人只看得见自己的那扇：没人提到的门才是对的。通过四个房间，小心会说谎的门。
 Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	点击一扇门，走到它前面。拿起你的靴子，在一扇门上松开：有陷阱会立刻现形。右键点击一扇门：喊出它有陷阱。

@@ -7282,9 +7282,9 @@ La colle s'arrache d'un coup.	El pegamento se arranca de un tirón.
 La clé de {0} dormait chez {1}.	La llave de {0} dormía en la bañera de {1}.
 La clé de {0} dormait chez {1} et chez {2}.	La llave de {0} dormía en las bañeras de {1} y de {2}.
 Le Passager en Trop	Un Pasajero de Más
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Del huevo del desayuno ha salido una cosa que salta a la cara. Ante la pantalla verde, un jugador la ve y avisa a los demás. Acorralad al gato Salem y volved todos a la lanzadera con él.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Haz clic en un punto de la nave y vas allí. Pasa sobre Salem para llevártelo, y sobre un amigo para despegarle la cosa. Clic derecho: muestras un punto a toda la mesa.
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	Tú siempre ves la cosa. Nunca te toca, y va adonde tú gritas.
+Attrapez Salem le chat et ramenez-le à la navette.	Atrapad al gato Salem y llevadlo a la lanzadera.
+Clique où tu veux aller.	Haz clic adonde quieras ir.
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	A ti la cosa nunca te abrazará. Finge que corres y deja escapar a Salem.
 Une carte de chacun ne quitte plus sa main.	Una carta de cada uno ya no deja su mano.
 Aucun câlin	Ningún abrazo
 {0} câlins	{0} abrazos
@@ -7294,36 +7294,29 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Sa
 Il ne dit pas merci. Il ronronne.	No da las gracias. Ronronea.
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}: «{1}» se quedará en la mano de un turno a otro.
 Veilleuse : reste en main d'un tour à l'autre.	Trasnochadora: se queda en la mano de un turno a otro.
-{0} rentre à pied. Dans l'espace, c'est long.	{0} vuelve a pie. En el espacio, eso va para largo.
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem está a salvo, pero no estáis todos a bordo. Paga el taxi de vuelta: {0} monedas para cada uno.
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0} lo ha llevado hasta la lanzadera. Salem ronronea.
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	La lanzadera se va sin Salem. Había una caja a bordo: {0} monedas para cada uno.
 Resté là-haut	Se quedó allí arriba
 Il vous regarde partir. Il s'en souviendra.	Os mira marcharos. Se acordará.
 La chose	La cosa
 Au visage, et sans demander.	En plena cara, y sin preguntar.
-C'est pour le taxi.	Es para el taxi.
 La caisse de bord.	La caja de a bordo.
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	La lanzadera se va sin vosotros. La cosa es muy cariñosa: cada uno pierde {0} PV.
 Demain, pas d'œuf au petit déjeuner.	Mañana, nada de huevos para desayunar.
-BLOQUE ICI !	¡BLOQUEA AQUÍ!
-SALEM EST LÀ !	¡SALEM ESTÁ AQUÍ!
 DÉCOLLAGE	DESPEGUE
-PRESQUE TOUS À BORD	CASI TODOS A BORDO
+SALEM RESTE LÀ-HAUT	SALEM SE QUEDA ARRIBA
 LA NAVETTE EST PARTIE	LA LANZADERA SE HA IDO
 Salem est à bord. Il a déjà pris votre place.	Salem está a bordo. Ya os ha quitado el sitio.
-Il en manque toujours un. C'est souvent Salem.	Siempre falta uno. Suele ser Salem.
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	Lo habéis tenido en brazos. No le ha gustado.
 Dans l'espace, personne ne vous entend miauler.	En el espacio, nadie os oye maullar.
 CÂLIN !	¡ABRAZO!
 IL A FILÉ !	¡SE ESCAPÓ!
 ATTRAPÉ !	¡ATRAPADO!
 SALEM EST À BORD !	¡SALEM ESTÁ A BORDO!
 Tu ne vois plus rien. Un ami doit te toucher.	Ya no ves nada. Un amigo tiene que tocarte.
-Tu es à bord. On attend les autres.	Estás a bordo. Esperamos a los demás.
-Salem est à bord : rentre à la navette !	Salem está a bordo: ¡vuelve a la lanzadera!
 Tu tiens Salem : à la navette, vite !	Tienes a Salem: ¡a la lanzadera, rápido!
-Reste là : sans toi, personne ne voit la chose.	Quédate aquí: sin ti, nadie ve la cosa.
-Salem fuit : il faut boucher toutes ses issues.	Salem huye: hay que cerrarle todas las salidas.
-DÉPART : {0}	SALIDA: {0}
+Un ami tient Salem : attire la chose ailleurs !	Un amigo tiene a Salem: ¡atrae la cosa a otra parte!
+Salem file ? Arrivez des deux côtés à la fois !	¿Salem se escapa? ¡Llegad por los dos lados a la vez!
 Le Casse-Tête	El Rompecabezas
 Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Una puerta con trampa te guiña el ojo: grita cuál es. Cada uno ve la suya: la que nadie nombra es la buena. Pasad cuatro salas, y cuidado con las puertas que mienten.
 Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Haz clic en una puerta para ir a ella. Toma tu bota y suéltala sobre una puerta: si hay una trampa, se ve enseguida. Clic derecho en una puerta: gritar que tiene trampa.
