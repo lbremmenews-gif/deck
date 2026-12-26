@@ -7079,9 +7079,9 @@ Le possédé n'est pas celui qui a {0}.	Il posseduto non è chi ha {0}.
 Le possédé est l'un des deux qui ont {0}.	Il posseduto è uno dei due che hanno {0}.
 La Porte des Étables	La Porta delle Stalle
 PORTE DES ÉT··LES	PORTA DELLE ST·LLE
-Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Uno solo ha la tavoletta: descrive il segno, o lo disegna nell'acqua. Gli altri lo cercano sull'anello e lo spingono in cima. Con tutto l'indirizzo, la porta si apre.
-Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	Con la tavoletta, tieni premuto il clic per disegnare. Senza, tieni premuto il clic su un segno per spingerlo. Clic destro: gridare «No!» con la tavoletta, «Ripeti!» senza.
-Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Tu vedi sempre la tavoletta. Descrivi un altro segno, o spingi quello che gli somiglia.
+L'un de vous dessine le signe, les autres le trouvent.	Uno di voi disegna il segno, gli altri lo trovano.
+Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.	Se hai la tavoletta: tieni premuto il clic e disegna nell'acqua. Altrimenti, clicca lo stesso segno sull'anello.
+Toi, tu vois toujours la tablette. Dessine de travers, ou clique le signe qui lui ressemble.	Tu vedi sempre la tavoletta. Disegnalo storto, o clicca il segno che gli somiglia.
 Une carte venue d'ailleurs, chacun.	Una carta venuta da altrove, a testa.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	La porta si apre. Dall'altra parte c'è una stalla, con un disco volante parcheggiato dentro.
 De l'autre côté	Dall'altra parte
@@ -7100,7 +7100,6 @@ La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	La porta er
 La porte était fermée de l'autre côté.	La porta era chiusa dall'altra parte.
 Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
 NON !	NO!
-RÉPÈTE !	RIPETI!
 MAUVAISE ADRESSE	INDIRIZZO SBAGLIATO
 PORTE FERMÉE	PORTA CHIUSA
 Vous sortez par une machine à laver. Tout est propre.	Uscite da una lavatrice. È tutto pulito.
@@ -7114,12 +7113,21 @@ Dessine ici	Disegna qui
 C'ÉTAIT	ERA
 PRÊT DU MUSÉE	PRESTITO DEL MUSEO
 À rendre avant 1923	Da restituire entro il 1923
-À TOI LA TABLETTE	HAI LA TAVOLETTA
-{0} A LA TABLETTE	{0} HA LA TAVOLETTA
+À TOI DE DESSINER	TOCCA A TE DISEGNARE
+{0} dessine…	{0} sta disegnando…
+C'ÉTAIT CELUI-LÀ	ERA QUESTO
+Compare avec ton dessin.	Confrontalo col tuo disegno.
+Compare avec son dessin.	Confrontalo col disegno.
+Le pire dessin	Il peggior disegno
+Un signe raté avec sa tablette.	Un segno mancato con la sua tavoletta.
+{0} signes ratés avec sa tablette.	{0} segni mancati con la sua tavoletta.
+L'œil le moins sûr	L'occhio meno affidabile
+{0} fois sur le mauvais signe.	{0} volte sul segno sbagliato.
+{0} DESSINE	DISEGNA {0}
 LE RAT A LA TABLETTE	IL RATTO HA LA TAVOLETTA
 LE SERPENT A LA TABLETTE	IL SERPENTE HA LA TAVOLETTA
-Décris-le, ou dessine-le dans l'eau.	Descrivilo, o disegnalo nell'acqua.
-Écoute, et tourne l'anneau.	Ascolta, e gira l'anello.
+Garde le clic, dans l'eau.	Tieni premuto il clic, nell'acqua.
+Clique le même signe.	Clicca lo stesso segno.
 TOI, TU VOIS	TU LO VEDI
 ENGAGÉ !	AGGANCIATO!
 RATÉ !	SBAGLIATO!

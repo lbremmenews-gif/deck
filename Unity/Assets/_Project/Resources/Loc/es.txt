@@ -7081,9 +7081,9 @@ Le possédé n'est pas celui qui a {0}.	El poseído no es quien ha {0}.
 Le possédé est l'un des deux qui ont {0}.	El poseído es uno de los dos que han {0}.
 La Porte des Étables	La Puerta de los Establos
 PORTE DES ÉT··LES	PUERTA DE L·S EST····S
-Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Solo uno tiene la tablilla: describe el signo, o lo dibuja en el agua. Los demás lo buscan en el anillo y lo empujan arriba. Con toda la dirección, la puerta se abre.
-Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	Con la tablilla, mantén el clic para dibujar. Sin ella, mantén el clic en un signo para empujarlo. Clic derecho: gritar «¡No!» con la tablilla, «¡Repite!» sin ella.
-Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Tú siempre ves la tablilla. Describe otro signo, o empuja el que se le parece.
+L'un de vous dessine le signe, les autres le trouvent.	Uno de vosotros dibuja el signo, los demás lo encuentran.
+Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.	Si tienes la tablilla: mantén el clic y dibuja en el agua. Si no, haz clic en el mismo signo del anillo.
+Toi, tu vois toujours la tablette. Dessine de travers, ou clique le signe qui lui ressemble.	Tú siempre ves la tablilla. Dibújalo torcido, o haz clic en el signo que se le parece.
 Une carte venue d'ailleurs, chacun.	Una carta de otro mundo cada uno.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	La puerta se abre. Al otro lado hay un establo, y dentro, un platillo aparcado.
 De l'autre côté	Al otro lado
@@ -7102,7 +7102,6 @@ La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	La puerta e
 La porte était fermée de l'autre côté.	La puerta estaba cerrada por el otro lado.
 Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
 NON !	¡NO!
-RÉPÈTE !	¡REPITE!
 MAUVAISE ADRESSE	DIRECCIÓN EQUIVOCADA
 PORTE FERMÉE	PUERTA CERRADA
 Vous sortez par une machine à laver. Tout est propre.	Salís por una lavadora. Todo está limpio.
@@ -7116,12 +7115,21 @@ Dessine ici	Dibuja aquí
 C'ÉTAIT	ERA
 PRÊT DU MUSÉE	PRÉSTAMO DEL MUSEO
 À rendre avant 1923	Devolver antes de 1923
-À TOI LA TABLETTE	TIENES LA TABLILLA
-{0} A LA TABLETTE	{0} TIENE LA TABLILLA
+À TOI DE DESSINER	TE TOCA DIBUJAR
+{0} dessine…	{0} está dibujando…
+C'ÉTAIT CELUI-LÀ	ERA ESTE
+Compare avec ton dessin.	Compáralo con tu dibujo.
+Compare avec son dessin.	Compáralo con el dibujo.
+Le pire dessin	El peor dibujo
+Un signe raté avec sa tablette.	Un signo fallado con su tablilla.
+{0} signes ratés avec sa tablette.	{0} signos fallados con su tablilla.
+L'œil le moins sûr	El ojo menos fiable
+{0} fois sur le mauvais signe.	{0} veces en el signo equivocado.
+{0} DESSINE	DIBUJA {0}
 LE RAT A LA TABLETTE	LA RATA TIENE LA TABLILLA
 LE SERPENT A LA TABLETTE	LA SERPIENTE TIENE LA TABLILLA
-Décris-le, ou dessine-le dans l'eau.	Descríbelo, o dibújalo en el agua.
-Écoute, et tourne l'anneau.	Escucha, y gira el anillo.
+Garde le clic, dans l'eau.	Mantén el clic, en el agua.
+Clique le même signe.	Haz clic en el mismo signo.
 TOI, TU VOIS	TÚ LO VES
 ENGAGÉ !	¡FIJADO!
 RATÉ !	¡MAL!

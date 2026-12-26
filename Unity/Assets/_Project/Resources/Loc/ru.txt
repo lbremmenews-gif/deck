@@ -7105,9 +7105,9 @@ Le possédé n'est pas celui qui a {0}.	Одержимый — не тот, кт
 Le possédé est l'un des deux qui ont {0}.	Одержимый — один из двоих, кто {0}.
 La Porte des Étables	Звериные врата
 PORTE DES ÉT··LES	ЗВ···НЫЕ ВРАТА
-Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Табличка только у одного: он описывает знак или рисует его на воде. Остальные ищут знак на кольце и толкают его наверх. Весь адрес набран, и врата открываются.
-Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	С табличкой: удерживай кнопку, чтобы рисовать. Без неё: удерживай кнопку на знаке, чтобы толкать его. Правая кнопка: крикнуть «Нет!» с табличкой, «Повтори!» без неё.
-Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Ты всегда видишь табличку. Опиши другой знак или толкай тот, что на него похож.
+L'un de vous dessine le signe, les autres le trouvent.	Один рисует знак, остальные его находят.
+Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.	Табличка у тебя: удерживай кнопку и рисуй на воде. Если нет, нажми на такой же знак на кольце.
+Toi, tu vois toujours la tablette. Dessine de travers, ou clique le signe qui lui ressemble.	Ты всегда видишь табличку. Рисуй криво или нажимай на похожий знак.
 Une carte venue d'ailleurs, chacun.	Каждому по карте не из этих мест.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	Врата открываются. По ту сторону хлев, а в нём припаркована тарелка.
 De l'autre côté	По ту сторону
@@ -7126,7 +7126,6 @@ La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	Врата 
 La porte était fermée de l'autre côté.	Врата были закрыты с той стороны.
 Bong. Bong. Bong. Bong.	Бонг. Бонг. Бонг. Бонг.
 NON !	НЕТ!
-RÉPÈTE !	ПОВТОРИ!
 MAUVAISE ADRESSE	НЕ ТОТ АДРЕС
 PORTE FERMÉE	ВРАТА ЗАКРЫТЫ
 Vous sortez par une machine à laver. Tout est propre.	Вы вылезаете из стиральной машины. Всё чистое.
@@ -7140,12 +7139,21 @@ Dessine ici	Рисуй здесь
 C'ÉTAIT	ЭТО БЫЛ
 PRÊT DU MUSÉE	ИЗ МУЗЕЯ
 À rendre avant 1923	Вернуть до 1923 года
-À TOI LA TABLETTE	ТАБЛИЧКА У ТЕБЯ
-{0} A LA TABLETTE	ТАБЛИЧКА: {0}
+À TOI DE DESSINER	ТЫ РИСУЕШЬ
+{0} dessine…	Рисует {0}…
+C'ÉTAIT CELUI-LÀ	БЫЛ ВОТ ЭТОТ
+Compare avec ton dessin.	Сравни со своим рисунком.
+Compare avec son dessin.	Сравни с рисунком.
+Le pire dessin	Худший рисунок
+Un signe raté avec sa tablette.	Один промах со своей табличкой.
+{0} signes ratés avec sa tablette.	Промахов со своей табличкой: {0}.
+L'œil le moins sûr	Самый ненадёжный глаз
+{0} fois sur le mauvais signe.	Не тот знак, раз: {0}.
+{0} DESSINE	РИСУЕТ {0}
 LE RAT A LA TABLETTE	ТАБЛИЧКА: КРЫСА
 LE SERPENT A LA TABLETTE	ТАБЛИЧКА: ЗМЕЯ
-Décris-le, ou dessine-le dans l'eau.	Опиши его или нарисуй на воде.
-Écoute, et tourne l'anneau.	Слушай и крути кольцо.
+Garde le clic, dans l'eau.	Удерживай кнопку, на воде.
+Clique le même signe.	Нажми на такой же знак.
 TOI, TU VOIS	А ТЫ ВИДИШЬ
 ENGAGÉ !	ЕСТЬ!
 RATÉ !	МИМО!

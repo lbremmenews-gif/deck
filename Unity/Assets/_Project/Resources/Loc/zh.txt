@@ -7073,9 +7073,9 @@ Le possédé n'est pas celui qui a {0}.	附身者不是{0}的那个人。
 Le possédé est l'un des deux qui ont {0}.	附身者是{0}的两人之一。
 La Porte des Étables	牲际之门
 PORTE DES ÉT··LES	·际之门
-Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	只有一个人拿着石板：由他说出符号，或者画在水里。其他人在圆环上找到它，把它推到最上面。地址拼全，大门就会打开。
-Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	拿着石板：按住左键来画。没拿石板：按住左键推一个符号。点右键：拿着石板喊“不对！”，没拿喊“再说一遍！”。
-Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	你始终看得见石板。描述别的符号，或者去推那个长得像的。
+L'un de vous dessine le signe, les autres le trouvent.	一个人画出符号，其他人把它找出来。
+Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.	石板在你手里：按住左键，在水里画。不然，就点圆环上一样的符号。
+Toi, tu vois toujours la tablette. Dessine de travers, ou clique le signe qui lui ressemble.	你始终看得见石板。故意画歪，或者点那个长得像的符号。
 Une carte venue d'ailleurs, chacun.	每人一张来自别处的牌。
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	大门打开了。那一边是一间牲口棚，里面停着一架飞碟。
 De l'autre côté	门的那一边
@@ -7094,7 +7094,6 @@ La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	大门从�
 La porte était fermée de l'autre côté.	大门从那一边关上了。
 Bong. Bong. Bong. Bong.	咚。咚。咚。咚。
 NON !	不对！
-RÉPÈTE !	再说一遍！
 MAUVAISE ADRESSE	地址错了
 PORTE FERMÉE	大门紧闭
 Vous sortez par une machine à laver. Tout est propre.	你们从一台洗衣机里钻出来。一切都干干净净。
@@ -7108,12 +7107,21 @@ Dessine ici	在这里画
 C'ÉTAIT	本来是
 PRÊT DU MUSÉE	博物馆借出
 À rendre avant 1923	1923年前归还
-À TOI LA TABLETTE	石板在你手里
-{0} A LA TABLETTE	石板在{0}手里
+À TOI DE DESSINER	轮到你画
+{0} dessine…	{0}在画……
+C'ÉTAIT CELUI-LÀ	本来是这个
+Compare avec ton dessin.	跟你画的比一比。
+Compare avec son dessin.	跟画的比一比。
+Le pire dessin	最差的画
+Un signe raté avec sa tablette.	拿着石板时错了一个符号。
+{0} signes ratés avec sa tablette.	拿着石板时错了{0}个符号。
+L'œil le moins sûr	最靠不住的眼睛
+{0} fois sur le mauvais signe.	点错符号{0}次。
+{0} DESSINE	{0}在画
 LE RAT A LA TABLETTE	石板在老鼠手里
 LE SERPENT A LA TABLETTE	石板在蛇手里
-Décris-le, ou dessine-le dans l'eau.	说出来，或者画在水里。
-Écoute, et tourne l'anneau.	听着，转动圆环。
+Garde le clic, dans l'eau.	在水里按住左键。
+Clique le même signe.	点一样的符号。
 TOI, TU VOIS	你看得见
 ENGAGÉ !	锁定！
 RATÉ !	错了！

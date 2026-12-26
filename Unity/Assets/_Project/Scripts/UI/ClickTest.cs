@@ -1759,7 +1759,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée, une croix sur une porte et une botte dans une autre, la Maîtresse filmée, un nom crié et la caméra lancée, un fantôme trouvé dans la neige et tiré de la télé à plusieurs pattes, une poignée puis une pédale sur un tricycle, un morceau de carte crié à un ami, le mien joué, juste puis faux, un saut par-dessus une guirlande, un ruban tiré et une chute exprès, un clic sur un M, un W crié, puis un clic exprès sur un W), la fin et son compte rendu. Pour finir, au combat suivant, les chaises de la télé qui tombent sur les anges, et le tricycle qui passe sous leur nez.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis cliqué sur l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée, une croix sur une porte et une botte dans une autre, la Maîtresse filmée, un nom crié et la caméra lancée, un fantôme trouvé dans la neige et tiré de la télé à plusieurs pattes, une poignée puis une pédale sur un tricycle, un morceau de carte crié à un ami, le mien joué, juste puis faux, un saut par-dessus une guirlande, un ruban tiré et une chute exprès, un clic sur un M, un W crié, puis un clic exprès sur un W), la fin et son compte rendu. Pour finir, au combat suivant, les chaises de la télé qui tombent sur les anges, et le tricycle qui passe sous leur nez.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1781,7 +1781,7 @@ namespace Deck.UI
             for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
             art.AddRange(new[] { "pan", "carton", "fauteuil", "lampe", "cafe", "tarte", "buche", "disque", "chouette", "bague", "miroir", "double_rat", "double_crapaud", "double_hibou", "double_serpent", "double_poisson", "double_chien" }.Select(n => "mini_chambre_" + n)); art.Add("mini_rond");
             art.AddRange(new[] { "grange", "silo", "cabane", "meule", "vache_0", "puits", "epouvantails", "vache_1", "camion", "vache_2", "forme_1", "forme_2", "forme_3", "forme_4", "photo_0", "photo_1", "photo_2", "photo_3", "photo_4", "photo_5", "pince", "traces", "viseur", "appareil", "temoin", "rayon" }.Select(n => "mini_champ_" + n)); art.Add("mini_lueur");
-            art.AddRange(new[] { "cadre", "anneau", "eau", "onde", "socle", "chevron_0", "chevron_1", "machoire_0", "machoire_1", "case", "tablette", "tablette_dos", "vague", "etable", "lessive", "joint", "hublot", "iris", "iris_1", "iris_2", "bosse" }.Select(n => "mini_etables_" + n)); art.AddRange(Enumerable.Range(0, 41).Select(i => "mini_etables_signe_" + i));
+            art.AddRange(new[] { "cadre", "anneau", "eau", "onde", "socle", "chevron_0", "chevron_1", "machoire_0", "machoire_1", "case", "tablette", "tablette_dos", "vague", "etable", "lessive", "joint", "hublot", "iris", "iris_1", "iris_2", "bosse", "dessin", "loupe" }.Select(n => "mini_etables_" + n)); art.AddRange(Enumerable.Range(0, 41).Select(i => "mini_etables_signe_" + i));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_etables_bosse_" + h); art.Add("lien_rond_" + h); }
             art.AddRange(new[] { "fenetre", "bonhomme", "bloc", "glace", "cube", "cube_glace", "pince", "chaine", "etiquette", "coupelle", "coupelle_vide", "aiguille", "vapeur", "sang_0", "sang_1", "sang", "yeux_0", "yeux_1", "yeux_2", "bocal", "bocal_plein", "fiche", "coche", "papier" }.Select(n => "mini_machin_" + n)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveMachin.Things.Length).Select(i => "mini_machin_objet_" + i));
             art.AddRange(new[] { "anse", "bord", "cadenas_0", "cadenas_1", "chaine", "coulee", "noeud", "petit_0", "petit_1", "plume_0", "plume_1", "plume_2", "porte_0", "porte_1", "robinet", "sac", "dentier", "seau_0", "seau_1", "verrou", "marionnette_0", "marionnette_1", "marionnette_2", "marionnette_3" }.Select(n => "mini_seau_" + n));
@@ -2053,39 +2053,40 @@ namespace Deck.UI
                 }
                 else if (id == "etables")
                 {
-                    // la tablette est à moi : je dessine le signe dans l'eau, puis « Non ! » sur un autre ; sinon je pousse le bon signe, clic tenu, jusqu'en haut
-                    bool drew = false, pushed = false, missed = false, flown = false; int turn = -1, stamp = 0; var rest = new Vector2(960f, 100f);
-                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 62f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveEtables gate && !gate.Over;)
+                    // la tablette est à moi : je dessine le signe dans l'eau, clic tenu (la deuxième fois, un signe d'à côté, pour voir la table se tromper) ; sinon, un clic sur le bon signe, et l'anneau y va tout seul
+                    bool drew = false, voted = false, missed = false, flown = false, watched = false; int turn = -1, stamp = 0, mine = 0; var rest = new Vector2(960f, 100f);
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 66f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveEtables gate && !gate.Over;)
                     {
                         var e = Screen.DebugLiveView.etables;
                         if (e.stamp != stamp)
                         {
                             stamp = e.stamp; SendMouse(rest, false, false); bool right = e.stampKind == 1; if (right ? flown : missed) continue;
-                            if (right) flown = true; else missed = true; yield return new WaitForSecondsRealtime(right ? 0.35f : 0.5f); yield return Shot(right ? "../mini-jeux/unity_etables_engage.png" : "../mini-jeux/unity_etables_rate.png", false); continue;
+                            if (right) flown = true; else { missed = true; Check(e.sign == e.stampTrue, "un signe raté : la tablette se retourne, et je vois le vrai"); }
+                            yield return new WaitForSecondsRealtime(right ? 0.35f : 1.2f); yield return Shot(right ? "../mini-jeux/unity_etables_engage.png" : "../mini-jeux/unity_etables_rate.png", false); continue;
                         }
                         if (gate.Teller < 0 || e.teller < 0 || e.turn == turn || e.rest > 0f) { yield return null; continue; }
                         turn = e.turn; int slot = gate.SignSlot;
                         if (gate.Teller == me)
                         {
-                            foreach (float[] s in Deck.Rules.Flow.LiveSigns.Strokes(gate.Sign))
+                            int near = Enumerable.Range(0, 12).Where(k => k != slot && !e.address.Contains(e.ring[k])).OrderBy(k => Deck.Rules.Flow.LiveEtables.Family(e.ring[k]) == Deck.Rules.Flow.LiveEtables.Family(gate.Sign) ? 0 : 1).First(); mine++;
+                            foreach (float[] s in Deck.Rules.Flow.LiveSigns.Strokes(mine == 2 ? e.ring[near] : gate.Sign))
                             {
-                                Vector2 at = rest; for (int k = 0; k < s.Length; k += 2) { at = new Vector2(960f + (s[k] - 50f) * 3f, 532f + (s[k + 1] - 50f) * 3f); SendMouse(at, k > 0, false); yield return Frames(2); }
+                                Vector2 at = rest; for (int k = 0; k < s.Length; k += 2) { at = new Vector2(960f + (s[k] - 50f) * 3f, 532f + (s[k + 1] - 50f) * 3f); if (k == 0) { SendMouse(at, false, false); yield return Frames(2); } SendMouse(at, true, false); yield return Frames(2); }
                                 SendMouse(at, false, false); yield return Frames(3);
                             }
                             yield return new WaitForSecondsRealtime(0.15f); if (drew || Screen.DebugLiveView == null) continue; drew = true;
                             Check(Screen.DebugLiveView.etables.ink.Count >= 9, "j'ai la tablette, clic tenu dans l'eau : mon dessin part chez les autres (" + Screen.DebugLiveView.etables.ink.Count / 3 + " points)"); yield return Shot("../mini-jeux/unity_etables_dessin.png", false);
-                            yield return Click(Screen.DebugEtablesSlot((slot + 1) % 12), true); yield return new WaitForSecondsRealtime(0.25f);
-                            Check(Screen.DebugLiveView.etables.cross == (slot + 1) % 12 || Screen.DebugLiveView.etables.stamp != stamp, "clic droit sur un autre signe : « Non ! », et il est barré"); yield return Shot("../mini-jeux/unity_etables_non.png", false);
                         }
                         else
                         {
-                            yield return new WaitForSecondsRealtime(1.5f); SendMouse(Screen.DebugEtablesSlot(slot), false, false); yield return Frames(2); SendMouse(Screen.DebugEtablesSlot(slot), true, false); yield return new WaitForSecondsRealtime(0.35f);
-                            if (pushed || Screen.DebugLiveView == null) continue; pushed = true;
-                            Check(me < Screen.DebugLiveView.etables.hands.Count && (Screen.DebugLiveView.etables.hands[me] == slot || Screen.DebugLiveView.etables.stamp != stamp), "clic tenu sur un signe : je le pousse vers le haut, et mon médaillon est dessous"); yield return Shot("../mini-jeux/unity_etables_pousse.png", false);
+                            if (!watched) { watched = true; yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_etables_attend.png", false); }
+                            yield return new WaitForSecondsRealtime(1.2f); yield return Click(Screen.DebugEtablesSlot(slot)); yield return new WaitForSecondsRealtime(0.3f);
+                            if (voted || Screen.DebugLiveView == null) continue; voted = true; e = Screen.DebugLiveView.etables;
+                            Check(me < e.hands.Count && (e.hands[me] == slot || e.stamp != stamp), "un clic sur un signe : mon médaillon s'y pose, et l'anneau tourne tout seul"); yield return Shot("../mini-jeux/unity_etables_clique.png", false);
                         }
                     }
                     SendMouse(rest, false, false);
-                    Check(drew && pushed, "j'ai dessiné, puis poussé : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.etables.good : 0) + " signes engagés (signe envolé vers l'ardoise : " + flown + ", tablette ratée vue : " + missed + ")");
+                    Check(drew && voted, "j'ai dessiné, puis cliqué : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.etables.good : 0) + " signes engagés (signe envolé vers l'ardoise : " + flown + ", signe raté vu : " + missed + ")");
                 }
                 else if (id == "machin")
                 {

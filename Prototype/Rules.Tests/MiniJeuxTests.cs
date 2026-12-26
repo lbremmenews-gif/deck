@@ -58,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "garde", "pape", "chambre", "champ", "etables", "machin", "borgne" };
+        private static readonly string[] TooLong = { "garde", "pape", "chambre", "champ", "machin", "borgne" };
 
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
@@ -707,20 +707,17 @@ namespace Deck.Rules.Tests
 
         // ------------------------------------------------------------------ La Porte des Étables
 
-        private static LiveInput Pushing(int slot, bool now) => new LiveInput(960, 200, true, now ? slot : -1);
+        private static LiveInput Pick(int slot) => new LiveInput(960, 200, false, slot);
 
         /// Attend que la tablette soit dans des mains, et dit lesquelles.
         private static int Handed(LiveEtables g) { for (int k = 0; k < 240 && g.Teller < 0 && !g.Over; k++) g.Step(1f / 30f); return g.Teller; }
 
-        /// Joue un tour entier : ceux qui n'ont pas la tablette poussent la case que « where » donne. Rend le numéro de la tablette jouée.
+        /// Joue un tour entier : ceux qui n'ont pas la tablette cliquent une fois la case que « where » donne (-1 : personne ne clique).
         private static void Turn(LiveEtables g, System.Func<LiveEtables, int> where)
         {
-            int teller = Handed(g), slot = where(g), before = g.ViewFor(0).etables.stamp; bool first = true;
-            for (int k = 0; k < 600 && g.ViewFor(0).etables.stamp == before && !g.Over; k++, first = false)
-            {
-                for (int p = 0; p < g.N; p++) g.Input(p, p == teller || slot < 0 ? new LiveInput() : Pushing(slot, first));
-                g.Step(1f / 30f);
-            }
+            int teller = Handed(g), slot = where(g), before = g.ViewFor(0).etables.stamp;
+            for (int p = 0; p < g.N; p++) if (p != teller && slot >= 0) g.Input(p, Pick(slot));
+            for (int k = 0; k < 600 && g.ViewFor(0).etables.stamp == before && !g.Over; k++) { g.Step(1f / 30f); for (int p = 0; p < g.N; p++) g.Input(p, new LiveInput()); }
         }
 
         [Theory]
@@ -733,13 +730,13 @@ namespace Deck.Rules.Tests
                 int bad = (int)seed % seats; var g = (LiveEtables)LiveGame.Make("etables", seats, bad, seed); var held = new HashSet<int>(); int turns = 0, last = -1;
                 for (int k = 0; k < 1700 && !g.Over; k++)
                 {
-                    g.Step(1f / 30f); int teller = g.Teller;
+                    g.Step(1f / 30f); int teller = g.Teller; EtablesV a = g.ViewFor(0).etables; bool shown = teller < 0 && a.stamp > 0 && a.stampKind != 1;   // après une erreur, toute la table voit la tablette
                     for (int p = 0; p < seats; p++)
                     {
                         EtablesV v = g.ViewFor(p).etables; Assert.Equal(teller, v.teller); Assert.Equal(12, v.ring.Distinct().Count());
-                        Assert.Equal(teller >= 0 && (p == teller || p == bad) ? g.Sign : -1, v.sign);
+                        Assert.Equal(shown ? a.stampTrue : teller >= 0 && (p == teller || p == bad) ? g.Sign : -1, v.sign);
                     }
-                    if (teller >= 0 && teller != last) { last = teller; held.Add(teller); turns++; Assert.Contains(g.Sign, g.ViewFor(0).etables.ring); }
+                    if (teller >= 0 && teller != last) { last = teller; held.Add(teller); turns++; Assert.Contains(g.Sign, g.ViewFor(0).etables.ring); Assert.All(a.hands, h => Assert.Equal(-1, h)); }
                 }
                 Assert.Equal(seats, held.Count); Assert.True(turns >= 4);
                 List<int> ring = g.ViewFor(0).etables.ring;   // quatre familles de trois signes, et deux voisins ne se ressemblent jamais
@@ -748,37 +745,38 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Etables_le_bon_signe_en_haut_s_engage_et_six_ouvrent_la_porte()
+        public void Etables_un_clic_suffit_l_anneau_tourne_tout_seul_et_cinq_bons_signes_ouvrent_la_porte()
         {
             var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3);
-            Turn(g, x => x.SignSlot); EtablesV v = g.ViewFor(1).etables; Assert.Equal((1, 1, 6), (g.Good, v.stampKind, v.need)); Assert.Equal(v.stampTrue, v.address.Single());
-            // un signe engagé ne se pousse plus
-            int used = v.ring.IndexOf(v.address[0]); Handed(g);
-            for (int k = 0; k < 30; k++) { for (int p = 0; p < 4; p++) g.Input(p, p == g.Teller ? new LiveInput() : Pushing(used, k == 0)); g.Step(1f / 30f); }
-            Assert.All(g.ViewFor(0).etables.hands, h => Assert.Equal(-1, h));
-            for (int k = 0; k < 5; k++) Turn(g, x => x.SignSlot);
-            Assert.True(g.Over); Assert.Equal((2, 6, 0), (g.Result.Level, g.Good, g.Misses)); Assert.True(g.T < g.Length);
+            Turn(g, x => x.SignSlot); EtablesV v = g.ViewFor(1).etables; Assert.Equal((1, 1, 5), (g.Good, v.stampKind, v.need)); Assert.Equal(v.stampTrue, v.address.Single()); Assert.Equal(v.ring.IndexOf(v.address[0]), g.Top);
+            // un signe engagé ne se clique plus, et celui qui a la tablette ne clique pas
+            int used = v.ring.IndexOf(v.address[0]), teller = Handed(g); g.Input(teller, Pick((used + 1) % 12)); g.Input((teller + 1) % 4, Pick(used)); g.Step(1f / 30f); Assert.All(g.ViewFor(0).etables.hands, h => Assert.Equal(-1, h));
+            for (int k = 0; k < 4; k++) Turn(g, x => x.SignSlot);
+            Assert.True(g.Over); Assert.Equal((2, 5, 0), (g.Result.Level, g.Good, g.Misses)); Assert.Equal(0, g.Result.M); Assert.True(g.T < g.Length);
         }
 
         [Fact]
-        public void Etables_un_signe_faux_montre_le_vrai_et_personne_ne_pousse_c_est_trop_tard()
+        public void Etables_l_anneau_va_au_plus_clique_et_a_egalite_il_attend()
         {
-            var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3); int sign = -1;
+            var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3); int teller = Handed(g); int[] others = Enumerable.Range(0, 4).Where(p => p != teller).ToArray(); int good = g.SignSlot, bad = (good + 5) % 12, stamp = g.ViewFor(0).etables.stamp;
+            g.Input(others[0], Pick(bad)); g.Input(others[1], Pick(good)); Run(g, 5f); Assert.Equal((-1, stamp), (g.Want, g.ViewFor(0).etables.stamp)); Assert.Equal(new[] { -1, bad, good }.OrderBy(x => x), g.ViewFor(0).etables.hands.Distinct().OrderBy(x => x));   // un partout : rien ne bouge
+            g.Input(others[2], Pick(good)); g.Step(1f / 30f); Assert.Equal(good, g.ViewFor(0).etables.want); Run(g, 3.5f); Assert.Equal((1, stamp + 1), (g.Good, g.ViewFor(0).etables.stamp)); Assert.Equal((1, 0), (g.OffOf(others[0]), g.OffOf(others[1])));
+            // on change d'avis d'un clic ; et plus on est d'accord, plus la mâchoire est rapide
+            float Time(int votes) { var q = (LiveEtables)LiveGame.Make("etables", 4, -1, 3); int t = Handed(q); foreach (int p in Enumerable.Range(0, 4).Where(p => p != t).Take(votes)) { q.Input(p, Pick((q.SignSlot + 3) % 12)); q.Step(1f / 1000f); q.Input(p, Pick(q.SignSlot)); } float at = q.T; while (q.Good == 0) { q.Step(1f / 30f); for (int p = 0; p < 4; p++) q.Input(p, new LiveInput()); } return q.T - at; }
+            float one = Time(1), two = Time(2), three = Time(3); Assert.True(one > two + 1f && two > three + 0.3f && three > LiveEtables.JawAll && one < 6f, one + " " + two + " " + three);
+        }
+
+        [Fact]
+        public void Etables_un_signe_faux_montre_la_tablette_a_cote_du_dessin_et_personne_ne_clique_c_est_trop_tard()
+        {
+            var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3); int sign = -1, first = Handed(g);
+            for (int k = 0; k < 12; k++) { g.Input(first, new LiveInput(860 + 15 * k, 532, true)); g.Step(1f / 30f); }
             Turn(g, x => { sign = x.Sign; return (x.SignSlot + 1) % 12; }); EtablesV v = g.ViewFor(2).etables;
-            Assert.Equal((0, 0, sign), (g.Good, v.stampKind, v.stampTrue)); Assert.NotEqual(sign, v.stampSign); Assert.Empty(v.address); Assert.Equal(1, g.Misses);
-            Turn(g, x => { sign = x.Sign; return -1; }); v = g.ViewFor(2).etables;
-            Assert.Equal((2, sign, 2), (v.stampKind, v.stampTrue, g.Misses));
-            Run(g, 80f, p => new LiveInput()); Assert.Equal(0, g.Result.Level);
-        }
-
-        [Fact]
-        public void Etables_non_barre_une_case_et_seul_celui_qui_a_la_tablette_le_dit()
-        {
-            var g = (LiveEtables)LiveGame.Make("etables", 4, -1, 3); int teller = Handed(g), other = (teller + 1) % 4;
-            g.Input(other, new LiveInput(960, 200, false, LiveEtables.Shout + 1 + 5)); g.Step(1f / 30f); Assert.Equal(-1, g.ViewFor(0).etables.cross); Assert.Empty(g.ViewFor(0).barks);
-            g.Input(other, new LiveInput(960, 200, false, LiveEtables.Shout)); g.Step(1f / 30f); Assert.Equal(LiveEtables.Again, g.ViewFor(0).barks.Single().text);
-            g.Input(teller, new LiveInput(960, 200, false, LiveEtables.Shout + 1 + 5)); g.Step(1f / 30f);
-            Assert.All(Enumerable.Range(0, 4), p => Assert.Equal(5, g.ViewFor(p).etables.cross)); Assert.Contains(g.ViewFor(0).barks, b => b.seat == teller && b.text == LiveEtables.No);
+            Assert.Equal((0, 0, sign), (g.Good, v.stampKind, v.stampTrue)); Assert.NotEqual(sign, v.stampSign); Assert.Empty(v.address); Assert.Equal((1, 1), (g.Misses, g.BadOf(first)));
+            for (int p = 0; p < 4; p++) { v = g.ViewFor(p).etables; Assert.Equal(sign, v.sign); Assert.NotEmpty(v.ink); Assert.Equal(p == first ? 0 : 1, g.OffOf(p)); }
+            int second = Handed(g); Assert.Empty(g.ViewFor(0).etables.ink); Turn(g, x => { sign = x.Sign; return -1; }); v = g.ViewFor(2).etables;
+            Assert.Equal((2, sign, 2, 1), (v.stampKind, v.stampTrue, g.Misses, g.BadOf(second)));
+            Run(g, 80f, p => new LiveInput()); Assert.Equal(0, g.Result.Level); Assert.All(Enumerable.Range(0, 4), p => Assert.Equal(System.Math.Min(3, g.BadOf(p)), g.Result.M >> (2 * p) & 3)); Assert.All(Enumerable.Range(0, 4), p => Assert.Equal(g.OffOf(p), g.Result.M >> (8 + 3 * p) & 7));
         }
 
         [Fact]
@@ -788,6 +786,16 @@ namespace Deck.Rules.Tests
             for (int k = 0; k < 12; k++) { g.Input(teller, new LiveInput(860 + 15 * k, 532, true)); g.Input((teller + 1) % 4, new LiveInput(960, 532 + 9 * k, true)); g.Step(1f / 30f); }
             for (int p = 0; p < 4; p++) { List<int> ink = g.ViewFor(p).etables.ink; Assert.Equal(12 * 3, ink.Count); Assert.True(ink[0] < 0); Assert.All(Enumerable.Range(1, 11), i => Assert.True(ink[3 * i] > 0)); }   // un seul trait, celui de la tablette
             Run(g, LiveEtables.InkLife + 0.2f, p => new LiveInput()); Assert.Empty(g.ViewFor(0).etables.ink);
+            // jamais plus de cent cinquante points : le plus vieux s'en va, et le trait commence toujours par un début
+            for (int k = 0; k < 190; k++) { g.Input(teller, new LiveInput(960 + (k % 2 == 0 ? 90 : -90), 532 + (k % 3) * 40, true)); g.Step(1f / 60f); } List<int> much = g.ViewFor(0).etables.ink; Assert.Equal(150 * 3, much.Count); Assert.True(much[0] < 0);
+        }
+
+        [Fact]
+        public void Etables_la_porte_reste_fermee_et_l_on_sait_qui_dessinait()
+        {
+            ArcanaGame g = Open("etables", true); Ready(g); Assert.True(g.LiveEnd("0,2," + (1 | 3 << 2 | 1 << 4 | 2 << 8 | 5 << (8 + 9)))); NoticeV note = g.ViewFor(0).notice; Assert.Equal(4, note.tiles.Count);
+            Assert.Equal((g.Run.Party[1].Name, "3 signes ratés avec sa tablette."), (note.tiles[2].big, note.tiles[2].text)); Assert.Equal((g.Run.Party[3].Name, "5 fois sur le mauvais signe."), (note.tiles[3].big, note.tiles[3].text));
+            g = Open("etables", true); Ready(g); Assert.True(g.LiveEnd("1,3," + (1 << 2 | 1 << 11))); note = g.ViewFor(0).notice; Assert.Equal(3, note.tiles.Count); Assert.Equal("Un signe raté avec sa tablette.", note.tiles[2].text);   // un seul clic à côté : on n'en parle pas
         }
 
         [Fact]
@@ -801,7 +809,7 @@ namespace Deck.Rules.Tests
                 {
                     float size = 1.6f + r.Next(20) * 0.1f, turn = (r.Next(21) - 10) * 0.012f, c = (float)System.Math.Cos(turn), q = (float)System.Math.Sin(turn);
                     List<float[]> drawn = LiveSigns.Strokes(ring[slot]).Select(s => s.Select((_, i) => { float x = s[i & ~1] - 50f, y = s[i | 1] - 50f; return (i % 2 == 0 ? x * c - y * q : x * q + y * c) * size + 900f + r.Next(7) - 3; }).ToArray()).ToList();
-                    all++; if (g.Read(drawn)[0] == slot) good++;
+                    all++; if (g.Read(drawn, out _, out _)[0] == slot) good++;
                 }
             }
             Assert.True(good >= all * 0.93, good + " sur " + all);
