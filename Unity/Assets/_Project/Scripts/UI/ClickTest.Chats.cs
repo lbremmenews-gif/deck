@@ -81,10 +81,13 @@ namespace Deck.UI
             yield return Move(new Vector2(1800f, 500f)); yield return new WaitForSecondsRealtime(0.5f);
             float right = CatEyes.DebugLook.x; yield return Shot(dir + "unity_chats_yeux_a_droite.png");
             Check(left < -0.5f && right > 0.5f, "lot CHATS : les yeux suivent la souris (" + left.ToString("0.00") + " puis " + right.ToString("0.00") + ")");
-            int purrs = CatEyes.DebugPurrs;
-            yield return Move(Screen.DebugHandPos(View(me).hand.Count / 2)); yield return new WaitForSecondsRealtime(2.2f);
+            int purrs = CatEyes.DebugPurrs, pets = CatEyes.DebugPets, last = View(me).hand.Count - 1;
+            yield return Move(Screen.DebugHandPos((last + 1) / 2)); yield return new WaitForSecondsRealtime(2.2f);
             Check(CatEyes.DebugPurrs > purrs, "lot CHATS : un chat qu'on regarde longtemps ronronne");
             yield return Shot(dir + "unity_chats_ronron.png", false);
+            // aux deux bouts de la main, la souris est plus bas que la carte levée : le chat doit fermer les yeux quand même
+            foreach (int end in new[] { 0, last }) { yield return Move(air); yield return new WaitForSecondsRealtime(0.3f); yield return Move(Screen.DebugHandPos(end)); yield return new WaitForSecondsRealtime(1.9f); }
+            Check(CatEyes.DebugPets == pets + 3, "lot CHATS : au milieu comme aux deux bouts de la main, le chat ferme les yeux de contentement (" + (CatEyes.DebugPets - pets) + " sur 3)");
             yield return Move(air); yield return new WaitForSecondsRealtime(4f);
             Check(CatEyes.DebugBlinks > 0, "lot CHATS : ils clignent (" + CatEyes.DebugBlinks + ")");
 

@@ -103,6 +103,8 @@ namespace Deck.UI
             CatEyes.HasPointer = m.x > -900f;
             CatEyes.PointerStill = Time.unscaledTime - _catMouseAt;
             CatEyes.Pointer = _stage.TransformPoint(new Vector3(m.x - StageW * 0.5f, StageH * 0.5f - m.y, 0f));
+            bool still = _hover != null && _hover.state == 0 && _aimCard == null && _drag == null && !_popupOpen && !_colOpen && _v != null && _v.phase == "Combat" && !_v.over;
+            CatEyes.Held = still ? HandArt(_hover) : null;
         }
 
         // ------------------------------------------------------------------ les oreilles

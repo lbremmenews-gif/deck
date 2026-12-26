@@ -32,9 +32,12 @@ namespace Deck.UI
         /// <summary>Depuis quand la souris n'a pas bougé : au bout de quelques secondes, les chats s'ennuient et regardent ailleurs.</summary>
         public static float PointerStill;
 
-        /// <summary>Pour l'essai : le dernier regard calculé (-1 à 1 sur chaque axe), les clignements, les chats contents.</summary>
+        /// <summary>La carte levée de ma main (null : aucune). Elle reste levée quand la souris est encore sur sa place au repos, plus bas qu'elle : c'est donc la main qui dit qui l'on caresse.</summary>
+        public static RawImage Held;
+
+        /// <summary>Pour l'essai : le dernier regard calculé (-1 à 1 sur chaque axe), les clignements, les chats contents, les ronrons.</summary>
         public static Vector2 DebugLook;
-        public static int DebugBlinks, DebugPurrs;
+        public static int DebugBlinks, DebugPets, DebugPurrs;
 
         private static Dictionary<string, Eye[]> _table;
         private static CatEyes _touched, _nearest;   // la carte que la souris touche, à l'image d'avant et à celle-ci (la plus proche, s'il y en a deux)
@@ -46,6 +49,7 @@ namespace Deck.UI
         private float[] _lid, _drawnLid, _open, _drawnOpen;
         private bool _placed;
         private float _petSince = -1f;
+        private bool _content;
         private int _seed;
         /// <summary>Où la souris « touche » cette carte, dans le repère du dessin (la carte entière en main, le dessin seul ailleurs).</summary>
         private Rect _zone;
@@ -167,15 +171,16 @@ namespace Deck.UI
         private float Petted(Vector2 mouse, float now)
         {
             if (_frame != Time.frameCount) { _frame = Time.frameCount; _touched = _nearest; _nearest = null; }
-            if (HasPointer && _zone.Contains(mouse))
+            if (Held != null ? transform.parent == Held.transform : HasPointer && _zone.Contains(mouse))
             {
-                float d = (mouse - _zone.center).sqrMagnitude;
+                float d = Held != null ? 0f : (mouse - _zone.center).sqrMagnitude;
                 if (_nearest == null || d < _nearestAt) { _nearest = this; _nearestAt = d; }
             }
-            if (_touched != this) { _petSince = -1f; return 0f; }
+            if (_touched != this) { _petSince = -1f; _content = false; return 0f; }
             if (_petSince < 0f) _petSince = now;
             float t = now - _petSince - 1.3f;
             if (t < 0f) return 0f;
+            if (!_content) { _content = true; DebugPets++; }
             if (now - _purrAt > 20f) { _purrAt = now; DebugPurrs++; Sfx.Play("mini_passager_ronron", 0.32f); }
             t %= 6.5f;
             return Mathf.Clamp01(t < 1.6f ? t / 0.4f : 1f - (t - 1.6f) / 0.35f);
