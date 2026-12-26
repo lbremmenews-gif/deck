@@ -5907,6 +5907,9 @@ namespace Deck.UI
                 Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 int o0 = Screen.DebugOmens;
                 Screen.DebugOmen();
+                // la gueule laisse d'abord passer la pancarte de l'étage : on attend qu'elle se montre avant de compter son temps
+                float omenAt = Time.realtimeSinceStartup;
+                while (!Screen.DebugOmenShown && Time.realtimeSinceStartup - omenAt < 6f) yield return null;
                 yield return new WaitForSecondsRealtime(1.3f);
                 Check(Screen.DebugOmens == o0 + 1 && Screen.DebugOmenOpen, "la menace passe sur la carte (« " + Screen.DebugOmenText + " »)");
                 yield return Shot("../coups/unity_menace.png");
