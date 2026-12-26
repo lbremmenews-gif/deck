@@ -1973,7 +1973,7 @@ namespace Deck.Rules.Tests
             foreach (string enc in g.Run.Catalog.Encounters.Keys.Where(k => !k.StartsWith("_")).ToList())
             {
                 g.Run.SheepFights = 1; for (int s = 0; s < 4; s++) g.Run.Party[s].Hp = g.Run.MaxHpOf(s);
-                ArcanaCombat k = g.Run.StartCombat(enc); Assert.Equal(0, g.Run.SheepFights); Assert.EndsWith("C'est leur dernier combat.", k.Drain().Single(e => e.Kind == AEvent.Voice && e.Vfx == "moutons").Text);
+                ArcanaCombat k = g.Run.StartCombat(enc); Assert.Equal(0, g.Run.SheepFights); Assert.EndsWith("C'est la dernière fois.", k.Drain().Single(e => e.Kind == AEvent.Voice && e.Vfx == "moutons").Text);
                 Assert.All(k.Heroes, h => { Assert.True(h.Sheep); Assert.Contains(k.StatusesOf(h), x => x.Id == "mouton"); });
                 Assert.All(k.Heroes, h => { int with = k.IncomingFor(h); h.Sheep = false; int bare = k.IncomingFor(h); h.Sheep = true; Assert.True(bare == 0 ? with == 0 : with < bare, enc); });   // ce que j'attends : un coup de moins
                 for (int turn = 0; turn < 3 && !k.Over; turn++)

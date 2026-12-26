@@ -7621,9 +7621,9 @@ Montré du sabot	Zoccoli puntati
 M avait dit : n'importe lequel.	M aveva detto: uno qualsiasi.
 C'est un faux !	È un falso!
 UN FAUX !	FALSO!
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	Le pecore vi seguono: una per eroe, e ognuna prenderà il primo colpo. Ancora {0} combattimenti.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	Le pecore vi seguono: una per eroe, e ognuna prenderà il primo colpo. Ancora un combattimento.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	Le pecore vi seguono: una per eroe, e ognuna prenderà il primo colpo. È il loro ultimo combattimento.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Una pecora protegge ogni eroe: il primo colpo è per lei. Ancora {0} combattimenti.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Una pecora protegge ogni eroe: il primo colpo è per lei. Ancora un combattimento.
+Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Una pecora protegge ogni eroe: il primo colpo è per lei. È l'ultima volta.
 Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	Una pecora prende il colpo al posto di {0} ({1}). Dice che era previsto.
 Mouton	Pecora
 Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	Una pecora prenderà il prossimo colpo di un angelo su questo eroe. Dice che è previsto.

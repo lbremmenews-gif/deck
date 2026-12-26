@@ -7623,9 +7623,9 @@ Montré du sabot	A punta de pezuña
 M avait dit : n'importe lequel.	M había dicho: cualquiera sirve.
 C'est un faux !	¡Es falsa!
 UN FAUX !	¡FALSA!
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	Las ovejas os siguen: una por héroe, y cada una recibirá el primer golpe. Quedan {0} combates.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	Las ovejas os siguen: una por héroe, y cada una recibirá el primer golpe. Queda un combate.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	Las ovejas os siguen: una por héroe, y cada una recibirá el primer golpe. Es su último combate.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Una oveja protege a cada héroe: el primer golpe es para ella. Quedan {0} combates.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Una oveja protege a cada héroe: el primer golpe es para ella. Queda un combate.
+Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Una oveja protege a cada héroe: el primer golpe es para ella. Es la última vez.
 Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	Una oveja recibe el golpe en lugar de {0} ({1}). Dice que estaba previsto.
 Mouton	Oveja
 Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	Una oveja recibirá el próximo golpe de un ángel contra este héroe. Dice que está previsto.

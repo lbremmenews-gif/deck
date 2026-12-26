@@ -7615,9 +7615,9 @@ Montré du sabot	被蹄子指着
 M avait dit : n'importe lequel.	M说过：随便哪个都行。
 C'est un faux !	这是假的！
 UN FAUX !	假的！
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	羊群跟着你们：每位英雄一只，替他挨第一下。还有{0}场战斗。
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	羊群跟着你们：每位英雄一只，替他挨第一下。还有一场战斗。
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	羊群跟着你们：每位英雄一只，替他挨第一下。这是它们的最后一场战斗。
+Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	每位英雄都有一只羊保护：第一下由它来挨。还有{0}场战斗。
+Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	每位英雄都有一只羊保护：第一下由它来挨。还有一场战斗。
+Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	每位英雄都有一只羊保护：第一下由它来挨。这是最后一次。
 Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	一只羊替{0}挨了这一下（{1}）。它说这在计划中。
 Mouton	羊
 Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	天使对他的下一击由一只羊来挨。它说这在计划中。

@@ -9,7 +9,7 @@ namespace Deck.Rules.Flow
     // Les événements en mini-jeux (demande de Loïc du 24 décembre 2026 : « j'aime pas trop les événements où les joueurs doivent juste faire
     // un choix […] j'aime bien où c'est comme une sorte de mini-jeu, par exemple les backrooms »).
     //
-    //   Toute la table joue EN MÊME TEMPS, dans la même scène, pendant moins d'une minute. Personne n'a toutes les informations : il faut se
+    //   Toute la table joue EN MÊME TEMPS, dans la même scène, pendant une minute environ. Personne n'a toutes les informations : il faut se
     //   parler. Le possédé peut mentir ou tirer dans l'autre sens, et rien ne le montre du doigt.
     //
     //   L'hôte fait tourner le jeu (Step), reçoit les mains des joueurs (Input) et rend à chacun ce qu'il a le droit de voir (ViewFor).

@@ -8786,9 +8786,9 @@ Montré du sabot	Hoof-picked
 M avait dit : n'importe lequel.	M had said: any one will do.
 C'est un faux !	It's a fake!
 UN FAUX !	FAKE!
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	The sheep follow you: one per hero, and each will take the first hit. {0} more fights.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	The sheep follow you: one per hero, and each will take the first hit. One more fight.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	The sheep follow you: one per hero, and each will take the first hit. This is their last fight.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	A sheep guards every hero, and the first hit is for the sheep. {0} more fights.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	A sheep guards every hero, and the first hit is for the sheep. One more fight.
+Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	A sheep guards every hero, and the first hit is for the sheep. This is the last time.
 Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	A sheep takes the hit for {0} ({1}). It says that was the plan.
 Mouton	Sheep
 Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	A sheep will take the next angel's hit on this hero. It says that's the plan.

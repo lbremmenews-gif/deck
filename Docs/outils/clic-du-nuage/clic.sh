@@ -1,6 +1,6 @@
 #!/bin/bash
 # clic.sh <nom> [lots] [options du jeu...] : le vrai essai au clic du jeu (UI/ClickTest.cs), sans Unity et sans le PC.
-#   ./clic.sh mj MJ                            les vingt mini-jeux
+#   ./clic.sh mj MJ                            les vingt et un mini-jeux
 #   ./clic.sh deux MJ -deck-mj sacre,borgne    ces deux-là
 #   ./clic.sh tout                             l'essai complet, comme « -deck-click-test » sur le PC
 #   ./clic.sh tout_de -deck-de                 le même en allemand ; textes restés en français : $CLIC/<nom>/reglages/langue_manquants.txt

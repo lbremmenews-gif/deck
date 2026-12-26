@@ -7688,9 +7688,9 @@ Montré du sabot	Alle Hufe zeigen auf
 M avait dit : n'importe lequel.	M hatte gesagt: irgendeinen.
 C'est un faux !	Das ist gefälscht!
 UN FAUX !	GEFÄLSCHT!
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	Die Schafe folgen euch: eins pro Held, und jedes fängt den ersten Treffer ab. Noch {0} Kämpfe.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	Die Schafe folgen euch: eins pro Held, und jedes fängt den ersten Treffer ab. Noch ein Kampf.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	Die Schafe folgen euch: eins pro Held, und jedes fängt den ersten Treffer ab. Das ist ihr letzter Kampf.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Noch {0} Kämpfe.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Noch ein Kampf.
+Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Das ist das letzte Mal.
 Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	Ein Schaf fängt den Treffer für {0} ab ({1}). Es sagt, das war geplant.
 Mouton	Schaf
 Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	Den nächsten Engelstreffer auf diesen Helden fängt ein Schaf ab. Es sagt, das ist geplant.

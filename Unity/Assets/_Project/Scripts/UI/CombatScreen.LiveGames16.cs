@@ -91,7 +91,8 @@ namespace Deck.UI
         {
             for (int i = 0; i < 3; i++) { h.tuft[i] = ToyPiece(g.over, Mn("touffe"), 0, 0, 110, 90); CuShow(h.tuft[i], false); }
             h.vote = ToyPiece(g.over, "lien_rond_" + h.name, 0, 0, 62, 62); CuShow(h.vote, false); h.clip = ToyPiece(g.over, Mn("tondeuse"), 0, 0, 100, 176, 0.5f, 0.1f); CuShow(h.clip, false);
-            h.cry = CuPoint("Cri", g.over, h.at.x + 98f, 654f); Image burst = ToyPiece(h.cry, Mn("eclat"), -128f, -103f, 256, 207); if (burst != null) burst.color = MnRed; LiveFit(FairTxt(h.cry, "UN FAUX !", -80f, -48f, 160, 96, 44, UiKit.Cream), 16f); h.cry.gameObject.SetActive(false);
+            float side = h.at.x > 1290f ? -98f : 98f;   // à droite de la tête, sauf le dernier : le pupitre est tout près
+            h.cry = CuPoint("Cri", g.over, h.at.x + side, 654f); Image burst = ToyPiece(h.cry, Mn("eclat"), -128f, -103f, 256, 207); if (burst != null) burst.color = MnRed; LiveFit(FairTxt(h.cry, "UN FAUX !", -80f, -48f, 160, 96, 44, UiKit.Cream), 16f); h.cry.gameObject.SetActive(false);
             h.baa = CuPoint("Bêlement", g.over, h.at.x - 96f, 650f); ToyPiece(h.baa, Mn("eclat"), -104f, -84f, 208, 168); LiveFit(FairTxt(h.baa, "BÊÊÊ !", -60f, -28f, 120, 56, 30, UiKit.Ink), 14f, true); h.baa.gameObject.SetActive(false);
             h.mark = CuPoint("Verdict", g.over, h.at.x + 78f, 896f); LiveInk(h.mark, "Bord", 54f, UiKit.Ink, 0f, 0f).Clear().Dot(0f, 0f, true).Done(); h.disc = LiveInk(h.mark, "Pastille", 43f, MnGreen, 0f, 0f); h.disc.Clear().Dot(0f, 0f, true).Done(); h.sign = LiveInk(h.mark, "Signe", 8f, UiKit.Cream, 0f, 0f); h.mark.gameObject.SetActive(false);
         }

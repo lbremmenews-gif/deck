@@ -24,7 +24,7 @@ namespace Deck.Rules.Flow
         Bag = 10,
         /// La Fête foraine du Diable (ArcanaGame.Fair.cs) : quatre stands tirés au sort parmi vingt, chacun joue sur son écran ; on repart quand tout le monde est à la sortie.
         Fair = 11,
-        /// Un événement en mini-jeu (ArcanaGame.Live.cs) : toute la table joue en même temps, en temps réel, moins d'une minute.
+        /// Un événement en mini-jeu (ArcanaGame.Live.cs) : toute la table joue en même temps, en temps réel, une minute environ.
         Live = 12
     }
 

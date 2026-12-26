@@ -6,7 +6,7 @@ namespace Deck.Rules.Flow
 {
     // Le mini-jeu du lot 16 (demande de Loïc du 26 décembre 2026 : « un événement qui soit une parodie des conspirationnistes qui adorent Q, et que là, ça soit
     // M ») : MAnon. « Jacques a dit », mais c'est M, et il y a des faux. Il s'ajoute au tirage : il ne remplace aucun événement. Le moteur commun est dans
-    // LiveGame.cs, les récompenses dans ArcanaGame.Live.cs, les moutons qui suivent la table au combat dans Arcana/ArcanaCombat.cs (SheepLeft).
+    // LiveGame.cs, les récompenses dans ArcanaGame.Live.cs, les moutons qui suivent la table au combat dans Arcana/ArcanaCombat.cs (FlockComes, SheepTakes).
 
     // =================================================================================================== MANON
 

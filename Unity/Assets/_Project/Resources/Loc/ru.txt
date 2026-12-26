@@ -7647,9 +7647,9 @@ Montré du sabot	Все копыта указали сюда
 M avait dit : n'importe lequel.	М сказал: на любого.
 C'est un faux !	Это подделка!
 UN FAUX !	ПОДДЕЛКА!
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	Овцы идут за вами: по одной на героя, и каждая примет первый удар. Ещё {0} [бой|боя|боёв].
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	Овцы идут за вами: по одной на героя, и каждая примет первый удар. Ещё один бой.
-Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	Овцы идут за вами: по одной на героя, и каждая примет первый удар. Это их последний бой.
+Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Каждого героя защищает овца: первый удар примет она. Ещё {0} [бой|боя|боёв].
+Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Каждого героя защищает овца: первый удар примет она. Ещё один бой.
+Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Каждого героя защищает овца: первый удар примет она. Это в последний раз.
 Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	{0}: удар принимает овца ({1}). Говорит, так и было задумано.
 Mouton	Овца
 Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	Следующий удар ангела по этому герою примет овца. Говорит, так и задумано.

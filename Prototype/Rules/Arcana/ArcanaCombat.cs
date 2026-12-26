@@ -246,7 +246,7 @@ namespace Deck.Rules.Arcana
         private void FlockComes()
         {
             foreach (HeroUnit h in AliveHeroes) h.Sheep = true;
-            Emit(AEvent.Voice, amount: FlockLeft, vfx: "moutons", text: "Les moutons vous suivent : un par héros, et chacun prendra le premier coup." + (FlockLeft > 1 ? " Encore " + FlockLeft + " combats." : FlockLeft == 1 ? " Encore un combat." : " C'est leur dernier combat."));
+            Emit(AEvent.Voice, amount: FlockLeft, vfx: "moutons", text: "Un mouton protège chaque héros : le premier coup est pour lui." + (FlockLeft > 1 ? " Encore " + FlockLeft + " combats." : FlockLeft == 1 ? " Encore un combat." : " C'est la dernière fois."));
         }
 
         /// Le premier coup d'ange est pour le mouton. C'était prévu.
