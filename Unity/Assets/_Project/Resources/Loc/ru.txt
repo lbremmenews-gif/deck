@@ -4352,6 +4352,8 @@ de {0}	{0}
 Ta pioche, rangée par nom	Твоя стопка добора, по названиям
 Ta défausse	Твой сброс
 Parties pour ce combat	Ушли на этот бой
+Parties pour ce combat : {0}	Ушли на этот бой: {0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	Твои слинявшие карты. Вернутся в следующем бою. Клик: посмотреть.
 Aucune carte.	Карт нет.
 {0} · {1} cartes	{0} · {1} [карта|карты|карт]
 {0} · {1} carte	{0} · {1} карта

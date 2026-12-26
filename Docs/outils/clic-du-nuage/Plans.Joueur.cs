@@ -34,7 +34,7 @@ public static class UnJoueur
     private static PlayerView Vue { get { if (Time.frameCount - _vueA >= 3) { _vueA = Time.frameCount; _vue = C.Vue; } return _vue; } }
     private static FlowPhase Phase => Vue != null && Vue.hasFlow ? (FlowPhase)Vue.flow.phase : FlowPhase.Bag;
     private static bool Combat => Vue != null && Vue.phase == "Combat" && !Vue.over;
-    private static string Spectacle => FilmPlayer.Playing ? "film " + FilmPlayer.Current : C.Ui.CinematicPlaying ? "la possession" : C.Ui.Entracte != null ? "l'entracte" : Ecran != null && Ecran.TrophyOpen ? "le trophée" : "";
+    private static string Spectacle => FilmPlayer.Playing ? "film " + FilmPlayer.Current : C.Ui.CinematicPlaying ? "la possession" : C.Ui.Entracte != null ? "l'entracte" : Ecran != null && Ecran.TrophyOpen ? "le trophée" : Ecran != null && Ecran.DebugAbductionOpen ? "la soucoupe" : "";
 
     // ------------------------------------------------------------------ la partie
 

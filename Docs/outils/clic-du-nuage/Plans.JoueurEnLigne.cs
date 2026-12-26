@@ -57,7 +57,17 @@ public sealed class Siege
     public void StepMine()
     {
         if (!EnLigne) { Seul.StepMine(); return; }
-        PlayerView v = Ligne.Vue; FlowIntent g = v.hasFlow ? FlowBot.Act(v.flow, new Deck.Rules.Rng((ulong)(++_gestes * 7919 + v.playerId + 1))) : null; if (g == null) return;
+        PlayerView v = Ligne.Vue; FlowIntent g = null;
+        for (int essai = 0; v.hasFlow && essai < 12; essai++)
+        {
+            g = FlowBot.Act(v.flow, new Deck.Rules.Rng((ulong)(++_gestes * 7919 + v.playerId + 1))); if (g == null) return;
+            if (g.Kind != Deck.Rules.Flow.IntentKind.UseVoice) break;
+            // le possédé : FlowBot ne connaît que les anciennes Voix. Ici, un œil de Melchisedec, sur une cible que son écran propose ; sinon, un autre geste
+            List<OptionV> yeux = v.flow.combat.voiceOptions.Where(o => o.allowed && o.targets.Count > 0).ToList();
+            if (yeux.Count > 0) { OptionV oeil = yeux[_gestes % yeux.Count]; g = FlowIntent.Of(v.playerId, g.Kind, oeil.index, oeil.targets[_gestes % oeil.targets.Count]); break; }
+            g = null;
+        }
+        if (g == null) return;
         string quoi = v.flow.phase + " " + g.Kind + " " + g.a + " " + g.b + " " + g.c; _fois = quoi == _dernier ? _fois + 1 : 0; _dernier = quoi;
         if (_fois >= 3 && g.Kind == Deck.Rules.Flow.IntentKind.PlayCard) g = FlowIntent.Of(v.playerId, Deck.Rules.Flow.IntentKind.EndTurn);   // un ange refuse ce coup-là : il finit son tour
         PlayerIntent i = PlayerIntent.Flow(v.playerId, g.Kind, g.a, g.b, g.c); if (g.pts != null) i.s1 = string.Join(",", g.pts);

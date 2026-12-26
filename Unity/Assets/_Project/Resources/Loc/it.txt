@@ -4327,6 +4327,8 @@ de {0}	di {0}
 Ta pioche, rangée par nom	Il tuo mazzo di pesca, ordinato per nome
 Ta défausse	I tuoi scarti
 Parties pour ce combat	Andate per questo combattimento
+Parties pour ce combat : {0}	Andate per questo combattimento: {0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	Le tue carte in Muta. Tornano nel prossimo combattimento. Clic: vederle.
 Aucune carte.	Nessuna carta.
 {0} · {1} carte	{0} · {1} carta
 

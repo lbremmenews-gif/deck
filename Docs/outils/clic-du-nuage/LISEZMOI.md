@@ -119,7 +119,7 @@ devrait pas le voir.
 - `HEROS=rat,hibou LANGUES=fr,de ./joueurs.sh deux --max 400 --croise 1` : l'hôte est le Rat en français, l'invité est le Hibou en allemand.
   `RYTHMES=1,3` : l'invité lit et joue trois fois plus lentement (sinon 1 ; 1,7 ; 1,3 ; 2). `JOUEURS=4` : quatre joueurs, donc rien d'autre en même temps.
 - Toutes les options de `joueur.sh` marchent (`--evenements`, `--tribunal 1`, `--revelation 1`, `--graine`, `--photos`…) ; celles qui forcent la partie
-  passent par l'hôte. `--retard 8 --accroc 7` : une mauvaise connexion, comme pour `enligne.sh`.
+  passent par l'hôte. `--possede 1` : l'invité est le possédé (`0` : l'hôte). `--retard 8 --accroc 7` : une mauvaise connexion, comme pour `enligne.sh`.
 - Les photos sont dans `/tmp/clic-du-nuage/<nom>/hote` et `invite` ; le nombre du début est l'heure (en dixièmes de seconde), la même chez les deux :
   regarder les deux images d'un même moment côte à côte.
 - « ÉCHEC » : ceux de `joueur.sh`, plus un secret arrivé chez qui ne doit pas le savoir (l'onglet, les voix ou une ligne privée du possédé, la main de

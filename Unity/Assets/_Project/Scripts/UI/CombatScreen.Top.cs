@@ -149,6 +149,8 @@ namespace Deck.UI
             MakeClickable(box, () => ShowPile(2));
             _exhaustT = Txt(box.transform, "", 22, UiKit.Cream, true);
             UiKit.Stretch(_exhaustT.rectTransform);
+            // un chiffre seul dans une case sombre ne disait rien (26 décembre) : la même bulle que la pioche et la défausse
+            TipOn(_exhaustRt, () => new List<KW> { new KW { id = "", name = "Parties pour ce combat : " + _exhaustT.text, text = "Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.", classId = "" } }, false);
             _exhaustRt.gameObject.SetActive(false);
         }
 

@@ -5157,6 +5157,8 @@ de {0}	of {0}
 Ta pioche, rangée par nom	Your draw pile, sorted by name
 Ta défausse	Your discard pile
 Parties pour ce combat	Gone for this combat
+Parties pour ce combat : {0}	Gone for this combat: {0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	Your molted cards. They come back in the next combat. Click: see them.
 Aucune carte.	No cards.
 {0} · {1} cartes	{0} · {1} cards
 {0} · {1} carte	{0} · {1} card

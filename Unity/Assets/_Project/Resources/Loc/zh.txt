@@ -4320,6 +4320,8 @@ de {0}	{0}的
 Ta pioche, rangée par nom	你的抽牌堆，按名称排列
 Ta défausse	你的弃牌堆
 Parties pour ce combat	本场战斗已离开
+Parties pour ce combat : {0}	本场战斗已离开：{0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	你蜕皮的牌。下一场战斗它们会回来。点击查看。
 Aucune carte.	没有牌。
 {0} · {1} carte	{0} · {1}张牌
 

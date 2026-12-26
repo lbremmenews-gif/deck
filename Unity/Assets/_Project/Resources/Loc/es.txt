@@ -4330,6 +4330,8 @@ de {0}	de {0}
 Ta pioche, rangée par nom	Tu mazo de robo, ordenado por nombre
 Ta défausse	Tu descarte
 Parties pour ce combat	Fuera en este combate
+Parties pour ce combat : {0}	Fuera en este combate: {0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	Tus cartas mudadas. Vuelven en el combate siguiente. Clic: verlas.
 Aucune carte.	Ninguna carta.
 {0} · {1} carte	{0} · {1} carta
 

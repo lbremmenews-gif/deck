@@ -205,6 +205,10 @@ for chemin in sorted(glob.glob(os.path.join(DEPOT, 'Unity/Assets/_Project/Script
         if texte.count(avant) != 1:
             sys.exit(f'{chemin} : la graine de la partie en ligne a changé de place')
         texte = texte.replace(avant, 'ulong seed = Film.O("graine") != null ? (ulong)Film.N("graine", 0f) : (ulong)(uint)Guid')
+        avant = 'int forced = -1;'   # --possede 1 : ce siège-là est le possédé (0 : l'hôte), sans argument « -deck- »
+        if texte.count(avant) != 1:
+            sys.exit(f'{chemin} : le possédé forcé de la partie en ligne a changé de place')
+        texte = texte.replace(avant, 'int forced = (int)Film.N("possede", -1f);')
     texte, combien = re.subn(r'\[Rpc\(SendTo\.(?P<vers>\w+)\)\]\s*private void (?P<nom>\w+)\((?P<args>[^)]*)\)\s*(?:=>(?P<ligne>[^;]*;)|\{)', appel, texte)
     if '[Rpc' in texte:
         sys.exit(f'{chemin} : un [Rpc] que adapte.py ne sait pas lire')

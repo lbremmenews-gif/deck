@@ -4351,6 +4351,8 @@ de {0}	von {0}
 Ta pioche, rangée par nom	Dein Nachziehstapel, nach Namen sortiert
 Ta défausse	Dein Ablagestapel
 Parties pour ce combat	Für diesen Kampf weg
+Parties pour ce combat : {0}	Für diesen Kampf weg: {0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	Deine gehäuteten Karten. Im nächsten Kampf sind sie wieder da. Klick: ansehen.
 Aucune carte.	Keine Karten.
 {0} · {1} carte	{0} · {1} Karte
 
