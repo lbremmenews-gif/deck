@@ -2132,7 +2132,7 @@ LE TRÔNE	ПРЕСТОЛ
 Le Grand Oubli	Великое забвение
 Oublier une carte	Забыть карту
 Retire une carte de ton deck, pour de bon.	Убери карту из колоды навсегда.
-IL RESTE TOUJOURS UN RESTE	ВСЕГДА ОСТАЁТСЯ ОСТАТОК
+LE PARADIS PERDU	ПОТЕРЯННЫЙ РАЙ
 PRÊTRE POUR TOUJOURS	СВЯЩЕННИК ВОВЕК
 Rien à déclarer	Заявить нечего
 Égalité. Le Chef tranche : {0} choisit le chemin.	Ничья. Решает Вожак: {0} выбирает путь.
@@ -6048,7 +6048,6 @@ Deux fois : {0} pièces pour chacun.	Дважды: каждому {0} [моне�
 {0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0}: сыт, +{1} ОЗ, +{2} к Укусу ({3} ОЗ, Укус {4}).
 Chambre 145	Комната 145
 Dernier étage	Последний этаж
-Il reste toujours un reste	Всегда остаётся остаток
 Prêtre pour toujours	Священник вовек
 Quelle carte oublier ?	Какую карту забыть?
 Une amélioration offerte	Улучшение в подарок
@@ -8036,3 +8035,13 @@ Il faut au moins {0} pièces pour une enveloppe.	Для конверта нуж�
 Tu en as {0}.	У тебя {0}.
 Trop lent : tu ne votes pas.	Слишком медленно: ты не голосуешь.
 Trop lent : tu ne votes pas. On attend {0}.	Слишком медленно: ты не голосуешь. Ждём: {0}.
+Melchisedec choisit	Melchisedec выбирает
+Il pose encore des cartes. Ton tour vient après.	Он ещё выкладывает карты. Потом твой ход.
+Ce n'est pas encore ton tour.	Сейчас ещё не твой ход.
+Cette carte ne se joue pas.	Эту карту нельзя сыграть.
+Ta pioche doit d'abord être vide.	Сначала твоя стопка добора должна опустеть.
+Tu n'as aucune carte à donner.	Тебе нечего отдать.
+Tu l'as déjà jouée ce tour.	Ты уже сыграл её в этот ход.
+Aucun héros n'est tombé.	Ни один герой не пал.
+Aucun allié ne peut la recevoir.	Ни один союзник не может её принять.
+Pas assez d'énergie : il t'en manque {0}.	Не хватает энергии: нужно ещё {0}.

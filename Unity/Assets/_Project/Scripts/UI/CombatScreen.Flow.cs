@@ -366,9 +366,11 @@ namespace Deck.UI
         {
             DebugGobbleMarks = 0; DebugGobbleAt = -1f; DebugGageMarks = 0; DebugGageAt = -1f; DebugDesignated = -1;
             DebugIntentTips = 0; DebugIntentNoHelp = 0; DebugIntentSeen = 0; DebugIntentPictos.Clear();
+            DebugBossDots = false;
             foreach (F.FoeV foe in f.combat.foes)
             {
                 if (!_unitsById.TryGetValue(foe.id, out UnitW uw) || uw.bubble == null) continue;
+                uw.dots = null;
                 // Intentions, côte à côte au-dessus de la tête : toutes. Melchisédech peut annoncer plus de trois cartes ; avant, l'écran n'en
                 // montrait que trois et la quatrième semblait ne pas marcher (retour des bêta-testeurs de la bêta 9).
                 uw.bubblePicto.gameObject.SetActive(false);
@@ -406,7 +408,8 @@ namespace Deck.UI
                             Local(eye.rectTransform, ps * 0.5f - 9f, -ps * 0.5f + 9f, 22f, 22f);
                             DebugIntentSeen++;
                         }
-                        string label = unknown || it.value <= 0 ? "" : it.value + (it.hits > 1 ? "×" + it.hits : "");
+                        bool doubles = it.value <= 0 && it.hits > 1 && it.picto == "flamme"; // Le Souffle du Serpent double les Brûlures : sa flamme n'avait aucun chiffre
+                        string label = unknown ? "" : doubles ? "×" + it.hits : it.value <= 0 ? "" : it.value + (it.hits > 1 ? "×" + it.hits : "");
                         TextMeshProUGUI t = null; float tw = 0f;
                         if (label.Length > 0)
                         {
@@ -418,6 +421,10 @@ namespace Deck.UI
                         pictos.Add(p); texts.Add(t); widths.Add(tw);
                         total += ps + (t != null ? gapIn + tw : 0f) + (i > 0 ? gapOut : 0f);
                     }
+                    // Le dernier combat, chez les héros : tant que Melchisedec pose des cartes, trois points d'encre battent au bout de sa bulle.
+                    bool choosing = StillChoosing(f.combat, foe);
+                    const float dot = 12f, dotGap = 9f;
+                    if (choosing) total += gapOut + dot * 3f + dotGap * 2f;
                     float x0 = -total * 0.5f;
                     for (int i = 0; i < intents.Count; i++)
                     {
@@ -428,6 +435,20 @@ namespace Deck.UI
                         // la souris sur le dessin ou sur son chiffre : une bulle dit le coup en une phrase (qui est visé, combien, ce que ça fait)
                         IntentTip(row, foe, intents[i], left - gapOut * 0.5f, x0 + gapOut * 0.5f);
                         x0 += gapOut;
+                    }
+                    if (choosing)
+                    {
+                        uw.dots = new Image[3];
+                        for (int i = 0; i < 3; i++)
+                        {
+                            uw.dots[i] = Img(row, "pastille_nombre", "Point"); uw.dots[i].color = UiKit.Red; uw.dots[i].raycastTarget = false;
+                            Local(uw.dots[i].rectTransform, x0 + dot * 0.5f + i * (dot + dotGap), 0f, dot, dot);
+                        }
+                        RectTransform zone = UiKit.Rect("Il choisit encore", row);
+                        zone.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+                        Local(zone, x0 + dot * 1.5f + dotGap, 0f, dot * 3f + dotGap * 2f + gapOut, 66f);
+                        TipOnText(zone, "Melchisedec choisit", "Il pose encore des cartes. Ton tour vient après.");
+                        DebugBossDots = true;
                     }
                     // plus de trois cartes : un peu d'air avant les bords du cadre (revue 43 : cinq cartes, le premier feu et le dernier 9 dessus)
                     float bw = Mathf.Max(148f, total + (intents.Count > 3 ? 60f : 36f));
@@ -552,6 +573,17 @@ namespace Deck.UI
         }
 
         /// <summary>
+        /// Le dernier combat, vu par un héros : le joueur qui tient Melchisedec a posé au moins une carte, et il choisit encore. L'écriteau
+        /// « MELCHISEDEC CHOISIT… » laisse alors la place à la bulle, au même endroit : ils se couvraient l'un l'autre, et la table ne pouvait
+        /// pas lire ce qu'il annonçait (partie en ligne du 26 décembre).
+        /// </summary>
+        private static bool StillChoosing(F.CombatV c, F.FoeV foe) =>
+            c.final && c.announcing && !c.iAmBoss && foe.alive && foe.playedBySomeone && foe.intents.Count > 0;
+
+        /// <summary>Essais : les trois points au bout de la bulle de Melchisedec, et l'écriteau d'avant sa première carte (jamais les deux).</summary>
+        public bool DebugBossDots, DebugBossSign;
+
+        /// <summary>
         /// Deux bulles d'intentions voisines ne se couvrent plus : les trois cartes annoncées de Melchisedec passaient sous la bulle de
         /// l'ange d'à côté, qui cachait leur dernier chiffre (« 5×3 », 26 décembre). De la droite vers la gauche, chacune s'écarte de sa
         /// voisine, la pointe toujours au-dessus de sa carte ; si ça ne suffit pas, elle rétrécit.
@@ -600,6 +632,7 @@ namespace Deck.UI
         private void DrawFinalExtras(PlayerView v, F.FlowView f)
         {
             F.CombatV c = f.combat;
+            DebugBossSign = false;
             _finalRt = UiKit.Rect("Combat final", _hud);
             UiKit.Stretch(_finalRt);
             if (c.iAmBoss)
@@ -638,8 +671,9 @@ namespace Deck.UI
                 Local(cap.rectTransform, 0, 0, 350f, capH);
                 cap.enableAutoSizing = true; cap.fontSizeMin = 14; cap.fontSizeMax = 20;
             }
-            else if (c.announcing)
+            else if (c.announcing && !c.foes.Any(x => StillChoosing(c, x)))
             {
+                DebugBossSign = true;
                 // Au-dessus de celui qui choisit, à droite : au milieu (960, 190) le panneau passait sous le ruban des annonces
                 // (« Règne de N combats… », y 155 à 245) et les deux textes se lisaient l'un sur l'autre (capture du 12 décembre).
                 // Seul en face (la Révélation) : un panneau large au-dessus de sa carte. Avec ses anges (le dernier combat à trois) : un

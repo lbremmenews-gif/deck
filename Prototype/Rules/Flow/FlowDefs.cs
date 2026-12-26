@@ -265,7 +265,9 @@ namespace Deck.Rules.Flow
         public int fallsOn = -1;        // main du Hibou en Ombre : l'ange (id d'unité) sur qui cette carte tombera, tiré d'avance ; -1 : elle ne tombe pas sur l'ange désigné
         public int cost;
         public bool playable;
+        public string whyNot = ""; // en main : pourquoi elle ne se joue pas maintenant, en une phrase courte (à montrer au-dessus d'elle quand on la clique) ; vide sinon
         public int aim;            // 0 aucune, 1 ennemi, 2 allié, 3 un autre héros
+        public List<int> targets = new List<int>(); // en main : les unités qu'elle peut viser maintenant ; l'écran n'en propose pas d'autre
         public string kind = "";   // attaque, parade, pouvoir, malediction
         public string classId = "";
         public string rarity = "";

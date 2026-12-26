@@ -2126,7 +2126,7 @@ LE TRÔNE	EL TRONO
 Le Grand Oubli	El Gran Olvido
 Oublier une carte	Olvidar una carta
 Retire une carte de ton deck, pour de bon.	Quita una carta de tu mazo, para siempre.
-IL RESTE TOUJOURS UN RESTE	SIEMPRE QUEDA UN RESTO
+LE PARADIS PERDU	EL PARAÍSO PERDIDO
 PRÊTRE POUR TOUJOURS	SACERDOTE PARA SIEMPRE
 Rien à déclarer	Nada que declarar
 Égalité. Le Chef tranche : {0} choisit le chemin.	Empate. El Jefe decide: {0} elige el camino.
@@ -6020,7 +6020,6 @@ Un souvenir te revient	Un recuerdo vuelve a ti
 Deux fois : {0} pièces pour chacun.	Dos veces: {0} monedas para cada uno.
 Chambre 145	Habitación 145
 Dernier étage	Último piso
-Il reste toujours un reste	Siempre queda un resto
 Prêtre pour toujours	Sacerdote para siempre
 Quelle carte oublier ?	¿Qué carta olvidar?
 Une amélioration offerte	Una mejora gratis
@@ -8007,3 +8006,13 @@ Il faut au moins {0} pièces pour une enveloppe.	Hacen falta al menos {0} moneda
 Tu en as {0}.	Tienes {0}.
 Trop lent : tu ne votes pas.	Demasiado lento: no votas.
 Trop lent : tu ne votes pas. On attend {0}.	Demasiado lento: no votas. Esperando a {0}.
+Melchisedec choisit	Melchisedec elige
+Il pose encore des cartes. Ton tour vient après.	Todavía está poniendo cartas. Luego te toca a ti.
+Ce n'est pas encore ton tour.	Todavía no es tu turno.
+Cette carte ne se joue pas.	Esta carta no se puede jugar.
+Ta pioche doit d'abord être vide.	Primero tu mazo de robo debe estar vacío.
+Tu n'as aucune carte à donner.	No tienes ninguna carta que dar.
+Tu l'as déjà jouée ce tour.	Ya la has jugado este turno.
+Aucun héros n'est tombé.	Ningún héroe ha caído.
+Aucun allié ne peut la recevoir.	Ningún aliado puede recibirla.
+Pas assez d'énergie : il t'en manque {0}.	Te falta energía: necesitas {0} más.

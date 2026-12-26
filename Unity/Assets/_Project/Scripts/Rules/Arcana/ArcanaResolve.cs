@@ -336,7 +336,7 @@ namespace Deck.Rules.Arcana
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), PrintedCost = c.Def.CostX ? CostOf(h, c) : PrintedCost(c), CostWhy = CostNote(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c), ShadowFull = ArcanaText.ShadowDescribe(this, h, c),
                         TextBase = Grown(ArcanaText.Describe(this, h, c, false), ArcanaText.Describe(this, h, c)), ShadowBase = Grown(ArcanaText.ShadowDescribe(this, h, c, false), ArcanaText.ShadowDescribe(this, h, c)),
                         Aimed = h.Id == player ? AimedTexts(h, c) : new List<AimedText>(),
-                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c), Aim = AimOf(h, c), FallsOn = FallsOnDesignated(h, c) ? Designated(h)?.Id ?? -1 : -1,
+                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c) && (AimOf(h, c) == Aim.None || TargetsOf(h, c).Count > 0), WhyNot = WhyNot(h, c), Targets = TargetsOf(h, c), Aim = AimOf(h, c), FallsOn = FallsOnDesignated(h, c) ? Designated(h)?.Id ?? -1 : -1,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, BreakIn = c.Def.BreakIn, Uses = c.Uses, Style = ArcanaBag.StyleName(Catalog, c.Def),
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
@@ -393,7 +393,7 @@ namespace Deck.Rules.Arcana
                         BossPlay fetched = bm.Op == MoveOp.Fetch ? FetchedBy(bp) : null;
                         if (fetched != null && (!fetched.Hidden || sees)) help = f.Name + " va rejouer « " + fetched.Card.Name + " », la carte posée juste avant : " + MoveText(f, fetched.Card.Move, fetched.Target) + ".";
                         string line = bm.Op == MoveOp.Fetch && fetched != null && fetched.Hidden && !sees ? "va rejouer la carte cachée posée juste avant" : PlayText(bp);
-                        fv.Intents.Add(new IntentView { Kind = bm.Op.ToString(), Amount = shown, Hits = bm.Hits, Target = bp.Target, Text = bp.Card.Name + " : " + line, CardId = bp.Card.Id, Hidden = bp.Hidden,
+                        fv.Intents.Add(new IntentView { Kind = bm.Op.ToString(), Amount = shown, Hits = bm.Op == MoveOp.Bellows ? 2 : bm.Hits /* les Brûlures doublent : « ×2 » */, Target = bp.Target, Text = bp.Card.Name + " : " + line, CardId = bp.Card.Id, Hidden = bp.Hidden,
                             Title = bp.Card.Name, Help = help + (bp.Hidden ? " Les héros ne voient pas ce coup." : ""), Picto = MovePicto(bm.Op) });
                     }
                     fv.Intent = string.Join(" ; ", fv.Intents.Select(i => i.Text));
@@ -506,6 +506,8 @@ namespace Deck.Rules.Arcana
         public string Id; public string Name; public int Cost; public string Text; public bool Playable; public Aim Aim;
         /// PrintedCost : le coût écrit sur la carte ; Cost peut s'en écarter en combat, CostWhy dit pourquoi (vide sinon).
         public int PrintedCost; public string CostWhy;
+        /// Les unités que la carte peut viser maintenant, et pourquoi elle ne se joue pas (vide sinon).
+        public List<int> Targets = new List<int>(); public string WhyNot;
         public string ClassId; public CardKind Kind; public Rarity Rarity; public string MainOp; public string Vfx; public bool Up;
         /// « Rodage » : la carte s'améliore toute seule après BreakIn utilisations dans la partie ; Uses = déjà faites. BreakIn 0 : pas de Rodage.
         public int BreakIn; public int Uses;

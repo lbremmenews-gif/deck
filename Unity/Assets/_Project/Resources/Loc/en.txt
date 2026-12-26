@@ -2517,7 +2517,7 @@ Une nuit de plus	One more night
 Le Grand Oubli	The Great Forgetting
 Oublier une carte	Forget a card
 Retire une carte de ton deck, pour de bon.	Remove a card from your deck, for good.
-IL RESTE TOUJOURS UN RESTE	THERE IS ALWAYS A REMNANT
+LE PARADIS PERDU	PARADISE LOST
 PRÊTRE POUR TOUJOURS	A PRIEST FOREVER
 Rien à déclarer	Nothing to declare
 {0} prend « {1} ».	{0} takes "{1}".
@@ -7211,7 +7211,6 @@ Un souvenir te revient	A memory comes back to you
 Deux fois : {0} pièces pour chacun.	Twice: {0} coins each.
 Chambre 145	Room 145
 Dernier étage	Last floor
-Il reste toujours un reste	There is always a remnant
 Prêtre pour toujours	A priest forever
 Quelle carte oublier ?	Which card to forget?
 Une amélioration offerte	A free upgrade
@@ -11052,3 +11051,13 @@ Il faut au moins {0} pièces pour une enveloppe.	It takes at least {0} coins to 
 Tu en as {0}.	You have {0}.
 Trop lent : tu ne votes pas.	Too slow: you don't vote.
 Trop lent : tu ne votes pas. On attend {0}.	Too slow: you don't vote. Waiting for {0}.
+Melchisedec choisit	Melchisedec is choosing
+Il pose encore des cartes. Ton tour vient après.	He is still playing cards. Your turn comes next.
+Ce n'est pas encore ton tour.	It's not your turn yet.
+Cette carte ne se joue pas.	This card can't be played.
+Ta pioche doit d'abord être vide.	Your draw pile must be empty first.
+Tu n'as aucune carte à donner.	You have no card to give.
+Tu l'as déjà jouée ce tour.	You already played it this turn.
+Aucun héros n'est tombé.	No hero has fallen.
+Aucun allié ne peut la recevoir.	No ally can receive it.
+Pas assez d'énergie : il t'en manque {0}.	Not enough energy: you're {0} short.

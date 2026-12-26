@@ -546,10 +546,43 @@ namespace Deck.Rules.Arcana
             switch (aim)
             {
                 case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
-                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && !t.Cell && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h); }
-                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && !t.Cell && (Revives(c) ? !t.Alive : t.Alive) && !t.Sealed; }
+                case Aim.Ally: case Aim.Other: return Reaches(h, c, Hero(targetId));
                 default: return true;
             }
+        }
+
+        /// Cette carte peut tomber sur ce héros : debout (tombé, si la carte relève), ni en cellule, ni derrière une porte fermée.
+        private bool Reaches(HeroUnit h, CardInst c, HeroUnit t) =>
+            t != null && (t != h || AimOf(h, c) == Aim.Ally) && !t.Cell && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h);
+
+        /// Les unités sur qui cette carte de la main peut tomber, sans regarder son prix (vide : rien à viser, ou personne). L'écran n'en propose
+        /// pas d'autre : « Extrême-Onction » se posait sur un héros debout, « Aile Repliée » sur un héros tombé, et la table répondait « Action
+        /// refusée. », sans un mot d'explication (partie en ligne du 26 décembre).
+        public List<int> TargetsOf(HeroUnit h, CardInst c)
+        {
+            switch (AimOf(h, c))
+            {
+                case Aim.Enemy: return AliveFoes.Select(f => f.Id).ToList();
+                case Aim.Ally: case Aim.Other: return Heroes.Where(t => Reaches(h, c, t)).Select(t => t.Id).ToList();
+                default: return new List<int>();
+            }
+        }
+
+        /// Pourquoi cette carte ne se joue pas maintenant, en une phrase courte. Vide si elle se joue, ou si c'est toute la main qui attend
+        /// (tour fini, héros enfermé) : l'écran le dit déjà ailleurs.
+        public string WhyNot(HeroUnit h, CardInst c)
+        {
+            if (Over || !h.Alive || h.Jailed > 0) return "";
+            if (Announcing) return "Ce n'est pas encore ton tour.";
+            if (h.Ended) return "";
+            if (c.Def.Unplayable) return "Cette carte ne se joue pas.";
+            if (CardCap > 0 && CardsThisRound >= CardCap) return "La roue a fait son tour : plus personne ne peut jouer de carte ce tour.";
+            if (c.Def.NeedsEmptyDraw && h.Draw.Count > 0) return "Ta pioche doit d'abord être vide.";
+            if (NothingToGive(h, c)) return "Tu n'as aucune carte à donner.";
+            if (AtoutBlocked(h, c)) return "Tu l'as déjà jouée ce tour.";
+            if (AimOf(h, c) != Aim.None && TargetsOf(h, c).Count == 0) return Revives(c) ? "Aucun héros n'est tombé." : "Aucun allié ne peut la recevoir.";
+            int missing = CostOf(h, c) - h.Energy;
+            return missing > 0 ? "Pas assez d'énergie : il t'en manque " + missing + "." : "";
         }
 
         /// Glisser une carte à un allié demande une carte à glisser. La vue s'en sert aussi (Playable) : sinon un robot rejouait la carte refusée sans fin.

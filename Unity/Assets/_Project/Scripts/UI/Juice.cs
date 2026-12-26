@@ -520,7 +520,9 @@ namespace Deck.UI
                 float sc = frame < Slam.Length ? Mathf.Lerp(1f, Slam[frame], 0.6f) : 1f;
                 i.rt.localScale = new Vector3(sc, sc, 1f);
                 i.rt.localEulerAngles = new Vector3(0f, 0f, rot);
-                i.rt.anchoredPosition = new Vector2(at.x, -(at.y - 30f * Step(s)));
+                // il arrive en grand, puis se pose : sur l'ange du bord, « COUP DE GRÂCE » sortait de l'écran le temps d'arriver (26 décembre)
+                float reach = wPx * 0.5f * sc + 12f, x = reach * 2f < StageW ? Mathf.Clamp(at.x, reach, StageW - reach) : StageW * 0.5f;
+                i.rt.anchoredPosition = new Vector2(x, -(at.y - 30f * Step(s)));
                 i.cg.alpha = 1f - Mathf.Clamp01((Step(s) - 0.7f) / 0.3f);
             });
         }

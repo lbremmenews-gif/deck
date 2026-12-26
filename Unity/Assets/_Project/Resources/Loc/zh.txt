@@ -2118,7 +2118,7 @@ LE TRÔNE	宝座
 Le Grand Oubli	大遗忘
 Oublier une carte	遗忘一张牌
 Retire une carte de ton deck, pour de bon.	从你的牌组中永久移除一张牌。
-IL RESTE TOUJOURS UN RESTE	总有剩下的
+LE PARADIS PERDU	失乐园
 PRÊTRE POUR TOUJOURS	永远为祭司
 Rien à déclarer	无可申报
 Égalité. Le Chef tranche : {0} choisit le chemin.	平票。由首领裁决：{0}选择道路。
@@ -6009,7 +6009,6 @@ Deux fois : {0} pièces pour chacun.	两次：每人{0}枚金币。
 {0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0}得到喂养：+{1}生命，+{2}撕咬（{3}点生命，撕咬{4}）。
 Chambre 145	145号房
 Dernier étage	最后一层
-Il reste toujours un reste	总有剩下的
 Prêtre pour toujours	永远为祭司
 Quelle carte oublier ?	遗忘哪张牌？
 Une amélioration offerte	赠送一次升级
@@ -8000,3 +7999,13 @@ Il faut au moins {0} pièces pour une enveloppe.	装满一个信封至少要{0}�
 Tu en as {0}.	你有{0}枚。
 Trop lent : tu ne votes pas.	太慢了：你不能投票。
 Trop lent : tu ne votes pas. On attend {0}.	太慢了：你不能投票。等待{0}。
+Melchisedec choisit	Melchisedec正在选择
+Il pose encore des cartes. Ton tour vient après.	他还在出牌。接下来轮到你。
+Ce n'est pas encore ton tour.	还没轮到你。
+Cette carte ne se joue pas.	这张牌无法打出。
+Ta pioche doit d'abord être vide.	你的抽牌堆必须先为空。
+Tu n'as aucune carte à donner.	你没有可以给出的牌。
+Tu l'as déjà jouée ce tour.	你本回合已经打出过它了。
+Aucun héros n'est tombé.	没有英雄倒下。
+Aucun allié ne peut la recevoir.	没有盟友可以接受它。
+Pas assez d'énergie : il t'en manque {0}.	能量不足：还差{0}点。

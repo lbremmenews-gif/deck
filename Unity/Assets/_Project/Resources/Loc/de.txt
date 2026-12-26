@@ -2129,7 +2129,7 @@ Une nuit de plus	Noch eine Nacht
 Le Grand Oubli	Das Große Vergessen
 Oublier une carte	Eine Karte vergessen
 Retire une carte de ton deck, pour de bon.	Entferne eine Karte dauerhaft aus deinem Deck.
-IL RESTE TOUJOURS UN RESTE	EIN REST BLEIBT IMMER
+LE PARADIS PERDU	DAS VERLORENE PARADIES
 PRÊTRE POUR TOUJOURS	PRIESTER AUF EWIG
 Rien à déclarer	Nichts zu melden
 Égalité. Le Chef tranche : {0} choisit le chemin.	Gleichstand. Der Anführer entscheidet: {0} wählt den Weg.
@@ -6088,7 +6088,6 @@ Deux fois : {0} pièces pour chacun.	Zweimal: {0} Münzen für jeden.
 {0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} wird gefüttert: +{1} LP, +{2} Biss ({3} LP, Biss {4}).
 Chambre 145	Zimmer 145
 Dernier étage	Letztes Stockwerk
-Il reste toujours un reste	Ein Rest bleibt immer
 Prêtre pour toujours	Priester auf ewig
 Quelle carte oublier ?	Welche Karte vergessen?
 Une amélioration offerte	Eine Verbesserung geschenkt
@@ -8079,3 +8078,13 @@ Il faut au moins {0} pièces pour une enveloppe.	Es braucht mindestens {0} Münz
 Tu en as {0}.	Du hast {0}.
 Trop lent : tu ne votes pas.	Zu langsam: Du stimmst nicht ab.
 Trop lent : tu ne votes pas. On attend {0}.	Zu langsam: Du stimmst nicht ab. Warten auf {0}.
+Melchisedec choisit	Melchisedec wählt
+Il pose encore des cartes. Ton tour vient après.	Er legt noch Karten aus. Danach bist du dran.
+Ce n'est pas encore ton tour.	Du bist noch nicht dran.
+Cette carte ne se joue pas.	Diese Karte ist unspielbar.
+Ta pioche doit d'abord être vide.	Erst muss dein Nachziehstapel leer sein.
+Tu n'as aucune carte à donner.	Du hast keine Karte zum Verschenken.
+Tu l'as déjà jouée ce tour.	Du hast sie diesen Zug schon gespielt.
+Aucun héros n'est tombé.	Kein Held ist gefallen.
+Aucun allié ne peut la recevoir.	Kein Verbündeter kann sie erhalten.
+Pas assez d'énergie : il t'en manque {0}.	Nicht genug Energie: {0} zu wenig.

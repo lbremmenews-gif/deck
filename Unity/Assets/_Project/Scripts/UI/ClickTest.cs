@@ -1194,6 +1194,21 @@ namespace Deck.UI
             Check(played, "lot PO : au moins une carte sans cible a été jouée au clavier");
             Debug.Log("[CLIC] lot PO : carte qui vise trouvée : " + aimed);
 
+            // 2 bis) une carte qu'on ne peut pas jouer dit pourquoi, au-dessus d'elle, quand on la clique (26 décembre)
+            {
+                var party = _c.Authority.Game.Combat; var mine = party.Hero(View(me).flow.combat.myHero); int energyWas = mine.Energy;
+                mine.Energy = 0; _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.6f);
+                var hand = View(me).flow.combat.hand; int dear = hand.FindIndex(x => x.whyNot.StartsWith("Pas assez d'énergie"));
+                Check(dear >= 0 && dear < 9 && !hand[dear].playable, "lot PO : sans énergie, une carte est grise et sait dire pourquoi (" + string.Join(", ", hand.Select(x => x.name + " : " + x.whyNot)) + ")");
+                if (dear >= 0 && dear < 9)
+                {
+                    yield return Key((Key)((int)UnityEngine.InputSystem.Key.Digit1 + dear)); yield return new WaitForSecondsRealtime(0.5f);
+                    Check(Screen.DebugKeyHint.Length > 0 && Screen.DebugKeyHint != "" && Screen.DebugLastKey.EndsWith("refusée"), "lot PO : la carte refusée le dit au-dessus d'elle (« " + Screen.DebugKeyHint + " »)");
+                    yield return Shot(dir + "unity_carte_refusee.png");
+                }
+                mine.Energy = energyWas; _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.4f);
+            }
+
             // 3) E : FIN DU TOUR, et l'étiquette sur le bouton
             yield return new WaitForSecondsRealtime(0.6f);
             SendMouse(new Vector2(960f, 300f), false, false); yield return Frames(2);
@@ -9807,6 +9822,26 @@ namespace Deck.UI
                 int shown = View(loyal).flow.combat.foes.Where(x => x.alive).Sum(x => x.intents.Count);
                 Check(shown >= 5 && Screen.DebugIntentTips == shown, "lot R9 : toutes ses cartes posées se voient (" + Screen.DebugIntentTips + " à l'écran pour " + shown + ")");
                 yield return Shot(dir + "unity_melchisedech_cinq_cartes.png");
+                // Au tour suivant : avant sa première carte, l'écriteau « MELCHISEDEC CHOISIT… » ; dès qu'il en a posé une, sa bulle prend la
+                // place, avec trois points au bout. Ils se couvraient l'un l'autre (partie en ligne du 26 décembre).
+                bool Final(PlayerView v, bool begun)
+                {
+                    var g = _c.Authority.Game;
+                    if (g != null && g.Combat != null && !g.Combat.Over) foreach (var h in g.Combat.Heroes) if (h.Hp > 0) h.Hp = h.MaxHp;
+                    return v.over || (v.phase == "Combat" && v.hasFlow && v.flow.combat != null && v.flow.combat.final && v.flow.combat.announcing
+                        && v.flow.combat.foes.Any(x => x.playedBySomeone && x.alive && x.intents.Count > 0) == begun);
+                }
+                bool empty = _c.AdvanceUntil(loyal, v => Final(v, false), 400) && !View(loyal).over;
+                Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                Check(empty && Screen.DebugBossSign && !Screen.DebugBossDots, "lot R9 : avant sa première carte, l'écriteau dit que Melchisedec choisit (écriteau " + Screen.DebugBossSign + ", points " + Screen.DebugBossDots + ")");
+                yield return Shot(dir + "unity_melchisedech_choisit.png");
+                int holder = View(loyal).flow.combat.bossPlayer;
+                var card = View(holder).flow.combat.bossHand.FirstOrDefault(b => b.playable && b.aim == 0) ?? View(holder).flow.combat.bossHand.FirstOrDefault(b => b.playable);
+                if (card != null) _c.SubmitAs(PlayerIntent.Flow(holder, Deck.Rules.Flow.IntentKind.BossPlay, card.index, card.aim == 0 ? -1 : View(loyal).flow.combat.heroes.First(h => h.alive).id, 0));
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                bool begun = Final(View(loyal), true) && !View(loyal).over;
+                Check(begun && Screen.DebugBossDots && !Screen.DebugBossSign, "lot R9 : dès sa première carte, sa bulle remplace l'écriteau, avec trois points au bout (écriteau " + Screen.DebugBossSign + ", points " + Screen.DebugBossDots + ")");
+                yield return Shot(dir + "unity_melchisedech_choisit_encore.png");
             }
             // 4) « On attend … » : l'avis du Chef, lu par moi et un autre ; le sablier est à gauche des mots, jamais dessus (capture à regarder)
             _c.botsForOtherSeats = false; ArcanaAuthority.GrandMapMode = true;

@@ -2310,7 +2310,7 @@ namespace Deck.Rules.Flow
                 v.over = new OverV
                 {
                     winner = table ? "restes" : "melchisedech",
-                    title = table ? "IL RESTE TOUJOURS UN RESTE" : "PRÊTRE POUR TOUJOURS",
+                    title = table ? "LE PARADIS PERDU" : "PRÊTRE POUR TOUJOURS",   // « il reste toujours un reste » : Loïc n'en veut pas (12 décembre) ; et le Paradis se referme comme un livre
                     text = table
                         ? (Run.Possessed >= 0 ? "Melchisedec tombe et lâche " + (who.StartsWith("Le ") ? "le " + who.Substring(3) : who) + ". " : "Melchisedec tombe. ") + "Le Paradis se referme comme un livre."   // pas d'accord sur le nom : ce peut être un pseudo
                         : "Les Restes sont tombés. " + who + " portait Melchisedec, et s'assoit à table. Le pain est servi.",
@@ -2386,7 +2386,7 @@ namespace Deck.Rules.Flow
                     ArcanaCard d = Cat.Cards[cv.Id];
                     c.hand.Add(new CardV
                     {
-                        index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, baseCost = cv.PrintedCost, costWhy = cv.CostWhy ?? "", playable = cv.Playable, aim = (int)cv.Aim,
+                        index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, baseCost = cv.PrintedCost, costWhy = cv.CostWhy ?? "", playable = cv.Playable, whyNot = cv.WhyNot ?? "", aim = (int)cv.Aim, targets = cv.Targets,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
                         up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", shadowFull = cv.ShadowFull ?? "", textBase = cv.TextBase ?? "", shadowBase = cv.ShadowBase ?? "", fallsOn = cv.FallsOn, atout = d.Rarity == Rarity.Atout,
                         breakIn = cv.BreakIn, uses = cv.Uses,
@@ -2460,6 +2460,7 @@ namespace Deck.Rules.Flow
                     c.bossHand.Add(new CardV
                     {
                         index = i, id = b.Id, name = b.Name, text = b.Text, textBase = b.TextBase ?? "", cost = b.Cost, playable = b.Playable, aim = b.NeedsTarget ? 2 : 0,
+                        whyNot = pv.Announcing && b.Cost > pv.Boss.Energy ? "Pas assez d'énergie : il t'en manque " + (b.Cost - pv.Boss.Energy) + "." : "",
                         kind = "boss", classId = "malediction", rarity = "boss", glyph = BossGlyph(b.MainOp),
                         flavor = Cat.BossCards.TryGetValue(b.Id, out BossCard bc) && bc.Flavor != null ? bc.Flavor : ""
                     });

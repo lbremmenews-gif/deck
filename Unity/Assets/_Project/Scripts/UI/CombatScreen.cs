@@ -708,6 +708,7 @@ namespace Deck.UI
             public bool hero, monster, creature;
             public RectTransform root, body, bubble, status, glow, blockRt;
             public float bubbleX; // la bulle d'intentions, écartée de sa voisine (SpreadBubbles)
+            public Image[] dots; // trois points au bout de la bulle : Melchisedec pose encore des cartes (FlowFoes)
             public RawImage card;
             public Material mat;
             public bool flip;
@@ -1873,6 +1874,7 @@ namespace Deck.UI
         {
             bool noEnergy = _v != null && _v.energy < c.data.cost;
             Sfx.Play(noEnergy ? "energie_vide" : "carte_refusee", 0.8f);
+            _refused = c; _refusedAt = Now; _refusedWhy = FlowCard(c.data.instanceId)?.whyNot ?? ""; // dit au-dessus d'elle (CombatScreen.KeyHint.cs)
         }
 
         private ICollection<int> AimTargets()
@@ -3027,6 +3029,13 @@ namespace Deck.UI
             {
                 float bob = Mathf.Sin(st * 2.4f + uw.id) * 5f;
                 uw.bubble.anchoredPosition = new Vector2(uw.bubbleX, uw.h * 0.5f + 56f + bob);
+                if (uw.dots != null)
+                    for (int i = 0; i < uw.dots.Length; i++)
+                    {
+                        if (uw.dots[i] == null) continue;
+                        Color ink = UiKit.Red; ink.a = 0.3f + 0.7f * Mathf.Max(0f, Mathf.Sin(st * 4.5f - i * 0.9f)); // ils battent l'un après l'autre
+                        uw.dots[i].color = ink;
+                    }
             }
             // Surbrillance : héros du joueur, ou cible valide pendant la visée.
             bool aimTarget = (_aimCard != null || _aimPower >= 0 || _fioleAim >= 0) && AimTargets().Contains(uw.id);

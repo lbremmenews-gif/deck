@@ -720,7 +720,6 @@ namespace Deck.Authority
         {
             CombatV c = f.combat;
             v.round = c.round; v.myUnitId = c.myHero; v.energy = c.iAmBoss ? c.bossEnergy : c.energy; v.maxEnergy = c.iAmBoss ? c.bossEnergyMax : c.maxEnergy;
-            List<int> foeIds = c.foes.Where(x => x.alive).Select(x => x.id).ToList();
             // le prisonnier de Guantanamen est dans sa cellule : ni une carte ni une fiole ne l'atteint, on ne le propose donc jamais comme cible
             List<int> heroIds = c.heroes.Where(x => x.alive && !x.cell).Select(x => x.id).ToList();
             foreach (HeroV h in c.heroes)
@@ -764,10 +763,7 @@ namespace Deck.Authority
                     targetKind = card.aim == 0 ? 0 : card.aim == 1 ? 1 : 2, cardClass = card.classId, cardType = TypeLabel(card.kind), picto = card.glyph
                 };
                 if (c.iAmBoss) { if (card.aim != 0) cv.validTargets.AddRange(heroIds); }
-                else if (card.aim == 1) cv.validTargets.AddRange(foeIds);
-                else if (card.aim == 2) cv.validTargets.AddRange(c.heroes.Where(x => !x.cell).Select(x => x.id));
-                // « un autre héros » : jamais un allié tombé (les règles refusaient la carte, qui revenait en main sans un mot)
-                else if (card.aim == 3) cv.validTargets.AddRange(c.heroes.Where(x => x.id != c.myHero && x.alive && !x.cell).Select(x => x.id));
+                else cv.validTargets.AddRange(card.targets); // dit par les règles (ArcanaCombat.TargetsOf) : jamais une cible qu'elles refuseraient
                 v.hand.Add(cv);
             }
             v.traitorCharges = c.voices;

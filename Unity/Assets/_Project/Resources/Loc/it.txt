@@ -2125,7 +2125,7 @@ LE TRÔNE	IL TRONO
 Le Grand Oubli	Il Grande Oblio
 Oublier une carte	Dimenticare una carta
 Retire une carte de ton deck, pour de bon.	Togli una carta dal tuo mazzo, per sempre.
-IL RESTE TOUJOURS UN RESTE	RESTA SEMPRE UN RESTO
+LE PARADIS PERDU	IL PARADISO PERDUTO
 PRÊTRE POUR TOUJOURS	SACERDOTE PER SEMPRE
 Rien à déclarer	Niente da dichiarare
 Égalité. Le Chef tranche : {0} choisit le chemin.	Parità. Il Capo decide: {0} sceglie la strada.
@@ -6018,7 +6018,6 @@ Deux fois : {0} pièces pour chacun.	Due volte: {0} monete per ognuno.
 {0} a mangé : +{1} PV, +{2} Morsure ({3} PV, Morsure {4}).	{0} ha mangiato: +{1} PV, +{2} Morso ({3} PV, Morso {4}).
 Chambre 145	Camera 145
 Dernier étage	Ultimo piano
-Il reste toujours un reste	Resta sempre un resto
 Prêtre pour toujours	Sacerdote per sempre
 Quelle carte oublier ?	Quale carta dimenticare?
 Une amélioration offerte	Un miglioramento in omaggio
@@ -8005,3 +8004,13 @@ Il faut au moins {0} pièces pour une enveloppe.	Servono almeno {0} monete per u
 Tu en as {0}.	Ne hai {0}.
 Trop lent : tu ne votes pas.	Troppo lento: non voti.
 Trop lent : tu ne votes pas. On attend {0}.	Troppo lento: non voti. Si aspetta {0}.
+Melchisedec choisit	Melchisedec sceglie
+Il pose encore des cartes. Ton tour vient après.	Sta ancora giocando carte. Poi tocca a te.
+Ce n'est pas encore ton tour.	Non è ancora il tuo turno.
+Cette carte ne se joue pas.	Questa carta non si può giocare.
+Ta pioche doit d'abord être vide.	Prima il tuo mazzo di pesca deve essere vuoto.
+Tu n'as aucune carte à donner.	Non hai nessuna carta da dare.
+Tu l'as déjà jouée ce tour.	L'hai già giocata in questo turno.
+Aucun héros n'est tombé.	Nessun eroe è caduto.
+Aucun allié ne peut la recevoir.	Nessun alleato può riceverla.
+Pas assez d'énergie : il t'en manque {0}.	Energia insufficiente: {0} in meno.
