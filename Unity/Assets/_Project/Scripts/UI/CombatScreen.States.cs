@@ -86,6 +86,9 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>La demi-largeur de la dernière rangée de pastilles posée.</summary>
+        private float _pillsHalf;
+
         /// <summary>La place en largeur sous une carte : jusqu'à mi-chemin de la voisine du même camp, un peu moins quand ils sont cinq ou six.</summary>
         private float StateSlot(UnitW uw)
         {
@@ -136,6 +139,7 @@ namespace Deck.UI
             float pw = PillW * scale, ph = PillH * scale, gap = PillGap * Mathf.Max(0.5f, scale);
             float rowH = ph + (names ? PillNameH * scale : 0f);
             float spread = names ? NameSpread(holder, list, 11f * scale, pw - 2f, (slotW - perRow * pw - (perRow - 1) * gap) / perRow) : 0f;
+            _pillsHalf = ((perRow - 1) * (pw + gap + spread) + pw) * 0.5f;
             for (int i = 0; i < n; i++)
             {
                 F.StatusV s = list[i];
@@ -345,6 +349,7 @@ namespace Deck.UI
                 }
                 rowY = Mathf.Max(rowY, t);
             }
+            var rows = new List<(int id, float x, float half, float chain, float floor)>();   // chaque héros : la demi-largeur de ses pastilles, le haut de son compteur
             foreach (F.HeroV h in f.combat.heroes)
             {
                 if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null || uw.status == null) continue;
@@ -353,7 +358,7 @@ namespace Deck.UI
                 float slot = StateSlot(uw);
                 // sous le héros le plus à gauche : l'orbe d'énergie (160 depuis le 13 décembre : ses pointes commencent vers y 819) ;
                 // ailleurs, la main (vers y 925)
-                float floor = uw.center.x - slot * 0.5f < 245f ? 812f : 915f;
+                float floor = uw.center.x - slot * 0.5f < 232f ? 812f : 915f;
                 if (!h.alive)
                 {
                     // à terre : le crâne posé par UpdateUnit reste seul, à sa place d'origine sous la barre
@@ -378,7 +383,24 @@ namespace Deck.UI
                 float used = StatePills(uw.status, list, slot, maxH, grown);
                 StateDebug("héros", h.id, list, uw.center.y + top + used);
                 CellNote(uw, f, h, top + used + 4f); // en prison : la règle, sous la pastille (CombatScreen.Prison.cs)
-                Juice.ChainSlot(h.id, uw.center.x, Mathf.Max(uw.center.y + top + (n > 0 ? used + 4f : 0f), FamLabelsBottom(h.id) + 4f), floor);
+                float under = Mathf.Max(uw.center.y + top + (n > 0 ? used + 4f : 0f), FamLabelsBottom(h.id) + 4f);
+                Juice.ChainSlot(h.id, uw.center.x, under, floor);
+                rows.Add((h.id, uw.center.x, n > 0 ? _pillsHalf : 0f, under, floor));
+            }
+            // le héros le plus à gauche porte des pastilles : entre elles et l'orbe d'énergie, son compteur n'a plus de place (il s'écrivait sur les pointes
+            // du soleil). Il se met à côté d'elles, ou se tait si la rangée voisine est trop près. Le compteur du voisin sans pastille, écrit à la même
+            // hauteur, descend d'une ligne pour le laisser passer
+            foreach (var r in rows)
+            {
+                if (r.half <= 0f || r.floor > 900f || r.floor - r.chain > 40f) continue;
+                float left = r.x + r.half + 8f, right = r.x + 175f;
+                foreach (var o in rows)
+                {
+                    if (o.x <= r.x + 1f || o.x > r.x + 260f) continue;
+                    if (o.half > 0f) right = Mathf.Min(right, o.x - o.half - 12f);
+                    else Juice.ChainSlot(o.id, o.x, Mathf.Max(o.chain, rowY + 52f), o.floor);
+                }
+                Juice.ChainSlot(r.id, (left + right) * 0.5f, rowY, rowY + 48f, Mathf.Max(0f, right - left));
             }
         }
     }

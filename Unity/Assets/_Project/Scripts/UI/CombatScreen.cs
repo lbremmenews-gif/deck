@@ -511,7 +511,7 @@ namespace Deck.UI
                 if (FinaleStarts(combat, scene, animate && !seatChanged, newLines)) { PlayFinale(view, newLines); fed = true; }
                 CancelAim();
                 if (_incomingT != null) _incomingT.gameObject.SetActive(false);
-                if (!scene) Juice.ClearStamps(); // les tampons du combat ne débordent pas sur la carte
+                if (!scene || seatChanged) Juice.ClearStamps(); // les tampons du combat ne débordent pas sur la carte
                 foreach (CardW c in _cards.Values.ToList()) { _leaving.Remove(c); if (c.root != null) DestroyNow(c.root.gameObject); }
                 if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
                 _cards.Clear();

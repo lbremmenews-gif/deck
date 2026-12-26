@@ -5518,6 +5518,8 @@ namespace Deck.UI
                 if (View(loyal).over) { Debug.Log("[CLIC] lot TR : graine " + seed + ", la table a perdu la Révélation malgré tout : graine suivante"); continue; }
                 seen = true;
                 int winners = _c.Authority.Players.Count() - 1;
+                // la chute du révélé se voit d'abord (WaitsForFinale) : le trophée s'ouvre quand elle est finie
+                for (float w = 0f; Screen.DebugTrophies == before && w < 9f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
                 Check(Screen.DebugTrophies == before + 1 && Screen.TrophyOpen, "lot TR : le possédé révélé est vaincu, la scène du trophée s'ouvre (graine " + seed + ", scènes " + (Screen.DebugTrophies - before) + ")");
                 Check(!_c.Ui.CinematicPlaying, "lot TR : la cinématique du nouvel hôte attend la fin du trophée");
                 for (float w = 0f; Screen.TrophyOpen && Screen.DebugTrophyAge < 2.0f && w < 6f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);

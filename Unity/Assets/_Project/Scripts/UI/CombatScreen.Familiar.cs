@@ -48,6 +48,7 @@ namespace Deck.UI
             public string clip; public float clipAt;   // le geste en cours (null : au repos)
             public float idleAt, nextFlourish;         // départ de la boucle de repos, prochaine fioriture
             public float biteFree = -10f, hurtAt = -10f, leaveAt = -10f, goingAt = -10f;
+            public float cutAt = float.MaxValue;       // un autre sort à sa place à cette heure : il s'efface, quoi qu'il soit en train de faire
             public float fallAt = -1f;                 // son héros est tombé (carte couchée) depuis : il s'efface avec elle
             public int frame = -1;
             public bool leaving, going, dying, swallowed, mute; // mute : son héros n'est plus là, ses mots non plus
@@ -139,12 +140,12 @@ namespace Deck.UI
                         bool arrives = _famArrive.TryGetValue(h.id, out float show);
                         if (!arrives) show = Now;
                         _famArrive.Remove(h.id);
-                        if (fw != null && fw.root != null && !fw.dying && !fw.swallowed)
+                        if (fw != null && fw.root != null)
                         {
-                            // remplacé : il s'efface quand le nouveau sort, même si le coup qui l'a tué est encore en file (les deux restaient l'un sur
-                            // l'autre). Mort ou ravalé avant : son effet le fait partir
-                            fw.leaveAt = fw.leaving ? Mathf.Min(fw.leaveAt, show) : show;
-                            fw.leaving = true;
+                            // remplacé : il s'efface quand le nouveau sort, que le coup qui l'a tué soit encore en file ou que sa mort se joue encore (les deux
+                            // restaient l'un sur l'autre)
+                            fw.cutAt = Mathf.Min(fw.cutAt, show);
+                            if (!fw.dying && !fw.swallowed) { fw.leaveAt = fw.leaving ? Mathf.Min(fw.leaveAt, show) : show; fw.leaving = true; }
                         }
                         fw = MakeFamiliar(h, uw, show, arrives);
                         _familiars[h.id] = fw;
@@ -315,6 +316,12 @@ namespace Deck.UI
                     if (u >= 1f) { DestroyNow(fw.root.gameObject); fw.root = null; return; }
                 }
             }
+            if (now >= fw.cutAt)
+            {
+                float u = Mathf.Clamp01((now - fw.cutAt) / 0.35f);
+                alpha *= 1f - u;
+                if (u >= 1f) { DestroyNow(fw.root.gameObject); fw.root = null; return; }
+            }
             fw.root.anchoredPosition = new Vector2(x + dx, -(y + dy));
             fw.body.localScale = new Vector3(s, s, 1f);
             if (fw.sheet != null && frame != fw.frame)
@@ -332,7 +339,11 @@ namespace Deck.UI
 
         private static bool IsFamiliarFx(EventLine l) => !string.IsNullOrEmpty(l.vfx) && l.vfx.StartsWith("familier_");
 
-        private FamW CurrentFamiliar(int heroId) => _familiars.TryGetValue(heroId, out FamW fw) && fw.root != null ? fw : null;
+        /// <summary>
+        /// Le familier qu'on voit sur ce héros. Celui qui attend encore son heure pour sortir n'en est pas : l'effet de celui d'avant (son apparition, le coup
+        /// qui le tue) n'est pas pour lui, il le faisait sortir trop tôt, sur l'autre (26 décembre).
+        /// </summary>
+        private FamW CurrentFamiliar(int heroId) => _familiars.TryGetValue(heroId, out FamW fw) && fw.root != null && Now >= fw.showAt - 0.02f ? fw : null;
 
         /// <summary>
         /// Un effet de familier qui commence à « at » ; rend l'heure où il porte (la morsure : quand les crocs claquent).
@@ -412,7 +423,6 @@ namespace Deck.UI
                         DebugFamiliarFx = v;
                         FamW fw = CurrentFamiliar(owner);
                         if (fw == null || fw.leaving) return;
-                        fw.showAt = Mathf.Min(fw.showAt, Now);
                         PlayFam(fw, "arrive");
                         fw.idleAt = Now + FamClips["arrive"].y / FamFps;
                         Sfx.Play("bonus", 0.7f, 1.1f);
