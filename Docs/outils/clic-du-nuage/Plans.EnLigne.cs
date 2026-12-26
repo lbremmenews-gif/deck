@@ -26,7 +26,7 @@ public static class Ligne
     private static int _bons, _rates;
     private static bool Juge(bool ok, string quoi) { if (ok) _bons++; else _rates++; Dit((ok ? "OK     " : "ÉCHEC  ") + (_hote ? "hôte : " : "invité : ") + quoi); return ok; }
 
-    private static T Dedans<T>(object o, string champ) where T : class =>
+    internal static T Dedans<T>(object o, string champ) where T : class =>
         o?.GetType().GetField(champ, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(o) as T;
 
     /// <summary>La souris et le clavier de l'essai, et l'endroit où reviennent les tâches du jeu.</summary>
@@ -52,7 +52,8 @@ public static class Ligne
         Plateau.Depart(RuntimeInitializeLoadType.AfterSceneLoad);
     }
 
-    public static IEnumerator Joue()
+    /// <summary>La souris, la prise avec les autres programmes, et le menu du jeu.</summary>
+    internal static void Relie()
     {
         _hote = Film.O("role", "hote") == "hote";
         Branche();
@@ -60,6 +61,11 @@ public static class Ligne
         Prise.Ouvre(_hote, (int)Film.N("port", 47100), (int)Film.N("invites", 1));
         Moteur.EachFrame.Insert(0, Prise.Image);
         Accueil();
+    }
+
+    public static IEnumerator Joue()
+    {
+        Relie();
         IEnumerator suite = Film.O("mj") != null ? MiniJeux(Film.O("mj")) : null;
         bool chats = Film.O("chats") != null;
         if (chats) { ArcanaGame.CatsOdds = 1; ArcanaGame.CatsSteps = 99; }   // la boîte sort dès qu'un mystère s'y prête
@@ -107,15 +113,15 @@ public static class Ligne
 
     // ------------------------------------------------------------------ les mini-jeux, à deux machines
 
-    private static OnlineGame Jeu => UnityEngine.Object.FindFirstObjectByType<OnlineGame>();
-    private static GreyboxUI Interface => UnityEngine.Object.FindFirstObjectByType<GreyboxUI>();
+    internal static OnlineGame Jeu => UnityEngine.Object.FindFirstObjectByType<OnlineGame>();
+    internal static GreyboxUI Interface => UnityEngine.Object.FindFirstObjectByType<GreyboxUI>();
     private static CombatScreen Ecran => Interface?.Combat;
-    private static PlayerView Vue => NetTable.Instance != null && NetTable.Instance.MyView != null && NetTable.Instance.MyView.hasFlow ? NetTable.Instance.MyView : null;
+    internal static PlayerView Vue => NetTable.Instance != null && NetTable.Instance.MyView != null && NetTable.Instance.MyView.hasFlow ? NetTable.Instance.MyView : null;
     /// <summary>Chez l'hôte seulement : le moteur de la partie.</summary>
-    private static ArcanaAuthority Hote => Dedans<ArcanaAuthority>(NetTable.Instance, "_auth");
-    private static void Appelle(object o, string methode, params object[] args) => o.GetType().GetMethod(methode, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(o, args);
+    internal static ArcanaAuthority Hote => Dedans<ArcanaAuthority>(NetTable.Instance, "_auth");
+    internal static void Appelle(object o, string methode, params object[] args) => o.GetType().GetMethod(methode, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(o, args);
     /// <summary>L'hôte renvoie sa vue à chacun, après un coup de pouce de l'essai.</summary>
-    private static void Renvoie() => Appelle(NetTable.Instance, "Distribute", new AuthorityUpdate { Ok = true });
+    internal static void Renvoie() => Appelle(NetTable.Instance, "Distribute", new AuthorityUpdate { Ok = true });
     /// <summary>Le robot de l'essai automatique du jeu (OnlineGame.AutoStep) joue, ou laisse la main.</summary>
     private static void Robot(bool on) => typeof(OnlineGame).GetField("_autoNext", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Jeu, on ? 0f : float.MaxValue);
 

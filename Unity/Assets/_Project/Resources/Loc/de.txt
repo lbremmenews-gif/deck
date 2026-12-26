@@ -4401,6 +4401,7 @@ Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'a
 Règle	Regel
 C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.	Notiert. Du kannst es dir anders überlegen, bis alle abgestimmt haben.
 C'est noté. On attend les autres.	Notiert. Warten auf die anderen.
+C'est noté. On attend {0}.	Notiert. Warten auf {0}.
 À patte levée : tout le monde verra ton choix.	Mit erhobener Pfote: Alle sehen deine Wahl.
 Vote secret : il faut que tout le monde soit d'accord.	Geheime Wahl: Alle müssen einverstanden sein.
 Vote secret : personne ne verra ton choix.	Geheime Wahl: Niemand sieht deine Wahl.
@@ -7943,7 +7944,7 @@ M a dit : bêlez ! Toute la table obéit.	M sagt: Blökt! Der ganze Tisch gehorc
 Mais si c'est W, ne touche à rien.	Aber bei W: Finger weg!
 Un mouton prend ensuite un coup pour toi.	Danach fängt ein Schaf einen Treffer für dich ab.
 À la fin d'un combat, une chose à la fois.	Nach dem Kampf eins nach dem anderen.
-Les pages à lire ne se cachent plus.	Seiten zum Lesen verdecken sich nicht mehr.
+Le Lecteur a trouvé de nouvelles piques.	Der Vorleser hat neue Sticheleien.
 Rien ne trahit plus le nouveau possédé.	Nichts verrät mehr den neuen Besessenen.
 Bêta 15 · 26 décembre	Beta 15 · 26. Dezember
 Un événement sur deux se joue.	Jedes zweite Ereignis ist ein Minispiel.
@@ -7987,6 +7988,7 @@ Quelque chose d'horrible va se passer	Etwas Schreckliches wird geschehen
 {0} cartes de base retirées	{0} Grundkarten entfernt
 {0} carte de base retirée	{0} Grundkarte entfernt
 Choix fait. En attente des autres…	Wahl getroffen. Warten auf die anderen …
+Choix fait. On attend {0}…	Wahl getroffen. Warten auf {0} …
 I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}

@@ -4097,6 +4097,7 @@ Les anges retombent en papier.	The angels turn back into paper.
 VICTOIRE	VICTORY
 Pièce	Coin
 Choix fait. En attente des autres…	Choice made. Waiting for the others…
+Choix fait. On attend {0}…	Choice made. Waiting for {0}…
 PASSER	SKIP
 Personne ne voit ton choix.	No one sees your choice.
 Les autres choisissent en même temps. La table voit quel paquet tu prends, pas ses cartes.	The others choose at the same time. The table sees which pack you take, not its cards.
@@ -5215,6 +5216,7 @@ Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'a
 Règle	Rule
 C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.	Noted. You can change your mind until everyone has voted.
 C'est noté. On attend les autres.	Noted. Waiting for the others.
+C'est noté. On attend {0}.	Noted. Waiting for {0}.
 À patte levée : tout le monde verra ton choix.	By raised paw: everyone will see your choice.
 Vote secret : il faut que tout le monde soit d'accord.	Secret vote: everyone has to agree.
 Vote secret : personne ne verra ton choix.	Secret vote: no one will see your choice.
@@ -10922,7 +10924,7 @@ M a dit : bêlez ! Toute la table obéit.	M says: bleat! The whole table obeys.
 Mais si c'est W, ne touche à rien.	But if it's W, don't touch a thing.
 Un mouton prend ensuite un coup pour toi.	Afterwards, a sheep takes a hit for you.
 À la fin d'un combat, une chose à la fois.	When combat ends, one thing at a time.
-Les pages à lire ne se cachent plus.	Pages to read no longer hide each other.
+Le Lecteur a trouvé de nouvelles piques.	The Reader has found new jibes.
 Rien ne trahit plus le nouveau possédé.	Nothing gives away the new Possessed anymore.
 Bêta 15 · 26 décembre	Beta 15 · December 26
 Un événement sur deux se joue.	Every other event is played out.

@@ -346,7 +346,7 @@ namespace Deck.UI
             // à gauche il tombait sur le bas de la grande carte (y 318 à 802), et le décor de la page le recouvrait
             if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, scene ? RangX : 960f, scene ? 868f : 842f);
             string said = string.Join(" ", new[] { rule, scene ? ShortRule(e.rules) : e.rules }.Where(x => !string.IsNullOrEmpty(x)));
-            if (scene) RangHead(e.title, text, said, e.myVote != -2 && !cene ? "C'est noté. On attend les autres." : open ? "À patte levée. " + TieRule(f) : foot, e.votedCount, f.playerCount);
+            if (scene) RangHead(e.title, text, said, e.myVote != -2 && !cene ? VotedWait(f) : open ? "À patte levée. " + TieRule(f) : foot, e.votedCount, f.playerCount);
             else
             {
                 ClueTitle(_phase, e.title, "", "", "");

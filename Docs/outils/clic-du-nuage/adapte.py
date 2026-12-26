@@ -200,6 +200,11 @@ for chemin in sorted(glob.glob(os.path.join(DEPOT, 'Unity/Assets/_Project/Script
         corps = '{ ' + envoi + m['ligne'].strip() + ' }' if m['ligne'] else '{ ' + envoi
         return f"private void {m['nom']}({m['args']}) {corps}"
 
+    if os.path.basename(chemin) == 'NetTable.cs':   # joueurs.sh --graine 12 : la même partie à chaque fois
+        avant = 'ulong seed = (ulong)(uint)Guid'
+        if texte.count(avant) != 1:
+            sys.exit(f'{chemin} : la graine de la partie en ligne a changé de place')
+        texte = texte.replace(avant, 'ulong seed = Film.O("graine") != null ? (ulong)Film.N("graine", 0f) : (ulong)(uint)Guid')
     texte, combien = re.subn(r'\[Rpc\(SendTo\.(?P<vers>\w+)\)\]\s*private void (?P<nom>\w+)\((?P<args>[^)]*)\)\s*(?:=>(?P<ligne>[^;]*;)|\{)', appel, texte)
     if '[Rpc' in texte:
         sys.exit(f'{chemin} : un [Rpc] que adapte.py ne sait pas lire')

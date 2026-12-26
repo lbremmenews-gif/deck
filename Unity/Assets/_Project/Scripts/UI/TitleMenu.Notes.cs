@@ -58,7 +58,7 @@ namespace Deck.UI
                     "Un mouton prend ensuite un coup pour toi.").Pic("mini_manon"),
                 new Section("CONFORT", "picto_etoile",
                     "À la fin d'un combat, une chose à la fois.",
-                    "Les pages à lire ne se cachent plus.",
+                    "Le Lecteur a trouvé de nouvelles piques.",
                     "Rien ne trahit plus le nouveau possédé.").Pic("scene_jugement")),
             new Release("beta-15", "15", "Bêta 15 · 26 décembre", "rat",
                 "Un événement sur deux se joue.", "Huit mini-jeux de plus, à toute la table.",

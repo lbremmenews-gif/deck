@@ -121,6 +121,25 @@ namespace Deck.Rules.Tests
             foreach (string t in new[] { "La Balance", "Le Trou", "Le Photomaton", "L'Enlèvement" }) Assert.Contains(t, titles);
         }
 
+        /// Le bagage « rodé » améliore trois cartes : seul à le prendre, elles se lisent sur une page ; à deux, deux cartes chacun, puis la troisième.
+        [Theory]
+        [InlineData(1, new[] { 3 })]
+        [InlineData(2, new[] { 4, 2 })]
+        public void Les_cartes_d_un_seul_heros_tiennent_sur_une_page(int who, int[] pages)
+        {
+            for (ulong seed = 1; seed < 4000; seed++)
+            {
+                ArcanaGame g = Table(seed, true);
+                List<BagOfferV>[] offers = Enumerable.Range(0, 4).Select(i => g.ViewFor(i).bag.offers).ToArray();
+                if (offers.Count(o => o.Any(b => b.upgrades == 3)) != who) continue;
+                for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.Bag, (offers[i].FirstOrDefault(b => b.upgrades == 3) ?? offers[i].First(b => b.upgrades == 0)).index)));
+                List<NoticeV> ups = g.ViewFor(0).upgrades;
+                Assert.Equal(pages, ups.Select(n => n.changes.Count(c => !c.gained && !c.gone)).ToArray());
+                return;
+            }
+            Assert.Fail("Aucune partie où " + who + " joueur(s) trouvent le bagage rodé.");
+        }
+
         [Fact]
         public void Un_choix_secret_ne_montre_a_chacun_que_ses_cartes()
         {

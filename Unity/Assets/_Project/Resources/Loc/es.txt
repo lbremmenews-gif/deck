@@ -4379,6 +4379,7 @@ Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'a
 Règle	Regla
 C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.	Anotado. Puedes cambiar de idea mientras no hayan votado todos.
 C'est noté. On attend les autres.	Anotado. Esperando a los demás.
+C'est noté. On attend {0}.	Anotado. Esperando a {0}.
 À patte levée : tout le monde verra ton choix.	A pata alzada: todos verán tu elección.
 Vote secret : il faut que tout le monde soit d'accord.	Voto secreto: todos tienen que estar de acuerdo.
 Vote secret : personne ne verra ton choix.	Voto secreto: nadie verá tu elección.
@@ -7871,7 +7872,7 @@ M a dit : bêlez ! Toute la table obéit.	M dice: ¡balad! Toda la mesa obedece.
 Mais si c'est W, ne touche à rien.	Pero si es W, no toques nada.
 Un mouton prend ensuite un coup pour toi.	Después, una oveja recibe un golpe por ti.
 À la fin d'un combat, une chose à la fois.	Al acabar un combate, cada cosa a su tiempo.
-Les pages à lire ne se cachent plus.	Las páginas por leer ya no se tapan.
+Le Lecteur a trouvé de nouvelles piques.	El Lector ha encontrado pullas nuevas.
 Rien ne trahit plus le nouveau possédé.	Ya nada delata al nuevo poseído.
 Bêta 15 · 26 décembre	Beta 15 · 26 de diciembre
 Un événement sur deux se joue.	Uno de cada dos eventos se juega.
@@ -7915,6 +7916,7 @@ Quelque chose d'horrible va se passer	Algo horrible va a pasar
 {0} cartes de base retirées	{0} cartas básicas retiradas
 {0} carte de base retirée	{0} carta básica retirada
 Choix fait. En attente des autres…	Elección hecha. Esperando a los demás…
+Choix fait. On attend {0}…	Elección hecha. Esperando a {0}…
 I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}

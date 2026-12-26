@@ -4402,6 +4402,7 @@ Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'a
 Règle	Правило
 C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.	Записано. Можно передумать, пока не проголосовали все.
 C'est noté. On attend les autres.	Записано. Ждём остальных.
+C'est noté. On attend {0}.	Записано. Ждём: {0}.
 À patte levée : tout le monde verra ton choix.	Поднятой лапой: твой выбор увидят все.
 Vote secret : il faut que tout le monde soit d'accord.	Тайное голосование: согласны должны быть все.
 Vote secret : personne ne verra ton choix.	Тайное голосование: твой выбор никто не увидит.
@@ -7900,7 +7901,7 @@ M a dit : bêlez ! Toute la table obéit.	М говорит: блейте! Ве�
 Mais si c'est W, ne touche à rien.	А если это W, ничего не трогай.
 Un mouton prend ensuite un coup pour toi.	А потом овца примет удар за тебя.
 À la fin d'un combat, une chose à la fois.	В конце боя всё по очереди.
-Les pages à lire ne se cachent plus.	Страницы больше не закрывают друг друга.
+Le Lecteur a trouvé de nouvelles piques.	Чтец припас новые колкости.
 Rien ne trahit plus le nouveau possédé.	Нового одержимого больше ничто не выдаёт.
 Bêta 15 · 26 décembre	Бета 15 · 26 декабря
 Un événement sur deux se joue.	Каждое второе событие — мини-игра.
@@ -7944,6 +7945,7 @@ Quelque chose d'horrible va se passer	Сейчас случится нечто �
 {0} cartes de base retirées	Убрано базовых карт: {0}
 {0} carte de base retirée	Убрана базовая карта: {0}
 Choix fait. En attente des autres…	Выбор сделан. Ждём остальных…
+Choix fait. On attend {0}…	Выбор сделан. Ждём: {0}…
 I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}

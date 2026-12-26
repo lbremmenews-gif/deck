@@ -4369,6 +4369,7 @@ Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'a
 Règle	规则
 C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.	记下了。在所有人投完之前你可以改主意。
 C'est noté. On attend les autres.	记下了。等待其他人。
+C'est noté. On attend {0}.	记下了。等待{0}。
 À patte levée : tout le monde verra ton choix.	举爪表决：所有人都会看到你的选择。
 Vote secret : il faut que tout le monde soit d'accord.	秘密投票：必须所有人同意。
 Vote secret : personne ne verra ton choix.	秘密投票：没人会看到你的选择。
@@ -7864,7 +7865,7 @@ M a dit : bêlez ! Toute la table obéit.	M说：学羊叫！全桌照做。
 Mais si c'est W, ne touche à rien.	如果是W，什么都别碰。
 Un mouton prend ensuite un coup pour toi.	之后，会有一只羊替你挨一下。
 À la fin d'un combat, une chose à la fois.	战斗结束时，一次只出现一件事。
-Les pages à lire ne se cachent plus.	要读的页面不再互相遮挡。
+Le Lecteur a trouvé de nouvelles piques.	朗读者又有了新的俏皮话。
 Rien ne trahit plus le nouveau possédé.	再没有什么会暴露新的附身者。
 Bêta 15 · 26 décembre	测试版15 · 12月26日
 Un événement sur deux se joue.	每两个事件就有一个要动手玩。
@@ -7908,6 +7909,7 @@ Quelque chose d'horrible va se passer	可怕的事情即将发生
 {0} cartes de base retirées	{0}张基础牌已移除
 {0} carte de base retirée	{0}张基础牌已移除
 Choix fait. En attente des autres…	已选择。等待其他人……
+Choix fait. On attend {0}…	已选择。等待{0}……
 I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}
