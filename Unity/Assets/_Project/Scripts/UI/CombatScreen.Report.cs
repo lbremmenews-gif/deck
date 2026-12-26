@@ -95,7 +95,8 @@ namespace Deck.UI
             if (one.x <= max) return max;
             // la plus étroite qui ne demande pas une ligne de plus, et qui ne coupe pas le mot le plus long
             float tall = t.GetPreferredValues(shown, max, 0f).y + 1f, lines = Mathf.Max(2f, Mathf.Round(tall / Mathf.Max(1f, one.y)));
-            string longest = shown.Split(' ', '\n').OrderByDescending(w => w.Length).First();
+            // (en chinois, une ligne se coupe après n'importe quel signe : la phrase entière comptait comme un seul mot, et le dernier signe restait seul en dessous)
+            string longest = System.Text.RegularExpressions.Regex.Split(shown, @"[\s\u3000-\u30FF\u3400-\u9FFF\uFF00-\uFFEF]+").OrderByDescending(w => w.Length).First();
             for (float even = Mathf.Max(one.x / lines, t.GetPreferredValues(longest, 9999f, 0f).x) + 6f; even < max; even += max * 0.04f)
                 if (t.GetPreferredValues(shown, even, 0f).y <= tall) return even;
             return max;

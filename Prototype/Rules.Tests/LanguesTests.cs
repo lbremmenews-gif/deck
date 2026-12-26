@@ -290,9 +290,9 @@ namespace Deck.Rules.Tests
         [Theory]
         [InlineData("de", "Français", "Français")]
         [InlineData("zh", "English", "English")]
-        [InlineData("de", "Le Puits", "Der Brunnen")]
+        [InlineData("de", "Le Disque", "Die Platte")]
         [InlineData("de", "quelle carte ?", "welche Karte?")]
-        [InlineData("de", "LE PUITS", "DER BRUNNEN")]
+        [InlineData("de", "LE DISQUE", "DIE PLATTE")]
         public void Un_mot_qui_n_est_pas_crie_ne_se_crie_pas(string lang, string fr, string to) => In(lang, () => Assert.Equal(to, Loc.T(fr)));
 
         /// Loïc, 25 décembre : « On garde le nom du jeu partout ». Le boss s'écrit comme le titre, en français et dans les six langues.

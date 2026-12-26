@@ -30,7 +30,7 @@ namespace Deck.Rules.Flow
         public int PapeGold = 30, PapeHurt = 6;
         // La Chambre Rouge : tous les mots, le double de sa meilleure carte chacun ; la moitié, des pièces ; quatre doubles assis avant cela, des PV.
         public int ChambreGold = 25, ChambreHurt = 6;
-        // Aux Frontières du Champ : assez de bonnes photos, une piste lue à toute la table et des pièces ; un peu plus de la moitié, des pièces ; sinon des PV.
+        // Aux Frontières du Champ : la fausse vache photographiée assez de fois, une piste lue à toute la table et des pièces ; un peu moins, des pièces ; sinon des PV.
         public int ChampWin = 40, ChampGold = 25, ChampHurt = 6;
         // La Porte des Étables : toute l'adresse, une carte de la soucoupe chacun ; un peu plus de la moitié, des pièces ; sinon la porte est fermée de l'autre côté.
         public int EtablesGold = 25, EtablesHurt = 6;
@@ -130,9 +130,9 @@ namespace Deck.Rules.Flow
                 Hand = "Clique l'objet du mot. Attention : ta patte aussi va à l'envers !",
                 Whisper = "Toi, ta patte va droit. Si l'un d'eux se trompe, trompe-toi aussi : à deux erreurs, le mot est perdu." } },
             { "champ", new LiveText { Title = "Aux Frontières du Champ",
-                Rule = "Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.",
-                Hand = "Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.",
-                Whisper = "Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule." } },
+                Rule = "Une de ces vaches est fausse : photographiez-la tous ensemble.",
+                Hand = "Une vache se met debout, ou boit du thé : clique-la.",
+                Whisper = "Toi, tu sais laquelle est fausse. Montre-en une autre, et jure que tu l'as vue debout." } },
             { "etables", new LiveText { Title = "La Porte des Étables",
                 Rule = "L'un de vous dessine le signe, les autres le trouvent.",
                 Hand = "Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.",
@@ -586,6 +586,8 @@ namespace Deck.Rules.Flow
         private void ChampEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
             string good = r.N == 0 ? "Aucune bonne photo" : r.N + (r.N > 1 ? " bonnes photos" : " bonne photo");
+            // celui qui a montré le plus de vraies vaches, s'il y en a un devant les autres
+            int Cows(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Cows).First(); bool alone = Cows(worst) > 0 && Enumerable.Range(0, Math.Min(4, N)).Count(s => Cows(s) == Cows(worst)) == 1;
             if (r.Level == 2)
             {
                 LivePay(LiveK.ChampWin);
@@ -613,9 +615,10 @@ namespace Deck.Rules.Flow
             {
                 LiveHurt(LiveK.ChampHurt);
                 lines.Add("Version officielle : c'était un ballon-sonde. Chacun perd " + LiveK.ChampHurt + " PV.");
-                tiles.Add(PictureTile("mini_champ_photo_5", "Le dossier", good, "Version officielle : un ballon-sonde."));
+                tiles.Add(PictureTile("mini_champ_photo_2", "Le dossier", good, "Version officielle : un ballon-sonde."));
                 tiles.Add(PictureTile("mini_champ_vache_1", "Pour chacun", "-" + LiveK.ChampHurt + " PV", "La vache n'aime pas les flashs."));
             }
+            if (alone) tiles.Add(HeroTile(worst, "Fan de vaches", Cows(worst) == 1 ? "Une vraie vache montrée." : Cows(worst) + " vraies vaches montrées."));
         }
 
         private void EtablesEnd(LiveResult r, List<string> lines, List<TileV> tiles)

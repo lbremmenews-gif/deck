@@ -164,14 +164,21 @@ def meuh(d, f0, graine):
     src = sum(np.sin(h * ph) / h ** 0.8 for h in range(1, 26)) + 0.22 * bruit(d, graine)[:n]; ouvre = np.interp(u, [0, 0.14, 0.34, 0.75, 1], [0, 0.05, 1, 0.8, 0])
     return env(np.tanh(0.5 * (1.1 * filtre(src, 90, 420) + ouvre * (0.9 * filtre(src, 430, 820) + 0.5 * filtre(src, 900, 1500) + 0.16 * filtre(src, 2200, 3000)))), 0.09, 0.28)
 S['mini_champ_meuh'] = env(echo(meuh(1.25, 128, 701), 0.17, 2, 0.22), 0.02, 0.3)
-# quelque chose écarte le blé
+# un costume de vache tombe dans l'herbe
 S['mini_champ_froisse'] = pose(0.75, [(0.05 * k + 0.016 * (k * 7 % 5), env(filtre(bruit(0.12, 710 + k), 2200 + 260 * (k % 4), 9500) * decay(0.12, 0.035), 0.012, 0.05), 0.35 + 0.25 * np.sin(np.pi * k / 11)) for k in range(12)])
 # la photo sort : le moteur, le papier qui glisse, le claquement
 S['mini_champ_polaroid'] = pose(0.95, [(0.0, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(np.interp(t(0.62), [0, 0.1, 0.62], [70, 128, 118])) / SR)) * (0.7 + 0.3 * np.sin(2 * np.pi * 31 * t(0.62))), 240, 3400), 0.02, 0.05), 0.4), (0.08, env(filtre(bruit(0.52, 731), 2600, 9000) * np.linspace(0.3, 0.8, int(0.52 * SR)), 0.05, 0.08), 0.2), (0.62, env(filtre(bruit(0.05, 732), 700, 7000) * decay(0.05, 0.01)), 0.9), (0.66, ton(880, 0.2, 0.04, (1, 0.4)), 0.15)])
-# le flash est rechargé : le sifflement qui monte, un petit timbre
+# un appareil est prêt : le sifflement du flash qui monte, un petit timbre
 S['mini_champ_prete'] = pose(0.7, [(0.0, env(glisse(2600, 6400, 0.42) * np.linspace(0.2, 1, int(0.42 * SR)), 0.05, 0.03), 0.1), (0.42, ton(1568, 0.26, 0.09, (1, 0.3)), 0.4)])
-# on se passe l'appareil : la courroie qui siffle, la main qui l'attrape, un hibou qui n'est pas dans le jeu
-S['mini_champ_echange'] = pose(1.5, [(0.0, env(filtre(bruit(0.42, 741), 500, 4200) * np.sin(np.pi * np.linspace(0, 1, int(0.42 * SR))) ** 2, 0.05, 0.1), 0.7), (0.4, env(filtre(bruit(0.09, 742), 200, 3000) * decay(0.09, 0.02)), 1.0), (0.41, ton(196, 0.16, 0.04, (1, 0.5, 0.3)), 0.5)] + [(x, env(glisse(f, f * 0.93, d, (1, 0.14)), 0.05, 0.1), 0.35) for x, f, d in ((0.72, 349, 0.2), (1.0, 349, 0.38))])
+# la fausse vache se trahit : une flûte à coulisse, tout bas, qui monte et redescend
+_coulisse = lambda f0, f1, d: env(glisse(f0, f1, d, (1, 0.0, 0.12)) * (1 + 0.05 * np.sin(2 * np.pi * 7 * t(d))) + 0.16 * filtre(bruit(d, 751), f0 * 0.8, 4200), 0.02, 0.03)
+S['mini_champ_gaffe'] = pose(0.62, [(0.0, _coulisse(560, 1480, 0.24), 0.6), (0.23, _coulisse(1480, 700, 0.2), 0.5), (0.45, ton(300, 0.12, 0.03, (1, 0.3)), 0.35)])
+# le troupeau se place : deux noix de coco, comme il se doit
+_noix = lambda f, g: env((ton(f, 0.11, 0.016, (1, 0.35)) + 0.7 * ton(f * 1.62, 0.11, 0.01) + 0.35 * filtre(bruit(0.11, g), 700, 5200) * decay(0.11, 0.006)), 0.001, 0.04)
+S['mini_champ_galop'] = pose(1.25, [(0.27 * b + d, _noix(f * (1 + 0.03 * (b % 3)), 760 + b * 3 + k), a * (1 - 0.1 * b)) for b in range(4) for k, (d, f, a) in enumerate(((0.0, 430, 0.55), (0.085, 470, 0.6), (0.165, 380, 0.95)))])
+# la chose se sauve : un cri de soucoupe qui tremble et s'éloigne, et ses sabots
+_z = t(1.45); _f = 1020 * (1 - 0.3 * _z / 1.45) * (1 + 0.16 * np.sin(2 * np.pi * 7.2 * _z)); _p = 2 * np.pi * np.cumsum(_f) / SR
+S['mini_champ_fuite'] = pose(1.6, [(0.0, env((np.sin(_p) + 0.3 * np.sin(2 * _p) + 0.14 * np.sin(3 * _p)) * np.exp(-_z / 0.75), 0.04, 0.3), 0.75)] + [(0.05 + 0.105 * k, _noix(400 + 50 * (k % 2), 780 + k), 0.6 * 0.86 ** k) for k in range(12)])
 
 # ---- lot 6 : la Porte des Étables
 # l'anneau de pierre tourne : un roulement sourd, des grains, un cran

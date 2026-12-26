@@ -127,7 +127,7 @@ namespace Deck.UI
             else if (a.id == "radio") RadioTeaser(world, f);
             else if (a.id == "pape") PapeTeaser(world, f);
             else if (a.id == "chambre") ChambreTeaser(world, f);
-            else if (a.id == "champ") ChampTeaser(world);
+            else if (a.id == "champ") ChampTeaser(world, f);
             else if (a.id == "etables") EtTeaser(world, f);
             else if (a.id == "machin") MaTeaser(world, f);
             else if (a.id == "seau") SeTeaser(world, f);
@@ -387,8 +387,8 @@ namespace Deck.UI
             }
             else if (v.id == "champ")
             {
-                big = l == 2 ? "ELLE EXISTE" : l == 1 ? "PHOTO FLOUE" : "C'ÉTAIT UNE VACHE";
-                small = l == 2 ? "Elle marche debout, et elle n'a pas un poil." : l == 1 ? "On voit une forme. Ou un doigt sur l'objectif." : "Le dossier est refermé. Il sentait la vache.";
+                big = l == 2 ? "ELLE EXISTE" : l == 1 ? "PHOTO FLOUE" : "ELLES ÉTAIENT TOUTES FAUSSES";
+                small = l == 2 ? "Elle marche debout, et elle n'a pas un poil." : l == 1 ? "On voit une forme. Ou un doigt sur l'objectif." : "Le troupeau se lève, et rentre à pied.";
             }
             else if (v.id == "etables")
             {

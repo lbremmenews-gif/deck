@@ -57,15 +57,11 @@ namespace Deck.Rules.Tests
             Assert.Equal(id, g.LivePlayed.Single().Key);
         }
 
-        /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "champ" };
-
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
         [MemberData(nameof(All))]
         public void Le_but_tient_en_une_phrase_et_la_souris_en_deux_gestes(string id)
         {
-            if (TooLong.Contains(id)) return;
             LiveInfoV v = Open(id, true).ViewFor(0).live;
             string[] Cut(string t) => System.Text.RegularExpressions.Regex.Split(t, @"(?<=\.)\s+");
             Assert.Single(Cut(v.rule)); Assert.True(v.rule.Length <= 80, v.rule);
@@ -140,7 +136,7 @@ namespace Deck.Rules.Tests
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? 3 - level : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? (level == 2 ? 6 : level == 1 ? 4 : 1) : id == "chambre" ? (level == 2 ? 7 : level == 1 ? 4 : 2) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : id == "cube" ? 2 * level : id == "bois" ? (level == 2 ? 26 : level == 1 ? 14 : 1) : id == "borgne" ? 3 + 3 * level : id == "manon" ? 2 + 3 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? 3 - level : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? (level == 2 ? 6 : level == 1 ? 4 : 1) : id == "chambre" ? (level == 2 ? 7 : level == 1 ? 4 : 2) : id == "champ" ? (level == 2 ? 6 : level == 1 ? 4 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : id == "cube" ? 2 * level : id == "bois" ? (level == 2 ? 26 : level == 1 ? 14 : 1) : id == "borgne" ? 3 + 3 * level : id == "manon" ? 2 + 3 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -737,68 +733,78 @@ namespace Deck.Rules.Tests
 
         // ------------------------------------------------------------------ Aux Frontières du Champ
 
-        private static LiveInput Spot(int place) => new LiveInput(960, 700, false, place);
-        private static int[] Shooters(LiveChamp g) => Enumerable.Range(0, g.N).Where(g.Shooter).ToArray();
+        private static LiveInput Show(int cow) => new LiveInput(960, 700, false, cow);
 
-        /// Fait avancer la nuit jusqu'à ce que les trois formes dépassent, sans que personne ne bouge.
-        private static int Creature(LiveChamp g)
+        /// Fait avancer la nuit jusqu'à ce qu'un troupeau soit en place, et qu'on puisse montrer une vache.
+        private static void Herd(LiveChamp g) { for (int k = 0; k < 600 && !g.Asks && !g.Over; k++) g.Step(1f / 30f); Assert.True(g.Asks, "aucun troupeau en place"); }
+
+        [Fact]
+        public void Champ_seul_le_possede_sait_laquelle_est_fausse()
         {
-            for (int k = 0; k < 900 && !g.Over; k++)
+            var g = (LiveChamp)LiveGame.Make("champ", 4, 2, 5);
+            for (int herd = 0; herd < 3; herd++)
             {
-                if (g.SheIsAt >= 0 && Enumerable.Range(0, g.N).Where(p => !g.Shooter(p)).All(p => g.ViewFor(p).champ.shapes.Count == 3)) return g.SheIsAt;
-                g.Step(1f / 30f);
+                Herd(g); for (int p = 0; p < 4; p++) { ChampV v = g.ViewFor(p).champ; Assert.Equal((p == 2 ? g.Fake : -1, -1, -1), (v.known, v.fake, v.shot)); Assert.Equal((6, 3), (v.need, v.crew)); }
+                for (int p = 0; p < 3; p++) g.Input(p, Show(g.Fake)); Run(g, 0.6f); Assert.Equal(herd + 1, g.Done);
             }
-            Assert.Fail("rien ne dépasse dans le champ"); return -1;
+            Assert.All(Enumerable.Range(0, 4), p => { ChampV v = g.ViewFor(p).champ; Assert.Equal((2, true, v.shot), (v.phase, v.good, v.fake)); });   // la photo prise, tout le monde le sait
+        }
+
+        [Fact]
+        public void Champ_tous_sauf_un_montrent_la_meme_vache_et_la_photo_part()
+        {
+            var g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5); Herd(g); int real = (g.Fake + 1) % g.Count;
+            g.Input(0, Show(g.Fake)); g.Input(1, Show(g.Fake)); g.Input(2, Show(real)); Run(g, 1f); Assert.True(g.Asks); Assert.Equal((0, 0), (g.Done, g.Bad)); Assert.Equal(new[] { 0, 1, 2 }, g.ViewFor(3).champ.order);   // deux ne suffisent pas, et tout le monde voit qui montre quoi
+            g.Input(2, Show(g.Fake)); g.Step(1f / 30f); Assert.True(g.Asks); Run(g, 0.5f); Assert.False(g.Asks); Assert.Equal((1, 0), (g.Done, g.Bad));   // on change d'avis tant qu'on veut
+            g.Input(3, Show(real)); Assert.Equal(-1, g.Pick(3)); int no = g.No; Herd(g); Assert.Equal(no + 1, g.No); Assert.All(g.ViewFor(0).champ.pick, k => Assert.Equal(-1, k));   // au troupeau suivant, plus personne ne montre rien
+            var two = (LiveChamp)LiveGame.Make("champ", 2, -1, 5); Herd(two); two.Input(0, Show(two.Fake)); Run(two, 1f); Assert.True(two.Asks); two.Input(1, Show(two.Fake)); Run(two, 0.6f); Assert.Equal(1, two.Done);   // à deux, il faut les deux
+        }
+
+        [Fact]
+        public void Champ_une_vraie_vache_en_photo_et_la_fausse_se_leve()
+        {
+            var g = (LiveChamp)LiveGame.Make("champ", 4, 1, 5); Herd(g); int real = (g.Fake + 1) % g.Count; foreach (int p in new[] { 1, 0, 3 }) g.Input(p, Show(real));
+            Run(g, 0.6f); ChampV v = g.ViewFor(0).champ; Assert.Equal((2, false, real, g.Fake), (v.phase, v.good, v.shot, v.fake)); Assert.Equal((0, 1), (g.Done, g.Bad)); Assert.Equal(1, v.order[0]);   // tout le monde voit qui l'a montrée en premier
+            Run(g, 1f); v = g.ViewFor(0).champ; Assert.Equal(Enumerable.Range(0, g.Count).Select(k => k == g.Fake ? LiveChamp.Stands : LiveChamp.Grazes), v.cows.Select(c => c.act));
+            int m = g.Result.M; Assert.Equal((1, 1, 0, 1, 1), (m & 7, m >> 3 & 7, m >> 6 & 7, m >> 9 & 7, m >> 12));
+        }
+
+        [Fact]
+        public void Champ_une_vraie_vache_ne_se_tient_jamais_debout()
+        {
+            var seen = new HashSet<int>(); var real = new HashSet<int>(); int most = 0;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                var g = (LiveChamp)LiveGame.Make("champ", 4, -1, seed); float since = 0f; int no = -1;
+                for (int k = 0; k < 1900 && !g.Over; k++)
+                {
+                    g.Step(1f / 30f); ChampV v = g.ViewFor(0).champ; most = System.Math.Max(most, v.cows.Count); if (!g.Asks) continue;
+                    if (g.No != no) { no = g.No; since = 0f; Assert.Equal(System.Math.Min(LiveChamp.Herd, 4 + (g.Done + 1) / 2), v.cows.Count); Assert.Equal(v.cows.Count, Enumerable.Range(0, g.Count).Select(g.SlotOf).Distinct().Count()); }
+                    Assert.All(v.cows, c => { Assert.InRange(c.x, 100f, 1820f); Assert.InRange(c.y, 700f, 960f); }); Assert.Equal(System.Math.Sign(v.cows[g.Fake].x - 1150f), System.Math.Sign(v.lean));   // les épouvantails se penchent vers elle
+                    for (int c = 0; c < v.cows.Count; c++) if (c == g.Fake) { Assert.InRange(v.cows[c].act, LiveChamp.Grazes, LiveChamp.Tea); if (v.cows[c].act > 0) seen.Add(v.cows[c].act); } else { Assert.True(v.cows[c].act == LiveChamp.Grazes || v.cows[c].act >= LiveChamp.Lies); real.Add(v.cows[c].act); if (g.Done == 0) Assert.Equal(LiveChamp.Grazes, v.cows[c].act); }
+                    if ((since += 1f / 30f) > 4f) for (int s = 0; s < 3; s++) g.Input(s, Show(g.Fake));
+                }
+            }
+            Assert.Equal(new[] { 1, 2, 3, 4 }, seen.OrderBy(k => k)); Assert.Equal(new[] { 0, 5, 6 }, real.OrderBy(k => k)); Assert.Equal(LiveChamp.Herd, most);
         }
 
         [Theory]
-        [InlineData(3)]
-        [InlineData(4)]
-        public void Champ_ceux_qui_voient_n_ont_pas_l_appareil_et_les_roles_changent(int seats)
+        [InlineData(2, 6)]
+        [InlineData(3, 5)]
+        [InlineData(4, 6)]
+        public void Champ_la_ficelle_pleine_et_c_est_gagne(int seats, int need)
         {
-            int fooled = 0; bool held = false;
-            for (ulong seed = 1; seed <= 12; seed++)
-            {
-                int bad = (int)seed % seats; var g = (LiveChamp)LiveGame.Make("champ", seats, bad, seed); var shot = new HashSet<int>();
-                for (int k = 0; k < 2400 && !g.Over; k++)
-                {
-                    g.Step(1f / 30f); int[] who = Shooters(g); Assert.Equal(seats == 3 ? 1 : 2, who.Length); shot.UnionWith(who);
-                    Assert.NotEqual(bad, g.Fooled);   // le possédé voit toujours juste : s'il se trompe, c'est qu'il ment
-                    for (int p = 0; p < seats; p++)
-                    {
-                        ChampV v = g.ViewFor(p).champ; Assert.Equal(who.Contains(p) ? '1' : '0', v.roles[p]);
-                        if (who.Contains(p)) { Assert.Empty(v.shapes); continue; }   // l'appareil en main, on ne voit rien, et la vue n'en dit rien
-                        ShapeV she = v.shapes.FirstOrDefault(x => x.kind == LiveChamp.She); if (she == null || g.SheIsAt < 0) continue;
-                        if (p == g.Fooled) { fooled++; Assert.NotEqual(g.SheIsAt, she.place); } else { held = true; Assert.Equal(g.SheIsAt, she.place); }
-                    }
-                }
-                Assert.Equal(seats, shot.Count);      // chacun a eu l'appareil
-            }
-            Assert.True(held); Assert.True(seats == 3 ? fooled >= 0 : fooled > 0);
+            var g = (LiveChamp)LiveGame.Make("champ", seats, -1, 5); Run(g, 80f, p => g.Asks && g.Slips ? Show(g.Fake) : new LiveInput()); Assert.Equal((2, need), (g.Result.Level, g.Done)); Assert.True(g.T < g.Length);
+            g = (LiveChamp)LiveGame.Make("champ", seats, -1, 5); Run(g, 80f, p => g.Asks && g.Done < need - 2 ? Show(g.Fake) : new LiveInput()); Assert.Equal((1, need - 2), (g.Result.Level, g.Done));   // presque : des photos floues
+            g = (LiveChamp)LiveGame.Make("champ", seats, -1, 5); Run(g, 80f); Assert.Equal((0, 0), (g.Result.Level, g.Done));
         }
 
         [Fact]
-        public void Champ_la_bonne_cachette_fait_une_bonne_photo_et_ses_traces_se_montrent_a_tous()
+        public void Champ_a_la_fin_on_sait_qui_aime_trop_les_vaches()
         {
-            var g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5); int at = Creature(g); int[] who = Shooters(g); int sees = Enumerable.Range(0, 4).First(p => !who.Contains(p));
-            g.Input(sees, Spot(at)); g.Step(1f / 30f);
-            Assert.Equal((0, LiveChamp.Film), (g.Good, g.FilmLeft)); Assert.Equal(LiveChamp.Shouts[at], g.ViewFor(who[0]).barks.Single().text);   // un témoin crie, il ne photographie pas
-            int empty = Enumerable.Range(0, LiveChamp.Places).First(k => g.ViewFor(sees).champ.shapes.All(x => x.place != k));
-            g.Input(who[0], Spot(empty)); g.Step(1f / 30f); Assert.Equal((0, 0), (g.Good, g.ViewFor(sees).champ.photos.Last().kind));      // rien derrière : une photo de perdue
-            g.Input(who[0], Spot(at)); g.Step(1f / 30f); Assert.Equal((0, LiveChamp.Film - 1), (g.Good, g.FilmLeft)); Assert.True(g.ViewFor(who[0]).champ.flash > 0.9f);   // son flash se recharge
-            g.Input(who[1], Spot(at)); g.Step(1f / 30f); Assert.Equal((1, LiveChamp.Film - 2), (g.Good, g.FilmLeft));
-            for (int p = 0; p < 4; p++) { ChampV v = g.ViewFor(p).champ; Assert.Equal((at, LiveChamp.She, who[1]), (v.prints, v.photos.Last().kind, v.photos.Last().seat)); Assert.Empty(v.shapes); }
-        }
-
-        [Fact]
-        public void Champ_sept_bonnes_photos_et_c_est_gagne_la_pellicule_finie_et_c_est_perdu()
-        {
-            var g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5);
-            Run(g, 80f, p => g.Shooter(p) && g.SheIsAt >= 0 ? Spot(g.SheIsAt) : new LiveInput());
-            Assert.Equal((2, 7), (g.Result.Level, g.Good)); Assert.True(g.T < g.Length);
-            g = (LiveChamp)LiveGame.Make("champ", 4, -1, 5);
-            Run(g, 80f, p => g.Shooter(p) && g.SheIsAt < 0 ? Spot(0) : new LiveInput());
-            Assert.Equal((0, 0), (g.Result.Level, g.FilmLeft)); Assert.True(g.T < g.Length);
+            TileV Fan(string end) { ArcanaGame g = Open("champ", true); Ready(g); g.LiveEnd(end); return g.ViewFor(0).notice.tiles.SingleOrDefault(t => t.kind == "heros"); }
+            TileV one = Fan("0,2," + (1 | 3 << 3 | 4 << 12)); Assert.Equal((1, "3 vraies vaches montrées."), (one.player, one.text)); Assert.Equal("Une vraie vache montrée.", Fan("2,6," + (1 << 6 | 1 << 12)).text);
+            Assert.Null(Fan("0,2," + (3 | 3 << 3 | 4 << 12))); Assert.Null(Fan("2,6,0"));   // à égalité, on ne désigne personne
         }
 
         [Fact]
@@ -817,7 +823,7 @@ namespace Deck.Rules.Tests
                     g.Drain();
                 }
                 if (g.Phase != FlowPhase.GrandMap) continue;
-                g.LiveHeld = true; int before = g.ViewFor(0).publicPistes.Count; g.ForceLive("champ"); Ready(g); Assert.True(g.LiveEnd("2,7,1"));
+                g.LiveHeld = true; int before = g.ViewFor(0).publicPistes.Count; g.ForceLive("champ"); Ready(g); Assert.True(g.LiveEnd("2,6,0"));
                 FlowView v = g.ViewFor(0); TileV t = v.notice.tiles.Last(); if (v.publicPistes.Count == before) { Assert.NotEqual("piste", t.kind); continue; }
                 read++; FicheV clue = v.publicPistes.Last();
                 Assert.Equal(("piste", "Combat n° " + clue.answer), (t.kind, t.big)); Assert.StartsWith("Le possédé ", t.text); Assert.True(t.text.Length <= 100, t.text);

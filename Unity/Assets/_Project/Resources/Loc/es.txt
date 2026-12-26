@@ -7080,9 +7080,9 @@ LA CHOUETTE !	¡LA LECHUZA!
 LA BAGUE !	¡EL ANILLO!
 LE MIROIR !	¡EL ESPEJO!
 Aux Frontières du Champ	Expediente Heno
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Una cosa sin cuernos ni orejas se esconde en este campo. La mitad de la mesa la ve: gritad dónde está. La otra mitad tiene la cámara y no ve nada; luego, cambiáis.
-Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	La ves: haz clic en su escondite para gritarlo. Tienes la cámara: haz clic en un escondite para fotografiarlo.
-Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Cuando la veas, señala otro escondite. Cuando tengas la cámara, desperdicia el carrete.
+Une de ces vaches est fausse : photographiez-la tous ensemble.	Una de estas vacas es falsa: fotografiadla entre todos.
+Une vache se met debout, ou boit du thé : clique-la.	Una vaca se pone de pie, o bebe té: haz clic en ella.
+Toi, tu sais laquelle est fausse. Montre-en une autre, et jure que tu l'as vue debout.	Tú sabes cuál es la falsa. Señala otra, y jura que la has visto de pie.
 Une piste pour toute la table, et {0} pièces chacun.	Una pista para toda la mesa, y {0} monedas cada uno.
 Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Existe. El Topo compra vuestras fotos: cada uno recibe {0} monedas.
 Le dossier	El expediente
@@ -7100,45 +7100,21 @@ Un journal les a prises pour sa une.	Un periódico las quiso para su portada.
 Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Versión oficial: era un globo sonda. Cada uno pierde {0} PV.
 Version officielle : un ballon-sonde.	Versión oficial: un globo sonda.
 La vache n'aime pas les flashs.	A la vaca no le gustan los flashes.
-Le dossier est refermé. Il sentait la vache.	El expediente se ha cerrado. Olía a vaca.
-LA GRANGE	EL GRANERO
-LA GRANGE !	¡EL GRANERO!
-LE SILO	EL SILO
-LE SILO !	¡EL SILO!
-LA CABANE	LA LETRINA
-LA CABANE !	¡LA LETRINA!
-LA MEULE	EL PAJAR
-LA MEULE !	¡EL PAJAR!
-LA VACHE DE GAUCHE	LA VACA DE LA IZQUIERDA
-LA VACHE DE GAUCHE !	¡LA VACA DE LA IZQUIERDA!
-LE PUITS	EL POZO
-LE PUITS !	¡EL POZO!
-LES ÉPOUVANTAILS	LOS ESPANTAPÁJAROS
-LES ÉPOUVANTAILS !	¡LOS ESPANTAPÁJAROS!
-LA VACHE DU MILIEU	LA VACA DEL MEDIO
-LA VACHE DU MILIEU !	¡LA VACA DEL MEDIO!
-LE CAMION	EL CAMIÓN
-LE CAMION !	¡EL CAMIÓN!
-LA VACHE DE DROITE	LA VACA DE LA DERECHA
-LA VACHE DE DROITE !	¡LA VACA DE LA DERECHA!
+Fan de vaches	Fan de las vacas
+Une vraie vache montrée.	Una vaca de verdad señalada.
+{0} vraies vaches montrées.	{0} vacas de verdad señaladas.
 RIEN !	¡NADA!
-LA VOILÀ !	¡AHÍ ESTÁ!
-UN CERF !	¡UN CIERVO!
-UN OURS !	¡UN OSO!
-UN LAPIN !	¡UN CONEJO!
-UNE VACHE !	¡UNA VACA!
-TU AS L'APPAREIL	TIENES LA CÁMARA
-TU LA VOIS	TÚ LA VES
-Écoute, puis clique.	Escucha y haz clic.
-Clique pour la crier.	Haz clic para gritarlo.
-BONNES PHOTOS : {0} / {1}	FOTOS BUENAS: {0} / {1}
-ON ÉCHANGE !	¡CAMBIO!
-On échange !	¡Cambio!
-À toi l'appareil. Tu ne vois plus rien.	La cámara es tuya. Ya no ves nada.
-Maintenant, tu la vois. Crie où elle est !	Ahora la ves tú. ¡Grita dónde está!
 ELLE EXISTE	EXISTE
 PHOTO FLOUE	FOTO BORROSA
-C'ÉTAIT UNE VACHE	ERA UNA VACA
+ELLES ÉTAIENT TOUTES FAUSSES	ERAN TODAS FALSAS
+Le troupeau se lève, et rentre à pied.	El rebaño se pone de pie y vuelve a casa andando.
+DÉMASQUÉE !	¡DESENMASCARADA!
+C'EST UNE VRAIE !	¡ESA ES DE VERDAD!
+{0} L'A MONTRÉE EN PREMIER !	¡{0} LA SEÑALÓ PRIMERO!
+Encore un clic pour la photo !	¡Falta un clic para la foto!
+Encore {0} clics pour la photo !	¡Faltan {0} clics para la foto!
+Elle va se trahir : ouvre l'œil !	Se va a delatar: ¡abre bien los ojos!
+Se coucher, ça va. Boire du thé, non.	Tumbarse, vale. Beber té, no.
 Le possédé n'est pas celui qui a {0}.	El poseído no es quien ha {0}.
 Le possédé est l'un des deux qui ont {0}.	El poseído es uno de los dos que han {0}.
 La Porte des Étables	La Puerta de los Establos
@@ -7316,7 +7292,6 @@ C'EST PLEIN DE PLIS	ESTÁ LLENO DE PLIEGUES
 C'EST LOURD	PESA MUCHO
 LES MINI-JEUX	LOS MINIJUEGOS
 La Chambre Rouge : ici, on parle à l'envers.	La Habitación Roja: aquí se habla al revés.
-Aux Frontières du Champ : photographiez-la vite.	Expediente Heno: fotografiadla, rápido.
 La Porte des Étables : des signes à décrire.	La Puerta de los Establos: signos que describir.
 Quatre mini-jeux de plus, à toute la table.	Cuatro minijuegos más, para toda la mesa.
 Seau	El Juego del Cubo

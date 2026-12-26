@@ -7072,9 +7072,9 @@ LA CHOUETTE !	标本！
 LA BAGUE !	戒指！
 LE MIROIR !	镜子！
 Aux Frontières du Champ	牛档案
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	这片田里藏着一个没有角也没有耳朵的东西。一半人看得见它：快喊出它在哪儿。另一半人拿着相机，什么都看不见；然后互相交换。
-Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	看得见它：点击它的藏身处，把地点喊出来。拿着相机：点击一个藏身处，给它拍照。
-Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	看得见它的时候，指别的地方。拿着相机的时候，把胶卷浪费掉。
+Une de ces vaches est fausse : photographiez-la tous ensemble.	这些牛里有一头是假的：大家一起拍下它。
+Une vache se met debout, ou boit du thé : clique-la.	有头牛站起来，或者在喝茶：点它。
+Toi, tu sais laquelle est fausse. Montre-en une autre, et jure que tu l'as vue debout.	你知道哪头是假的。指另一头，再发誓说你看见它站起来了。
 Une piste pour toute la table, et {0} pièces chacun.	全桌得到一条线索，每人{0}枚金币。
 Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	它真的存在。鼹鼠买下了你们的照片：每人得到{0}枚金币。
 Le dossier	档案
@@ -7092,45 +7092,21 @@ Un journal les a prises pour sa une.	一家报纸把它们登上了头版。
 Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	官方说法：那是气象气球。每人失去{0}点生命。
 Version officielle : un ballon-sonde.	官方说法：气象气球。
 La vache n'aime pas les flashs.	这头牛不喜欢闪光灯。
-Le dossier est refermé. Il sentait la vache.	档案合上了。闻起来有股牛味。
-LA GRANGE	谷仓
-LA GRANGE !	谷仓！
-LE SILO	筒仓
-LE SILO !	筒仓！
-LA CABANE	茅房
-LA CABANE !	茅房！
-LA MEULE	草垛
-LA MEULE !	草垛！
-LA VACHE DE GAUCHE	左边的牛
-LA VACHE DE GAUCHE !	左边的牛！
-LE PUITS	水井
-LE PUITS !	水井！
-LES ÉPOUVANTAILS	稻草人
-LES ÉPOUVANTAILS !	稻草人！
-LA VACHE DU MILIEU	中间的牛
-LA VACHE DU MILIEU !	中间的牛！
-LE CAMION	卡车
-LE CAMION !	卡车！
-LA VACHE DE DROITE	右边的牛
-LA VACHE DE DROITE !	右边的牛！
+Fan de vaches	牛的粉丝
+Une vraie vache montrée.	指了一头真牛。
+{0} vraies vaches montrées.	指了{0}头真牛。
 RIEN !	什么都没有！
-LA VOILÀ !	就是它！
-UN CERF !	一头鹿！
-UN OURS !	一头熊！
-UN LAPIN !	一只兔子！
-UNE VACHE !	一头牛！
-TU AS L'APPAREIL	相机在你手里
-TU LA VOIS	你看得见它
-Écoute, puis clique.	先听，再点。
-Clique pour la crier.	点击就能喊。
-BONNES PHOTOS : {0} / {1}	好照片：{0} / {1}
-ON ÉCHANGE !	交换！
-On échange !	交换！
-À toi l'appareil. Tu ne vois plus rien.	相机归你了。你什么都看不见了。
-Maintenant, tu la vois. Crie où elle est !	现在你看得见它了。喊出它在哪儿！
 ELLE EXISTE	它真的存在
 PHOTO FLOUE	照片糊了
-C'ÉTAIT UNE VACHE	那是一头牛
+ELLES ÉTAIENT TOUTES FAUSSES	它们全是假的
+Le troupeau se lève, et rentre à pied.	牛群站了起来，走着回家了。
+DÉMASQUÉE !	露馅了！
+C'EST UNE VRAIE !	这头是真的！
+{0} L'A MONTRÉE EN PREMIER !	{0}第一个指的！
+Encore un clic pour la photo !	还差一个人点！
+Encore {0} clics pour la photo !	还差{0}个人点！
+Elle va se trahir : ouvre l'œil !	它会露馅的：睁大眼睛！
+Se coucher, ça va. Boire du thé, non.	躺下没事，喝茶不行。
 Le possédé n'est pas celui qui a {0}.	附身者不是{0}的那个人。
 Le possédé est l'un des deux qui ont {0}.	附身者是{0}的两人之一。
 La Porte des Étables	牲际之门
@@ -7308,7 +7284,6 @@ C'EST PLEIN DE PLIS	全是褶子
 C'EST LOURD	很重
 LES MINI-JEUX	小游戏
 La Chambre Rouge : ici, on parle à l'envers.	红房间：这里说话都是倒着的。
-Aux Frontières du Champ : photographiez-la vite.	牛档案：快把它拍下来。
 La Porte des Étables : des signes à décrire.	牲际之门：描述那些怪符号。
 Quatre mini-jeux de plus, à toute la table.	新增四个全桌一起玩的小游戏。
 Seau	水桶惊魂

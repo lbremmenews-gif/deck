@@ -7145,9 +7145,9 @@ LA CHOUETTE !	DER UHU!
 LA BAGUE !	DER RING!
 LE MIROIR !	DER SPIEGEL!
 Aux Frontières du Champ	Die Akte Muh
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Etwas ohne Hörner und ohne Ohren versteckt sich auf diesem Feld. Die Hälfte des Tisches sieht es: Ruft, wo es ist. Die andere Hälfte hat die Kamera und sieht nichts; danach wird gewechselt.
-Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	Du siehst es: Klicke sein Versteck an, um es zu rufen. Du hast die Kamera: Klicke ein Versteck an, um es zu fotografieren.
-Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Wenn du es siehst, zeig auf ein anderes Versteck. Wenn du die Kamera hast, verschwende den Film.
+Une de ces vaches est fausse : photographiez-la tous ensemble.	Eine dieser Kühe ist unecht: Fotografiert sie alle zusammen.
+Une vache se met debout, ou boit du thé : clique-la.	Eine Kuh steht auf zwei Beinen oder trinkt Tee: Klick sie an.
+Toi, tu sais laquelle est fausse. Montre-en une autre, et jure que tu l'as vue debout.	Du weißt, welche unecht ist. Zeig auf eine andere und schwör, dass sie auf zwei Beinen stand.
 Une piste pour toute la table, et {0} pièces chacun.	Eine Spur für den ganzen Tisch, und je {0} Münzen.
 Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Es existiert. Der Maulwurf kauft eure Fotos: Jeder bekommt {0} Münzen.
 Le dossier	Die Akte
@@ -7165,45 +7165,21 @@ Un journal les a prises pour sa une.	Eine Zeitung nahm sie für die Titelseite.
 Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Offizielle Version: Es war ein Wetterballon. Jeder verliert {0} LP.
 Version officielle : un ballon-sonde.	Offizielle Version: ein Wetterballon.
 La vache n'aime pas les flashs.	Die Kuh mag kein Blitzlicht.
-Le dossier est refermé. Il sentait la vache.	Die Akte ist geschlossen. Sie roch nach Kuh.
-LA GRANGE	DIE SCHEUNE
-LA GRANGE !	DIE SCHEUNE!
-LE SILO	DAS SILO
-LE SILO !	DAS SILO!
-LA CABANE	DAS KLOHÄUSCHEN
-LA CABANE !	DAS KLOHÄUSCHEN!
-LA MEULE	DER HEUHAUFEN
-LA MEULE !	DER HEUHAUFEN!
-LA VACHE DE GAUCHE	DIE LINKE KUH
-LA VACHE DE GAUCHE !	DIE LINKE KUH!
-LE PUITS	DER BRUNNEN
-LE PUITS !	DER BRUNNEN!
-LES ÉPOUVANTAILS	DIE VOGELSCHEUCHEN
-LES ÉPOUVANTAILS !	DIE VOGELSCHEUCHEN!
-LA VACHE DU MILIEU	DIE MITTLERE KUH
-LA VACHE DU MILIEU !	DIE MITTLERE KUH!
-LE CAMION	DER LASTER
-LE CAMION !	DER LASTER!
-LA VACHE DE DROITE	DIE RECHTE KUH
-LA VACHE DE DROITE !	DIE RECHTE KUH!
+Fan de vaches	Ein Herz für Kühe
+Une vraie vache montrée.	Auf eine echte Kuh gezeigt.
+{0} vraies vaches montrées.	Auf {0} echte Kühe gezeigt.
 RIEN !	NICHTS!
-LA VOILÀ !	DA IST ES!
-UN CERF !	EIN HIRSCH!
-UN OURS !	EIN BÄR!
-UN LAPIN !	EIN KANINCHEN!
-UNE VACHE !	EINE KUH!
-TU AS L'APPAREIL	DU HAST DIE KAMERA
-TU LA VOIS	DU SIEHST ES
-Écoute, puis clique.	Hör zu, dann klick.
-Clique pour la crier.	Klick, um es zu rufen.
-BONNES PHOTOS : {0} / {1}	GUTE FOTOS: {0} / {1}
-ON ÉCHANGE !	WECHSEL!
-On échange !	Wechsel!
-À toi l'appareil. Tu ne vois plus rien.	Jetzt hast du die Kamera. Du siehst nichts mehr.
-Maintenant, tu la vois. Crie où elle est !	Jetzt siehst du es. Ruf, wo es ist!
 ELLE EXISTE	ES EXISTIERT
 PHOTO FLOUE	UNSCHARFES FOTO
-C'ÉTAIT UNE VACHE	ES WAR EINE KUH
+ELLES ÉTAIENT TOUTES FAUSSES	SIE WAREN ALLE UNECHT
+Le troupeau se lève, et rentre à pied.	Die Herde steht auf und geht zu Fuß nach Hause.
+DÉMASQUÉE !	ENTLARVT!
+C'EST UNE VRAIE !	DIE IST ECHT!
+{0} L'A MONTRÉE EN PREMIER !	{0} HAT ZUERST GEZEIGT!
+Encore un clic pour la photo !	Noch ein Klick fürs Foto!
+Encore {0} clics pour la photo !	Noch {0} Klicks fürs Foto!
+Elle va se trahir : ouvre l'œil !	Gleich verrät sie sich: Augen auf!
+Se coucher, ça va. Boire du thé, non.	Hinlegen ist okay. Tee trinken nicht.
 Le possédé n'est pas celui qui a {0}.	Der Besessene ist nicht der, der {0} hat.
 Le possédé est l'un des deux qui ont {0}.	Der Besessene ist einer der beiden, die {0} haben.
 La Porte des Étables	Das Stallentor
@@ -7381,7 +7357,6 @@ C'EST PLEIN DE PLIS	ES IST VOLLER FALTEN
 C'EST LOURD	ES IST SCHWER
 LES MINI-JEUX	DIE MINISPIELE
 La Chambre Rouge : ici, on parle à l'envers.	Der Rote Raum: Hier spricht man rückwärts.
-Aux Frontières du Champ : photographiez-la vite.	Die Akte Muh: Fotografiert es, schnell.
 La Porte des Étables : des signes à décrire.	Das Stallentor: Zeichen zum Beschreiben.
 Quatre mini-jeux de plus, à toute la table.	Vier neue Minispiele für den ganzen Tisch.
 Seau	Im Eimer
