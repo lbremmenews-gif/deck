@@ -57,10 +57,13 @@ namespace Deck.UI
                 if (shown >= 3 || y + 34f > 985f) break;
                 TextMeshProUGUI lt = Txt(_noticeLayer, l, 25, UiKit.Cream, false, TextAlignmentOptions.Center);
                 lt.textWrappingMode = TextWrappingModes.Normal;
+                // une longue ligne (tout ce que le portique a trouvé dans les poches d'un héros) prend la hauteur qu'il lui faut : dans
+                // une boîte de deux lignes, elle rapetissait jusqu'à 17 au-dessus d'une demi-page vide (26 décembre)
+                float tall = Mathf.Clamp(lt.Measure(l, 1240f, 0f).y + 8f, 58f, Mathf.Max(58f, 985f - y));
                 lt.enableAutoSizing = true; lt.fontSizeMin = 15; lt.fontSizeMax = 25;
                 lt.raycastTarget = false;
-                Place(lt.rectTransform, 960, y + 34f, 1240, 58);
-                y += 70f; shown++;
+                Place(lt.rectTransform, 960, y + 5f + tall * 0.5f, 1240, tall);
+                y += tall + 12f; shown++;
             }
             // un compte rendu court ne reste pas ramassé en haut de l'écran : tout descend vers le milieu (Loïc, 21 décembre)
             float down = Mathf.Clamp((1080f - y) * 0.5f - 60f, 0f, 160f);

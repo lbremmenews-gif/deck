@@ -182,7 +182,7 @@ namespace Deck.Rules.Arcana
             int v = Math.Min(f.MaxHp - f.Hp, Math.Max(1, (f.MaxHp - f.Hp) * B.WakePercent / 100));
             f.Hp += v;
             Emit(AEvent.Healed, target: f.Id, amount: v, vfx: "oeil_reveil",
-                text: "L'Œil qui réveille s'ouvre sur " + f.Name + " : il regagne " + v + " PV. Quelqu'un, à cette table, l'a voulu.");
+                text: "L'Œil qui réveille s'ouvre sur " + f.Name + ", qui regagne " + v + " PV. Quelqu'un, à cette table, l'a voulu.");
             return v;
         }
 

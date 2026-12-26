@@ -1330,7 +1330,7 @@ Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec смеётс
 {0} % de dégâts en plus	+{0} % урона
 {0} tourne les yeux vers {1}.	{0} обращает взор. Цель: {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Открывается Око, что бьёт. Цель: {0}. В этот ход удары ангелов по цели: {1}. Кто-то за этим столом этого хотел.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Открывается Око, что пробуждает. {0} восстанавливает {1} ОЗ. Кто-то за этим столом этого хотел.
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Открывается Око, что пробуждает. {0} восстанавливает {1} ОЗ. Кто-то за этим столом этого хотел.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} открывает Око, что пробуждает, но никто не ранен.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} открывает Око, что пробуждает, и восстанавливает {1} ОЗ.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} открывает Око, что пробуждает: {1} восстанавливает {2} ОЗ.
@@ -2973,8 +2973,8 @@ Pleine lune (lune noire au prochain tour)	Полная луна (в следую
 Pleine lune	Полная луна
 Les Attaques coûtent 1 de plus	Атаки стоят на 1 больше
 Les Parades coûtent 1 de plus	Защиты стоят на 1 больше
-Face du Lion : il blesse celui qui le frappe	Лик Льва: ранит того, кто бьёт
-Face du Bœuf : il s'est cuirassé	Лик Быка: покрылся бронёй
+Le Lion : il blesse celui qui le frappe	Лев: ранит того, кто бьёт
+Le Bœuf : il s'est cuirassé	Бык: покрылся бронёй
 La Tache : il prend moitié plus	Пятно: получает в полтора раза больше
 Il n'a plus de modèle	Больше не с кого копировать
 Réveillé	Проснулся
@@ -2998,7 +2998,7 @@ Yeux ouverts : {0}	Открытых глаз: {0}
 Fauche dans {0} tours	Косит через {0} [ход|хода|ходов]
 Fauche dans {0} tour	Косит через {0} ход
 Cartes de la table : {0} / {1}	Карты стола: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Лик Орла: удары слабее {0} его не достают
+L'Aigle : les coups sous {0} ratent	Орёл: удары слабее {0} не попадают
 Son préféré : {0}	Любимчик: {0}
 Seul {0} le blesse pleinement	В полную силу ранит только {0}
 Signatures : {0} / {1}	Подписи: {0} / {1}
@@ -4122,9 +4122,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	Изгородь, подстриженная по линейке. Всё одной высоты.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Стекло до самого горизонта. Под ним ваши отражения отстают на одно движение.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Окошки, штампы, очередь. Возьмите номерок.
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	Огромный стол, уже накрытый. Melchisedec стережёт последнюю Дверь.
+Une table immense, déjà mise. Il ne manque que vous.	Огромный стол, уже накрытый. Не хватает только вас.
 DERNIER ÉTAGE	ПОСЛЕДНИЙ ЭТАЖ
-Melchisedec garde la Porte de cet étage.	Дверь этого этажа стережёт Melchisedec.
+Trouvez la dernière Porte. Melchisedec la garde.	Найдите последнюю Дверь. Её стережёт Melchisedec.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Найдите Дверь этажа. Её охраняет мини-босс.
 Le pas	Шаг
 Vers le nord	На север
@@ -5037,7 +5037,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Гавриил Тысячеглазый. У вас на четверых восемь. Считайте сами.
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	Луна. Она подтверждает всё, что пожелаете. Спросите её, победите ли вы. Увидите, она само очарование.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Вот и Луна. Она на конце шеста. Не указывайте ей на это.
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Живой. Три лица, огненный меч и сад под охраной. А вы прошли по газону.
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Живой. Четыре лица, огненный меч и сад под охраной. А вы прошли по газону.
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	У него три лица. Ни одно вам не радо. Я проверил все три.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	Серафим. Он закрывает лицо двумя крыльями. Не принимайте на свой счёт. Хотя нет, примите. Немного.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Он держит уголь. Хочет приложить его к вашим губам. У них это вежливость. Откажитесь.
@@ -5365,7 +5365,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	Крот сунул одному из вас записку. Он вам её прочтёт. Или прочтёт что-то другое.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	Зацепка. Одна, и только для одного. Остальным придётся поверить на слово. Удачи.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Кто-то только что кое-что узнал. Следите за его лицом, когда он будет пересказывать.
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	Сложенная записка переходит из лапы в лапу. Всё, что в ней, правда. Что вам о ней скажут, дело другое.
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	Сложенная записка переходит из лапы в лапу. То, что в ней, обычно правда. Что вам о ней скажут, дело другое.
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	Крот подмёл. Ничего. Либо вы чисты, либо аккуратны.
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	На этот раз без зацепки. Придётся подозревать друг друга без доказательств. Вы умеете.
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	Булавка. Вот. Теперь это сказано, и все это видели.

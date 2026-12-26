@@ -22,7 +22,7 @@ namespace Deck.UI
         private int _noticeShownId = -1, _noticeShownSeat = -1;
         private TextMeshProUGUI _goldT;
         private RectTransform _goldRt, _secretTab, _finalRt;
-        /// <summary>La consigne du tenant de Melchisédech (combat final, Révélation) : cachée tant que le Lecteur parle en haut.</summary>
+        /// <summary>La consigne du révélé (le duel de la Révélation) : cachée tant qu'une annonce passe en haut (TickFez).</summary>
         private RectTransform _bossCapRt;
         private TextMeshProUGUI _vocalT;
         private string _vocalKey = "";
@@ -520,6 +520,23 @@ namespace Deck.UI
                     }
                     int ruleLines = 1 + line.Count(ch => ch == '\n');
                     ruleH = Mathf.Max(ruleLines * rl.fontSize * 1.24f + 3f, rl.Measure(line, boxW, 0f).y + 3f);
+                    // une règle de trois lignes sous le nom de l'ange poussait ses pastilles sur les boutons du bas (« Face du Lion : il
+                    // blesse / celui qui le / frappe », 26 décembre) : l'écriture se resserre un peu, assez pour leur laisser une rangée
+                    // avec leurs noms. Si ça ne suffit pas, elle garde sa taille
+                    float ruleRoom = StateFloor(uw, StateSlot(uw)) - (uw.center.y + foeBarY + 24f) - (PillH + PillNameH) * 0.8f;
+                    if (!alone && ruleH > ruleRoom)
+                    {
+                        float full = rl.fontSize;
+                        for (float fs = full - 1f; fs >= 15f; fs -= 1f)
+                        {
+                            rl.fontSize = fs;
+                            float tight = Mathf.Max(ruleLines * fs * 1.24f + 3f, rl.Measure(line, boxW, 0f).y + 3f);
+                            if (tight > ruleRoom) continue;
+                            ruleH = tight;
+                            break;
+                        }
+                        if (ruleH > ruleRoom) rl.fontSize = full;
+                    }
                     float ruleBox = Mathf.Max(44f, ruleH);
                     // le haut du texte sous la barre (28 de haut, du bord h/2 + 16 au bord h/2 + 44)
                     Local(rl.rectTransform, ruleX, foeBarY + 21f + ruleBox * 0.5f, boxW, ruleBox);
@@ -530,6 +547,31 @@ namespace Deck.UI
                 DesignatedMark(uw, foe);
                 if (foe.playedBySomeone && f.combat.bossPlayer >= 0)
                     uw.nameT.text = Caps(foe.name) + "\n<size=12>TENU PAR " + Caps(SeatName(f.combat.bossPlayer)) + "</size>";
+            }
+            SpreadBubbles();
+        }
+
+        /// <summary>
+        /// Deux bulles d'intentions voisines ne se couvrent plus : les trois cartes annoncées de Melchisedec passaient sous la bulle de
+        /// l'ange d'à côté, qui cachait leur dernier chiffre (« 5×3 », 26 décembre). De la droite vers la gauche, chacune s'écarte de sa
+        /// voisine, la pointe toujours au-dessus de sa carte ; si ça ne suffit pas, elle rétrécit.
+        /// </summary>
+        private void SpreadBubbles()
+        {
+            float edge = StageW - 8f;
+            foreach (UnitW u in _unitsById.Values.Where(x => x.monster && x.root != null && x.bubble != null && x.bubble.gameObject.activeSelf).OrderByDescending(x => x.center.x))
+            {
+                float k = u.bubble.localScale.x, half = u.bubble.sizeDelta.x * k * 0.5f, reach = u.w * 0.32f;
+                float off = Mathf.Min(0f, edge - (u.center.x + half));
+                if (off < -reach)
+                {
+                    off = -reach;
+                    float fit = Mathf.Clamp((edge - (u.center.x + off)) / half, 0.6f, 1f);
+                    half *= fit;
+                    u.bubble.localScale = new Vector3(k * fit, k * fit, 1f);
+                }
+                u.bubbleX = off;
+                edge = u.center.x + off - half - 6f;
             }
         }
 
@@ -580,23 +622,21 @@ namespace Deck.UI
                 DebugFaceDownButton = "";
                 // la Révélation : c'est sa propre forme démoniaque qu'il tient, pas Melchisédech
                 string holds = InRevelation(f) ? "Tu t'es révélé." : "Tu tiens Melchisedec.";
-                // La consigne tient sur une bandelette de papier : écrite à même le décor, elle passait sur les rayons dorés et le rideau
-                // rouge du dernier combat. Elle se cache tant que le Lecteur parle en haut (TickFez) : sa bande (x 550 à 1550) la couvrait
-                // à moitié, on ne lisait plus que « J'ai parlé ». au bout (captures du 12 décembre).
+                // La consigne tient sur un papier, en haut à gauche : au dernier combat, la colonne des autres joueurs n'y est pas. En haut à
+                // droite, tout la couvrait à son tour : la bande du Lecteur, « L'ŒIL QUI RÉVEILLE », la bulle de Salem ; on n'en lisait plus
+                // que « voient ce que tu as annoncé » (captures du 12 et du 26 décembre). Ici, elle reste en vue tout le combat.
                 string capText = c.announcing ? holds + " Pose tes cartes sur les Restes, puis « J'ai parlé »." : "Les Restes jouent. Ils voient ce que tu as annoncé.";
-                RectTransform capBox = PaperPanel(_finalRt, 1300f, 112f, 800f, 40f);
+                RectTransform capBox = PaperPanel(_finalRt, 270f, 118f, 480f, 68f);
                 capBox.name = "Consigne de Melchisedec";
                 capBox.GetComponent<Image>().raycastTarget = false;
-                TextMeshProUGUI cap = Txt(capBox, capText, 20, UiKit.Ink, false);
+                TextMeshProUGUI cap = Txt(capBox, capText, 20, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 cap.fontStyle = FontStyles.Italic;
                 cap.raycastTarget = false;
-                float capW = Mathf.Min(760f, cap.Measure(capText).x + 4f);
-                // calée à droite sur x 1690 : le bouton ONGLET SOMBRE commence à x 1710
-                Place(capBox, 1690f - (capW + 48f) * 0.5f, 112f, capW + 48f, 40f);
-                Local(cap.rectTransform, 0, 0, capW, 30);
+                cap.textWrappingMode = TextWrappingModes.Normal;
+                float capH = cap.Measure(capText, 440f, 0f).y + 8f;
+                Place(capBox, 270f, 84f + (capH + 20f) * 0.5f, 480f, capH + 20f);   // x 30 à 510 : les annonces commencent à x 530
+                Local(cap.rectTransform, 0, 0, 440f, capH);
                 cap.enableAutoSizing = true; cap.fontSizeMin = 14; cap.fontSizeMax = 20;
-                _bossCapRt = capBox;
-                _bossCapRt.gameObject.SetActive(!(Narrator.Showing && !Narrator.Bottom));
             }
             else if (c.announcing)
             {

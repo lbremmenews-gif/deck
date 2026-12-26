@@ -327,9 +327,9 @@ namespace Deck.Rules.Arcana
                 case Trait.QuatreFaces:
                     switch (f.Mode)
                     {
-                        case 0: return "Face du Lion : il blesse celui qui le frappe";
-                        case 1: return "Face du Bœuf : il s'est cuirassé";
-                        case 2: return "Face de l'Aigle : les coups de moins de " + f.Def.TraitValue / 4 + " ne l'atteignent pas";
+                        case 0: return "Le Lion : il blesse celui qui le frappe";
+                        case 1: return "Le Bœuf : il s'est cuirassé";
+                        case 2: return "L'Aigle : les coups sous " + f.Def.TraitValue / 4 + " ratent";
                         default: return "La Tache : il prend moitié plus";
                     }
                 case Trait.Preference: return f.Bound >= 0 ? "Son préféré : " + Hero(f.Bound).Name : null;

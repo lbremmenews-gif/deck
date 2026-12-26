@@ -1326,7 +1326,7 @@ Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec lacht: {0}, 
 {0} % de dégâts en plus	{0} % mehr Schaden
 {0} tourne les yeux vers {1}.	{0} richtet die Augen auf {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Das Auge, das schlägt, öffnet sich über {0}. Schläge der Engel in diesem Zug: {1}. Jemand an diesem Tisch hat es gewollt.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Das Auge, das weckt, öffnet sich: {0} erhält {1} LP zurück. Jemand an diesem Tisch hat es gewollt.
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Das Auge, das weckt, öffnet sich: {0} erhält {1} LP zurück. Jemand an diesem Tisch hat es gewollt.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} öffnet das Auge, das weckt, aber niemand ist verletzt.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} öffnet das Auge, das weckt, und erhält {1} LP zurück.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} öffnet das Auge, das weckt: {1} erhält {2} LP zurück.
@@ -2959,8 +2959,8 @@ Pleine lune (lune noire au prochain tour)	Vollmond (Neumond im nächsten Zug)
 Pleine lune	Vollmond
 Les Attaques coûtent 1 de plus	Angriffe kosten 1 mehr
 Les Parades coûtent 1 de plus	Paraden kosten 1 mehr
-Face du Lion : il blesse celui qui le frappe	Gesicht des Löwen: verletzt jeden, der zuschlägt
-Face du Bœuf : il s'est cuirassé	Gesicht des Ochsen: hat sich gepanzert
+Le Lion : il blesse celui qui le frappe	Der Löwe: verletzt jeden, der zuschlägt
+Le Bœuf : il s'est cuirassé	Der Ochse: hat sich gepanzert
 La Tache : il prend moitié plus	Der Fleck: erleidet die Hälfte mehr
 Il n'a plus de modèle	Hat kein Vorbild mehr
 Réveillé	Wach
@@ -2989,7 +2989,7 @@ Yeux ouverts : {0}	Offene Augen: {0}
 Fauche dans {0} tours	Mäht in {0} Zügen
 Fauche dans {0} tour	Mäht in {0} Zug
 Cartes de la table : {0} / {1}	Karten des Tisches: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Gesicht des Adlers: Schläge unter {0} prallen ab
+L'Aigle : les coups sous {0} ratent	Der Adler: Schläge unter {0} prallen ab
 Son préféré : {0}	Liebling: {0}
 Seul {0} le blesse pleinement	Voller Schaden nur durch {0}
 Signatures : {0} / {1}	Unterschriften: {0} / {1}
@@ -4121,9 +4121,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	Eine schnurgerade gestutzte Hecke. Alles hat dieselbe Höhe.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Glas, so weit das Auge reicht. Darunter hinken eure Spiegelbilder eine Bewegung hinterher.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Schalter, Stempel, eine Warteschlange. Zieht eine Nummer.
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	Ein riesiger Tisch, schon gedeckt. Melchisedec bewacht die letzte Tür.
+Une table immense, déjà mise. Il ne manque que vous.	Ein riesiger Tisch, schon gedeckt. Nur ihr fehlt noch.
 DERNIER ÉTAGE	LETZTES STOCKWERK
-Melchisedec garde la Porte de cet étage.	Melchisedec bewacht die Tür dieses Stockwerks.
+Trouvez la dernière Porte. Melchisedec la garde.	Findet die letzte Tür. Melchisedec bewacht sie.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Findet die Tür des Stockwerks. Ein Zwischenboss bewacht sie.
 Le pas	Der Schritt
 Vers le nord	Nach Norden
@@ -5045,7 +5045,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gabriel der Tausendäugige. Ihr habt acht, alle vier zusammen. Rechnet selbst.
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	Der Mond. Er bestätigt alles, was man will. Fragt ihn, ob ihr gewinnt. Ihr werdet sehen, er ist reizend.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Hier ist der Mond. Er steckt auf einer Stange. Sprecht ihn nicht darauf an.
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Das Lebendige Wesen. Drei Gesichter, ein Flammenschwert und ein Garten, den es zu hüten gilt. Ihr seid über den Rasen gelaufen.
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Das Lebendige Wesen. Vier Gesichter, ein Flammenschwert und ein Garten, den es zu hüten gilt. Ihr seid über den Rasen gelaufen.
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	Es hat drei Gesichter. Keines wirkt erfreut, euch zu sehen. Ich habe alle drei überprüft.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	Der Seraph. Er bedeckt sein Gesicht mit zwei Flügeln. Nehmt es nicht persönlich. Doch. Ein bisschen.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Er hält eine glühende Kohle. Er will sie euch auf die Lippen legen. Bei ihnen gilt das als höflich. Lehnt ab.
@@ -5373,7 +5373,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	Der Maulwurf hat einem von euch einen Zettel zugesteckt. Er wird ihn euch vorlesen. Oder etwas anderes.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	Eine Spur. Eine einzige, für einen Einzigen. Die anderen müssen ihm aufs Wort glauben. Viel Glück.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Jemand hat gerade etwas erfahren. Achtet auf sein Gesicht, wenn er es wiederholt.
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	Ein gefalteter Zettel wechselt die Pfote. Alles, was darauf steht, ist wahr. Was man euch darüber sagt, ist etwas anderes.
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	Ein gefalteter Zettel wechselt die Pfote. Was darauf steht, ist meistens wahr. Was man euch darüber sagt, ist etwas anderes.
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	Der Maulwurf hat gefegt. Nichts. Entweder seid ihr sauber, oder ihr seid sorgfältig.
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	Diesmal keine Spur. Ihr müsst euch ohne Beweise verdächtigen. Das könnt ihr ja.
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	Eine Nadel. So. Jetzt ist es gesagt, und alle haben es gesehen.

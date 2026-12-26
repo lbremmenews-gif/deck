@@ -1627,7 +1627,7 @@ Melchisedec rit : {0} se rouvre.	Melchisedec laughs: {0} reopens.
 {0} % de dégâts en plus	{0}% more damage
 {0} tourne les yeux vers {1}.	{0} turns its eyes toward {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	The Striking Eye opens on {0}: this turn, the angels deal them {1}. Someone at this table wanted it.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	The Waking Eye opens on {0}: it regains {1} HP. Someone at this table wanted it.
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	The Waking Eye opens on {0}: it regains {1} HP. Someone at this table wanted it.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} opens the Waking Eye, but no one is wounded.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} opens the Waking Eye and regains {1} HP.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} opens the Waking Eye: {1} regains {2} HP.
@@ -3588,8 +3588,8 @@ Pleine lune (lune noire au prochain tour)	Full moon (black moon next turn)
 Pleine lune	Full moon
 Les Attaques coûtent 1 de plus	Attacks cost 1 more
 Les Parades coûtent 1 de plus	Parries cost 1 more
-Face du Lion : il blesse celui qui le frappe	Lion face: it hurts whoever strikes it
-Face du Bœuf : il s'est cuirassé	Ox face: it has armored up
+Le Lion : il blesse celui qui le frappe	The Lion: it hurts whoever strikes it
+Le Bœuf : il s'est cuirassé	The Ox: it has armored up
 La Tache : il prend moitié plus	The Stain: it takes 50% more damage
 Il n'a plus de modèle	It no longer has a model
 Réveillé	Awake
@@ -3617,7 +3617,7 @@ Yeux ouverts : {0}	Open eyes: {0}
 Fauche dans {0} tours	Reaping in {0} turns
 Fauche dans {0} tour	Reaping in {0} turn
 Cartes de la table : {0} / {1}	Table's cards: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Eagle face: blows under {0} do not reach it
+L'Aigle : les coups sous {0} ratent	The Eagle: blows under {0} miss
 Son préféré : {0}	Its favorite: {0}
 Seul {0} le blesse pleinement	Only {0} wounds it fully
 Signatures : {0} / {1}	Signatures: {0} / {1}
@@ -4909,10 +4909,10 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	A hedge trimmed to the inch. Everything is the same height.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Glass as far as the eye can see. Below, your reflections move a beat late.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Counters, stamps, a queue. Take a number.
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	An immense table, already set. Melchisedec guards the last Door.
+Une table immense, déjà mise. Il ne manque que vous.	An immense table, already set. Only you are missing.
 Nouvel étage	New floor
 DERNIER ÉTAGE	LAST FLOOR
-Melchisedec garde la Porte de cet étage.	Melchisedec guards this floor's Door.
+Trouvez la dernière Porte. Melchisedec la garde.	Find the last Door. Melchisedec guards it.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Find the floor's Door. A sub-boss guards it.
 Le pas	The step
 Vers le nord	Toward the north
@@ -5965,7 +5965,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gabriel of the Thousand Eyes. You have eight, between the four of you. Do the math.
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	The Moon. She confirms anything you like. Ask her if you'll win. You'll see, she's charming.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Here is the Moon. She's on the end of a pole. Don't point it out to her.
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	The Living One. Three faces, a sword of fire, and a garden to guard. You walked on the lawn.
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	The Living One. Four faces, a sword of fire, and a garden to guard. You walked on the lawn.
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	He has three faces. None looks happy to see you. I checked all three.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	The Seraph. He covers his face with two wings. Don't take it personally. Well, do. A little.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	He holds an ember. He wants to lay it on your lips. It's a courtesy, where they come from. Decline.
@@ -6294,7 +6294,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	The Mole slipped a note to one of you. They'll read it to you. Or read you something else.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	A lead. Just one, for just one of you. The others will have to take their word for it. Good luck.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Someone just learned something. Watch their face closely when they repeat it.
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	A folded note changes paws. Everything written on it is true. What you'll be told about it is something else.
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	A folded note changes paws. What's written on it is true, as a rule. What you'll be told about it is something else.
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	The Mole swept. Nothing. Either you're clean, or you're careful.
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	No lead this time. You'll have to suspect each other without proof. You know how.
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	A pin. There. Now it's said, and everyone saw it.
@@ -9175,7 +9175,7 @@ L'Œil qui frappe s'ouvre sur 	The Striking Eye opens on
  : ce tour-ci, les anges lui font 	: this turn, the angels deal them 
 . Quelqu'un, à cette table, l'a voulu.	. Someone at this table wanted it.
 L'Œil qui réveille s'ouvre sur 	The Waking Eye opens on 
- : il regagne 	: it regains 
+, qui regagne 	: it regains 
  PV. Quelqu'un, à cette table, l'a voulu.	 HP. Someone at this table wanted it.
  ouvre l'Œil qui réveille, mais personne n'est blessé.	 opens the Waking Eye, but no one is wounded.
  ouvre l'Œil qui réveille : 	 opens the Waking Eye: 
@@ -9520,8 +9520,8 @@ Le Reflet de 	The Reflection of
 Yeux ouverts : 	Open eyes: 
 Fauche dans 	Reaping in 
 Cartes de la table : 	Table's cards: 
-Face de l'Aigle : les coups de moins de 	Eagle face: blows under 
- ne l'atteignent pas	 do not reach it
+L'Aigle : les coups sous 	The Eagle: blows under 
+ ratent	 miss
 Son préféré : 	Its favorite: 
  le blesse pleinement	 wounds it fully
 Signatures : 	Signatures: 

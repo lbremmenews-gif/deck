@@ -2,7 +2,7 @@
 // les autres essais coupent : l'aide de Salem, l'entracte, les avis de cartes améliorées, l'arrivée des anges, les bandeaux, les mini-jeux en temps réel,
 // les robots qui attendent mon tour. Mon siège est tenu par un joueur qui prend son temps : il lit une page deux secondes, puis clique son bouton à la souris ;
 // en combat, un geste par seconde (les choix sont ceux des robots).
-//   nuage Joueur --parle --graine 7 --heros serpent [--langue de] [--max 900] [--croise 1] [--photos 5] [--finales 2] [--pages 2] [--souvenir 1] [--evenements fez,cene] [--prison 1] [--revelation 1] [--tribunal 1]
+//   nuage Joueur --parle --graine 7 --heros serpent [--langue de] [--max 900] [--croise 1] [--photos 5] [--finales 2] [--pages 2] [--souvenir 1] [--evenements fez,cene] [--prison 1] [--revelation 1] [--tribunal 1] [--fort 1]
 // Il dit ce qui cloche (« ÉCHEC »), et combien de temps le joueur attend.
 using System;
 using System.Collections;
@@ -184,9 +184,22 @@ public static class UnJoueur
     // lui reste presque rien et la table gagne (--revelation 2 : il garde ses PV). --tribunal 1 : au premier tribunal, la table désigne le possédé ; --tribunal 2 :
     // elle me condamne, ou un innocent si je suis possédé. Le journal dit qui est le possédé : une autre graine pour l'être ou ne pas l'être.
     private static bool _enferme, _revele, _tombe, _juge; private static float _jugeA;
+    // --fort 1 : pour voir les étages du haut, le combat final et la page de fin, la table ne meurt pas : elle se soigne à chaque tour, et les anges arrivent
+    // blessés ; au quatrième tour du combat final, il ne reste presque rien à Melchisedec. --fort 2 : pareil jusqu'au combat final, que la table joue seule.
+    private static int _fortTour = -1;
+    private static void Fort(ArcanaGame g)
+    {
+        Deck.Rules.Arcana.ArcanaCombat k = g.Combat; int tour = g.Run.Fights * 100 + (k != null ? k.Round : 0);
+        if (k == null || g.Duel != null || tour == _fortTour) return; _fortTour = tour;
+        if (g.Final && Film.N("fort", 0f) > 1f) return;
+        foreach (Deck.Rules.Arcana.HeroUnit h in k.Heroes) if (h.Alive) h.Hp = h.MaxHp;
+        if (k.Round <= 1 && k.Boss == null) foreach (Deck.Rules.Arcana.FoeUnit f in k.Foes) f.Hp = Mathf.Max(1, f.Hp * (f.Def.Unstoppable ? 25 : 45) / 100);
+        if (k.Boss != null && k.Round >= 4) k.Boss.Unit.Hp = Mathf.Min(k.Boss.Unit.Hp, 60);
+        C.SelectSeat(C.Seat);
+    }
     private static bool Demande()
     {
-        ArcanaGame g = C.Authority.Game; int n = (int)Film.N("revelation", 0f);
+        ArcanaGame g = C.Authority.Game; int n = (int)Film.N("revelation", 0f); if (Film.N("fort", 0f) > 0f && Combat) Fort(g);
         if (_robotsA > 0f)
         {
             if (Heure < _robotsA) return true;

@@ -132,7 +132,7 @@ namespace Deck.Authority
             } },
             new Trigger { id = "gardien_jardin", priority = 3, chance = 100, lines = new[]
             {
-                new Line { id = "gardien_jardin_1", four = false, text = "Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse." },
+                new Line { id = "gardien_jardin_1", four = false, text = "Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse." },
                 new Line { id = "gardien_jardin_2", four = false, text = "Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois." },
             } },
             new Trigger { id = "gardien_mer", priority = 3, chance = 100, lines = new[]
@@ -812,7 +812,7 @@ namespace Deck.Authority
                 new Line { id = "piste_1", four = false, text = "La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose." },
                 new Line { id = "piste_2", four = false, text = "Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance." },
                 new Line { id = "piste_3", four = false, text = "Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète." },
-                new Line { id = "piste_4", four = false, text = "Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose." },
+                new Line { id = "piste_4", four = false, text = "Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose." },
             } },
             new Trigger { id = "piste_rien", priority = 1, chance = 40, lines = new[]
             {

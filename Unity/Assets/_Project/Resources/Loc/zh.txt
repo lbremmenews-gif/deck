@@ -1321,7 +1321,7 @@ Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec大笑：{0}�
 {0} % de dégâts en plus	伤害增加{0}%
 {0} tourne les yeux vers {1}.	{0}把目光转向{1}。
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	打击之眼在{0}上方睁开：本回合天使对其{1}。这张桌上，有人希望如此。
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	唤醒之眼在{0}上方睁开：恢复{1}点生命。这张桌上，有人希望如此。
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	唤醒之眼在{0}上方睁开：恢复{1}点生命。这张桌上，有人希望如此。
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0}睁开唤醒之眼，但没有人受伤。
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0}睁开唤醒之眼：恢复{1}点生命。
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0}睁开唤醒之眼：{1}恢复{2}点生命。
@@ -2947,8 +2947,8 @@ Pleine lune (lune noire au prochain tour)	满月（下回合黑月）
 Pleine lune	满月
 Les Attaques coûtent 1 de plus	攻击牌费用+1
 Les Parades coûtent 1 de plus	防御牌费用+1
-Face du Lion : il blesse celui qui le frappe	狮之面：伤害攻击它的人
-Face du Bœuf : il s'est cuirassé	牛之面：它披上了甲
+Le Lion : il blesse celui qui le frappe	狮之面：伤害攻击它的人
+Le Bœuf : il s'est cuirassé	牛之面：它披上了甲
 La Tache : il prend moitié plus	污点：受到的伤害增加一半
 Il n'a plus de modèle	没有可模仿的对象了
 Réveillé	醒着
@@ -2972,7 +2972,7 @@ Yeux ouverts : {0}	睁开的眼睛：{0}
 Fauche dans {0} tours	{0}回合后收割
 Fauche dans {0} tour	{0}回合后收割
 Cartes de la table : {0} / {1}	全桌出牌：{0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	鹰之面：低于{0}的攻击伤不到它
+L'Aigle : les coups sous {0} ratent	鹰之面：低于{0}的攻击伤不到它
 Son préféré : {0}	它的最爱：{0}
 Seul {0} le blesse pleinement	只有{0}能对它造成完全伤害
 Signatures : {0} / {1}	签名：{0} / {1}
@@ -4093,9 +4093,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	修剪得笔直的树篱。一切都一样高。
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	一望无际的玻璃。下面，你们的倒影慢了一个动作。
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	窗口、印章、排队的人。请取号。
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	一张巨大的餐桌，早已摆好。Melchisedec守着最后一扇门。
+Une table immense, déjà mise. Il ne manque que vous.	一张巨大的餐桌，早已摆好。只差你们了。
 DERNIER ÉTAGE	最后一层
-Melchisedec garde la Porte de cet étage.	Melchisedec把守着本层之门。
+Trouvez la dernière Porte. Melchisedec la garde.	找到最后一扇门。Melchisedec守着它。
 Trouvez la Porte de l'étage. Un sous-boss la garde.	找到本层之门。有一名小头目把守。
 Le pas	步
 Vers le nord	往北
@@ -5004,7 +5004,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	千眼加百列。你们四个加起来有八只。自己算算。
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	月亮。你想听什么，她都会说是。问问她你们会不会赢。你们会发现，她很迷人。
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	这是月亮。她挂在一根长竿上。别当面点破。
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	活物。三张脸，一把火剑，还有一座要看守的花园。你们踩了草坪。
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	活物。四张脸，一把火剑，还有一座要看守的花园。你们踩了草坪。
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	他有三张脸。没有一张看起来乐意见到你们。三张我都查过了。
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	炽天使。他用两只翅膀遮住脸。别以为是针对你们。好吧，是的。有一点。
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	他拿着一块火炭。想放到你们的嘴唇上。在他们那里，这是礼节。请婉拒。
@@ -5332,7 +5332,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	鼹鼠塞给你们其中一个一张字条。他会念给你们听。或者念点别的。
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	一条线索。只有一条，只给一个人。其他人只能相信他的话。祝好运。
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	有人刚刚知道了些什么。他复述的时候，好好看着他的脸。
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	一张折好的字条换了只爪子。上面写的都是真的。别人告诉你们的，那是另一回事。
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	一张折好的字条换了只爪子。上面写的一般都是真的。别人告诉你们的，那是另一回事。
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	鼹鼠扫过了。什么都没有。要么你们很干净，要么你们很小心。
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	这次没有线索。你们只好没有证据地互相怀疑了。你们很在行。
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	一枚图钉。好了。现在说出口了，大家都看见了。

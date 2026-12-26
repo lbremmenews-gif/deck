@@ -1324,7 +1324,7 @@ Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec ride: {0} gl
 {0} % de dégâts en plus	{0}% di danni in più
 {0} tourne les yeux vers {1}.	{0} volge gli occhi verso {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	L'Occhio che colpisce si apre su {0}: in questo turno, gli angeli gli fanno {1}. Qualcuno, a questo tavolo, l'ha voluto.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	L'Occhio che risveglia si apre su {0}: recupera {1} PV. Qualcuno, a questo tavolo, l'ha voluto.
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	L'Occhio che risveglia si apre su {0}: recupera {1} PV. Qualcuno, a questo tavolo, l'ha voluto.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} apre l'Occhio che risveglia, ma nessuno è ferito.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} apre l'Occhio che risveglia: recupera {1} PV.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} apre l'Occhio che risveglia: {1} recupera {2} PV.
@@ -2954,8 +2954,8 @@ Pleine lune (lune noire au prochain tour)	Luna piena (luna nera al prossimo turn
 Pleine lune	Luna piena
 Les Attaques coûtent 1 de plus	Gli Attacchi costano 1 in più
 Les Parades coûtent 1 de plus	Le Parate costano 1 in più
-Face du Lion : il blesse celui qui le frappe	Faccia del Leone: ferisce chi lo colpisce
-Face du Bœuf : il s'est cuirassé	Faccia del Bue: si è corazzato
+Le Lion : il blesse celui qui le frappe	Il Leone: ferisce chi lo colpisce
+Le Bœuf : il s'est cuirassé	Il Bue: si è corazzato
 La Tache : il prend moitié plus	La Macchia: subisce il 50% di danni in più
 Il n'a plus de modèle	Non ha più un modello
 Réveillé	Sveglio
@@ -2979,7 +2979,7 @@ Yeux ouverts : {0}	Occhi aperti: {0}
 Fauche dans {0} tours	Falcia tra {0} turni
 Fauche dans {0} tour	Falcia tra {0} turno
 Cartes de la table : {0} / {1}	Carte del tavolo: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Faccia dell'Aquila: i colpi inferiori a {0} non lo raggiungono
+L'Aigle : les coups sous {0} ratent	L'Aquila: i colpi sotto {0} vanno a vuoto
 Son préféré : {0}	Il suo preferito: {0}
 Seul {0} le blesse pleinement	Solo {0} lo ferisce appieno
 Signatures : {0} / {1}	Firme: {0} / {1}
@@ -4100,9 +4100,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	Una siepe tagliata a filo. Tutto è alla stessa altezza.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Vetro a perdita d'occhio. Sotto, i vostri riflessi sono in ritardo di un gesto.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Sportelli, timbri, una fila d'attesa. Prendete un numero.
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	Una tavola immensa, già apparecchiata. Melchisedec sorveglia l'ultima Porta.
+Une table immense, déjà mise. Il ne manque que vous.	Una tavola immensa, già apparecchiata. Mancate solo voi.
 DERNIER ÉTAGE	ULTIMO PIANO
-Melchisedec garde la Porte de cet étage.	Melchisedec sorveglia la Porta di questo piano.
+Trouvez la dernière Porte. Melchisedec la garde.	Trovate l'ultima Porta. La sorveglia Melchisedec.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Trovate la Porta del piano. La sorveglia un mini-boss.
 Le pas	Il passo
 Vers le nord	Verso nord
@@ -5012,7 +5012,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gabriele dai Mille Occhi. Voi ne avete otto, in quattro. Fate i conti.
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	La Luna. Conferma tutto quello che si vuole. Chiedetele se vincerete. Vedrete, è deliziosa.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Ecco la Luna. È in cima a una pertica. Non fateglielo notare.
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Il Vivente. Tre facce, una spada di fuoco, e un giardino da custodire. Avete calpestato il prato.
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Il Vivente. Quattro facce, una spada di fuoco, e un giardino da custodire. Avete calpestato il prato.
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	Ha tre volti. Nessuno sembra contento di vedervi. Li ho controllati tutti e tre.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	Il Serafino. Si copre il volto con due ali. Non prendetela sul personale. Anzi, sì. Un po'.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Tiene una brace. Vuole posarvela sulle labbra. È una cortesia, da loro. Declinate.
@@ -5340,7 +5340,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	La Talpa ha passato un biglietto a uno di voi. Ve lo leggerà. O vi leggerà altro.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	Una pista. Una sola, per uno solo. Gli altri dovranno credergli sulla parola. Buona fortuna.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Qualcuno ha appena saputo qualcosa. Guardate bene la sua faccia quando lo ripete.
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	Un biglietto piegato cambia zampa. Tutto ciò che c'è scritto è vero. Quello che ve ne diranno, è un'altra cosa.
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	Un biglietto piegato cambia zampa. Quello che c'è scritto è vero, di solito. Quello che ve ne diranno, è un'altra cosa.
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	La Talpa ha spazzato. Niente. O siete puliti, o siete accurati.
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	Niente pista stavolta. Dovrete sospettarvi senza prove. Sapete farlo.
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	Uno spillo. Ecco. Ora è detto, e tutti l'hanno visto.

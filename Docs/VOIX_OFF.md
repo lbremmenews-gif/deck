@@ -201,7 +201,7 @@ Chaque déclencheur est une clé du jeu ; chaque réplique a son fichier `<clé>
 **`gardien_jardin`** · priorité 3 · chance 100 %  
 *Avant le gardien du Jardin : Le Vivant.*
 
-- `gardien_jardin_1` Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.
+- `gardien_jardin_1` Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.
 - `gardien_jardin_2` Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.
 
 **`gardien_mer`** · priorité 3 · chance 100 %  

@@ -1368,7 +1368,9 @@ namespace Deck.UI
                 if (c.trap && c.seen) tipText += " La table, elle, croit voir : " + GridKindName(c.mask).ToLowerInvariant() + ".";
                 if (c.rigged) tipText += " Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.";
                 if (door) tipText = "La Porte est ici. Toi seul le sais. " + tipText;
-                TipOnText(bg.rectTransform, tipTitle + "  ·  " + GridRegionName(g, c.region), tipText);
+                // aux étages, le nom du lieu est déjà écrit en grand au-dessus de la carte : le répéter faisait sortir « CAROLE HOTEL (TRAVERSÉE)
+                // ·  LA MER DE VERRE » du papier de la bulle (26 décembre)
+                TipOnText(bg.rectTransform, g.floors > 1 ? tipTitle : tipTitle + "  ·  " + GridRegionName(g, c.region), tipText);
 
                 bool isLit = lit.Count > 0 && lit.All(a => Mathf.Abs(c.x - a.x) + Mathf.Abs(c.y - a.y) == a.val);
                 if (isLit)
