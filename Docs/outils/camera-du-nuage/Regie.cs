@@ -24,6 +24,7 @@ public static class R
     /// <summary>Ouvre une rencontre précise (« ch1_b »…) dans la partie en cours, comme si la table marchait dessus.</summary>
     public static void Combat(string rencontre, int siege = 0, Action<ArcanaCombat> regle = null)
     {
+        if (Film.O("tous-chats") != null) Met(Lit<object>(G.Run, "Cats"), "On", true);
         ArcanaCombat k = G.Run.StartCombat(rencontre); regle?.Invoke(k); Met(G, "_fightKind", G.Cat.Encounters[rencontre].Boss ? NodeKind.Boss : G.Cat.Encounters[rencontre].Elite ? NodeKind.Elite : NodeKind.Combat); Met(G, "Phase", FlowPhase.Combat); Met(G, "Combat", k); Met(G, "Final", false); Met(G, "_fights", Lit<int>(G, "_fights") + 1); Appelle(G, "Pump"); C.SelectSeat(siege);
     }
     public static HeroUnit Heros(int siege) => K.Heroes[siege]; public static HeroUnit Je => K.Heroes[Moi];
@@ -33,7 +34,7 @@ public static class R
     /// <summary>Les héros ne tombent pas ; vite : les anges n'ont plus qu'un PV (pour avancer).</summary>
     public static void Immortels(bool vite) { var k = G?.Combat; if (k == null || k.Over) return; foreach (var h in k.Heroes) if (h.Hp > 0) h.Hp = h.MaxHp; if (vite) foreach (var f in k.Foes) if (f.Hp > 0) f.Hp = 1; }
     /// <summary>Les robots ne sabotent pas et ne se révèlent pas : c'est la mise en scène qui décide.</summary>
-    public static void Reglages() { ArcanaGame.BotsSabotage = false; ArcanaGame.BotsReveal = false; ArcanaAuthority.BallTimer = false; }
+    public static void Reglages() { if (Film.O("chats") == null) try { Met(typeof(ArcanaGame), "CatsOdds", 0); } catch (Exception) { } ArcanaGame.BotsSabotage = false; ArcanaGame.BotsReveal = false; ArcanaAuthority.BallTimer = false; }
     /// <summary>Ce siège finit son tour (sans clic).</summary>
     public static void Finit(int siege) { C.SubmitAs(PlayerIntent.Of(siege, Deck.Authority.IntentKind.EndTurn)); }
     public static void Rafraichis() => C.SelectSeat(Moi);

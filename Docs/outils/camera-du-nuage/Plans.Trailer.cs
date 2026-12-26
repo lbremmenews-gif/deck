@@ -5,7 +5,7 @@ public static partial class Plans
 {
     /// <summary>« VISÉ ×2 » s'écrit en français dans les autres langues (mot composé, absent des tables) : corrigé ici en mémoire, à corriger dans le jeu.</summary>
     static void Corrige() { if (Film.O("langue") != "en") return; R.Lit<Dictionary<string, string>>(typeof(Deck.Rules.Loc), "Exact")["VISÉ ×2"] = "TARGETED ×2"; R.Lit<Dictionary<string, string>>(typeof(Deck.Rules.Loc), "Cache").Clear(); }
-    static void Cadrage() { Corrige(); if (Film.O("souris") != null) { var q = Film.O("souris").Split('/').Select(float.Parse).ToArray(); Film.Souris = new Vector2(q[0], 1080 - q[1]); } if (Film.O("cadre") == null) return; var z = Film.O("cadre").Split('/').Select(float.Parse).ToArray(); Cadre.Coupe(z[0], z[1], z[2], z.Length > 3 ? z[3] : 0); }
+    static void Cadrage() { Corrige(); if (Film.O("calme-ecran") != null) Juice.ShakeOn = false; if (Film.O("souris") != null) { var q = Film.O("souris").Split('/').Select(float.Parse).ToArray(); Film.Souris = new Vector2(q[0], 1080 - q[1]); } if (Film.O("cadre") == null) return; var z = Film.O("cadre").Split('/').Select(float.Parse).ToArray(); Cadre.Coupe(z[0], z[1], z[2], z.Length > 3 ? z[3] : 0); }
     static IEnumerator Jusque(int image) { while (Film.Ici < image) yield return null; }
     static IEnumerator Tranquille(float sec) { float fin = Film.T + sec; while (Film.T < fin) { SansBandeau(); yield return null; } }
     /// <summary>La pancarte du nouvel étage arrive en même temps que le verdict : pour ce plan, elle attend dehors.</summary>

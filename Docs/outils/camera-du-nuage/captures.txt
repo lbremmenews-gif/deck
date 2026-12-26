@@ -1,0 +1,16 @@
+# Les captures d'écran de la page Steam, dans l'ordre de la page : « nom|image|plan options ». Fabriquées par captures.sh ; faites le 26 déc. 2026 avec la bêta 16 en préparation (8ceff626).
+# Une nouvelle version du jeu peut décaler les tirages au sort : regarder chaque image, et changer au besoin --graine ou le numéro de l'image.
+01_combat|66|Jeu --graine 6 --calme-ecran 1 --rencontre ch5_boss --heros crapaud --possede 3 --vies 58,71,49,60 --main "epee,bond+,gifle+,seisme,lame_jumelle,trempe" --forge 68 --pv 350,160 --energie 6 --pouvoirs "SwordTwice=1,SwordAoe=1" --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@15,epee:0,@50,autres" --apres 2
+02_traitre|592|Revele --calme-ecran 1 --possede 3 --propre --souris 1915/5 --joue "@270,tous,@295,tous,@320,tous,@345,tous,@370,tous,@395,tous,@420,tous,@445,tous,@470,tous" --apres 5
+03_proces|300|Proces
+04_cartes|68|Jeu --graine 8 --calme-ecran 1 --rencontre ch3_a --heros serpent --possede 0 --vies 58,66,60,60 --main "hydre,le_bateleur,boa+,deluge+,epidemie,fiole+" --energie 7 --pas-carte 6 --pause 0 --vite 0.5 --avant 0.05 --joue "@2,hydre:0,@60,le_bateleur:0" --apres 1.8
+05_page-secrete|240|Page --ox 411 --oy 770 --vies 15,70,70,60 --rencontre ch3_b
+06_carte|30|Boussole --pas-carte 16 --graine 8 --heros rat --sec 0.6 --dx 72 --dy 4 --traits @$TRAITS
+07_combat-final|180|Trone --propre 1 --calme 24 --lit 0.75 --entre 0.5 --silence 0.3 --apres 3.4 --joue oeil_frappe/1
+08_fete-foraine|780|Stand --allee 1.7 --stands 0,3,8,1 --porte 0 --sec 9
+09_hotel|60|Bazar --hall 2.1 --bx 1576 --by 762 --passe 430/330,860/330,630/330
+10_tricycle|1430|Live --id tricycle --robot 1 --sec 32
+11_enchainement|146|Jeu --graine 8 --calme-ecran 1 --rencontre ch1_b --heros rat --possede 3 --vies 58,66,60,60 --pouvoirs "BabioleAoe=1" --main "babiole,babiole,babiole,trois_gobelets+,petard+,final+,sosie,roi_des_rats" --pv 160,96,160 --energie 7 --pause 0 --vite 0.45 --avant 0.1 --pas-carte 6 --joue "@10,babiole:1,@20,autres,@35,babiole:0,@55,trois_gobelets+:1,@85,babiole:2,@95,autres,@110,petard+:1,@135,final+:1" --apres 2
+12_fete-des-fleurs|970|Live --id sacre --robot 1 --sec 24
+13_recompense|44|Butin --heros rat --coup petard+ --rencontre ch3_boss --graine 11 --paquet 1 --dx 115 --dy 215 --sec 1.2
+14_nuit|70|Jeu --graine 8 --calme-ecran 1 --rencontre ch2_elite --heros hibou --possede 0 --vies 58,66,60,60 --main "sermon+,dies_irae+,miracle,cierge_noir,le_pape,aureole" --energie 7 --pv 120,120 --pas-carte 6 --pause 0 --vite 0.5 --avant 0.05 --joue "@2,sermon+:0,@30,dies_irae+:0" --apres 1.8
