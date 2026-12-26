@@ -574,16 +574,10 @@ namespace Deck.Rules.Flow
                 if (card.louche && !v.possessed) continue;
                 int target = -1;
                 if (card.aim == 1) target = foes.OrderBy(f => f.hp + f.armor).First().id;
-                // un héros derrière sa porte (ou de l'autre côté de l'écluse) ne reçoit rien de ses alliés : le viser était refusé sans fin
-                else if (card.aim == 2)
+                // la carte dit qui peut la recevoir : ni un héros derrière sa porte (ou de l'autre côté de l'écluse), ni un héros debout pour celle qui relève
+                else if (card.aim == 2 || card.aim == 3)
                 {
-                    HeroV o = alive.Where(h => h.id == me.id || !h.sealedOff).OrderBy(h => h.hp * 100 / System.Math.Max(1, h.maxHp)).FirstOrDefault();
-                    if (o == null) continue;
-                    target = o.id;
-                }
-                else if (card.aim == 3)
-                {
-                    HeroV o = alive.Where(h => h.id != me.id && !h.sealedOff).OrderBy(h => h.hp).FirstOrDefault();
+                    HeroV o = c.heroes.Where(h => card.targets.Contains(h.id)).OrderBy(h => card.aim == 3 ? h.hp : h.hp * 100 / System.Math.Max(1, h.maxHp)).FirstOrDefault();
                     if (o == null) continue;
                     target = o.id;
                 }
