@@ -104,7 +104,7 @@ namespace Deck.UI
             _floorWaits = Narrator.FloorWaits = true;
             _fezAnim.Add(now =>
             {
-                if (NoticeOpen || FilmPlayer.Playing) return Narrator.FloorWaits = true;   // la réplique du nouvel étage attend aussi
+                if (NoticeOpen || FilmPlayer.Playing || HostWaits) return Narrator.FloorWaits = true;   // la réplique du nouvel étage attend aussi ; et le nouvel hôte passe avant (la pancarte se jouait sous sa cinématique)
                 _floorWaits = Narrator.FloorWaits = false;
                 F.FlowView f = Flow;
                 if (_v == null || f == null) return false;

@@ -971,8 +971,7 @@ namespace Deck.Rules.Flow
             Run.SetPossessed(next);
             // le nouveau possédé retrouve tous ses sabotages (Loïc, 20 décembre) : SabSync, au premier coup d'œil sur eux ; et le reste (NewHost)
             bool burnt = InquiryNewHost(-1);
-            for (int i = 0; i < N; i++)
-                Say("possession", i == next ? (i == was ? "Melchisedec revient en toi. Tu as mangé, encore." : "Melchisedec est entré en toi. Tu as mangé.") : "Melchisedec est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+            TellPossession(was);
             TellNewHost(next);
             Jingle("jingle_verdict");
             var told = new List<string> { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour." };
@@ -1128,8 +1127,7 @@ namespace Deck.Rules.Flow
             int was = o.Designated, next = o.NewPossessed;
             Deliverance(was);
             if (InquiryNewHost(-1)) Say("piste", FichesBurnt, 0, -1, "fiches_brulees");
-            for (int i = 0; i < N; i++)
-                Say("possession", i == next ? (i == was ? "Melchisedec revient en toi. Tu as mangé, encore." : "Melchisedec est entré en toi. Tu as mangé.") : "Melchisedec est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+            TellPossession(was);
             TellNewHost(next);
             Jingle("jingle_verdict");
         }

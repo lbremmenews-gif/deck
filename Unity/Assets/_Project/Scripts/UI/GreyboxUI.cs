@@ -253,7 +253,7 @@ namespace Deck.UI
             if (possession && _art != null && _art.possession != null && _cinemaLayer != null && !view.over)
             {
                 // le film de la Délivrance d'abord, ou le trophée de la Révélation (CombatScreen.Trophy.cs), puis leur page à lire : NewHostTurn
-                if (DeliveranceFilmOn || (_combat != null && _combat.TrophyOpen)) { _newHostWaits = true; if (_combat != null) _combat.HostWaits = true; }
+                if (DeliveranceFilmOn || (_combat != null && (_combat.TrophyOpen || _combat.PageOpen))) { _newHostWaits = true; if (_combat != null) _combat.HostWaits = true; }
                 else PossessionCinematic(view);
             }
         }
@@ -724,6 +724,9 @@ namespace Deck.UI
             if (v == null || !v.isTraitor || v.over || _revealSeen.Contains(v.playerId) || _cinema == CinemaState.Playing) return;
             // en jeu, le rôle ne se lit qu'après la cinématique ; elle-même attend l'intro du début de partie
             if (Application.isPlaying && _cinema == CinemaState.NotPlayed && _art != null && _art.possession != null && _cinemaLayer != null) return;
+            // un nouvel hôte lit d'abord comme les autres ce qui vient d'arriver, puis voit la cinématique (NewHostTurn). Il lisait « LE SORT EST TOMBÉ SUR TOI »
+            // avant le verdict du tribunal, et une deuxième fois après (partie jouée comme un joueur, 26 décembre)
+            if (_newHostWaits) return;
             // de retour en plein mini-jeu après une coupure, le possédé relit son rôle quand le jeu est fini : rien ne couvre ce qui se joue
             if (v.hasFlow && CombatScreen.LivePlaying(v.flow)) return;
             DrawRevealV2(v.playerId);

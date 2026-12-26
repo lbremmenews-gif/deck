@@ -72,6 +72,26 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Au_tribunal_reussi_chacun_voit_la_cinematique_pas_seulement_le_nouvel_hote()
+        {
+            // lui seul recevait la ligne « possession » : son écran jouait dix secondes de cinématique pendant que les autres l'attendaient au vote du Chef,
+            // son nom écrit en toutes lettres (« On attend le Crapaud… »). Chacun la voit, comme au Jugement ; lui seul y lit que c'est lui.
+            int done = 0;
+            for (ulong seed = 1; seed <= 12 && done < 2; seed++)
+            {
+                ArcanaGame g = Weak(seed);
+                if (!ToTribunal(g, seed)) continue;
+                g.Drain();
+                Judge(g, g.Run.Possessed);
+                List<FlowEvent> told = g.Drain().Where(e => e.kind == "possession").ToList();
+                Assert.Equal(new[] { 0, 1, 2, 3 }, told.Select(e => e.forPlayer).OrderBy(p => p));
+                Assert.All(told, e => Assert.Equal((1, e.forPlayer == g.Run.Possessed ? "possession_traitre" : "possession_loyal"), (e.vis, e.key)));
+                done++;
+            }
+            Assert.True(done > 0, "Aucun tribunal atteint.");
+        }
+
+        [Fact]
         public void Les_vraies_pistes_laissent_toujours_au_moins_deux_suspects()
         {
             int tribunals = 0, two = 0;

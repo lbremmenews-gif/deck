@@ -250,6 +250,16 @@ namespace Deck.Rules.Flow
         public const string DeliveranceFilm = "film_delivrance";
         private void Deliverance(int freed) { if (freed >= 0) _events.Add(new FlowEvent { kind = DeliveranceFilm, text = "", vis = 0, target = freed }); }
 
+        /// Melchisédech change d'âme au vu de tous (tribunal, Jugement, Révélation vaincue) : chacun lit en secret s'il est le nouvel hôte, et tous
+        /// voient la cinématique, de la même durée. was : celui qu'il quitte.
+        private void TellPossession(int was)
+        {
+            for (int i = 0; i < N; i++)
+                Say("possession", i != Run.Possessed ? "Melchisedec est entré dans une autre âme. Ce n'est pas toi."
+                    : i == was ? "Melchisedec revient en toi. Tu as mangé, encore." : "Melchisedec est entré en toi. Tu as mangé.",
+                    1, i, i == Run.Possessed ? "possession_traitre" : "possession_loyal");
+        }
+
         private void Notice(string title, IEnumerable<string> lines)
         {
             _noticeId++;
@@ -1627,7 +1637,8 @@ namespace Deck.Rules.Flow
                 Narrate("tribunal_juste");
                 Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
                 Deliverance(before);
-                if (Run.Possessed >= 0) Say("possession", "Melchisedec est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
+                // chacun l'apprend, comme au Jugement : si le nouvel hôte seul voyait la cinématique, la table qui l'attend saurait son nom
+                if (Run.Possessed >= 0) TellPossession(before);
                 TellNewHost(Run.Possessed);
             }
             else

@@ -195,7 +195,7 @@ namespace Deck.UI
                 _newHostWaits = false;
                 PossessionCinematic(_view);
             }
-            if (_combat != null) _combat.HostWaits = _newHostWaits || CinematicPlaying;
+            if (_combat != null) _combat.HostWaits = _newHostWaits || CinematicPlaying || (_overlay != null && _overlay.childCount > 0);   // son rôle à lire compris
         }
 
         /// <summary>Les classes des quatre sièges de la table (robots compris).</summary>

@@ -33,7 +33,10 @@ namespace Deck.UI
         private bool TrophyShines => TrophyOpen && (_trophyLayer == null || Now - _trophyStart < TrophyEnds);
         /// <summary>Une page à lire est ouverte, ou va l'être dès que le trophée s'efface : la cinématique du nouvel hôte l'attend (GreyboxUI).</summary>
         public bool PageOpen => NoticeOpen || (_noticeAfterTrophy && TrophyOpen);
-        /// <summary>Melchisedec a changé d'hôte et sa cinématique n'est pas finie (dit par GreyboxUI) : la feuille de Victoire attend son tour.</summary>
+        /// <summary>
+        /// Melchisedec a changé d'hôte : sa cinématique n'est pas finie, ou son rôle pas encore lu (dit par GreyboxUI). La feuille de Victoire et la pancarte du
+        /// nouvel étage attendent leur tour.
+        /// </summary>
         [System.NonSerialized] public bool HostWaits;
         /// <summary>Pour le test : depuis combien de secondes la scène tourne (-1 quand elle n'est pas à l'écran).</summary>
         public float DebugTrophyAge => _trophyLayer != null ? Now - _trophyStart : -1f;
