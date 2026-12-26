@@ -117,7 +117,7 @@ public static class UnJoueur
     private static float _coupsVus, _coupA = -1f;
     private static readonly string[] _coupsDe = (Film.O("coupsde") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
     private static bool _combattait; private static int _finales, _pagesVues; private static float _finaleJusqu = -1f, _finaleA = -1f, _pageJusqu = -1f, _pageA = -1f;
-    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte (un mini-jeu, la boîte des chats, deux lieux et le combat final aussi, voir Lieu)
+    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte (un mini-jeu, la boîte des chats, les cases de la carte et le combat final aussi, voir Lieu)
     private static readonly Queue<string> _forces = new Queue<string>((Film.O("evenements") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
     private static void Prends() { if (++_photos <= 900) Film.Photo("p_" + ((int)(Heure * 10f)).ToString("00000") + "_" + Regex.Replace(_clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
 
@@ -159,7 +159,7 @@ public static class UnJoueur
             if (!Vue.flow.reward.done && !la.Any(b => b.dit == "PASSER")) { _agi = Heure; return null; }   // ses fioles se présentent encore : il choisit une fois les cartes devant lui
         }
         if (Demande()) return null;
-        if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern)) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); if (!Lieu(id)) C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
+        if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern && _forces.Peek() != "avis:porte")) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); if (!Lieu(id)) C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
         _agi = Heure; C.StepMine(); return null;
     }
 
@@ -172,13 +172,40 @@ public static class UnJoueur
         System.Reflection.MethodInfo Regle(string nom) => typeof(ArcanaGame).GetMethod(nom, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
         if (id == ArcanaGame.CatsPlace) { Regle("StartCats").Invoke(g, null); return true; }
         if (id == "finale") { g.Grid.Floor = g.Grid.K.Floors - 1; Regle("GridFinal").Invoke(g, null); return true; }   // le combat final, tout de suite : avec des jeux de départ, ajouter --fort 1
+        if (id == "peage") { Regle("StartToll").Invoke(g, null); return true; }
+        if (id.StartsWith("case:"))   // une case de la carte, comme si la table venait d'y entrer : case:nuee, case:bras, case:christ, case:coffre… (les noms de CaseKind, GrandMap.cs)
+        {
+            MapCase c = g.Grid.Pos; c.Kind = (CaseKind)Enum.Parse(typeof(CaseKind), id.Substring(5), true); c.Done = false; c.Seen = true;
+            Regle("EnterCase").Invoke(g, new object[] { c }); return true;
+        }
+        if (id.StartsWith("avis:")) { Dit("l'avis s'ouvre : " + Avis(g, id.Substring(5), Regle)); return true; }
         if (id != "sacre" && LiveGame.Ids.Contains(id)) { Regle("StartLive").Invoke(g, new object[] { id }); return true; }
         if (id != "longue_vue" && id != "sacre") return false;
         _lieu = id;
         Regle("StartPlace").Invoke(g, id == "sacre"
             ? new object[] { id, "Le Sacre", "Une seule couronne. Celui qui la porte gagne 12 PV max, un soin complet, 2 cartes améliorées et une nouvelle carte.", g.Run.Party.Select(l => l.Name).ToList() }
-            : new object[] { id, "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.", new List<string> { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : une carte pour chacun, au choix" } });
+            : new object[] { id, "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.", new List<string> { "Regarder : un fait vrai sur la Porte, dit à tous.", "Fouiller : une carte pour chacun, au choix." } });
         return true;
+    }
+
+    // les pages à lire de la carte, par la vraie règle : avis:porte (le possédé déplace la Porte), avis:enveloppes, avis:coup (Napoléon a vendu sa place),
+    // avis:pacte (le Diable), avis:pain, avis:carte (au trésor), avis:gardien, avis:nuit (puis le combat de la Porte)
+    private static object Avis(ArcanaGame g, string nom, Func<string, System.Reflection.MethodInfo> regle)
+    {
+        void Met(string champ, object v) => typeof(ArcanaGame).GetField(champ, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(g, v);
+        int moi = C.Seat, n = g.Run.Party.Count, a = (moi + 1) % n, b = (moi + 2) % n;
+        switch (nom)
+        {
+            case "porte": return regle("DoorMoveCoup").Invoke(g, new object[] { g.Run.Possessed });
+            case "enveloppes": { int[] recu = new int[n]; recu[a] = 50; recu[b] = 25; Met("_envGot", recu); Met("_gEnvNews", true); return regle("EnvelopeNews").Invoke(g, null); }
+            case "coup": typeof(ArcanaGame).GetProperty("ChiefForLife").SetValue(g, a); g.Grid.Appoint(a); Met("_suiteBuyer", a); Met("_suiteDeposed", b); Met("_gSuiteNews", true); return regle("SuiteNews").Invoke(g, null);
+            case "pacte": Met("_devilSoldThisVisit", true); Met("_devilAnnounced", false); Met("_devilBuyer", moi); Met("_devilSeller", a); return regle("DevilAnnounce").Invoke(g, null);
+            case "pain": regle("BrokenBread").Invoke(g, null); return true;
+            case "carte": return regle("TreasureMap").Invoke(g, null);
+            case "gardien": g.Grid.Pos.Kind = CaseKind.Gardien; g.Grid.Pos.Done = false; Met("_gStage", 1); regle("GridResume").Invoke(g, null); return true;
+            case "nuit": g.Grid.Steps = 99; g.Grid.Pos.Done = true; regle("GridResume").Invoke(g, null); return true;
+            default: return "inconnu : " + nom;
+        }
     }
 
     // --prison 1 : le premier mystère est la prison, et la table m'y enferme. --revelation 1 : au premier combat, le possédé se révèle ; au deuxième tour il ne

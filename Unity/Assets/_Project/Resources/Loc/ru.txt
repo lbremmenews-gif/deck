@@ -1664,8 +1664,8 @@ C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta p
 « Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	«Пссс… Продаю место: место одержимого. {0} [монета|монеты|монет]. Подпиши, и Melchisedec поселится в тебе. Никто не узнает.»
 
 # ArcanaGame.Envelope.cs
-Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	В Carole Hotel под двери подсунули конверты. Монеты дошли сразу.
-Personne ne sait qui les a glissées. Un cadeau, un pot-de-vin, ou un piège : à vous de voir.	Никто не знает, кто их подсунул. Подарок, взятка или ловушка: решать вам.
+Au Carole Hotel, des enveloppes ont glissé sous les portes.	В Carole Hotel под двери подсунули конверты.
+Personne ne sait de qui. Cadeau ou piège : à vous de voir.	Никто не знает, от кого. Подарок или ловушка: решать вам.
 Les enveloppes	Конверты
 Ton enveloppe glisse sous la porte {0}, chez {1} : {2} pièces, déjà dans sa bourse. Personne ne saura de qui.	Твой конверт скользит под дверь {0}. Там {1}: {2} [монета|монеты|монет] уже в кошеле. Никто не узнает от кого.
 Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans nom.	Под твою дверь только что скользнул конверт: +{0} [монета|монеты|монет] в кошель, без имени.
@@ -1873,8 +1873,8 @@ Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	На �
 Un ange majeur	Старший ангел
 Le possédé avait lâché ici un ange majeur.	Одержимый выпустил здесь старшего ангела.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Подзорная труба на краю облака, у ног сундук. Выбор один.
-Regarder : un fait vrai sur la Porte, dit à tous	Посмотреть: верный факт о Двери, сообщённый всем
-Fouiller : une carte pour chacun, au choix	Обыскать: каждому по карте на выбор
+Regarder : un fait vrai sur la Porte, dit à tous.	Посмотреть: верный факт о Двери, сообщённый всем.
+Fouiller : une carte pour chacun, au choix.	Обыскать: каждому по карте на выбор.
 Le Sacre	Коронация
 Le Bras droit	Правая рука
 La cloche sonne dans le vide. Rien ne bouge.	Колокол звонит в пустоту. Ничто не движется.
@@ -1934,7 +1934,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	Преломлё
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec не открывал глаз на этом этаже: хлеб ему ничего не возвращает.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	Одержимый ещё не портил клеток: хлеб ему ничего не возвращает.
 Tu regagnes {0} PV.	Ты восстанавливаешь {0} ОЗ.
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Каждый тайно выбирает для себя. Если кто-то верит, он клянётся столу в расстоянии, верном через раз. Узнают, сколько поверило, но не кто.
+Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. On saura combien ont cru, jamais qui.	Каждый тайно выбирает для себя. Если в него поверит хоть один, он поклянётся столу, сколько до Двери: это верно через раз. Узнают, сколько поверило, но не кто.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Этажей в Раю: {0}. На каждом своя Дверь под охраной. На самом верху Melchisedec.
 Étage {0} sur {1} : {2}.	Этаж {0} из {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Перед Дверью этажа: {0}. Ночь его накормила: +{1} % ОЗ.
@@ -1987,7 +1987,7 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	В
 {0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	Приняли его руки: {0}, они восстанавливают {1} ОЗ. Смотрели в слуховое окно: {2}. Он не говорит кто.
 {0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	Приняли его руки: {0}, они восстанавливают {1} ОЗ. Смотрели в слуховое окно: {2}. Он не говорит кто.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Он клянётся, что до Двери отсюда {0}. Он прав через раз.
-Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	В слуховое окно увидел только ты: до Двери отсюда {0}. Это точно.
+La Porte est à {0} d'ici. C'est sûr.	До Двери отсюда {0}. Это точно.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	Шар помутнел: следующий Вожак ошибётся на {0} [шаг|шага|шагов].
 Il lui reste {0} yeux à ouvrir à cet étage.	На этом этаже ему осталось открыть ещё {0} [глаз|глаза|глаз].
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Осталось всего {0}. Лишь новый одержимый вернул бы себе все.
@@ -2046,8 +2046,8 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	Зачем пла�
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	«Вы уже Вожак. Закройте за собой дверь, вы впускаете народ.»
 « Complet. La couronne est partie. Repassez à l'étage suivant. »	«Мест нет. Корона ушла. Заходите на следующем этаже.»
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	Под твоей дверью: «Ваше место продано. Ваш золотой парашют: {0} [монета|монеты|монет].»
-{0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0} платит Наполеону {1} [монету|монеты|монет] и получает двууголку: теперь он Вожак пожизненно.
-Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	Выборов больше не будет: он читает шар до конца партии. {0} получает золотой парашют: {1} [монету|монеты|монет].
+{0} a payé {1} pièces à Napoléon pour porter son bicorne et être Chef à vie.	{0} платит Наполеону {1} [монету|монеты|монет] за двууголку и место Вожака пожизненно.
+Il n'y aura plus d'élection. {0} touche {1} pièces de parachute doré.	Выборов больше не будет. {0} получает золотой парашют: {1} [монету|монеты|монет].
 {0} a payé {1} pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	{0} платит Наполеону {1} [монету|монеты|монет] и становится Вожаком этажа до самой Двери.
 {0} perd sa couronne, et touche un parachute doré de {1} pièces.	{0} теряет корону и получает золотой парашют: {1} [монету|монеты|монет].
 « Votre place ? Vendue. Voici votre parachute doré : {0} pièces. »	«Ваше место? Продано. Вот ваш золотой парашют: {0} [монета|монеты|монет].»
@@ -5323,6 +5323,8 @@ Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi :
 Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.	Это было не то, что вы думали. Алтарь, ещё тёплый хлеб. Кто-то здесь это знал.
 Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.	Алтарь. Вы оставляете здесь силы, а он их набирает. Спросите себя, кто указал сюда дорогу.
 Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.	Он благословляет вас издалека, очень уверенный в себе. Клянётся в одном числе. Прав он через раз, как и все.
+Personne n'a cru en lui. Même lui commence à douter.	Никто в него не поверил. Даже он сам начинает сомневаться.
+Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris.	Вы все смотрели мимо него, в слуховое окно. Он обиделся.
 Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.	Вот он. Длинные волосы, космический взгляд. Он знает, где Дверь. Он знает и много другого неверного.
 Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.	Кто-то только что что-то тронул. Не скажу кто. Не скажу что.
 Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.	Надо же. Пахнет горелым. Это не я, у меня нет рук.
@@ -6509,8 +6511,9 @@ L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce
 {0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: саботаж на клетке {1} отсюда. Никто не знает, на какой и чей.
 Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	На карте, раз за этаж: Дверь уходит далеко от своего места, на невиданную клетку.
 La table le voit, sans savoir qui.	Стол это видит, но не знает кто.
-En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	В мгновение ока Дверь этажа ушла далеко от своего места: так захотел одержимый. Кто это? Никто не знает.
-Elle ne bougera plus.	Больше она не сдвинется.
+Le possédé l'a envoyée loin de sa place. Personne ne sait qui il est.	Одержимый отправил её далеко от прежнего места. Никто не знает, кто он.
+Le possédé ne pourra plus le faire.	Одержимый больше не сможет этого сделать.
+Le possédé ne pourra plus le faire avant l'étage suivant.	До следующего этажа одержимый больше не сможет этого сделать.
 Il ne pourra plus le faire avant l'étage suivant.	До следующего этажа он больше не сможет этого сделать.
 Il ne pourra plus le faire.	Больше он не сможет этого сделать.
 Détourner la table	Сбить стол с пути

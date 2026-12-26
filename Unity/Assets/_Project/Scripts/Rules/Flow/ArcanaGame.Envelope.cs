@@ -65,10 +65,10 @@ namespace Deck.Rules.Flow
         {
             if (!_gEnvNews) return false;
             _gEnvNews = false;
-            var lines = new List<string> { "Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt." };
+            var lines = new List<string> { "Au Carole Hotel, des enveloppes ont glissé sous les portes." };
             for (int i = 0; i < _envGot.Length && i < N; i++)
                 if (_envGot[i] > 0) lines.Add(NameOf(i) + " a reçu " + _envGot[i] + " pièces.");
-            lines.Add("Personne ne sait qui les a glissées. Un cadeau, un pot-de-vin, ou un piège : à vous de voir.");
+            lines.Add("Personne ne sait de qui. Cadeau ou piège : à vous de voir.");
             Info("Les enveloppes", lines, "enveloppes");
             return true;
         }

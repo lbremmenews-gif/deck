@@ -182,7 +182,7 @@ namespace Deck.Rules.Flow
         /// Ce que chaque réponse fait, et la règle en clair (l'écran du Christ, CombatScreen.Christ.cs, et sa maquette, scenes/christ.js).
         public static readonly string ChristBelieveText = "Tu regagnes " + ChristHeal + " PV.";
         public const string ChristDoubtText = "Tu vois la vraie distance jusqu'à la Porte, toi seul.";
-        public static readonly string ChristRules = "Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. "
+        public static readonly string ChristRules = "Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. "
             + "On saura combien ont cru, jamais qui.";
         /// Une ligne de plus pour un seul siège, sur l'écran MapInfo (la lucarne). Remise à zéro à chaque nouvel écran MapInfo.
         private string[] _gPrivate;
@@ -562,7 +562,7 @@ namespace Deck.Rules.Flow
                     else if (Grid.Quest == null && TresorOdds > 0 && Rng.Next(TresorOdds) == 0 && TreasureMap()) EventsChosen++;
                     else if (Rng.Next(BrokenBreadOdds) == 0) { BrokenBread(); EventsChosen++; }
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.",
-                        new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : une carte pour chacun, au choix" });
+                        new[] { "Regarder : un fait vrai sur la Porte, dit à tous.", "Fouiller : une carte pour chacun, au choix." });
                     else StartEvent(false);
                     break;
                 case CaseKind.Secret: StartEvent(true); break;
@@ -1028,10 +1028,10 @@ namespace Deck.Rules.Flow
                 lines.Add("Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux.");
             }
             else lines.Add("Il ne jure rien, cette fois.");
-            Info("Le Christ cosmique", lines, "christ_cosmique");
+            Info("Le Christ cosmique", lines, believers > 0 ? "christ_cosmique" : "christ_vexe");   // le Lecteur ne parle d'un chiffre juré que s'il en a juré un
             _gPrivate = new string[N];
             foreach (int i in lucarne)
-                _gPrivate[i] = "Par la lucarne, toi seul l'as vu : la Porte est à " + Pas(truth) + " d'ici. C'est sûr.";
+                _gPrivate[i] = "La Porte est à " + Pas(truth) + " d'ici. C'est sûr.";   // sous « TOI SEUL, PAR LA LUCARNE » (CombatScreen.Christ.cs)
         }
 
         private void Info(string title, IEnumerable<string> lines, string key)

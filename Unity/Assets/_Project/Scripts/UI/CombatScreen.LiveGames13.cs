@@ -334,9 +334,10 @@ namespace Deck.UI
                 TcPose(bike, now, 960f, n.speed > 0.2f ? 3f * Mathf.Sin(n.s * 6.6f) : 0f, s.pen, s.step, Glow(0), Glow(1), rolls ? _lv.tricycle.foot : -1, s.mine, 1f - Mathf.Clamp01((now - s.clickAt) / 0.16f), s.cardAt > 0f && since > 0f ? 1f - Mathf.Clamp01((since - 2.6f) / 0.4f) : _liveT < 0f ? 1f : 0f);
             }
 
-            // ---- la pancarte : elle se retourne quand les commandes changent de pattes, et vient d'abord au milieu, en grand
+            // ---- la pancarte : elle se retourne quand les commandes changent de pattes, et vient d'abord au milieu, en grand. Pas pendant « 3, 2, 1 » : la bande noire en couvrait le haut
             void Card(float now)
             {
+                bool shown = _liveT >= 0f; if (card.gameObject.activeSelf != shown) card.gameObject.SetActive(shown); if (!shown) return;
                 float t = now - s.cardAt, flip = Mathf.Abs(Mathf.Cos(Mathf.Clamp01(t / 0.3f) * Mathf.PI)), big = s.cardAt > 0f && t > 0f ? EtSmooth(t / 0.25f) * (1f - EtSmooth((t - 1.5f) / 0.35f)) : 0f, z = Mathf.Lerp(0.98f, 1.2f, big); int show = Mathf.Clamp(t < 0.15f ? s.before : s.mine, 0, 4);
                 float sway = 0.05f * Mathf.Sin(now * 1.7f) * (1f - big) + (t > 1.75f && t < 5f ? 0.12f * Mathf.Exp(-3f * (t - 1.75f)) * Mathf.Sin((t - 1.75f) * 11f) : 0f); LivePut(card, Mathf.Lerp(196f, 480f, big), Mathf.Lerp(745f, 400f, big) - 160f * z); LiveTurn(card, sway * Mathf.Rad2Deg); card.localScale = new Vector3(z * Mathf.Max(0.03f, flip), z, 1f);
                 SeSwap(plate, Tc("pancarte_" + show)); LiveText(what, TcWhat[show]); what.color = TcInk[show]; LiveText(how, TcHow[show]);

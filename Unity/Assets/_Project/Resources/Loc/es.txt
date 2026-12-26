@@ -1659,8 +1659,8 @@ C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta p
 « Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	«Pssst… Vendo un puesto: el del poseído. {0} monedas. Firma, y Melchisedec vivirá en ti. Nadie lo sabrá.»
 
 # ArcanaGame.Envelope.cs
-Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	En el Carole Hotel, unos sobres se han deslizado bajo las puertas. Las monedas han llegado enseguida.
-Personne ne sait qui les a glissées. Un cadeau, un pot-de-vin, ou un piège : à vous de voir.	Nadie sabe quién los deslizó. Un regalo, un soborno o una trampa: juzgad vosotros.
+Au Carole Hotel, des enveloppes ont glissé sous les portes.	En el Carole Hotel, unos sobres se han deslizado bajo las puertas.
+Personne ne sait de qui. Cadeau ou piège : à vous de voir.	Nadie sabe de quién. Regalo o trampa: juzgad vosotros.
 Les enveloppes	Los sobres
 Ton enveloppe glisse sous la porte {0}, chez {1} : {2} pièces, déjà dans sa bourse. Personne ne saura de qui.	Tu sobre se desliza bajo la puerta {0}, la de {1}: {2} monedas, ya en su bolsa. Nadie sabrá de quién.
 Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans nom.	Un sobre acaba de deslizarse bajo tu puerta: +{0} monedas en tu bolsa, sin nombre.
@@ -1867,8 +1867,8 @@ Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	Un án
 Un ange majeur	Un ángel mayor
 Le possédé avait lâché ici un ange majeur.	El poseído había soltado aquí un ángel mayor.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Un catalejo al borde de la nube, un baúl a sus pies. Una sola elección.
-Regarder : un fait vrai sur la Porte, dit à tous	Mirar: un hecho verdadero sobre la Puerta, dicho a todos
-Fouiller : une carte pour chacun, au choix	Registrar: una carta para cada uno, a elegir
+Regarder : un fait vrai sur la Porte, dit à tous.	Mirar: un hecho verdadero sobre la Puerta, dicho a todos.
+Fouiller : une carte pour chacun, au choix.	Registrar: una carta para cada uno, a elegir.
 Le Sacre	La Coronación
 Le Bras droit	El Brazo Derecho
 La cloche sonne dans le vide. Rien ne bouge.	La campana suena en el vacío. Nada se mueve.
@@ -1928,7 +1928,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	Un pan partido, 
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec no ha abierto ningún ojo en este piso: el pan no le devuelve nada.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	El poseído aún no había saboteado ninguna casilla: el pan no le devuelve nada.
 Tu regagnes {0} PV.	Recuperas {0} PV.
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Cada uno elige para sí, en secreto. Si alguien cree en él, le jura a la mesa una distancia, cierta una vez de cada dos. Se sabrá cuántos creyeron, nunca quién.
+Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. On saura combien ont cru, jamais qui.	Cada uno elige para sí, en secreto. Si tiene al menos un creyente, le jura a la mesa la distancia a la Puerta: es cierta una vez de cada dos. Se sabrá cuántos creyeron, nunca quién.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	El Paraíso tiene {0} pisos. Cada uno tiene su Puerta vigilada. Arriba del todo, Melchisedec.
 Étage {0} sur {1} : {2}.	Piso {0} de {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Ante la Puerta del piso: {0}. La Noche lo ha alimentado: +{1} % de PV.
@@ -1982,7 +1982,7 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	To
 {0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	Recibió sus manos: {0}, y recupera {1} PV. Miró por el tragaluz: {2}. No dice quién.
 {0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	Recibió sus manos: {0}, y recupera {1} PV. Miraron por el tragaluz: {2}. No dice quién.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Jura que la Puerta está a {0} de aquí. Acierta una vez de cada dos.
-Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Por el tragaluz, solo tú lo has visto: la Puerta está a {0} de aquí. Es seguro.
+La Porte est à {0} d'ici. C'est sûr.	La Puerta está a {0} de aquí. Es seguro.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	La bola está turbia: el próximo Jefe leerá mal por {0} pasos.
 Il lui reste {0} yeux à ouvrir à cet étage.	Le quedan {0} ojos por abrir en este piso.
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Solo le quedan {0}. Solo un nuevo poseído los recuperaría todos.
@@ -2041,8 +2041,8 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	¿Por qué pagar t
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	«Ya sois Jefe. Cerrad la puerta al salir, dejáis entrar al pueblo.»
 « Complet. La couronne est partie. Repassez à l'étage suivant. »	«Completo. La corona ya no está. Volved en el piso siguiente.»
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	Bajo tu puerta: «Su puesto ha sido vendido. Su paracaídas dorado: {0} monedas.»
-{0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0} pagó {1} monedas a Napoleón, que le puso su bicornio en la cabeza: ya es Jefe vitalicio.
-Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	Ya no habrá elecciones: leerá la bola hasta el final de la partida. {0} cobra {1} monedas de paracaídas dorado.
+{0} a payé {1} pièces à Napoléon pour porter son bicorne et être Chef à vie.	{0} pagó {1} monedas a Napoleón por llevar su bicornio y ser Jefe vitalicio.
+Il n'y aura plus d'élection. {0} touche {1} pièces de parachute doré.	Ya no habrá elecciones. {0} cobra {1} monedas de paracaídas dorado.
 {0} a payé {1} pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	{0} pagó {1} monedas a Napoleón: es ahora Jefe del piso, hasta la Puerta.
 {0} perd sa couronne, et touche un parachute doré de {1} pièces.	{0} pierde su corona, y cobra un paracaídas dorado de {1} monedas.
 « Votre place ? Vendue. Voici votre parachute doré : {0} pièces. »	«¿Su puesto? Vendido. Aquí tiene su paracaídas dorado: {0} monedas.»
@@ -5301,6 +5301,8 @@ Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi :
 Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.	No era lo que pensabais. Un altar, pan todavía tibio. Alguien, aquí, lo sabía.
 Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.	Un altar. Vosotros dejáis fuerzas en él, y él las gana. Preguntaos quién señaló esta dirección.
 Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.	Os bendice desde muy lejos, muy seguro de sí mismo. Jura una cifra. Acierta una vez de cada dos, como todo el mundo.
+Personne n'a cru en lui. Même lui commence à douter.	Nadie ha creído en él. Hasta él empieza a dudar.
+Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris.	Todos habéis mirado detrás de él, por el tragaluz. Se lo ha tomado mal.
 Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.	Ahí está. Pelo largo, mirada cósmica. Sabe dónde está la Puerta. También sabe muchas otras cosas falsas.
 Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.	Alguien acaba de tocar algo. No diré quién. No diré qué.
 Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.	Vaya. Huele a quemado. No soy yo, no tengo manos.
@@ -6485,8 +6487,9 @@ L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce
 {0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: la casilla {1} está saboteada. Nadie sabe cuál, ni por quién.
 Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	En el mapa, una vez por piso: la Puerta se va lejos de su sitio, a una casilla nunca vista.
 La table le voit, sans savoir qui.	La mesa lo ve, sin saber quién.
-En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	En un abrir y cerrar de ojos, la Puerta del piso se fue lejos de su sitio: el poseído lo quiso. ¿Quién es? Nadie lo sabe.
-Elle ne bougera plus.	Ya no se moverá.
+Le possédé l'a envoyée loin de sa place. Personne ne sait qui il est.	El poseído la ha enviado lejos de su sitio. Nadie sabe quién es.
+Le possédé ne pourra plus le faire.	El poseído ya no podrá volver a hacerlo.
+Le possédé ne pourra plus le faire avant l'étage suivant.	El poseído no podrá volver a hacerlo hasta el piso siguiente.
 Il ne pourra plus le faire avant l'étage suivant.	No podrá volver a hacerlo hasta el piso siguiente.
 Il ne pourra plus le faire.	Ya no podrá volver a hacerlo.
 Détourner la table	Desviar la mesa

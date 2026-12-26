@@ -205,7 +205,8 @@ namespace Deck.UI
         private void ReportVerdict(string text, float cy)
         {
             TextMeshProUGUI tx = Txt(_noticeLayer, KeepTogether(text), 34, UiKit.Ink, true, TextAlignmentOptions.Center);
-            float w = Mathf.Clamp(tx.Measure(tx.text, 4000f, 0f).x + 140f, 620f, 1180f);   // un billet à la taille de sa phrase
+            // un billet à la taille de sa phrase ; trop longue pour une ligne, elle en fait deux égales
+            float one = tx.Measure(tx.text, 4000f, 0f).x, w = Mathf.Clamp(one <= 1110f ? one + 140f : EvenWidth(tx, tx.text, 1110f) + 70f, 620f, 1180f);
             RectTransform band = Ticket(_noticeLayer, "", "", "", 960f, cy, w, 92f, 0.4f, null);
             band.name = "Bande";
             tx.transform.SetAsLastSibling();

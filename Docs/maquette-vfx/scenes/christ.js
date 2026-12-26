@@ -9,7 +9,7 @@ window.SCENES.christ = S => {
   S.textes({
     name: 'Le Christ cosmique', mode: 'Secret', vocal: false,
     text: "Debout sur son lit, il joue de la flûte de Pan pour des singes. Il propose de vous imposer les mains.",
-    rules: "Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.",
+    rules: "Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. On saura combien ont cru, jamais qui.",
     options: [{ label: "Recevoir l'imposition des mains", text: 'Tu regagnes 10 PV.' }, { label: 'Regarder par la lucarne', text: "Tu vois la vraie distance jusqu'à la Porte. Toi seul." }],
   });
   S.layout('objets');

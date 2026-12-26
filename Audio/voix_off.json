@@ -3286,6 +3286,29 @@
    ]
   },
   {
+   "id": "christ_vexe",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Grande carte, le Christ cosmique : personne n'a cru en lui, il range sa flûte et ne jure aucun chiffre (christ_cosmique en annonce un). Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "christ_vexe_1",
+     "texte": "Personne n'a cru en lui. Même lui commence à douter.",
+     "diction": "Personne n'a cru en lui. Même lui commence à douter.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "christ_vexe_2",
+     "texte": "Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris.",
+     "diction": "Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
    "id": "menace",
    "priorite": 3,
    "chance": 70,

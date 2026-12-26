@@ -2004,8 +2004,8 @@ C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta p
 « Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	"Psst… I'm selling a seat: the Possessed's. {0} coins. Sign, and Melchisedec will dwell in you. No one will know."
 
 # ArcanaGame.Envelope.cs
-Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	At the Carole Hotel, envelopes slid under doors. The coins arrived at once.
-Personne ne sait qui les a glissées. Un cadeau, un pot-de-vin, ou un piège : à vous de voir.	No one knows who slipped them. A gift, a bribe, or a trap: up to you.
+Au Carole Hotel, des enveloppes ont glissé sous les portes.	At the Carole Hotel, envelopes slid under doors.
+Personne ne sait de qui. Cadeau ou piège : à vous de voir.	No one knows from whom. Gift or trap: up to you.
 Les enveloppes	The envelopes
 Ton enveloppe glisse sous la porte {0}, chez {1} : {2} pièces, déjà dans sa bourse. Personne ne saura de qui.	Your envelope slips under door {0}, {1}'s: {2} coins, already in their purse. No one will know who it's from.
 Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans nom.	An envelope just slid under your door: +{0} coins in your purse, no name.
@@ -2226,8 +2226,8 @@ Un ange majeur	A major angel
 Le possédé avait lâché ici un ange majeur.	The Possessed had released a major angel here.
 La Longue-Vue	The Spyglass
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	A spyglass on the edge of the cloud, a trunk at its feet. A single choice.
-Regarder : un fait vrai sur la Porte, dit à tous	Look: a true fact about the Door, told to all
-Fouiller : une carte pour chacun, au choix	Rummage: everyone picks a card
+Regarder : un fait vrai sur la Porte, dit à tous.	Look: a true fact about the Door, told to all.
+Fouiller : une carte pour chacun, au choix.	Rummage: everyone picks a card.
 Le Sacre	The Crowning
 Le Bras droit	The Right Arm
 La cloche sonne dans le vide. Rien ne bouge.	The bell rings into the void. Nothing moves.
@@ -2291,7 +2291,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	A broken loaf, s
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec has opened no eye on this floor: the bread gives him nothing back.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	The Possessed had not yet sabotaged any tile: the bread gives them nothing back.
 Tu regagnes {0} PV.	You regain {0} HP.
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Everyone chooses for themselves, in secret. If anyone believes in him, he swears a distance to the table, true half the time. Everyone will know how many believed, never who.
+Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. On saura combien ont cru, jamais qui.	Everyone chooses for themselves, in secret. If he has at least one believer, he swears the distance of the Door to the table: it's true half the time. Everyone will know how many believed, never who.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Paradise has {0} floors. Each has its guarded Door. At the very top, Melchisedec.
 Étage {0} sur {1} : {2}.	Floor {0} out of {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Before the floor's Door: {0}. The Night fed it: +{1}% HP.
@@ -2355,7 +2355,7 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Ev
 {0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
 {0} a reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	He swears the Door is {0} from here. He's right half the time.
-Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Through the skylight, you alone saw it: the Door is {0} from here. It's certain.
+La Porte est à {0} d'ici. C'est sûr.	The Door is {0} from here. It's certain.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	The ball is clouded: the next Chief will read it wrong by {0} steps.
 Il lui reste {0} yeux à ouvrir à cet étage.	He has {0} eyes left to open on this floor.
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	They have only {0} left. Only a new Possessed would get them all back.
@@ -2416,8 +2416,8 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	Why pay so much to
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	"You're already Chief. Close the door on your way out, you're letting the people in."
 « Complet. La couronne est partie. Repassez à l'étage suivant. »	"No vacancy. The crown is gone. Come back on the next floor."
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	Under your door: "Your seat has been sold. Your golden parachute: {0} coins."
-{0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0} paid {1} coins to Napoleon, who put his bicorne on their head: they are now Chief for life.
-Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	There will be no more elections: they will read the ball until the end of the game. {0} gets a golden parachute of {1} coins.
+{0} a payé {1} pièces à Napoléon pour porter son bicorne et être Chef à vie.	{0} paid {1} coins to Napoleon to wear his bicorne and be Chief for life.
+Il n'y aura plus d'élection. {0} touche {1} pièces de parachute doré.	There will be no more elections. {0} gets a golden parachute of {1} coins.
 {0} a payé {1} pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	{0} paid {1} coins to Napoleon: they become Floor Chief, until the Door.
 {0} perd sa couronne, et touche un parachute doré de {1} pièces.	{0} loses their crown, and gets a golden parachute of {1} coins.
 « Votre place ? Vendue. Voici votre parachute doré : {0} pièces. »	"Your seat? Sold. Here is your golden parachute: {0} coins."
@@ -6251,6 +6251,8 @@ Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi :
 Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.	It wasn't what you thought. An altar, bread still warm. Someone here knew.
 Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.	An altar. You leave some strength there, and he takes some. Ask yourselves who pointed this way.
 Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.	He blesses you from very far away, very sure of himself. He swears a number. He's right half the time, like everyone.
+Personne n'a cru en lui. Même lui commence à douter.	No one believed in him. Even he is starting to doubt.
+Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris.	You all looked behind him, through the skylight. He took it badly.
 Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.	Here he is. Long hair, cosmic gaze. He knows where the Door is. He also knows many other false things.
 Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.	Someone just touched something. I won't say who. I won't say what.
 Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.	Hmm. Smells like burning. It's not me, I have no hands.
@@ -7650,8 +7652,9 @@ L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce
 {0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: the tile {1} is sabotaged. No one knows which, nor by whom.
 Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	On the map, once per floor: the Door goes far from its place, to a never-seen tile.
 La table le voit, sans savoir qui.	The table sees it, without knowing who.
-En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	In the blink of an eye, the floor's Door went far from its place: the Possessed wanted it. Who is it? No one knows.
-Elle ne bougera plus.	It will not move again.
+Le possédé l'a envoyée loin de sa place. Personne ne sait qui il est.	The Possessed sent it far from its place. No one knows who they are.
+Le possédé ne pourra plus le faire.	The Possessed can't do it again.
+Le possédé ne pourra plus le faire avant l'étage suivant.	The Possessed can't do it again before the next floor.
 Il ne pourra plus le faire avant l'étage suivant.	They can't do it again before the next floor.
 Il ne pourra plus le faire.	They can't do it again.
 Détourner la table	Divert the table
@@ -9806,7 +9809,7 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne 	Everyone 
  regardé par la lucarne. Il ne dit pas qui.	 looked through the skylight. He doesn't say who.
 Il jure que la Porte est à 	He swears the Door is 
  d'ici. Il a raison une fois sur deux.	 from here. He's right half the time.
-Par la lucarne, toi seul l'as vu : la Porte est à 	Through the skylight, you alone saw it: the Door is 
+La Porte est à 	The Door is 
  d'ici. C'est sûr.	 from here. It's certain.
  est sabotée. Personne ne sait laquelle, ni par qui.	 is sabotaged. No one knows which, nor by whom.
 Il lui reste 	He has 
@@ -10613,7 +10616,7 @@ Pendant 	For
  dent	 tooth
  points. 	 points. 
 La Taupe a remis ta fausse piste à 	The Mole delivered your false lead to 
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. 	Everyone chooses for themselves, in secret. If anyone believes in him, he swears a distance to the table, true half the time. 
+Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. 	Everyone chooses for themselves, in secret. If he has at least one believer, he swears the distance of the Door to the table: it's true half the time. 
  étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	 floors. Each has its guarded Door. At the very top, Melchisedec.
  sur 	 out of 
  pas	 steps
@@ -10646,8 +10649,8 @@ Un parchemin avec une croix rouge, à 	A parchment with a red cross,
 Là-bas, chacun gagnera 	There, everyone will gain 
  PV et une carte améliorée, et la table une relique.	 HP and an upgraded card, and the table a relic.
  PV.	 HP.
- pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	 coins to Napoleon, who put his bicorne on their head: they are now Chief for life.
-Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. 	There will be no more elections: they will read the ball until the end of the game. 
+ pièces à Napoléon pour porter son bicorne et être Chef à vie.	 coins to Napoleon to wear his bicorne and be Chief for life.
+Il n'y aura plus d'élection. 	There will be no more elections. 
  touche 	 gets 
  pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	 coins to Napoleon: they become Floor Chief, until the Door.
  points.	 points.

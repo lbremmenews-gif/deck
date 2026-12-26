@@ -28,23 +28,21 @@ namespace Deck.UI
             RectTransform papers = UiKit.Rect("Compte rendu", parent); UiKit.Stretch(papers);
             text = string.IsNullOrEmpty(text) ? "" : string.Join("\n", text.Split('\n').Select(KeepTogether));
             mine = string.IsNullOrEmpty(mine) ? "" : KeepTogether(mine);
-            TextMeshProUGUI body = ReportText(papers, text, RpMost, out float bodyH);
-            float sheet = text.Length > 0 ? Mathf.Max(RpHauts[0], bodyH + RpPad) : 0f;
-            float ownH = 0f;
-            TextMeshProUGUI own = mine.Length > 0 ? ReportText(papers, mine, 200f, out ownH) : null;
-            float second = own != null ? Mathf.Max(RpHauts[0], ownH + 40f + 52f) : 0f;
+            SaidLines body = text.Length > 0 ? ReportText(papers, text, RpMost) : null;
+            float sheet = body != null ? Mathf.Max(RpHauts[0], body.Height + RpPad) : 0f;
+            SaidLines own = mine.Length > 0 ? ReportText(papers, mine, 200f) : null;
+            float second = own != null ? Mathf.Max(RpHauts[0], own.Height + 40f + 52f) : 0f;
 
             float total = TitleH + Mathf.Max(0f, sheet - RpTuck) + (own != null ? 16f + second : 0f) + (foot ? RpGap + RpButton : 0f);
             float y = Mathf.Max(RpTop, RpMid - total * 0.5f), ribbonY = y + TitleH * 0.5f;
             y += TitleH - RpTuck;
-            if (sheet > 0f)
+            if (body != null)
             {
                 ReportSheet(papers, "Feuille", y, sheet);
-                Place(body.rectTransform, RpX, y + RpTuck * 0.5f + sheet * 0.5f, RpText + 8f, bodyH + 6f);
-                body.transform.SetAsLastSibling();
+                body.Lay(Place, RpX, y + (RpTuck + sheet - body.Height) * 0.5f);
                 y += sheet;
             }
-            else { body.gameObject.SetActive(false); y += RpTuck; }
+            else y += RpTuck;
             DebugNoticeSheet = new Rect(RpX - RpW * 0.5f, ribbonY - TitleH * 0.5f, RpW, y - ribbonY + TitleH * 0.5f);
             if (own != null)
             {
@@ -52,8 +50,7 @@ namespace Deck.UI
                 ReportSheet(papers, "Feuille pour moi", y, second);
                 TextMeshProUGUI head = SceneText(papers, mineHead, 24f, 15f, SceneRust, true, false);
                 Place(head.rectTransform, RpX, y + 38f, RpText, 34f);
-                Place(own.rectTransform, RpX, y + 56f + (second - 74f) * 0.5f, RpText + 8f, ownH + 6f);
-                own.transform.SetAsLastSibling();
+                own.Lay(Place, RpX, y + 56f + (second - 74f - own.Height) * 0.5f);
                 y += second;
             }
             Image rib = Img(papers, "ruban_titre", "Ruban");
@@ -64,23 +61,13 @@ namespace Deck.UI
             return y + RpGap + RpButton * 0.5f;
         }
 
-        /// <summary>Un texte de compte rendu à la plus grande taille qui tient dans most pixels de haut ; height : la place qu'il prend.</summary>
-        private TextMeshProUGUI ReportText(Transform parent, string s, float most, out float height)
+        /// <summary>Les phrases d'un compte rendu, à la plus grande taille qui tient dans most pixels de haut (CombatScreen.SaidLines.cs).</summary>
+        private SaidLines ReportText(Transform parent, string text, float most) => new SaidLines(text, line =>
         {
-            TextMeshProUGUI t = SceneText(parent, s, RpBody, 18f, UiKit.Ink, false, true);
-            t.enableAutoSizing = false;
-            t.lineSpacing = 4f; t.paragraphSpacing = 34f;
-            float size = RpBody;
-            height = 0f;
-            for (; size >= 18f; size--)
-            {
-                t.fontSize = size;
-                height = s.Length > 0 ? t.Measure(s, RpText, 0f).y : 0f;
-                if (height <= most) break;
-            }
-            height = Mathf.Min(height, most);
+            TextMeshProUGUI t = SceneText(parent, line, RpBody, 18f, UiKit.Ink, false, true);
+            t.lineSpacing = 4f;
             return t;
-        }
+        }).Fit(RpText, most, RpBody, 18f, 0.5f);
 
         /// <summary>J'ai lu, on attend les autres : la ligne a son papier, à la place du bouton (grise sur les nuages, elle ne se lisait pas).</summary>
         private void ReportWait(string s, float y)

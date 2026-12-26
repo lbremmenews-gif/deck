@@ -1660,8 +1660,8 @@ C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta p
 « Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	„Pssst… Ich verkaufe einen Platz: den des Besessenen. {0} Münzen. Unterschreib, und Melchisedec wohnt in dir. Niemand erfährt es.“
 
 # ArcanaGame.Envelope.cs
-Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	Im Carole Hotel wurden Umschläge unter Türen geschoben. Die Münzen kamen sofort an.
-Personne ne sait qui les a glissées. Un cadeau, un pot-de-vin, ou un piège : à vous de voir.	Niemand weiß, von wem sie sind. Ein Geschenk, Schmiergeld oder eine Falle: Entscheidet selbst.
+Au Carole Hotel, des enveloppes ont glissé sous les portes.	Im Carole Hotel wurden Umschläge unter Türen geschoben.
+Personne ne sait de qui. Cadeau ou piège : à vous de voir.	Niemand weiß, von wem. Geschenk oder Falle: Entscheidet selbst.
 Les enveloppes	Die Umschläge
 Ton enveloppe glisse sous la porte {0}, chez {1} : {2} pièces, déjà dans sa bourse. Personne ne saura de qui.	Dein Umschlag gleitet unter Tür {0} zu {1}: {2} Münzen, schon im Beutel. Niemand erfährt, von wem.
 Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans nom.	Ein Umschlag glitt eben unter deine Tür: +{0} Münzen in deinem Beutel, ohne Namen.
@@ -1868,8 +1868,8 @@ Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	Ein h�
 Un ange majeur	Ein höherer Engel
 Le possédé avait lâché ici un ange majeur.	Der Besessene hatte hier einen höheren Engel losgelassen.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Ein Fernrohr am Wolkenrand, eine Truhe zu seinen Füßen. Nur eine Wahl.
-Regarder : un fait vrai sur la Porte, dit à tous	Schauen: eine wahre Tatsache über die Tür, für alle
-Fouiller : une carte pour chacun, au choix	Durchsuchen: eine Karte nach Wahl für jeden
+Regarder : un fait vrai sur la Porte, dit à tous.	Schauen: eine wahre Tatsache über die Tür, für alle.
+Fouiller : une carte pour chacun, au choix.	Durchsuchen: eine Karte nach Wahl für jeden.
 Le Sacre	Die Krönung
 Le Bras droit	Die rechte Hand
 La cloche sonne dans le vide. Rien ne bouge.	Die Glocke läutet ins Leere. Nichts rührt sich.
@@ -1929,7 +1929,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	Ein gebrochenes 
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec hat auf diesem Stockwerk kein Auge geöffnet: Das Brot gibt ihm nichts zurück.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	Der Besessene hatte noch kein Feld sabotiert: Das Brot gibt ihm nichts zurück.
 Tu regagnes {0} PV.	Du erhältst {0} LP zurück.
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Jeder wählt für sich, geheim. Glaubt jemand, schwört er dem Tisch eine Entfernung, die jedes zweite Mal stimmt. Man erfährt, wie viele glaubten, nie wer.
+Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. On saura combien ont cru, jamais qui.	Jeder wählt für sich, geheim. Hat er mindestens einen Gläubigen, schwört er dem Tisch die Entfernung zur Tür: Jedes zweite Mal stimmt sie. Man erfährt, wie viele glaubten, nie wer.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Das Paradies hat {0} Stockwerke. Jedes hat seine bewachte Tür. Ganz oben: Melchisedec.
 Étage {0} sur {1} : {2}.	Stockwerk {0} von {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Vor der Tür des Stockwerks: {0}. Die Nacht hat ihn genährt: +{1} % LP.
@@ -1982,7 +1982,7 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Al
 {0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0} ließ sich die Hände auflegen und erhält {1} LP zurück. {2} schaute durch die Dachluke. Er sagt nicht, wer.
 {0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} ließ sich die Hände auflegen und erhält {1} LP zurück. {2} schauten durch die Dachluke. Er sagt nicht, wer.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Er schwört auf diese Entfernung zur Tür: {0}. Jedes zweite Mal hat er recht.
-Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Durch die Dachluke hast nur du es gesehen. Entfernung zur Tür: {0}. Das ist sicher.
+La Porte est à {0} d'ici. C'est sûr.	Entfernung zur Tür: {0}. Das ist sicher.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	Die Kugel ist getrübt: Der nächste Anführer verliest sich um {0} Schritte.
 Il lui reste {0} yeux à ouvrir à cet étage.	Ihm bleiben auf diesem Stockwerk noch {0} Augen.
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Ihm bleiben nur noch {0}. Nur ein neuer Besessener bekäme alle zurück.
@@ -2041,8 +2041,8 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	Warum so viel zahl
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	„Sie sind schon Anführer. Schließen Sie beim Gehen die Tür, Sie lassen das Volk herein.“
 « Complet. La couronne est partie. Repassez à l'étage suivant. »	„Alles belegt. Die Krone ist weg. Kommen Sie im nächsten Stockwerk wieder.“
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	Unter deiner Tür: „Ihr Posten wurde verkauft. Ihre Abfindung: {0} Münzen.“
-{0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0} hat Napoleon {1} Münzen gezahlt und trägt nun dessen Zweispitz: Anführer auf Lebenszeit.
-Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	Es gibt keine Wahl mehr: Er liest die Kugel bis zum Ende des Spiels. {0} erhält {1} Münzen Abfindung.
+{0} a payé {1} pièces à Napoléon pour porter son bicorne et être Chef à vie.	{0} hat Napoleon {1} Münzen gezahlt, um seinen Zweispitz zu tragen: Anführer auf Lebenszeit.
+Il n'y aura plus d'élection. {0} touche {1} pièces de parachute doré.	Es gibt keine Wahl mehr. {0} erhält {1} Münzen Abfindung.
 {0} a payé {1} pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	{0} hat Napoleon {1} Münzen gezahlt: Anführer des Stockwerks, bis zur Tür.
 {0} perd sa couronne, et touche un parachute doré de {1} pièces.	{0} verliert die Krone und erhält {1} Münzen Abfindung.
 « Votre place ? Vendue. Voici votre parachute doré : {0} pièces. »	„Ihr Posten? Verkauft. Hier Ihre Abfindung: {0} Münzen.“
@@ -5331,6 +5331,8 @@ Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi :
 Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.	Es war nicht, was ihr dachtet. Ein Altar, noch warmes Brot. Jemand hier hat es gewusst.
 Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.	Ein Altar. Ihr lasst hier Kraft, und er gewinnt welche. Fragt euch, wer diese Richtung gewiesen hat.
 Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.	Er segnet euch von sehr weit weg, sehr selbstsicher. Er schwört auf eine Zahl. Jedes zweite Mal hat er recht, wie jeder.
+Personne n'a cru en lui. Même lui commence à douter.	Niemand hat an ihn geglaubt. Selbst er beginnt zu zweifeln.
+Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris.	Ihr habt alle an ihm vorbei durch die Dachluke geschaut. Er hat es übel genommen.
 Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.	Da ist er. Langes Haar, kosmischer Blick. Er weiß, wo die Tür ist. Er weiß auch viele andere falsche Dinge.
 Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.	Jemand hat gerade etwas angefasst. Ich sage nicht, wer. Ich sage nicht, was.
 Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.	Nanu. Es riecht verbrannt. Ich war es nicht, ich habe keine Hände.
@@ -6550,8 +6552,9 @@ L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce
 {0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: Das Feld {1} ist sabotiert. Niemand weiß, welches, noch von wem.
 Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	Auf der Karte, einmal pro Stockwerk: Die Tür wandert weit weg auf ein nie gesehenes Feld.
 La table le voit, sans savoir qui.	Der Tisch sieht es, ohne zu wissen, wer es war.
-En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	Im Handumdrehen ist die Tür des Stockwerks weit weg gewandert: Der Besessene wollte es so. Wer ist es? Niemand weiß es.
-Elle ne bougera plus.	Sie bewegt sich nicht mehr.
+Le possédé l'a envoyée loin de sa place. Personne ne sait qui il est.	Der Besessene hat sie weit weg geschickt. Niemand weiß, wer es ist.
+Le possédé ne pourra plus le faire.	Der Besessene kann es nicht noch einmal tun.
+Le possédé ne pourra plus le faire avant l'étage suivant.	Der Besessene kann es erst im nächsten Stockwerk wieder tun.
 Il ne pourra plus le faire avant l'étage suivant.	Vor dem nächsten Stockwerk kann er es nicht noch einmal.
 Il ne pourra plus le faire.	Er kann es nicht noch einmal.
 Détourner la table	Den Tisch umlenken
