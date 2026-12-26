@@ -1,6 +1,7 @@
 # La page « Réseaux de Melchisedec » : l'aperçu de chaque page, les textes à copier, ce qui reste à faire.
 #   python3 apercu.py <dossier des images finales> <dossier de sortie>
 # Les textes viennent de textes.json ; l'état de chaque compte (adresse, ou rien) aussi.
+# Le jour où la page Steam ouvre : écrire son adresse dans « liens.steam ». Les textes « _steam » et ce lien prennent alors la place des autres.
 import html, json, os, shutil, subprocess, sys
 from PIL import Image
 
@@ -9,6 +10,18 @@ images, sortie = sys.argv[1:3]
 os.makedirs(sortie, exist_ok=True)
 T = json.load(open(os.path.join(ICI, 'textes.json'), encoding='utf-8'))
 E = html.escape
+
+# ---- aucun texte plus long que ce que son réseau accepte (un émoji y compte double)
+for reseau, t in T.items():
+    for champ, maxi in (t.get('limites', {}) if isinstance(t, dict) else {}).items():
+        for cle in (k for k in t if k.startswith(champ)):
+            long = len(t[cle].encode('utf-16-le')) // 2
+            if long > maxi:
+                sys.exit(f'{reseau}, {cle} : {long} caractères, {maxi} au plus')
+steam = T['liens']['steam']
+lien, quoi = (steam, 'la page Steam du jeu') if steam else (T['liens']['discord'], 'le Discord du jeu')
+def du_jour(reseau, champ):
+    return T[reseau].get(f'{champ}_steam', T[reseau][champ]) if steam else T[reseau][champ]
 
 # ---- les lettres du jeu, et des images allégées
 for f in ('Bold', 'Medium'):
@@ -40,23 +53,26 @@ def adresse(r):
         return f'<a class="lien" href="{E(e["adresse"])}">{E(e["adresse"].replace("https://www.", "").replace("https://", ""))}</a>'
     return f'<span class="lien">Compte à ouvrir</span>'
 
-y, t, i, x = T['youtube'], T['tiktok'], T['instagram'], T['x']
+y, x = T['youtube'], T['x']
+def liens():
+    """Le lien du jour ; le Discord passe en deuxième quand la page Steam est ouverte."""
+    return texte('Lien', lien, quoi) + (texte('Deuxième lien', T['liens']['discord'], 'le Discord du jeu') if steam else '')
 premiere = lambda s: E(s.split('\n')[0])
 
 # nom de l'ancre, nom du réseau, aperçu, textes sous l'aperçu, textes à droite
 bandes = [
     ('youtube', 'YouTube', f'''<div class="ap yt"><video src="bande.mp4" poster="youtube.jpg" width="1236" height="282" autoplay muted loop playsinline aria-label="Bannière animée : le Rat, le Crapaud, le Hibou et le Serpent se surveillent, et l'un d'eux montre des cornes quand les autres regardent ailleurs"></video><div class="id">{photo()}<div><b>{nom}</b><span>@{pseudo}</span><p>{premiere(y["description_en"])}</p></div></div></div>''',
-     texte('Lien', T['liens']['discord'], 'le Discord du jeu') + texte('Mots-clés', y['mots_cles']),
-     texte('Description', y['description_en'], 'anglais') + texte('Description', y['description_fr'], 'français')),
-    ('tiktok', 'TikTok', f'''<div class="ap tk"><div class="id">{photo()}<div><b>{pseudo}</b><span>{nom}</span></div></div><p>{E(t["bio_en"])}</p></div>''',
+     liens() + texte('Mots-clés', y['mots_cles']),
+     texte('Description', du_jour('youtube', 'description_en'), 'anglais') + texte('Description', du_jour('youtube', 'description_fr'), 'français')),
+    ('tiktok', 'TikTok', f'''<div class="ap tk"><div class="id">{photo()}<div><b>{pseudo}</b><span>{nom}</span></div></div><p>{E(du_jour("tiktok", "bio_fr"))}</p></div>''',
      '',
-     texte('Nom', nom) + texte('Bio', t['bio_en'], 'anglais') + texte('Bio', t['bio_fr'], 'français')),
-    ('instagram', 'Instagram', f'''<div class="ap ig"><div class="id">{photo()}<div><b>{pseudo}</b><span>{nom}</span></div></div><p>{E(i["bio_en"])}</p></div>''',
-     texte('Nom', nom) + texte('Lien', T['liens']['discord'], 'le Discord du jeu'),
-     texte('Bio', i['bio_en'], 'anglais') + texte('Bio', i['bio_fr'], 'français')),
-    ('x', 'X', f'''<div class="ap tw"><img src="x.jpg" width="1200" height="400" alt="Bannière X : les quatre héros et le nom du jeu"><div class="id">{photo()}</div><b>{nom}</b><span>@{pseudo}</span><p>{E(x["bio_en"])}</p><span>{E(x["lieu"])}</span></div>''',
-     texte('Bio', x['bio_fr'], 'la même en français, si tu préfères'),
-     texte('Nom', nom) + texte('Bio', x['bio_en'], 'anglais') + texte('Lieu', x['lieu'], "clin d'œil au jeu") + texte('Site web', T['liens']['discord'], 'le Discord du jeu')),
+     texte('Nom', nom) + texte('Bio', du_jour('tiktok', 'bio_fr'), 'français') + texte('Bio', du_jour('tiktok', 'bio_en'), "anglais, si le public vient d'ailleurs")),
+    ('instagram', 'Instagram', f'''<div class="ap ig"><div class="id">{photo()}<div><b>{pseudo}</b><span>{nom}</span></div></div><p>{E(du_jour("instagram", "bio_en"))}</p></div>''',
+     texte('Nom', nom) + liens(),
+     texte('Bio', du_jour('instagram', 'bio_en'), 'anglais') + texte('Bio', du_jour('instagram', 'bio_fr'), 'français')),
+    ('x', 'X', f'''<div class="ap tw"><img src="x.jpg" width="1200" height="400" alt="Bannière X : les quatre héros et le nom du jeu"><div class="id">{photo()}</div><b>{nom}</b><span>@{pseudo}</span><p>{E(du_jour("x", "bio_en"))}</p><span>{E(x["lieu"])}</span></div>''',
+     texte('Bio', du_jour('x', 'bio_fr'), 'la même en français, si tu préfères'),
+     texte('Nom', nom) + texte('Bio', du_jour('x', 'bio_en'), 'anglais') + texte('Lieu', x['lieu'], "clin d'œil au jeu") + texte('Site web', lien, quoi)),
 ]
 corps = ''.join(f'''<section id="{c}"><div class="in"><header class="h"><h2>{E(n)}</h2>{adresse(c)}<p>{E(etat[c]["a_faire"])}</p></header><div class="g"><div class="ts">{ap}{sous}</div><div class="ts">{tx}</div></div></div></section>''' for c, n, ap, sous, tx in bandes)
 
@@ -81,9 +97,9 @@ h1{{font:700 clamp(34px,5vw,52px)/1.05 Texte,Grenze,Georgia,serif;margin-block:0
 section{{color:var(--cream);padding:clamp(28px,4vw,56px) max(5vw,16px);border-top:10px solid var(--ink)}}
 #youtube{{background:var(--red)}}#tiktok{{background:var(--green)}}#instagram{{background:var(--blue)}}#x{{background:var(--yellow);color:var(--ink)}}
 .in{{max-width:1240px;margin:auto}}
-.h{{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:22px}}
+.h{{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 18px;margin-bottom:22px}}
 h2{{font:700 clamp(30px,4vw,42px)/1.05 Texte,Grenze,Georgia,serif;margin:0}}
-.h p{{flex:1 1 100%;margin:4px 0 0;max-width:68ch}}
+.h p{{grid-column:1/-1;margin:4px 0 0;max-width:68ch}}
 .lien{{color:inherit;font-weight:700;overflow-wrap:anywhere}}
 .g{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}}
 .ap{{background:#fff;color:#14131a;border:5px solid var(--ink);border-radius:14px;overflow:hidden;font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}}
