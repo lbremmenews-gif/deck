@@ -6,16 +6,18 @@ cac3|s6|4.92|6.45|crapaud|1.12|0||4.92 I AM|5.42 _THE_|5.62 *CACTUS.*
 eteint|s6|6.62|7.28|rat|1.10|0||6.62 LIGHT’S *OFF!*
 go|s6|7.46|8.62|rat|1.06|1||7.46 *GO!*|7.70 *GO!*|8.02 *GOOO!*
 stop1|s6|8.86|9.62|serpent|1.10|1||8.86 _STOP!!_
-eternue|s6|10.07|11.06|hibou|1.10|0||10.07 I *SNEEZED!*
+atchi1|s7|2.02|2.50|hibou|1.0|-3||2.02 *AH…*
+atchi2|s7|4.08|4.79|hibou|1.0|-1||4.08 *AAAAAH…*
+atchoum|s7|5.05|5.84|hibou|1.0|2||5.05 *AH-*|5.38 _CHOOO!!_
 pas|s6|11.40|13.34|serpent|1.14|0||11.40 CACTUSES|12.06 DON’T|12.38 _SNEEZE!!_
 amoi|s6|13.62|14.26|rat|1.10|0||13.62 MY TURN.
 jum|s6|14.65|16.05|rat|1.14|0||14.65 I’VE GOT|15.10 *THE BINOCULARS.*
 stop2|s6|16.25|16.95|rat|1.04|1||16.25 _STOP!!_
 ha|s6|17.33|17.74|hibou|1.0|0||17.33 *HA!*
 fort|s6|17.80|19.27|hibou|1.12|0||17.80 WE’RE *GOOD*|18.62 AT THIS!
-amoi2|s6|19.48|20.24|crapaud|1.08|0||19.48 MY TURN.
-bon1|s6|20.70|21.46|crapaud|1.08|0||20.70 YOU’RE GOOD.
-avance|s6|21.97|22.62|crapaud|1.06|0||21.97 KEEP GOING.
+amoi2|s6|19.48|20.24|crapaud|1.08|1||19.48 MY TURN.
+bon1|s6|20.70|21.46|crapaud|1.08|2||20.70 YOU’RE GOOD.
+avance|s6|21.97|22.62|crapaud|1.06|2||21.97 KEEP GOING.
 bon2|s6|23.40|24.58|crapaud|1.0|0||23.40 YOU’RE|23.62 *GOOOOD…*
 quoi|s6|24.86|25.56|rat|1.06|1||24.86 _WHAT?!_
 dit|s6|25.89|27.44|hibou|1.12|0||25.89 YOU DIDN’T SAY|26.68 _STOP!!_

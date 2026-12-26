@@ -18,13 +18,15 @@ Les vidéos finies sont dans `/mnt/project-files/reseaux/videos/<en|fr>/` ; les 
 
 La caméra se compile avec `DEPOT=<dépôt du jeu> ./compile.sh` dans `Docs/outils/camera-du-nuage` (17 s). Sans `DEPOT`, elle ne trouve pas les règles du jeu.
 
-Les vidéos de jeu pur ont besoin de trois plans de plus : copier `camera/Plans.Reseaux.cs` à côté des autres plans de la caméra avant de compiler, puis filmer avec `CAMERA=<dossier de cette caméra> ./filme.sh …`. Ne jamais recompiler pendant qu'elle filme.
+Les vidéos de jeu pur et le film 26 ont besoin de cinq plans de plus : copier `camera/Plans.Reseaux.cs` à côté des autres plans de la caméra avant de compiler, puis filmer avec `CAMERA=<dossier de cette caméra> ./filme.sh …`. Ne jamais recompiler pendant qu'elle filme.
 
 | Plan | Ce qu'il joue |
 |---|---|
 | `Couloir` | le mini-jeu de la statue : qui regarde, quand chacun cligne, à quelle distance elle est (film 31) |
 | `Salon` | le mini-jeu du salon : ce qui change dans le noir, ce que chacun dit et vote (film 32) |
 | `Tour` | un combat contre un gardien, coup par coup : la main, l'énergie, les points de vie, la souris, la révélation du possédé (film 33) |
+| `EvtVote` | un événement du jeu et le vote de chacun (film 24) |
+| `Zone` | le mini-jeu de la Zone 51 : qui court, quand la lumière s'allume, qui crie, où regarde la caméra (film 26). `--ordre "30:court/|34:lumiere|150:cam/7.6/836/=800"` se compte en images : l'image, deux points, le geste |
 
 ## Les fichiers
 
@@ -32,6 +34,17 @@ Les vidéos de jeu pur ont besoin de trois plans de plus : copier `camera/Plans.
 - `socle.js` : le format, les héros, les textes, les prises du jeu. `shorts.js` : ce qui sert aux shorts racontés (répliques, sous-titres mot à mot, faux commentaires, gros plans des héros, panoramiques). `blocs.js` : le faux moteur de jeu en blocs gris. `chats.js` : les cartes en chats.
 - `prises.txt` : la liste des prises du jeu (taille, cadre, fenêtres d'images, scène et gestes).
 - `voix/<short>.<langue>.txt` : où couper chaque réplique dans l'enregistrement, sa vitesse et ses sous-titres. `voix.py` en fait les sons et le `.json` lu par le film.
+
+Les enregistrements bruts (voix, musiques) sont gardés dans `/mnt/project-files/reseaux/videos/atelier/` : les recopier dans `~/film/voix` et `~/film/mus` sur une machine neuve. Les images filmées se refont avec `filme.sh`.
+
+## Les formats qui resservent
+
+- **L'appel entre amis** (film 26) : quatre webcams en haut, le jeu en dessous, celui qui parle prend de la place, un gros plan plein écran sur chaque blague. Il marche avec n'importe quel mini-jeu : changer les prises (`P`), ce que fait chacun (`FAIT`) et les mines (`K`).
+- **Le débat** (films 21 à 24) : une deuxième voix attaque, le développeur répond, trois crans, une chute sans voix.
+- **Le classement** (film 25) : un narrateur solennel, quelqu'un qui le coupe, un compteur qui monte.
+- **Le jeu pur** (films 31 à 33) : aucune voix, le vrai jeu, une règle écrite en gros, une trahison à la fin.
+
+Le costume de cactus se pose sur n'importe quel héros : `V.cactus` dans un cadre, `V.cactusEn` en plein écran (`net: 1.5`).
 
 ## Fabriquer ou refaire une vidéo
 

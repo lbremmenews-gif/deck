@@ -6,16 +6,18 @@ cac3|s10|6.10|7.91|crapaud|1.16|0||6.10 JE SUIS|6.60 _LE_|7.21 *CACTUS.*
 eteint|s10|8.13|8.86|rat|1.10|0||8.13 C’EST *ÉTEINT !*
 go|s10|9.05|10.42|rat|1.12|1||9.05 *ALLEZ !*|9.48 *ALLEZ !*|9.86 *ALLEEEZ !*
 stop1|s10|10.71|11.52|serpent|1.10|1||10.71 _STOP !!_
-eternue|s10|11.98|13.03|hibou|1.10|0||11.98 J’AI *ÉTERNUÉ !*
+atchi1|s11|7.76|8.28|hibou|1.0|-3||7.76 *AH…*
+atchi2|s11|9.78|10.52|hibou|1.0|-1||9.78 *AAAAAH…*
+atchoum|s11|10.73|12.02|hibou|1.14|2||10.73 *A…*|11.18 _TCHOUM !!_
 pas|s10|13.50|15.70|serpent|1.18|0||13.50 UN CACTUS,|14.62 ÇA N’ÉTERNUE|15.22 _PAS !!_
 amoi|s10|16.04|16.47|rat|1.0|0||16.04 À MOI.
 jum|s10|16.79|17.67|rat|1.06|0||16.79 J’AI|17.10 *LES JUMELLES.*
 stop2|s10|18.00|18.69|rat|1.04|1||18.00 _STOP !!_
 ha|s10|19.10|19.59|hibou|1.0|0||19.10 *HA !*
 fort|s10|19.85|21.13|hibou|1.10|0||19.85 ON EST|20.24 TROP *FORTS !*
-amoi2|s10|21.58|22.36|crapaud|1.08|0||21.58 À MON TOUR.
-bon1|s10|22.78|23.25|crapaud|1.0|0||22.78 C’EST BON.
-avance|s10|23.80|24.35|crapaud|1.0|0||23.80 AVANCEZ.
+amoi2|s10|21.58|22.36|crapaud|1.08|1||21.58 À MON TOUR.
+bon1|s10|22.78|23.25|crapaud|1.0|2||22.78 C’EST BON.
+avance|s10|23.80|24.35|crapaud|1.0|2||23.80 AVANCEZ.
 bon2|s10|25.06|26.16|crapaud|1.0|0||25.06 C’EST|25.30 *BOOOON…*
 quoi|s10|26.57|27.08|rat|1.0|1||26.57 _QUOI ?!_
 dit|s10|27.45|28.81|hibou|1.08|0||27.45 MAIS T’AS PAS DIT|28.18 _STOP !!_

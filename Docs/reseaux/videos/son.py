@@ -103,7 +103,7 @@ def main(film, langue):
     if dit is not None:      # ce qu'on comprend : la voix contre le reste, entre 300 et 4000 Hz, réplique par réplique. Sous 6 dB, on commence à tendre l'oreille
         bp = signal.butter(3, (300, 4000), 'band', fs=SR, output='sos'); a, r = signal.sosfilt(bp, dit.mean(1)), signal.sosfilt(bp, (mus + bru).mean(1)); eff = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); R = []
         for short, nom, f, g in q['voix']: k = M.ech(s(f)); m = min(n, k + sf.info(f'{VOIX}/{short}.{langue}/{nom}.wav').frames); R.append((eff(a[k:m]) - eff(r[k:m]), nom))
-        print('clarté : ' + '  '.join(f'{nom} {d:.0f}' for d, nom in sorted(R)[:9]) + f'  (médiane {np.median([d for d, _ in R]):.0f} dB)')
+        print('clarté : ' + '  '.join(f'{nom} {d:.0f}' for d, nom in sorted(R)[:int(os.environ.get("CLARTE") or 9)]) + f'  (médiane {np.median([d for d, _ in R]):.0f} dB)')
     for nom, couches in ((film + '.' + langue + '.wav', [mus, bru] + dits), (film + '.' + langue + '.bruitages.wav', [bru] + dits)):
         z, g = maitre(couches, -14.0 if len(couches) > 1 else -17.0); y = sum(z); sf.write(os.path.join(SORTIE, nom), y, SR, subtype='PCM_24'); print(f'{nom} : {len(y) / SR:.2f} s, {M.sonie_integree(y):.1f} LUFS, crête {20 * np.log10(M.pic_vrai(y)):.1f} dBTP, gain {g:+.1f} dB')
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2])
