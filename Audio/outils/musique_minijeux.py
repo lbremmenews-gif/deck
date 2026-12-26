@@ -21,6 +21,8 @@ Chaque boucle fait un nombre entier de mesures, et la queue de la fin retombe su
               Borgne monte une à une. Des os font la caisse claire, un équipage la fredonne, le perroquet la siffle de travers, et la mer respire dessous.
   mini_sacre : Midsommeil. Une danse à trois temps pour deux violons, des talons et des mains, dans la gamme des flûtes de saule, où une note est trop haute et
               une autre trop basse ; puis tout s'arrête, sauf la ronde, qui respire ensemble, et l'ours, au basson, qui connaît l'air.
+  mini_manon : MAnon. L'hymne d'un meeting : un orgue de prêcheur, une fanfare de foire, des mains, et le troupeau qui répond à chaque phrase. Tout va par treize :
+              la treizième mesure est à lui, tout seul, et la vingt-sixième aussi. Au milieu, on baisse la voix, et quelqu'un tape M en morse, puis W.
 Usage : python3 Audio/outils/musique_minijeux.py Unity/Assets/_Project/Resources/Audio/Musique [mini_chambre]"""
 import os, subprocess, sys
 import numpy as np
@@ -701,7 +703,81 @@ def sacre():
     for k, (z, f) in enumerate(((1.4, 622), (5.7, 587), (11.2, 622), (18.6, 587), (26.3, 622), (33.4, 587), (35.6, 622), (37.3, 587))): p.pose(m(z), cloche_(f), 0.05, 0.75 - 0.2 * (k % 3))
     return salle(p.boucle(), 1.3, 0.26, 260, 5200, 247, 0.17)
 
-MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube, 'mini_bois': bois, 'mini_chaine': chaine, 'mini_tricycle': tricycle, 'mini_borgne': borgne, 'mini_sacre': sacre}
+
+def manon():
+    b = 60 / 116; mes = 4 * b; n = b / 2; bars = 26; p = Piste(bars * mes); rng = np.random.default_rng(1313); m = lambda k: k * mes; faux = lambda c=6: 2 ** (rng.normal(0, c) / 1200)
+    def orgue(f, d):   # trois tirettes, et la cabine qui tourne
+        z = t(d); c_ = 2 * np.pi * 6.7 * z + f; ph = 2 * np.pi * np.cumsum(f * (1 + 0.0045 * np.sin(c_))) / SR; x = 0.55 * np.sin(ph / 2) + np.sin(ph) + 0.7 * np.sin(1.5 * ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph) + 0.18 * np.sin(4 * ph)
+        return env(np.tanh(0.7 * x) * (1 + 0.16 * np.sin(c_ + 1)) + 0.25 * np.pad(filtre(bruit(0.015, 5000 + int(f)), 1500, 9000) * decay(0.015, 0.003), (0, max(0, len(z) - int(0.015 * SR))))[:len(z)], 0.005, min(0.05, d / 3))
+    def tuba(f, d): z = t(d); return env(np.tanh(1.3 * sum(a * np.sin(2 * np.pi * f * k * z) for k, a in ((1, 0.8), (2, 0.8), (3, 0.45), (4, 0.25), (5, 0.12)))) * np.exp(-z / 0.5), 0.012, 0.06)
+    def clairon(f, d, k):   # le clairon de la fanfare : il attaque par en dessous, et il pousse
+        z = t(d); ph = 2 * np.pi * np.cumsum(f * (1 - 0.03 * np.exp(-z / 0.022) + 0.005 * np.sin(2 * np.pi * 5.4 * z) * np.clip((z - 0.16) / 0.2, 0, 1))) / SR; x = sum(np.sin(j * ph) / j ** 0.75 for j in range(1, 15) if j * f < 9500); ouvre = np.clip(z / 0.045, 0, 1)
+        return env(np.tanh(0.5 * (filtre(x, 200, 1500) + ouvre * 0.7 * filtre(x, 1500, 4200))), 0.008, min(0.06, d / 3))
+    def bele(f, d, k, fin=0.93):   # un mouton du troupeau, à peu près juste
+        z = t(d); u = z / d; h = f * faux(16) * np.interp(u, [0, 0.12, 0.7, 1], [0.88, 1.02, 1.0, fin]); ph = 2 * np.pi * np.cumsum(h) / SR; f1 = 660 * np.interp(u, [0, 0.12, 0.9, 1], [0.6, 1, 0.95, 0.7]); f2 = 1780
+        x = sum(np.sin(j * ph) * (np.exp(-((j * f - f1) / 210) ** 2) + 0.75 * np.exp(-((j * f - f2) / 300) ** 2) + 0.25 * np.exp(-((j * f - 3300) / 500) ** 2)) for j in range(1, 13)); bat = 0.5 - 0.5 * np.cos(2 * np.pi * (8.2 + 0.31 * (k % 5)) * np.maximum(0, z - 0.06))
+        return env((x + 0.06 * filtre(bruit(d, 5100 + k % 40), 900, 4200)) * (1 - 0.7 * bat), 0.012, min(0.09, d / 3))
+    def troupeau(x0, notes, d, g, qui=9):
+        for j in range(qui): p.pose(x0 + rng.uniform(0, 0.045), bele(notes[j % len(notes)] * (2 if j % 7 == 6 else 1), d * rng.uniform(0.82, 1.0), int(rng.integers(1, 9999))), g * rng.uniform(0.6, 1.0), -0.85 + 1.7 * j / max(1, qui - 1))
+    def mains(k, fort=1.0):   # des sabots qui applaudissent, jamais tout à fait ensemble
+        o = np.zeros(int(0.2 * SR))
+        for j in range(6): a = int(rng.uniform(0, 0.02) * SR); x = filtre(bruit(0.12, 5200 + 9 * (k % 9) + j), 700 + 80 * j, 3000 + 240 * j) * decay(0.12, 0.012 + 0.002 * (j % 3)) + 0.5 * ton(520 + 60 * j, 0.12, 0.012); o[a:a + len(x)] += x
+        return env(o * fort, 0.0008, 0.05)
+    def grosse(k): return env(glisse(118, 50, 0.3) * decay(0.3, 0.085) + 0.35 * filtre(bruit(0.3, 5300 + k % 8), 100, 1500) * decay(0.3, 0.012), 0.001, 0.08)
+    def caisse(k, g=1.0): return env(filtre(bruit(0.16, 5320 + k % 16), 900, 8200) * decay(0.16, 0.04 * g + 0.012) + 0.5 * ton(196, 0.16, 0.03, (1, 0.6)), 0.0008, 0.04)
+    def cymbale(k, d=0.07): return env(filtre(bruit(d, 5340 + k % 12), 6200, 11500) * decay(d, d * 0.24), 0.0008, 0.02)
+    def corde(f, d=0.5, tau=0.2): z = t(d); return env(np.tanh(1.2 * sum(a * np.sin(2 * np.pi * f * k * z) * np.exp(-z / (tau / (0.55 + 0.45 * k))) for k, a in ((1, 1.0), (2, 0.6), (3, 0.35), (4, 0.2), (5, 0.12)))), 0.003, 0.06)
+    def sirene(notes, d):   # des ondes, jouées sans toucher l'instrument : la note glisse
+        z = t(d); q = np.linspace(0, len(notes) - 1, len(z)); i = np.minimum(q.astype(int), len(notes) - 2); u = np.clip((q - i - 0.62) / 0.38, 0, 1); u = u * u * (3 - 2 * u); f = np.array([N[x] for x in notes]); h = f[i] * (f[i + 1] / f[i]) ** u; ph = 2 * np.pi * np.cumsum(h * (1 + 0.012 * np.sin(2 * np.pi * 5.9 * z))) / SR
+        return env(np.sin(ph) + 0.16 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph), 0.12, 0.2)
+    ACC = {'F': ('F3', 'A3', 'C4', 'F2', 'C2'), 'Bb': ('F3', 'A#3', 'D4', 'A#1', 'F2'), 'Dm': ('F3', 'A3', 'D4', 'D2', 'A1'), 'G7': ('F3', 'G3', 'B3', 'G1', 'D2'), 'C7': ('E3', 'G3', 'A#3', 'C2', 'G1'), 'A7': ('E3', 'G3', 'C#4', 'A1', 'E2'), 'Fm': ('F3', 'G#3', 'C4', 'F2', 'C2')}
+    def fanfare(k, acc, fort=1.0, claque=True):   # le tuba sur un et trois, l'orgue à contretemps, les mains sur deux et quatre
+        a = ACC[acc]; p.pose(m(k), tuba(N[a[3]], 0.42), 0.4 * fort); p.pose(m(k) + 2 * b, tuba(N[a[4]], 0.42), 0.36 * fort); p.pose(m(k), grosse(k), 0.5 * fort); p.pose(m(k) + 2 * b, grosse(k + 3), 0.42 * fort)
+        for i in (1, 3):
+            for j, q in enumerate(a[:3]): p.pose(m(k) + i * b, orgue(N[q], 0.2), 0.1 * fort, -0.35 + 0.12 * j)
+            p.pose(m(k) + i * b, caisse(k + i), 0.2 * fort, 0.12)
+            if claque: p.pose(m(k) + i * b, mains(k + i), 0.34 * fort, 0.3)
+        for i in range(8): p.pose(m(k) + i * n + (0.018 if i % 2 else 0), cymbale(i), (0.075 if i % 2 else 0.05) * fort, 0.5)
+    def air(theme, k0, son, g, pan, o=0, tenue=0.9):
+        for k, bar in enumerate(theme):
+            x = m(k0 + k)
+            for i, (q, l) in enumerate(bar):
+                if q: p.pose(x + rng.uniform(0, 0.008), son(N[q] * 2 ** o * faux(4), max(0.1, l * n * tenue)), g * (1.0 if i == 0 else 0.84), pan)
+                x += l * n
+    trompe = lambda f, d: clairon(f, d, 0); A = [[('F4', 2), ('A4', 2), ('C5', 3), ('A4', 1)], [('F4', 2), ('A4', 2), ('C5', 4)], [('D5', 2), ('D5', 2), ('C5', 2), ('A#4', 2)], [('A4', 3), ('A#4', 1), ('A4', 4)], [('D5', 3), ('C5', 1), ('A4', 2), ('F4', 2)], [('G4', 2), ('A4', 2), ('B4', 3), ('G4', 1)], [('C5', 2), ('A#4', 2), ('A4', 2), ('G4', 2)], [('C5', 6), (None, 2)]]
+    hA = ('F', 'F', 'Bb', 'F', 'Dm', 'G7', 'C7', 'C7')
+    B = [[('A4', 3), ('A4', 1), (None, 4)], [('G4', 3), ('G4', 1), (None, 4)], [('F4', 2), ('G4', 2), ('A4', 2), ('D5', 2)], [('C#5', 4), (None, 4)], [('D5', 3), ('D5', 1), (None, 4)], [('C5', 3), ('A4', 1), (None, 4)], [('B4', 2), ('G4', 2), ('A#4', 2), ('G4', 2)], [('F4', 4), (None, 4)]]
+    hB = ('F', 'C7', 'Dm', 'A7', 'Bb', 'F', 'G7', 'F'); REP = {0: ('F4', 'A4', 'C4'), 1: ('E4', 'G4', 'C4'), 3: ('E4', 'A4', 'C#4'), 4: ('F4', 'A#4', 'D4'), 5: ('F4', 'A4', 'C4'), 7: ('F4', 'A4', 'C5')}
+    # ---- 1 à 4 : l'orgue chauffe la salle, et la fanfare arrive
+    for k in range(4):
+        for j, q in enumerate(ACC[('F', 'Bb', 'F', 'C7')[k]][:3]): p.pose(m(k), orgue(N[q], mes * 0.97), 0.085, -0.3 + 0.15 * j); p.pose(m(k), orgue(N[q] * 2, mes * 0.97), 0.04, -0.2)
+        for i in range(4): p.pose(m(k) + i * b, grosse(i), 0.3 + 0.06 * k); p.pose(m(k) + i * b, mains(k + i), 0.1 + 0.07 * k, 0.3)
+    for i, q in enumerate(('C4', 'E4', 'G4', 'A#4')): p.pose(m(3) + 2 * b + i * n, trompe(N[q], n * 0.8), 0.16, 0.1)
+    # ---- 5 à 12 : l'hymne
+    air(A, 4, trompe, 0.21, 0.12); air(A, 4, orgue, 0.07, -0.15, 1)
+    for k in range(8): fanfare(4 + k, hA[k], 0.9)
+    # ---- 13 : tout le monde se tait. La treizième est au troupeau
+    p.pose(m(12), grosse(1), 0.6); troupeau(m(12) + 0.02, [N[q] for q in ('F4', 'A4', 'C5', 'C4')], 1.35, 0.17, 13); p.pose(m(12) + 3 * b, caisse(4), 0.3); p.pose(m(12) + 3 * b + n, caisse(5), 0.34); p.pose(m(12) + 3 * b, trompe(N['C5'], n * 0.8), 0.17, 0.1); p.pose(m(12) + 3 * b + n, trompe(N['C5'], n * 0.8), 0.18, 0.1)
+    # ---- 14 à 21 : le refrain ; à chaque phrase, le troupeau répond
+    air(B, 13, trompe, 0.22, 0.1); air(B, 13, trompe, 0.11, 0.35, -1); air(B, 13, orgue, 0.06, -0.2, 1)
+    for k in range(8):
+        fanfare(13 + k, hB[k], 1.1)
+        if k in REP: c = [N[q] for q in REP[k]]; troupeau(m(13 + k) + 4 * n, c, 0.3, 0.115); troupeau(m(13 + k) + 6 * n, c, 0.42, 0.13)
+    # ---- 22 à 25 : on baisse la voix, on regarde derrière soi. Quelqu'un tape M en morse ; à la fin, c'est un W
+    for k in range(4):
+        for i, q in enumerate((('F2', 'G#2', 'C3', 'B2'), ('A#2', 'G#2', 'G2', 'F2'), ('F2', 'G#2', 'C3', 'D#3'), ('D3', 'C#3', 'C3', 'E2'))[k]): p.pose(m(21 + k) + i * b, corde(N[q]), 0.34, -0.2); p.pose(m(21 + k) + i * b + n, corde(N[q] * 2, 0.2, 0.07), 0.08, -0.1)
+        for i in range(8): p.pose(m(21 + k) + i * n, cymbale(i, 0.05), 0.04, 0.5)
+        p.pose(m(21 + k) + b, caisse(k, 0.3), 0.07, 0.15); p.pose(m(21 + k) + 3 * b, caisse(k + 2, 0.3), 0.07, 0.15)
+        x = m(21 + k) + (0 if k < 3 else 0) + 2 * b
+        for d_, l in (((0.0, 0.36), (0.5, 0.36)) if k < 3 else ((0.0, 0.12), (0.26, 0.36), (0.76, 0.36))): p.pose(x + d_, env(ton(1174.7, l, None, (1, 0.12)), 0.004, 0.02), 0.045, 0.62)
+    p.pose(m(21) + n, sirene(('C5', 'C#5', 'C5', 'G4', 'G#4', 'B4', 'C5', 'F5', 'E5', 'C5'), 3.6 * mes), 0.1, 0.05)
+    # ---- 26 : la dernière est encore à lui, et elle pose une question
+    for j in range(16): p.pose(m(25) + j * b / 4, caisse(j, 0.5), 0.05 + 0.014 * j, 0.1)
+    p.pose(m(25), grosse(2), 0.5); p.pose(m(25) + 0.1, bele(N['C4'], 1.25, 77, 1.42), 0.36, -0.1); p.pose(m(25) + 3 * b, trompe(N['C5'], b * 0.85), 0.16, 0.1); p.pose(m(25) + 3 * b, tuba(N['C2'], 0.42), 0.4)
+    return salle(p.boucle(), 1.2, 0.22, 260, 5600, 251, 0.16)
+
+
+MORCEAUX = {'mini_chambre': chambre, 'mini_champ': champ, 'mini_etables': etables, 'mini_machin': machin, 'mini_seau': seau, 'mini_passager': passager, 'mini_cube': cube, 'mini_bois': bois, 'mini_chaine': chaine, 'mini_tricycle': tricycle, 'mini_borgne': borgne, 'mini_sacre': sacre, 'mini_manon': manon}
 
 
 def ecrire(chemin, x, rms_db=-21.0):
