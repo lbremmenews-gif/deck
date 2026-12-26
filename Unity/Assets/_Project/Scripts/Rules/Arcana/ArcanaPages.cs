@@ -246,7 +246,7 @@ namespace Deck.Rules.Arcana
                 Text = "Une laverie ouverte. Dans un tambour, des habits tournent seuls. Personne ne viendra les chercher.",
                 Why = "La table confie le tambour à un joueur. Honnête, chacun lave une carte. Possédé, il peut lancer l'essorage : il se fait mal et personne ne gagne rien, mais un honnête rate aussi une fois sur sept.",
                 Options = { Opt("Désigner qui ouvre le hublot", "Si tout va bien, chacun retire une carte de base de son deck et en améliore une.",
-                    "Le linge sort propre et plié. Il sent l'adoucissant.", Ev(EvOp.TrimOne, 1), Ev(EvOp.TrimOthers, 1), Ev(EvOp.UpgradeAll, 1)) },
+                    "Le linge sort propre et plié. Il sent l'adoucissant.", Ev(EvOp.TrimOne, 1), Ev(EvOp.UpgradeOne, 1), Ev(EvOp.TrimOthers, 1)) },
                 Spoiled = Opt("Lancer l'essorage", "Personne ne gagne rien, et celui qui a ouvert perd 6 PV.", "Le tambour s'emballe. Le hublot se referme sur sa patte.", Ev(EvOp.LoseHpOne, 6)) });
             var photo = new VoteEvent { Id = "photomaton", Name = "Le Photomaton", Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 30, KeepGold = 30,
                 Text = "Un photomaton. Une seule bande pour toute la table : chacun passe derrière le rideau à son tour.",
@@ -255,7 +255,7 @@ namespace Deck.Rules.Arcana
                 KeptLines = new[] { "Tout le monde a souri.", "Quelqu'un a grimacé.", "{0} grimaces sur la bande." },
                 Options = {
                     Opt("Sourire", "Si tout le monde sourit, chacun améliore deux cartes et gagne 10 PV.", ""),
-                    Opt("Grimacer", "Tu reprends ta mise et gagnes 30 pièces. Chaque grimace gâche la photo de tous.", "") } };
+                    Opt("Grimacer", "Tu gagnes 30 pièces. Chaque grimace gâche la photo de tous.", "") } };
             photo.Tiers.Add(Opt("Tout le monde a souri", "Chacun améliore deux cartes et gagne 10 PV.", "La photo est réussie. Sur la bande, on compte un visage de trop.", Ev(EvOp.UpgradeAll, 2), Ev(EvOp.HealAll, 10)));
             photo.Tiers.Add(Opt("Une grimace", "Chacun améliore une carte.", "Quelqu'un a bougé. La photo est floue, mais on vous reconnaît.", Ev(EvOp.UpgradeAll, 1)));
             photo.Tiers.Add(Opt("Plusieurs grimaces", "Personne ne gagne rien.", "La bande sort toute noire. Derrière le rideau, quelqu'un respire encore."));
@@ -279,11 +279,11 @@ namespace Deck.Rules.Arcana
             // --- Page XII, La Dernière Page ---
             c.Add(new VoteEvent { Id = "cercle", Name = "Le Cercle dans les Blés", Mode = VoteMode.Secret, Threshold = true, ThresholdNeed = 3, Vocal = true, DiscussSeconds = 40,
                 Text = "Un cercle parfait, tracé dans le blé cette nuit. Au centre, des places à vos tailles.",
-                Rules = "Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins 3 au centre (2 à trois joueurs), chacun reçoit une relique.",
+                Rules = "Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins {0} au centre, chacun reçoit une relique.",
                 Why = "Il faut assez de volontaires, et entrer coûte de la vie. Le possédé reste au bord pour que le cercle reste éteint ; un honnête trop blessé aussi. On sait combien, jamais qui.",
                 ThresholdLine = "{0} au centre, sur {1} qu'il fallait.",
                 Options = {
-                    Opt("Entrer dans le cercle", "Tu perds 5 PV. Si trois entrent, chacun reçoit une relique.", "", Ev(EvOp.LoseHpOne, 5)),
+                    Opt("Entrer dans le cercle", "Tu perds 5 PV.", "", Ev(EvOp.LoseHpOne, 5)),
                     Opt("Rester au bord", "Il ne t'arrive rien.", "") },
                 Success = Opt("", "", "Le cercle s'allume. Il était tracé à vos tailles.", Ev(EvOp.Chest)),
                 Failure = Opt("", "", "Le blé se relève, comme si de rien n'était.") });

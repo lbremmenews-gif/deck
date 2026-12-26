@@ -290,13 +290,14 @@ namespace Deck.UI
             int n = Mathf.Clamp(la + lb, 1, 4); la = Mathf.Min(la, n);
             float h = RangH[n], top = RangTop + 22f;
             Paper(papers, "scene_billet_rang_" + n, "Feuille", RangX, RangTop, RangW, h, UiKit.Hex(0xf1ead7)).transform.SetAsFirstSibling();
-            void Put(TextMeshProUGUI t, float y, int lines)
+            void Put(TextMeshProUGUI t, string s, float y, int lines)
             {
                 t.gameObject.SetActive(lines > 0);
+                float wide = EvenText(t, s, size, RangText, lines * RangLine + 2f) + 8f;
                 t.fontSizeMax = size + 0.5f;
-                Place(t.rectTransform, RangX, y + lines * RangLine * 0.5f, RangText + 8f, lines * RangLine + 2f);
+                Place(t.rectTransform, RangX, y + lines * RangLine * 0.5f, wide, lines * RangLine + 2f);
             }
-            Put(a, top, la); Put(b, top + la * RangLine, n - la);
+            Put(a, story, top, la); Put(b, rule, top + la * RangLine, n - la);
 
             Image rib = Img(papers, "ruban_titre", "Ruban");
             rib.raycastTarget = false; rib.color = UiKit.Hex(0xe8573f);
@@ -316,6 +317,12 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>
+        /// À égalité : le Chef élu au Conseil tranche les votes à patte levée ; sinon, et tant que personne n'est Chef, c'est le sort
+        /// (26 décembre : la page disait toujours « le sort décide », et le résultat « Le Chef tranche »).
+        /// </summary>
+        private static string TieRule(F.FlowView f, bool open = true) => open && f.chief >= 0 ? "À égalité, le Chef tranche." : "En cas d'égalité, le sort décide.";
+
         /// <summary>Événement qui désigne un joueur : la carte de l'événement en petit à gauche, puis le même rang de cartes que le tribunal.</summary>
         private void DrawDesignateCards(PlayerView v, F.FlowView f, F.EventV e, string text, string rule, bool open)
         {
@@ -330,12 +337,12 @@ namespace Deck.UI
             if (!scene) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 262, 560, 310, 484, 1.2f);
             // La Cène : son pain va forcément à quelqu'un, pas de carte « Personne »
             bool cene = e.id == "cene";
-            string foot = cene ? "Personne ne saura à qui tu as tendu ton pain." : e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.";
+            string foot = cene ? "Personne ne saura à qui tu as tendu ton pain." : e.mode == 5 ? "Personne ne voit le nom que tu écris." : TieRule(f);
             // le ruban « vocal ouvert » : sous le milieu des cartes, entre leurs noms (y 766) et le bas de l'écran ;
             // à gauche il tombait sur le bas de la grande carte (y 318 à 802), et le décor de la page le recouvrait
             if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, scene ? RangX : 960f, scene ? 868f : 842f);
             string said = string.Join(" ", new[] { rule, scene ? ShortRule(e.rules) : e.rules }.Where(x => !string.IsNullOrEmpty(x)));
-            if (scene) RangHead(e.title, text, said, e.myVote != -2 && !cene ? "C'est noté. On attend les autres." : open ? "À patte levée. En cas d'égalité, le sort décide." : foot, e.votedCount, f.playerCount);
+            if (scene) RangHead(e.title, text, said, e.myVote != -2 && !cene ? "C'est noté. On attend les autres." : open ? "À patte levée. " + TieRule(f) : foot, e.votedCount, f.playerCount);
             else
             {
                 ClueTitle(_phase, e.title, "", "", "");

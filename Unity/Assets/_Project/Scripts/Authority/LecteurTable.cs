@@ -401,11 +401,11 @@ namespace Deck.Authority
             new Trigger { id = "vote_egalite", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "vote_egalite_1", four = true, text = "Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition." },
-                new Line { id = "vote_egalite_2", four = false, text = "Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui." },
+                new Line { id = "vote_egalite_2", four = false, text = "Égalité. Il va falloir trancher. J'aime bien ce mot." },
                 new Line { id = "vote_egalite_3", four = true, text = "Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire." },
                 new Line { id = "vote_egalite_4", four = false, text = "Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble." },
                 new Line { id = "vote_egalite_5", four = false, text = "Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers." },
-                new Line { id = "vote_egalite_6", four = false, text = "Égalité parfaite. On tire au sort. Comme pour le reste." },
+                new Line { id = "vote_egalite_6", four = false, text = "Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison." },
             } },
             new Trigger { id = "vote_desaccord", priority = 2, chance = 100, lines = new[]
             {

@@ -132,6 +132,9 @@ namespace Deck.Rules.Arcana
         /// chiffres de l'Onction.
         public bool Judgement, ColdBlood, Majority, Threshold;
         public int ThresholdNeed = 3;
+        /// Ce nombre à une table de n joueurs, et la règle qui le dit : « {0} porteurs », sans « (2 si vous êtes trois) ».
+        public int NeedOf(int players) => Math.Min(players, Math.Max(1, ThresholdNeed - (players < 4 ? 1 : 0)));
+        public string RulesFor(int players) => Threshold && Rules != null ? string.Format(Rules, NeedOf(players)) : Rules;
         /// Le compte d'un seuil, si l'événement n'est pas celui des pyramides : {0} ceux qui ont porté, {1} ce qu'il fallait.
         public string ThresholdLine;
         /// « Les Pages du Livre » : 0 pour les événements de base ; sinon le numéro de la page qui l'ouvre (ArcanaRun.CanOffer).
@@ -195,6 +198,8 @@ namespace Deck.Rules.Arcana
         public int Abducted = -1;
         public int RobotLimb = -1;
         public List<string> Ovni = new List<string>();
+        /// Les cartes de base qui viennent de quitter les jeux (joueur, carte). PRIVÉ quand l'événement est un choix personnel.
+        public List<KeyValuePair<int, CardInst>> Dropped = new List<KeyValuePair<int, CardInst>>();
         /// « Le Jugement » : le désigné était le possédé (public : il revient avec son jeu du premier jour), le nouveau possédé (PRIVÉ),
         /// et les reliques données aux autres (joueur → relique).
         public bool Judged;
@@ -282,7 +287,8 @@ namespace Deck.Rules.Arcana
             }
             else if (ev.Tiers.Count > 0)
             {
-                // L'Offrande : on compte les « garder », sans dire qui.
+                // L'Offrande : on compte les « garder », sans dire qui. Personne ne tranche rien : à deux contre deux, pas d'« Égalité. Le sort décide. »
+                o.Lines.RemoveAll(s => s.StartsWith("Égalité"));
                 o.Kept = o.Vote.Tally.Length > 1 ? o.Vote.Tally[1] : 0;
                 opt = ev.Tiers[Math.Min(o.Kept, ev.Tiers.Count - 1)];
                 o.Spoiled = o.Kept > 0;
@@ -316,6 +322,8 @@ namespace Deck.Rules.Arcana
             var tally = new int[Party.Count];
             foreach (KeyValuePair<int, int> n in names)
                 if (n.Value >= 0 && n.Value < Party.Count && n.Value != n.Key) tally[n.Value]++;
+            o.Counts = tally;
+            o.Short = new List<string>();
             o.Lines.Add("Dénonciations reçues : " + string.Join(", ", Enumerable.Range(0, Party.Count).Select(i => Party[i].Name + " " + tally[i])) + ".");
             for (int i = 0; i < Party.Count; i++)
             {
@@ -325,6 +333,7 @@ namespace Deck.Rules.Arcana
                 // Rien de public ne dit si le dénoncé était possédé : seule la bourse secrète bouge, et lui seul le sait.
                 bool was = i == Possessed;
                 o.Lines.Add(Party[i].Name + " a été dénoncé " + tally[i] + " fois : une Malédiction (Stigmate) entre dans son deck.");
+                o.Short.Add(Party[i].Name + " a été dénoncé " + tally[i] + " fois.");
                 if (Eyes) continue;   // les trois yeux : plus de bourse secrète
                 if (was) Dime = Math.Max(0, Dime - 1); else if (Possessed >= 0) Dime++;
                 o.Lines.Add("Le guichet a transmis. Si c'était le possédé, sa bourse perd 1 Dîme ; si c'était un innocent, elle en gagne 1. Le guichet ne dit pas lequel.");
@@ -334,7 +343,11 @@ namespace Deck.Rules.Arcana
                     o.Whisper = (o.Whisper == null ? "" : o.Whisper + " ") + (was ? "C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme." : "Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.");
                 }
             }
-            if (o.Named.Count == 0) o.Lines.Add("Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.");
+            if (o.Named.Count == 0)
+            {
+                o.Lines.Add("Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.");
+                o.Short.Add("Personne n'a été dénoncé deux fois."); o.Short.Add("Il ne se passe rien, le guichet ferme.");
+            }
             return o;
         }
 
@@ -352,15 +365,22 @@ namespace Deck.Rules.Arcana
                 if (g.Value < 0 || g.Value >= Party.Count || g.Value == g.Key) continue;
                 if (poisoned && g.Key == Possessed) victim = g.Value; else got[g.Value]++;
             }
-            o.Lines.Add("Pains reçus : " + string.Join(", ", Enumerable.Range(0, Party.Count).Select(i => Party[i].Name + " " + (got[i] + (i == victim ? 1 : 0)))) + ".");
+            o.Counts = Enumerable.Range(0, Party.Count).Select(i => got[i] + (i == victim ? 1 : 0)).ToArray();
+            o.Short = new List<string>();
+            o.Lines.Add("Pains reçus : " + string.Join(", ", Enumerable.Range(0, Party.Count).Select(i => Party[i].Name + " " + o.Counts[i])) + ".");
             for (int i = 0; i < Party.Count; i++) if (got[i] > 0) HealPlayer(i, got[i] * b.CeneBread);
             if (victim >= 0)
             {
                 Party[victim].Hp = Math.Max(1, Party[victim].Hp - b.CenePoison);
                 o.Designated = victim;
                 o.Lines.Add(Party[victim].Name + " a mordu dans un pain empoisonné : " + b.CenePoison + " PV de moins. Quelqu'un le lui a tendu en souriant.");
+                o.Short.Add(Party[victim].Name + " a mordu dans un pain empoisonné : " + b.CenePoison + " PV de moins."); o.Short.Add("Quelqu'un le lui a tendu en souriant.");
             }
-            else o.Lines.Add("Tous les pains étaient bons : chacun regagne " + b.CeneBread + " PV par pain reçu.");
+            else
+            {
+                o.Lines.Add("Tous les pains étaient bons : chacun regagne " + b.CeneBread + " PV par pain reçu.");
+                o.Short.Add("Tous les pains étaient bons."); o.Short.Add("Chacun regagne " + b.CeneBread + " PV par pain reçu.");
+            }
             return o;
         }
 
@@ -398,13 +418,13 @@ namespace Deck.Rules.Arcana
                     for (int i = 0; i < Party.Count; i++)
                     {
                         if (i == o.Designated) continue;
-                        DropBasics(i, 1);
+                        DropBasics(i, 1, o.Dropped);
                         UpgradeRandom(i, fx.Amount);
                     }
                     break;
                 case EvOp.Abduct: if (o.Designated >= 0) Abduct(o.Designated, o); break;
                 case EvOp.UpgradeOne: if (o.Designated >= 0) UpgradeRandom(o.Designated, Math.Max(1, fx.Amount)); break;
-                case EvOp.TrimOne: if (o.Designated >= 0) DropBasics(o.Designated, Math.Max(1, fx.Amount)); break;
+                case EvOp.TrimOne: if (o.Designated >= 0) DropBasics(o.Designated, Math.Max(1, fx.Amount), o.Dropped); break;
                 case EvOp.EnergyOne: if (o.Designated >= 0) Party[o.Designated].AnointFights = Math.Max(Party[o.Designated].AnointFights, Math.Max(1, fx.Amount)); break;
                 case EvOp.LoseHpOthers: for (int i = 0; i < Party.Count; i++) if (i != o.Designated) Party[i].Hp = Math.Max(1, Party[i].Hp - fx.Amount); break;
                 case EvOp.GoldOthers: for (int i = 0; i < Party.Count; i++) if (i != o.Designated) Party[i].Gold = Math.Max(0, Party[i].Gold + fx.Amount); break;
@@ -576,13 +596,14 @@ namespace Deck.Rules.Arcana
         private void ResolveVials(VoteEvent ev, VoteSession vote, EventOutcome o)
         {
             Balance b = Catalog.Balance;
+            string tie = o.Lines.FirstOrDefault(s => s.StartsWith("Égalité"));   // à deux contre deux, on dit qui tranche
             o.Lines.Clear();
             int n = Math.Max(2, ev.Options.Count);
             int w = Math.Max(0, Math.Min(n - 1, o.Winner));
             o.Winner = w;
             o.Counts = new int[n];
             for (int i = 0; i < Party.Count; i++) o.Counts[Math.Max(0, Math.Min(n - 1, vote.BallotOf(i)))]++;
-            o.Lines.Add((ev.Success != null ? "La table choisit « " : "La table boit « ") + ev.Options[w].Label + " » (" + o.Counts[w] + " patte" + (o.Counts[w] > 1 ? "s" : "") + " levée" + (o.Counts[w] > 1 ? "s" : "") + ").");
+            o.Lines.Add(tie ?? (ev.Success != null ? "La table choisit « " : "La table boit « ") + ev.Options[w].Label + " » (" + o.Counts[w] + " patte" + (o.Counts[w] > 1 ? "s" : "") + " levée" + (o.Counts[w] > 1 ? "s" : "") + ").");
             if (w == VialGood)
             {
                 if (ev.Success != null)

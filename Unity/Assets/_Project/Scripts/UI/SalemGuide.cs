@@ -173,7 +173,7 @@ namespace Deck.UI
             // LA RÈGLE, la ligne « À qui donner… », les cartes et les onglets restent libres (retour du PC, 11 déc.)
             new Tip { key = "possede_piege", x = 345f, y = 84f, w = 1350f, strip = true, catIn = true, text = "Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil." },
             Low("possede_gacher", "Si la table te désigne, gâche la récompense pour 1 Dîme : ton bouton sombre, avant la fin du vote. Pas à chaque fois."),
-            Low("possede_gacher_yeux", "Si la table te désigne, gâche la récompense : ton bouton sombre, avant la fin du vote. Pas à chaque fois."),
+            Low("possede_gacher_yeux", "Le bouton sombre, en bas, n'est que pour toi : un sale coup. Clique-le avant la fin du vote. Pas à chaque fois."),
             Map("possede_carte", "Toi seul vois toute la carte, Porte comprise. Ne le dis jamais."),
 
             Map("election", "On élit un Chef : lui seul verra autour et lira la boule. Clique quelqu'un que tu crois honnête."),

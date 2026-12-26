@@ -171,7 +171,8 @@ namespace Deck.Rules.Tests
             Assert.Equal("Au Rat, une carte <b><color=#fff>du</color></b> <i>du <b>Crapaud</b></i> !", Loc.T("À Le Rat, une carte <b><color=#fff>du</color></b> <i>de <b>Le Crapaud</b></i> !"));
             Assert.Equal("Seul le Rat le blesse, et l'Épouvantail s'en va. La Lune regarde la <b>Main de Dieu</b>, Le Boa aussi.",
                 Loc.T("Seul Le Rat le blesse, et L'Épouvantail s'en va. La Lune regarde la <b>Main de Dieu</b>, Le Boa aussi."));   // « Le Boa » est une carte
-            Assert.Equal("Loïc, <b>le Crapaud</b> et le Serpent : Le Hibou vient sur le possédé révélé.", Loc.T("Loïc, <b>Le Crapaud</b> et Le Serpent : Le Hibou vient sur Le possédé révélé."));
+            Assert.Equal("Loïc, <b>le Crapaud</b> et le Serpent : le Hibou vient sur le possédé révélé.", Loc.T("Loïc, <b>Le Crapaud</b> et Le Serpent : Le Hibou vient sur Le possédé révélé."));
+            Assert.Equal("Dans l'ordre : le Rat 0, le <nobr>Serpent 0.</nobr>", Loc.T("Dans l'ordre : Le Rat 0, Le <nobr>Serpent 0.</nobr>"));   // les deux derniers mots collés par l'écran
             Assert.Equal("Le Pendu marque le Rat : 1 Stigmate dans sa pioche.", Loc.T("Le Pendu marque le Rat : 1 Stigmate(s) dans sa pioche."));
             Assert.Equal("2 Membres fantômes, 3 (1 paré), 4 (2 parés), 7 (1 PV restant)", Loc.T("2 Membre(s) fantôme(s), 3 (1 parés), 4 (2 parés), 7 (1 PV restants)"));
             foreach (string s in new[] { "Voilà le Rat.", "Essaie de le soigner.", "Voilà. Le Rat", "LOÏC Le Rat", "joue Le Boa", "sur Le Ratisseur", "À LE RAT", "", " ", "Hum...", "Bis !", "On attend le Chien.<alpha=#00>..", "On attend le Chien..<alpha=#00>." }) Assert.Same(s, Loc.T(s));

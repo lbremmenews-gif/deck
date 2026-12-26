@@ -1320,15 +1320,15 @@ Un siège vide : demi-tour à mi-chemin. Chacun améliore quand même une carte.
 Le ferry reste à quai	The ferry stays docked
 Le ferry reste à quai. « Vous voyez bien. » La passerelle cède : chacun perd 4 PV.	The ferry stays docked. "You see?" The gangway gives way: everyone loses 4 HP.
 Le Bug de l'An 2000	The Y2K Bug
-Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un homme en treillis attend.	A bunker of canned food. The beige computer reads 12/31/1999, 23:59. A man in fatigues waits.
+Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un treillis vide attend.	A bunker of canned food. The beige computer reads 12/31/1999, 23:59. An empty set of fatigues waits.
 Vote secret. Le possédé peut glisser un bulletin de plus : il compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	Secret vote. The Possessed can slip in one more ballot: it counts as "Let midnight strike", and everyone loses 6 HP.
 Un bulletin de trop dans l'urne, et la table ne sait pas de qui. Minuit paie gros, mais c'est là que le possédé frappe.	One ballot too many in the box, and the table doesn't know whose. Midnight pays big, but that is where the Possessed strikes.
 Laisser sonner minuit	Let midnight strike
 Chacun choisit un souvenir d'élite et perd 4 PV.	Everyone chooses an elite keepsake and loses 4 HP.
-Minuit. Un fusible saute. Déçu, l'homme vous laisse ses belles conserves.	Midnight. A fuse blows. Disappointed, the man leaves you his good canned food.
+Minuit. Un fusible saute. Déçu, le treillis vous laisse ses belles conserves.	Midnight. A fuse blows. Disappointed, the fatigues leave you their good canned food.
 Débrancher	Unplug it
 Chacun gagne 25 pièces.	Everyone gains 25 coins.
-Écran noir. L'homme vous rachète la prise, très cher, au cas où.	Black screen. The man buys the plug back from you, at a steep price, just in case.
+Écran noir. Le treillis vous rachète la prise, très cher, au cas où.	Black screen. The fatigues buy the plug back from you, at a steep price, just in case.
 Avancer l'horloge	Set the clock forward
 Ton vote compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	Your vote counts as "Let midnight strike", and everyone loses 6 HP.
 L'écran affiche 1900. Les conserves ont pris un siècle d'un coup.	The screen reads 1900. The canned food aged a century at once.
@@ -1347,7 +1347,7 @@ Par la droite	To the right
 S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.	If it wins, each hunter on this side gains 8 HP and 20 coins.
 Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.	The snipe surrenders on its own. It has herbal tea, and it buys the bag off you.
 La Pilule	The Pill
-Un monsieur à lunettes noires ouvre les deux mains : « Rien de tout ceci n'est réel. Sauf la facture. »	A gentleman in dark glasses opens both hands: "None of this is real. Except the bill."
+Des lunettes noires sans visage, deux mains ouvertes : « Rien de tout ceci n'est réel. Sauf la facture. »	Dark glasses, no face behind them, two open hands: "None of this is real. Except the bill."
 Savoir ou dormir, chacun pour soi. Celui qui a pris la rouge connaît la vraie distance de la Porte, mais doit encore convaincre ; le possédé peut prétendre l'avoir prise.	Know or sleep, each for themselves. Whoever took the red one knows the Door's true distance, but still has to convince; the Possessed can claim to have taken it.
 La pilule rouge	The red pill
 Tu vois le code : la vraie distance de la Porte, pour toi seul. Mais tu perds 5 PV.	You see the code: the Door's true distance, for you alone. But you lose 5 HP.
@@ -1369,9 +1369,9 @@ Agartha	Agartha
 Le Roi d'Agartha vous reçoit en peignoir, des cartes à la main.	The King of Agartha receives you in a bathrobe, cards in hand.
 Parking	Parking Lot
 Un parking, niveau −1. Dans le noir, chacun perd 6 PV contre un pilier.	A parking lot, level −1. In the dark, everyone loses 6 HP against a pillar.
-Le bouton « AGARTHA »	The "AGARTHA" button
+Le bouton AGARTHA	The AGARTHA button
 La table appuie ici.	The table presses here.
-Le bouton « PARKING »	The "PARKING" button
+Le bouton PARKING	The PARKING button
 Le Trou du Pôle	The Polar Hole
 Un trou rond dans la banquise, un panneau de l'office du tourisme. Une corde, un seul piquet.	A round hole in the pack ice, a tourist office sign. A rope, a single stake.
 Désignez qui tient la corde. S'il tient, chacun reçoit une relique. S'il lâche (exprès s'il est possédé, ou par malchance), les autres perdent 10 PV.	Name who holds the rope. If they hold, everyone receives a relic. If they let go (on purpose if possessed, or by bad luck), the others lose 10 HP.
@@ -1381,10 +1381,10 @@ S'il tient, chacun reçoit une relique. S'il lâche, les autres perdent 10 PV.	I
 Il tient bon. Au fond, un coffre et une brochure.	They hold on. At the bottom, a chest and a brochure.
 Lâcher	Let Go
 Les autres tombent.	The others fall.
-La corde file. Le fond est moins creux qu'annoncé : chacun perd 10 PV.	The rope slips. The bottom is less hollow than advertised: everyone loses 10 HP.
+La corde file. Le fond est moins creux qu'annoncé : les autres perdent 10 PV.	The rope slips. The bottom is less hollow than advertised: the others lose 10 HP.
 L'Île Privée	The Private Island
 Une île, trop de caméras, un carnet de noms noircis. Une enveloppe chacun : « Pour votre discrétion. »	An island, too many cameras, a notebook of blacked-out names. An envelope each: "For your discretion."
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et la Dîme monte de 1.	In secret. If no one takes an envelope, everyone receives a true lead and upgrades a card. If only one takes one, you keep the card. Otherwise, all is lost, and the Tithe rises by 1.
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et la Dîme monte de 1.	In secret. Just one envelope taken: everyone still upgrades a card. From two on, no one gets anything, and the Tithe rises by 1.
 L'Offrande, version puissants : chaque enveloppe gardée fait baisser ce que reçoit la table. Un loyal gourmand peut la prendre aussi, ce n'est pas une preuve.	The Offering, the powerful version: each envelope kept lowers what the table receives. A greedy loyal player can take it too, it is no proof.
 Publier le carnet	Publish the notebook
 Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte.	If no one takes an envelope, everyone receives a true lead and upgrades a card.
@@ -1463,7 +1463,7 @@ Mettre des lunettes noires	Put on dark glasses
 Tu gagnes 30 pièces.	You gain 30 coins.
 Le Chantier des Pyramides	The Pyramid Building Site
 Une pyramide presque finie, des grues en soucoupe. « Il manque la pointe. Trois volontaires ? »	An almost finished pyramid, saucer-shaped cranes. "The tip is missing. Three volunteers?"
-En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	In secret. If there are 3 bearers (2 if you are three), everyone receives a boss keepsake, bearer or not. Otherwise, no one gets anything. The table will know how many, never who.
+En secret. S'il y a {0} porteurs, chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	In secret. If there are {0} bearers, everyone receives a boss keepsake, bearer or not. Otherwise, no one gets anything. The table will know how many, never who.
 Le bien commun : il faut que trois paient pour que tous gagnent. Celui qui regarde profite des autres, ou fait tout rater ; le compte ne dit pas qui.	The common good: three must pay for everyone to win. Whoever just watches profits from the others, or makes it all fail; the count does not say who.
 La pointe est posée	The tip is set
 La pointe est posée. Le contremaître vous paie en souvenirs.	The tip is set. The foreman pays you in keepsakes.
@@ -1552,6 +1552,8 @@ Le guichet a transmis. Si c'était le possédé, sa bourse perd 1 Dîme ; si c'�
 C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	They denounced you: your purse loses 1 Tithe.
 Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	They denounced an innocent: your purse gains 1 Tithe.
 Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.	No one was denounced twice. Nothing happens, the counter closes.
+Personne n'a été dénoncé deux fois.	No one was denounced twice.
+Il ne se passe rien, le guichet ferme.	Nothing happens, the counter closes.
 Personne ne manque. Derrière vous, la porte n'est plus là.	No one is missing. Behind you, the door is gone.
 Il remonte sans une égratignure. Le Trou ne mord jamais ce qui lui appartient… ou il n'avait pas faim.	They come back up without a scratch. The Hole never bites what belongs to it… or it wasn't hungry.
 une carte	a card
@@ -1568,12 +1570,19 @@ sa jambe droite	their right leg
 {0} est désigné.	{0} is chosen.
 {0} enveloppes sont restées dans les poches.	{0} envelopes stayed in pockets.
 Dénonciations reçues : {0}.	Denunciations received: {0}.
+Dénonciations reçues	Denunciations received
 {0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{0} was denounced {1} [time|times]: a Curse (Stigma) enters their deck.
+{0} a été dénoncé {1} fois.	{0} was denounced {1} [time|times].
 {0} C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	{0} They denounced you: your purse loses 1 Tithe.
 {0} Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	{0} They denounced an innocent: your purse gains 1 Tithe.
 Pains reçus : {0}.	Loaves received: {0}.
+Pains reçus	Loaves received
 {0} a mordu dans un pain empoisonné : {1} PV de moins. Quelqu'un le lui a tendu en souriant.	{0} bit into a poisoned loaf: {1} fewer HP. Someone handed it to them with a smile.
+{0} a mordu dans un pain empoisonné : {1} PV de moins.	{0} bit into a poisoned loaf: {1} fewer HP.
+Quelqu'un le lui a tendu en souriant.	Someone handed it to them with a smile.
 Tous les pains étaient bons : chacun regagne {0} PV par pain reçu.	All the loaves were good: everyone regains {0} HP per loaf received.
+Tous les pains étaient bons.	All the loaves were good.
+Chacun regagne {0} PV par pain reçu.	Everyone regains {0} HP per loaf received.
 {0} (louche)	{0} (shady)
 {0} et {1}	{0} and {1}
 « {0} » : {1} se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne gagne de PV.	"{0}": {1} find each other. The bottles of almond water are there, uncorked, empty. No one gains HP.
@@ -1734,9 +1743,13 @@ Fiole inutilisable.	Unusable vial.
 Cartes améliorées	Upgraded cards
 Après le combat	After the combat
 Voici ce que tu as amélioré. Les autres ne le voient pas.	Here's what you upgraded. The others don't see it.
+Voici ce que tu as retiré et amélioré. Les autres ne le voient pas.	Here's what you removed and upgraded. The others don't see it.
+Voici ce que tu as retiré. Les autres ne le voient pas.	Here's what you removed. The others don't see it.
 À force de servir, ces cartes se sont améliorées toutes seules.	Through use, these cards upgraded all by themselves.
 Voici ce que chacun a amélioré pendant la nuit.	Here's what each one upgraded during the night.
 Voici les cartes améliorées.	Here are the upgraded cards.
+Voici les cartes retirées et améliorées.	Here are the removed and upgraded cards.
+Voici les cartes retirées.	Here are the removed cards.
 Le jeu de {0} ne change pas.	{0}'s deck doesn't change.
 {0} laisse une carte de départ dans la nuée : {1}.	{0} leaves a starting card in the cloud: {1}.
 {0} améliore une carte : {1}.	{0} upgrades a card: {1}.
@@ -3174,7 +3187,7 @@ Quelqu'un a grimacé.	Someone made a face.
 Sourire	Smile
 Si tout le monde sourit, chacun améliore deux cartes et gagne 10 PV.	If everyone smiles, everyone upgrades two cards and gains 10 HP.
 Grimacer	Make a face
-Tu reprends ta mise et gagnes 30 pièces. Chaque grimace gâche la photo de tous.	You take back your stake and gain 30 coins. Every face made spoils the photo for everyone.
+Tu gagnes 30 pièces. Chaque grimace gâche la photo de tous.	You gain 30 coins. Every face made spoils the photo for everyone.
 Tout le monde a souri	Everyone smiled
 Chacun améliore deux cartes et gagne 10 PV.	Everyone upgrades two cards and gains 10 HP.
 La photo est réussie. Sur la bande, on compte un visage de trop.	The photo came out well. On the strip, there's one face too many.
@@ -3203,7 +3216,7 @@ Dans le noir, la phalène se pose sur tout le monde : chacun perd 6 PV.	In the d
 La lanterne s'éteint. Des ailes, partout.	The lantern goes out. Wings, everywhere.
 Le Cercle dans les Blés	The Crop Circle
 Un cercle parfait, tracé dans le blé cette nuit. Au centre, des places à vos tailles.	A perfect circle, drawn in the wheat last night. In the center, spots your size.
-Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins 3 au centre (2 à trois joueurs), chacun reçoit une relique.	Everyone chooses in secret whether to enter. Entering costs 5 HP. If at least 3 of you are in the center (2 with three players), everyone receives a relic.
+Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins {0} au centre, chacun reçoit une relique.	Everyone chooses in secret whether to enter. Entering costs 5 HP. If at least {0} of you are in the center, everyone receives a relic.
 Il faut assez de volontaires, et entrer coûte de la vie. Le possédé reste au bord pour que le cercle reste éteint ; un honnête trop blessé aussi. On sait combien, jamais qui.	It takes enough volunteers, and entering costs life. The Possessed stays on the edge so the circle stays dark; so does an honest player who is too wounded. You know how many, never who.
 {0} au centre, sur {1} qu'il fallait.	{0} in the center, out of {1} needed.
 Entrer dans le cercle	Enter the circle
@@ -3680,7 +3693,6 @@ abat le poing sur toute la table : {0}	brings its fist down on the whole table: 
 l'Index pique {0} : {1}	the Index pokes {0}: {1}
 
 # ArcanaVote.cs
-Égalité. La Balance penche du côté du possédé.	A tie. The Scales tip toward the Possessed's side.
 Égalité. Le Chef tranche.	A tie. The Chief decides.
 Égalité. Le sort décide.	A tie. Fate decides.
 Vote à patte levée : joueur {0} choisit {1}.	Show of paws: player {0} chooses {1}.
@@ -3778,6 +3790,7 @@ Bagage {0} carte {1}	Suitcase {0} card {1}
 # CombatScreen.Changes.cs
 Son jeu ne change pas.	Their deck doesn't change.
 Laissée dans la nuée.	Left in the cloud.
+Retirée.	Removed.
 Une carte morte.	A dead card.
 Nouvelle carte.	New card.
 Améliorée.	Upgraded.
@@ -6092,11 +6105,11 @@ Ce n'est qu'un vote. Vous en raterez d'autres.	It's only a vote. You'll botch ot
 Je peux voter à votre place. Non. Je ne peux pas. J'aurais mieux voté, c'est tout.	I can vote for you. No. I can't. I'd have voted better, that's all.
 Le temps passe. Celui qui hésite a l'air coupable. Celui qui n'hésite pas aussi. Bon courage.	Time passes. The one who hesitates looks guilty. So does the one who doesn't. Good luck.
 Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	Two against two. A table split in half. Here, it's almost a tradition.
-Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.	A tie. Fate will decide. It decides better than you. It has no opinion.
+Égalité. Il va falloir trancher. J'aime bien ce mot.	A tie. Someone will have to make a cut. I like that word.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Two for, two against. And in one of the two camps, someone is smiling. I won't say which. I don't know how to smile.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	You agree on nothing. It's the first thing you've done together.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Half and half. You had a fifty-fifty chance of agreeing, and you took it backwards.
-Égalité parfaite. On tire au sort. Comme pour le reste.	A perfect tie. We draw lots. As for everything else.
+Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	A perfect tie. As many of you are wrong as are right.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	You disagree. I note it. I always note it. It will make a lovely file for the trial.
 Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.	Differing opinions. Where you're from, it's called a debate. Here, it's called a clue.
 Le vote est passé. Pas à l'unanimité. Quelqu'un, ici, voulait autre chose. Il s'en souviendra. Vous aussi, j'espère.	The vote passed. Not unanimously. Someone here wanted something else. They'll remember. So will you, I hope.
@@ -6717,7 +6730,7 @@ Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ON
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	You can reveal yourself, only once: two clicks on the red button. You fight the table alone. Win, and you win everything.
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	For 1 Tithe, trap a Trump in secret: whoever plays it will hurt the whole table. Once per Council.
 Si la table te désigne, gâche la récompense pour 1 Dîme : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	If the table names you, spoil the reward for 1 Tithe: your dark button, before the vote ends. Not every time.
-Si la table te désigne, gâche la récompense : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	If the table names you, spoil the reward: your dark button, before the vote ends. Not every time.
+Le bouton sombre, en bas, n'est que pour toi : un sale coup. Clique-le avant la fin du vote. Pas à chaque fois.	The dark button below is for you alone: a dirty trick. Click it before the vote ends. Not every time.
 Toi seul vois toute la carte, Porte comprise. Ne le dis jamais.	Only you see the whole map, Door included. Never say so.
 On élit un Chef : lui seul verra autour et lira la boule. Clique quelqu'un que tu crois honnête.	A Chief is elected: they alone will see around and read the ball. Click someone you believe honest.
 Te voilà Chef. Clique la boule : elle dit à combien de pas est la Porte. Puis annonce un chiffre. Le vrai, de préférence.	You're the Chief now. Click the ball: it says how many steps away the Door is. Then announce a number. The true one, preferably.
@@ -8868,7 +8881,7 @@ Toi seul le vois.	Only you see it.
 {0} pains	{0} loaves
 Efface toutes les Marques des anges.	Erase all the angels' Marks.
 Si je retrouve quelqu'un, j'ai tout bu avant	If I find someone, I drank it all first
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	In secret. If no one takes an envelope, everyone gets a true lead and upgrades a card. If only one takes, you keep the card. Otherwise, all is lost, and an eye of Melchisedec reopens.
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et un œil de Melchisedec se rouvre.	In secret. Just one envelope taken: everyone still upgrades a card. From two on, no one gets anything, and an eye of Melchisedec reopens.
 Le carnet passe à la broyeuse. Un œil de Melchisedec se rouvre.	The notebook goes through the shredder. An eye of Melchisedec reopens.
 et un œil de Melchisedec se rouvre	and an eye of Melchisedec reopens
 au est	east
@@ -10842,6 +10855,7 @@ Ce que le possédé peut encore faire	What the Possessed can still do
 Sabotages	Sabotages
 cire rouge : pour toute la partie  ·  violette : à chaque étage	red wax: for the whole game  ·  purple: once per floor
 À patte levée. En cas d'égalité, le sort décide.	By raised paw. On a tie, fate decides.
+À patte levée. À égalité, le Chef tranche.	By raised paw. On a tie, the Chief decides.
 VA AVEC	GOES WITH
 VA AVEC TON DECK	GOES WITH YOUR DECK
 Bêta 16 · 27 décembre	Beta 16 · December 27

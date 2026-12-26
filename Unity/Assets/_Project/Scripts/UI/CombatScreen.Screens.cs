@@ -563,7 +563,7 @@ namespace Deck.UI
                 OptionBar(_phase, yy, h, b.spec);
                 yy += step;
             }
-            string foot = e.doors ? "Personne ne voit ta porte. Chez les autres, elles ne sont pas dans cet ordre." : e.mode == 3 ? "Il faut l'unanimité." : (e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.");
+            string foot = e.doors ? "Personne ne voit ta porte. Chez les autres, elles ne sont pas dans cet ordre." : e.mode == 3 ? "Il faut l'unanimité." : (e.mode == 5 ? "Personne ne voit le nom que tu écris." : TieRule(f, open));
             if (yy - step + h + 50f < 1005f)
             {
                 TextMeshProUGUI ft = Txt(_phase, foot, 20, CountGrey, false);

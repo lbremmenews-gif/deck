@@ -219,12 +219,13 @@ namespace Deck.Rules.Arcana
             return deck.IndexOf(pick);
         }
 
-        private void DropBasics(int player, int n)
+        private void DropBasics(int player, int n, List<KeyValuePair<int, CardInst>> gone = null)
         {
             for (int i = 0; i < n; i++)
             {
                 int at = BasicIndex(player);
                 if (at < 0) return;
+                gone?.Add(new KeyValuePair<int, CardInst>(player, Party[player].Deck[at]));
                 Party[player].Deck.RemoveAt(at);
             }
         }

@@ -570,8 +570,8 @@ namespace Deck.Rules
         {
             ArcanaCatalog c = ArcanaContent.Build();
             IEnumerable<string> names = c.Classes.Values.Select(h => h.Name).Concat(c.Foes.Values.Select(f => f.Name)).Concat(c.Familiars.Values.Select(f => f.Name));
-            string all = string.Join("|", names.Where(n => ArticleRx.IsMatch(n)).Distinct().Select(n => Regex.Escape(n.Substring(1))));
-            return new Regex(@"(?<=[\p{Ll},][ \u00A0](?:<[^<>]+>)*)L(?=(?:" + all + @")(?!\w))", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+            string all = string.Join("|", names.Where(n => ArticleRx.IsMatch(n)).Distinct().Select(n => Regex.Escape(n.Substring(1)).Replace("\\ ", "[ \u00A0](?:<[^<>]+>)*")));   // « Le <nobr>Serpent 0.</nobr> » aussi
+            return new Regex(@"(?<=[\p{Ll},:][ \u00A0](?:<[^<>]+>)*)L(?=(?:" + all + @")(?!\w))", RegexOptions.Compiled | RegexOptions.CultureInvariant);
         });
 
         /// Le français ne reçoit que des retouches : les règles collent un nom derrière « à » ou « de » (« elle va à Le Rat »), et on lit « elle va au Rat » ;
