@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Deck.Rules.Arcana;
 
 namespace Deck.Rules
 {
@@ -564,13 +565,29 @@ namespace Deck.Rules
 
         private static readonly Regex MeldRx = new Regex(@"(?<!\w)([Àà]|[Dd]e) ((?:<[^<>]+>)*)(Les?) (?=(?:<[^<>]+>)*\p{Lu})", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-        /// Le français ne reçoit que des retouches : les règles collent un nom derrière « à » ou « de » (« elle va à Le Rat »), et on lit « elle va au Rat ».
-        private static string Meld(string s) => Once(Agreed(s.IndexOf("Le", StringComparison.Ordinal) < 0 ? s : MeldRx.Replace(s, m =>
+        /// Les héros, les anges et les familiers dont le nom porte un article, au milieu d'une phrase. Un titre de carte ou de relique garde sa majuscule.
+        private static readonly Lazy<Regex> MidRx = new Lazy<Regex>(() =>
         {
-            bool to = m.Groups[1].Length == 1, many = m.Groups[3].Length == 3;
-            string word = to ? many ? "aux" : "au" : many ? "des" : "du";
-            return (char.IsUpper(m.Value[0]) ? Capital(word) : word) + " " + m.Groups[2].Value;
-        })));
+            ArcanaCatalog c = ArcanaContent.Build();
+            IEnumerable<string> names = c.Classes.Values.Select(h => h.Name).Concat(c.Foes.Values.Select(f => f.Name)).Concat(c.Familiars.Values.Select(f => f.Name));
+            string all = string.Join("|", names.Where(n => ArticleRx.IsMatch(n)).Distinct().Select(n => Regex.Escape(n.Substring(1))));
+            return new Regex(@"(?<=[\p{Ll},][ \u00A0](?:<[^<>]+>)*)L(?=(?:" + all + @")(?!\w))", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        });
+
+        /// Le français ne reçoit que des retouches : les règles collent un nom derrière « à » ou « de » (« elle va à Le Rat »), et on lit « elle va au Rat » ;
+        /// derrière un autre mot (« Seul Le Rat le blesse »), on lit « Seul le Rat le blesse ».
+        private static string Meld(string s)
+        {
+            if (s.IndexOf("Le", StringComparison.Ordinal) >= 0)
+                s = MeldRx.Replace(s, m =>
+                {
+                    bool to = m.Groups[1].Length == 1, many = m.Groups[3].Length == 3;
+                    string word = to ? many ? "aux" : "au" : many ? "des" : "du";
+                    return (char.IsUpper(m.Value[0]) ? Capital(word) : word) + " " + m.Groups[2].Value;
+                });
+            if (s.IndexOf(" L", StringComparison.Ordinal) > 0 || s.IndexOf(">L", StringComparison.Ordinal) > 0) s = MidRx.Value.Replace(s, "l");
+            return Once(Agreed(s));
+        }
 
         private static readonly Regex ManyRx = new Regex(@"(?<!\d)(\d+)((?: \p{L}+\(s\))+)|(?<=\(1 (?:paré|PV restant))s(?=\))", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 

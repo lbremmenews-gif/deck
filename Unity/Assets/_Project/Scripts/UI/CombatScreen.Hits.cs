@@ -119,9 +119,8 @@ namespace Deck.UI
             Texture2D sheet = HitSheet(name);
             if (sheet == null || !_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             RectTransform rt = UiKit.Rect("Touche " + name, _fx);
-            var ri = rt.gameObject.AddComponent<RawImage>();
+            var ri = rt.gameObject.AddComponent<StrikeCell>();
             ri.texture = sheet; ri.raycastTarget = false;
-            ri.uvRect = new Rect(0, 0, 0, 0);
             ri.enabled = false;
             float k = uw.w / 250f;
             Place(rt, uw.shownCenter.x, uw.center.y - 70f * k, 640f * k, 800f * k);
@@ -129,6 +128,7 @@ namespace Deck.UI
             // la moitié gauche (un héros chez la table, une ombre chez le révélé) est frappée depuis la droite : la planche se retourne.
             if (!uw.right) { rt.localScale = new Vector3(-1f, 1f, 1f); DebugHitsMirrored++; }
             bool rev = IsRevealedHit(name);
+            if (!rev) ri.soft = StrikeCell.FromLeft;   // les planches du révélé ont déjà leurs bords fondus
             int frames = HitFramesOf(name), cols = rev ? RevCols : HitCols, rows = rev ? RevRows : HitRows;
             if (rev) { DebugRevealedHits++; DebugLastRevealedHit = name.Substring(RevPrefix.Length); }
             var fx = new Fx { rt = rt, t0 = t0, life = frames / HitFps + 0.05f };

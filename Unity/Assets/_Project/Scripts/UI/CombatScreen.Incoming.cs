@@ -50,7 +50,7 @@ namespace Deck.UI
             bool show = me != null && me.root != null && hv != null && (total > 0 || spared > 0 || unsure) && !v.endedTurn;
             _incomingMe = show ? me : null;
             _incomingLift = hv != null && hv.shown ? HandSignH + 12f : 0f;   // la Main me vise : son étiquette tient le haut de ma carte
-            if (!show) { if (_incomingT != null) { _incomingT.gameObject.SetActive(false); _incomingPaper.gameObject.SetActive(false); } return; }
+            if (!show) { HideIncoming(); return; }
             if (_incomingT == null)
             {
                 _incomingPaper = GridBox(_units, new Color(UiKit.Cream.r, UiKit.Cream.g, UiKit.Cream.b, 0.92f), "Papier des coups attendus");
@@ -83,6 +83,14 @@ namespace Deck.UI
             _incomingPaper.transform.SetAsLastSibling();
             _incomingT.transform.SetAsLastSibling();
             TickIncoming();
+        }
+
+        /// <summary>L'étiquette entière, texte et papier : à la fin d'un combat, le papier restait seul, vide, au-dessus de ma carte.</summary>
+        private void HideIncoming()
+        {
+            if (_incomingT == null) return;
+            _incomingT.gameObject.SetActive(false);
+            _incomingPaper.gameObject.SetActive(false);
         }
 
         private UnitW _incomingMe;
