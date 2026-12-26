@@ -156,6 +156,8 @@ change('Texte.cs',
        ('bool Ok(Block b) => b.size2.y', 'bool Ok(Block b) => !b.cut && b.size2.y'))
 # une copie posée nulle part : la table du jeu en ligne
 change('Objets.cs', ('(T)(Object)new Material(m) : throw new NotImplementedException("Instantiate " + typeof(T));', '(T)(Object)new Material(m) : Instantiate(o, null, false);'))
+# les succès Steam du Poisson et du Chien : ici non plus, personne ne les reçoit
+change('Vapeur.cs', ('public static void GameOver(object f, bool online) { }', 'public static void GameOver(object f, bool online) { } public static void Heroes() { }'))
 
 # le jeu en ligne : ses scripts, avec les messages de la table qui passent par Fil.Ici (Reseau.cs), et sans Steam
 for chemin in sorted(glob.glob(os.path.join(DEPOT, 'Unity/Assets/_Project/Scripts/Net/*.cs'))):

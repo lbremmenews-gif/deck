@@ -166,8 +166,9 @@ namespace Deck.UI
             ArcanaAuthority.EyesMode = false;
             // Les Pages du Livre (20 décembre) : l'essai ne lit ni n'écrit le fichier pages.txt du joueur, et joue le jeu de base (aucune page
             // ouverte) sauf dans le lot PG ; le profil d'essai a déjà ses 12 pages, pour qu'aucune fin de partie gagnée n'ajoute l'écran de la
-            // page devant la feuille de fin des autres lots
+            // page devant la feuille de fin des autres lots ; de même ses deux héros cachés, dont les morceaux de carte ont leur écran (lot N)
             Profile.DebugSetPages(12); ArcanaAuthority.PagesOverride = 0;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-rien-debloque") < 0) Profile.DebugSet("poisson", "chien");
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             Settle();
             int me = Seat;
@@ -4667,23 +4668,78 @@ namespace Deck.UI
         // ------------------------------------------------------------------ lot M : la menace, le Péage, le Tri, la Révélation (demandes de Loïc du 9 décembre)
         private readonly List<float> _finaleHolds = new List<float>();
         // ------------------------------------------------------------------ lot N : les nouveaux héros (Poisson, Chien)
-        // L'écran « Nouveau héros » (CONTINUER le referme), puis la forme démoniaque du Rat, du Poisson et du Chien à la Révélation,
+        // Les morceaux de carte (26 décembre) : la partie gagnée en donne un, chaque morceau a son écran, le dernier rend la carte entière et le héros
+        // (« Nouveau héros ») ; CONTINUER les referme. Puis la forme démoniaque du Rat, du Poisson et du Chien à la Révélation,
         // vue d'un loyal : la carte doit rester lisible (le journal dit ce qui est dessiné par-dessus).
+        /// Les déchirures tiennent debout, quel que soit le nombre de morceaux : ils couvrent toute la carte, sans trou ni double, et chacun a sa phrase.
+        private void CheckTorn()
+        {
+            const float whole = TornShapes.W * TornShapes.H;
+            foreach (string id in Deck.Rules.Arcana.ArcanaContent.UnlockClasses)
+                for (int n = 1; n <= 8; n++)
+                {
+                    TornShapes.Shape[] bits = TornShapes.Tear(id, n).bits;
+                    float area = bits.Sum(b => b.area), filled = 0f, least = bits.Min(b => b.area);
+                    foreach (TornShapes.Shape b in bits)
+                        for (int i = 0; i < b.triangles.Length; i += 3)
+                            filled += Mathf.Abs(TornShapes.Area(new[] { b.edge[b.triangles[i]], b.edge[b.triangles[i + 1]], b.edge[b.triangles[i + 2]] }));
+                    Check(bits.Length == n && Mathf.Abs(area - whole) < whole * 0.002f && Mathf.Abs(filled - whole) < whole * 0.002f && least > whole * 0.03f && bits.All(b => b.says.Length > 0),
+                        "lot N : la carte du " + id + " en " + n + " : " + bits.Length + " morceaux, " + (100f * area / whole).ToString("0.0") + " % de la carte, " + (100f * filled / whole).ToString("0.0") + " % remplis, le plus petit " + (100f * least / whole).ToString("0") + " %");
+                }
+        }
+
         private IEnumerator LotNouveaux(int me)
         {
             bool full = _c.fullGame;
             string launchCls = GameLaunch.ClassId;
-            // l'écran « Nouveau héros » se pose sur la feuille de fin : une partie courte jusqu'au bout d'abord
+            CheckTorn();
+            // ces écrans se posent sur la feuille de fin : une partie courte jusqu'au bout d'abord ; le joueur d'essai a déjà deux morceaux de chaque carte
+            Profile.DebugSet("poisson:2", "chien:2");
             _c.fullGame = false;
             _c.NewGame(5);
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
             bool ended = _c.AdvanceUntil(me, v => v.over, 30000);
             Check(ended, "lot N : une partie courte arrive à la feuille de fin");
+            _c.SelectSeat(me); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Screen.DebugSkipEndIntro();
+            yield return new WaitForSecondsRealtime(0.6f);
+            string won = View(me).flow.over.piece;
+            Check(Profile.PiecesOf("poisson") == (won == "poisson" ? 3 : 2) && Profile.PiecesOf("chien") == (won == "chien" ? 3 : 2) && Screen.DebugUnlockShown == won && Screen.DebugUnlockOpen == won.Length > 0,
+                "lot N : la fin de partie donne « " + won + " » à ce joueur : " + Profile.PiecesOf("poisson") + " morceaux du Poisson, " + Profile.PiecesOf("chien") + " du Chien, écran « " + Screen.DebugUnlockShown + " »");
+            Screen.DebugCloseUnlock(); Screen.DebugClosePage();
+            Profile.DebugSet("poisson", "chien");
+            foreach (string id in new[] { "poisson", "chien" })
+                for (int n = 1; n < Deck.Rules.Arcana.Unlocks.Pieces; n++)
+                {
+                    _c.SelectSeat(me); Settle();
+                    Screen.DebugShowUnlock(id, n);
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    TornCard torn = FindFirstObjectByType<TornCard>();
+                    Check(Screen.DebugUnlockOpen && !Screen.DebugUnlockWhole && Screen.DebugUnlockPiece == n && torn != null && torn.Bits.Count == n,
+                        "lot N : morceau " + n + " du " + id + " : " + (torn != null ? torn.Bits.Count : 0) + " morceaux sur la carte");
+                    if (n == 1 || n == 3) yield return Shot("../heros/unity_morceau_" + id + "_" + n + ".png");
+                    Vector2 cont = Screen.DebugTargetStage("unlock:continuer");
+                    yield return Click(cont);
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(cont.x > -900f && !Screen.DebugUnlockOpen, "lot N : CONTINUER referme le morceau " + n + " du " + id + " (" + cont + ")");
+                }
+            // avec toute la scène : un clic n'importe où pose le morceau tout de suite ; le dernier morceau finit sur la carte entière
+            Screen.DebugShowUnlock("poisson", 2, true);
+            yield return new WaitForSecondsRealtime(1.0f);
+            yield return Click(new Vector2(960f, 700f));
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Click(Screen.DebugTargetStage("unlock:continuer"));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(!Screen.DebugUnlockOpen, "lot N : un clic pendant la chute pose le morceau, CONTINUER répond aussitôt");
+            Screen.DebugShowUnlock("chien", Deck.Rules.Arcana.Unlocks.Pieces, true);
+            for (float t = 0f; t < 12f && !Screen.DebugUnlockWhole; t += 0.25f) yield return new WaitForSecondsRealtime(0.25f);
+            Check(Screen.DebugUnlockOpen && Screen.DebugUnlockWhole && FindFirstObjectByType<TornCard>() == null, "lot N : au dernier morceau, la carte du Chien se recolle et devient la carte entière");
+            Screen.DebugCloseUnlock();
             foreach (string id in new[] { "poisson", "chien" })
             {
                 _c.SelectSeat(me); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                yield return new WaitForSecondsRealtime(1.5f);
-                Screen.DebugSkipEndIntro();
+                yield return new WaitForSecondsRealtime(0.5f);
                 Screen.DebugShowUnlock(id);
                 yield return new WaitForSecondsRealtime(1.6f);
                 Check(Screen.DebugUnlockOpen && Screen.DebugUnlockShown == id, "écran « Nouveau héros » : " + id + " (montré « " + Screen.DebugUnlockShown + " »)");

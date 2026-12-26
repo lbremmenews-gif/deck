@@ -10,7 +10,7 @@ namespace Deck.UI
     /// L'écran « Une page du Livre » (Les Pages du Livre, demande de Loïc du 20 décembre : « de nouvelles cartes, reliques et événements qui
     /// se débloquent à chaque partie gagnée, comme dans Slay the Spire 2 »). Quand la fin de partie dit que ce joueur l'a gagnée
     /// (FlowView.over.pageWon : son camp a gagné), la page suivante de son profil s'ouvre (Profile.AddPage, fichier pages.txt) et cet écran
-    /// passe après « Nouveau héros », avant la feuille de fin : la page sur le papier du Livre, son numéro en chiffres romains, son titre,
+    /// passe après le morceau de carte, avant la feuille de fin : la page sur le papier du Livre, son numéro en chiffres romains, son titre,
     /// la ligne écrite dessus, puis ce qu'elle remet dans le jeu (trois cartes en vraies faces, trois reliques ou deux événements).
     /// Rien si les douze pages étaient déjà ouvertes. Règles : Rules/Arcana/ArcanaPages.cs, Rules/Flow/ArcanaGame.Pages.cs.
     /// </summary>
@@ -28,17 +28,8 @@ namespace Deck.UI
         public void DebugShowPage(int n) { _pageChecked = true; _pageSung = false; _pageShow = n; _pageView = null; Redraw(); }
         public void DebugClosePage() { if (_pageShow > 0) { _pageShow = 0; Redraw(); } }
 
-        /// <summary>Hors de l'écran de fin : on oublie (la prochaine victoire ouvrira la page suivante).</summary>
+        /// <summary>Hors de l'écran de fin : on oublie (la prochaine victoire ouvrira la page suivante : PrizeCheck, CombatScreen.Unlock.cs).</summary>
         private void PageForget() { _pageChecked = false; _pageSung = false; _pageShow = 0; _pageView = null; }
-
-        /// <summary>À l'arrivée de la fin de partie : si ce joueur l'a gagnée, sa page suivante s'ouvre tout de suite dans son profil.</summary>
-        private void PageCheck(F.OverV o)
-        {
-            if (_pageChecked) return;
-            _pageChecked = true;
-            _pageShow = o != null && o.pageWon ? Profile.AddPage() : 0;
-            _pageView = null;
-        }
 
         /// <summary>Dessine la page s'il y en a une à montrer. Vrai : elle occupe l'écran (la feuille de fin attend CONTINUER).</summary>
         private bool DrawPageWon(F.OverV o)

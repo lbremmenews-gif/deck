@@ -33,8 +33,8 @@ namespace Deck.UI
             Stretch(bt.rectTransform); bt.margin = new Vector4(10, 0, 16, 10);
             if (!all) Clickable(big, () => { Sfx.Play("butin"); Profile.CheatAll(); CheatsChanged(); });
 
-            CheatRow(panel, 0, ArcanaContent.Poisson, "LE POISSON", "se gagne en battant Melchisedec");
-            CheatRow(panel, 1, ArcanaContent.Chien, "LE CHIEN", "se gagne quand Melchisedec l'emporte");
+            CheatRow(panel, 0, ArcanaContent.Poisson, "LE POISSON", "se gagne en " + Unlocks.Pieces + " victoires contre Melchisedec");
+            CheatRow(panel, 1, ArcanaContent.Chien, "LE CHIEN", "se gagne en " + Unlocks.Pieces + " victoires du côté de Melchisedec");
             CheatRow(panel, 2, Cheats.PagesKey, "LES PAGES DU LIVRE", Profile.Pages + " sur " + ArcanaPages.Count + " : cartes, reliques, événements");
 
             TextMeshProUGUI hint = Txt(panel, "En ligne, les Pages s'ouvrent pour toute la table.", 19, UiKit.Hex(0x4f463b), false, TextAlignmentOptions.Center);
@@ -67,7 +67,7 @@ namespace Deck.UI
             }
             bool pages = key == Cheats.PagesKey;
             Image pic = Img(panel, pages ? "picto_oeil" : open ? "vignette_" + key : "vignette_verrou", "Image " + key);
-            if (pages) Local(pic.rectTransform, -494, y, 84, 55); else Local(pic.rectTransform, -494, y, 84, 102);
+            if (pages) Local(pic.rectTransform, -494, y, 84, 55); else { Local(pic.rectTransform, -494, y, 84, 102); PieceTag(pic.transform, key, 40, 0.86f); }
             TextMeshProUGUI n = Txt(panel, name, 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
             Local(n.rectTransform, -92, y - 17, 660, 40);
             TextMeshProUGUI h = Txt(panel, how, 20, UiKit.Hex(0x4f463b), false, TextAlignmentOptions.MidlineLeft);
@@ -114,7 +114,7 @@ namespace Deck.UI
         {
             if (!CheatMenu) yield break;
             string before = FileState(Profile.FilePath) + "|" + FileState(Profile.PagesPath) + "|" + FileState(Profile.CheatsPath);
-            Profile.DebugSet(); Profile.DebugSetPages(3); // rien de débloqué, trois pages gagnées
+            Profile.DebugSet("poisson:2"); Profile.DebugSetPages(3); // rien de débloqué, deux morceaux du Poisson, trois pages gagnées
             Show(Page.Title);
             int word = System.Array.IndexOf(TitleWords, CheatWord);
             _simPointer = WordAt(word);
@@ -141,6 +141,8 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.3f);
             all &= DebugLockedThumbs == 0;
             Debug.Log("[TITRE] codes de triche : TOUT DÉBLOQUER ouvre " + Profile.Pages + " pages, " + DebugLockedThumbs + " héros encore cachés" + (all ? "" : " (ÉCHEC)"));
+            bool piece = Profile.AddPiece("poisson") == 3 && Profile.PiecesOf("poisson") == 3;
+            Debug.Log("[TITRE] codes de triche : une victoire rend quand même son morceau de carte " + piece + (piece ? "" : " (ÉCHEC)"));
 
             Pick("chien");
             Show(Page.Cheats);

@@ -35,28 +35,53 @@ namespace Deck.Rules.Tests
         // ---------- Déblocage ----------
 
         [Fact]
-        public void La_table_victorieuse_ouvre_le_Poisson_le_possede_victorieux_au_final_ouvre_le_Chien()
+        public void Chaque_victoire_donne_un_morceau_du_heros_de_son_camp()
         {
-            Assert.Equal(ArcanaContent.Poisson, Unlocks.Earned(RunOutcome.Table, true));
-            Assert.Equal(ArcanaContent.Chien, Unlocks.Earned(RunOutcome.Possessed, true));
-            Assert.Null(Unlocks.Earned(RunOutcome.Possessed, false));   // la table morte en route : Melchisédech n'y est pour rien
-            Assert.Null(Unlocks.Earned(RunOutcome.None, true));
+            for (int seat = 0; seat < 4; seat++)
+            {
+                Assert.Equal(seat == 2 ? null : ArcanaContent.Poisson, Unlocks.Earned(RunOutcome.Table, 2, seat));      // la table gagne : le possédé n'a rien
+                Assert.Equal(seat == 2 ? ArcanaContent.Chien : null, Unlocks.Earned(RunOutcome.Possessed, 2, seat));    // il gagne : lui seul en a un
+                Assert.Equal(ArcanaContent.Poisson, Unlocks.Earned(RunOutcome.Table, -1, seat));                        // plus de possédé : toute la table
+                Assert.Null(Unlocks.Earned(RunOutcome.None, 2, seat));
+            }
+            Assert.Null(Unlocks.Earned(RunOutcome.Table, 2, -1));   // qui regarde sans jouer ne gagne rien
+            Assert.Equal(Unlocks.ByTable, Cat.Classes[ArcanaContent.Poisson].UnlockBy);
+            Assert.Equal(Unlocks.ByPossessed, Cat.Classes[ArcanaContent.Chien].UnlockBy);
         }
 
         [Fact]
-        public void La_liste_des_deblocages_se_lit_et_s_ecrit_sans_se_plaindre()
+        public void Tous_les_morceaux_ouvrent_le_heros_et_un_de_plus_ne_compte_pas()
         {
-            List<string> l = Unlocks.Parse(" chien ; n'importe quoi\npoisson,chien");
-            Assert.Equal(new[] { "chien", "poisson" }, l);
-            Assert.Equal("poisson,chien", Unlocks.Format(l));
-            Assert.Empty(Unlocks.Parse(null));
-            var mine = new List<string>();
-            Assert.True(Unlocks.Add(mine, ArcanaContent.Poisson));
-            Assert.False(Unlocks.Add(mine, ArcanaContent.Poisson));   // déjà ouvert : pas d'écran de déblocage une seconde fois
-            Assert.False(Unlocks.Add(mine, ArcanaContent.Rat));
-            Assert.True(Unlocks.Open(Cat, ArcanaContent.Rat, null));
-            Assert.False(Unlocks.Open(Cat, ArcanaContent.Chien, mine));
-            Assert.True(Unlocks.Open(Cat, ArcanaContent.Poisson, mine));
+            var mine = new Unlocks();
+            for (int n = 1; n <= Unlocks.Pieces; n++)
+            {
+                Assert.False(mine.Whole(ArcanaContent.Poisson));
+                Assert.Equal(n, mine.Add(ArcanaContent.Poisson));   // le numéro du morceau : c'est lui que l'écran montre
+            }
+            Assert.True(mine.Whole(ArcanaContent.Poisson));
+            Assert.Equal(0, mine.Add(ArcanaContent.Poisson));       // carte entière : plus d'écran
+            Assert.Equal(Unlocks.Pieces, mine.Count(ArcanaContent.Poisson));
+            Assert.Equal(0, mine.Count(ArcanaContent.Chien));       // chacun ses morceaux
+            Assert.Equal(0, mine.Add(ArcanaContent.Rat));           // un héros d'entrée n'a pas de morceaux
+            Assert.Equal(0, mine.Add(null));
+        }
+
+        [Fact]
+        public void Le_fichier_des_morceaux_se_relit_meme_ancien_ou_abime()
+        {
+            Assert.Equal("poisson,chien:2", Unlocks.Parse("poisson,chien:2").Format());
+            Assert.Equal("", new Unlocks().Format());
+            Assert.Equal("", Unlocks.Parse(null).Format());
+            // les fichiers d'avant les morceaux : un héros ouvert d'une seule victoire le reste
+            Unlocks old = Unlocks.Parse(" chien ; n'importe quoi\npoisson,chien");
+            Assert.True(old.Whole(ArcanaContent.Poisson) && old.Whole(ArcanaContent.Chien));
+            // un nombre impossible, un héros inconnu, un mot de travers : rien ne casse, et rien ne s'ouvre tout seul
+            Assert.Equal("poisson", Unlocks.Parse("POISSON:99").Format());
+            Assert.Equal("", Unlocks.Parse("poisson:-3,chien:beaucoup,rat:4,:5,poisson:").Format());
+            Assert.Equal("chien:3", Unlocks.Parse("chien:1,chien:3,chien:2").Format());
+            // partie après partie, chaque compte se retrouve
+            var mine = new Unlocks();
+            for (int n = 1; n < Unlocks.Pieces; n++) { mine.Add(ArcanaContent.Chien); Assert.Equal(n, Unlocks.Parse(mine.Format()).Count(ArcanaContent.Chien)); }
         }
 
         // ---------- Le Poisson ----------

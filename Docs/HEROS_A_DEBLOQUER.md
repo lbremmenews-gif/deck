@@ -16,28 +16,58 @@ Melchisédech ; le Chien quand le traître tue les gentils avec Melchisédech. L
 
 Ni l'un ni l'autre ne pose de Marque (`HeroClass.NoSuit`).
 
-## Règle de déblocage
+## Règle de déblocage : cinq morceaux de carte
 
-`Unlocks.Earned(outcome, finalFightReached)` : victoire de la table = `poisson` ; victoire du possédé au combat final = `chien`
-(une table morte en route ne débloque rien). Toute la table débloque le héros, possédé compris.
+Demande de Loïc (26 décembre) : « quand on gagne des runs, côté gentil pour le poisson, côté méchant pour le chien, on gagne à l'écran un
+morceau déchiré de la carte du héros. Et quand on a, par exemple, fait 5 victoires côté gentil, on a les 5 morceaux déchirés du poisson qui
+sont reconstitués, et ça le débloque. » (Avant : une seule victoire ouvrait le héros à toute la table.)
 
-La fin de partie le dit dans la vue : `FlowView.over.unlock` (`""`, `"poisson"` ou `"chien"`), `unlockName`, `unlockText`.
+- **Qui gagne quoi** : une partie gagnée par la table donne un morceau du Poisson à chaque joueur non possédé ; une partie gagnée par le possédé
+  lui donne, à lui seul, un morceau du Chien. Une partie perdue ne donne rien. Chacun a ses morceaux, sur sa machine.
+- **Combien** : `Unlocks.Pieces` (`Rules/Arcana/ArcanaNewHeroes.cs`). Changer ce seul nombre suffit : la déchirure, les phrases et les écrans suivent.
+  On n'est possédé qu'une partie sur quatre : le Chien demande donc plus de parties que le Poisson.
+- **La vue** : `FlowView.over.piece` (`""`, `"poisson"` ou `"chien"`), propre à chaque siège (`Unlocks.Earned(outcome, possessed, seat)`).
+- **Le fichier** : `deblocages.txt`, un par joueur, tenu par `UI/Profile.cs` : `poisson:2,chien` (deux morceaux du Poisson, le Chien entier).
+  Un héros écrit sans nombre est entier : ceux qui l'avaient déjà débloqué le gardent.
+- **Les succès Steam** POISSON et CHIEN tombent au dernier morceau, une fois la carte recollée à l'écran : la bulle de Steam ne doit pas dire la surprise avant.
+- **Les codes de triche** de la bêta ouvrent le héros sans toucher aux morceaux : on continue à les gagner, et à voir leur écran à chaque victoire.
 
-Les règles ne lisent ni n'écrivent de fichier. L'écran garde pour chaque joueur une petite liste sur son disque :
+### Les écrans
 
-- lire : `Unlocks.Parse(texte)` ; écrire : `Unlocks.Format(liste)` (donne `poisson,chien`) ;
-- en fin de partie : `if (Unlocks.Add(liste, over.unlock)) { sauver ; montrer l'écran de déblocage }` ;
-- au choix du héros : `Unlocks.Open(cat, classId, liste)` dit si le héros est jouable ; sinon carte RETOURNÉE (dos de carte et « ? »), sans dessin, sans nom, sans numéro et sans phrase de déblocage (demande de Loïc du 9 décembre, 15 h 12 : « on ne voit pas du tout la carte, pour plus de mystère »). Même règle dans la Collection.
+- **Fin de partie** (`UI/CombatScreen.Unlock.cs`) : après le film, avant la Page du Livre. Le morceau tombe en voltigeant, se plaque à sa place, l'adhésif
+  le tient, une phrase dit ce qu'on y voit et combien de victoires il manque. Au dernier, la carte tremble, l'adhésif saute, les déchirures se
+  referment en or, et le héros arrive (« Nouveau héros »). Un clic passe la scène.
+- **Choix du héros** (`TitleMenu.DrawLockedHero`) : la fiche « Classé secret » reste, la carte retournée montre les morceaux déjà gagnés, et les
+  vignettes portent un petit « 2 / 5 » (celles de la feuille CODES DE TRICHE aussi). Tant qu'on n'a rien gagné, on ne voit rien du héros (demande de Loïc du 9 décembre : « pour plus de mystère »).
+- **La carte déchirée** : `UI/TornCard.cs` (l'affichage) et `UI/TornShapes.cs` (où elle se déchire, dans quel ordre les morceaux reviennent, leurs phrases).
+  Aucune image en plus : chaque morceau est une fenêtre sur la planche animée du héros, il bouge donc déjà.
+- **Les bruits** : `python3 Audio/outils/bruitages_morceaux.py Unity/Assets/_Project/Resources/Audio/Sons` (une note par morceau : cinq morceaux font l'accord du héros).
+- **À l'essai** : `CombatScreen.DebugShowUnlock("chien", 3, true)` sur l'écran de fin montre le troisième morceau du Chien, avec toute la scène ;
+  `Profile.DebugSet("poisson:3")` prête trois morceaux, sans toucher au fichier du joueur. Lots N et PG de l'essai au clic, et l'essai des menus.
 
-## Ce qu'il reste à l'écran Unity
+### Pour les notes de mise à jour de la bêta où cela arrive
 
-- Fichier de profil (par exemple `Application.persistentDataPath/deblocages.txt`), lu au lancement.
-- Choix du héros à six cartes (maquette `choix-du-heros-6.png`) ; en ligne, chaque joueur ne peut prendre que ce que SON fichier ouvre.
-- Écran « Nouveau héros » après l'écran de fin (maquettes `ecran-deblocage-poisson.png`, `ecran-deblocage-chien.png`).
-- Cartes de héros : `Art/Placeholders/carte_poisson.png`, `carte_chien.png` ; poses animées dans `Docs/maquette-vfx/cards.js` (`fish`, `dog`).
+Rubrique « LES HÉROS » (déjà traduite), avec une image qui ne montre ni le Poisson ni le Chien : ils restent un secret pour qui ne les a pas.
+À ajouter dans `TitleMenu.Notes.cs` et dans `Resources/Loc/<langue>.txt` :
+
+| | Chaque victoire rend un morceau de leur carte. | Cinq morceaux, et le héros est à toi. | Un héros déjà débloqué le reste. |
+|---|---|---|---|
+| en | Each victory gives back a piece of their card. | Five pieces, and the hero is yours. | A hero you already unlocked stays yours. |
+| es | Cada victoria devuelve un trozo de su carta. | Cinco trozos, y el héroe es tuyo. | Un héroe ya desbloqueado sigue siendo tuyo. |
+| it | Ogni vittoria restituisce un pezzo della loro carta. | Cinque pezzi, e l'eroe è tuo. | Un eroe già sbloccato resta tuo. |
+| de | Jeder Sieg bringt ein Stück ihrer Karte zurück. | Fünf Stücke, und der Held gehört dir. | Ein schon freigeschalteter Held bleibt dir. |
+| ru | Каждая победа возвращает обрывок их карты. | Пять обрывков, и герой твой. | Уже открытый герой остаётся твоим. |
+| zh | 每次胜利都能找回一块他们的卡牌碎片。 | 集齐五块碎片，英雄就归你了。 | 已经解锁的英雄仍然归你。 |
+
+La une possible : « Les héros cachés se gagnent en morceaux. »
+
+## Dessins
+
+- Cartes de héros : `Resources/Heroes/carte_poisson.png`, `carte_chien.png` ; planches animées `Resources/CardFlips/flip_poisson.png`, `flip_chien.png` ;
+  poses dans `Docs/maquette-vfx/cards.js` (`fish`, `dog`).
 - Cadres de cartes : couleurs `#3f8f9a` (Poisson) et `#a5683a` (Chien), motifs dans `Docs/maquette-vfx/ui.js`.
-- 74 illustrations déjà dans `Resources/CardArt/<id>.png`.
-- États nouveaux, déjà dans `Statuses` : `bulles`, `glissant`, `croc` (héros), `proie` (ange). Coups : `crocs` pour une morsure.
+- 74 illustrations dans `Resources/CardArt/<id>.png`.
+- États : `bulles`, `glissant`, `croc` (héros), `proie` (ange). Coups : `crocs` pour une morsure.
 
 ## Équilibre (robots, 600 parties entières par ligne, table d'entrée = 53 %)
 
