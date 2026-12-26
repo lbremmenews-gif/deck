@@ -1,0 +1,26 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Même nombre de groupes qu’en anglais.
+pigeon|s7|0.10|2.34|rat|1.08|0||0.10 POURQUOI Y A|0.64 UN _PIGEON_|1.10 DANS TON|1.54 *JEU DE CARTES ?!*
+pas|s7|2.84|4.90|hibou|1.12|0||2.84 ÇA…|3.80 C’EST PAS UN PIGEON.
+quoi|s7|5.18|6.90|rat|1.08|0||5.18 MAIS C’EST|5.94 QUOI,|6.20 *TON JEU ?!*
+amis|s7|7.34|9.06|hibou|1.08|0||7.34 *QUATRE AMIS*|7.86 QUI JOUENT AUX CARTES !
+traitre|s7|9.36|11.16|hibou|1.08|0||9.36 ET L’UN D’EUX|10.12 EST|10.38 _LE TRAÎTRE._
+complot|s7|11.52|13.94|rat|1.1|0||11.52 DONC…|12.66 C’EST UN|13.14 *COMPLOT.*
+oh|s7|14.24|15.24|hibou|1.0|1||14.24 OHHH.
+tous|s7|15.60|17.46|hibou|1.08|0||15.60 DU COUP, JE LES AI|16.70 *TOUS MIS !*
+plate|s7|17.78|19.86|hibou|1.08|0||17.78 LA TERRE|18.24 *EST PLATE !*|19.22 ON VOTE.
+vote|s7|20.16|21.20|rat|1.0|0||20.16 ON|20.40 _VOTE ?!_
+secret|s8|4.08|5.50|hibou|1.16|3||4.08 VOTE SECRET.
+lune|s7|23.30|26.05|hibou|1.12|0||23.30 *L’HOMME SUR LA LUNE !*|24.70 L’UN DE VOUS|25.20 FAIT|25.36 *L’ASTRONAUTE.*
+trip|s7|26.44|27.84|rat|1.04|0||26.44 ET SI JE|27.06 _TRÉBUCHE ?_
+paye|s7|28.32|29.52|hibou|1.0|0||28.32 PERSONNE|28.84 *N’EST PAYÉ.*
+finlande|s7|29.94|32.28|hibou|1.06|0||29.94 ET LA *FINLANDE…*|31.24 N’EXISTE|31.78 _PAS._
+viens|s7|32.64|34.16|rat|1.04|0||32.64 JE *VIENS*|33.14 DE FINLANDE.
+vois|s7|34.50|35.18|hibou|1.0|3||34.50 TU VOIS ?
+r1|s7|35.55|36.48|hibou|1.08|0||35.55 _LES REPTILIENS !_
+r2|s7|36.52|37.62|hibou|1.1|0||36.52 *LES TRAÎNÉES BLANCHES !*
+r3|s7|37.62|38.80|hibou|1.12|0||37.62 *LE MUR DE GLACE !*
+r4|s7|38.86|39.70|hibou|1.04|0||38.86 _NIBIRU !_
+r5|s7|39.72|40.54|hibou|1.04|0||39.72 *LE DÔME !*
+r6|s7|40.58|42.06|hibou|1.14|0||40.58 *LE TRIANGLE DES BERMUDES !*
+hommes|s7|42.44|43.32|hibou|1.0|0||42.44 ET LES|42.78 _HOMMES EN N–_
+quel|s7|44.14|45.36|hibou|1.0|1||44.14 QUEL PIGEON ?

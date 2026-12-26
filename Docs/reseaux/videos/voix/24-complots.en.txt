@@ -1,0 +1,26 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Même nombre de groupes en français.
+pigeon|s4|0.08|2.74|rat|1.1|0||0.08 WHY IS THERE|0.80 A _PIGEON_|1.38 IN YOUR|1.78 *CARD GAME?!*
+pas|s4|2.96|4.85|hibou|1.08|0||2.96 THAT’S…|3.86 NOT A PIGEON.
+quoi|s4|5.10|7.25|rat|1.12|0||5.10 WHAT KIND|5.80 OF GAME|6.28 *IS THIS?!*
+amis|s4|7.50|9.50|hibou|1.1|0||7.50 *FOUR FRIENDS,*|8.50 PLAYING CARDS!
+traitre|s4|9.88|12.54|hibou|1.14|0||9.88 AND ONE OF THEM|10.76 IS SECRETLY|11.62 _THE TRAITOR._
+complot|s4|12.92|15.78|rat|1.1|0||12.92 SO…|14.16 IT’S A|14.50 *CONSPIRACY.*
+oh|s4|16.04|16.98|hibou|1.0|1||16.04 OHHH.
+tous|s4|17.44|19.44|hibou|1.08|0||17.44 SO I ADDED|18.20 *ALL OF THEM!*
+plate|s4|19.66|22.22|hibou|1.12|0||19.66 THE EARTH|20.16 *IS FLAT!*|21.24 YOU VOTE ON IT.
+vote|s4|22.38|23.72|rat|1.04|0||22.38 YOU _VOTE_|23.20 ON IT?!
+secret|s4|24.12|25.12|hibou|1.0|3||24.12 IN SECRET.
+lune|s4|25.32|28.32|hibou|1.16|0||25.32 THE *MOON LANDING!*|26.64 ONE OF YOU|27.16 PLAYS THE|27.58 *ASTRONAUT.*
+trip|s4|28.70|29.98|rat|1.04|0||28.70 AND IF I|29.22 _TRIP?_
+paye|s4|30.24|31.62|hibou|1.04|0||30.24 NOBODY|30.72 *GETS PAID.*
+finlande|s4|31.92|34.30|hibou|1.08|0||31.92 AND *FINLAND…*|33.22 DOESN’T|33.60 _EXIST._
+viens|s4|34.62|35.96|rat|1.0|0||34.62 I’M *FROM*|35.06 FINLAND.
+vois|s4|36.24|37.02|hibou|1.0|3||36.24 SEE?
+r1|s4|37.30|38.12|hibou|1.04|0||37.30 _REPTILIANS!_
+r2|s4|38.26|39.00|hibou|1.04|0||38.26 *CHEMTRAILS!*
+r3|s4|39.05|39.92|hibou|1.04|0||39.05 THE *ICE WALL!*
+r4|s4|39.98|40.76|hibou|1.04|0||39.98 _NIBIRU!_
+r5|s4|40.82|41.54|hibou|1.04|0||40.82 THE *DOME!*
+r6|s4|41.64|42.92|hibou|1.1|0||41.64 THE *BERMUDA TRIANGLE!*
+hommes|s4|43.20|44.12|hibou|1.0|0||43.20 AND THE|43.54 _MEN IN BL–_
+quel|s4|44.94|46.36|hibou|1.0|1||44.94 WHAT PIGEON?

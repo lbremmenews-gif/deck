@@ -38,6 +38,9 @@
   const nGlisse = f => Math.min(239, 96 + f - t.glisse), nBouton = f => Math.min(335, 226 + f - t.bouton), nDents = f => f < t.dents + 112 ? 336 + f - t.dents : 497 + f - t.dents - 112, nDuel = f => Math.min(719, 508 + f - t.duel);
   // la bande à dents du jeu, coupée en deux : « Le Crapaud » en haut, « se révèle » en bas
   const dents = () => [L('u_dents_a', 'u_dents_c'), L('u_dents_b', 'u_dents_d')];
+  // la phrase tient sur deux panneaux : chacun couvre de noir de bouche le mot que l'autre montre. bord : où passe la coupure entre les deux mots, en points du jeu (les lettres s'écartent peu à peu)
+  const CADRE = { u_dents_a: [680, 5.2], u_dents_b: [1095, 2.95], u_dents_c: [825, 4.8], u_dents_d: [1125, 5.65] }, bord = n => L(823 - (n - 349) / 7, 990);
+  const cache = (c, prise, n, z, yc, sens) => { if (n > 501) return; const [X, zo] = CADRE[prise], k = 0.5625 * zo * 1.041 * z, x = 540 + (bord(n) - X) * k, y1 = yc - 63 * k, y2 = yc + 65 * k, g = c.createLinearGradient(0, y1, 0, y2); [[0, 0], [0.1, 1], [0.88, 1], [1, 0]].forEach(q => g.addColorStop(q[0], 'rgba(23,11,23,' + q[1] * seg(n, 342, 345) + ')')); c.fillStyle = g; c.fillRect(sens > 0 ? x : x - 1200, y1, 1200, y2 - y1); };
   // le possédé révélé prend la place du boss : la barre se remplit de ses points de vie à lui
   const monte = f => lerp(4, 1268, E.io2(seg(f, t.duel + 34, t.duel + 74)));
   V.film('tour', { images: N,
@@ -55,7 +58,7 @@
       else if (f < t.dents) { const g = f - t.bouton, sur = g >= 27; c.fillStyle = INK; c.fillRect(-80, -80, 1240, 2080);
         c.save(); c.beginPath(); c.rect(-80, -80, 1240, 1006); c.clip(); V.jeu(c, 'u_bouton', nBouton(f), -22, -19, 1124, 968, { z: sur ? lerp(1.7, 1.5, E.out4(seg(g, 27, 36))) : lerp(1.15, 1, E.out4(seg(g, 0, 9))), cx: sur ? 0.67 : 0.5, cy: sur ? 0.27 : 0.355 }); c.restore();
         c.save(); c.beginPath(); c.rect(-80, 934, 1240, 1080); c.clip(); D.rayons(c, 540, 1440, 34, '#5c1a1c', '#3a1114', 0.05); ami(c, 'u_langue_b', 14, 540, 1400, f, t.bouton - 9, 0, 1.55); if (g >= 30) { c.fillStyle = 'rgba(13,11,16,' + 0.6 * seg(g, 30, 38) + ')'; c.fillRect(-80, 934, 1240, 1080); } AMIS.forEach(a => ami(c, a[0], 14, a[2], 1290, f, a[1], a[3], 1)); c.restore(); joint(c); }
-      else if (f < t.duel) { const n = nDents(f), k = lerp(1.3, 1, E.out4(seg(f, t.dents, t.dents + 10))), [a, b] = dents(); c.fillStyle = INK; c.fillRect(-80, -80, 1240, 2080); haut(c, a, n, { z: k }); bas(c, b, n, { z: k }); joint(c); }
+      else if (f < t.duel) { const n = nDents(f), k = lerp(1.3, 1, E.out4(seg(f, t.dents, t.dents + 10))), [a, b] = dents(); c.fillStyle = INK; c.fillRect(-80, -80, 1240, 2080); haut(c, a, n, { z: k }); cache(c, a, n, k, 465, 1); c.save(); c.beginPath(); c.rect(-80, 934, 1240, 1080); c.clip(); bas(c, b, n, { z: k }); cache(c, b, n, k, 1441, -1); c.restore(); joint(c); }
       else { const n = nDuel(f), v = f >= t.avait; c.fillStyle = INK; c.fillRect(-80, -80, 1240, 2080);
         haut(c, 'u_dents', n, { z: v ? lerp(1.75, 1.6, E.out4(seg(f, t.avait, t.avait + 10))) : lerp(1.2, 1, E.out4(seg(f, t.duel, t.duel + 12))), cy: v ? 0.42 : 0.52 }); bas(c, 'u_duel_b', n, { z: v ? lerp(1.2, 1.1, E.out4(seg(f, t.avait, t.avait + 10))) : 1 });
         if (f >= t.carton) { c.fillStyle = 'rgba(13,11,16,' + 0.86 * E.out4(seg(f, t.carton, t.carton + 9)) + ')'; c.fillRect(-80, 934, 1240, 1080); } joint(c); barre(c, 836, monte(f), 1e6, { max: 1268, monte: 1, coups: [] }); }
