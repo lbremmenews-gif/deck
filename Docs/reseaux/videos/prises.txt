@@ -1,9 +1,9 @@
 # nom|taille|cadres (image:x/y/zoom)|fenêtres (images gardées)|plan et options
 # ---- 6. les anges, en plein écran vertical
-v_lune|1080x1920|0:1420/545/3.4||Jeu --rencontre ch2_boss --heros serpent --propre --souris 1915/5 --main boa+,braise+,deluge+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,tous,@20,boa+:0,@50,tous,@75,tous,@100,tous" --apres 0.6
+v_lune|1080x1920|0:1420/545/3.4|44-132|Jeu --rencontre ch2_boss --heros serpent --propre --souris 1915/5 --main boa+,braise+,deluge+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,tous,@20,boa+:0,@50,tous,@75,tous,@100,tous" --apres 0.6
 v_seraphin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch4_boss --heros hibou --propre --souris 1915/5 --ombre 1 --main serres+,cierge_noir,ombre_portee+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,cierge_noir:0,@12,autres,@25,ombre_portee+:0,@50,serres+:0,@60,autres" --apres 0.8
 v_jardin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch3_boss --heros rat --propre --souris 1915/5 --pouvoirs BabioleAoe=1 --main babiole,babiole,trois_gobelets+,final+ --energie 6 --pv 300,120,120 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@5,tous,@12,babiole:0,@30,trois_gobelets+:0,@50,tous,@66,babiole:1,@82,final+:0" --apres 1
-v_justice|1080x1920|0:1440/545/3.4||Jeu --rencontre ch5_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+,gifle+ --forge 68 --pv 150,60 --energie 6 --pouvoirs SwordTwice=1 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@15,epee:0,@50,autres" --apres 1.2
+v_justice|1080x1920|0:1440/545/3.4|36-112|Jeu --rencontre ch5_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+,gifle+ --forge 68 --pv 150,60 --energie 6 --pouvoirs SwordTwice=1 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@15,epee:0,@50,autres" --apres 1.2
 # ---- essais en plein cadre, pour choisir les moments
 e_tricycle|1920x1080|||Live --id tricycle --robot 1 --sec 60
 e_zone51|1920x1080|||Live --id zone51 --robot 1 --sec 45
@@ -17,9 +17,26 @@ e_revele|1920x1080|||Revele
 e_crime|1920x1080|||Jeu --sabotages 1 --propre --rencontre ch1_boss --heros serpent --main boa+,braise+,deluge+ --energie 9 --pv 400,200 --pause 0 --avant 0.05 --pas-carte 6 --souris 1915/5 --joue "z740/560/2.2,@5,autres,@70,pv3=4,z860/560/1.2,anges" --apres 4
 # ---- la Zone 51 (13-cactus)
 zone51|1920x1080||425-550,640-905,980-1145,1230-1452,2570-2705|Live --id zone51 --robot 1 --sec 45
-# ---- 21. la case « Art » (21-case) : le vrai jeu qui explose
-c_heros|1080x960|0:462/560/2.5||Jeu --rencontre ch1_elite --heros rat --propre --souris 1915/5 --main babiole,babiole,trois_gobelets+,final+ --pouvoirs BabioleAoe=1 --energie 9 --pv 900,900 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@20,tous,@45,trois_gobelets+:0,@62,tous,@100,final+:0" --apres 0.8
-c_main|1080x1920|0:1400/545/3.4||Jeu --rencontre ch4_main --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 60 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0,@60,tous" --apres 0.8
-c_roue|1080x1920|0:1430/545/3.4||Jeu --rencontre ch1_elite --heros serpent --propre --souris 1915/5 --main boa+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,boa+:0,@60,tous" --apres 0.8
-c_gabriel|1080x1920|0:1430/545/3.4||Jeu --rencontre ch1_boss --heros rat --propre --souris 1915/5 --main babiole,final+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,final+:0,@60,tous" --apres 0.8
-c_paquets|1080x1920|0:960/545/3.2||Paquets
+# ---- 21. la case « Art » (21-case) : le vrai jeu qui explose. Les « planches » de 2250 de large se promènent au montage (V.jeu, cx)
+c_seraphin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch4_boss --heros hibou --propre --souris 1915/5 --ombre 1 --main serres+,cierge_noir,ombre_portee+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@50,cierge_noir:0,@57,autres,@70,ombre_portee+:0,@95,serres+:0,@105,autres" --apres 0.6
+c_heros|1080x960|0:462/560/2.5|38-90|Jeu --rencontre ch1_elite --heros rat --propre --souris 1915/5 --main babiole,babiole,trois_gobelets+,final+ --pouvoirs BabioleAoe=1 --energie 9 --pv 900,900 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@20,tous,@45,trois_gobelets+:0,@62,tous,@100,final+:0" --apres 0.8
+c_duo|1080x960|0:1430/500/2.5|38-90|Jeu --rencontre ch1_elite --heros rat --propre --souris 1915/5 --main babiole,babiole,trois_gobelets+,final+ --pouvoirs BabioleAoe=1 --energie 9 --pv 900,900 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@20,tous,@45,trois_gobelets+:0,@62,tous,@100,final+:0" --apres 0.8
+c_main|1080x1920|0:1400/545/3.4|44-90|Jeu --rencontre ch4_main --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 60 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0,@60,tous" --apres 0.8
+c_roue|1080x1920|0:1430/545/3.4|50-90|Jeu --rencontre ch1_elite --heros serpent --propre --souris 1915/5 --main boa+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,boa+:0,@60,tous" --apres 0.8
+c_paquets|2250x1920|0:975/545/1.536|370-412|Paquets
+c_proces|2250x1920|0:1030/545/1.536|118-262|Proces
+c_revele|1080x1920|0:1512/545/3.4|396-572|Revele
+# ---- 22. la plus grosse épée (22-epee)
+g_normale|1080x1920|0:1506/545/3.4|30-92|Jeu --rencontre ch1_boss --heros crapaud --propre --souris 1915/5 --main epee,coup_d_enclume,fourneau,epee_nenuphar --forge 0 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,epee:0" --apres 0.8
+g_forge|1080x1920|0:733/530/3.4|34-204|Jeu --rencontre ch1_boss --heros crapaud --propre --souris 1915/5 --main coup_d_enclume,fourneau,epee_nenuphar,main_sur_la_garde,epee --forge 0 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@10,coup_d_enclume:0,@60,fourneau,@110,epee_nenuphar" --apres 1.2
+g_main|1080x1920|0:1400/545/3.4|46-92|Jeu --rencontre ch4_main --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 9999 --energie 9 --pv 99999,99999 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0" --apres 0.8
+g_lune|1080x1920|0:1420/545/3.4|48-92|Jeu --rencontre ch2_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 9999 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0" --apres 0.8
+g_seraphin|1080x1920|0:1430/545/3.4|48-92|Jeu --rencontre ch4_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 9999 --pouvoirs SwordAoe=1 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0" --apres 0.8
+# ---- 23. on sabote mon jeu (23-sabotage). s_chats* et s_tetes* se filment avec le jeu trafiqué : ./truque.sh puis JEU=$HOME/film/jeux/chats/ (ou hibou/)
+s_boss|1080x1920|0:1506/545/3.4|18-96|Jeu --rencontre ch1_boss --heros hibou --propre --souris 1915/5 --main serres+,serres+,benediction,coup_de_bec,aube --energie 9 --pv 300000,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,serres+:0,@50,serres+:0,@70,autres" --apres 0.8
+s_vote|2250x1920|0:1030/545/1.536,440:860/545/1.536|28-110,262-326,450-520|Proces --heros hibou --accuse 0
+s_vote2|2250x1920|0:1030/545/1.536,440:1000/545/1.536|262-320,450-500|Proces --heros hibou --accuse 1
+s_chats|2250x1920|0:975/545/1.536|346-412|Paquets
+s_chats_jeu|1080x1920|0:960/545/3.4|14-76|Jeu --rencontre ch1_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+,gifle,langue,fourneau --energie 9 --pv 400,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@14,epee:0,@34,gifle:0,@54,langue:0" --apres 0.8
+s_tetes_jeu|1080x1920|0:290/545/3.4,50:1506/545/3.4|18-49,52-96|Jeu --rencontre ch1_boss --heros hibou --propre --souris 1915/5 --main serres+,benediction,sermon,coup_de_bec,aube --energie 9 --pv 400,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,autres,@52,serres+:0,@70,anges" --apres 0.8
+s_tetes_proces|2250x1920|0:1030/545/1.536|118-164|Proces --heros hibou

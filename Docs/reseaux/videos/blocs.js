@@ -39,6 +39,7 @@
     const n = e.yeux || 0, O = new T.Object3D(), z = new T.Vector3(0, 0, 1), R = e.regard || [0, 0]; for (const l of m.lots) { l.L.forEach((q, i) => { const v = clamp(n - q.i, 0, 1), k = v <= 0 ? 0.0001 : q.t * (v < 1 ? 1.5 * Math.sin(v * 1.9) / Math.sin(1.9) * (1.15 - 0.15 * v) : 1), N = new T.Vector3(...q.n); O.position.set(q.x, q.y, q.z); O.quaternion.setFromUnitVectors(z, N); if (q.n[1] === 1) O.rotateZ(0); O.scale.set(k, k, k * 0.5); O.updateMatrix(); l.a.setMatrixAt(i, O.matrix); const w = rnd(q.i, 11) * TAU, j = e.fou || 0, dx = clamp(R[0] + Math.cos(w + j * 9 * (0.6 + rnd(q.i, 5))) * (0.16 + 0.5 * j), -0.5, 0.5), dy = clamp(R[1] + Math.sin(w + j * 11 * (0.6 + rnd(q.i, 6))) * (0.16 + 0.5 * j), -0.5, 0.5); O.translateX(dx * k * 0.86); O.translateY(dy * k * 0.86); O.translateZ(k * 0.5 * Math.sqrt(Math.max(0.05, 1 - (dx * dx + dy * dy) * 0.74)) - k * 0.13); O.scale.set(k * 0.5, k * 0.5, k * 0.2); O.updateMatrix(); l.b.setMatrixAt(i, O.matrix); }); l.a.instanceMatrix.needsUpdate = l.b.instanceMatrix.needsUpdate = true; l.a.visible = l.b.visible = n > 0; }
     m.R.render(m.s, m.cam); c.drawImage(m.cv, 0, 0);
   };
+  V.nyeux = () => { if (!M) cree(); return V.NYEUX; };
   // où un point de la scène tombe à l'écran (après un V.blocs), pour y poser une étiquette ou une souris
   V.ecran3d = (x, y, z) => { if (!M) return [540, 960]; const p = new T.Vector3(x, y, z).project(M.cam); return [(p.x * 0.5 + 0.5) * 1080, (0.5 - p.y * 0.5) * 1920]; };
 })();
