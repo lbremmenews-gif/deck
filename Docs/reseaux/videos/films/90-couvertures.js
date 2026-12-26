@@ -46,23 +46,23 @@
     // 13. la grand-mère : trois victoires
     { nom: L('13-grandma-broke-my-game', '13-mamie-a-casse-mon-jeu'), film: 'mamie', f: () => quand('mamie', 'trois', 35), d: (c, f) => { nu(c, 'mamie', f, { y: -110 }); titre(c, [L('*GRANDMA*', '*MAMIE*'), L('BROKE MY GAME.', 'A CASSÉ MON JEU.')], 1390, L([215, 128], [270, 118]), 180); } },
     // 14. un chat : ses yeux
-    { nom: L('14-one-cat', '14-un-chat'), film: 'chat', f: () => quand('chat', 'un', L(24, 40)), d: (c, f) => { nu(c, 'chat', f, { y: -50 }); titre(c, [L('I ADDED', 'J’AI AJOUTÉ'), L('*ONE CAT.*', '*UN CHAT.*')], 1390, L([160, 214], [132, 214]), 182); } },
+    { nom: L('14-one-cat', '14-un-chat'), film: 'chat', f: () => quand('chat', 'un', L(24, 40)), d: (c, f) => { nu(c, 'chat', f, { y: -50 }); titre(c, [L('I ADDED', 'J’AI AJOUTÉ'), L('*ONE CAT.*', '*UN CHAT.*')], 1358, L([160, 214], [132, 214]), 182); } },
     // 15. le Diable vend quelque chose
-    { nom: '15-pay-to-win', film: 'diable', f: () => quand('diable', 'envie', 38), d: (c, f) => { nu(c, 'diable', f, { y: -90 }); titre(c, ['PAY TO', '*WIN?*'], 1330, [200, 290], 230); } },
+    { nom: '15-pay-to-win', film: 'diable', f: () => quand('diable', 'envie', 38), d: (c, f) => { nu(c, 'diable', f, { y: -90 }); titre(c, ['PAY TO', '*WIN?*'], 1284, [200, 290], 230); } },
     // 16. la chaise jugée : le mot est écrit dessus
-    { nom: L('16-pizza-trial', '16-la-pizza'), film: 'pizza', f: () => quand('pizza', 'remords', 24), d: (c, f) => { nu(c, 'pizza', f, { y: 110 }); titre(c, [L('_GUILTY?_', '_COUPABLE ?_')], 366, L(262, 190), 0); } },
+    { nom: L('16-pizza-trial', '16-la-pizza'), film: 'pizza', f: () => quand('pizza', 'remords', 24), d: (c, f) => { nu(c, 'pizza', f, { y: 110 }); titre(c, [L('_GUILTY?_', '_COUPABLE ?_')], 384, L(262, 190), 0); } },
     // 17. on a trop dit son nom : il a décroché
-    { nom: L('17-nobody-can-say-it', '17-personne-ne-sait-le-dire'), film: 'nom', f: () => quand('nom', 'oui', 16), d: (c, f) => { nu(c, 'nom', f, { y: -40 }); titre(c, [L('DON’T SAY', 'NE DIS PAS'), L('_HIS NAME._', '_SON NOM._')], 1400, L([172, 208], [162, 226]), 186); } },
+    { nom: L('17-nobody-can-say-it', '17-personne-ne-sait-le-dire'), film: 'nom', f: () => quand('nom', 'oui', 16), d: (c, f) => { nu(c, 'nom', f, { y: -40 }); titre(c, [L('DON’T SAY', 'NE DIS PAS'), L('_HIS NAME._', '_SON NOM._')], 1352, L([172, 208], [162, 226]), 186); } },
     // 18. le boss, c'est l'un des quatre
-    { nom: L('18-boss-too-easy', '18-boss-trop-facile'), film: 'boss', f: () => quand('boss', 'pote', 24), d: (c, f) => { nu(c, 'boss', f, { y: -150 }); titre(c, [L('BOSS TOO', 'BOSS TROP'), L('*EASY?*', '*FACILE ?*')], 1390, L([176, 290], [168, 226]), 214); } },
+    { nom: L('18-boss-too-easy', '18-boss-trop-facile'), film: 'boss', f: () => quand('boss', 'pote', 24), d: (c, f) => { nu(c, 'boss', f, { y: -150 }); titre(c, [L('BOSS TOO', 'BOSS TROP'), L('*EASY?*', '*FACILE ?*')], L(1300, 1324), L([176, 290], [168, 226]), 214); } },
     // 19. le son est coupé
     { nom: L('19-no-sound', '19-pas-de-son'), film: 'son', f: () => quand('son', 'son', L(62, 54)), d: (c, f) => { nu(c, 'son', f, { y: 20 }); titre(c, [L('NO *SOUND?*', 'PAS DE *SON ?*')], 1540, L(206, 178), 0); } },
     // 20. quatre joueurs, un tricycle, et la soupe derrière
-    { nom: L('20-one-tricycle', '20-un-tricycle'), film: 'tricycle', f: () => quand('tricycle', 'soupeD', 24), d: (c, f) => { nu(c, 'tricycle', f, { y: -40 }); titre(c, [L('4 PLAYERS.', '4 JOUEURS.'), '*1 TRICYCLE.*'], 1420, [168, 186], 178); } },
+    { nom: L('20-one-tricycle', '20-un-tricycle'), film: 'tricycle', f: () => quand('tricycle', 'soupeD', 24), d: (c, f) => { nu(c, 'tricycle', f, { y: -40 }); titre(c, [L('4 PLAYERS.', '4 JOUEURS.'), '*1 TRICYCLE.*'], 1374, [168, 186], 178); } },
     // 21. un feutre chacun, et voilà ce qu'ils en font
-    { nom: L('21-one-marker', '21-un-feutre'), film: 'feutre', f: () => quand('feutre', 'qui', 40), d: (c, f) => { nu(c, 'feutre', f, { y: 60 }); titre(c, [L('I GAVE THEM', 'JE LEUR AI DONNÉ'), L('*A MARKER.*', '*UN FEUTRE.*')], 1440, L([150, 206], [118, 206]), 180); } },
+    { nom: L('21-one-marker', '21-un-feutre'), film: 'feutre', f: () => quand('feutre', 'qui', 40), d: (c, f) => { nu(c, 'feutre', f, { y: 60 }); titre(c, [L('I GAVE THEM', 'JE LEUR AI DONNÉ'), L('*A MARKER.*', '*UN FEUTRE.*')], 1366, L([150, 206], [118, 206]), 180); } },
     // 22. le classement, et la main de Dieu qui y range le Rat
-    { nom: L('22-angel-tier-list', '22-tierlist-des-anges'), film: 'tier', f: () => quand('tier', 'quoi', 84), d: (c, f) => { nu(c, 'tier', f, { y: -24 }); titre(c, [L('ANGEL *TIER LIST*', '*TIERLIST* DES ANGES')], 1604, L(156, 132), 0); } },
+    { nom: L('22-angel-tier-list', '22-tierlist-des-anges'), film: 'tier', f: () => quand('tier', 'quoi', 84), d: (c, f) => { nu(c, 'tier', f, { y: -24 }); titre(c, [L('ANGEL *TIER LIST*', '*TIERLIST* DES ANGES')], 1572, L(156, 132), 0); } },
   ];
   V.COUV = COUV.map(q => q.nom); // les mêmes noms que les vidéos
   V.film('couvertures', { images: COUV.length,

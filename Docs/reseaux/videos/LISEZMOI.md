@@ -90,7 +90,9 @@ Demande de Loïc : « que ce soit direct le son au bon niveau, pas trop faible o
 
 ## La page pour tout regarder
 
-https://claude.ai/artifact/RjhjbrVjrUEJ7fec5KnBuS (les onze premières ; Loïc l'a rendue publique : ne plus la changer sans son accord). Sa source est dans `page/index.html`. Pour y ajouter une vidéo : la mettre dans la liste `V`, puis `./page.sh`, qui prépare tout dans `~/page-videos` (copies légères en 720 x 1280, vignettes, polices). L'envoi se fait en plusieurs fois, 64 Mo au plus chacune, dans la même page ; seuls les fichiers neufs sont à envoyer.
+Les pages en ligne : 12 à 22, privée, https://claude.ai/artifact/3YdKm84Fmhokf3y5vPXsLf ; 01 à 11, https://claude.ai/artifact/5SMyXjUbQzki5dUJFrDGrq, et leurs versions d'avant le nouveau mixage, https://claude.ai/artifact/RjhjbrVjrUEJ7fec5KnBuS. Loïc a rendu ces deux dernières publiques : ne plus les changer sans son accord.
+
+Leur source est `page/index.html`, avec les vingt-deux vidéos dans la liste `V`, dans l'ordre des jours. `./page.sh ~/page-videos` prépare la page entière (copies légères en 720 x 1280, vignettes, polices) ; `./page.sh ~/page-suite 12 13 14` n'y montre que ces vidéos-là. Une vidéo neuve : d'abord sa ligne dans `V`. L'envoi se fait en plusieurs fois, 64 Mo au plus chacune, dans la même page ; seuls les fichiers neufs sont à envoyer.
 
 ## Le jeu trafiqué
 

@@ -1,9 +1,12 @@
 #!/bin/bash
-# ./page.sh [dossier]    la page où Loïc regarde toutes les vidéos : copies légères (720 x 1280), vignettes des couvertures, polices
+# ./page.sh [dossier] [numéros…]    la page où Loïc regarde les vidéos : copies légères (720 x 1280), vignettes des couvertures, polices
+# Sans numéro : toutes. Avec : celles-là seulement (./page.sh ~/page-suite 12 13 14), dans l'ordre des jours de la page.
 # Ne refait que ce qui manque ou a changé. Une vidéo neuve : l'ajouter d'abord à la liste V de page/index.html.
 set -e; ICI=$(cd "$(dirname "$0")" && pwd); . "$ICI/env.sh"
-export LIVREES=${LIVREES:-/mnt/project-files/reseaux/videos} P=${1:-$HOME/page-videos}
-mkdir -p "$P"/{c,f,v,.images}; cp "$ICI/page/index.html" "$P/"; cp "$ICI/page/OFL.txt" "$P/f/"
+export LIVREES=${LIVREES:-/mnt/project-files/reseaux/videos} P=${1:-$HOME/page-videos}; shift || true
+TOUS=$(grep -oE "^  \['[0-9]{2}'" "$ICI/page/index.html" | grep -oE '[0-9]{2}'); N=${*:-$TOUS}
+mkdir -p "$P"/{c,f,v,.images}; cp "$ICI/page/OFL.txt" "$P/f/"
+sed "s/^const MONTRE = \[\]/const MONTRE = [$([ $# = 0 ] || printf "'%s'," "$@")]/" "$ICI/page/index.html" > "$P/index.html"
 cp "$UNITY/Art/Fonts/MelchisedecTitre-SemiBold.ttf" "$P/f/titre.ttf"; cp "$UNITY/Art/Fonts/MelchisedecTexte-Bold.ttf" "$P/f/texte.ttf"
 nom() { local b; b=$(basename "$1"); b=${b%.*}; echo "${b%%-*}-${b##*.}"; }   # 04-l-epee-trop-forte.fr.mp4 : 04-fr
 image() { ffmpeg -v error -i "$1" -map 0:v -c copy -f md5 - </dev/null; }                      # l'empreinte des images seules
@@ -15,8 +18,8 @@ video() {   # $1 : la vidéo livrée. Si seul le son a changé, on garde les ima
 }
 vignette() { local o="$P/c/$(nom "$1").jpg"; [ -s "$o" ] && [ ! "$1" -nt "$o" ] || ffmpeg -v error -y -i "$1" -vf scale=540:960:flags=lanczos -q:v 3 "$o" </dev/null; }
 export -f nom image video vignette
-ls "$LIVREES"/couvertures/{en,fr}/*.jpg | xargs -P 3 -I{} bash -c 'vignette "$1"' _ {}
-ls "$LIVREES"/{en,fr}/*.mp4 | xargs -P 3 -I{} bash -c 'video "$1"' _ {}
+for n in $N; do ls "$LIVREES"/couvertures/{en,fr}/"$n"-*.jpg; done | xargs -P 3 -I{} bash -c 'vignette "$1"' _ {}
+for n in $N; do ls "$LIVREES"/{en,fr}/"$n"-*.mp4; done | xargs -P 3 -I{} bash -c 'video "$1"' _ {}
 # ce que la page nomme doit exister dans les deux langues
-for n in $(grep -oE "^  \['[0-9]{2}'" "$P/index.html" | grep -oE '[0-9]{2}'); do for l in en fr; do for f in "c/$n-$l.jpg" "v/$n-$l.mp4"; do [ -s "$P/$f" ] || { echo "MANQUE $f"; exit 1; }; done; done; done
+for n in $N; do for l in en fr; do for f in "c/$n-$l.jpg" "v/$n-$l.mp4"; do [ -s "$P/$f" ] || { echo "MANQUE $f"; exit 1; }; done; done; done
 echo "$P : $(ls "$P/v" | wc -l) vidéos, $(du -sm "$P" | cut -f1) Mo"

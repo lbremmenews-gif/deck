@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Les vidéos de Melchisedec</title>
-<meta name="claude:search" content="Galerie des onze vidéos verticales du jeu Melchisedec pour TikTok, YouTube Shorts et Instagram Reels. On touche une couverture pour regarder la vidéo, en français ou en anglais, dans l'ordre de publication proposé. Une grille de couvertures dessinées sur fond rouge et noir, comme le profil d'une page TikTok.">
+<meta name="claude:search" content="Galerie des vidéos verticales du jeu Melchisedec pour TikTok, YouTube Shorts et Instagram Reels. On touche une couverture pour regarder la vidéo, en français ou en anglais, dans l'ordre de publication proposé. Une grille de couvertures dessinées sur fond rouge et noir, comme le profil d'une page TikTok.">
 <style>
 @font-face{font-family:Titre;src:url(f/titre.ttf);font-display:swap}
 @font-face{font-family:Texte;src:url(f/texte.ttf);font-display:swap}
@@ -46,7 +46,7 @@ video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 <body>
 <header>
 <h1>Les vidéos de <b>Melchisedec</b></h1>
-<p>Onze vidéos, avec le nouveau mixage et l’appel à la liste de souhaits Steam à la fin. Touche une image pour regarder.</p>
+<p>Touche une image pour regarder. Le numéro est celui du fichier et des textes à copier.</p>
 <div class="langues" role="group" aria-label="Langue des vidéos">
 <button id="fr" aria-pressed="true">Français</button><button id="en" aria-pressed="false">English</button>
 </div>
@@ -59,33 +59,46 @@ video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 </dialog>
 <script>
 {
-// numéro de la vidéo, titre français, titre anglais, famille, durée en français et en anglais (secondes)
+// dans l'ordre des jours : numéro, titre français, titre anglais, famille, durée en français et en anglais (secondes)
 const V = [
+  ['14', 'Un chat dans mon jeu', 'I added ONE cat to my game…', 'mélange', 35, 32],
+  ['12', 'Le Paradis attaque mon jeu', 'HEAVEN is suing my game…', 'mélange', 35, 34],
   ['03', 'Le bouton rouge', 'He said my game looks like a box of pills', 'mélange', 43, 40],
-  ['10', 'Les vrais anges de la Bible', 'Biblically accurate angels, ranked by number of eyes', 'mélange', 51, 54],
   ['06', 'Ne cligne pas', 'It only moves when nobody is looking', 'jeu pur', 21, 21],
-  ['11', 'Tu es un cactus', 'Light on: you’re a cactus. Light off: RUN', 'mélange', 46, 47],
-  ['04', 'L’épée trop forte', 'The Toad said his sword was too small', 'mélange', 42, 39],
-  ['09', 'Tous les complots', 'I put every conspiracy theory in my game', 'mélange', 49, 51],
+  ['19', 'J’ai oublié le son', 'I forgot the SOUND…', 'mélange', 29, 29],
+  ['10', 'Les vrais anges de la Bible', 'Biblically accurate angels, ranked by number of eyes', 'mélange', 51, 54],
+  ['13', 'Mamie a cassé mon jeu', 'My GRANDMA broke my game…', 'mélange', 37, 38],
+  ['20', 'Un seul tricycle', '4 players. ONE tricycle.', 'mélange', 34, 34],
+  ['22', 'La tierlist des anges', 'I RANKED my game’s angels… they HEARD me', 'mélange', 33, 35],
   ['07', 'Qu’est-ce qui a changé ?', 'What changed? One of us is lying', 'jeu pur', 28, 27],
-  ['05', 'Quelqu’un sabote mon jeu', 'Someone is sabotaging my game', 'mélange', 44, 42],
-  ['01', 'Pas moi', 'Who betrayed us?', 'animation', 12, 12],
+  ['16', 'Parti chercher les pizzas', 'He went to get PIZZA. We put him on TRIAL.', 'mélange', 35, 34],
+  ['04', 'L’épée trop forte', 'The Toad said his sword was too small', 'mélange', 42, 39],
+  ['18', 'Mon boss était trop facile', 'My boss was TOO EASY…', 'mélange', 33, 35],
+  ['11', 'Tu es un cactus', 'Light on: you’re a cactus. Light off: RUN', 'mélange', 46, 47],
+  ['15', 'Pay to win', 'Your game is PAY TO WIN', 'mélange', 31, 32],
   ['08', 'Un seul tour', 'The boss had 4 HP left. Then the Toad moved his mouse', 'jeu pur', 28, 28],
+  ['09', 'Tous les complots', 'I put every conspiracy theory in my game', 'mélange', 49, 51],
+  ['21', 'Un feutre chacun', 'I gave my players ONE marker…', 'mélange', 33, 33],
+  ['05', 'Quelqu’un sabote mon jeu', 'Someone is sabotaging my game', 'mélange', 44, 42],
+  ['17', 'Personne ne sait dire le nom', 'NOBODY can say my game’s name…', 'mélange', 29, 30],
+  ['01', 'Pas moi', 'Who betrayed us?', 'animation', 12, 12],
   ['02', 'Trouve le traître', 'Find the traitor. 10 seconds, 3 clues', 'animation', 24, 24],
-];
-const TEXTES = 'https://claude.ai/artifact/MVgkGaymU8qZX5XugWeZke';
+].map((v, i) => ({ n: v[0], fr: v[1], en: v[2], famille: v[3], duree: { fr: v[4], en: v[5] }, jour: i + 1 }));
+const MONTRE = []; // page.sh y écrit les numéros demandés ; vide : toutes les vidéos
+const P = MONTRE.length ? V.filter(v => MONTRE.includes(v.n)) : V;
+const CASE = (lien, dedans, titre, petit) => `<li><a href="${lien}"><div class="textes">${dedans}</div><span>${titre}<small>${petit}</small></span></a></li>`;
+const FIN = CASE('https://claude.ai/artifact/MVgkGaymU8qZX5XugWeZke', 'Les textes à copier', 'Titres, légendes', 'et commentaires')
+  + (MONTRE.length ? CASE('https://claude.ai/artifact/5SMyXjUbQzki5dUJFrDGrq', 'Les onze premières', 'Les vidéos 01 à 11', 'sur leur page') : '');
 const $ = i => document.getElementById(i), grille = $('grille'), lecteur = $('lecteur'), film = $('film');
 let langue = 'fr', k = 0;
-const titre = v => langue === 'fr' ? v[1] : v[2];
 const dessine = () => {
   for (const l of ['fr', 'en']) $(l).setAttribute('aria-pressed', l === langue);
-  grille.innerHTML = V.map((v, i) => `<li><button data-i="${i}"><img src="c/${v[0]}-${langue}.jpg" alt="${v[1]}" width="540" height="720" ${i > 5 ? 'loading="lazy"' : ''}><span>Jour ${i + 1}<small>${v[3]}, ${v[langue === 'fr' ? 4 : 5]} s</small></span></button></li>`).join('')
-    + `<li><a href="${TEXTES}"><div class="textes">Les textes à copier</div><span>Titres, légendes<small>et commentaires</small></span></a></li>`;
+  grille.innerHTML = P.map((v, i) => `<li><button data-i="${i}"><img src="c/${v.n}-${langue}.jpg" alt="" width="540" height="720" ${i > 5 ? 'loading="lazy"' : ''}><span>${v.n}, ${v[langue]}<small>jour ${v.jour}, ${v.famille}, ${v.duree[langue]} s</small></span></button></li>`).join('') + FIN;
 };
 const joue = i => {
-  k = (i + V.length) % V.length; const v = V[k];
-  $('titre').textContent = titre(v); $('autre').textContent = langue === 'fr' ? 'En anglais' : 'En français';
-  film.poster = `c/${v[0]}-${langue}.jpg`; film.src = `v/${v[0]}-${langue}.mp4`;
+  k = (i + P.length) % P.length; const v = P[k];
+  $('titre').textContent = `${v.n}, ${v[langue]}`; $('autre').textContent = langue === 'fr' ? 'En anglais' : 'En français';
+  film.poster = `c/${v.n}-${langue}.jpg`; film.src = `v/${v.n}-${langue}.mp4`;
   if (!lecteur.open) lecteur.showModal();
   film.play().catch(() => {}); // refusé par le navigateur : les commandes restent là
 };
