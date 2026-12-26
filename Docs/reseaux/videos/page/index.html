@@ -46,7 +46,7 @@ video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 <body>
 <header>
 <h1>Les vidéos de <b>Melchisedec</b></h1>
-<p>Onze vidéos, dans l’ordre où je propose de les publier. Touche une image pour regarder.</p>
+<p>Onze vidéos, avec le nouveau mixage et l’appel à la liste de souhaits Steam à la fin. Touche une image pour regarder.</p>
 <div class="langues" role="group" aria-label="Langue des vidéos">
 <button id="fr" aria-pressed="true">Français</button><button id="en" aria-pressed="false">English</button>
 </div>
@@ -61,17 +61,17 @@ video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 {
 // numéro de la vidéo, titre français, titre anglais, famille, durée en français et en anglais (secondes)
 const V = [
-  ['03', 'Le bouton rouge', 'He said my game looks like a box of pills', 'mélange', 41, 38],
-  ['10', 'Les vrais anges de la Bible', 'Biblically accurate angels, ranked by number of eyes', 'mélange', 49, 52],
-  ['06', 'Ne cligne pas', 'It only moves when nobody is looking', 'jeu pur', 20, 20],
-  ['11', 'Tu es un cactus', 'Light on: you’re a cactus. Light off: RUN', 'mélange', 44, 45],
-  ['04', 'L’épée trop forte', 'The Toad said his sword was too small', 'mélange', 39, 36],
-  ['09', 'Tous les complots', 'I put every conspiracy theory in my game', 'mélange', 45, 48],
-  ['07', 'Qu’est-ce qui a changé ?', 'What changed? One of us is lying', 'jeu pur', 26, 26],
-  ['05', 'Quelqu’un sabote mon jeu', 'Someone is sabotaging my game', 'mélange', 41, 39],
-  ['01', 'Pas moi', 'Who betrayed us?', 'animation', 11, 11],
-  ['08', 'Un seul tour', 'The boss had 4 HP left. Then the Toad moved his mouse', 'jeu pur', 27, 27],
-  ['02', 'Trouve le traître', 'Find the traitor. 10 seconds, 3 clues', 'animation', 23, 23],
+  ['03', 'Le bouton rouge', 'He said my game looks like a box of pills', 'mélange', 43, 40],
+  ['10', 'Les vrais anges de la Bible', 'Biblically accurate angels, ranked by number of eyes', 'mélange', 51, 54],
+  ['06', 'Ne cligne pas', 'It only moves when nobody is looking', 'jeu pur', 21, 21],
+  ['11', 'Tu es un cactus', 'Light on: you’re a cactus. Light off: RUN', 'mélange', 46, 47],
+  ['04', 'L’épée trop forte', 'The Toad said his sword was too small', 'mélange', 42, 39],
+  ['09', 'Tous les complots', 'I put every conspiracy theory in my game', 'mélange', 49, 51],
+  ['07', 'Qu’est-ce qui a changé ?', 'What changed? One of us is lying', 'jeu pur', 28, 27],
+  ['05', 'Quelqu’un sabote mon jeu', 'Someone is sabotaging my game', 'mélange', 44, 42],
+  ['01', 'Pas moi', 'Who betrayed us?', 'animation', 12, 12],
+  ['08', 'Un seul tour', 'The boss had 4 HP left. Then the Toad moved his mouse', 'jeu pur', 28, 28],
+  ['02', 'Trouve le traître', 'Find the traitor. 10 seconds, 3 clues', 'animation', 24, 24],
 ];
 const TEXTES = 'https://claude.ai/artifact/MVgkGaymU8qZX5XugWeZke';
 const $ = i => document.getElementById(i), grille = $('grille'), lecteur = $('lecteur'), film = $('film');

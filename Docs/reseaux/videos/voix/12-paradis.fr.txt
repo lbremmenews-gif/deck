@@ -1,0 +1,20 @@
+offense|s13|0.02|1.95|lecteur|1.0|0||0.02 VOTRE JEU|0.64 OFFENSE|1.18 *LES ANGES.*
+supprime|s13|2.27|3.15|lecteur|1.0|1||2.27 _SUPPRIMEZ-LE._
+proces|s13|3.27|6.02|hibou|1.06|0||3.27 ATTENDS…|4.39 _LE PARADIS_|4.84 M’ATTAQUE|5.16 *EN JUSTICE ?!*
+carte|s13|6.29|7.45|hibou|1.08|0||6.29 C’EST UN JEU|6.94 DE *CARTES !*
+quatre|s13|7.68|10.46|hibou|1.08|0||7.68 QUATRE AMIS|8.20 CONTRE *LE PARADIS,*|9.74 ET _UN TRAÎTRE !_
+quoi|s13|10.80|11.82|hibou|1.06|0||10.80 QU’EST-CE QUI|11.12 VOUS *DÉRANGE ?*
+yeux|s13|12.00|12.71|lecteur|1.0|0||12.00 _LES YEUX._
+fair|s13|12.91|13.46|hibou|1.0|0||12.91 …PAS FAUX.
+lunettes|s13|13.80|15.63|hibou|1.06|0||13.80 ALORS JE LEUR AI MIS|14.94 *DES LUNETTES.*
+pire|s13|15.78|16.31|lecteur|1.0|0||15.78 _PIRE._
+censure|s13|16.61|18.40|hibou|1.06|0||16.61 ALORS JE LES AI|17.76 *CENSURÉS !*
+bien|s13|18.58|19.65|lecteur|1.0|1||18.58 _BIEN PIRE._
+avocat|s13|19.87|21.34|hibou|1.04|2||19.87 ALORS J’AI PRIS|20.60 *UN AVOCAT.*
+avant|s13|21.61|22.97|diable|1.0|0||21.61 J’AI TRAVAILLÉ|22.32 *CHEZ EUX.*
+cour|s13|23.26|24.39|lecteur|1.0|0||23.26 LA COUR DÉCLARE…
+crapaud|s13|24.72|25.56|lecteur|1.0|0||24.72 *LE CRAPAUD…*
+coupable|s13|25.88|26.61|lecteur|1.0|1||25.88 _COUPABLE._
+regarde|s13|26.73|28.38|crapaud|1.04|0||26.73 MAIS MOI,|27.51 JE *REGARDE !*
+wish|s13|28.62|31.29|lecteur|1.04|0||28.62 NE METTEZ _PAS_|29.22 CE JEU DANS|29.80 VOTRE WISHLIST STEAM.
+vu|s13|31.60|32.54|lecteur|1.0|2||31.60 _ON VOUS A VU._

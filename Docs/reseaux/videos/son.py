@@ -6,7 +6,7 @@
 
 La palette (chocs, tampons, voix des héros…) est celle du trailer : TRAILER/son/mixe.py. « jeu:nom » : un bruitage du jeu.
 Les musiques : « mus:b.wav » (MUSIQUE, ~/film/mus) ou « jeu:mini_bois » (Resources/Audio/Musique du jeu).
-Niveau de sortie : -14 LUFS, crête vraie sous -1,5 dBTP, ce que TikTok, Reels et Shorts attendent."""
+Niveaux, depuis l'avis de Loïc du 26 décembre (« le son est trop fort non ? ») : -16 LUFS en tout au lieu de -14, crête vraie sous -2 dBTP ; toutes les répliques à la même hauteur (voix.py), la musique 9 dB dessous, et rien qui saute aux oreilles (niveleur)."""
 import os, sys, json, subprocess, tempfile
 ICI = os.path.dirname(os.path.abspath(__file__)); TRAILER = os.environ['TRAILER']; UNITY = os.environ['UNITY']; os.environ.setdefault('DEPOT', os.path.abspath(UNITY + '/../../..')); sys.path.insert(0, TRAILER + '/son')
 import numpy as np, soundfile as sf, mixe as M
@@ -14,6 +14,7 @@ from scipy import signal
 from scipy.ndimage import minimum_filter1d, maximum_filter1d, uniform_filter1d
 SR = M.SR; MUS = os.path.expanduser(os.environ.get('MUSIQUE') or '~/film/mus'); PRISES = os.path.expanduser(os.environ.get('PRISES') or '~/film/v'); VOIX = os.path.expanduser(os.environ.get('VOIX') or '~/film/voix'); SORTIE = os.environ.get('SORTIE') or os.path.join(tempfile.gettempdir(), 'videos')
 s = lambda f: f / 60.0
+SONIE, SONIE_BRUITS, PLAFOND = -16.0, -18.0, -2.0      # tout ensemble ; les bruitages seuls, quand on posera un son de TikTok dessus ; la crête, en dBTP
 
 def lit(nom):
     """Une musique, en 48 kHz stéréo."""
@@ -33,12 +34,12 @@ def musique(segments, n, baisses, voix=None):
         o = o[0] if o else {}; x = cache.setdefault(f, lit(f)); i, j = M.ech(s(a)), min(n, M.ech(s(b))); k = M.ech(src); L = j - i; v = o.get('vite', 1.0); z = np.array(x[k:k + L]) if v == 1 else M.deforme(x[k:k + int(L * v) + 8], np.full(L, v))
         if len(z) < L: z = np.concatenate([z] + [x] * (1 + (L - len(z)) // len(x)))[:L]
         if o.get('couleur'): z = couleur(z, o['couleur'])
-        z *= M.db(-17.5 + g - M.sonie_integree(z)) if L > SR // 2 else M.db(g)
+        z *= M.db(-18.5 + g - M.sonie_integree(z)) if L > SR // 2 else M.db(g)
         if o.get('arret'): q = min(L, M.ech(s(o['arret']))); p0 = L - q; u = np.arange(q) / q; v = np.array(z[p0:]); w = M.deforme(np.concatenate([v, np.zeros((8, 2))]), np.maximum(0.02, (1 - u) ** 1.3)); z[p0:] = 0; m = min(q, len(w)); z[p0:p0 + m] = w[:m] * (1 - u[:m] ** 3)[:, None]
         p, q = max(2, M.ech(max(e, 0.004))), max(2, M.ech(max(r, 0.004))); z[:p] *= (0.5 - 0.5 * np.cos(np.pi * np.arange(p) / p))[:, None]; z[-q:] *= (0.5 + 0.5 * np.cos(np.pi * np.arange(q) / q))[:, None]; y[i:j] += z
     red = np.zeros(n); suite = np.exp(-np.arange(M.ech(0.9)) / SR / 0.16)
     for k, x in baisses: a0 = M.ech(0.03); fo = np.concatenate([np.linspace(0, 1, a0), np.ones(M.ech(0.05)), suite]) * x; i = max(0, k - a0); j = min(n, k - a0 + len(fo)); red[i:j] = np.maximum(red[i:j], fo[i - (k - a0):j - (k - a0)])
-    if voix is not None: red = np.maximum(red, 7.5 * dessous(voix))
+    if voix is not None: red = np.maximum(red, 9.0 * dessous(voix))
     return y * M.db(-red)[:, None]
 
 def dessous(v):
@@ -82,7 +83,21 @@ def bruitages(sons, n):
     for envoi, salle in ((ep, petite), (es, grande)): sec += signal.oaconvolve(envoi, salle, axes=0)[:n]
     return M.ph(sec, 30, 2), baisses
 
-def courbe_limite(y, plafond=-1.6):
+def niveleur(x, seuil, rapport, relache=0.22):
+    """Retient ce qui dépasse : au-dessus de « seuil » (sonie sur 100 ms, en LUFS), un son ne monte plus que d'un « rapport »-ième. Il voit venir les coups 20 ms à l'avance et relâche doucement."""
+    P = 240; p = (M.pondere(x) ** 2).sum(1); m = len(p) // P; L = -0.691 + 10 * np.log10(uniform_filter1d(p[:m * P].reshape(m, P).mean(1), 20) + 1e-12); e = maximum_filter1d(np.maximum(0, L - seuil) * (1 - 1 / rapport), 9); r = np.empty(m); z = 0.0; k = np.exp(-P / SR / relache)
+    for i in range(m): z = max(e[i], z * k); r[i] = z
+    return x * M.db(-np.interp(np.arange(len(x)), np.arange(m) * P + P / 2, uniform_filter1d(r, 5)))[:, None]
+
+def degage(couches, dit, marge=9.0, au_plus=12.0):
+    """Fait de la place aux mots : là où quelqu'un parle, le milieu du spectre (250 à 5000 Hz) de la musique et des bruits passe à « marge » dB au moins sous la voix. Le grave d'un choc et le brillant d'un tintement ne bougent pas."""
+    P = 480; bp = signal.butter(3, (300, 4000), 'band', fs=SR, output='sos'); m = len(dit) // P; e = lambda x, f: uniform_filter1d((signal.sosfilt(bp, x.mean(1))[:m * P].reshape(m, P) ** 2).mean(1), f)
+    v = 10 * np.log10(maximum_filter1d(e(dit, 12), 25) + 1e-9); b = 10 * np.log10(maximum_filter1d(e(sum(couches), 5), 5) + 1e-9); parle = maximum_filter1d((10 * np.log10(e(dit, 3) + 1e-9) > -46).astype(float), 13)
+    r = uniform_filter1d(maximum_filter1d(np.clip(marge - (v - b), 0, au_plus) * parle, 9), 9); g = M.db(-np.interp(np.arange(len(dit)), np.arange(m) * P + P / 2, r))[:, None]; lo, hi = signal.butter(2, 250, 'low', fs=SR, output='sos'), signal.butter(2, 5000, 'high', fs=SR, output='sos'); out = []
+    for x in couches: a, z = signal.sosfiltfilt(lo, x, axis=0), signal.sosfiltfilt(hi, x, axis=0); out.append(a + z + (x - a - z) * g)
+    return out
+
+def courbe_limite(y, plafond=PLAFOND):
     """Un limiteur qui voit venir les crêtes, entre échantillons compris."""
     P = 16; m = len(y) // P; pk = np.zeros(m)
     for i in range(0, m, 40000): a = max(0, i * P - 64); z = np.abs(signal.resample_poly(y[a:(i + 40000) * P + 64], 4, 1, axis=0)).max(1); z = z[(i * P - a) * 4:]; r = min(40000, m - i); z = z[:r * P * 4]; pk[i:i + r] = z.reshape(-1, P * 4).max(1) if len(z) == r * P * 4 else np.pad(z, (0, r * P * 4 - len(z))).reshape(-1, P * 4).max(1)
@@ -90,20 +105,33 @@ def courbe_limite(y, plafond=-1.6):
     for i in range(m): z = min(g[i], 1 - (1 - z) * a); r[i] = z
     r = uniform_filter1d(r, w); return np.interp(np.arange(len(y)), np.arange(m) * P + P / 2, r)
 
-def maitre(couches, cible=-14.0):
+def maitre(couches, cible=SONIE):
     y = sum(couches); g = cible - M.sonie_integree(y)
     for _ in range(4): c = courbe_limite(y * M.db(g)); g += cible - M.sonie_integree(y * (M.db(g) * c)[:, None])
     c = courbe_limite(y * M.db(g)) * M.db(g); return [x * c[:, None] for x in couches], g
 
+def moments(x, fen=0.4, pas=0.05):
+    """La sonie sur 400 ms, toutes les 50 ms."""
+    c = np.concatenate([[0], np.cumsum((M.pondere(x) ** 2).sum(1))]); w = int(fen * SR); i = np.arange(0, max(1, len(x) - w), int(pas * SR)); return -0.691 + 10 * np.log10((c[i + w] - c[i]) / w + 1e-12)
+
+def bilan(mus, bru, dit):
+    """Ce que l'oreille reçoit : le moment le plus fort, et la musique et les bruits sous les voix."""
+    t = moments(mus + bru + (0 if dit is None else dit)); a = f'le plus fort {t.max():.1f} LUFS à {0.05 * t.argmax():.1f} s, 95 % du temps sous {np.percentile(t, 95):.1f}'
+    if dit is None: return a
+    v = moments(dit); on = v > v.max() - 9; moy = lambda x: 10 * np.log10((10 ** (moments(x)[on] / 10)).mean() + 1e-9); return a + f' ; voix {moy(dit):.1f}, au plus {v.max():.1f} ; dessous : musique {moy(mus):.1f}, bruits {moy(bru):.1f} ; sans voix {np.percentile(t[v < -45], 90) if (v < -45).any() else 0:.1f}'
+
 def main(film, langue):
     env = dict(os.environ, LANGUE=langue); q = json.loads(subprocess.run(['node', ICI + '/atelier.js', 'sons', film], capture_output=True, text=True, check=True, env=env).stdout); n = M.ech(s(q['images'])); bru, baisses = bruitages(q['sons'] + du_jeu(q['jeu']), n); dit = voix(q['voix'], n, langue) if q.get('voix') else None; mus = musique(q['musique'], n, baisses, dit); os.makedirs(SORTIE, exist_ok=True)
-    fin = M.ech(0.02); bord = np.ones(n); bord[-fin:] = np.linspace(1, 0, fin); bru *= bord[:, None]; mus *= bord[:, None]
-    if dit is not None: d = dessous(dit); bru *= M.db(-(3.0 if q.get('raconte', True) else 3.0 * d) - 2.5 * d)[:, None]      # sous une voix, les bruits aussi se poussent un peu (dans un film raconté, ils restent un cran plus bas tout du long)
+    fin = M.ech(0.02); bord = np.ones(n); bord[-fin:] = np.linspace(1, 0, fin); bru *= bord[:, None]; mus *= bord[:, None]; raconte = dit is not None and q.get('raconte', True)
+    if raconte: bru = niveleur(bru * M.db(-3.0), -17.0, 3)      # un film raconté : les voix mènent, les bruits restent un cran plus bas tout du long
+    else:                                                      # du jeu ou de l'animation sans récit : la musique et les bruits font la hauteur, sans que les coups dépassent
+        for _ in range(2): g = M.db(SONIE - M.sonie_integree(mus + bru)); mus, bru = niveleur(mus * g, -14.0, 3), niveleur(bru * g, -14.5, 4)
+    if dit is not None: d = dessous(dit); bru = bru * M.db(-(2.5 if raconte else 6.0) * d)[:, None]; mus = mus if raconte else mus * M.db(-3.0 * d)[:, None]; dit = niveleur(dit, -14.5, 3); mus, bru = degage([mus, bru], dit)      # sous une voix, tout se pousse un peu, et le milieu du spectre se dégage
     dits = [dit] if dit is not None else []
     if dit is not None:      # ce qu'on comprend : la voix contre le reste, entre 300 et 4000 Hz, réplique par réplique. Sous 6 dB, on commence à tendre l'oreille
         bp = signal.butter(3, (300, 4000), 'band', fs=SR, output='sos'); a, r = signal.sosfilt(bp, dit.mean(1)), signal.sosfilt(bp, (mus + bru).mean(1)); eff = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); R = []
         for short, nom, f, g in q['voix']: k = M.ech(s(f)); m = min(n, k + sf.info(f'{VOIX}/{short}.{langue}/{nom}.wav').frames); R.append((eff(a[k:m]) - eff(r[k:m]), nom))
         print('clarté : ' + '  '.join(f'{nom} {d:.0f}' for d, nom in sorted(R)[:int(os.environ.get("CLARTE") or 9)]) + f'  (médiane {np.median([d for d, _ in R]):.0f} dB)')
     for nom, couches in ((film + '.' + langue + '.wav', [mus, bru] + dits), (film + '.' + langue + '.bruitages.wav', [bru] + dits)):
-        z, g = maitre(couches, -14.0 if len(couches) > 1 else -17.0); y = sum(z); sf.write(os.path.join(SORTIE, nom), y, SR, subtype='PCM_24'); print(f'{nom} : {len(y) / SR:.2f} s, {M.sonie_integree(y):.1f} LUFS, crête {20 * np.log10(M.pic_vrai(y)):.1f} dBTP, gain {g:+.1f} dB')
+        z, g = maitre(couches, SONIE if len(couches) > 1 else SONIE_BRUITS); y = sum(z); sf.write(os.path.join(SORTIE, nom), y, SR, subtype='PCM_24'); print(f'{nom} : {len(y) / SR:.2f} s, {M.sonie_integree(y):.1f} LUFS, crête {20 * np.log10(M.pic_vrai(y)):.1f} dBTP, gain {g:+.1f} dB' + (' ; ' + bilan(z[0], z[1], z[2] if len(z) > 2 else None) if couches[0] is mus else ''))
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2])

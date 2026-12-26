@@ -1,0 +1,20 @@
+offense|s9|0.02|2.24|lecteur|1.0|0||0.02 YOUR GAME|0.64 OFFENDS|1.26 *THE ANGELS.*
+supprime|s9|2.51|3.24|lecteur|1.0|1||2.51 _DELETE IT._
+proces|s9|3.46|6.12|hibou|1.06|0||3.46 DID I JUST|3.92 GET *SUED…*|5.15 BY _HEAVEN?!_
+carte|s9|6.47|7.61|hibou|1.08|0||6.47 IT’S A|6.74 *CARD GAME!*
+quatre|s9|7.87|10.50|hibou|1.08|0||7.87 FOUR FRIENDS|8.36 FIGHT *HEAVEN,*|9.12 AND ONE’S|9.82 _A TRAITOR!_
+quoi|s9|10.75|11.81|hibou|1.06|0||10.75 WHAT’S SO|11.12 *OFFENSIVE?*
+yeux|s9|12.09|13.04|lecteur|1.0|0||12.09 _THE EYES._
+fair|s9|13.32|13.83|hibou|1.0|0||13.32 …FAIR.
+lunettes|s9|14.15|15.96|hibou|1.06|0||14.15 SO I GAVE THEM|15.08 *SUNGLASSES.*
+pire|s9|16.09|16.84|lecteur|1.0|0||16.09 _WORSE._
+censure|s9|17.01|18.54|hibou|1.06|0||17.01 SO I|17.72 *CENSORED* THEM!
+bien|s9|18.74|19.87|lecteur|1.0|1||18.74 _MUCH WORSE._
+avocat|s9|20.17|21.52|hibou|1.04|2||20.17 SO I GOT|20.74 *A LAWYER.*
+avant|s9|21.76|23.16|diable|1.0|0||21.76 I USED TO|22.36 *WORK THERE.*
+cour|s9|23.42|24.34|lecteur|1.0|0||23.42 WE FIND…
+crapaud|s9|24.58|25.44|lecteur|1.0|0||24.58 *THE TOAD…*
+coupable|s9|25.72|26.37|lecteur|1.0|1||25.72 _GUILTY._
+regarde|s9|26.68|27.84|crapaud|1.04|0||26.68 I’M JUST|27.08 *WATCHING!*
+wish|s9|28.22|30.86|lecteur|1.04|0||28.22 DO _NOT_|28.78 WISHLIST THIS GAME|30.06 ON STEAM.
+vu|s9|31.08|32.20|lecteur|1.0|2||31.08 _WE SAW THAT._

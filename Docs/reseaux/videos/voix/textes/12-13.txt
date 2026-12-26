@@ -1,0 +1,39 @@
+# film|id|voix|vitesse|dB|effet|sous-titres anglais (séparés par /)|sous-titres français
+paradis|offense|lecteur|1.0|0||YOUR GAME/OFFENDS/*THE ANGELS.*|VOTRE JEU/OFFENSE/*LES ANGES.*
+paradis|supprime|lecteur|1.0|1||_DELETE IT._|_SUPPRIMEZ-LE._
+paradis|proces|hibou|1.06|0||DID I JUST/GET *SUED…*/BY _HEAVEN?!_|ATTENDS…/_LE PARADIS_/M’ATTAQUE/*EN JUSTICE ?!*
+paradis|carte|hibou|1.08|0||IT’S A/*CARD GAME!*|C’EST UN JEU/DE *CARTES !*
+paradis|quatre|hibou|1.08|0||FOUR FRIENDS/FIGHT *HEAVEN,*/AND ONE’S/_A TRAITOR!_|QUATRE AMIS/CONTRE *LE PARADIS,*/ET _UN TRAÎTRE !_
+paradis|quoi|hibou|1.06|0||WHAT’S SO/*OFFENSIVE?*|QU’EST-CE QUI/VOUS *DÉRANGE ?*
+paradis|yeux|lecteur|1.0|0||_THE EYES._|_LES YEUX._
+paradis|fair|hibou|1.0|0||…FAIR.|…PAS FAUX.
+paradis|lunettes|hibou|1.06|0||SO I GAVE THEM/*SUNGLASSES.*|ALORS JE LEUR AI MIS/*DES LUNETTES.*
+paradis|pire|lecteur|1.0|0||_WORSE._|_PIRE._
+paradis|censure|hibou|1.06|0||SO I/*CENSORED* THEM!|ALORS JE LES AI/*CENSURÉS !*
+paradis|bien|lecteur|1.0|1||_MUCH WORSE._|_BIEN PIRE._
+paradis|avocat|hibou|1.04|2||SO I GOT/*A LAWYER.*|ALORS J’AI PRIS/*UN AVOCAT.*
+paradis|avant|diable|1.0|0||I USED TO/*WORK THERE.*|J’AI TRAVAILLÉ/*CHEZ EUX.*
+paradis|cour|lecteur|1.0|0||WE FIND…|LA COUR DÉCLARE…
+paradis|crapaud|lecteur|1.0|0||*THE TOAD…*|*LE CRAPAUD…*
+paradis|coupable|lecteur|1.0|1||_GUILTY._|_COUPABLE._
+paradis|regarde|crapaud|1.04|0||I’M JUST/*WATCHING!*|MAIS MOI,/JE *REGARDE !*
+paradis|wish|lecteur|1.04|0||DO _NOT_/WISHLIST THIS GAME/ON STEAM.|NE METTEZ _PAS_/CE JEU DANS/VOTRE WISHLIST STEAM.
+paradis|vu|lecteur|1.0|2||_WE SAW THAT._|_ON VOUS A VU._
+mamie|facile|mamie|1.06|0||YOUR LITTLE GAME/IS *TOO EASY,*/DEAR.|IL EST/*UN PEU FACILE,*/TON PETIT JEU,/MON CHÉRI.
+mamie|mamie|hibou|1.04|0||*GRANDMA?!*|*MAMIE ?!*
+mamie|gagne|hibou|1.04|0||YOU *WON?!*|T’AS *GAGNÉ ?!*
+mamie|trois|mamie|1.0|0||*THREE TIMES.*|*TROIS FOIS.*
+mamie|impossible|hibou|1.06|0||*IMPOSSIBLE!*|*IMPOSSIBLE !*
+mamie|regle|hibou|1.08|0||FOUR PLAYERS,/ONE SECRET _TRAITOR._/NOBODY WINS/*THREE TIMES!*|QUATRE JOUEURS,/_UN TRAÎTRE_ SECRET./PERSONNE NE GAGNE/*TROIS FOIS !*
+mamie|un|hibou|1.08|0||*GAME ONE.*|*PREMIÈRE PARTIE.*
+mamie|biscuit|hibou|1.08|0||SHE GIVES EVERYONE/*A COOKIE.*|ELLE OFFRE/*UN BISCUIT*/À TOUT LE MONDE.
+mamie|pas|crapaud|1.06|0||IT CAN’T BE HER./SHE MADE *COOKIES.*|ÇA PEUT PAS/ÊTRE ELLE./ELLE A FAIT/*DES BISCUITS.*
+mamie|deux|hibou|1.08|0||*GAME TWO.*|*DEUXIÈME PARTIE.*
+mamie|juge|hibou|1.06|0||WE PUT HER/*ON TRIAL.*|ON LA *JUGE.*
+mamie|vie|mamie|1.08|0||IT’S ALL RIGHT./I’VE HAD/A LONG LIFE.|C’EST PAS GRAVE,/MES PETITS./J’AI BIEN VÉCU.
+mamie|lache|crapaud|1.0|0||*LET HER GO!*|*RELÂCHEZ-LA !*
+mamie|trois3|hibou|1.08|0||*GAME THREE.*|*TROISIÈME PARTIE.*
+mamie|elle|hibou|1.04|1||IT’S _HER!_/IT WAS/*ALWAYS* HER!|C’EST _ELLE !_/DEPUIS LE *DÉBUT !*
+mamie|laisse|crapaud|1.04|0||YOU LEAVE/*GRANDMA* ALONE!|TU LAISSES/*MAMIE* TRANQUILLE !
+mamie|wish|mamie|1.04|0||WISHLIST IT/ON STEAM, DEAR.|METS-LE DANS/TA WISHLIST STEAM,/MON CHÉRI.
+mamie|dessert|mamie|1.0|0||OR _NO DESSERT._|SINON,/_PAS DE DESSERT._
