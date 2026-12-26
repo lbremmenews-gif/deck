@@ -2467,6 +2467,7 @@ namespace Deck.UI
                 for (float w = 0f; w < 70f && game.LiveNow != null && !game.LiveNow.Over; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                 yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_" + id + "_derniere_image.png", false);
                 yield return new WaitForSecondsRealtime(1.0f); yield return Shot("../mini-jeux/unity_" + id + "_fin.png", false);
+                if (id == "pape") { yield return new WaitForSecondsRealtime(0.8f); yield return Shot("../mini-jeux/unity_pape_balcon.png", false); }   // la dernière photo s'en va : le Pape tire la langue, ou les chaises volent
                 if (id == "borgne") { yield return new WaitForSecondsRealtime(1.7f); yield return Shot("../mini-jeux/unity_borgne_pancarte.png", false); }   // la salle du trésor, et ce qui est écrit
                 if (id == "sacre") { yield return new WaitForSecondsRealtime(1.5f); yield return Shot("../mini-jeux/unity_sacre_couronne.png", false); }   // la couronne est posée, et quelqu'un remue dans l'ours
                 if (id == "manon") for (int i = 0; i < 5; i++) { yield return new WaitForSecondsRealtime(0.55f); yield return Shot("../mini-jeux/unity_manon_tempete_" + i + ".png", false); }   // la goutte, « C'était la tempête. », l'enseigne qui s'emballe, et W

@@ -174,6 +174,7 @@ e2cff12bfb58fb2a6bfdbe6e3b75529c	Decors/mini_cassette_fond_6	Unity/Assets/_Proje
 c1f445db4ea5a638eeb8bb8b5b6743c1	Decors/mini_pape	Unity/Assets/_Project/Resources/Decors/mini_pape.jpg
 c685879d81bd589d5aad0ee977516dbd	Decors/mini_pape_antenne_0	Unity/Assets/_Project/Resources/Decors/mini_pape_antenne_0.jpg
 c3787077b47b4aa16e71a70691c96499	Decors/mini_pape_antenne_1	Unity/Assets/_Project/Resources/Decors/mini_pape_antenne_1.jpg
+092d3598fb2f35fddd9fe980eae1adfa	Decors/mini_pape_antenne_2	Unity/Assets/_Project/Resources/Decors/mini_pape_antenne_2.jpg
 fb70ea4c581a28f0c69ea8c88e509eda	Decors/mini_radio	Unity/Assets/_Project/Resources/Decors/mini_radio.jpg
 e424930d976d80de63ff6143aee15097	Decors/mini_radio_ouverte	Unity/Assets/_Project/Resources/Decors/mini_radio_ouverte.jpg
 0db297cd9292b90aac7c1459d5a393aa	Decors/mini_statue	Unity/Assets/_Project/Resources/Decors/mini_statue.jpg
@@ -276,8 +277,6 @@ f9cdb60d3b0c6459161f9322f75fc4ce	Ui/mini_chambre_double_rat	Unity/Assets/_Projec
 a2555c737f96bc9e01070ad58d2eba95	Ui/mini_mandela_livres_0	Unity/Assets/_Project/Resources/Ui/mini_mandela_livres_0.png
 c5a160761298cee712e3c87c3f25cab4	Ui/mini_mandela_livres_1	Unity/Assets/_Project/Resources/Ui/mini_mandela_livres_1.png
 a3ccd11aa18574649d3f482f971d6c48	Ui/mini_ouija_planche	Unity/Assets/_Project/Resources/Ui/mini_ouija_planche.png
-f4e11dbd7594f39198d8ff10a32ccc40	Ui/mini_pape_bouton_0	Unity/Assets/_Project/Resources/Ui/mini_pape_bouton_0.png
-be38490ef26d03344d5d7fd399a4d2c1	Ui/mini_pape_bouton_1	Unity/Assets/_Project/Resources/Ui/mini_pape_bouton_1.png
 3fa9039a74b84b5afc115487dd5c1372	Ui/mini_sacre_danseur_chien	Unity/Assets/_Project/Resources/Ui/mini_sacre_danseur_chien.png
 4ae009f887d585cdefcbdac4688869bf	Ui/mini_sacre_danseur_crapaud	Unity/Assets/_Project/Resources/Ui/mini_sacre_danseur_crapaud.png
 3007209616ca8a8d7ceaf3daa03c43b6	Ui/mini_sacre_danseur_hibou	Unity/Assets/_Project/Resources/Ui/mini_sacre_danseur_hibou.png

@@ -154,6 +154,8 @@ namespace Deck.Rules.Flow
         public static int Sleepy = 6, Jumpy = 8, Trust0 = 94, Trust1 = 66, Trust2 = 30, BadOwn = 35, BadDecoy = 45, BadFollow = 45;
 
         public override float Length => Seconds;
+        /// Gagné : le Pape sort au balcon, et il faut le temps de voir ça.
+        protected override float EndTime => Proofs >= NeedWin ? 4.2f : EndSeconds;
         private int[] _cam = new int[0], _what = new int[0], _last = new int[0], _count = new int[0], _wrong = new int[0];
         private float[] _from = new float[0], _until = new float[0], _decoy = new float[0];
         private bool[] _hit = new bool[0], _with = new bool[0];
