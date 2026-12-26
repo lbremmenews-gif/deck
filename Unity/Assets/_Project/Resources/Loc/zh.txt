@@ -7544,11 +7544,23 @@ n'a rien entendu venir : il ne fait rien ce tour	没听见你们到来：这回�
 Le tricycle de l'hôtel	酒店的三轮车
 Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	下一场战斗，天使听不见你们到来：它们跳过第一回合。
 Le Trésor du Borgne	独眼龙的宝藏
-Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.	你的地图碎片是反着拿的：只有别人看得见。只有一块能接上被切开的图案：喊拿着它的人出那一块。每错一次，地上就塌掉一块石板。
-Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.	点击自己的一块碎片，把它打出去。右键点朋友的碎片：喊朋友出那一块。
-Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu.	你连自己的也看得见。喊那块长得像的：大家会以为你看错了。
+Trouvez l'autre moitié du dessin : l'un de vous l'a en main.	找出图画的另一半：它就在你们某个人手里。
+Elle est chez un ami : clique-la pour la lui montrer. On te montre une des tiennes : clique-la, si tu le crois.	在朋友手里：点它，指给他看。有人指着你的一张：相信的话，就点它。
+Toi, tu vois aussi les tiennes. Montre une moitié qui ressemble : tu diras que tu as mal vu.	你也看得见自己的。指一张相似的一半：就说是看错了。
 La case du Trésor, et {0} pièces chacun.	宝藏的格子，外加每人{0}枚金币。
-JOUE LE {0} !	出{0}号！
+Seuls les autres les voient.	只有别人看得见。
+Attends qu'on te montre laquelle.	等别人指给你看。
+Elle est chez toi ! Demande laquelle.	就在你手里！问问是哪张。
+Toi, tu les vois. Chut !	你看得见。别出声！
+{0} TE LA MONTRE !	{0}指着这张！
+ILS TE LA MONTRENT !	他们都指着这张！
+ILS NE SONT PAS D'ACCORD !	他们说的不一样！
+TU LE CROIS ? CLIQUE-LA !	你相信吗？点它！
+TU LES CROIS ? CLIQUE-LA !	你相信他们吗？点它！
+QUI CROIS-TU ? CLIQUE !	你相信谁？点击！
+C'EST {0} ! C'EST {1} !	是{0}！是{1}！
+C'EST {0} ET {1} !	是{0}和{1}！
+C'EST VOUS TOUS ! TOUS !	是你们大家！大家！
 FAUSSE NOTE !	弹错了！
 Merci ! Mais le trésor est sur une autre case.	谢谢！但是宝藏在另一个格子里。
 LA PORTE EST OUVERTE	门开了
@@ -7564,22 +7576,21 @@ Sous la pancarte, chacun ramasse {0} pièces.	牌子下面，每人捡到{0}枚�
 Vous connaissiez déjà la croix. Chacun ramasse {0} pièces en partant.	你们早就知道那个叉了。离开时，每人捡到{0}枚金币。
 Le sol s'est écroulé avant la fin : chacun perd {0} PV.	地图还没拼完，地面就塌光了：每人失去{0}点生命。
 La marée est montée avant la fin : chacun perd {0} PV.	地图还没拼完，潮水就涨上来了：每人失去{0}点生命。
-{0} fois, un mauvais morceau a été joué parce qu'on l'avait crié.	有{0}次，出错的碎片是有人喊着要出的。
 C'était écrit sur la pancarte.	牌子上写着呢。
 Il manque des morceaux, mais on devine.	少了几块，但还猜得出来。
 Là-bas	到了那里
 +{0} PV chacun	每人+{0}点生命
 Une carte améliorée chacun, et une relique pour la table.	每人一张已升级的牌，全桌一件遗物。
 Le Borgne ne les a pas vues tomber.	独眼龙没看见它们掉下来。
-Aucun morceau posé	一块也没拼上
-{0} morceaux posés sur {1}	拼上了{1}块里的{0}块
-{0} morceau posé sur {1}	拼上了{1}块里的{0}块
+Aucun dessin recollé	一幅也没拼好
+{0} dessins recollés sur {1}	拼好{0}幅，共{1}幅
+{0} dessin recollé sur {1}	拼好{0}幅，共{1}幅
 Le reste est au fond de l'eau.	剩下的都沉到水底了。
 Il n'y avait plus de sol.	已经没有地面了。
 Il fallait savoir nager.	得会游泳才行。
-Les cris	喊声
-{0} mauvais conseils	{0}个坏主意
-Le perroquet n'y est pour rien.	跟那只鸟没有关系。
+Le perroquet a tout vu	那只鸟全看见了
+Une mauvaise moitié montrée.	指错了一张。
+{0} mauvaises moitiés montrées.	指错了{0}张。
 Midsommeil	仲夏夜好眠
 Sautez quand la guirlande passe : le dernier debout porte la couronne.	花环扫过时就跳：最后还站着的人戴上王冠。
 Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	点击跳跃。右键点一个跳舞的人：他不想跳也得跳。

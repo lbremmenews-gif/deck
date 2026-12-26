@@ -7550,11 +7550,23 @@ n'a rien entendu venir : il ne fait rien ce tour	non vi ha sentiti arrivare: non
 Le tricycle de l'hôtel	Il triciclo dell'hotel
 Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	Al prossimo combattimento gli angeli non vi sentono arrivare: saltano il primo turno.
 Le Trésor du Borgne	Il Tesoro dell'Orbo
-Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.	Tieni i tuoi pezzi di mappa al contrario: solo gli altri li vedono. Uno solo continua il disegno tagliato: gridate a chi ce l'ha quale giocare. A ogni errore crolla una lastra del pavimento.
-Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.	Clicca uno dei tuoi pezzi per giocarlo. Clic destro su quello di un amico: gridargli di giocarlo.
-Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu.	Tu vedi anche i tuoi. Grida quello che somiglia al buono: penseranno che hai visto male.
+Trouvez l'autre moitié du dessin : l'un de vous l'a en main.	Trovate l'altra metà del disegno: ce l'ha in mano uno di voi.
+Elle est chez un ami : clique-la pour la lui montrer. On te montre une des tiennes : clique-la, si tu le crois.	Ce l'ha un amico: cliccala per indicargliela. Ti indicano una delle tue: cliccala, se ci credi.
+Toi, tu vois aussi les tiennes. Montre une moitié qui ressemble : tu diras que tu as mal vu.	Tu vedi anche le tue. Indica una metà che somiglia: dirai che hai visto male.
 La case du Trésor, et {0} pièces chacun.	La casella del Tesoro, e {0} monete a testa.
-JOUE LE {0} !	GIOCA IL {0}!
+Seuls les autres les voient.	Solo gli altri le vedono.
+Attends qu'on te montre laquelle.	Aspetta che ti indichino quale.
+Elle est chez toi ! Demande laquelle.	Ce l'hai tu! Chiedi qual è.
+Toi, tu les vois. Chut !	Tu le vedi. Zitti!
+{0} TE LA MONTRE !	{0} TE LA INDICA!
+ILS TE LA MONTRENT !	TE LA INDICANO!
+ILS NE SONT PAS D'ACCORD !	NON SONO D'ACCORDO!
+TU LE CROIS ? CLIQUE-LA !	CI CREDI? CLICCALA!
+TU LES CROIS ? CLIQUE-LA !	CREDI A LORO? CLICCALA!
+QUI CROIS-TU ? CLIQUE !	A CHI CREDI? CLICCA!
+C'EST {0} ! C'EST {1} !	È {0}! È {1}!
+C'EST {0} ET {1} !	SONO {0} E {1}!
+C'EST VOUS TOUS ! TOUS !	SIETE TUTTI VOI! TUTTI!
 FAUSSE NOTE !	STECCA!
 Merci ! Mais le trésor est sur une autre case.	Grazie! Ma il tesoro è in un'altra casella.
 LA PORTE EST OUVERTE	LA PORTA È APERTA
@@ -7570,22 +7582,21 @@ Sous la pancarte, chacun ramasse {0} pièces.	Sotto il cartello, ognuno raccogli
 Vous connaissiez déjà la croix. Chacun ramasse {0} pièces en partant.	Conoscevate già la croce. Uscendo, ognuno raccoglie {0} monete.
 Le sol s'est écroulé avant la fin : chacun perd {0} PV.	Il pavimento è crollato prima della fine: ognuno perde {0} PV.
 La marée est montée avant la fin : chacun perd {0} PV.	La marea è salita prima della fine: ognuno perde {0} PV.
-{0} fois, un mauvais morceau a été joué parce qu'on l'avait crié.	{0} volte è stato giocato un pezzo sbagliato perché qualcuno l'aveva gridato.
 C'était écrit sur la pancarte.	C'era scritto sul cartello.
 Il manque des morceaux, mais on devine.	Mancano dei pezzi, ma si indovina.
 Là-bas	Laggiù
 +{0} PV chacun	+{0} PV a testa
 Une carte améliorée chacun, et une relique pour la table.	Una carta migliorata a testa, e una reliquia per il tavolo.
 Le Borgne ne les a pas vues tomber.	L'Orbo non le ha viste cadere.
-Aucun morceau posé	Nessun pezzo posato
-{0} morceaux posés sur {1}	{0} pezzi posati su {1}
-{0} morceau posé sur {1}	{0} pezzo posato su {1}
+Aucun dessin recollé	Nessun disegno completo
+{0} dessins recollés sur {1}	{0} disegni completi su {1}
+{0} dessin recollé sur {1}	{0} disegno completo su {1}
 Le reste est au fond de l'eau.	Il resto è in fondo all'acqua.
 Il n'y avait plus de sol.	Non c'era più pavimento.
 Il fallait savoir nager.	Bisognava saper nuotare.
-Les cris	Le grida
-{0} mauvais conseils	{0} cattivi consigli
-Le perroquet n'y est pour rien.	Il pappagallo non c'entra.
+Le perroquet a tout vu	Il pappagallo ha visto tutto
+Une mauvaise moitié montrée.	Ha indicato una metà sbagliata.
+{0} mauvaises moitiés montrées.	Ha indicato {0} metà sbagliate.
 Midsommeil	Midsonnia
 Sautez quand la guirlande passe : le dernier debout porte la couronne.	Saltate quando passa la ghirlanda: l'ultimo in piedi porta la corona.
 Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Clicca per saltare. Clic destro su un ballerino: salta suo malgrado.

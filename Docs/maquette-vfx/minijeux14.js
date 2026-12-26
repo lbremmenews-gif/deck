@@ -19,8 +19,9 @@
   // plusieurs formes qui n'en font qu'une : un seul contour autour de toutes
   const fondre = (c, parts, fill, lw) => { c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = lw * 2; parts.forEach(p => { chemin(c, p); c.stroke(); }); c.fillStyle = fill; parts.forEach(p => { chemin(c, p); c.fill(); }); c.restore(); };
 
-  // la carte sur le pupitre, comme dans les règles (LiveBorgne.MapX, MapY, Cell) ; la porte ronde ; le bord de la corniche
-  const MX = 660, MY = 84, CASE = 150, PX = 1610, PY = 408, PR = 190, BORD = 622, OS = '#f1e4c4', OS2 = '#cdb68e', NUIT = '#1a1838', PARCH = '#ecd29a', PARCH2 = '#d3ad6b';
+  // la carte déroulée en haut du pupitre : une place par dessin recollé (la première, l'écart), du bateau à la croix ; une demi-carte : le papier, et la marge de son image ;
+  // la porte ronde ; le bord de la corniche. CombatScreen.LiveGames14.cs lit les mêmes nombres
+  const PLACE0 = 704, PLACE = 64, PLACEY = 124, onde = i => (i % 2 ? 11 : -11), MX = 660, LARGE = 212, HAUTE = 318, MARGE = 12, PX = 1610, PY = 408, PR = 190, BORD = 622, OS = '#f1e4c4', OS2 = '#cdb68e', NUIT = '#1a1838', PARCH = '#ecd29a', PARCH2 = '#d3ad6b';
 
   // ================================================================== LA GROTTE : un orgue en os, une porte ronde, et le Séraphin Borgne
 
@@ -67,12 +68,25 @@
     [[470, 196, 38], [516, 150, 42], [566, 118, 46], [616, 232, 38]].forEach(q => tuyau(c, r, q[0], q[1], 560, q[2])); [[1304, 232, 38], [1352, 118, 46], [1398, 176, 38]].forEach(q => tuyau(c, r, q[0], q[1], 560, q[2]));
     // le buffet : des côtes qui serrent les tuyaux
     [[430, 640, 1], [1280, 1432, -1]].forEach(b => { P.forme(c, r, [[b[0], 520], [b[1], 512], [b[1], 612], [b[0], 612]], '#7c4a38', '#4b2c30', 7); [532, 566, 598].forEach((y, i) => { const n = 7; for (let k = 0; k < n; k++) { const x = lerp(b[0] + 14, b[1] - 14, k / (n - 1)); alpha(c, 0.9, () => K.blob(c, r, x, y, 5, 4, i === 1 ? OCRE : '#a5683f', 2.4)); } }); [b[0] + 4, b[1] - 4].forEach(x => K.line(c, r, [[x, 516], [x, 612]], 6, OS2, 0.6)); });
-    // le pupitre : douze places vides
-    const x0 = MX - 26, y0 = 40, x1 = MX + 4 * CASE + 26, y1 = MY + 3 * CASE + 26; P.forme(c, r, carre(x0, y0, x1 - x0, y1 - y0), '#6b4034', '#452a30', 8);
-    dedans(c, carre(MX - 6, MY - 6, 4 * CASE + 12, 3 * CASE + 12), () => { c.fillStyle = degrade(c, MX, MY, MX + 600, MY + 450, '#3a2638', '#2c2036', '#38263a'); c.fillRect(MX - 10, MY - 10, 640, 480); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) { const x = MX + i * CASE, y = MY + j * CASE; alpha(c, 0.5, () => K.shape(c, r, arrondi(x + 8, y + 8, x + CASE - 8, y + CASE - 8, 9), (i + j) % 2 ? '#4a3247' : '#42304a', 0)); alpha(c, 0.5, () => { const q = ferme(arrondi(x + 12, y + 12, x + CASE - 12, y + CASE - 12, 10, 4)); for (let k = 0; k < q.length - 1; k += 1) { const n = Math.max(1, Math.round(Math.hypot(q[k + 1][0] - q[k][0], q[k + 1][1] - q[k][1]) / 15)); for (let t = 0; t < n; t++) K.line(c, r, [[lerp(q[k][0], q[k + 1][0], (t + 0.2) / n), lerp(q[k][1], q[k + 1][1], (t + 0.2) / n)], [lerp(q[k][0], q[k + 1][0], (t + 0.75) / n), lerp(q[k][1], q[k + 1][1], (t + 0.75) / n)]], 2.6, '#a87f74', 0.3); } }); } });
-    K.shape(c, r, carre(MX - 6, MY - 6, 4 * CASE + 12, 3 * CASE + 12), null, 6);
+    // le pupitre : un fond de nuit, où se posent les deux moitiés du dessin
+    const x0 = MX - 26, y0 = 40, x1 = MX + 626, y1 = 560; P.forme(c, r, carre(x0, y0, x1 - x0, y1 - y0), '#6b4034', '#452a30', 8);
+    dedans(c, carre(MX - 6, 78, 612, 462), () => { c.fillStyle = degrade(c, MX, 78, MX + 600, 540, '#3a2638', '#2c2036', '#38263a'); c.fillRect(MX - 10, 70, 640, 480); P.halo(c, 960, 365, 330, '255,206,130', 0.2); for (let i = 0; i < 16; i++) { const y = 90 + i * 29; alpha(c, 0.3, () => K.line(c, r, [[MX - 6, y], [960, y + (r() - 0.5) * 6], [MX + 606, y]], 3, '#1f1628', 0.8)); } });
+    K.shape(c, r, carre(MX - 6, 78, 612, 462), null, 6);
     // la bordure de vertèbres, sur les côtés ; deux mains d'os tiennent le bas
     for (let j = 0; j < 13; j++) [x0 + 9, x1 - 9].forEach((x, s) => { const y = 76 + j * 38; fondre(c, [rond(x, y, 11, 13, 16), [[x - 17, y - 5], [x + 17, y - 5], [x + 17, y + 5], [x - 17, y + 5]]], j % 2 ? OS : '#e4d2a8', 3.4); });
+  }
+
+  // la carte, déroulée en travers de l'orgue : le bateau, neuf places vides sur le chemin, et la croix
+  function deroule(c, r) {
+    const a = 604, b = 1316, h = 68, m = 184; P.ombre(c, 960, m + 6, 350, 16, 0.55); const p = [[a, h + 8]]; for (let i = 1; i < 24; i++) p.push([lerp(a, b, i / 24), h + (r() - 0.5) * 6]); p.push([b, h + 6], [b - 5, h + 40], [b + 4, h + 78], [b, m - 6]); for (let i = 23; i > 0; i--) p.push([lerp(a, b, i / 24), m + (r() - 0.5) * 6]); p.push([a, m - 8], [a + 6, m - 44], [a - 4, h + 44]);
+    P.forme(c, r, p, '#f6e0ae', '#dcb274', 6.5); dedans(c, p, () => {
+      alpha(c, 0.45, () => { for (let i = 0; i < 20; i++) { const x = a + 30 + r() * 650, y = h + 16 + r() * 88; K.line(c, r, fil([[x, y], [x + 8, y - 6], [x + 16, y], [x + 24, y - 6], [x + 32, y]], 4), 3, '#7fa3b0', 0.4); } });
+      alpha(c, 0.4, () => { c.fillStyle = degrade(c, a, 0, b, 0, 'rgba(140,86,44,0.7)', 'rgba(160,100,50,0)', 'rgba(160,100,50,0)', 'rgba(140,86,44,0.7)'); c.fillRect(a - 10, h - 10, b - a + 20, m - h + 20); });
+      const route = [[640, PLACEY + 6]]; for (let i = 0; i < 9; i++) route.push([PLACE0 + PLACE * i, PLACEY + onde(i)]); route.push([1280, PLACEY]);
+      for (let i = 0; i + 1 < route.length; i++) { const q = route[i], n = route[i + 1]; [0.42, 0.5, 0.58].forEach(u => K.blob(c, r, lerp(q[0], n[0], u), lerp(q[1], n[1], u), 3.6, 3.2, '#b8392a', 0)); }
+      for (let i = 0; i < 9; i++) { const x = PLACE0 + PLACE * i, y = PLACEY + onde(i); alpha(c, 0.3, () => K.blob(c, r, x, y, 25, 25, '#a8784a', 0)); alpha(c, 0.55, () => { for (let k = 0; k < 9; k++) K.line(c, r, arc(x, y, 25, 25, k * TAU / 9, (k + 0.6) * TAU / 9, 4), 2.6, '#8f6236', 0.3); }); }
+    }); K.shape(c, r, p, null, 6.5); [[a + 16, h + 16], [b - 16, h + 16]].forEach(q => K.blob(c, r, q[0], q[1], 7, 7, '#e9b43e', 4));
+    at(c, 640 - 27, PLACEY - 24, 0.45, () => bateau(c, r)); at(c, 1280 - 28, PLACEY - 30, 0.44, () => croix(c, r));
   }
 
   // le bas de la mâchoire : la gencive et l'os ; les dents sont à part, elles s'enfoncent
@@ -144,13 +158,13 @@
   }
 
   function grotte(c, r) {
-    paroi(c, r); gouffre(c, r); porte(c, r); orgue(c, r); machoire(c, r); seraphin(c, r);
+    paroi(c, r); gouffre(c, r); porte(c, r); orgue(c, r); deroule(c, r); machoire(c, r); seraphin(c, r);
     // des tonneaux et une ancre, contre la paroi
     at(c, 1868, 560, 1, () => { P.ombre(c, 0, 60, 70, 12, 0.5); P.forme(c, r, lisse([[-40, -56], [40, -56], [52, 0], [40, 58], [-40, 58], [-52, 0]], 4), '#a5683f', '#6b3d2c', 6); [-34, 34].forEach(y => K.line(c, r, [[-46, y], [46, y]], 8, '#4a3b52', 0.5)); [-16, 16].forEach(x => K.line(c, r, [[x, -54], [x * 1.25, 0], [x, 56]], 3, '#5a3027', 0.4)); });
     P.lumiere(c, { ombre: '#2a1f4a', force: 0.1, bas: 0.08, feux: [{ x: 960, y: 300, r: 620, k: 1, c: '255,206,130', a: 0.12 }, { x: 270, y: 330, r: 420, k: 0.85, c: '255,190,120', a: 0.1 }, { x: PX, y: 420, r: 360, k: 0.8, c: '255,200,110', a: 0.12 }] }); P.matiere(c, { pigment: 0.4, grain: 0.7 }); P.vignette(c, 0.2, 960, 480, 800, 1320);
   }
 
-  // ================================================================== LES MORCEAUX DE LA CARTE
+  // ================================================================== LES DEMI-CARTES
 
   // un aplat uni, ou rayé de biais : la même chose, mais on ne peut pas s'y tromper si l'on regarde bien
   function plein(c, r, pts, v, col, raye, lw) { K.shape(c, r, pts, v ? raye[0] : col, 0); if (v) dedans(c, pts, () => { for (let q = -200; q < 220; q += 25) K.shape(c, r, [[q, -100], [q + 12, -100], [q + 92, 100], [q + 80, 100]], raye[1], 0); }); K.shape(c, r, pts, null, lw === undefined ? 6 : lw); }
@@ -172,32 +186,31 @@
     ['canon', (c, r, v) => { plein(c, r, lisse([[-52, -2], [-54, -26], [-38, -38], [44, -50], [54, -48], [58, -20], [50, -14], [-36, 8]], 3), v, '#6b6480', ['#c9c3d6', '#4a4362']); K.shape(c, r, [[42, -56], [56, -58], [62, -14], [48, -10]], '#4a4362', 5); K.blob(c, r, -58, -14, 9, 9, '#4a4362', 5); K.shape(c, r, [[-46, 14], [38, 4], [50, 26], [-54, 30]], '#b0713c', 5); [-26, 24].forEach(x => { K.blob(c, r, x, 38, 22, 22, '#c98a54', 6); for (let k = 0; k < 4; k++) K.line(c, r, [pol(x, 38, 4, k * PI / 4), pol(x, 38, 20, k * PI / 4), pol(x, 38, -20, k * PI / 4)], 3.4, INK, 0.2); K.blob(c, r, x, 38, 7, 7, '#4a4362', 4); }); }],
     ['coffre', (c, r, v) => { plein(c, r, lisse([[-54, 0], [-52, -28], [-34, -46], [34, -46], [52, -28], [54, 0]], 3), v, '#b0713c', ['#e6b072', '#8a4a2c']); plein(c, r, carre(-54, 0, 108, 52), v, '#a05f34', ['#e6b072', '#8a4a2c']); K.shape(c, r, carre(-58, -8, 116, 16), '#e9b43e', 5); [-40, 32].forEach(x => K.shape(c, r, carre(x, 8, 9, 44), '#e9b43e', 4)); K.shape(c, r, arrondi(-13, -10, 13, 22, 6, 5), '#ffe49a', 5); K.blob(c, r, 0, 2, 5, 5, INK, 0); K.line(c, r, [[0, 4], [0, 14]], 5, INK, 0.2); }]
   ];
-  function dessin(c, r, k, v) { c.save(); c.translate(80, 80); DESSINS[k][1](c, r, v); c.restore(); }
+  // l'image fait 340 : sur le pupitre, on le voit en grand
+  function dessin(c, r, k, v) { c.save(); c.scale(340 / 160, 340 / 160); c.translate(80, 80); DESSINS[k][1](c, r, v); c.restore(); }
 
-  // le bord déchiré d'un morceau : la case fait 150, l'image 176, le papier dépasse un peu
-  function bordDechire(r) {
-    const p = [], a = 11, b = 165, n = 9; const cote = (x0, y0, x1, y1, nx, ny) => { for (let i = 0; i < n; i++) { const u = i / n, d = i ? (r() - 0.45) * 7 : 0; p.push([lerp(x0, x1, u) + nx * d, lerp(y0, y1, u) + ny * d]); } };
-    cote(a, a, b, a, 0, 1); cote(b, a, b, b, 1, 0); cote(b, b, a, b, 0, 1); cote(a, b, a, a, 1, 0); return p;
+  // le papier d'une demi-carte : coupé net à gauche, là où le dessin s'arrête ; déchiré partout ailleurs
+  function bordCoupe(r) {
+    const a = MARGE, b = MARGE + LARGE, h = MARGE, m = MARGE + HAUTE, p = [[a, h]]; const cote = (x0, y0, x1, y1, nx, ny, n) => { for (let i = 1; i < n; i++) { const u = i / n, d = (r() - 0.45) * 8; p.push([lerp(x0, x1, u) + nx * d, lerp(y0, y1, u) + ny * d]); } p.push([x1, y1]); };
+    cote(a, h, b, h, 0, 1, 7); cote(b, h, b, m, 1, 0, 10); cote(b, m, a, m, 0, 1, 7); return p;
   }
-  // le papier d'un morceau. k : ce qu'il y a dessous, très pâle (la mer, des collines, des dunes, une forêt)
-  function morceau(c, r, k) {
-    const p = bordDechire(r); P.forme(c, r, p, '#f6e0ae', '#e3bd7c', 5.5); dedans(c, p, () => {
-      alpha(c, 0.5, () => {
-        if (k === 0) for (let i = 0; i < 9; i++) { const x = 24 + (i % 3) * 52 + (i > 2 && i < 6 ? 20 : 0), y = 34 + Math.floor(i / 3) * 48; K.line(c, r, fil([[x, y], [x + 8, y - 6], [x + 16, y], [x + 24, y - 6], [x + 32, y]], 4), 3.4, '#7fa3b0', 0.4); }
-        else if (k === 1) [[36, 62], [82, 46], [128, 66], [48, 132], [116, 136]].forEach(q => { K.line(c, r, fil([[q[0] - 22, q[1] + 12], [q[0], q[1] - 12], [q[0] + 22, q[1] + 12]], 5), 3.6, '#a8784a', 0.5); K.line(c, r, [[q[0] + 4, q[1] - 6], [q[0] + 10, q[1] + 8]], 2.8, '#a8784a', 0.4); });
-        else if (k === 2) for (let i = 0; i < 26; i++) K.blob(c, r, 18 + r() * 140, 18 + r() * 140, 2.6, 2.2, '#b98a50', 0);
-        else [[34, 48], [70, 34], [126, 44], [146, 92], [30, 112], [64, 146], [120, 142]].forEach(q => { K.blob(c, r, q[0], q[1], 12, 13, '#a9bf82', 3); K.line(c, r, [[q[0], q[1] + 12], [q[0], q[1] + 22]], 3.4, '#a8784a', 0.3); });
+  // une demi-carte. k : ce qu'il y a dessous, très pâle (la mer, des collines, des dunes, une forêt)
+  function carte(c, r, k) {
+    const W = LARGE + 2 * MARGE, H = HAUTE + 2 * MARGE, p = bordCoupe(r); P.forme(c, r, p, '#f6e0ae', '#e3bd7c', 7); dedans(c, p, () => {
+      alpha(c, 0.42, () => {
+        if (k === 0) for (let i = 0; i < 15; i++) { const x = 22 + (i % 3) * 66 + (Math.floor(i / 3) % 2 ? 26 : 0), y = 46 + Math.floor(i / 3) * 62; K.line(c, r, fil([[x, y], [x + 10, y - 8], [x + 20, y], [x + 30, y - 8], [x + 40, y]], 4), 4, '#7fa3b0', 0.4); }
+        else if (k === 1) [[60, 70], [150, 56], [196, 126], [70, 262], [170, 284], [186, 210]].forEach(q => { K.line(c, r, fil([[q[0] - 28, q[1] + 15], [q[0], q[1] - 15], [q[0] + 28, q[1] + 15]], 5), 4.4, '#a8784a', 0.5); K.line(c, r, [[q[0] + 5, q[1] - 8], [q[0] + 12, q[1] + 10]], 3.4, '#a8784a', 0.4); });
+        else if (k === 2) for (let i = 0; i < 46; i++) K.blob(c, r, 20 + r() * (W - 40), 20 + r() * (H - 40), 3.2, 2.7, '#b98a50', 0);
+        else [[54, 50], [150, 44], [196, 104], [204, 220], [60, 292], [140, 300]].forEach(q => { K.blob(c, r, q[0], q[1], 15, 16, '#a9bf82', 3.6); K.line(c, r, [[q[0], q[1] + 15], [q[0], q[1] + 28]], 4, '#a8784a', 0.3); });
       });
-      alpha(c, 0.35, () => { c.fillStyle = degrade(c, 0, 0, 176, 0, 'rgba(160,100,50,0.5)', 'rgba(160,100,50,0)', 'rgba(160,100,50,0)', 'rgba(160,100,50,0.5)'); c.fillRect(0, 0, 176, 176); c.fillStyle = degrade(c, 0, 0, 0, 176, 'rgba(160,100,50,0.4)', 'rgba(160,100,50,0)', 'rgba(160,100,50,0)', 'rgba(150,90,50,0.6)'); c.fillRect(0, 0, 176, 176); });
-      alpha(c, 0.3, () => K.line(c, r, [[88 + (r() - 0.5) * 20, 8], [88 + (r() - 0.5) * 20, 168]], 2.4, '#a8784a', 0.5));
-    }); K.shape(c, r, p, null, 5.5); grain(c);
+      alpha(c, 0.35, () => { c.fillStyle = degrade(c, 0, 0, W, 0, 'rgba(160,100,50,0)', 'rgba(160,100,50,0)', 'rgba(160,100,50,0.6)'); c.fillRect(0, 0, W, H); c.fillStyle = degrade(c, 0, 0, 0, H, 'rgba(160,100,50,0.45)', 'rgba(160,100,50,0)', 'rgba(160,100,50,0)', 'rgba(150,90,50,0.6)'); c.fillRect(0, 0, W, H); });
+      alpha(c, 0.28, () => K.line(c, r, [[8, H * 0.5 + (r() - 0.5) * 24], [W - 8, H * 0.5 + (r() - 0.5) * 24]], 3, '#a8784a', 0.5));
+    }); K.shape(c, r, p, null, 7); grain(c);
   }
-  // le dos d'un morceau : du papier plus sombre, une rose des vents presque effacée
+  // le dos d'une demi-carte : du papier plus sombre, une rose des vents presque effacée
   function dos(c, r, k) {
-    const p = bordDechire(r); P.forme(c, r, p, '#d8b273', '#b98a4e', 5.5); dedans(c, p, () => { alpha(c, 0.34, () => { for (let i = 0; i < 8; i++) { const a = i * PI / 4 + (k - 1) * 0.12, q = i % 2 ? 34 : 56; K.shape(c, r, [[88, 88], pol(88, 88, 14, a - 0.4), pol(88, 88, q, a), pol(88, 88, 14, a + 0.4)], i % 2 ? '#8f6236' : '#7d4f2c', 0); } K.line(c, r, ferme(rond(88, 88, 62, 62, 30)), 3.4, '#7d4f2c', 0.5); }); [[34, 40, 13], [142, 134, 17], [128, 32, 9]].forEach(q => alpha(c, 0.16, () => K.blob(c, r, q[0] + k * 4, q[1], q[2], q[2] * 0.9, '#5a3420', 0))); }); K.shape(c, r, p, null, 5.5); grain(c);
+    const X = MARGE + LARGE / 2, Y = MARGE + HAUTE / 2, p = bordCoupe(r); P.forme(c, r, p, '#d8b273', '#b98a4e', 7); dedans(c, p, () => { alpha(c, 0.34, () => { for (let i = 0; i < 8; i++) { const a = i * PI / 4 + (k - 1) * 0.12, q = i % 2 ? 48 : 80; K.shape(c, r, [[X, Y], pol(X, Y, 20, a - 0.4), pol(X, Y, q, a), pol(X, Y, 20, a + 0.4)], i % 2 ? '#8f6236' : '#7d4f2c', 0); } K.line(c, r, ferme(rond(X, Y, 90, 90, 30)), 4.4, '#7d4f2c', 0.5); [-1, 1].forEach(s => K.line(c, r, [[MARGE + 24, Y + s * 126], [MARGE + LARGE - 24, Y + s * 126]], 4, '#7d4f2c', 0.6)); }); [[48, 60, 17], [190, 270, 24], [176, 48, 12], [56, 292, 15]].forEach(q => alpha(c, 0.16, () => K.blob(c, r, q[0] + k * 5, q[1], q[2], q[2] * 0.9, '#5a3420', 0))); }); K.shape(c, r, p, null, 7); grain(c);
   }
-  // le chemin en pointillés, d'un dessin à l'autre : tout droit (de gauche à droite), ou un coude (de gauche en bas)
-  function chemins(c, r, coude) { (coude ? [[[60, 87], [70, 88]], [[81, 93], [87, 101]], [[88, 109], [88, 118]]] : [[[58, 88], [69, 86]], [[82, 86], [94, 88]], [[107, 89], [118, 88]]]).forEach(q => K.line(c, r, q, 7.5, '#b8392a', 0.4)); }
 
   // le bateau du départ, et la croix de la fin
   function bateau(c, r) {
@@ -230,12 +243,12 @@
     grain(c);
   }
 
-  // la planche qui porte les trois morceaux d'un héros, sur son bâton. Le milieu des morceaux est en (245, 90)
+  // la planche qui porte les trois cartes d'un héros, sur son bâton. Le milieu des cartes est en (232, 122)
   function planche(c, r) {
-    P.forme(c, r, [[230, 150], [260, 150], [258, 264], [233, 264]], '#b0713c', '#6b3d2c', 6); K.line(c, r, [[241, 172], [242, 256]], 3, '#5a3027', 0.4);
-    const p = [[13, 16], [120, 11], [250, 15], [372, 10], [477, 14], [472, 60], [479, 66], [474, 118], [479, 166], [360, 170], [244, 166], [130, 171], [11, 167], [17, 116], [10, 110], [16, 62]]; P.forme(c, r, p, '#cf9a62', '#99623f', 7);
-    dedans(c, p, () => { [63, 115].forEach(y => { K.line(c, r, [[0, y], [160, y + 2], [330, y - 2], [490, y + 1]], 4.5, '#5a3027', 0.5); K.line(c, r, [[0, y + 5], [490, y + 5]], 2.4, '#e9bd86', 0.5); }); alpha(c, 0.5, () => { for (let i = 0; i < 26; i++) { const x = r() * 470, y = 20 + r() * 146; K.line(c, r, [[x, y], [x + 30 + r() * 40, y + (r() - 0.5) * 4]], 2.4, '#8a5637', 0.4); } }); });
-    for (let i = 0; i < 3; i++) { const x = 245 + (i - 1) * 156; alpha(c, 0.62, () => K.shape(c, r, arrondi(x - 63, 26, x + 63, 154, 9, 5), '#5e3a2e', 0)); alpha(c, 0.8, () => K.line(c, r, [[x - 61, 152], [x + 61, 152]], 3, '#e9bd86', 0.4)); } [[167, 30], [323, 30], [167, 150], [323, 150]].forEach(q => K.blob(c, r, q[0], q[1], 6, 6, '#8b7a96', 3.4)); grain(c);
+    P.forme(c, r, [[217, 220], [247, 220], [245, 324], [220, 324]], '#b0713c', '#6b3d2c', 6); K.line(c, r, [[228, 242], [229, 316]], 3, '#5a3027', 0.4);
+    const p = [[9, 9], [112, 5], [234, 8], [350, 4], [455, 8], [451, 66], [457, 122], [452, 182], [456, 236], [342, 240], [230, 235], [122, 241], [8, 237], [13, 180], [7, 120], [12, 62]]; P.forme(c, r, p, '#cf9a62', '#99623f', 7);
+    dedans(c, p, () => { [62, 122, 182].forEach(y => { K.line(c, r, [[0, y], [160, y + 2], [320, y - 2], [470, y + 1]], 4.5, '#5a3027', 0.5); K.line(c, r, [[0, y + 5], [470, y + 5]], 2.4, '#e9bd86', 0.5); }); alpha(c, 0.5, () => { for (let i = 0; i < 34; i++) { const x = r() * 440, y = 14 + r() * 214; K.line(c, r, [[x, y], [x + 30 + r() * 40, y + (r() - 0.5) * 4]], 2.4, '#8a5637', 0.4); } }); });
+    for (let i = 0; i < 3; i++) { const x = 232 + (i - 1) * 144; alpha(c, 0.62, () => K.shape(c, r, arrondi(x - 66, 20, x + 66, 224, 9, 5), '#5e3a2e', 0)); } grain(c);
   }
 
   // une dalle du sol, son dessus et sa tranche ; k : une fêlure, de la mousse, ou un poisson gravé
@@ -268,10 +281,9 @@
     at(c, hx, hy, 1, () => { [[-0.62, '#e0523a'], [-0.1, '#f2bd45'], [0.4, '#e0523a']].forEach(q => plume(c, r, -8, -14, PI + 0.3 + q[0], 36, 21, q[1], q[1])); K.blob(c, r, 0, 0, 27, 25, '#f8efd8', 6); P.forme(c, r, lisse([[18, -18], [44, -12], [56, 12], [46, 34], [40, 14], [20, 14]], 4), '#e8a13c', '#a8622a', 5.5); K.line(c, r, [[22, 12], [36, 16], [32, 24], [20, 22]], 5, INK, 0.3); K.blob(c, r, 2, -3, 11, 12, INK, 0); K.blob(c, r, 4, -4, 4, 4.4, '#ffb84a', 0); }, a); grain(c);
   }
 
-  // l'iris du seul œil sans bandeau, le nuage qui sort d'un tuyau, l'étiquette qui porte un numéro
+  // l'iris du seul œil sans bandeau, et le nuage qui sort d'un tuyau
   function iris(c, r) { K.blob(c, r, 22, 22, 18, 18, '#3f7fc4', 4.5); K.blob(c, r, 22, 22, 8, 9, INK, 0); K.blob(c, r, 27, 16, 4, 4, '#ffffff', 0); }
   function souffle(c, r) { fondre(c, [rond(56, 88, 34, 30, 20), rond(92, 92, 36, 32, 20), rond(74, 58, 32, 32, 20), rond(110, 62, 20, 20, 16), rond(36, 60, 17, 17, 14)], '#fbf1dc', 4.5); [[44, 70, 14], [90, 66, 16], [78, 100, 15]].forEach(q => K.line(c, r, arc(q[0], q[1], q[2], q[2], 0.2, 2.2, 8), 3.6, '#c9b08c', 0.4)); }
-  function etiquette(c, r) { P.forme(c, r, rond(28, 28, 23, 23, 26), '#fbf1d8', '#e2c99a', 5); K.line(c, r, arc(28, 28, 17, 17, PI * 1.1, PI * 1.6, 8), 2.6, '#ffffff', 0.3); }
 
   // la pancarte du dernier coffre, au bout de ses deux cordes ; une patte de chat a signé dans le coin
   function pancarte(c, r) {
@@ -318,5 +330,5 @@
     P.lumiere(c, { ombre: '#7a3a2a', force: 0.1, bas: 0.1, feux: [{ x: 250, y: 300, r: 420, k: 0.9, c: '255,214,130', a: 0.14 }, { x: 1670, y: 300, r: 420, k: 0.9, c: '255,214,130', a: 0.14 }, { x: 960, y: 560, r: 520, k: 0.9, c: '255,236,170', a: 0.12 }] }); P.matiere(c, { pigment: 0.4, grain: 0.7 }); P.vignette(c, 0.18, 960, 520, 820, 1320);
   }
 
-  Object.assign(window.minijeux, { BORGNE: { MX, MY, CASE, PX, PY, PR, OEIL }, grotteBorgne: grotte, dentBorgne: dent, DESSINS_BORGNE: DESSINS.map(q => q[0]), dessinBorgne: dessin, morceauBorgne: morceau, dosBorgne: dos, cheminBorgne: chemins, bateauBorgne: bateau, croixBorgne: croix, blagueBorgne: blague, meuleBorgne: meule, plancheBorgne: planche, dalleBorgne: dalle, pilierBorgne: pilier, eauBorgne: eau, perroquetBorgne: perroquet, irisBorgne: iris, souffleBorgne: souffle, etiquetteBorgne: etiquette, pancarteBorgne: pancarte, salleBorgne: salle });
+  Object.assign(window.minijeux, { BORGNE: { PLACE0, PLACE, PLACEY, LARGE, HAUTE, MARGE, PX, PY, PR, OEIL }, grotteBorgne: grotte, dentBorgne: dent, DESSINS_BORGNE: DESSINS.map(q => q[0]), dessinBorgne: dessin, carteBorgne: carte, dosBorgne: dos, bateauBorgne: bateau, croixBorgne: croix, blagueBorgne: blague, meuleBorgne: meule, plancheBorgne: planche, dalleBorgne: dalle, pilierBorgne: pilier, eauBorgne: eau, perroquetBorgne: perroquet, irisBorgne: iris, souffleBorgne: souffle, pancarteBorgne: pancarte, salleBorgne: salle });
 })();

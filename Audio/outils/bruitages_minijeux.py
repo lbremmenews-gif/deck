@@ -5,7 +5,7 @@ le cactus en carton ; la voix d'enfant qui compte à la radio, le clavier et son
 l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le sang qui bondit et le bocal du Machin ;
 le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop ; les portes, les pièges et la botte du Casse-Tête ;
 la brindille, la caméra et la règle d'Au Coin du Bois ; la neige, les émissions et les chaises de la Chaîne Fantôme ;
-les roues, la sonnette, les jumelles et la soupe de Pas Très Brillant ; l'orgue en os, la pierre ronde, la marée et la pancarte du Trésor du Borgne ;
+les roues, la sonnette, les jumelles et la soupe de Pas Très Brillant ; l'orgue en os, la pierre ronde, le perroquet, la marée et la pancarte du Trésor du Borgne ;
 la flûte de saule, les rubans, la ronde qui souffle et l'ours de Midsommeil ; le troupeau, l'enseigne, la corde, la tondeuse et la tempête de MAnon.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
@@ -507,7 +507,7 @@ S['mini_tricycle_vent'] = env(sum(filtre(bruit(3.4, 2535 + k), lo, hi) * np.clip
 # la soupe gèle : un craquement qui court, de plus en plus haut, et un glaçon qui tinte
 S['mini_tricycle_gele'] = pose(1.9, [(1.15 * (k / 26) ** 0.62, env(filtre(bruit(0.03, 2540 + k), 1500 + 130 * k, 11000) * decay(0.03, 0.0035)) + 0.5 * env(ton(1250 + 118 * k, 0.03, 0.007, (1, 0.5))), 0.8 - 0.014 * k) for k in range(27)] + [(0.0, env(filtre(bruit(1.1, 2570), 3800, 10500) * np.linspace(0, 1, int(1.1 * SR)) ** 2, 0.05, 0.05), 0.12), (1.16, _verre(1568, 0.6), 0.7), (1.17, ton(3136, 0.7, 0.22, (1, 0.3)), 0.3), (1.3, _verre(2093, 0.5), 0.4)])
 
-# ---- Le Trésor du Borgne : un orgue en os, une pierre ronde, la marée qui monte, et une pancarte
+# ---- Le Trésor du Borgne : un orgue en os, une pierre ronde, un perroquet, la marée qui monte, et une pancarte
 _hz = lambda q: 440.0 * 2 ** (('C C# D D# E F F# G G# A A# B'.split().index(q[:-1]) - 9) / 12 + int(q[-1]) - 4)
 def _grotte(x, d, part=0.3, tau=0.24, graine=2911):   # la grotte répond
     n = int(d * SR); y = np.zeros(n); y[:min(n, len(x))] = x[:n]; r = filtre(bruit(1.0, graine), 180, 3600) * decay(1.0, tau); r /= np.sqrt(np.sum(r ** 2)); return y + part * np.fft.irfft(np.fft.rfft(y, 2 * n) * np.fft.rfft(r, 2 * n), 2 * n)[:n]
@@ -515,19 +515,22 @@ def _os(f, d, chute=0.0, souffle=0.14):   # un tuyau taillé dans un os : il cra
     z = t(d); ph = 2 * np.pi * np.cumsum(f * (1 + 0.003 * np.sin(2 * np.pi * 5.3 * z + f)) * (1 - 0.03 * np.exp(-z / 0.022)) * (1 - chute * (z / d) ** 2)) / SR
     return env(sum(a * np.sin(k * ph) for k, a in ((1, 1.0), (2, 0.34), (3, 0.5), (4, 0.12), (5, 0.24), (7, 0.1), (9, 0.05))) + souffle * filtre(bruit(d, 2912 + int(f) % 40), 0.8 * f, min(9000, 5 * f)) * (0.35 + 3 * np.exp(-z / 0.03)), 0.014, 0.16)
 _touche = lambda k: env(filtre(bruit(0.05, 2955 + k), 900, 6500) * decay(0.05, 0.006), 0.001, 0.02) + 0.7 * np.pad(_bois(980 + 60 * (k % 3)), (0, 0))[:int(0.05 * SR)]   # une dent qui s'enfonce
-# un bon morceau : neuf accords, une marche plus haut chaque fois. Le dernier ouvre la porte, et il est en majeur.
+# un dessin recollé : neuf accords, une marche plus haut chaque fois. Le dernier ouvre la porte, et il est en majeur.
 _marches = ('D3 A3 D4', 'C#3 A3 E4', 'D3 A3 F4', 'C3 G3 C4 G4', 'F3 A3 C4 A4', 'G3 D4 G4 A#4', 'A3 F4 A4 C5', 'A3 E4 G4 C#5', 'D3 A3 D4 F#4 A4 D5')
 for _k, _m in enumerate(_marches):
     _q = _m.split(); _d = 0.62 if _k < 8 else 1.5
     S['mini_borgne_accord_%d' % _k] = _grotte(pose(_d + 0.1, [(0.007 * j, _os(_hz(q), _d - 0.01 * j), (0.62 if j == len(_q) - 1 else 0.4) / (1 + 0.06 * len(_q))) for j, q in enumerate(_q)] + [(0.0, _touche(_k), 0.5), (0.02, _touche(_k + 5), 0.3), (_d - 0.02, _touche(_k + 9), 0.16)]), 1.35 if _k < 8 else 2.5)
-# un mauvais : quatre dents à côté, et le soufflet qui se vide
+# une mauvaise moitié : quatre dents à côté, et le soufflet qui se vide
 S['mini_borgne_faux'] = _grotte(pose(1.3, [(0.004 * j, _os(_hz(q) * e, 1.15, 0.13 + 0.02 * j, 0.3), 0.36) for j, (q, e) in enumerate((('D3', 1.0), ('D#3', 1.012), ('G#3', 0.99), ('A3', 1.0), ('A#3', 1.02), ('E4', 0.985)))] + [(0.0, _touche(20), 0.6), (0.35, env(filtre(bruit(0.85, 2970), 240, 2100) * np.linspace(1, 0, int(0.85 * SR)) ** 1.4 * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * t(0.85))), 0.1, 0.2), 0.5)]), 1.8)
 # une dalle s'en va : la pierre craque, elle bascule, et l'eau la prend
 S['mini_borgne_dalle'] = _grotte(pose(1.6, [(0.0, env(filtre(bruit(0.1, 2971), 420, 5600) * decay(0.1, 0.018)), 1.0), (0.05, env(filtre(bruit(0.07, 2972), 700, 6500) * decay(0.07, 0.01)), 0.6), (0.0, _masse(80, 0.42, 104), 1.0), (0.04, env(filtre(bruit(0.42, 2973), 90, 760) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 21 * t(0.42)))) * decay(0.42, 0.2), 0.02, 0.1), 0.7)]
                                               + [(0.07 + 0.045 * k, _bois(330 + 90 * (k * 3 % 5)), 0.3 - 0.03 * k) for k in range(6)] + [(0.36, env(filtre(bruit(0.75, 2974), 260, 3400) * decay(0.75, 0.17), 0.012, 0.2), 0.75), (0.36, env(glisse(150, 58, 0.3) * decay(0.3, 0.1)), 0.7)] + [(0.52 + 0.075 * k, _glou(230 + 60 * (k * 3 % 4)), 0.4 - 0.06 * k) for k in range(5)]), 1.8, 0.22)
-# le bec du perroquet sur le bois : sec, et il se compte
-S['mini_borgne_toc'] = pose(0.2, [(0.0, _bois(610), 1.0), (0.0, _bois(1240), 0.45), (0.0, env(ton(205, 0.1, 0.022, (1, 0.4)), 0.001, 0.03), 0.6)])
-# le papier : une page qu'on retourne ; et le morceau qui s'envole
+# le perroquet a tout vu, et il le répète : trois cris de gorge, râpeux, le dernier traîne
+def _perroquet(d, bas, haut, graine):
+    z = t(d); f = bas + (haut - bas) * np.sin(np.pi * (z / d) ** 0.62) + 26 * np.sin(2 * np.pi * 31 * z); ph = 2 * np.pi * np.cumsum(f) / SR; rape = 0.3 + 0.7 * np.abs(np.sin(np.pi * 74 * z + 0.6 * np.sin(2 * np.pi * 9 * z))) ** 0.7
+    v = (sum(np.sin(k * ph) / k ** 0.45 for k in range(1, 9)) + 0.9 * bruit(d, graine)) * rape; return env(filtre(v, 880, 1750) + 0.75 * filtre(v, 2300, 3900) + 0.2 * filtre(v, 4200, 7000), 0.012, 0.05)
+S['mini_borgne_perroquet'] = _grotte(pose(1.0, [(0.0, _perroquet(0.2, 560, 940, 2961), 0.8), (0.26, _perroquet(0.15, 620, 1010, 2963), 0.75), (0.47, _perroquet(0.36, 540, 1120, 2965) * np.linspace(1, 0.55, int(0.36 * SR)), 1.0)]), 1.15, 0.18)
+# le papier : une page qu'on retourne ; et la carte qui s'envole
 S['mini_borgne_papier'] = pose(0.32, [(0.0, env(filtre(bruit(0.17, 2976), 1500, 8800) * np.sin(np.pi * np.linspace(0, 1, int(0.17 * SR)) ** 0.7) ** 2 * (0.7 + 0.3 * np.sin(2 * np.pi * 41 * t(0.17))), 0.01, 0.03), 0.8), (0.14, env(filtre(bruit(0.05, 2977), 900, 7000) * decay(0.05, 0.009)), 1.0), (0.14, env(ton(190, 0.09, 0.02, (1, 0.4)), 0.001, 0.03), 0.5)])
 S['mini_borgne_vole'] = pose(0.46, [(0.0, env(filtre(bruit(0.4, 2978), 700, 5200) * np.sin(np.pi * np.linspace(0, 1, int(0.4 * SR)) ** 0.8) ** 1.5 * (0.45 + 0.55 * np.abs(np.sin(np.pi * np.cumsum(np.linspace(26, 15, int(0.4 * SR))) / SR))), 0.02, 0.06), 0.9), (0.0, env(filtre(bruit(0.05, 2979), 1600, 9000) * decay(0.05, 0.01)), 0.5)])
 # la pierre ronde avance d'un cran
