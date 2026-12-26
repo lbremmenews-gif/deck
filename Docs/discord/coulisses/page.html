@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prochains sneak-peeks</title>
+<meta name="claude:search" content="Le calendrier des prochains sneak-peeks du Discord de Melchisedec : un petit film du jeu tous les trois jours, avec sa date et son texte, pour les regarder avant tout le monde et en écarter. Cartes crème sur fond bleu, façon tarot. Autres noms : calendrier de publication, réserve de posts, aperçu des posts Discord.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--nuit:#23427c;--fond:#2b4f8f;--creme:#efe4c8;--papier:#f7efdc;--encre:#15131a;--rouge:#c2412b;--ocre:#e0ac35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fond);color:var(--papier);font:500 19px/1.42 Grenze,"Noto Serif",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Grenze Gotisch",Grenze,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,56px)}h2{font-size:clamp(32px,4.5vw,42px)}h3{font-size:30px}
+p{margin:0}a{color:inherit}
+.bande{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.dedans{max-width:1240px;margin:auto}
+header.bande{background:var(--ocre);color:var(--encre);border-bottom:4px solid var(--encre)}
+header p{max-width:60ch;margin-top:10px}
+#une{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);margin-top:26px;background:var(--papier);border:4px solid var(--encre);box-shadow:8px 8px 0 var(--encre)}
+#une .texte{padding:clamp(18px,2.4vw,32px);align-self:center}
+#une h3{font-size:clamp(32px,4vw,46px)}
+#une .film{border-width:0 4px 0 0;aspect-ratio:auto;height:100%;min-height:300px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:26px;margin-top:22px}
+section+section{border-top:4px solid var(--encre)}
+section:nth-of-type(even){background:var(--nuit)}
+article{display:flex;flex-direction:column;background:var(--papier);color:var(--encre);border:4px solid var(--encre)}
+article .texte{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.film{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0 solid var(--encre);border-bottom-width:4px;background:var(--encre);cursor:pointer}
+.film video{display:block;width:100%;height:100%;object-fit:cover}
+.film:focus-visible,summary:focus-visible,a:focus-visible{outline:4px solid var(--rouge);outline-offset:2px}
+.film.arret::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:22px solid transparent;border-left:34px solid var(--papier);border-right:0;filter:drop-shadow(0 0 3px var(--encre))}
+.date{align-self:flex-start;display:inline-block;background:var(--rouge);color:var(--papier);font-weight:700;padding:2px 14px 4px;margin-bottom:10px}
+.date small{font:inherit;font-weight:500}
+h3+p,h3+.votes,h3+.note{margin-top:8px}p+p{margin-top:8px}
+.note{font-size:17px;color:#574c3d}
+.votes{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:0}
+.votes li{display:flex;align-items:center;min-height:34px;padding:2px 12px;border:2px solid var(--encre);background:var(--creme);font-size:18px}
+.votes img{width:24px;height:24px;display:block}
+details{margin-top:auto;padding-top:14px;font-size:17px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){#une{grid-template-columns:minmax(0,1fr)}#une .film{border-width:0 0 4px;aspect-ratio:16/9;height:auto;min-height:0}}
+</style>
+</head>
+<body>
+<header class="bande"><div class="dedans">
+<h1>Prochains sneak-peeks</h1>
+<p>Salem en publie un tous les trois jours, à 18 h 43. Il y en a un que tu ne veux pas ? Écris son nom dans le fil du Discord, et je l’enlève. Voici le prochain :</p>
+<div id="une"></div>
+</div></header>
+<main id="mois"></main>
+<script>
+{
+const POSTS = /*POSTS*/[];
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const n = new Date(), jour = [n.getFullYear(), String(n.getMonth() + 1).padStart(2, '0'), String(n.getDate()).padStart(2, '0')].join('-');
+const el = (nom, classe, texte) => { const e = document.createElement(nom); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; };
+const vus = new IntersectionObserver(l => l.forEach(x => {
+  const v = x.target; if (v.dataset.arret) return;
+  if (x.isIntersecting && !calme) v.play().catch(() => v.parentNode.classList.add('arret')); else v.pause();
+}), { threshold: .35 });
+function film(p) {
+  const b = el('button', 'film'), v = el('video'); b.type = 'button'; b.setAttribute('aria-label', 'Lire ou arrêter le film : ' + p.fr.titre);
+  Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', poster: `m/${p.nom}.jpg`, src: `m/${p.nom}.mp4` }); v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+  if (calme) b.classList.add('arret');
+  v.addEventListener('playing', () => b.classList.remove('arret'));
+  b.addEventListener('click', () => { if (v.paused) { delete v.dataset.arret; v.play().catch(() => {}); } else { v.dataset.arret = 1; v.pause(); b.classList.add('arret'); } });
+  b.append(v); vus.observe(v); return b;
+}
+function dire(t, ou) { t.lignes.forEach(l => ou.append(el('p', '', l))); t.notes.forEach(l => ou.append(el('p', 'note', l))); }
+function carte(p) {
+  const a = el('article'), t = el('div', 'texte'), d = el('div', 'date', p.dit); if (p.pour) d.append(el('small', '', ', pour ' + p.pour));
+  t.append(d, el('h3', '', p.fr.titre)); dire(p.fr, t);
+  if (p.votes.length && !p.fr.lignes.some(l => l.startsWith(p.votes[0]))) { t.append(el('p', 'note', 'Les membres votent d’un clic :')); const u = el('ul', 'votes'); u.setAttribute('aria-label', 'Votes'); p.votes.forEach(x => { const l = el('li'); if (/^[a-z]+$/.test(x)) { const i = el('img'); i.src = `e/${x}.png`; i.alt = x; l.append(i); } else l.textContent = x; u.append(l); }); t.append(u); }
+  const s = el('details'); s.append(el('summary', '', 'Lire le texte anglais')); const g = el('div'); g.lang = 'en'; g.append(el('strong', '', p.en.titre + '. ')); dire(p.en, g); s.append(g); t.append(s);
+  if (p.lien) { const l = el('a', '', 'Voir le post sur le Discord'); l.href = p.lien; const q = el('p', 'note'); q.append(l); t.append(q); }
+  a.append(film(p), t); return a;
+}
+const partis = POSTS.filter(p => p.lien || p.jour < jour), viennent = POSTS.filter(p => !partis.includes(p));
+const une = document.getElementById('une');
+if (viennent.length) { const c = carte(viennent[0]); une.append(...c.childNodes); } else une.append(el('p', 'texte', 'La réserve est vide : la suite arrive.'));
+const groupes = new Map(); viennent.slice(1).forEach(p => groupes.set(p.mois, [...(groupes.get(p.mois) || []), p])); if (partis.length) groupes.set('Déjà en ligne', partis);
+groupes.forEach((liste, titre) => { const s = el('section', 'bande'), d = el('div', 'dedans'), g = el('div', 'grille'); g.append(...liste.map(carte)); d.append(el('h2', '', titre), g); s.append(d); document.getElementById('mois').append(s); });
+}
+</script>
+</body>
+</html>

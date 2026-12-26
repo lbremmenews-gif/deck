@@ -17,7 +17,9 @@ Salem apparaît hors ligne, c'est normal : aucun programme ne tourne. Tout march
 |---|---|
 | `textes.py` | tous les textes, dans les sept langues |
 | `plan.py` | rôles, salons, droits, étiquettes, filtres, sons, autocollants |
-| `construire.py` | met le serveur en accord avec les deux premiers ; se relance sans rien créer en double, n'efface rien |
+| `reserve.py` | les prochains sneak-peeks : textes, ordre, dates, votes |
+| `construire.py` | met le serveur en accord avec les fichiers du dessus ; se relance sans rien créer en double, n'efface rien |
+| `coulisses/` | filme des scènes dans le vrai jeu et en fait des gifs ; fabrique la page où Loïc regarde la suite |
 | `visuels.js` | dessine les bannières, le portrait de Salem, les emojis et les autocollants avec les outils du jeu |
 
 Images, gifs, sons et numéros des salons (`etat.json`) : `/mnt/project-files/discord/`.
@@ -28,6 +30,7 @@ python3 construire.py construire salons,messages # pour de vrai, seulement ces �
 python3 construire.py tables                     # le fichier de réglage du bot des tables
 python3 construire.py verifier                   # ce que voit un nouveau, un Français, un testeur, un modérateur
 python3 construire.py annoncer texte.md [image] [news|playtests|soirees]
+python3 construire.py coulisse                   # publie le prochain sneak-peek (liste : ce qui vient ; <nom> : celui-là, tout de suite)
 ART=/dossier/du/depot node visuels.js <sortie>   # Docs/maquette-vfx vient de claude/project-thread-wz5vjs
 ```
 
@@ -40,6 +43,30 @@ Une annonce avec `news`, `playtests` ou `soirees` fait sonner les téléphones :
 
 Demande de Loïc, 25 décembre : « ajoute des images dans sneak peak », « tu peux mettre d'autres gif si tu as ». Les gifs vont dans `/mnt/project-files/discord/gifs/` (10 Mo au plus chacun), les captures viennent de `/mnt/project-files/steam/captures/`.
 Ajouter un post à la fin de `COULISSES` dans `textes.py` (jamais au milieu : un post est reconnu à son rang), puis `construire messages`. Regarder chaque image avant : ni le Poisson ni le Chien, et « Melchisedec » bien écrit.
+
+## Un sneak-peek tous les trois jours
+
+Demande de Loïc, 26 décembre : « ajoute tout les 3 jours un sneak peak dans le discord ».
+
+- **Le rendez-vous** : une tâche programmée du fil « Créer le Discord du jeu », nommée « Sneak-peek Discord, tous les trois jours ». Elle tombe les 2, 5, 8 … 29 du mois à 18 h 43, heure de Paris (en fin de mois, quatre jours séparent parfois deux posts), et lance `construire.py coulisse`.
+- **La réserve**, `reserve.py` : 31 posts, du 26 décembre 2026 au 29 mars 2027. Ils partent dans l'ordre du fichier. Quatre ont leur jour : le réveillon, l'Épiphanie, la veille de Mardi gras, la Saint-Valentin.
+- **Jamais deux fois** : ce qui est parti est noté dans `etat.json` (`messages`, `reserve_<nom>`), et l'heure d'un message se lit dans son numéro. Le programme refuse de publier si le dernier a moins de deux jours et demi, puis relit chez Discord ce qu'il vient d'envoyer.
+- **Enlever un post** : effacer son entrée dans `reserve.py`. Les suivants avancent d'un cran, ceux qui ont une date la gardent.
+- **Corriger un post déjà parti** : corriger `reserve.py`, puis `construire.py coulisse <nom>`.
+- **La page où Loïc regarde la suite**, privée : https://claude.ai/artifact/3Xgw8c235cXfEyfbDLsp2A. `python3 coulisses/page.py <dossier>` la refabrique, et on republie le dossier à la même adresse. Il peut y laisser un commentaire.
+
+### Remplir la réserve, quand il reste moins de cinq posts
+
+1. `coulisses/installer.sh` prépare l'atelier hors du dépôt (moins d'une minute) : la dernière bêta du jeu et la caméra du nuage, qui filme le vrai code du jeu sans Unity ni PC.
+2. Choisir des scènes et les écrire dans `coulisses/prises.txt`, une ligne par prise : `nom|cadres|fenêtres|langue|plan et options`. Cadres : `image:x/y/zoom` dans un écran de 1920 x 1080. Fenêtres : les images à garder, à 60 par seconde. Plusieurs lignes du même nom se suivent dans le même gif.
+   - `Hesite` (Plans.Discord.cs) : un lieu où la table vote, la souris hésite et ne clique jamais. `Live` : un mini-jeu joué par les robots ; `--muets 1` les fait taire quand ils crieraient la réponse. `Jeu` : un combat, avec sa rencontre, sa main et les cartes jouées. `Stand` : un stand de la fête foraine.
+3. `PLANCHE=1 ./filmer.sh <nom>` donne une planche de vignettes en quelques secondes, pour choisir les fenêtres. Puis `./filmer.sh <nom>` fait le gif, 8 Mo au plus.
+4. Regarder chaque gif en entier : ni le Poisson ni le Chien (héros cachés, avec leurs cartes et leurs reliques), ni les secrets de `Docs/MINI_JEUX.md`, ni l'événement de l'île, « Melchisedec » bien écrit. Le texte doit dire ce que montre l'image, et la règle exacte du jeu.
+5. Copier les gifs dans `/mnt/project-files/discord/gifs/coulisses/`, écrire les posts à la fin de `reserve.py`, puis `construire.py essai` : toute la réserve passe à blanc, avec les limites de Discord, les mots interdits et les dates.
+6. Refabriquer la page, la republier, enregistrer dans la branche.
+
+Deux gifs ne viennent pas de `prises.txt` : `porte` (`/mnt/project-files/cinematiques/animation_porte_deplacee_apercu.mp4`, de 7,55 s à 11,95 s) et `pacte` (`/mnt/project-files/diable/film-pacte-pour-toute-la-table.mp4`, de 0,6 s à 10,6 s), coupés à 20 images par seconde puis passés dans `gif.py`.
+Pas encore montrés seuls : la Zone 51, le pape à la télévision, le tricycle, le Casse-Tête, Au Coin du Bois, Seau, une trentaine de lieux où l'on vote, la plupart des anges, les styles de deck du Rat. Le 1er avril mérite quelque chose.
 
 ## Les tables à la demande
 

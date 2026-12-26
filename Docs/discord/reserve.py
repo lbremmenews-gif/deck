@@ -4,7 +4,7 @@
   vu     ce que montre l'image, pour qui ne la voit pas
   en, fr le texte. L'anglais en grand, le français dessous en petit.
   votes  les réactions que Salem pose sous le post, pour que chacun vote d'un clic : un emoji ordinaire, ou le nom d'un des nôtres (rat, toad, owl, snake…)
-  jour   le jour où il doit partir, s'il est lié à une date. Raté, il part ensuite comme les autres, sauf s'il est « fixe ».
+  jour   le jour où il doit partir, s'il est lié à une date (« pour » dit laquelle). Raté, il part ensuite comme les autres, sauf s'il est « fixe ».
 
 Pour en ajouter : à la fin, après avoir regardé le gif en entier. Rien de ce qui est dans INTERDITS, et aucun des secrets de Docs/MINI_JEUX.md (« Un secret, jamais dit »).
 """
@@ -19,13 +19,13 @@ RESERVE = [
     dict(nom='sacre', vu='Four beasts in white dresses jump over a garland full of eyes; the Owl is crowned, and the Rat looks out of a bear',
          en='**Midsomnia.** Jump over the garland, keep your flowers, stay awake. The last one standing wears the crown. Nobody has mentioned the bear.',
          fr='**Midsommeil.** Saute par-dessus la guirlande, garde tes fleurs, ne t’endors pas. Le dernier debout porte la couronne. Personne n’a parlé de l’ours.'),
-    dict(nom='bug2000', jour='2026-12-29', votes=('🕛', '🔌'), vu='A bunker full of canned food, a beige computer that reads 23:59, and a hand that cannot choose',
+    dict(nom='bug2000', jour='2026-12-29', pour='le réveillon', votes=('🕛', '🔌'), vu='A bunker full of canned food, a beige computer that reads 23:59, and a hand that cannot choose',
          en='**The Y2K Bug.** A bunker full of canned food, and a beige computer that still reads 23:59. The table votes in secret, and the possessed may slip in an extra ballot.\n🕛 Let midnight strike: a fine keepsake each, and it hurts a little\n🔌 Unplug it: 25 coins each, and a quiet life',
          fr='**Le Bug de l’An 2000.** Un bunker plein de conserves, et un ordinateur beige qui affiche toujours 23:59. La table vote en secret, et le possédé peut glisser un bulletin de plus.\n🕛 Laisser sonner minuit : un beau souvenir chacun, et ça pique un peu\n🔌 Débrancher : 25 pièces chacun, et la paix'),
     dict(nom='passager', vu='A spaceship shaped like an eye: something clings to a face in a corridor, and a black cat runs away',
          en='**One Passenger Too Many.** Something jumped out of the breakfast egg. Only the player who stays at the screen can see it. And before you leave the ship, you still have to catch the cat.\n-# The cat was doing fine, thank you.',
          fr='**Le Passager en Trop.** Quelque chose est sorti de l’œuf du petit déjeuner. Seul celui qui reste devant l’écran le voit. Et avant de quitter le vaisseau, il faut encore attraper le chat.\nLe chat allait très bien, merci.'),
-    dict(nom='couronnement', jour='2027-01-05', votes=BETES, vu='A crown shines on a cushion, and a hand hesitates between the four beasts',
+    dict(nom='couronnement', jour='2027-01-05', pour='l’Épiphanie', votes=BETES, vu='A crown shines on a cushion, and a hand hesitates between the four beasts',
          en='**The Coronation.** On a cushion, something too beautiful for you. It only wants one head. Choose well: if you give it to the possessed, you will hear about it again in the final fight. Who gets it?',
          fr='**Le Couronnement.** Sur un coussin, quelque chose de trop beau pour vous. Il ne veut qu’une tête. Choisissez bien : si vous le donnez au possédé, vous en reparlerez au combat final. Qui le reçoit ?'),
     dict(nom='epouvantail', vu='Scythes, then crows and straw, fall on the four beasts',
@@ -58,13 +58,13 @@ RESERVE = [
     dict(nom='radio', vu='A doll with a sunflower for a head sits on an old radio; two fingers press a key, and an alarm goes off',
          en='**The Numbers Station.** A child’s voice recites the code of a door. Each of you hears two digits. Every key needs two fingers, and they cannot both be yours.\n-# This table did not open the door.',
          fr='**La Radio des Nombres.** Une voix d’enfant récite le code d’une porte. Chacun n’entend que deux chiffres. Chaque touche demande deux doigts, et ils ne peuvent pas être tous les deux à toi.\nCette table-là n’a pas ouvert la porte.'),
-    dict(nom='foire', jour='2027-02-08', vu='Five stands of a funfair: ghosts fished out of a bathtub, a tray of glasses in a red corridor, a snail race, a birthday cake',
+    dict(nom='foire', jour='2027-02-08', pour='la veille de Mardi gras', vu='Five stands of a funfair: ghosts fished out of a bathtub, a tray of glasses in a red corridor, a snail race, a birthday cake',
          en='**The Devil’s Funfair.** Twenty stands, four per visit, and you pay in teeth. The first try is free. It is always free.',
          fr='**La Fête foraine du Diable.** Vingt stands, quatre par visite, et on paie en dents. Le premier essai est gratuit. Il l’est toujours.'),
     dict(nom='cassette', vu='An old television shows a fly on a fried egg, a red phone rings, and four players do not agree on what they saw',
          en='**The Cursed Tape.** You all watch a tape. Then the phone rings, and a voice asks how many flies there were. You did not all watch the same tape.',
          fr='**La Cassette Maudite.** Vous regardez tous une cassette. Puis le téléphone sonne, et une voix demande combien il y avait de mouches. Vous n’avez pas tous regardé la même.'),
-    dict(nom='amoureux', jour='2027-02-14', fixe=True, vu='An angel with a heart on its card shoots an arrow through the whole table, in a garden full of apples',
+    dict(nom='amoureux', jour='2027-02-14', fixe=True, pour='la Saint-Valentin', vu='An angel with a heart on its card shoots an arrow through the whole table, in a garden full of apples',
          en='**Happy Valentine’s Day.** This is the Lover. It falls for whoever hurt it the most, and it proves it with arrows.',
          fr='**Bonne Saint-Valentin.** Voici l’Amoureux. Il s’éprend de celui qui l’a le plus blessé, et il le lui prouve avec des flèches.'),
     dict(nom='lune', votes=BETES, vu='A film set: a Moon made of tinfoil, a flag, a camera, and a hand that hesitates between the four beasts',
