@@ -388,7 +388,17 @@ namespace Deck.UI
             TextMeshProUGUI nick = Txt(_page, Caps(PlayerPrefs.GetString("pseudo", "Toi")), 21, ink, true, TextAlignmentOptions.MidlineLeft, 3);
             Place(nick.rectTransform, sx + 32 + 200, sy, 400, 40);
             TextMeshProUGUI ver = Txt(_page, "version " + BuildStampText(), onTable ? 15 : 16, pale, false, TextAlignmentOptions.MidlineRight);
-            Place(ver.rectTransform, (onTable ? 1880f : 1812f) - 200f, onTable ? 1048f : 1004f, 400, 24); // dans le Livre : au-dessus de l'ombre du bas de page
+            Place(ver.rectTransform, (onTable ? 1880f : 1799f) - 200f, onTable ? 1048f : 1008f, 400, 24); // dans le Livre : au-dessus de l'ombre du bas de page
+            if (!onTable)
+            {
+                // un bout de papier derrière (26 décembre) : les traits du sol barraient les chiffres, et c'est ici que deux joueurs comparent leurs versions
+                float tw = ver.Measure(ver.text).x + 28f;
+                Image tag = Img(_page, "accueil_notes", "Papier de la version");
+                if (tag.sprite == null) tag.color = UiKit.Cream;
+                tag.raycastTarget = false;
+                Place(tag.rectTransform, 1812f - tw * 0.5f, 1009f, tw, 32f);
+                tag.transform.SetSiblingIndex(ver.transform.GetSiblingIndex());
+            }
             // les notes de mise à jour se rouvrent d'ici, juste au-dessus de la version (Loïc, 19 décembre : les relire quand on veut)
             if (_current == Page.Title || _current == Page.Cover)
             {

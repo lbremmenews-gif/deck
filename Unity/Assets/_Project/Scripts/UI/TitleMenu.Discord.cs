@@ -31,7 +31,7 @@ namespace Deck.UI
             if (sign.sprite == null) sign.enabled = false;
             Local(sign.rectTransform, pic - w * 0.5f, -2f, logo, logo);
 
-            float left = pic + logo * 0.5f + (big ? 14f : 10f), right = w - (small ? 18f : 24f), size = big ? 24f : 20f;
+            float left = pic + logo * 0.5f + (big ? 14f : 10f), right = w - (small ? 18f : big ? 40f : 30f), size = big ? 24f : 20f;
             TextMeshProUGUI t = Txt(b.rectTransform, small ? "DISCORD" : "REJOINDRE LE DISCORD", size, UiKit.Cream, true, TextAlignmentOptions.Center, 1);
             Local(t.rectTransform, (left + right - w) * 0.5f, -3f, right - left, h - 18f);
             t.enableAutoSizing = true; t.fontSizeMin = 12f; t.fontSizeMax = size;
