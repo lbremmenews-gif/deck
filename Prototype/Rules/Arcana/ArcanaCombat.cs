@@ -360,7 +360,7 @@ namespace Deck.Rules.Arcana
             if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
             h.Ended = true; h.EndedByChoice = true;
             TurnEndedHook?.Invoke(this, h);
-            Emit(AEvent.TurnEnded, actor: h.Id, text: h.Name + " termine son tour.");
+            Emit(AEvent.TurnEnded, actor: h.Id, amount: h.Energy, text: h.Name + " termine son tour.");
             // Un héros enfermé n'a rien à faire : quand tous les autres ont fini, son tour finit avec le leur.
             if (Heroes.All(x => x.Ended || !x.Alive || x.Jailed > 0))
             {
@@ -1249,17 +1249,19 @@ namespace Deck.Rules.Arcana
                 f.HitBy.Add(h.Id);
             }
             v = Math.Max(0, TraitOnFoeHit(h, f, Math.Max(0, v), attack));
-            int blocked, dealt;
+            int blocked, dealt, tooMuch = 0;
             if (Duel != null) dealt = Duel.Strike(this, h, f, v, out blocked);   // la Révélation : le coup arrive sur le vrai héros, dans l'autre combat
             else
             {
                 blocked = Math.Min(f.Armor, v);
                 f.Armor -= blocked;
                 dealt = v - blocked;
+                tooMuch = Math.Max(0, dealt - f.Hp);
                 f.Hp = Math.Max(0, f.Hp - dealt);
             }
             Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: dealt, blocked: blocked, vfx: vfx,
                 text: f.Name + " subit " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
+            Log[Log.Count - 1].TooMuch = tooMuch;
             if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
             if (attack && f.Alive && vfx == "babiole" && h.Has(PassiveKind.BabioleGage)) AddMark(h, f, Suit.Denier, h.Power(PassiveKind.BabioleGage));
             if (!f.Alive) OnFoeDeath(f);

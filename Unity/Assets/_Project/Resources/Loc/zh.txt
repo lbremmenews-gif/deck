@@ -4320,6 +4320,8 @@ de {0}	{0}的
 Ta pioche, rangée par nom	你的抽牌堆，按名称排列
 Ta défausse	你的弃牌堆
 Parties pour ce combat	本场战斗已离开
+Parties pour ce combat : {0}	本场战斗已离开：{0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	你蜕皮的牌。下一场战斗它们会回来。点击查看。
 Aucune carte.	没有牌。
 {0} · {1} carte	{0} · {1}张牌
 
@@ -4369,6 +4371,7 @@ Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'a
 Règle	规则
 C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.	记下了。在所有人投完之前你可以改主意。
 C'est noté. On attend les autres.	记下了。等待其他人。
+C'est noté. On attend {0}.	记下了。等待{0}。
 À patte levée : tout le monde verra ton choix.	举爪表决：所有人都会看到你的选择。
 Vote secret : il faut que tout le monde soit d'accord.	秘密投票：必须所有人同意。
 Vote secret : personne ne verra ton choix.	秘密投票：没人会看到你的选择。
@@ -5002,8 +5005,8 @@ Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'
 Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.	请取号。几百万个窗口，只开一个。你们没有要申报的东西。照样会有麻烦。
 Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.	塞勒姆。都准备好了。就等你们了。可见我们沦落到什么地步。
 Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.	最后一层。这页上几乎什么都不剩了。尽量别把它弄脏。
-Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	两条路。四种意见。慢慢来。书页不会自己翻过去。好吧，会的。但那是以后的事。
-Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.	你们在犹豫。真感人。你们知道吗，两条路通向同一个地方。上面。
+Une seule carte, quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	一张地图，四种意见。慢慢来。书页不会自己翻过去。好吧，会的。但那是以后的事。
+Vous hésitez. C'est touchant. Tous les chemins mènent au même endroit, vous savez. Vers le haut.	你们在犹豫。真感人。你们知道吗，所有的路都通向同一个地方。上面。
 Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.	等的时候我可以读点别的。不行。我只有你们。可见我这一天过得怎样。
 Choisissez. N'importe lequel. Vous le regretterez de la même façon.	选吧。随便哪条。后悔的程度都一样。
 Tiens. Cette page n'est pas dans mon exemplaire. Continuez. Faites comme si je n'étais pas là. Je vais faire pareil.	咦。我这本里没有这一页。继续吧。就当我不在。我也会这么做。
@@ -5047,13 +5050,17 @@ Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	我不祝你们好运
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	他发狂了。说明你们做对了什么。不会持久的。
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	啊。你们惹他不高兴了。换作我就不会。不过我从来什么都不做。
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	战斗的下半场。上半场是容易的那一半。我现在才告诉你们。
-Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.	三个人结束了。还有一个在想。我不说是谁。大家已经都在看他了。
+Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	除了一个，大家都结束了。我不说是谁。大家已经都在看他了。
 Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	慢慢来。你们有五张牌。五张，确实很多。
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	我们在等。天使在等。连它们都开始觉得太久了，而它们是永恒的。
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	有人在两张牌之间犹豫。两张都很烂。我帮你们省点时间。
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	如果这是策略，那也太慢了。如果不是，那也太慢了。
 Je peux relire le tour d'avant, si vous voulez. Il était aussi long.	要是你们愿意，我可以重读上一回合。它也一样长。
 Le Rat réfléchit. C'est nouveau. Laissons-lui le temps de s'habituer.	老鼠在思考。真新鲜。给他点时间适应。
+Le Poisson tourne en rond. Il a déjà oublié que c'était à lui.	鱼在转圈。他已经忘了该他了。
+Le Chien attend un ordre. Dites-lui que c'est à lui. Il sera si content.	狗在等命令。告诉他该他了。他会很高兴的。
+Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	鱼吹了个泡泡。对着天使。这句话我读了两遍。
+Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	狗咬了天使。有人跟他说不行。他听成了行。
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	蟾蜍在犹豫。在一张防御和另一张防御之间，我猜。
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	猫头鹰在冥想。他把牌留到以后。照这个速度，不会有以后了。
 Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	蛇在计算。他还有能量，还有牌，就是没有决定。
@@ -5069,6 +5076,19 @@ Le Crapaud a tout pris. C'est son travail. Il le fait mal, mais il le fait.	蟾�
 Le Rat a pris le coup. Il est petit, pourtant. Il fallait viser.	老鼠挨了这一下。他明明那么小。得瞄准才行。
 Le Hibou l'avait vu venir. Il voit tout venir. Ça ne l'a pas aidé.	猫头鹰早就看见了。他什么都看得见。没帮上忙。
 Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent.	蛇伤得不轻。他会蜕皮的。情况不妙时他就这么做。他经常蜕皮。
+Le Poisson a pris le coup. Le bocal aussi. C'est surtout le bocal qui m'inquiète.	鱼挨了这一下。鱼缸也是。我主要担心的是鱼缸。
+Le Chien a pris le coup. Il remue encore la queue. Il n'a pas compris.	狗挨了这一下。他还在摇尾巴。他没明白。
+Ça, c'était un coup. J'ai entendu des yeux se fermer. Beaucoup d'yeux.	这一下才叫打。我听见眼睛闭上的声音。好多眼睛。
+Joli. Je retire une partie de ce que j'ai dit. Une petite partie.	漂亮。我收回一部分说过的话。一小部分。
+Ça s'est senti jusqu'ici. Et je ne suis qu'une voix.	连我这里都感觉到了。而我只是一个声音。
+Quel coup. Recommencez. Non, vraiment. C'est la première fois que je suis content de lire.	好重的一下。再来一次。不，说真的。这是我第一次读得高兴。
+Là-haut, quelqu'un vient de poser sa tasse. C'est bon signe. Enfin, pour vous.	上面有人刚刚放下了茶杯。好兆头。嗯，对你们来说。
+Le Rat a frappé fort. Il regarde ses pattes. Il n'y croit pas non plus.	老鼠打得真重。他看着自己的爪子。他自己也不信。
+Le Crapaud a attaqué. Lui. Je vérifie que c'est bien le même livre.	蟾蜍出手了。蟾蜍。我得确认这还是同一本书。
+Le Hibou gardait ça pour plus tard. Nous sommes plus tard.	猫头鹰一直把这一下留到以后。现在就是以后。
+Le Serpent avait un plan. C'était donc ça. Je m'excuse à moitié.	蛇是有计划的。原来是这个。我道一半的歉。
+C'est le Poisson qui a fait ça. Un poisson rouge. Relisez avec moi.	这是鱼干的。一条金鱼。跟我再读一遍。
+Bon chien. Voilà. Je l'ai dit. Ne me le faites pas répéter.	好狗。好了。我说了。别让我再说一遍。
 Quelqu'un, ici, tient debout par habitude.	这里有人只是习惯性地站着。
 Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.	我不想吓着谁，但你们中有一个，到这地步主要是由悔恨组成的。
 Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.	该给某人治疗了。或者跟他道别。两种都说得过去。
@@ -5080,6 +5100,8 @@ Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.	有人刚倒
 Une bête à terre. Les trois autres font semblant d'avoir tout tenté.	一只野兽倒地。另外三只假装已经尽力了。
 Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.	蟾蜍倒下了。本该替大家挨打的那位。你们可真行。
 Le Rat est tombé. Ses babioles sont à qui veut. Personne ne veut.	老鼠倒下了。他的小玩意谁要就归谁。没人要。
+Le Poisson est tombé. Il flotte sur le dos. Ça ne veut rien dire. Enfin, si.	鱼倒下了。他肚皮朝天漂着。这不说明什么。好吧，说明。
+Le Chien est tombé. Il faisait déjà le mort très bien. Là, c'est mieux.	狗倒下了。他装死本来就很像。这次更像。
 Le Hibou est tombé. Il veillait sur vous. Personne ne veillait sur lui. C'est d'une logique.	猫头鹰倒下了。他守望着你们。没人守望他。真合乎逻辑。
 Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié.	蛇倒下了。这次不是蜕皮。我确认过了。
 Beaucoup d'armure. Contre rien du tout. La prudence est une vertu. Ici, elles finissent toutes mal.	好多护甲。对付的是空气。谨慎是美德。在这里，美德都没好下场。
@@ -5136,7 +5158,7 @@ Déjà fini. Les anges n'ont pas eu le temps d'être polis.	已经结束了。�
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	他什么都没拿。三个纪念品任选，却什么都不要。他宁愿不记得。我理解。
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	一张牌都不拿。不是自律，就是赌气。从这里分不出来。
 Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	三张牌。只能拿一张。又不是结婚。选吧。
-Il lit les cartes. Toutes. En entier. C'est bien le premier.	他在读牌。每一张。从头到尾。他还真是第一个。
+Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	有人在读牌。全部。从头读到尾。这还是头一回。
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	好了。所有人都倒下了。回到页边去吧。我合上了。
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	结束了。我从第一页就知道了，但他们让我全部读完。
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	四只野兽，没有一只站着。对了，你们中有一个赢了。恭喜他吧。你们终于能知道是谁了。
@@ -5157,6 +5179,20 @@ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	�
 Égalité. Il va falloir trancher. J'aime bien ce mot.	平票。得做个了断。我很喜欢这个词。
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	两票赞成，两票反对。其中一边，有人在微笑。我不说是哪边。我不会微笑。
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	你们在任何事上都意见不合。这是你们一起做的第一件事。
+Autant d'avis que de bêtes. Ce n'est plus un vote, c'est une liste.	几只野兽就有几种意见。这不是投票，是清单。
+Personne n'est d'accord avec personne. Le possédé n'a même pas eu à travailler.	谁跟谁都不同意。附身者甚至不用费力。
+Une fête foraine. Ici, on paie en dents. Comptez les vôtres avant d'entrer.	游乐场。这里用牙齿付账。进去之前先数数自己的牙。
+Quatre stands, un comptoir, un Diable. Au moins, lui, il ne se cache pas.	四个摊位，一个柜台，一个魔鬼。至少他不躲躲藏藏。
+Amusez-vous. C'est permis jusqu'à la sortie. Après, on reprend le livre.	尽情玩吧。到出口为止都允许。之后再回到书里。
+Le gros lot. Personne ne gagne jamais le gros lot. Je relis. Si.	大奖。从来没人中过大奖。我再读一遍。中了。
+Le Diable paie. Il compte deux fois. Il n'a pas l'habitude.	魔鬼在付账。他数了两遍。他不习惯。
+La croix disait vrai. C'est bien la première fois qu'une carte ne vous ment pas.	十字标记说的是真话。地图还是头一回没对你们撒谎。
+Un trésor. Quelqu'un comptait revenir le chercher. Il n'est pas revenu. Ne demandez pas.	宝藏。有人本打算回来取。他没回来。别问了。
+Un sacre, à la majorité. Les rois, autrefois, trouvaient ça vulgaire.	多数票加冕。从前的国王会觉得这很俗气。
+Une couronne de plus sur une tête de bête. Tenez-vous droits. Enfin, essayez.	又一顶王冠戴在野兽头上。站直了。嗯，试试看。
+La cage se referme. Bel ouvrage. Reste à savoir si c'est le bon oiseau.	笼子关上了。干得漂亮。只是不知道关的是不是那只鸟。
+Une bête en prison, trois qui se félicitent. Notez qu'une clé traîne quelque part.	一只野兽进了监狱，三只在互相祝贺。顺便说一句，钥匙就在某个地方。
+Vous avez enfermé quelqu'un, et ça va mieux. C'est toujours comme ça, les premières minutes.	你们关起了一个，感觉好多了。头几分钟总是这样。
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	一半对一半。你们有二分之一的机会达成一致，结果拿反了。
 Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	完美平票。错的和对的一样多。
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	你们意见不一。我记下了。我总是记下的。审判时会有一份漂亮的卷宗。
@@ -5185,7 +5221,7 @@ Vous avez pointé quelqu'un du doigt. Ou de la patte. Ça vous vient naturelleme
 Il a été désigné. À la majorité. C'est le mot qu'on emploie pour ne pas dire : par les autres.	他被指定了。以多数票。用这个词，是为了不说：被其他人。
 Un petit bouc émissaire, en attendant le grand. Vous vous échauffez.	先来一只小替罪羊，等着大的那只。你们在热身。
 Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure.	他改主意了。两次。在这里，信念比护甲撑得还短。
-Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	赞成，反对，又赞成。真是个风向标。至少风向标能告诉你风从哪来。
+Par ici, puis par là, puis par ici. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	往这边，往那边，又往这边。真是个风向标。至少风向标能告诉你风从哪来。
 Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.	审判。早餐厅。你们要在茶和咖啡之间指控一位朋友。
 Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.	写一个名字。或者什么都不写。没人看得见是谁写的。这正是它令人愉快的地方。
 C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.	该审判了。你们没有任何证据。这从来没拦住过你们。
@@ -7842,7 +7878,7 @@ M a dit : bêlez ! Toute la table obéit.	M说：学羊叫！全桌照做。
 Mais si c'est W, ne touche à rien.	如果是W，什么都别碰。
 Un mouton prend ensuite un coup pour toi.	之后，会有一只羊替你挨一下。
 À la fin d'un combat, une chose à la fois.	战斗结束时，一次只出现一件事。
-Les pages à lire ne se cachent plus.	要读的页面不再互相遮挡。
+Le Lecteur a trouvé de nouvelles piques.	朗读者又有了新的俏皮话。
 Rien ne trahit plus le nouveau possédé.	再没有什么会暴露新的附身者。
 Bêta 15 · 26 décembre	测试版15 · 12月26日
 Un événement sur deux se joue.	每两个事件就有一个要动手玩。
@@ -7886,6 +7922,7 @@ Quelque chose d'horrible va se passer	可怕的事情即将发生
 {0} cartes de base retirées	{0}张基础牌已移除
 {0} carte de base retirée	{0}张基础牌已移除
 Choix fait. En attente des autres…	已选择。等待其他人……
+Choix fait. On attend {0}…	已选择。等待{0}……
 I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}

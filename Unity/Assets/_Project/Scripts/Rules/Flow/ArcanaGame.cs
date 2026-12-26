@@ -224,9 +224,10 @@ namespace Deck.Rules.Flow
 
         /// La voix off : l'écran joue la réplique « key » (les textes et les sons viennent du fil audio).
         /// Une occasion de parler pour le Lecteur. L'hôte décide s'il parle et quelle réplique (voir Lecteur, côté hôte).
-        /// amount = repère du tour de combat (une réplique au plus par tour), -1 hors combat ; card = bête concernée, s'il y en a une.
-        private void Narrate(string key, string classId = "")
-            => _events.Add(new FlowEvent { kind = "voix_off", key = key, card = classId ?? "",
+        /// amount = repère du tour de combat (une réplique au plus par tour), -1 hors combat ; card = bête concernée, ou précision (« public »,
+        /// « deux »…) : une fois sur deux, le Lecteur prend la phrase propre à cette variante, s'il en a une.
+        private void Narrate(string key, string variant = "")
+            => _events.Add(new FlowEvent { kind = "voix_off", key = key, card = variant ?? "",
                 amount = Phase == FlowPhase.Combat && Combat != null ? _fights * 100 + Combat.Round : -1 });
         /// Un jingle joué une fois par-dessus la musique (jingle_possession, jingle_victoire, jingle_defaite, jingle_verdict).
         private void Jingle(string key) => Say("jingle", "", 0, -1, key);
@@ -820,6 +821,38 @@ namespace Deck.Rules.Flow
 
         private void ResetRound() { _roundDamage = 0; _killsThisCard = 0; _angelHits = 0; _angelDamage = 0; _lastCardActor = -1; _heroChain.Clear(); _heroRound.Clear(); }
 
+        // Ce que le Lecteur commente, en plus : les cartes d'Armure de chacun dans le tour, ceux que les anges ont visés (dans ce tour, dans celui
+        // d'avant), et ce qui ne se dit qu'une fois par combat.
+        private readonly Dictionary<int, int> _shields = new Dictionary<int, int>();
+        private readonly HashSet<int> _aimedAt = new HashSet<int>(), _aimedBefore = new HashSet<int>();
+        private readonly HashSet<string> _saidOnce = new HashSet<string>();
+
+        /// Une carte qu'on vient de poser, si elle mérite une remarque. n : la combientième de ce héros dans le tour.
+        private void NarrateCard(int hero, string cardId, int n)
+        {
+            if (Duel != null || cardId == null || !Cat.Cards.TryGetValue(cardId, out ArcanaCard c)) return;
+            if (c.Kind == CardKind.Parade) _shields[hero] = Get(_shields, hero) + 1;
+            switch (ClassOf(hero))
+            {
+                case "rat": if (n == 5) Narrate("rat_babioles"); break;
+                case "crapaud": if (c.Kind == CardKind.Parade && Get(_shields, hero) == 3) Narrate("crapaud_armure"); break;
+                case "serpent": if (c.CostX) Narrate("serpent_x"); else if (c.Exhaust && c.Kind != CardKind.Malediction) Narrate("serpent_mue"); break;
+            }
+        }
+
+        /// Ce que le Lecteur dit d'un vote, d'après le seul décompte (toute la table l'a sous les yeux). open : on voit qui a voté quoi.
+        /// yes : dans un vote à l'unanimité, le nombre d'accords (-1 sinon).
+        private void NarrateVote(IEnumerable<int> tally, bool open, int yes = -1)
+        {
+            List<int> n = tally.Where(t => t > 0).OrderByDescending(t => t).ToList();
+            int all = n.Sum();
+            if (n.Count <= 1) Narrate("vote_unanime");
+            else if (yes >= 0) Narrate(all - yes == 1 ? "vote_bloque" : "vote_desaccord");
+            else if (n[0] == n[1]) Narrate(n[0] == 1 ? "vote_eparpille" : "vote_egalite");
+            else if (all == 4 && n[0] == 3) Narrate("vote_3_1", open ? "public" : "secret");
+            else Narrate("vote_desaccord");
+        }
+
         private void Feel(ArcanaCombat k, ArcanaEvent e)
         {
             bool foeTarget = e.Target >= 0 && k.Foe(e.Target) != null;
@@ -830,10 +863,24 @@ namespace Deck.Rules.Flow
                 case AEvent.CombatStarted:
                     NewFight();
                     ResetRound(); _heroFight.Clear(); _lowHpSaid = false; _bestHit = 0; _bestHitBy = -1; _bestChain = 0; _bestChainBy = -1;
+                    _shields.Clear(); _aimedAt.Clear(); _aimedBefore.Clear(); _saidOnce.Clear();
                     break;
                 case AEvent.RoundStarted:
                     if (_angelHits > 0 && _angelDamage == 0) Thrill("rempart", "REMPART", _angelHits);
                     ResetRound();
+                    _shields.Clear(); _aimedBefore.Clear(); _aimedBefore.UnionWith(_aimedAt); _aimedAt.Clear();
+                    // le gardien change de coups sous un seuil de PV : son intention le montre, le Lecteur le dit
+                    if (_fightKind == NodeKind.Boss && k.Foes.Any(f => f.Alive && f.Enraged) && _saidOnce.Add("emballe")) Narrate("gardien_emballe");
+                    break;
+                case AEvent.ArmorLost:
+                    // au début du tour, avant toute carte : l'Armure de quelqu'un qu'aucun ange n'a visé
+                    if (heroTarget && e.Vfx == "armure_tombe" && e.Amount >= 15 && _lastCardActor < 0 && !_aimedBefore.Contains(e.Target)) Narrate("armure_perdue");
+                    break;
+                case AEvent.TurnEnded:
+                    if (!heroActor || Duel != null) break;
+                    // l'énergie de chacun est écrite à côté de son nom : la table la voyait déjà
+                    if (e.Amount >= 2 && !k.Hero(e.Actor).Has(PassiveKind.KeepEnergy)) Narrate("energie_restante");
+                    else if (ClassOf(e.Actor) == "hibou" && Get(_heroChain, e.Actor) <= 1) Narrate("hibou_passif");
                     break;
                 case AEvent.CardPlayed:
                     if (!heroActor) break;
@@ -843,6 +890,7 @@ namespace Deck.Rules.Flow
                     if (n > _bestChain) { _bestChain = n; _bestChainBy = e.Actor; }
                     if (n > _gBestChain) { _gBestChain = n; _gBestChainBy = SeatOf(e.Actor); }
                     if (n >= 2) Thrill("enchainement", ChainWord(n), n, e.Actor);
+                    NarrateCard(e.Actor, e.Card, n);
                     break;
                 case AEvent.Damaged:
                 case AEvent.GrandArcane:
@@ -863,20 +911,33 @@ namespace Deck.Rules.Flow
                         if (e.Kind == AEvent.Damaged && (e.Amount >= 25 || e.Amount >= Math.Max(15, f.MaxHp / 3)))
                         {
                             Thrill("gros_coup", "GROS COUP", e.Amount, e.Actor, e.Target, e.Amount >= 30 ? "geant" : "");
-                            Narrate("gros_coup", ClassOf(e.Actor));
+                            if (heroActor && Duel == null) Narrate("gros_coup_porte", ClassOf(e.Actor));
+                        }
+                        if (heroActor && Duel == null && e.Kind == AEvent.Damaged)
+                        {
+                            if (e.Amount >= 10 && e.TooMuch >= 2 * (e.Amount - e.TooMuch)) Narrate("acharnement");   // trois fois ce qu'il lui restait, ou plus
+                            if (e.Vfx == "morsure_chien" && _saidOnce.Add("morsure")) Narrate("chien_mord");
                         }
                     }
                     else if (heroTarget && e.Kind == AEvent.Damaged && e.Actor >= 0 && !heroActor)
                     {
-                        _angelHits++; _angelDamage += e.Amount;
+                        _angelHits++; _angelDamage += e.Amount; _aimedAt.Add(e.Target);
                         int hurt = SeatOf(e.Target); _gTaken[hurt] = Get(_gTaken, hurt) + e.Amount; NoteHurt(hurt, e.Amount); Tally(_cHurt, hurt, e.Amount);
                         HeroUnit hu = k.Heroes.First(h => h.Id == e.Target);
                         if (!_lowHpSaid && hu.Alive && e.Amount > 0 && hu.Hp * 4 <= hu.MaxHp) { _lowHpSaid = true; Narrate("pv_bas", ClassOf(hu.Id)); }
+                        if (Duel == null && e.Amount * 100 >= 30 * hu.MaxHp) Narrate("gros_coup", ClassOf(hu.Id));
                     }
+                    break;
+                case AEvent.Buffed:
+                    if (heroActor && foeTarget && Duel == null && e.Vfx == "bulle" && _saidOnce.Add("bulle")) Narrate("poisson_bulle");
                     break;
                 case AEvent.ArmorGained:
                 case AEvent.Healed:
-                    if (heroTarget && _lastCardActor >= 0 && _lastCardActor != e.Target) { NoteHelp(SeatOf(_lastCardActor), e.Amount); Tally(_cHelp, SeatOf(_lastCardActor), e.Amount); }
+                    if (heroTarget && _lastCardActor >= 0 && _lastCardActor != e.Target)
+                    {
+                        NoteHelp(SeatOf(_lastCardActor), e.Amount); Tally(_cHelp, SeatOf(_lastCardActor), e.Amount);
+                        if (e.Amount > 0 && Duel == null && _saidOnce.Add("entraide")) Narrate("entraide");
+                    }
                     break;
                 case AEvent.FoeDied:
                     _killsThisCard++;
@@ -967,7 +1028,8 @@ namespace Deck.Rules.Flow
                         text = "Un souvenir te revient : « " + fc.Name + " ». " + ArcanaText.Describe(_describer, null, new CardInst { Def = fc }) });
                 }
             Jingle("jingle_victoire");
-            Narrate(wasBoss ? "gardien_vaincu" : k.HeroHpLost == 0 ? "victoire_propre" : "victoire");
+            bool narrow = k.Heroes.Any(h => !h.Alive) || k.Heroes.Where(h => !h.Cell).All(h => h.Hp * 10 <= h.MaxHp * 3);   // un héros à terre, ou toute la table au bout du rouleau
+            Narrate(wasBoss ? "gardien_vaincu" : k.HeroHpLost == 0 ? "victoire_propre" : narrow ? "victoire_juste" : "victoire");
             if (rep.WagerWon) Say("pari", "Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.", 0, -1, "pari_gagne");
             if (rep.Gold > 0) Say("or", "Chacun ramasse " + rep.Gold + " pièces.");
             foreach (FioleDrop d in rep.Fioles)
@@ -1272,7 +1334,7 @@ namespace Deck.Rules.Flow
                 EventOutcome o = Run.ResolveNaming(_ev, names);
                 _evLines.AddRange(o.Lines);
                 _evCard = NamingCard(o); _evMark = _evLines.Count;
-                if (o.Named.Count == 0) Narrate("vote_desaccord");
+                if (o.Named.Count == 0) Narrate(names.Values.Distinct().Count() == N ? "vote_eparpille" : "vote_desaccord");
                 FinishEvent(-1);
                 return true;
             }
@@ -1310,10 +1372,8 @@ namespace Deck.Rules.Flow
                 // les cartes en double se comptent (« 5 Esquive ») au lieu de se répéter
                 if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched.GroupBy(s => s).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + g.Key)) + ".");
                 if (_ev.Personal || _ev.Doors) { }
-                else if (r.Tie) Narrate("vote_egalite");
-                else if (_ev.Mode == VoteMode.Unanimity && r.Winner != 0) Narrate("vote_desaccord");
-                else if (r.Tally.Count(t => t > 0) > 1) Narrate("vote_desaccord");
-                else Narrate("vote_unanime");
+                else if (r.BallotCount > N) Narrate("vote_bulletin_en_trop");
+                else NarrateVote(r.Tally, pub, _ev.Mode == VoteMode.Unanimity ? r.Tally[0] : -1);
                 if (o.SpoiledBy >= 0) Crumb(o.SpoiledBy, CrumbExtraBallot);
                 if (o.CardTier >= 0) _eventCardTier = o.CardTier;
                 PayClues(o);
@@ -1655,7 +1715,7 @@ namespace Deck.Rules.Flow
             if (!r.Convicted)
             {
                 lines.Add("Pas de majorité. Personne n'est condamné.");
-                Narrate("tribunal_rien");
+                Narrate(parts.Count == 0 ? "tribunal_personne" : "tribunal_rien", r.Tally.Max() == 2 ? "deux" : parts.Count >= 3 ? "chacun" : "");
             }
             else if (r.WasPossessed)
             {
@@ -2022,6 +2082,9 @@ namespace Deck.Rules.Flow
             if (late) _music2Of = Combat;
             return late;
         }
+
+        /// La table attend encore quelque chose de ce siège (la pastille que tous voient à côté de son nom). Pour le Lecteur, qui s'impatiente.
+        public bool Awaited(int seat) => Started && Phase != FlowPhase.Over && seat >= 0 && seat < N && !SeatReady(seat);
 
         private bool SeatReady(int i)
         {

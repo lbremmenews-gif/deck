@@ -22,7 +22,8 @@ public static partial class Plans { public static IEnumerator Joueur() => UnJoue
 
 public static class UnJoueur
 {
-    private static LocalGameController C => Plateau.Jeu;
+    /// <summary>Son siège : seul avec trois robots, ou à une table en ligne (Plans.JoueurEnLigne.cs).</summary>
+    private static readonly Siege C = new Siege();
     private static CombatScreen Ecran => C.Ui != null ? C.Ui.Combat : null;
     private static float Heure => Time.unscaledTime;
     private static int _echecs; private static readonly HashSet<string> _dits = new HashSet<string>();
@@ -30,10 +31,10 @@ public static class UnJoueur
     private static void Echec(string s) { if (!_dits.Add(Regex.Replace(s, "[0-9]+", "#"))) return; _echecs++; Dit("ÉCHEC : " + s); Film.Photo("echec_" + _echecs); }
 
     private static PlayerView _vue; private static int _vueA = -9;
-    private static PlayerView Vue { get { if (Time.frameCount - _vueA >= 3) { _vueA = Time.frameCount; _vue = C.Authority?.ViewFor(C.Seat); } return _vue; } }
+    private static PlayerView Vue { get { if (Time.frameCount - _vueA >= 3) { _vueA = Time.frameCount; _vue = C.Vue; } return _vue; } }
     private static FlowPhase Phase => Vue != null && Vue.hasFlow ? (FlowPhase)Vue.flow.phase : FlowPhase.Bag;
     private static bool Combat => Vue != null && Vue.phase == "Combat" && !Vue.over;
-    private static string Spectacle => FilmPlayer.Playing ? "film " + FilmPlayer.Current : C.Ui.CinematicPlaying ? "la possession" : C.Ui.Entracte != null ? "l'entracte" : Ecran != null && Ecran.TrophyOpen ? "le trophée" : "";
+    private static string Spectacle => FilmPlayer.Playing ? "film " + FilmPlayer.Current : C.Ui.CinematicPlaying ? "la possession" : C.Ui.Entracte != null ? "l'entracte" : Ecran != null && Ecran.TrophyOpen ? "le trophée" : Ecran != null && Ecran.DebugAbductionOpen ? "la soucoupe" : "";
 
     // ------------------------------------------------------------------ la partie
 
@@ -42,14 +43,20 @@ public static class UnJoueur
         Moteur.EachFrame.Clear(); InputSystem.devices.Clear(); InputSystem.devices.Add(Mouse.current); InputSystem.devices.Add(Keyboard.current); Moteur.EachFrame.Add(InputSystem.Flush); Croise.Branche();
         UnityEngine.Video.VideoPlayer.Duree = Film.N("film", 4f);   // pas de vidéo dans le nuage : un film est un écran d'encre de quatre secondes
         ArcanaAuthority.GrandMapMode = true; GameLaunch.Solo(true, Film.O("heros", "rat"));
-        Plateau.Partie((int)Film.N("graine", 3), true); if (Film.N("prison", 0f) > 0f) ArcanaGame.PrisonOdds = 1; if (Film.N("revelation", 0f) > 0f) ArcanaGame.BotsReveal = false;
+        Plateau.Partie((int)Film.N("graine", 3), true); return LaPartie();
+    }
+
+    /// <summary>La partie elle-même, d'un bout à l'autre.</summary>
+    internal static IEnumerator LaPartie()
+    {
+        if (Film.N("prison", 0f) > 0f) ArcanaGame.PrisonOdds = 1; if (Film.N("revelation", 0f) > 0f) ArcanaGame.BotsReveal = false;
         float max = Film.N("max", 5400), dit = 0f; var montre = System.Diagnostics.Stopwatch.StartNew(); IEnumerator geste = null; float fin = -1f;
         while (!Application.Fini && Heure < max)
         {
             Surveille();
             if (geste != null) { if (!geste.MoveNext()) geste = null; }
             else geste = Decide();
-            if (C.Authority != null && C.Over && fin < 0f) { fin = Heure; Dit("la partie est finie"); }
+            if (C.Prete && C.Over && fin < 0f) { fin = Heure; Dit("la partie est finie"); }
             if (fin >= 0f && Heure - fin > 14f) break;
             if (_bloque || _juge && Heure > _jugeA + 48f) break;   // --tribunal : on est venu voir ce qui suit le verdict
             yield return null;
@@ -76,11 +83,11 @@ public static class UnJoueur
         string evt = Vue.hasFlow && Phase == FlowPhase.Event ? Vue.flow.evt.id : "", page = Page(out _);
         string ou = film != "" ? film : Combat ? "combat, tour " + Vue.flow.combat.round : Phase + (evt != "" ? " " + evt : "") + (e.DebugLiveId != "" ? " " + e.DebugLiveId : "") + (_piece != "" && Phase == FlowPhase.Hotel ? " " + _piece : "");
         string clef = ou + (page != "" ? " · " + page : "");
-        string genre = film.StartsWith("film") ? "films" : film != "" ? film : page != "" ? "pages à lire" : Combat ? (C.Authority.Game.SeatCanAct(C.Seat) ? "mes tours" : "tours des autres") : e.DebugLiveId != "" ? "mini-jeux" : "la carte, les choix";
+        string genre = film.StartsWith("film") ? "films" : film != "" ? film : page != "" ? "pages à lire" : Combat ? (C.AMoi ? "mes tours" : "tours des autres") : e.DebugLiveId != "" ? "mini-jeux" : "la carte, les choix";
         _temps[genre] = (_temps.TryGetValue(genre, out float s) ? s : 0f) + Time.unscaledDeltaTime;
         if (Combat && film == "")
         {
-            bool moi = C.Authority.Game.SeatCanAct(C.Seat);
+            bool moi = C.AMoi;
             if (!moi && _finTour < 0f) _finTour = Heure; if (moi && _finTour >= 0f) { _attentes.Add(Heure - _finTour); _finTour = -1f; }
         }
         else _finTour = -1f;
@@ -124,6 +131,8 @@ public static class UnJoueur
     // ------------------------------------------------------------------ ce qu'il fait
 
     private static readonly string[] Couches = { "Révélation", "Fenêtres", "Souvenir interdit", "Compte rendu", "Salem" };
+    /// <summary>--rythme 1.6 : il lit et joue plus lentement ; à plusieurs, chacun a le sien, et les autres l'attendent.</summary>
+    private static readonly float Rythme = Film.N("rythme", 1f);
     private static string _page = ""; private static float _pageDepuis, _bouge, _agi; private static int _pas = -1, _essais; private static bool _bloque;
 
     /// <summary>La page ouverte devant la partie : la première couche de devant qui a un bouton qu'on peut atteindre.</summary>
@@ -141,17 +150,17 @@ public static class UnJoueur
 
     private static IEnumerator Decide()
     {
-        if (C.Authority == null || Ecran == null || C.Over) return null;
-        int pas = C.Authority.Journal != null ? C.Authority.Journal.Count : 0; string film = Spectacle;
+        if (!C.Prete || Ecran == null || C.Over) return null;
+        int pas = C.Lignes; string film = Spectacle;
         if (pas != _pas || film != "") { _pas = pas; _bouge = Heure; }
         if (film != "") return null;
         string page = Page(out List<Bouton> boutons);
         if (page != _page) { _page = page; _pageDepuis = Heure; _essais = 0; }
-        if (page != "") return Heure - _pageDepuis < 2.2f ? null : Ferme(page, boutons);
+        if (page != "") return Heure - _pageDepuis < 2.2f * Rythme ? null : Ferme(page, boutons);
         if (Ecran.DebugLiveId != "") return MiniJeu();
         if (Heure - _bouge > 75f) { _bloque = true; Echec("plus rien ne bouge depuis " + (Heure - _bouge).ToString("0") + " s (" + _clef + ") ; boutons : " + string.Join(", ", Boutons(null).Select(b => "« " + b.dit + " »"))); return null; }
-        if (Combat) { if (Heure - _agi < 1f || Juice.Held || Ecran.DebugInkOpenShown || !C.Authority.Game.SeatCanAct(C.Seat) && !Vue.flow.combat.announcing) return null; }   // sous l'encre de l'ouverture, un joueur ne voit pas encore ses cartes
-        else if (Heure - _agi < 2.4f) return null;
+        if (Combat) { if (Heure - _agi < 1f * Rythme || Juice.Held || Ecran.DebugInkOpenShown || !C.AMoi && !Vue.flow.combat.announcing) return null; }   // sous l'encre de l'ouverture, un joueur ne voit pas encore ses cartes
+        else if (Heure - _agi < 2.4f * Rythme) return null;
         // la feuille de Victoire : il tourne la page par la languette « suite », puis il regarde ses trois cartes avant de choisir
         if (Phase == FlowPhase.Reward)
         {
@@ -159,7 +168,7 @@ public static class UnJoueur
             if (!Vue.flow.reward.done && !la.Any(b => b.dit == "PASSER")) { _agi = Heure; return null; }   // ses fioles se présentent encore : il choisit une fois les cartes devant lui
         }
         if (Demande()) { if (_clicVoulu == null) return null; Vector2 ou = _clicVoulu.Value; _clicVoulu = null; return Clique(ou); }
-        if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern && _forces.Peek() != "avis:porte")) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); if (!Lieu(id)) C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
+        if (_forces.Count > 0 && C.Authority != null && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern && _forces.Peek() != "avis:porte")) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); if (!Lieu(id)) C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
         _agi = Heure; C.StepMine(); return null;
     }
 
@@ -263,11 +272,12 @@ public static class UnJoueur
     private static Vector2? _clicVoulu;
     private static bool Demande()
     {
+        if (C.Authority == null) return false;   // un invité : ce qui force la partie se passe chez l'hôte
         ArcanaGame g = C.Authority.Game; if (Phase == FlowPhase.Hotel && (_visite.Count > 0 || _piece != "") && Visite(g)) return true; int n = (int)Film.N("revelation", 0f); if (Film.N("fort", 0f) > 0f && Combat) Fort(g);
         if (_robotsA > 0f)
         {
             if (Heure < _robotsA) return true;
-            _robotsA = -1f; _agi = Heure; C.botsForOtherSeats = true; typeof(LocalGameController).GetMethod("RunBots", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(C, null); C.SelectSeat(C.Seat); return true;
+            _robotsA = -1f; _agi = Heure; C.botsForOtherSeats = true; C.RunBots(); C.SelectSeat(C.Seat); return true;
         }
         if (Film.N("prison", 0f) > 0f && !_enferme && Phase == FlowPhase.Place && Vue.flow.grid.placeId == ArcanaGame.PrisonPlace)
         {
@@ -333,7 +343,7 @@ public static class UnJoueur
         }
         if (l.stage == 0)
         {
-            for (int k = 0; k < 150; k++) yield return null;   // il lit la consigne
+            for (int k = 0; k < 150 * Rythme; k++) yield return null;   // il lit la consigne
             if (Vue.flow.live.on && !Vue.flow.live.ready) { Vector2 p = Ecran.DebugStageToScreen(Ecran.DebugLiveReady); IEnumerator g = Clique(p); while (g.MoveNext()) yield return null; }
             for (int k = 0; k < 40; k++) yield return null; yield break;
         }

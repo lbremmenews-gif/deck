@@ -255,8 +255,75 @@ namespace Deck.UI
             return c == null ? s : new string(c);
         }
 
+        /// <summary>
+        /// Écrit un texte français, traduit, dans une boîte large de « box » : sur une ligne s'il y tient, quitte à descendre un peu sous fontSizeMax
+        /// (jusqu'à « least »), sinon coupé comme Verses. Rend le nombre de lignes. Le texte choisit seul sa taille (enableAutoSizing).
+        /// </summary>
+        public static int PutVerses(TMP_Text t, string french, float box, float least, int most)
+        {
+            LocBoot.Ensure();
+            string shown = Keep(Loc.T(french ?? ""));
+            float max = t.fontSizeMax, whole = t.GetPreferredValues(shown, 9999f, 0f).x;
+            int lines = 1;
+            if (whole > box && whole * least <= box * max) t.fontSizeMax = max * box / whole * 0.985f;   // laissé à lui-même, il coupait : « … pour chacun : / Épidémie. »
+            else shown = Verses(t, shown, box * max / least, most, out lines);
+            if (t is LocText l) l.Put(french, shown); else t.text = shown;
+            return lines;
+        }
+
         /// Les lettres du mot qui commence là.
         private static int WordAt(string s, int from) { int i = from; while (i < s.Length && char.IsLetter(s[i])) i++; return i - from; }
+
+        /// <summary>
+        /// Coupe un texte de deux à quatre lignes là où la voix s'arrêterait : à la fin d'une phrase si les lignes restent proches, sinon à une
+        /// virgule, sinon au plus égal. Laissé à sa largeur, le Lecteur disait « Ses babioles sont à qui veut. Personne / ne veut. » (26 décembre).
+        /// shown est déjà traduit ; t donne la police, à sa plus grande taille. Rend le texte tel quel s'il tient sur une ligne, s'il est déjà coupé,
+        /// ou s'il lui faudrait plus de « most » lignes (lines vaut alors most + 1).
+        /// </summary>
+        public static string Verses(TMP_Text t, string shown, float width, int most, out int lines)
+        {
+            lines = 1;
+            if (string.IsNullOrEmpty(shown) || shown.IndexOf('\n') >= 0) return shown;
+            float whole = t.GetPreferredValues(shown, 9999f, 0f).x;
+            if (whole <= width) return shown;
+            // les endroits où l'on peut couper : la fin de la ligne d'avant, le début de la suivante, ce que la coupe coûte, la place du texte jusque-là
+            float gap = t.GetPreferredValues("n n", 9999f, 0f).x - t.GetPreferredValues("nn", 9999f, 0f).x;
+            var end = new List<int> { 0 }; var next = new List<int> { 0 };
+            var cost = new List<float> { 0f }; var upTo = new List<float> { 0f }; var from = new List<float> { 0f };
+            for (int i = 1; i < shown.Length; i++)
+            {
+                char before = shown[i - 1];
+                bool space = shown[i] == ' ', sign = before >= '\u3000' && "。！？；，、：".IndexOf(before) >= 0;   // le chinois n'a pas d'espaces : on coupe après un signe
+                if (!space && !sign) continue;
+                float w = t.GetPreferredValues(shown.Substring(0, i), 9999f, 0f).x;
+                end.Add(i); next.Add(space ? i + 1 : i); upTo.Add(w); from.Add(space ? w + gap : w);
+                // jamais sur un petit mot si l'on peut (« l'un de / vous »)
+                bool small = space && (i < 4 || shown[i - 2] == ' ' || shown[i - 3] == ' ' || shown[i - 4] == ' ');
+                cost.Add(".!?…»。！？".IndexOf(before) >= 0 ? 0f : ",;:；，、：".IndexOf(before) >= 0 ? 0.25f : small ? 0.75f : 0.6f);
+            }
+            end.Add(shown.Length); next.Add(shown.Length); upTo.Add(whole); from.Add(whole); cost.Add(0f);
+            int n = end.Count;
+            for (lines = 2; lines <= most; lines++)
+            {
+                float even = whole / lines;
+                var best = new float[lines + 1, n]; var prev = new int[lines + 1, n];
+                for (int l = 0; l <= lines; l++) for (int j = 0; j < n; j++) best[l, j] = l == 0 && j == 0 ? 0f : float.MaxValue;
+                for (int l = 1; l <= lines; l++)
+                    for (int j = 1; j < n; j++)
+                        for (int k = 0; k < j; k++)
+                        {
+                            float w = upTo[j] - from[k];
+                            if (best[l - 1, k] == float.MaxValue || w > width) continue;
+                            float c = best[l - 1, k] + cost[j] + (w - even) / even * ((w - even) / even);
+                            if (c < best[l, j]) { best[l, j] = c; prev[l, j] = k; }
+                        }
+                if (best[lines, n - 1] == float.MaxValue) continue;
+                for (int l = lines, j = prev[lines, n - 1]; l > 1; l--, j = prev[l, j])
+                    shown = shown.Substring(0, end[j]) + "\n" + shown.Substring(next[j]);
+                return shown;
+            }
+            return shown;
+        }
     }
 
     /// <summary>La place que prendra un texte français une fois affiché dans la langue choisie (à la place de GetPreferredValues).</summary>

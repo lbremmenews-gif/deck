@@ -311,7 +311,7 @@ namespace Deck.UI
             Paper(papers, "scene_billet_regle_" + ruleLines, "Règle", cx, at.rule, ColW, ruleH, plain);
             Place(ru.rectTransform, cx, at.rule + 12f + (ruleH - 58f) * 0.5f, EvenText(ru, rule, 23f, ColW - 56f, ruleH - 50f), Mathf.Max(20f, ruleH - 50f));
             ru.transform.SetAsLastSibling();
-            string foot = voted ? (_sceneRevote ? "C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté." : "C'est noté. On attend les autres.")
+            string foot = voted ? (_sceneRevote ? "C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté." : VotedWait(f))
                 : open ? "À patte levée : tout le monde verra ton choix."
                 : e.mode == 3 ? "Vote secret : il faut que tout le monde soit d'accord." : "Vote secret : personne ne verra ton choix.";
             float footY = at.rule + ruleH - 29f, ballots = f.playerCount * 30f;

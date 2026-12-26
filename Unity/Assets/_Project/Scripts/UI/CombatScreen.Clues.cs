@@ -314,13 +314,25 @@ namespace Deck.UI
         /// « On attend Hiro et le Rat… » : qui n'a pas encore fini, par son nom (21 décembre : « En attente des autres » ne disait pas si la
         /// partie était bloquée ou si quelqu'un lisait encore). Tous les trois, ou personne de connu : la phrase d'avant.
         /// </summary>
-        private string WaitFor(F.FlowView f)
+        private string WaitFor(F.FlowView f, string before = "")
+        {
+            List<string> late = Late(f);
+            DebugWaitFor = before + (late.Count == 0 || late.Count > 2 ? "En attente des autres…" : "On attend " + JoinEt(late) + "…");
+            return DebugWaitFor;
+        }
+
+        /// <summary>Les autres joueurs qui n'ont pas encore fini, comme on les écrit au milieu d'une phrase (« Hiro », « le Rat »).</summary>
+        private List<string> Late(F.FlowView f)
         {
             int me = _v != null ? _v.playerId : -1;
-            List<string> late = f.seats.Where(s => !s.ready && s.player != me).Select(s => ClueName(f, s.player, me))
-                .Select(n => n.StartsWith("Le ") ? "le " + n.Substring(3) : n).ToList();
-            DebugWaitFor = late.Count == 0 || late.Count > 2 ? "En attente des autres…" : "On attend " + JoinEt(late) + "…";
-            return DebugWaitFor;
+            return f.seats.Where(s => !s.ready && s.player != me).Select(s => ClueName(f, s.player, me)).Select(n => n.StartsWith("Le ") ? "le " + n.Substring(3) : n).ToList();
+        }
+
+        /// <summary>Mon vote est donné, dans un événement : la même attente, nommée elle aussi.</summary>
+        private string VotedWait(F.FlowView f)
+        {
+            List<string> late = Late(f);
+            return late.Count == 0 || late.Count > 2 ? "C'est noté. On attend les autres." : "C'est noté. On attend " + JoinEt(late) + ".";
         }
         /// <summary>Tests : la dernière phrase d'attente écrite.</summary>
         public string DebugWaitFor = "";

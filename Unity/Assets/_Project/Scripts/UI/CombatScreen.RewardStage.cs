@@ -46,7 +46,7 @@ namespace Deck.UI
             if (_fiolesFound.Count > 0) { DrawFiolesFound(f, y + 58f); y += 84f; }
             DrawRewardTaken(r, y + 64f);
             // au Sacre, je n'ai rien eu à choisir : dire qui l'on attend, pas « Choix fait »
-            TextMeshProUGUI w = Txt(_phase, _rewardMine ? "Choix fait. En attente des autres…" : WaitFor(f), 30, WsGold, true);
+            TextMeshProUGUI w = Txt(_phase, WaitFor(f, _rewardMine ? "Choix fait. " : ""), 30, WsGold, true);
             Place(w.rectTransform, 960, y + 128f, 1200, 60);
             WaitDots.On(w, _art != null ? _art.Ui("sablier") : null);
         }

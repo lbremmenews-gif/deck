@@ -171,7 +171,7 @@ namespace Deck.UI
                     continue;
                 }
                 Image bubble = ToyPiece(_phase, "mini_bulle", x + 76, LiveStripY - 6, Mathf.Min(w - 84, 396), 99, 0.16f, 1f);
-                TextMeshProUGUI said = FairTxt(bubble != null ? bubble.transform : _phase, "", 14, 6, Mathf.Min(w - 84, 396) - 30, 62, 25, UiKit.Ink);
+                TextMeshProUGUI said = FairTxt(bubble != null ? bubble.transform : _phase, "", 25, 6, Mathf.Min(w - 84, 396) - 54, 62, 25, UiKit.Ink);
                 LiveFit(said, 11f, true);   // une bulle, une ligne : « JE PRENDS LA GAUCHE ! » passait à la ligne et son haut était coupé
                 RectTransform br = bubble != null ? bubble.rectTransform : said.rectTransform; int seat = s.player; float at = -10f;
                 br.gameObject.SetActive(false);

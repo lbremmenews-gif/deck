@@ -26,6 +26,8 @@ namespace Deck.Rules.Arcana
         public int Amount;
         /// Damaged : ce que l'Armure a paré de ce coup (elle a baissé d'autant). L'écran la fait descendre coup par coup.
         public int Blocked;
+        /// Damaged, d'un héros sur un ange : les dégâts en trop, une fois ses PV à zéro.
+        public int TooMuch;
         public string Card;
         public string Vfx;
         public string Text;

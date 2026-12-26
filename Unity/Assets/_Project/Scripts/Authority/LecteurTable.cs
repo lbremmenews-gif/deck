@@ -83,8 +83,8 @@ namespace Deck.Authority
             } },
             new Trigger { id = "carte_lente", priority = 1, chance = 60, lines = new[]
             {
-                new Line { id = "carte_lente_1", four = true, text = "Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard." },
-                new Line { id = "carte_lente_2", four = false, text = "Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut." },
+                new Line { id = "carte_lente_1", four = true, text = "Une seule carte, quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard." },
+                new Line { id = "carte_lente_2", four = false, text = "Vous hésitez. C'est touchant. Tous les chemins mènent au même endroit, vous savez. Vers le haut." },
                 new Line { id = "carte_lente_3", four = false, text = "Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée." },
                 new Line { id = "carte_lente_4", four = false, text = "Choisissez. N'importe lequel. Vous le regretterez de la même façon." },
             } },
@@ -167,7 +167,7 @@ namespace Deck.Authority
             } },
             new Trigger { id = "tour_dernier", priority = 1, chance = 40, lines = new[]
             {
-                new Line { id = "tour_dernier_1", four = true, text = "Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà." },
+                new Line { id = "tour_dernier_1", four = false, text = "Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà." },
                 new Line { id = "tour_dernier_2", four = false, text = "Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq." },
                 new Line { id = "tour_dernier_3", four = false, text = "On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels." },
                 new Line { id = "tour_dernier_4", four = false, text = "Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps." },
@@ -189,6 +189,14 @@ namespace Deck.Authority
             new Trigger { id = "tour_dernier_serpent", priority = 1, chance = 40, lines = new[]
             {
                 new Line { id = "tour_dernier_serpent_1", four = false, text = "Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision." },
+            } },
+            new Trigger { id = "tour_dernier_poisson", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "tour_dernier_poisson_1", four = false, text = "Le Poisson tourne en rond. Il a déjà oublié que c'était à lui." },
+            } },
+            new Trigger { id = "tour_dernier_chien", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "tour_dernier_chien_1", four = false, text = "Le Chien attend un ordre. Dites-lui que c'est à lui. Il sera si content." },
             } },
             new Trigger { id = "energie_restante", priority = 1, chance = 25, lines = new[]
             {
@@ -220,6 +228,46 @@ namespace Deck.Authority
             {
                 new Line { id = "gros_coup_serpent_1", four = false, text = "Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent." },
             } },
+            new Trigger { id = "gros_coup_poisson", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_poisson_1", four = false, text = "Le Poisson a pris le coup. Le bocal aussi. C'est surtout le bocal qui m'inquiète." },
+            } },
+            new Trigger { id = "gros_coup_chien", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_chien_1", four = false, text = "Le Chien a pris le coup. Il remue encore la queue. Il n'a pas compris." },
+            } },
+            new Trigger { id = "gros_coup_porte", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_porte_1", four = false, text = "Ça, c'était un coup. J'ai entendu des yeux se fermer. Beaucoup d'yeux." },
+                new Line { id = "gros_coup_porte_2", four = false, text = "Joli. Je retire une partie de ce que j'ai dit. Une petite partie." },
+                new Line { id = "gros_coup_porte_3", four = false, text = "Ça s'est senti jusqu'ici. Et je ne suis qu'une voix." },
+                new Line { id = "gros_coup_porte_4", four = false, text = "Quel coup. Recommencez. Non, vraiment. C'est la première fois que je suis content de lire." },
+                new Line { id = "gros_coup_porte_5", four = false, text = "Là-haut, quelqu'un vient de poser sa tasse. C'est bon signe. Enfin, pour vous." },
+            } },
+            new Trigger { id = "gros_coup_porte_rat", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_porte_rat_1", four = false, text = "Le Rat a frappé fort. Il regarde ses pattes. Il n'y croit pas non plus." },
+            } },
+            new Trigger { id = "gros_coup_porte_crapaud", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_porte_crapaud_1", four = false, text = "Le Crapaud a attaqué. Lui. Je vérifie que c'est bien le même livre." },
+            } },
+            new Trigger { id = "gros_coup_porte_hibou", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_porte_hibou_1", four = false, text = "Le Hibou gardait ça pour plus tard. Nous sommes plus tard." },
+            } },
+            new Trigger { id = "gros_coup_porte_serpent", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_porte_serpent_1", four = false, text = "Le Serpent avait un plan. C'était donc ça. Je m'excuse à moitié." },
+            } },
+            new Trigger { id = "gros_coup_porte_poisson", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_porte_poisson_1", four = false, text = "C'est le Poisson qui a fait ça. Un poisson rouge. Relisez avec moi." },
+            } },
+            new Trigger { id = "gros_coup_porte_chien", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "gros_coup_porte_chien_1", four = false, text = "Bon chien. Voilà. Je l'ai dit. Ne me le faites pas répéter." },
+            } },
             new Trigger { id = "pv_bas", priority = 1, chance = 40, lines = new[]
             {
                 new Line { id = "pv_bas_1", four = false, text = "Quelqu'un, ici, tient debout par habitude." },
@@ -250,6 +298,14 @@ namespace Deck.Authority
             new Trigger { id = "heros_tombe_serpent", priority = 2, chance = 80, lines = new[]
             {
                 new Line { id = "heros_tombe_serpent_1", four = false, text = "Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié." },
+            } },
+            new Trigger { id = "heros_tombe_poisson", priority = 2, chance = 80, lines = new[]
+            {
+                new Line { id = "heros_tombe_poisson_1", four = false, text = "Le Poisson est tombé. Il flotte sur le dos. Ça ne veut rien dire. Enfin, si." },
+            } },
+            new Trigger { id = "heros_tombe_chien", priority = 2, chance = 80, lines = new[]
+            {
+                new Line { id = "heros_tombe_chien_1", four = false, text = "Le Chien est tombé. Il faisait déjà le mort très bien. Là, c'est mieux." },
             } },
             new Trigger { id = "armure_perdue", priority = 1, chance = 30, lines = new[]
             {
@@ -339,6 +395,14 @@ namespace Deck.Authority
             {
                 new Line { id = "serpent_x_1", four = false, text = "Le Serpent a tout dépensé dans un seul sort. On appelle ça un plan, quand ça marche." },
             } },
+            new Trigger { id = "poisson_bulle", priority = 1, chance = 20, lines = new[]
+            {
+                new Line { id = "poisson_bulle_1", four = false, text = "Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois." },
+            } },
+            new Trigger { id = "chien_mord", priority = 1, chance = 20, lines = new[]
+            {
+                new Line { id = "chien_mord_1", four = false, text = "Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui." },
+            } },
             new Trigger { id = "victoire", priority = 1, chance = 50, lines = new[]
             {
                 new Line { id = "victoire_1", four = false, text = "Vous avez gagné. Je relis la phrase. Elle est correcte." },
@@ -371,7 +435,7 @@ namespace Deck.Authority
             new Trigger { id = "butin_lent", priority = 1, chance = 40, lines = new[]
             {
                 new Line { id = "butin_lent_1", four = false, text = "Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez." },
-                new Line { id = "butin_lent_2", four = false, text = "Il lit les cartes. Toutes. En entier. C'est bien le premier." },
+                new Line { id = "butin_lent_2", four = false, text = "Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois." },
             } },
             new Trigger { id = "defaite", priority = 3, chance = 100, lines = new[]
             {
@@ -406,6 +470,11 @@ namespace Deck.Authority
                 new Line { id = "vote_egalite_4", four = false, text = "Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble." },
                 new Line { id = "vote_egalite_5", four = false, text = "Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers." },
                 new Line { id = "vote_egalite_6", four = false, text = "Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison." },
+            } },
+            new Trigger { id = "vote_eparpille", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "vote_eparpille_1", four = false, text = "Autant d'avis que de bêtes. Ce n'est plus un vote, c'est une liste." },
+                new Line { id = "vote_eparpille_2", four = false, text = "Personne n'est d'accord avec personne. Le possédé n'a même pas eu à travailler." },
             } },
             new Trigger { id = "vote_desaccord", priority = 2, chance = 100, lines = new[]
             {
@@ -459,7 +528,7 @@ namespace Deck.Authority
             new Trigger { id = "vote_girouette", priority = 1, chance = 60, lines = new[]
             {
                 new Line { id = "vote_girouette_1", four = false, text = "Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure." },
-                new Line { id = "vote_girouette_2", four = false, text = "Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent." },
+                new Line { id = "vote_girouette_2", four = false, text = "Par ici, puis par là, puis par ici. Une girouette. Les girouettes, au moins, on sait d'où vient le vent." },
             } },
             new Trigger { id = "tribunal_ouvert", priority = 3, chance = 100, lines = new[]
             {
@@ -478,10 +547,16 @@ namespace Deck.Authority
             } },
             new Trigger { id = "tribunal_rien", priority = 3, chance = 100, lines = new[]
             {
-                new Line { id = "tribunal_rien_1", four = false, text = "Deux voix ne font pas un jugement. Elles font un soupçon. Vous repartez avec. Il tiendra chaud." },
                 new Line { id = "tribunal_rien_2", four = false, text = "Pas de majorité. Vous n'arrivez même pas à vous mettre d'accord sur qui détester." },
                 new Line { id = "tribunal_rien_3", four = false, text = "Personne n'est condamné. Le possédé vous remercie. Il ne le dira pas. Il est occupé à avoir l'air soulagé, comme vous." },
                 new Line { id = "tribunal_rien_4", four = false, text = "Des noms partout, une décision nulle part. C'est un tribunal, ou un tirage au sort." },
+            } },
+            new Trigger { id = "tribunal_rien_deux", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "tribunal_rien_1", four = false, text = "Deux voix ne font pas un jugement. Elles font un soupçon. Vous repartez avec. Il tiendra chaud." },
+            } },
+            new Trigger { id = "tribunal_rien_chacun", priority = 3, chance = 100, lines = new[]
+            {
                 new Line { id = "tribunal_rien_5", four = false, text = "Vous avez chacun votre coupable. C'est commode. Ça évite de discuter." },
             } },
             new Trigger { id = "tribunal_personne", priority = 3, chance = 100, lines = new[]
@@ -944,6 +1019,33 @@ namespace Deck.Authority
             {
                 new Line { id = "enveloppes_1", four = false, text = "Des enveloppes, la nuit, sous les portes. Un cadeau ne dit jamais son nom." },
                 new Line { id = "enveloppes_2", four = false, text = "Quelqu'un est plus riche ce matin. Quelqu'un d'autre sait pourquoi." },
+            } },
+            new Trigger { id = "foire", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "foire_1", four = false, text = "Une fête foraine. Ici, on paie en dents. Comptez les vôtres avant d'entrer." },
+                new Line { id = "foire_2", four = false, text = "Quatre stands, un comptoir, un Diable. Au moins, lui, il ne se cache pas." },
+                new Line { id = "foire_3", four = false, text = "Amusez-vous. C'est permis jusqu'à la sortie. Après, on reprend le livre." },
+            } },
+            new Trigger { id = "foire_gros_lot", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "foire_gros_lot_1", four = false, text = "Le gros lot. Personne ne gagne jamais le gros lot. Je relis. Si." },
+                new Line { id = "foire_gros_lot_2", four = false, text = "Le Diable paie. Il compte deux fois. Il n'a pas l'habitude." },
+            } },
+            new Trigger { id = "tresor_trouve", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "tresor_trouve_1", four = false, text = "La croix disait vrai. C'est bien la première fois qu'une carte ne vous ment pas." },
+                new Line { id = "tresor_trouve_2", four = false, text = "Un trésor. Quelqu'un comptait revenir le chercher. Il n'est pas revenu. Ne demandez pas." },
+            } },
+            new Trigger { id = "sacre", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "sacre_1", four = false, text = "Un sacre, à la majorité. Les rois, autrefois, trouvaient ça vulgaire." },
+                new Line { id = "sacre_2", four = false, text = "Une couronne de plus sur une tête de bête. Tenez-vous droits. Enfin, essayez." },
+            } },
+            new Trigger { id = "prison_ferme", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "prison_ferme_1", four = false, text = "La cage se referme. Bel ouvrage. Reste à savoir si c'est le bon oiseau." },
+                new Line { id = "prison_ferme_2", four = true, text = "Une bête en prison, trois qui se félicitent. Notez qu'une clé traîne quelque part." },
+                new Line { id = "prison_ferme_3", four = false, text = "Vous avez enfermé quelqu'un, et ça va mieux. C'est toujours comme ça, les premières minutes." },
             } },
         };
     }

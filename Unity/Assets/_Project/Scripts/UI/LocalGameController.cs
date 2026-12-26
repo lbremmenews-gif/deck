@@ -59,6 +59,7 @@ namespace Deck.UI
         }
 
         private readonly ArcanaAuthority.BallClock _ballClock = new ArcanaAuthority.BallClock();
+        private System.Func<int, bool> _isRobot;
 
         private void Update()
         {
@@ -69,6 +70,12 @@ namespace Deck.UI
             {
                 AuthorityUpdate bu = _authority.BallTimeout();
                 if (bu != null) { Absorb(bu); RunBots(); Refresh(); }
+            }
+            // je traîne : le Lecteur finit par le dire (jamais pendant les captures et les essais automatiques)
+            if (BotPace > 0f && _authority != null && _ui != null && !Over && !FilmPlayer.Playing)
+            {
+                AuthorityUpdate said = _authority.Impatience(Time.unscaledTime, _isRobot ??= p => botsForOtherSeats && p != _seat);
+                if (said != null) { Absorb(said); Refresh(); }
             }
             if (_botAt < 0f || _authority == null || _ui == null) return;
             if (!botsForOtherSeats || Over) { _botAt = -1f; return; }

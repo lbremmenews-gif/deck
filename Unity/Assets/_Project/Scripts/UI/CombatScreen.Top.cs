@@ -149,6 +149,8 @@ namespace Deck.UI
             MakeClickable(box, () => ShowPile(2));
             _exhaustT = Txt(box.transform, "", 22, UiKit.Cream, true);
             UiKit.Stretch(_exhaustT.rectTransform);
+            // un chiffre seul dans une case sombre ne disait rien (26 décembre) : la même bulle que la pioche et la défausse
+            TipOn(_exhaustRt, () => new List<KW> { new KW { id = "", name = "Parties pour ce combat : " + _exhaustT.text, text = "Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.", classId = "" } }, false);
             _exhaustRt.gameObject.SetActive(false);
         }
 
@@ -227,7 +229,9 @@ namespace Deck.UI
             _stepT.text = here != null ? here.column.ToString() : "";
             // l'Éveil des anges (Loïc, 20 décembre) : aussi en haut, pour le voir en combat ; juste après le pas, pour qu'il ne soit jamais coupé
             DebugTopAwake = f.grid != null && f.grid.on ? "ÉVEIL +" + f.grid.awake + " %" : "";
-            _chapterT.text = f.grid != null && f.grid.on ? "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>  ·  " + Caps(f.chapterName) : Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
+            _chapterT.text = f.grid != null && f.grid.on ? "PAS " + f.grid.steps + "  ·  <color=#E8735A>" + DebugTopAwake + "</color>  ·  " + Caps(f.chapterName)
+                : (F.FlowPhase)f.phase == F.FlowPhase.Bag ? ""   // au Bagage la carte n'est pas encore tirée : « I · L'ÉCHELLE » nommait un étage où l'on n'allait pas
+                : Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
             _deckCountT.text = f.deck.Count.ToString();
             float relicsLeft = DrawMyRelics(v);
             // la boîte du titre garde son bord gauche (790) et s'arrête avant les reliques : avec beaucoup de reliques, « PAS 0 · SALEM » passait dessous

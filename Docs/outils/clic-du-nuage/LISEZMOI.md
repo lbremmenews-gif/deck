@@ -109,6 +109,22 @@ joueurs, chacun dans son programme (toute la machine y passe : rien d'autre en m
 - Le journal finit par le poids des messages. Un message de plus de 1 200 octets part en plusieurs paquets : la scène d'un mini-jeu, douze fois par
   seconde et par invité, doit rester en dessous (`Prototype/Rules.Tests/EnLigneTests.cs` le vérifie aussi).
 
+## Une partie en ligne, comme chez de vrais joueurs
+
+`joueurs.sh <nom> [options]` est la partie de `joueur.sh`, mais en ligne : un programme par joueur, chacun avec son écran, sa souris, sa langue, son nom et
+son rythme, et aucun argument d'essai. L'hôte crée la table, les autres tapent le code, chacun choisit son héros et met PRÊT ; les sièges vides vont aux
+robots. C'est là que se voient les attentes (« On attend Zoé… »), les pages que l'un a déjà lues et l'autre pas, et ce qu'un écran montre à celui qui ne
+devrait pas le voir.
+
+- `HEROS=rat,hibou LANGUES=fr,de ./joueurs.sh deux --max 400 --croise 1` : l'hôte est le Rat en français, l'invité est le Hibou en allemand.
+  `RYTHMES=1,3` : l'invité lit et joue trois fois plus lentement (sinon 1 ; 1,7 ; 1,3 ; 2). `JOUEURS=4` : quatre joueurs, donc rien d'autre en même temps.
+- Toutes les options de `joueur.sh` marchent (`--evenements`, `--tribunal 1`, `--revelation 1`, `--graine`, `--photos`…) ; celles qui forcent la partie
+  passent par l'hôte. `--possede 1` : l'invité est le possédé (`0` : l'hôte). `--retard 8 --accroc 7` : une mauvaise connexion, comme pour `enligne.sh`.
+- Les photos sont dans `/tmp/clic-du-nuage/<nom>/hote` et `invite` ; le nombre du début est l'heure (en dixièmes de seconde), la même chez les deux :
+  regarder les deux images d'un même moment côte à côte.
+- « ÉCHEC » : ceux de `joueur.sh`, plus un secret arrivé chez qui ne doit pas le savoir (l'onglet, les voix ou une ligne privée du possédé, la main de
+  Melchisedec). Les messages de la table (« Action refusée », un départ, un retour) sont écrits dans le journal : il ne doit pas y avoir de refus.
+
 Comment ça marche : `Reseau.cs` refait Netcode, les sessions et le relais, juste assez pour ce jeu ; une prise locale relie les deux programmes, qui
 s'attendent à chaque image. `adapte.py` prend une copie de `Scripts/Net` et ajoute au début de chaque `[Rpc]` l'appel qui l'envoie à l'autre machine, ce que
 Netcode fait en compilant. `Json.cs` écrit et lit comme le `JsonUtility` d'Unity : ce qu'Unity laisserait tomber se perd ici aussi. `Plans.EnLigne.cs` monte

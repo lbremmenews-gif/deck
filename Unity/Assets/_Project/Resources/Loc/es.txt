@@ -4330,6 +4330,8 @@ de {0}	de {0}
 Ta pioche, rangée par nom	Tu mazo de robo, ordenado por nombre
 Ta défausse	Tu descarte
 Parties pour ce combat	Fuera en este combate
+Parties pour ce combat : {0}	Fuera en este combate: {0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	Tus cartas mudadas. Vuelven en el combate siguiente. Clic: verlas.
 Aucune carte.	Ninguna carta.
 {0} · {1} carte	{0} · {1} carta
 
@@ -4379,6 +4381,7 @@ Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'a
 Règle	Regla
 C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.	Anotado. Puedes cambiar de idea mientras no hayan votado todos.
 C'est noté. On attend les autres.	Anotado. Esperando a los demás.
+C'est noté. On attend {0}.	Anotado. Esperando a {0}.
 À patte levée : tout le monde verra ton choix.	A pata alzada: todos verán tu elección.
 Vote secret : il faut que tout le monde soit d'accord.	Voto secreto: todos tienen que estar de acuerdo.
 Vote secret : personne ne verra ton choix.	Voto secreto: nadie verá tu elección.
@@ -5013,8 +5016,8 @@ Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'
 Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.	Tomad número. Millones de ventanillas, una sola abierta. No tenéis nada que declarar. Aun así va a ser un problema.
 Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.	Salem. Todo está listo. Solo faltabais vosotros. Imaginad cómo estamos.
 Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.	Último piso. Ya casi no queda nada en la página. Procurad no mancharla.
-Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Dos caminos. Cuatro opiniones. Tomaos vuestro tiempo. La página no va a pasarse sola. Bueno, sí. Pero más tarde.
-Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.	Dudáis. Es enternecedor. Los dos caminos llevan al mismo sitio, ¿sabéis? Hacia arriba.
+Une seule carte, quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Un solo mapa, cuatro opiniones. Tomaos vuestro tiempo. La página no va a pasarse sola. Bueno, sí. Pero más tarde.
+Vous hésitez. C'est touchant. Tous les chemins mènent au même endroit, vous savez. Vers le haut.	Dudáis. Es enternecedor. Todos los caminos llevan al mismo sitio, ¿sabéis? Hacia arriba.
 Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.	Podría leer otra cosa mientras tanto. No. Solo os tengo a vosotros. Eso da una idea de cómo es mi día.
 Choisissez. N'importe lequel. Vous le regretterez de la même façon.	Elegid. Cualquiera. Lo lamentaréis igual.
 Tiens. Cette page n'est pas dans mon exemplaire. Continuez. Faites comme si je n'étais pas là. Je vais faire pareil.	Vaya. Esta página no está en mi ejemplar. Continuad. Haced como si yo no estuviera. Yo haré lo mismo.
@@ -5058,13 +5061,17 @@ Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	No os deseo buena sue
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	Se está enfureciendo. Es señal de que hacíais algo bien. No va a durar.
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	Ah. Lo habéis contrariado. Yo no lo habría hecho. Pero yo nunca hago nada.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Segunda mitad del combate. La primera era la fácil. Os lo digo ahora.
-Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Tres han terminado. Uno sigue pensando. No diré cuál. Todos lo miran ya.
+Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Han terminado todos menos uno. No diré cuál. Todos lo miran ya.
 Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Tomaos vuestro tiempo. Tenéis cinco cartas. La verdad es que cinco son muchas.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	Esperamos. Los ángeles esperan. Hasta a ellos empieza a hacérseles largo, y son eternos.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Alguien duda entre dos cartas. Las dos son malas. Os ahorro tiempo.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	Si es una estrategia, es muy lenta. Si no lo es, también es muy lenta.
 Je peux relire le tour d'avant, si vous voulez. Il était aussi long.	Puedo releer el turno anterior, si queréis. Fue igual de largo.
 Le Rat réfléchit. C'est nouveau. Laissons-lui le temps de s'habituer.	La Rata está pensando. Es algo nuevo. Dejémosle tiempo para acostumbrarse.
+Le Poisson tourne en rond. Il a déjà oublié que c'était à lui.	El Pez da vueltas. Ya ha olvidado que le toca.
+Le Chien attend un ordre. Dites-lui que c'est à lui. Il sera si content.	El Perro espera una orden. Decidle que le toca. Se pondrá tan contento.
+Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	El Pez sopla una burbuja. Contra un ángel. He releído la frase dos veces.
+Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	El Perro ha mordido a un ángel. Le habían dicho que no. Él entendió que sí.
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	El Sapo duda. Entre una defensa y otra defensa, imagino.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	El Búho medita. Guarda sus cartas para más tarde. A este ritmo, no habrá más tarde.
 Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	La Serpiente calcula. Le queda energía, le quedan cartas, y ninguna decisión.
@@ -5080,6 +5087,19 @@ Le Crapaud a tout pris. C'est son travail. Il le fait mal, mais il le fait.	El S
 Le Rat a pris le coup. Il est petit, pourtant. Il fallait viser.	La Rata se ha llevado el golpe. Y eso que es pequeña. Había que apuntar bien.
 Le Hibou l'avait vu venir. Il voit tout venir. Ça ne l'a pas aidé.	El Búho lo había visto venir. Lo ve venir todo. No le ha servido de nada.
 Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent.	La Serpiente ha recibido de lo lindo. Mudará. Es lo que hace cuando le va mal. Muda a menudo.
+Le Poisson a pris le coup. Le bocal aussi. C'est surtout le bocal qui m'inquiète.	El Pez se ha llevado el golpe. La pecera también. Me preocupa sobre todo la pecera.
+Le Chien a pris le coup. Il remue encore la queue. Il n'a pas compris.	El Perro se ha llevado el golpe. Sigue moviendo la cola. No lo ha entendido.
+Ça, c'était un coup. J'ai entendu des yeux se fermer. Beaucoup d'yeux.	Eso sí que ha sido un golpe. He oído cerrarse ojos. Muchos ojos.
+Joli. Je retire une partie de ce que j'ai dit. Une petite partie.	Bonito. Retiro una parte de lo que he dicho. Una parte pequeña.
+Ça s'est senti jusqu'ici. Et je ne suis qu'une voix.	Eso se ha notado hasta aquí. Y yo solo soy una voz.
+Quel coup. Recommencez. Non, vraiment. C'est la première fois que je suis content de lire.	Menudo golpe. Repetid. No, de verdad. Es la primera vez que me alegro de leer.
+Là-haut, quelqu'un vient de poser sa tasse. C'est bon signe. Enfin, pour vous.	Ahí arriba, alguien acaba de dejar la taza. Es buena señal. Bueno, para vosotros.
+Le Rat a frappé fort. Il regarde ses pattes. Il n'y croit pas non plus.	La Rata ha pegado fuerte. Se mira las patas. Ella tampoco se lo cree.
+Le Crapaud a attaqué. Lui. Je vérifie que c'est bien le même livre.	El Sapo ha atacado. Él. Compruebo que sigue siendo el mismo libro.
+Le Hibou gardait ça pour plus tard. Nous sommes plus tard.	El Búho se lo guardaba para más tarde. Ya es más tarde.
+Le Serpent avait un plan. C'était donc ça. Je m'excuse à moitié.	La Serpiente tenía un plan. Era esto. Me disculpo a medias.
+C'est le Poisson qui a fait ça. Un poisson rouge. Relisez avec moi.	Eso lo ha hecho el Pez. Un pez de colores. Leedlo otra vez conmigo.
+Bon chien. Voilà. Je l'ai dit. Ne me le faites pas répéter.	Buen perro. Ya está. Lo he dicho. No me hagáis repetirlo.
 Quelqu'un, ici, tient debout par habitude.	Alguien, aquí, se mantiene en pie por costumbre.
 Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.	No quiero preocupar a nadie, pero uno de vosotros, a estas alturas, está hecho sobre todo de remordimientos.
 Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.	Iría siendo hora de curar a alguien. O de despedirse de él. Ambas cosas son defendibles.
@@ -5091,6 +5111,8 @@ Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.	Alguien acab
 Une bête à terre. Les trois autres font semblant d'avoir tout tenté.	Una bestia caída. Las otras tres fingen haberlo intentado todo.
 Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.	El Sapo ha caído. El que tenía que aguantar por todos. Estáis apañados.
 Le Rat est tombé. Ses babioles sont à qui veut. Personne ne veut.	La Rata ha caído. Sus baratijas son para quien las quiera. No las quiere nadie.
+Le Poisson est tombé. Il flotte sur le dos. Ça ne veut rien dire. Enfin, si.	El Pez ha caído. Flota boca arriba. Eso no quiere decir nada. Bueno, sí.
+Le Chien est tombé. Il faisait déjà le mort très bien. Là, c'est mieux.	El Perro ha caído. Ya se hacía muy bien el muerto. Esto lo supera.
 Le Hibou est tombé. Il veillait sur vous. Personne ne veillait sur lui. C'est d'une logique.	El Búho ha caído. Velaba por vosotros. Nadie velaba por él. Muy lógico todo.
 Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié.	La Serpiente ha caído. Esta vez no es una muda. Lo he comprobado.
 Beaucoup d'armure. Contre rien du tout. La prudence est une vertu. Ici, elles finissent toutes mal.	Mucha armadura. Contra nada en absoluto. La prudencia es una virtud. Aquí, todas acaban mal.
@@ -5147,7 +5169,7 @@ Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Ya está. A los áng
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	No se ha llevado nada. Tres recuerdos ofrecidos, y nada. Prefiere no recordar. Lo comprendo.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Ninguna carta. Es disciplina o es un berrinche. Desde aquí no se distingue.
 Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Tres cartas. Solo os lleváis una. No es una boda. Elegid.
-Il lit les cartes. Toutes. En entier. C'est bien le premier.	Lee las cartas. Todas. Enteras. Es el primero que lo hace.
+Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Alguien está leyendo las cartas. Todas. Enteras. Es la primera vez.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	Ya está. Todos han caído. De vuelta al margen. Cierro.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	Se acabó. Lo sabía desde la página uno, pero me pidieron que lo leyera todo.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Cuatro bestias, ninguna en pie. Uno de vosotros ha ganado, por cierto. Felicitadlo. Por fin sabréis quién es.
@@ -5168,6 +5190,20 @@ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	D
 Égalité. Il va falloir trancher. J'aime bien ce mot.	Empate. Habrá que cortar por lo sano. Me gusta ese verbo.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Dos a favor, dos en contra. Y en uno de los dos bandos, alguien sonríe. No digo en cuál. Yo no sé sonreír.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	No estáis de acuerdo en nada. Es lo primero que hacéis juntos.
+Autant d'avis que de bêtes. Ce n'est plus un vote, c'est une liste.	Tantas opiniones como bestias. Ya no es una votación, es una lista.
+Personne n'est d'accord avec personne. Le possédé n'a même pas eu à travailler.	Nadie está de acuerdo con nadie. El poseído ni siquiera ha tenido que esforzarse.
+Une fête foraine. Ici, on paie en dents. Comptez les vôtres avant d'entrer.	Una feria. Aquí se paga en dientes. Contad los vuestros antes de entrar.
+Quatre stands, un comptoir, un Diable. Au moins, lui, il ne se cache pas.	Cuatro puestos, un mostrador, un Diablo. Al menos él no se esconde.
+Amusez-vous. C'est permis jusqu'à la sortie. Après, on reprend le livre.	Divertíos. Está permitido hasta la salida. Después volvemos al libro.
+Le gros lot. Personne ne gagne jamais le gros lot. Je relis. Si.	El gordo. Nadie gana nunca el gordo. Lo releo. Pues sí.
+Le Diable paie. Il compte deux fois. Il n'a pas l'habitude.	El Diablo paga. Cuenta dos veces. No tiene costumbre.
+La croix disait vrai. C'est bien la première fois qu'une carte ne vous ment pas.	La cruz decía la verdad. Es la primera vez que un mapa no os miente.
+Un trésor. Quelqu'un comptait revenir le chercher. Il n'est pas revenu. Ne demandez pas.	Un tesoro. Alguien pensaba volver a buscarlo. No volvió. No preguntéis.
+Un sacre, à la majorité. Les rois, autrefois, trouvaient ça vulgaire.	Una coronación por mayoría. A los reyes, antaño, les parecía vulgar.
+Une couronne de plus sur une tête de bête. Tenez-vous droits. Enfin, essayez.	Otra corona en la cabeza de una bestia. Poneos rectos. Bueno, intentadlo.
+La cage se referme. Bel ouvrage. Reste à savoir si c'est le bon oiseau.	La jaula se cierra. Buen trabajo. Falta saber si es el pájaro correcto.
+Une bête en prison, trois qui se félicitent. Notez qu'une clé traîne quelque part.	Una bestia en la cárcel, tres que se felicitan. Por cierto, hay una llave por ahí.
+Vous avez enfermé quelqu'un, et ça va mieux. C'est toujours comme ça, les premières minutes.	Habéis encerrado a alguien y os sentís mejor. Siempre es así los primeros minutos.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Mitad y mitad. Teníais una posibilidad entre dos de entenderos, y la habéis tomado al revés.
 Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	Empate perfecto. Os equivocáis tantos como acertáis.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	No estáis de acuerdo. Tomo nota. Siempre tomo nota. Quedará un bonito expediente para el tribunal.
@@ -5196,7 +5232,7 @@ Vous avez pointé quelqu'un du doigt. Ou de la patte. Ça vous vient naturelleme
 Il a été désigné. À la majorité. C'est le mot qu'on emploie pour ne pas dire : par les autres.	Ha sido señalado. Por mayoría. Es la palabra que se usa para no decir: por los demás.
 Un petit bouc émissaire, en attendant le grand. Vous vous échauffez.	Un pequeño chivo expiatorio, a la espera del grande. Estáis calentando.
 Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure.	Ha cambiado de opinión. Dos veces. Aquí, las convicciones duran menos que la armadura.
-Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	A favor, luego en contra, luego a favor. Una veleta. Con las veletas, al menos, se sabe de dónde sopla el viento.
+Par ici, puis par là, puis par ici. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	Por aquí, luego por allí, luego por aquí. Una veleta. Con las veletas, al menos, se sabe de dónde sopla el viento.
 Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.	El tribunal. Sala del desayuno. Vais a acusar a un amigo entre el té y el café.
 Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.	Escribid un nombre. O nada. Nadie ve quién escribe. Es lo que lo hace tan agradable.
 C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.	Es hora de juzgar. No tenéis ninguna prueba. Eso nunca os ha detenido.
@@ -7849,7 +7885,7 @@ M a dit : bêlez ! Toute la table obéit.	M dice: ¡balad! Toda la mesa obedece.
 Mais si c'est W, ne touche à rien.	Pero si es W, no toques nada.
 Un mouton prend ensuite un coup pour toi.	Después, una oveja recibe un golpe por ti.
 À la fin d'un combat, une chose à la fois.	Al acabar un combate, cada cosa a su tiempo.
-Les pages à lire ne se cachent plus.	Las páginas por leer ya no se tapan.
+Le Lecteur a trouvé de nouvelles piques.	El Lector ha encontrado pullas nuevas.
 Rien ne trahit plus le nouveau possédé.	Ya nada delata al nuevo poseído.
 Bêta 15 · 26 décembre	Beta 15 · 26 de diciembre
 Un événement sur deux se joue.	Uno de cada dos eventos se juega.
@@ -7893,6 +7929,7 @@ Quelque chose d'horrible va se passer	Algo horrible va a pasar
 {0} cartes de base retirées	{0} cartas básicas retiradas
 {0} carte de base retirée	{0} carta básica retirada
 Choix fait. En attente des autres…	Elección hecha. Esperando a los demás…
+Choix fait. On attend {0}…	Elección hecha. Esperando a {0}…
 I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}

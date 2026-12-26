@@ -273,9 +273,9 @@ namespace Deck.UI
             // ---- ma porte : le noir, un rideau de fer ; au-dessus, sa plaque et sa sonnette
             r.door = LiveMask(world, "Ma porte", GaDoorX, GaDoorY, GaDoorW, GaDoorH); r.peep = ToyPiece(r.door, "mini_garde_yeux", 20, 90, 260, 195);
             r.gate = ToyPiece(r.door, "mini_garde_porte", -10, -702, 320, 702, 0.5f, 1f); r.bump = Dent(r.door, 270f, 62f);
-            LiveFit(FairTxt(world, "TA PORTE", 34, 88, 204, 48, 31, UiKit.Ink), 13f, true); r.bell = ToyPiece(world, "mini_garde_sonnette_0", 252, 62, 100, 100);
+            LiveFit(FairTxt(world, "TA PORTE", 41, 88, 190, 48, 31, UiKit.Ink), 13f, true); r.bell = ToyPiece(world, "mini_garde_sonnette_0", 252, 62, 100, 100);
             r.call = CuPoint("On me prévient", world, 200f, 590f); Image sign = FairBox(r.call, -128, -44, 284, 88, LiveRed, "Ruban"); UiKit.InkOutline(sign.gameObject, 5f);
-            LiveFit(FairTxt(sign.transform, "FERME !", 66, 6, 200, 76, 42, UiKit.Cream), 16f, true); r.from = ToyPiece(r.call, "lien_rond_hibou", -176, -58, 116, 116);
+            LiveFit(FairTxt(sign.transform, "FERME !", 76, 6, 186, 76, 42, UiKit.Cream), 16f, true); r.from = ToyPiece(r.call, "lien_rond_hibou", -176, -58, 116, 116);
             return r;
         }
 

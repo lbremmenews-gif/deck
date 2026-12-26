@@ -38,6 +38,9 @@ namespace Deck.UI
         private float _fairPactAt = -100f;    // le Champion a choisi l'anneau : la petite scène joue, puis le choix part
         private RectTransform _fairStrip;
 
+        /// <summary>Je joue à un stand : sa barre des points occupe le bas de l'écran, le Lecteur et les mots de la table attendent (GreyboxUI.Update).</summary>
+        public bool AtStand => _fairGame >= 0;
+
         /// <summary>Tests : le panneau ouvert, le centre d'un stand, de la Bouche et de la sortie, le jeu en cours.</summary>
         public int DebugFairPick => _fairPick;
         public int DebugFairGame => _fairGame;
@@ -95,7 +98,7 @@ namespace Deck.UI
         private void DrawFair(PlayerView v, F.FlowView f)
         {
             F.FairV a = f.fair;
-            if (a.playing >= 0) { _fairPick = -1; Narrator.Hide(); /* la barre des points occupe le bas */ DrawFairGame(v, f); return; }
+            if (a.playing >= 0) { _fairPick = -1; DrawFairGame(v, f); return; }
             _fairGame = -1;
             if (!SceneBack(_phase, "foire_allee")) PaperVeil(_phase, 0.93f, 66f);
             if (!_fairHello) { _fairHello = true; Sfx.Play("foire_entree", 0.8f); }
@@ -205,8 +208,8 @@ namespace Deck.UI
             card.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
             TextMeshProUGUI t = Txt(card.rectTransform, text, 20, ink, true, TextAlignmentOptions.Center);
             t.raycastTarget = false; t.textWrappingMode = h > 50f ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; t.lineSpacing = -12f;
-            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 20;
-            Local(t.rectTransform, 0f, 0f, w - 26f, h - 12f);
+            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 20;
+            Local(t.rectTransform, 0f, 0f, w - 28f, h * 0.82f - 8f);   // le papier du dessin n'occupe que 82 % de sa hauteur, trait compris
         }
     }
 }

@@ -147,11 +147,13 @@ namespace Deck.Rules.Flow
             while (_upNotices.Count > UpgradesKept) _upNotices.RemoveAt(0);
         }
 
-        /// Deux cartes par joueur et par message, pour qu'elles restent grandes ; le reste vient dans le message suivant.
+        /// Deux cartes par joueur et par message, pour qu'elles restent grandes ; le reste vient dans le message suivant. Un seul joueur sur la page :
+        /// quatre cartes tiennent côte à côte (26 décembre : trois cartes d'un même héros faisaient deux pages de suite).
         private void QueueUpgrades(UpSource from, string sub, List<DeckChangeV> changes, bool own)
         {
             var rank = new int[N];
-            foreach (IGrouping<int, DeckChangeV> page in changes.GroupBy(c => rank[c.player]++ / UpgradesPerPlayer).OrderBy(g => g.Key))
+            int most = own || changes.All(c => c.player == changes[0].player) ? 2 * UpgradesPerPlayer : UpgradesPerPlayer;
+            foreach (IGrouping<int, DeckChangeV> page in changes.GroupBy(c => rank[c.player]++ / most).OrderBy(g => g.Key))
                 _upWaiting.Add(new UpNotice { Own = own, Notice = new NoticeV { title = from.Title, place = from.Place, sub = sub, changes = page.ToList() } });
         }
 

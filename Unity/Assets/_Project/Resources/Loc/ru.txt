@@ -4352,6 +4352,8 @@ de {0}	{0}
 Ta pioche, rangée par nom	Твоя стопка добора, по названиям
 Ta défausse	Твой сброс
 Parties pour ce combat	Ушли на этот бой
+Parties pour ce combat : {0}	Ушли на этот бой: {0}
+Tes cartes muées. Elles reviennent au combat suivant. Clic : les voir.	Твои слинявшие карты. Вернутся в следующем бою. Клик: посмотреть.
 Aucune carte.	Карт нет.
 {0} · {1} cartes	{0} · {1} [карта|карты|карт]
 {0} · {1} carte	{0} · {1} карта
@@ -4402,6 +4404,7 @@ Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'a
 Règle	Правило
 C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.	Записано. Можно передумать, пока не проголосовали все.
 C'est noté. On attend les autres.	Записано. Ждём остальных.
+C'est noté. On attend {0}.	Записано. Ждём: {0}.
 À patte levée : tout le monde verra ton choix.	Поднятой лапой: твой выбор увидят все.
 Vote secret : il faut que tout le monde soit d'accord.	Тайное голосование: согласны должны быть все.
 Vote secret : personne ne verra ton choix.	Тайное голосование: твой выбор никто не увидит.
@@ -5035,8 +5038,8 @@ Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'
 Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.	Возьмите номерок. Миллионы окошек, открыто одно. Декларировать вам нечего. Проблемы всё равно будут.
 Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.	Салем. Всё готово. Ждали только вас. Вот до чего мы дошли.
 Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.	Последний этаж. На странице почти ничего не осталось. Постарайтесь её не испачкать.
-Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Две дороги. Четыре мнения. Не торопитесь. Страница сама не перевернётся. Хотя нет, перевернётся. Но позже.
-Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.	Вы колеблетесь. Как трогательно. Обе дороги ведут в одно место, знаете ли. Наверх.
+Une seule carte, quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Одна карта, четыре мнения. Не торопитесь. Страница сама не перевернётся. Хотя нет, перевернётся. Но позже.
+Vous hésitez. C'est touchant. Tous les chemins mènent au même endroit, vous savez. Vers le haut.	Вы колеблетесь. Как трогательно. Все дороги ведут в одно место, знаете ли. Наверх.
 Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.	Я мог бы пока почитать что-нибудь другое. Нет. У меня есть только вы. Можете представить, какой у меня день.
 Choisissez. N'importe lequel. Vous le regretterez de la même façon.	Выбирайте. Любую. Пожалеете одинаково.
 Tiens. Cette page n'est pas dans mon exemplaire. Continuez. Faites comme si je n'étais pas là. Je vais faire pareil.	Надо же. В моём экземпляре этой страницы нет. Продолжайте. Делайте вид, что меня здесь нет. Я сделаю то же самое.
@@ -5080,13 +5083,17 @@ Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	Удачи не же�
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	Он разошёлся. Значит, вы что-то делали правильно. Это ненадолго.
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	А. Вы его расстроили. Я бы так не сделал. Но я вообще никогда ничего не делаю.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Вторая половина боя. Первая была лёгкой. Говорю вам это сейчас.
-Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Трое закончили. Один ещё думает. Не скажу кто. Все и так на него смотрят.
+Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Закончили все, кроме одного. Не скажу кто. Все и так на него смотрят.
 Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Не торопитесь. У вас пять карт. Пять, и правда, это много.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	Ждём. Ангелы ждут. Даже им начинает казаться, что это долго, а они вечные.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Кто-то выбирает между двумя картами. Обе плохие. Экономлю вам время.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	Если это стратегия, то очень медленная. Если нет, то всё равно очень медленно.
 Je peux relire le tour d'avant, si vous voulez. Il était aussi long.	Могу перечитать предыдущий ход, если хотите. Он был такой же долгий.
 Le Rat réfléchit. C'est nouveau. Laissons-lui le temps de s'habituer.	Крыса думает. Это что-то новое. Дадим ей время привыкнуть.
+Le Poisson tourne en rond. Il a déjà oublié que c'était à lui.	Рыба плавает кругами. Она уже забыла, что сейчас её ход.
+Le Chien attend un ordre. Dites-lui que c'est à lui. Il sera si content.	Пёс ждёт команды. Скажите ему, что его ход. Он так обрадуется.
+Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	Рыба пускает пузырь. В ангела. Я перечитал фразу дважды.
+Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	Пёс укусил ангела. Ему сказали «нельзя». Он услышал «можно».
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	Жаба колеблется. Между защитой и защитой, полагаю.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	Сова медитирует. Бережёт карты на потом. С такой скоростью никакого «потом» не будет.
 Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	Змея считает. У неё остались энергия, карты и ни одного решения.
@@ -5102,6 +5109,19 @@ Le Crapaud a tout pris. C'est son travail. Il le fait mal, mais il le fait.	Жа
 Le Rat a pris le coup. Il est petit, pourtant. Il fallait viser.	Удар достался Крысе. А ведь она маленькая. Надо было целиться.
 Le Hibou l'avait vu venir. Il voit tout venir. Ça ne l'a pas aidé.	Сова это предвидела. Она всё предвидит. Ей не помогло.
 Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent.	Змее крепко досталось. Она полиняет. Она так делает, когда всё плохо. Линяет она часто.
+Le Poisson a pris le coup. Le bocal aussi. C'est surtout le bocal qui m'inquiète.	Удар достался Рыбе. И аквариуму тоже. Больше всего меня беспокоит аквариум.
+Le Chien a pris le coup. Il remue encore la queue. Il n'a pas compris.	Удар достался Псу. Он всё ещё виляет хвостом. Он не понял.
+Ça, c'était un coup. J'ai entendu des yeux se fermer. Beaucoup d'yeux.	Вот это был удар. Я слышал, как закрывались глаза. Много глаз.
+Joli. Je retire une partie de ce que j'ai dit. Une petite partie.	Красиво. Беру назад часть сказанного. Небольшую часть.
+Ça s'est senti jusqu'ici. Et je ne suis qu'une voix.	Это почувствовалось даже здесь. А ведь я всего лишь голос.
+Quel coup. Recommencez. Non, vraiment. C'est la première fois que je suis content de lire.	Вот это удар. Повторите. Нет, правда. Впервые мне приятно читать.
+Là-haut, quelqu'un vient de poser sa tasse. C'est bon signe. Enfin, pour vous.	Там, наверху, кто-то только что отставил чашку. Хороший знак. Ну, для вас.
+Le Rat a frappé fort. Il regarde ses pattes. Il n'y croit pas non plus.	Крыса ударила сильно. Смотрит на свои лапы. Она и сама не верит.
+Le Crapaud a attaqué. Lui. Je vérifie que c'est bien le même livre.	Жаба атаковала. Жаба. Проверяю, та ли это книга.
+Le Hibou gardait ça pour plus tard. Nous sommes plus tard.	Сова приберегала это на потом. Потом наступило.
+Le Serpent avait un plan. C'était donc ça. Je m'excuse à moitié.	У Змеи был план. Вот он какой. Наполовину приношу извинения.
+C'est le Poisson qui a fait ça. Un poisson rouge. Relisez avec moi.	Это сделала Рыба. Золотая рыбка. Перечитайте со мной.
+Bon chien. Voilà. Je l'ai dit. Ne me le faites pas répéter.	Хороший пёс. Вот. Я это сказал. Не заставляйте меня повторять.
 Quelqu'un, ici, tient debout par habitude.	Кое-кто здесь держится на ногах по привычке.
 Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.	Не хочу никого тревожить, но один из вас на данный момент состоит в основном из сожалений.
 Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.	Пора бы кого-нибудь подлечить. Или попрощаться. Оба варианта разумны.
@@ -5113,6 +5133,8 @@ Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.	Кто-то 
 Une bête à terre. Les trois autres font semblant d'avoir tout tenté.	Один зверь повержен. Остальные трое делают вид, что пытались сделать всё возможное.
 Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.	Жаба пала. Та, что должна была держать удар за всех. Хорошенькое дело.
 Le Rat est tombé. Ses babioles sont à qui veut. Personne ne veut.	Крыса пала. Её безделушки достанутся любому желающему. Желающих нет.
+Le Poisson est tombé. Il flotte sur le dos. Ça ne veut rien dire. Enfin, si.	Рыба пала. Плавает кверху брюхом. Это ничего не значит. Хотя нет, значит.
+Le Chien est tombé. Il faisait déjà le mort très bien. Là, c'est mieux.	Пёс пал. Он и раньше отлично притворялся мёртвым. Сейчас ещё лучше.
 Le Hibou est tombé. Il veillait sur vous. Personne ne veillait sur lui. C'est d'une logique.	Сова пала. Она оберегала вас. Её никто не оберегал. Железная логика.
 Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié.	Змея пала. На этот раз это не линька. Я проверил.
 Beaucoup d'armure. Contre rien du tout. La prudence est une vertu. Ici, elles finissent toutes mal.	Много брони. Против ровно ничего. Осторожность есть добродетель. Здесь все они плохо кончают.
@@ -5169,7 +5191,7 @@ Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Уже всё. Ан�
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	Он ничего не взял. Три сувенира на выбор, и ничего. Предпочитает не помнить. Я его понимаю.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Ни одной карты. Либо дисциплина, либо обида. Отсюда не разобрать.
 Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Три карты. Берёте только одну. Это не свадьба. Выбирайте.
-Il lit les cartes. Toutes. En entier. C'est bien le premier.	Он читает карты. Все. Целиком. Такой первый.
+Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Кто-то читает карты. Все. До конца. Такое впервые.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	Вот и всё. Все пали. Назад, на поля. Закрываю.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	Конец. Я знал это с первой страницы, но меня попросили прочесть всё.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Четыре зверя, ни один не стоит. Один из вас, кстати, победил. Поздравьте его. Наконец узнаете, кто это.
@@ -5190,6 +5212,20 @@ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	�
 Égalité. Il va falloir trancher. J'aime bien ce mot.	Поровну. Придётся рубить узел. Люблю это слово.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Двое за, двое против. И в одном из лагерей кто-то улыбается. Не скажу, в каком. Я не умею улыбаться.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	Вы ни в чём не согласны. Это первое, что вы сделали вместе.
+Autant d'avis que de bêtes. Ce n'est plus un vote, c'est une liste.	Сколько зверей, столько и мнений. Это уже не голосование, это список.
+Personne n'est d'accord avec personne. Le possédé n'a même pas eu à travailler.	Никто ни с кем не согласен. Одержимому даже не пришлось стараться.
+Une fête foraine. Ici, on paie en dents. Comptez les vôtres avant d'entrer.	Ярмарка. Здесь платят зубами. Пересчитайте свои, прежде чем войти.
+Quatre stands, un comptoir, un Diable. Au moins, lui, il ne se cache pas.	Четыре аттракциона, прилавок, Дьявол. Он хотя бы не прячется.
+Amusez-vous. C'est permis jusqu'à la sortie. Après, on reprend le livre.	Веселитесь. До выхода это разрешено. Потом вернёмся к книге.
+Le gros lot. Personne ne gagne jamais le gros lot. Je relis. Si.	Главный приз. Его никто никогда не выигрывает. Перечитываю. Выиграли.
+Le Diable paie. Il compte deux fois. Il n'a pas l'habitude.	Дьявол платит. Пересчитывает дважды. Он к такому не привык.
+La croix disait vrai. C'est bien la première fois qu'une carte ne vous ment pas.	Крест не солгал. Впервые карта говорит вам правду.
+Un trésor. Quelqu'un comptait revenir le chercher. Il n'est pas revenu. Ne demandez pas.	Сокровище. Кто-то собирался за ним вернуться. Не вернулся. Не спрашивайте.
+Un sacre, à la majorité. Les rois, autrefois, trouvaient ça vulgaire.	Коронация большинством голосов. Короли прежде сочли бы это вульгарным.
+Une couronne de plus sur une tête de bête. Tenez-vous droits. Enfin, essayez.	Ещё одна корона на звериной голове. Стойте прямо. Ну, попробуйте.
+La cage se referme. Bel ouvrage. Reste à savoir si c'est le bon oiseau.	Клетка закрывается. Отличная работа. Осталось понять, та ли это птица.
+Une bête en prison, trois qui se félicitent. Notez qu'une clé traîne quelque part.	Один зверь в тюрьме, трое поздравляют друг друга. Кстати, где-то валяется ключ.
+Vous avez enfermé quelqu'un, et ça va mieux. C'est toujours comme ça, les premières minutes.	Вы кого-то заперли, и вам полегчало. Первые минуты всегда так.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Половина на половину. Был один шанс из двух договориться, и вы взяли его не с той стороны.
 Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	Идеальное равенство. Неправых среди вас столько же, сколько правых.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	Вы не согласны. Записываю. Я всегда записываю. Выйдет славное дело для трибунала.
@@ -5218,7 +5254,7 @@ Vous avez pointé quelqu'un du doigt. Ou de la patte. Ça vous vient naturelleme
 Il a été désigné. À la majorité. C'est le mot qu'on emploie pour ne pas dire : par les autres.	Его выбрали. Большинством. Так говорят, чтобы не говорить: остальные.
 Un petit bouc émissaire, en attendant le grand. Vous vous échauffez.	Маленький козёл отпущения, в ожидании большого. Разминаетесь.
 Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure.	Он передумал. Дважды. Убеждения здесь держатся меньше, чем броня.
-Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	За, потом против, потом снова за. Флюгер. По флюгеру хотя бы видно, откуда ветер.
+Par ici, puis par là, puis par ici. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	Сюда, потом туда, потом снова сюда. Флюгер. По флюгеру хотя бы видно, откуда ветер.
 Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.	Трибунал. Зал для завтраков. Между чаем и кофе вы обвините друга.
 Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.	Напишите имя. Или ничего. Никто не видит, кто пишет. Этим и приятно.
 C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.	Пора судить. Доказательств у вас нет. Вас это никогда не останавливало.
@@ -7878,7 +7914,7 @@ M a dit : bêlez ! Toute la table obéit.	М говорит: блейте! Ве�
 Mais si c'est W, ne touche à rien.	А если это W, ничего не трогай.
 Un mouton prend ensuite un coup pour toi.	А потом овца примет удар за тебя.
 À la fin d'un combat, une chose à la fois.	В конце боя всё по очереди.
-Les pages à lire ne se cachent plus.	Страницы больше не закрывают друг друга.
+Le Lecteur a trouvé de nouvelles piques.	Чтец припас новые колкости.
 Rien ne trahit plus le nouveau possédé.	Нового одержимого больше ничто не выдаёт.
 Bêta 15 · 26 décembre	Бета 15 · 26 декабря
 Un événement sur deux se joue.	Каждое второе событие — мини-игра.
@@ -7922,6 +7958,7 @@ Quelque chose d'horrible va se passer	Сейчас случится нечто �
 {0} cartes de base retirées	Убрано базовых карт: {0}
 {0} carte de base retirée	Убрана базовая карта: {0}
 Choix fait. En attente des autres…	Выбор сделан. Ждём остальных…
+Choix fait. On attend {0}…	Выбор сделан. Ждём: {0}…
 I · {0}	I · {0}
 II · {0}	II · {0}
 III · {0}	III · {0}
