@@ -340,7 +340,7 @@ namespace Deck.UI
             // Salem se tait tant qu'un écran passe devant la partie : la révélation du rôle (avant « j'accepte »), une cinématique, un film
             bool behind = (_overlay != null && _overlay.childCount > 0) || CinematicPlaying || _entracte != null || FilmPlayer.Playing;
             if (_combat != null) _combat.GuideWait = behind || _combat.TrophyOpen;
-            Narrator.Behind = behind;   // la phrase du Lecteur attend de même
+            Narrator.Behind = behind || (_combat != null && _combat.AtStand);   // la phrase du Lecteur attend de même ; à un stand de la fête aussi, elle couvrait son nom
         }
 
         private void LateUpdate() => NewHostTurn();

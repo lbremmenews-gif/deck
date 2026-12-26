@@ -38,6 +38,9 @@ namespace Deck.UI
         private float _fairPactAt = -100f;    // le Champion a choisi l'anneau : la petite scène joue, puis le choix part
         private RectTransform _fairStrip;
 
+        /// <summary>Je joue à un stand : sa barre des points occupe le bas de l'écran, le Lecteur et les mots de la table attendent (GreyboxUI.Update).</summary>
+        public bool AtStand => _fairGame >= 0;
+
         /// <summary>Tests : le panneau ouvert, le centre d'un stand, de la Bouche et de la sortie, le jeu en cours.</summary>
         public int DebugFairPick => _fairPick;
         public int DebugFairGame => _fairGame;
@@ -95,7 +98,7 @@ namespace Deck.UI
         private void DrawFair(PlayerView v, F.FlowView f)
         {
             F.FairV a = f.fair;
-            if (a.playing >= 0) { _fairPick = -1; Narrator.Hide(); /* la barre des points occupe le bas */ DrawFairGame(v, f); return; }
+            if (a.playing >= 0) { _fairPick = -1; DrawFairGame(v, f); return; }
             _fairGame = -1;
             if (!SceneBack(_phase, "foire_allee")) PaperVeil(_phase, 0.93f, 66f);
             if (!_fairHello) { _fairHello = true; Sfx.Play("foire_entree", 0.8f); }
