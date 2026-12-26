@@ -1304,7 +1304,8 @@ namespace Deck.Rules.Flow
                     if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) _evLines.Add(s);
                 _evCard = EventCard(o, r, pub); _evMark = _evLines.Count;
                 BackroomTiles(o);
-                if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched) + ".");
+                // les cartes en double se comptent (« 5 Esquive ») au lieu de se répéter
+                if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched.GroupBy(s => s).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + g.Key)) + ".");
                 if (_ev.Personal || _ev.Doors) { }
                 else if (r.Tie) Narrate("vote_egalite");
                 else if (_ev.Mode == VoteMode.Unanimity && r.Winner != 0) Narrate("vote_desaccord");

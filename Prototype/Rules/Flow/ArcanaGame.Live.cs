@@ -54,7 +54,7 @@ namespace Deck.Rules.Flow
         public int BorgneWin = 40, BorgneHurt = 6, BorgneTickets = 3, TresorOdds = 5;
         // Midsommeil : le dernier debout porte la couronne du Sacre (ArcanaGame.Map.cs) ; le premier endormi finit dans le costume de l'ours, avec un cachet.
         public int SacreBear = 20;
-        // MAnon : sept ordres sur dix bien compris, des moutons suivent la table (ManonFights combats, le premier coup reçu par chacun est pour eux) ; la moitié, des pièces ; sinon le troupeau charge.
+        // MAnon : sept ordres sur dix réussis, des moutons suivent la table (ManonFights combats, le premier coup reçu par chacun est pour eux) ; la moitié, des pièces ; sinon le troupeau charge.
         public int ManonFights = 3, ManonGold = 25, ManonHurt = 6;
     }
 
@@ -174,9 +174,9 @@ namespace Deck.Rules.Flow
                 Hand = "Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.",
                 Whisper = "Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne." } },
             { "manon", new LiveText { Title = "MAnon",
-                Rule = "M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.",
-                Hand = "L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».",
-                Whisper = "M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux." } }
+                Rule = "Obéis à M, jamais à W.",
+                Hand = "Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.",
+                Whisper = "M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
@@ -961,11 +961,10 @@ namespace Deck.Rules.Flow
                 tiles.Add(PictureTile("mini_manon_enseigne_0", "Les ordres", done, "Le troupeau a compris, lui : il a tout fait."));
                 tiles.Add(PictureTile("mini_manon_mouton_0", "Pour chacun", "-" + LiveK.ManonHurt + " PV", "C'est doux, un mouton. Deux cents, moins."));
             }
-            // le plus tondu ; qui a crié au faux pour rien ; et celui qui garde la pancarte
-            int Errors(int s) => r.M >> (3 * s) & 7; int Lies(int s) => r.M >> (12 + 3 * s) & 7; List<int> all = Enumerable.Range(0, Math.Min(4, N)).ToList(); int bald = all.OrderByDescending(Errors).First(), loud = all.OrderByDescending(Lies).First(), marked = r.M >> 24 & 7;
+            // le plus tondu ; et, si la corde a servi, toute la table l'apprend, sans savoir qui l'a tirée
+            int Errors(int s) => r.M >> (3 * s) & 7; int pulls = r.M >> 12 & 3, bald = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Errors).First();
             if (Errors(bald) > 0) tiles.Add(PictureTile("mini_manon_touffe", "Le plus tondu", NameOf(bald), Errors(bald) == 1 ? "Une erreur, une touffe." : Errors(bald) + " erreurs."));
-            if (Lies(loud) > 0) tiles.Add(PictureTile("mini_manon_cachet_1", "La voix la plus sûre d'elle", NameOf(loud), Lies(loud) == 1 ? "Une fois, le faux était vrai." : Lies(loud) + " fois, le faux était vrai."));
-            if (marked < N) tiles.Add(PictureTile("mini_manon_pancarte", "Montré du sabot", NameOf(marked), "M avait dit : n'importe lequel."));
+            if (pulls > 0) tiles.Add(PictureTile("mini_manon_poignee", "Quelqu'un a tiré la corde", pulls == 1 ? "Une fois" : pulls + " fois", "C'est l'un de vous. M ne dira pas qui."));
         }
 
         /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.

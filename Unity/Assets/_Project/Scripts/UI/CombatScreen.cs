@@ -707,6 +707,7 @@ namespace Deck.UI
             public string key;
             public bool hero, monster, creature;
             public RectTransform root, body, bubble, status, glow, blockRt;
+            public float bubbleX; // la bulle d'intentions, écartée de sa voisine (SpreadBubbles)
             public RawImage card;
             public Material mat;
             public bool flip;
@@ -3025,7 +3026,7 @@ namespace Deck.UI
             if (uw.bubble != null && uw.bubble.gameObject.activeSelf)
             {
                 float bob = Mathf.Sin(st * 2.4f + uw.id) * 5f;
-                uw.bubble.anchoredPosition = new Vector2(0f, uw.h * 0.5f + 56f + bob);
+                uw.bubble.anchoredPosition = new Vector2(uw.bubbleX, uw.h * 0.5f + 56f + bob);
             }
             // Surbrillance : héros du joueur, ou cible valide pendant la visée.
             bool aimTarget = (_aimCard != null || _aimPower >= 0 || _fioleAim >= 0) && AimTargets().Contains(uw.id);

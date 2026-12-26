@@ -312,14 +312,23 @@ namespace Deck.UI
             DebugStateBottom = Mathf.Max(DebugStateBottom, bottom);
         }
 
+        /// <summary>
+        /// Jusqu'où descend ce qui s'écrit sous un ange (y de l'écran) : le bouton de fin du tour (y 852) est sous l'ange le plus à
+        /// droite ; chez le possédé, le bouton POUVOIRS (x 1356 à 1572, y 864) cachait le nom des pastilles de l'ange d'à côté
+        /// (« BRÛLURE », 26 décembre) ; ailleurs, la main commence vers y 925.
+        /// </summary>
+        private float StateFloor(UnitW uw, float slot)
+        {
+            float left = uw.center.x - slot * 0.5f, right = uw.center.x + slot * 0.5f;
+            return right > 1590f ? 846f : _powersRt != null && right > 1350f && left < 1578f ? 860f : 905f;
+        }
+
         /// <summary>Les états d'un ange, sous sa règle. top : y (depuis le centre de la carte) où commence la première rangée.</summary>
         private void FoeStates(UnitW uw, F.FoeV foe, float top)
         {
             List<F.StatusV> list = foe.alive ? Stress(foe.statuses, StressFoe) : null;
             float slot = StateSlot(uw);
-            // le bouton de fin du tour (y 852) est sous l'ange le plus à droite ; ailleurs, la main commence vers y 925
-            float limit = uw.center.x + slot * 0.5f > 1590f ? 846f : 905f;
-            float maxH = Mathf.Max(PillH * 0.5f, limit - (uw.center.y + top));
+            float maxH = Mathf.Max(PillH * 0.5f, StateFloor(uw, slot) - (uw.center.y + top));
             HashSet<string> grown = StateChanges(uw, list);
             Local(uw.status, 0, top, slot, 2f);
             float used = StatePills(uw.status, list, slot, maxH, grown);

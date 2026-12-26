@@ -1627,7 +1627,7 @@ Melchisedec rit : {0} se rouvre.	Melchisedec laughs: {0} reopens.
 {0} % de dégâts en plus	{0}% more damage
 {0} tourne les yeux vers {1}.	{0} turns its eyes toward {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	The Striking Eye opens on {0}: this turn, the angels deal them {1}. Someone at this table wanted it.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	The Waking Eye opens on {0}: it regains {1} HP. Someone at this table wanted it.
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	The Waking Eye opens on {0}: it regains {1} HP. Someone at this table wanted it.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} opens the Waking Eye, but no one is wounded.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} opens the Waking Eye and regains {1} HP.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} opens the Waking Eye: {1} regains {2} HP.
@@ -3588,8 +3588,8 @@ Pleine lune (lune noire au prochain tour)	Full moon (black moon next turn)
 Pleine lune	Full moon
 Les Attaques coûtent 1 de plus	Attacks cost 1 more
 Les Parades coûtent 1 de plus	Parries cost 1 more
-Face du Lion : il blesse celui qui le frappe	Lion face: it hurts whoever strikes it
-Face du Bœuf : il s'est cuirassé	Ox face: it has armored up
+Le Lion : il blesse celui qui le frappe	The Lion: it hurts whoever strikes it
+Le Bœuf : il s'est cuirassé	The Ox: it has armored up
 La Tache : il prend moitié plus	The Stain: it takes 50% more damage
 Il n'a plus de modèle	It no longer has a model
 Réveillé	Awake
@@ -3617,7 +3617,7 @@ Yeux ouverts : {0}	Open eyes: {0}
 Fauche dans {0} tours	Reaping in {0} turns
 Fauche dans {0} tour	Reaping in {0} turn
 Cartes de la table : {0} / {1}	Table's cards: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Eagle face: blows under {0} do not reach it
+L'Aigle : les coups sous {0} ratent	The Eagle: blows under {0} miss
 Son préféré : {0}	Its favorite: {0}
 Seul {0} le blesse pleinement	Only {0} wounds it fully
 Signatures : {0} / {1}	Signatures: {0} / {1}
@@ -4909,10 +4909,10 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	A hedge trimmed to the inch. Everything is the same height.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Glass as far as the eye can see. Below, your reflections move a beat late.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Counters, stamps, a queue. Take a number.
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	An immense table, already set. Melchisedec guards the last Door.
+Une table immense, déjà mise. Il ne manque que vous.	An immense table, already set. Only you are missing.
 Nouvel étage	New floor
 DERNIER ÉTAGE	LAST FLOOR
-Melchisedec garde la Porte de cet étage.	Melchisedec guards this floor's Door.
+Trouvez la dernière Porte. Melchisedec la garde.	Find the last Door. Melchisedec guards it.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Find the floor's Door. A sub-boss guards it.
 Le pas	The step
 Vers le nord	Toward the north
@@ -5965,7 +5965,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gabriel of the Thousand Eyes. You have eight, between the four of you. Do the math.
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	The Moon. She confirms anything you like. Ask her if you'll win. You'll see, she's charming.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Here is the Moon. She's on the end of a pole. Don't point it out to her.
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	The Living One. Three faces, a sword of fire, and a garden to guard. You walked on the lawn.
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	The Living One. Four faces, a sword of fire, and a garden to guard. You walked on the lawn.
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	He has three faces. None looks happy to see you. I checked all three.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	The Seraph. He covers his face with two wings. Don't take it personally. Well, do. A little.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	He holds an ember. He wants to lay it on your lips. It's a courtesy, where they come from. Decline.
@@ -6294,7 +6294,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	The Mole slipped a note to one of you. They'll read it to you. Or read you something else.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	A lead. Just one, for just one of you. The others will have to take their word for it. Good luck.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Someone just learned something. Watch their face closely when they repeat it.
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	A folded note changes paws. Everything written on it is true. What you'll be told about it is something else.
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	A folded note changes paws. What's written on it is true, as a rule. What you'll be told about it is something else.
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	The Mole swept. Nothing. Either you're clean, or you're careful.
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	No lead this time. You'll have to suspect each other without proof. You know how.
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	A pin. There. Now it's said, and everyone saw it.
@@ -8745,9 +8745,9 @@ LE SERPENT S'ENDORT	THE SNAKE FALLS ASLEEP
 LE RAT (TOI)	THE RAT (YOU)
 LE SERPENT (TOI)	THE SNAKE (YOU)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M gives orders to his sheep: obey before time runs out. An order signed W is a fake: whatever you do, don't obey it. Only one player sees the signature, and it keeps changing: listen to them.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	The giant screen tells you what to do with your mouse. Right-click: shout "It's a fake!".
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M, that's me. You see every signature: cry fake when it's real, and keep quiet when it's fake.
+Obéis à M, jamais à W.	Obey M, never W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Click when the sign shows an M. Don't touch anything when it shows a W.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M, that's me. Click the rope whenever you like: the sign flips over. Three times, no more.
 Pendant {0} combats, un mouton prend ton premier coup.	For {0} fights, a sheep takes the first hit for you.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	The flock has chosen you. It follows you without knowing where, and it's sure that's the plan.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	For {0} fights, a sheep takes the first hit for each of you.
@@ -8767,12 +8767,11 @@ C'est doux, un mouton. Deux cents, moins.	One sheep is soft. Two hundred, less s
 Le plus tondu	The most shorn
 Une erreur, une touffe.	One mistake, one tuft.
 {0} erreurs.	{0} mistakes.
-Une fois, le faux était vrai.	Once, the fake was real.
-{0} fois, le faux était vrai.	{0} times, the fake was real.
-Montré du sabot	Hoof-picked
-M avait dit : n'importe lequel.	M had said: any one will do.
-C'est un faux !	It's a fake!
-UN FAUX !	FAKE!
+Quelqu'un a tiré la corde	Someone pulled the rope
+Une fois	Once
+2 fois	2 times
+C'est l'un de vous. M ne dira pas qui.	It was one of you. M won't say who.
+C'est un W !	It's a W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	A sheep guards every hero, and the first hit is for the sheep. {0} more fights.
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	A sheep guards every hero, and the first hit is for the sheep. One more fight.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	A sheep guards every hero, and the first hit is for the sheep. This is the last time.
@@ -8785,58 +8784,37 @@ LA TEMPÊTE EST REPORTÉE	THE STORM IS POSTPONED
 DE FAUX MOUTONS !	FAKE SHEEP!
 Le troupeau a un doute. C'est bien la première fois.	The flock has a doubt. That's a first.
 LEVEZ LA PATTE !	RAISE YOUR HOOF!
-Ils savent pourquoi.	They know why.
-Garde le clic enfoncé.	Hold the mouse button.
+RÉVEILLEZ-VOUS !	WAKE UP!
 BÊLEZ !	BLEAT!
-Les antennes vous entendent.	The antennas can hear you.
-Clique quatre fois.	Click four times.
-NE BOUGEZ PLUS !	DON'T MOVE!
-C'est vous qu'on filme.	You're the ones on camera.
-Ne touche plus à ta souris.	Don't touch your mouse.
 REGARDEZ LE CIEL !	LOOK AT THE SKY!
-Ce ne sont pas des nuages.	Those aren't clouds.
-Monte ta souris tout en haut.	Move your mouse all the way up.
-SUIVEZ LE LAPIN BLANC !	FOLLOW THE WHITE RABBIT!
-Il connaît la sortie.	It knows the way out.
-Garde ta souris sur le lapin.	Keep your mouse on the rabbit.
-FAITES TREIZE !	MAKE IT THIRTEEN!
-M est la treizième lettre.	M is the thirteenth letter.
-Treize clics à vous tous, pas un de plus.	Thirteen clicks between you, not one more.
+SUIVEZ LE LAPIN !	FOLLOW THE RABBIT!
+ACHETEZ LA CASQUETTE !	BUY THE CAP!
+TOURNEZ EN ROND !	RUN IN CIRCLES!
+SAUTEZ !	JUMP!
 MONTREZ LE TRAÎTRE !	POINT AT THE TRAITOR!
-N'importe lequel.	Any one will do.
-Clique sur quelqu'un.	Click on someone.
 FERMEZ LES YEUX !	CLOSE YOUR EYES!
-Pour mieux voir.	To see better.
-M est content.	M is pleased.
+A DIT :	SAYS:
+CLIQUE !	CLICK!
+NE TOUCHE À RIEN !	HANDS OFF!
+M EST CONTENT !	M IS PLEASED!
+M EST DÉÇU !	M IS DISAPPOINTED!
+Il l'avait prévu.	He saw it coming.
 C'était prévu.	All part of the plan.
 Tout se tient.	It all adds up.
 Rien n'arrive par hasard.	Nothing happens by chance.
 M avait raison.	M was right.
-C'était prévu aussi.	That was planned too.
+C'ÉTAIT W !	IT WAS W!
+Et vous avez obéi.	And you obeyed.
 M n'a jamais dit ça.	M never said that.
 Bien imité.	Nice forgery.
 Le troupeau, lui, a obéi.	The flock obeyed, of course.
 La tondeuse passe.	Here come the clippers.
 BÊÊÊ !	BAAA!
-M A DIT :	M SAYS:
-L'ŒIL EST TOUJOURS EN HAUT	THE EYE IS ALWAYS AT THE TOP
-VRAI : OBÉIS !	REAL: OBEY!
-FAUX : SURTOUT PAS !	FAKE: DON'T DO IT!
-C'ÉTAIT UN FAUX !	IT WAS A FAKE!
-C'ÉTAIT BIEN M !	IT REALLY WAS M!
-{0} coups de sabot.	{0} hoof [tap|taps].
-{0} coup de sabot.	{0} hoof [tap|taps].
-Et quelqu'un le savait.	And someone knew it.
-M est déçu. Il l'avait prévu.	M is disappointed. He saw it coming.
 TONDU !	SHORN!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	ONLY YOU CAN SEE THE SIGNATURE. TELL THEM WHATEVER YOU LIKE.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	ONLY YOU CAN SEE THE SIGNATURE. TELL THEM!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	YOU CAN SEE IT TOO. ACT NATURAL.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	ONE OF YOU CAN SEE THE SIGNATURE. LISTEN!
-TU OBÉIS	YOU OBEY
-TU BOUGES	YOU MOVED
-TOI : {0}	YOU: {0}
+TROP LENT !	TOO SLOW!
+TIRE !	PULL!
 LA TEMPÊTE ARRIVE !	THE STORM IS COMING!
+C'ÉTAIT LA TEMPÊTE.	THAT WAS THE STORM.
 C'ÉTAIT PRÉVU !	AS PLANNED!
 W !	W!
 Les moutons de M	M's sheep
@@ -9141,7 +9119,7 @@ L'Œil qui frappe s'ouvre sur 	The Striking Eye opens on
  : ce tour-ci, les anges lui font 	: this turn, the angels deal them 
 . Quelqu'un, à cette table, l'a voulu.	. Someone at this table wanted it.
 L'Œil qui réveille s'ouvre sur 	The Waking Eye opens on 
- : il regagne 	: it regains 
+, qui regagne 	: it regains 
  PV. Quelqu'un, à cette table, l'a voulu.	 HP. Someone at this table wanted it.
  ouvre l'Œil qui réveille, mais personne n'est blessé.	 opens the Waking Eye, but no one is wounded.
  ouvre l'Œil qui réveille : 	 opens the Waking Eye: 
@@ -9486,8 +9464,8 @@ Le Reflet de 	The Reflection of
 Yeux ouverts : 	Open eyes: 
 Fauche dans 	Reaping in 
 Cartes de la table : 	Table's cards: 
-Face de l'Aigle : les coups de moins de 	Eagle face: blows under 
- ne l'atteignent pas	 do not reach it
+L'Aigle : les coups sous 	The Eagle: blows under 
+ ratent	 miss
 Son préféré : 	Its favorite: 
  le blesse pleinement	 wounds it fully
 Signatures : 	Signatures: 
@@ -10871,7 +10849,7 @@ Un jour, toutes les cartes seront des chats.	One day, every card will be a cat.
 Un chat retombe toujours sur ses pattes.	A cat always lands on its feet.
 Caresse une carte, elle ronronne.	Pet a card and it purrs.
 M a dit : bêlez ! Toute la table obéit.	M says: bleat! The whole table obeys.
-Certains ordres sont faux : un seul le voit.	Some orders are fake, and only one of you can tell.
+Mais si c'est W, ne touche à rien.	But if it's W, don't touch a thing.
 Un mouton prend ensuite un coup pour toi.	Afterwards, a sheep takes a hit for you.
 À la fin d'un combat, une chose à la fois.	When combat ends, one thing at a time.
 Les pages à lire ne se cachent plus.	Pages to read no longer hide each other.

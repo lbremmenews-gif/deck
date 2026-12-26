@@ -1324,7 +1324,7 @@ Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec ríe: {0} vu
 {0} % de dégâts en plus	{0} % más de daño
 {0} tourne les yeux vers {1}.	{0} vuelve los ojos hacia {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	El Ojo que golpea se abre sobre {0}: este turno, los ángeles le hacen {1}. Alguien, en esta mesa, lo quiso.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	El Ojo que despierta se abre sobre {0}: recupera {1} PV. Alguien, en esta mesa, lo quiso.
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	El Ojo que despierta se abre sobre {0}: recupera {1} PV. Alguien, en esta mesa, lo quiso.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} abre el Ojo que despierta, pero nadie está herido.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} abre el Ojo que despierta: recupera {1} PV.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} abre el Ojo que despierta: {1} recupera {2} PV.
@@ -2956,8 +2956,8 @@ Pleine lune (lune noire au prochain tour)	Luna llena (luna nueva en el próximo 
 Pleine lune	Luna llena
 Les Attaques coûtent 1 de plus	Los Ataques cuestan 1 más
 Les Parades coûtent 1 de plus	Las Defensas cuestan 1 más
-Face du Lion : il blesse celui qui le frappe	Cara del León: hiere a quien lo golpea
-Face du Bœuf : il s'est cuirassé	Cara del Buey: se ha acorazado
+Le Lion : il blesse celui qui le frappe	El León: hiere a quien lo golpea
+Le Bœuf : il s'est cuirassé	El Buey: se ha acorazado
 La Tache : il prend moitié plus	La Mancha: recibe un 50 % más de daño
 Il n'a plus de modèle	Ya no tiene modelo
 Réveillé	Despierto
@@ -2981,7 +2981,7 @@ Yeux ouverts : {0}	Ojos abiertos: {0}
 Fauche dans {0} tours	Siega en {0} turnos
 Fauche dans {0} tour	Siega en {0} turno
 Cartes de la table : {0} / {1}	Cartas de la mesa: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Cara del Águila: los golpes de menos de {0} no lo alcanzan
+L'Aigle : les coups sous {0} ratent	El Águila: los golpes de menos de {0} fallan
 Son préféré : {0}	Su preferido: {0}
 Seul {0} le blesse pleinement	Solo {0} lo hiere del todo
 Signatures : {0} / {1}	Firmas: {0} / {1}
@@ -4102,9 +4102,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	Un seto cortado a cordel. Todo está a la misma altura.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Cristal hasta donde alcanza la vista. Debajo, vuestros reflejos llevan un gesto de retraso.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Ventanillas, sellos, una cola. Tomad número.
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	Una mesa inmensa, ya puesta. Melchisedec guarda la última Puerta.
+Une table immense, déjà mise. Il ne manque que vous.	Una mesa inmensa, ya puesta. Solo faltáis vosotros.
 DERNIER ÉTAGE	ÚLTIMO PISO
-Melchisedec garde la Porte de cet étage.	Melchisedec guarda la Puerta de este piso.
+Trouvez la dernière Porte. Melchisedec la garde.	Encontrad la última Puerta. Melchisedec la guarda.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Encontrad la Puerta del piso. La guarda un miniboss.
 Le pas	El paso
 Vers le nord	Hacia el norte
@@ -5015,7 +5015,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gabriel de los Mil Ojos. Vosotros tenéis ocho, entre los cuatro. Haced cuentas.
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	La Luna. Confirma todo lo que uno quiera. Preguntadle si vais a ganar. Ya veréis, es encantadora.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Aquí está la Luna. Está en la punta de una pértiga. No se lo hagáis notar.
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	El Viviente. Tres caras, una espada de fuego y un jardín que guardar. Habéis pisado el césped.
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	El Viviente. Cuatro caras, una espada de fuego y un jardín que guardar. Habéis pisado el césped.
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	Tiene tres rostros. Ninguno parece contento de veros. He comprobado los tres.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	El Serafín. Se cubre el rostro con dos alas. No os lo toméis como algo personal. Bueno, sí. Un poco.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Sostiene una brasa. Quiere posárosla en los labios. Es una cortesía, entre ellos. Rechazadla.
@@ -5343,7 +5343,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	El Topo le ha pasado una nota a uno de vosotros. Os la va a leer. U os leerá otra cosa.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	Una pista. Una sola, para uno solo. Los demás tendrán que creerle. Buena suerte.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Alguien acaba de enterarse de algo. Mirad bien su cara cuando lo repita.
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	Una nota doblada cambia de pata. Todo lo que lleva escrito es verdad. Lo que os digan de ella es otra cosa.
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	Una nota doblada cambia de pata. Lo que lleva escrito es verdad, por lo general. Lo que os digan de ella es otra cosa.
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	El Topo ha barrido. Nada. O sois limpios, o sois cuidadosos.
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	Esta vez no hay pista. Vais a tener que sospechar unos de otros sin pruebas. Se os da bien.
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	Un alfiler. Ya está. Ahora está dicho, y todos lo han visto.
@@ -7582,9 +7582,9 @@ LE SERPENT S'ENDORT	LA SERPIENTE SE DUERME
 LE RAT (TOI)	LA RATA (TÚ)
 LE SERPENT (TOI)	LA SERPIENTE (TÚ)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M da órdenes a sus ovejas: obedece antes de que se acabe el tiempo. Una orden firmada W es falsa: no la cumplas por nada del mundo. Solo uno de vosotros ve la firma, y cada vez es otro: escuchadlo.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	La pantalla gigante dice qué hacer con el ratón. Clic derecho: gritar «¡Es falsa!».
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M soy yo. Tú ves todas las firmas: grita que es falsa cuando sea verdadera, y calla cuando sea falsa.
+Obéis à M, jamais à W.	Obedece a M, no a W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Haz clic cuando el letrero muestre una M. No toques nada cuando muestre una W.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M soy yo. Haz clic en la cuerda cuando quieras: el letrero se da la vuelta. Tres veces, ni una más.
 Pendant {0} combats, un mouton prend ton premier coup.	Durante {0} combates, una oveja recibe tu primer golpe.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	El rebaño os ha elegido. Os sigue sin saber adónde, y está seguro de que es el plan.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	Durante {0} combates, una oveja recibe el primer golpe en lugar de cada uno.
@@ -7604,12 +7604,11 @@ C'est doux, un mouton. Deux cents, moins.	Una oveja es suave. Doscientas, no tan
 Le plus tondu	Quien más lana perdió
 Une erreur, une touffe.	Un error, un mechón.
 {0} erreurs.	{0} errores.
-Une fois, le faux était vrai.	Una vez, la falsa era verdadera.
-{0} fois, le faux était vrai.	{0} veces, la falsa era verdadera.
-Montré du sabot	A punta de pezuña
-M avait dit : n'importe lequel.	M había dicho: cualquiera sirve.
-C'est un faux !	¡Es falsa!
-UN FAUX !	¡FALSA!
+Quelqu'un a tiré la corde	Alguien tiró de la cuerda
+Une fois	Una vez
+2 fois	2 veces
+C'est l'un de vous. M ne dira pas qui.	Fue uno de vosotros. M no dirá quién.
+C'est un W !	¡Es una W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Una oveja protege a cada héroe: el primer golpe es para ella. Quedan {0} combates.
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Una oveja protege a cada héroe: el primer golpe es para ella. Queda un combate.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Una oveja protege a cada héroe: el primer golpe es para ella. Es la última vez.
@@ -7622,58 +7621,37 @@ LA TEMPÊTE EST REPORTÉE	LA TORMENTA SE APLAZA
 DE FAUX MOUTONS !	¡OVEJAS FALSAS!
 Le troupeau a un doute. C'est bien la première fois.	El rebaño tiene una duda. Es la primera vez.
 LEVEZ LA PATTE !	¡LEVANTAD LA PEZUÑA!
-Ils savent pourquoi.	Ellos saben por qué.
-Garde le clic enfoncé.	Mantén pulsado el clic.
+RÉVEILLEZ-VOUS !	¡DESPERTAD!
 BÊLEZ !	¡BALAD!
-Les antennes vous entendent.	Las antenas os oyen.
-Clique quatre fois.	Haz clic cuatro veces.
-NE BOUGEZ PLUS !	¡NO OS MOVÁIS!
-C'est vous qu'on filme.	Os están grabando.
-Ne touche plus à ta souris.	No toques el ratón.
 REGARDEZ LE CIEL !	¡MIRAD EL CIELO!
-Ce ne sont pas des nuages.	Eso no son nubes.
-Monte ta souris tout en haut.	Sube el ratón arriba del todo.
-SUIVEZ LE LAPIN BLANC !	¡SEGUID AL CONEJO BLANCO!
-Il connaît la sortie.	Conoce la salida.
-Garde ta souris sur le lapin.	Mantén el ratón sobre el conejo.
-FAITES TREIZE !	¡SUMAD TRECE!
-M est la treizième lettre.	La M es la decimotercera letra.
-Treize clics à vous tous, pas un de plus.	Trece clics entre todos, ni uno más.
+SUIVEZ LE LAPIN !	¡SEGUID AL CONEJO!
+ACHETEZ LA CASQUETTE !	¡COMPRAD LA GORRA!
+TOURNEZ EN ROND !	¡CORRED EN CÍRCULOS!
+SAUTEZ !	¡SALTAD!
 MONTREZ LE TRAÎTRE !	¡SEÑALAD AL TRAIDOR!
-N'importe lequel.	Cualquiera sirve.
-Clique sur quelqu'un.	Haz clic en alguien.
 FERMEZ LES YEUX !	¡CERRAD LOS OJOS!
-Pour mieux voir.	Para ver mejor.
-M est content.	M está contento.
+A DIT :	DICE:
+CLIQUE !	¡HAZ CLIC!
+NE TOUCHE À RIEN !	¡NO TOQUES NADA!
+M EST CONTENT !	¡M ESTÁ CONTENTO!
+M EST DÉÇU !	¡M ESTÁ DECEPCIONADO!
+Il l'avait prévu.	Lo tenía previsto.
 C'était prévu.	Estaba previsto.
 Tout se tient.	Todo encaja.
 Rien n'arrive par hasard.	Nada es casualidad.
 M avait raison.	M tenía razón.
-C'était prévu aussi.	Eso también estaba previsto.
+C'ÉTAIT W !	¡ERA W!
+Et vous avez obéi.	Y obedecisteis.
 M n'a jamais dit ça.	M nunca dijo eso.
 Bien imité.	Buena imitación.
 Le troupeau, lui, a obéi.	El rebaño sí que obedeció.
 La tondeuse passe.	Pasa la esquiladora.
 BÊÊÊ !	¡BEEE!
-M A DIT :	M DICE:
-L'ŒIL EST TOUJOURS EN HAUT	EL OJO SIEMPRE ESTÁ ARRIBA
-VRAI : OBÉIS !	BUENA: ¡OBEDECE!
-FAUX : SURTOUT PAS !	FALSA: ¡NI LO PIENSES!
-C'ÉTAIT UN FAUX !	¡ERA FALSA!
-C'ÉTAIT BIEN M !	¡ERA M DE VERDAD!
-{0} coups de sabot.	{0} [golpe|golpes] de pezuña.
-{0} coup de sabot.	{0} [golpe|golpes] de pezuña.
-Et quelqu'un le savait.	Y alguien lo sabía.
-M est déçu. Il l'avait prévu.	M está decepcionado. Lo tenía previsto.
 TONDU !	¡AL RAPE!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	SOLO TÚ VES LA FIRMA. DILES LO QUE QUIERAS.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	SOLO TÚ VES LA FIRMA. ¡DÍSELO!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	TÚ TAMBIÉN LA VES. DISIMULA.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	UNO DE VOSOTROS VE LA FIRMA. ¡ESCUCHAD!
-TU OBÉIS	OBEDECES
-TU BOUGES	TE MUEVES
-TOI : {0}	TÚ: {0}
+TROP LENT !	¡DEMASIADO LENTO!
+TIRE !	¡TIRA!
 LA TEMPÊTE ARRIVE !	¡LLEGA LA TORMENTA!
+C'ÉTAIT LA TEMPÊTE.	ESA ERA LA TORMENTA.
 C'ÉTAIT PRÉVU !	¡ESTABA PREVISTO!
 W !	¡W!
 Les moutons de M	Las ovejas de M
@@ -7815,7 +7793,7 @@ Un jour, toutes les cartes seront des chats.	Un día, todas las cartas serán ga
 Un chat retombe toujours sur ses pattes.	Un gato siempre cae de pie.
 Caresse une carte, elle ronronne.	Acaricia una carta y ronronea.
 M a dit : bêlez ! Toute la table obéit.	M dice: ¡balad! Toda la mesa obedece.
-Certains ordres sont faux : un seul le voit.	Hay órdenes falsas y solo uno lo ve.
+Mais si c'est W, ne touche à rien.	Pero si es W, no toques nada.
 Un mouton prend ensuite un coup pour toi.	Después, una oveja recibe un golpe por ti.
 À la fin d'un combat, une chose à la fois.	Al acabar un combate, cada cosa a su tiempo.
 Les pages à lire ne se cachent plus.	Las páginas por leer ya no se tapan.

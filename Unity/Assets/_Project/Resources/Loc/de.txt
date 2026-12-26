@@ -1326,7 +1326,7 @@ Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec lacht: {0}, 
 {0} % de dégâts en plus	{0} % mehr Schaden
 {0} tourne les yeux vers {1}.	{0} richtet die Augen auf {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Das Auge, das schlägt, öffnet sich über {0}. Schläge der Engel in diesem Zug: {1}. Jemand an diesem Tisch hat es gewollt.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Das Auge, das weckt, öffnet sich: {0} erhält {1} LP zurück. Jemand an diesem Tisch hat es gewollt.
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Das Auge, das weckt, öffnet sich: {0} erhält {1} LP zurück. Jemand an diesem Tisch hat es gewollt.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} öffnet das Auge, das weckt, aber niemand ist verletzt.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} öffnet das Auge, das weckt, und erhält {1} LP zurück.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} öffnet das Auge, das weckt: {1} erhält {2} LP zurück.
@@ -2959,8 +2959,8 @@ Pleine lune (lune noire au prochain tour)	Vollmond (Neumond im nächsten Zug)
 Pleine lune	Vollmond
 Les Attaques coûtent 1 de plus	Angriffe kosten 1 mehr
 Les Parades coûtent 1 de plus	Paraden kosten 1 mehr
-Face du Lion : il blesse celui qui le frappe	Gesicht des Löwen: verletzt jeden, der zuschlägt
-Face du Bœuf : il s'est cuirassé	Gesicht des Ochsen: hat sich gepanzert
+Le Lion : il blesse celui qui le frappe	Der Löwe: verletzt jeden, der zuschlägt
+Le Bœuf : il s'est cuirassé	Der Ochse: hat sich gepanzert
 La Tache : il prend moitié plus	Der Fleck: erleidet die Hälfte mehr
 Il n'a plus de modèle	Hat kein Vorbild mehr
 Réveillé	Wach
@@ -2989,7 +2989,7 @@ Yeux ouverts : {0}	Offene Augen: {0}
 Fauche dans {0} tours	Mäht in {0} Zügen
 Fauche dans {0} tour	Mäht in {0} Zug
 Cartes de la table : {0} / {1}	Karten des Tisches: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Gesicht des Adlers: Schläge unter {0} prallen ab
+L'Aigle : les coups sous {0} ratent	Der Adler: Schläge unter {0} prallen ab
 Son préféré : {0}	Liebling: {0}
 Seul {0} le blesse pleinement	Voller Schaden nur durch {0}
 Signatures : {0} / {1}	Unterschriften: {0} / {1}
@@ -4121,9 +4121,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	Eine schnurgerade gestutzte Hecke. Alles hat dieselbe Höhe.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Glas, so weit das Auge reicht. Darunter hinken eure Spiegelbilder eine Bewegung hinterher.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Schalter, Stempel, eine Warteschlange. Zieht eine Nummer.
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	Ein riesiger Tisch, schon gedeckt. Melchisedec bewacht die letzte Tür.
+Une table immense, déjà mise. Il ne manque que vous.	Ein riesiger Tisch, schon gedeckt. Nur ihr fehlt noch.
 DERNIER ÉTAGE	LETZTES STOCKWERK
-Melchisedec garde la Porte de cet étage.	Melchisedec bewacht die Tür dieses Stockwerks.
+Trouvez la dernière Porte. Melchisedec la garde.	Findet die letzte Tür. Melchisedec bewacht sie.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Findet die Tür des Stockwerks. Ein Zwischenboss bewacht sie.
 Le pas	Der Schritt
 Vers le nord	Nach Norden
@@ -5045,7 +5045,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gabriel der Tausendäugige. Ihr habt acht, alle vier zusammen. Rechnet selbst.
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	Der Mond. Er bestätigt alles, was man will. Fragt ihn, ob ihr gewinnt. Ihr werdet sehen, er ist reizend.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Hier ist der Mond. Er steckt auf einer Stange. Sprecht ihn nicht darauf an.
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Das Lebendige Wesen. Drei Gesichter, ein Flammenschwert und ein Garten, den es zu hüten gilt. Ihr seid über den Rasen gelaufen.
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Das Lebendige Wesen. Vier Gesichter, ein Flammenschwert und ein Garten, den es zu hüten gilt. Ihr seid über den Rasen gelaufen.
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	Es hat drei Gesichter. Keines wirkt erfreut, euch zu sehen. Ich habe alle drei überprüft.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	Der Seraph. Er bedeckt sein Gesicht mit zwei Flügeln. Nehmt es nicht persönlich. Doch. Ein bisschen.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Er hält eine glühende Kohle. Er will sie euch auf die Lippen legen. Bei ihnen gilt das als höflich. Lehnt ab.
@@ -5373,7 +5373,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	Der Maulwurf hat einem von euch einen Zettel zugesteckt. Er wird ihn euch vorlesen. Oder etwas anderes.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	Eine Spur. Eine einzige, für einen Einzigen. Die anderen müssen ihm aufs Wort glauben. Viel Glück.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Jemand hat gerade etwas erfahren. Achtet auf sein Gesicht, wenn er es wiederholt.
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	Ein gefalteter Zettel wechselt die Pfote. Alles, was darauf steht, ist wahr. Was man euch darüber sagt, ist etwas anderes.
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	Ein gefalteter Zettel wechselt die Pfote. Was darauf steht, ist meistens wahr. Was man euch darüber sagt, ist etwas anderes.
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	Der Maulwurf hat gefegt. Nichts. Entweder seid ihr sauber, oder ihr seid sorgfältig.
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	Diesmal keine Spur. Ihr müsst euch ohne Beweise verdächtigen. Das könnt ihr ja.
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	Eine Nadel. So. Jetzt ist es gesagt, und alle haben es gesehen.
@@ -7647,9 +7647,9 @@ LE SERPENT S'ENDORT	SCHLANGE SCHLÄFT EIN
 LE RAT (TOI)	RATTE (DU)
 LE SERPENT (TOI)	SCHLANGE (DU)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M gibt seinen Schafen Befehle: Gehorche, bevor die Zeit abläuft. Ein Befehl mit der Unterschrift W ist gefälscht: Führ ihn bloß nicht aus. Nur einer von euch sieht die Unterschrift, jedes Mal ein anderer: Hört auf ihn.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	Der Riesenbildschirm sagt, was du mit der Maus tun sollst. Rechtsklick: „Das ist gefälscht!“ rufen.
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M, das bin ich. Du siehst jede Unterschrift: Ruf „gefälscht“, wenn sie echt ist, und schweig, wenn sie falsch ist.
+Obéis à M, jamais à W.	Gehorche M, nie W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Klicke, wenn das Schild ein M zeigt. Rühr nichts an, wenn es ein W zeigt.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M, das bin ich. Klick auf das Seil, wann du willst: Das Schild dreht sich um. Dreimal, nicht öfter.
 Pendant {0} combats, un mouton prend ton premier coup.	{0} Kämpfe lang fängt ein Schaf deinen ersten Treffer ab.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	Die Herde hat euch auserwählt. Sie folgt euch, ohne zu wissen, wohin, und ist sicher, dass das zum Plan gehört.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	{0} Kämpfe lang fängt ein Schaf für jeden den ersten Treffer ab.
@@ -7669,12 +7669,11 @@ C'est doux, un mouton. Deux cents, moins.	Ein Schaf ist weich. Zweihundert wenig
 Le plus tondu	Am meisten geschoren
 Une erreur, une touffe.	Ein Fehler, ein Büschel.
 {0} erreurs.	{0} Fehler.
-Une fois, le faux était vrai.	Einmal war das Falsche echt.
-{0} fois, le faux était vrai.	{0} Mal war das Falsche echt.
-Montré du sabot	Alle Hufe zeigen auf
-M avait dit : n'importe lequel.	M hatte gesagt: irgendeinen.
-C'est un faux !	Das ist gefälscht!
-UN FAUX !	GEFÄLSCHT!
+Quelqu'un a tiré la corde	Jemand hat am Seil gezogen
+Une fois	Einmal
+2 fois	2-mal
+C'est l'un de vous. M ne dira pas qui.	Es war einer von euch. M verrät nicht, wer.
+C'est un W !	Das ist ein W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Noch {0} Kämpfe.
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Noch ein Kampf.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Das ist das letzte Mal.
@@ -7687,58 +7686,37 @@ LA TEMPÊTE EST REPORTÉE	DER STURM WIRD VERSCHOBEN
 DE FAUX MOUTONS !	FALSCHE SCHAFE!
 Le troupeau a un doute. C'est bien la première fois.	Die Herde hat Zweifel. Zum allerersten Mal.
 LEVEZ LA PATTE !	HEBT DEN HUF!
-Ils savent pourquoi.	Die wissen, warum.
-Garde le clic enfoncé.	Halt die Maustaste gedrückt.
+RÉVEILLEZ-VOUS !	WACHT AUF!
 BÊLEZ !	BLÖKT!
-Les antennes vous entendent.	Die Antennen hören euch.
-Clique quatre fois.	Klick viermal.
-NE BOUGEZ PLUS !	NICHT BEWEGEN!
-C'est vous qu'on filme.	Ihr werdet gefilmt.
-Ne touche plus à ta souris.	Fass deine Maus nicht an.
 REGARDEZ LE CIEL !	SEHT IN DEN HIMMEL!
-Ce ne sont pas des nuages.	Das sind keine Wolken.
-Monte ta souris tout en haut.	Schieb die Maus ganz nach oben.
-SUIVEZ LE LAPIN BLANC !	FOLGT DEM WEISSEN KANINCHEN!
-Il connaît la sortie.	Es kennt den Ausgang.
-Garde ta souris sur le lapin.	Halt die Maus auf dem Kaninchen.
-FAITES TREIZE !	MACHT DREIZEHN!
-M est la treizième lettre.	M ist der dreizehnte Buchstabe.
-Treize clics à vous tous, pas un de plus.	Dreizehn Klicks zusammen, keiner mehr.
+SUIVEZ LE LAPIN !	FOLGT DEM KANINCHEN!
+ACHETEZ LA CASQUETTE !	KAUFT DIE KAPPE!
+TOURNEZ EN ROND !	LAUFT IM KREIS!
+SAUTEZ !	SPRINGT!
 MONTREZ LE TRAÎTRE !	ZEIGT AUF DEN VERRÄTER!
-N'importe lequel.	Irgendeinen.
-Clique sur quelqu'un.	Klick jemanden an.
 FERMEZ LES YEUX !	SCHLIESST DIE AUGEN!
-Pour mieux voir.	Um besser zu sehen.
-M est content.	M ist zufrieden.
+A DIT :	SAGT:
+CLIQUE !	KLICK!
+NE TOUCHE À RIEN !	FINGER WEG!
+M EST CONTENT !	M IST ZUFRIEDEN!
+M EST DÉÇU !	M IST ENTTÄUSCHT!
+Il l'avait prévu.	Er hat es kommen sehen.
 C'était prévu.	War alles geplant.
 Tout se tient.	Alles passt zusammen.
 Rien n'arrive par hasard.	Nichts geschieht zufällig.
 M avait raison.	M hatte recht.
-C'était prévu aussi.	Auch das war geplant.
+C'ÉTAIT W !	DAS WAR W!
+Et vous avez obéi.	Und ihr habt gehorcht.
 M n'a jamais dit ça.	Das hat M nie gesagt.
 Bien imité.	Saubere Arbeit.
 Le troupeau, lui, a obéi.	Die Herde hat natürlich gehorcht.
 La tondeuse passe.	Die Schermaschine kommt.
 BÊÊÊ !	MÄÄÄH!
-M A DIT :	M SAGT:
-L'ŒIL EST TOUJOURS EN HAUT	DAS AUGE IST IMMER OBEN
-VRAI : OBÉIS !	ECHT: GEHORCHE!
-FAUX : SURTOUT PAS !	FALSCH: BLOSS NICHT!
-C'ÉTAIT UN FAUX !	DAS WAR GEFÄLSCHT!
-C'ÉTAIT BIEN M !	DAS WAR WIRKLICH M!
-{0} coups de sabot.	{0} [Hufschlag|Hufschläge].
-{0} coup de sabot.	{0} [Hufschlag|Hufschläge].
-Et quelqu'un le savait.	Und jemand wusste es.
-M est déçu. Il l'avait prévu.	M ist enttäuscht. Er hat es kommen sehen.
 TONDU !	KAHL GESCHOREN!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	NUR DU SIEHST DIE UNTERSCHRIFT. SAG IHNEN, WAS DU WILLST.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	NUR DU SIEHST DIE UNTERSCHRIFT. SAG ES IHNEN!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	DU SIEHST SIE AUCH. LASS DIR NICHTS ANMERKEN.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	EINER VON EUCH SIEHT DIE UNTERSCHRIFT. HÖRT ZU!
-TU OBÉIS	DU GEHORCHST
-TU BOUGES	DU BEWEGST DICH
-TOI : {0}	DU: {0}
+TROP LENT !	ZU LANGSAM!
+TIRE !	ZIEH!
 LA TEMPÊTE ARRIVE !	DER STURM KOMMT!
+C'ÉTAIT LA TEMPÊTE.	DAS WAR DER STURM.
 C'ÉTAIT PRÉVU !	WAR GEPLANT!
 W !	W!
 Les moutons de M	Die Schafe von M
@@ -7887,7 +7865,7 @@ Un jour, toutes les cartes seront des chats.	Eines Tages sind alle Karten Katzen
 Un chat retombe toujours sur ses pattes.	Eine Katze landet immer auf den Pfoten.
 Caresse une carte, elle ronronne.	Streichle eine Karte, und sie schnurrt.
 M a dit : bêlez ! Toute la table obéit.	M sagt: Blökt! Der ganze Tisch gehorcht.
-Certains ordres sont faux : un seul le voit.	Manche Befehle sind gefälscht, und nur einer sieht es.
+Mais si c'est W, ne touche à rien.	Aber bei W: Finger weg!
 Un mouton prend ensuite un coup pour toi.	Danach fängt ein Schaf einen Treffer für dich ab.
 À la fin d'un combat, une chose à la fois.	Nach dem Kampf eins nach dem anderen.
 Les pages à lire ne se cachent plus.	Seiten zum Lesen verdecken sich nicht mehr.

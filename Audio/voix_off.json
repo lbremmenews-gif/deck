@@ -597,8 +597,8 @@
    "repliques": [
     {
      "id": "gardien_jardin_1",
-     "texte": "Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.",
-     "diction": "Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.",
+     "texte": "Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.",
+     "diction": "Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -3874,8 +3874,8 @@
     },
     {
      "id": "piste_4",
-     "texte": "Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.",
-     "diction": "Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.",
+     "texte": "Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.",
+     "diction": "Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.",
      "malaise": false,
      "table_de_quatre": false
     }

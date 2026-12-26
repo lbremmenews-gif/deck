@@ -179,7 +179,7 @@ namespace Deck.UI
                 {
                     if (br == null || name == null) return;
                     F.LiveBarkV b = _lv != null ? _lv.barks.FirstOrDefault(k => k.seat == seat) : null;
-                    bool on = b != null;
+                    bool fresh = b != null && (!_liveBarkSeen.TryGetValue(seat, out int heard) || heard != b.serial), on = b != null && (fresh || !_lv.over || now - at < F.LiveGame.BarkSeconds);   // à la fin, l'horloge du jeu s'arrête : un cri s'efface quand même
                     if (br.gameObject.activeSelf != on) { br.gameObject.SetActive(on); name.enabled = !on; if (on) at = now; }
                     if (!on) return;
                     if (said.text != b.text) { said.text = b.text; at = now; DebugLiveBubbles++; }
@@ -492,7 +492,7 @@ namespace Deck.UI
                 else { Sfx.Play("mini_tricycle_flot", 1f); Sfx.Play(l == 1 ? "mini_tricycle_soupe" : "mini_tricycle_couverts", 0.9f, 1f, 0.75f); if (l == 0) Sfx.Play("mini_tricycle_jumelles", 0.9f, 1f, 1f); }
             }
             else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
-            Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, v.id == "manon" ? 3f : 0.9f);   // à MAnon, le M bascule d'abord
+            Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, v.id == "manon" ? 3.45f : 0.9f);   // à MAnon, l'enseigne s'arrête d'abord sur W
         }
     }
 }

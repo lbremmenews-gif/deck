@@ -1330,7 +1330,7 @@ Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec смеётс
 {0} % de dégâts en plus	+{0} % урона
 {0} tourne les yeux vers {1}.	{0} обращает взор. Цель: {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Открывается Око, что бьёт. Цель: {0}. В этот ход удары ангелов по цели: {1}. Кто-то за этим столом этого хотел.
-L'Œil qui réveille s'ouvre sur {0} : il regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Открывается Око, что пробуждает. {0} восстанавливает {1} ОЗ. Кто-то за этим столом этого хотел.
+L'Œil qui réveille s'ouvre sur {0}, qui regagne {1} PV. Quelqu'un, à cette table, l'a voulu.	Открывается Око, что пробуждает. {0} восстанавливает {1} ОЗ. Кто-то за этим столом этого хотел.
 {0} ouvre l'Œil qui réveille, mais personne n'est blessé.	{0} открывает Око, что пробуждает, но никто не ранен.
 {0} ouvre l'Œil qui réveille : il regagne {1} PV.	{0} открывает Око, что пробуждает, и восстанавливает {1} ОЗ.
 {0} ouvre l'Œil qui réveille : {1} regagne {2} PV.	{0} открывает Око, что пробуждает: {1} восстанавливает {2} ОЗ.
@@ -2973,8 +2973,8 @@ Pleine lune (lune noire au prochain tour)	Полная луна (в следую
 Pleine lune	Полная луна
 Les Attaques coûtent 1 de plus	Атаки стоят на 1 больше
 Les Parades coûtent 1 de plus	Защиты стоят на 1 больше
-Face du Lion : il blesse celui qui le frappe	Лик Льва: ранит того, кто бьёт
-Face du Bœuf : il s'est cuirassé	Лик Быка: покрылся бронёй
+Le Lion : il blesse celui qui le frappe	Лев: ранит того, кто бьёт
+Le Bœuf : il s'est cuirassé	Бык: покрылся бронёй
 La Tache : il prend moitié plus	Пятно: получает в полтора раза больше
 Il n'a plus de modèle	Больше не с кого копировать
 Réveillé	Проснулся
@@ -2998,7 +2998,7 @@ Yeux ouverts : {0}	Открытых глаз: {0}
 Fauche dans {0} tours	Косит через {0} [ход|хода|ходов]
 Fauche dans {0} tour	Косит через {0} ход
 Cartes de la table : {0} / {1}	Карты стола: {0} / {1}
-Face de l'Aigle : les coups de moins de {0} ne l'atteignent pas	Лик Орла: удары слабее {0} его не достают
+L'Aigle : les coups sous {0} ratent	Орёл: удары слабее {0} не попадают
 Son préféré : {0}	Любимчик: {0}
 Seul {0} le blesse pleinement	В полную силу ранит только {0}
 Signatures : {0} / {1}	Подписи: {0} / {1}
@@ -4122,9 +4122,9 @@ L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.	
 Une haie taillée au cordeau. Tout est à la même hauteur.	Изгородь, подстриженная по линейке. Всё одной высоты.
 Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.	Стекло до самого горизонта. Под ним ваши отражения отстают на одно движение.
 Des guichets, des tampons, une file d'attente. Prenez un numéro.	Окошки, штампы, очередь. Возьмите номерок.
-Une table immense, déjà mise. Melchisedec garde la dernière Porte.	Огромный стол, уже накрытый. Melchisedec стережёт последнюю Дверь.
+Une table immense, déjà mise. Il ne manque que vous.	Огромный стол, уже накрытый. Не хватает только вас.
 DERNIER ÉTAGE	ПОСЛЕДНИЙ ЭТАЖ
-Melchisedec garde la Porte de cet étage.	Дверь этого этажа стережёт Melchisedec.
+Trouvez la dernière Porte. Melchisedec la garde.	Найдите последнюю Дверь. Её стережёт Melchisedec.
 Trouvez la Porte de l'étage. Un sous-boss la garde.	Найдите Дверь этажа. Её охраняет мини-босс.
 Le pas	Шаг
 Vers le nord	На север
@@ -5037,7 +5037,7 @@ Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré pe
 Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Гавриил Тысячеглазый. У вас на четверых восемь. Считайте сами.
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	Луна. Она подтверждает всё, что пожелаете. Спросите её, победите ли вы. Увидите, она само очарование.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Вот и Луна. Она на конце шеста. Не указывайте ей на это.
-Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Живой. Три лица, огненный меч и сад под охраной. А вы прошли по газону.
+Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Живой. Четыре лица, огненный меч и сад под охраной. А вы прошли по газону.
 Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	У него три лица. Ни одно вам не радо. Я проверил все три.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	Серафим. Он закрывает лицо двумя крыльями. Не принимайте на свой счёт. Хотя нет, примите. Немного.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Он держит уголь. Хочет приложить его к вашим губам. У них это вежливость. Откажитесь.
@@ -5365,7 +5365,7 @@ Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui pr
 La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.	Крот сунул одному из вас записку. Он вам её прочтёт. Или прочтёт что-то другое.
 Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.	Зацепка. Одна, и только для одного. Остальным придётся поверить на слово. Удачи.
 Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.	Кто-то только что кое-что узнал. Следите за его лицом, когда он будет пересказывать.
-Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.	Сложенная записка переходит из лапы в лапу. Всё, что в ней, правда. Что вам о ней скажут, дело другое.
+Un billet plié change de patte. Ce qui est écrit dessus est vrai, en général. Ce qu'on vous en dira, c'est autre chose.	Сложенная записка переходит из лапы в лапу. То, что в ней, обычно правда. Что вам о ней скажут, дело другое.
 La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.	Крот подмёл. Ничего. Либо вы чисты, либо аккуратны.
 Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.	На этот раз без зацепки. Придётся подозревать друг друга без доказательств. Вы умеете.
 Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.	Булавка. Вот. Теперь это сказано, и все это видели.
@@ -7606,9 +7606,9 @@ LE SERPENT S'ENDORT	ЗМЕЯ ЗАСЫПАЕТ
 LE RAT (TOI)	КРЫСА (ТЫ)
 LE SERPENT (TOI)	ЗМЕЯ (ТЫ)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	М отдаёт приказы своим овцам: выполняй их, пока не вышло время. Приказ с подписью W поддельный: ни в коем случае не выполняй его. Подпись видит только один из вас, каждый раз другой: слушайте его.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	Огромный экран говорит, что делать мышью. Правая кнопка: крикнуть «Это подделка!».
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	М — это я. Ты видишь все подписи: кричи о подделке, когда подпись настоящая, и молчи, когда она поддельная.
+Obéis à M, jamais à W.	Слушай М, а не W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Жми, когда на вывеске М. Когда W — ничего не трогай.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	М — это я. Жми на верёвку, когда захочешь: вывеска перевернётся. Три раза, не больше.
 Pendant {0} combats, un mouton prend ton premier coup.	{0} [бой|боя|боёв] подряд первый удар по тебе принимает овца.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	Стадо выбрало вас. Оно идёт за вами, не зная куда, и уверено, что так и задумано.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	{0} [бой|боя|боёв] подряд овца принимает первый удар за каждого.
@@ -7628,12 +7628,11 @@ C'est doux, un mouton. Deux cents, moins.	Одна овца мягкая. Две
 Le plus tondu	Меньше всего шерсти
 Une erreur, une touffe.	Одна ошибка, один клок.
 {0} erreurs.	{0} [ошибка|ошибки|ошибок].
-Une fois, le faux était vrai.	Один раз подделка была настоящей.
-{0} fois, le faux était vrai.	{0} [раз|раза|раз] подделка была настоящей.
-Montré du sabot	Все копыта указали сюда
-M avait dit : n'importe lequel.	М сказал: на любого.
-C'est un faux !	Это подделка!
-UN FAUX !	ПОДДЕЛКА!
+Quelqu'un a tiré la corde	Кто-то дёрнул за верёвку
+Une fois	Один раз
+2 fois	2 [раз|раза|раз]
+C'est l'un de vous. M ne dira pas qui.	Это кто-то из вас. М не скажет кто.
+C'est un W !	Это W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Каждого героя защищает овца: первый удар примет она. Ещё {0} [бой|боя|боёв].
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Каждого героя защищает овца: первый удар примет она. Ещё один бой.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Каждого героя защищает овца: первый удар примет она. Это в последний раз.
@@ -7646,58 +7645,37 @@ LA TEMPÊTE EST REPORTÉE	БУРЯ ПЕРЕНОСИТСЯ
 DE FAUX MOUTONS !	ПОДДЕЛЬНЫЕ ОВЦЫ!
 Le troupeau a un doute. C'est bien la première fois.	Стадо засомневалось. Впервые в жизни.
 LEVEZ LA PATTE !	ПОДНИМИТЕ КОПЫТО!
-Ils savent pourquoi.	Они знают зачем.
-Garde le clic enfoncé.	Удерживай кнопку мыши.
+RÉVEILLEZ-VOUS !	ПРОСНИТЕСЬ!
 BÊLEZ !	БЛЕЙТЕ!
-Les antennes vous entendent.	Антенны вас слышат.
-Clique quatre fois.	Кликни четыре раза.
-NE BOUGEZ PLUS !	НЕ ДВИГАЙТЕСЬ!
-C'est vous qu'on filme.	Вас снимают.
-Ne touche plus à ta souris.	Не трогай мышь.
 REGARDEZ LE CIEL !	СМОТРИТЕ НА НЕБО!
-Ce ne sont pas des nuages.	Это не облака.
-Monte ta souris tout en haut.	Подними мышь на самый верх.
-SUIVEZ LE LAPIN BLANC !	ЗА БЕЛЫМ КРОЛИКОМ!
-Il connaît la sortie.	Он знает выход.
-Garde ta souris sur le lapin.	Держи мышь на кролике.
-FAITES TREIZE !	НАБЕРИТЕ ТРИНАДЦАТЬ!
-M est la treizième lettre.	М — тринадцатая буква, если не считать Ё.
-Treize clics à vous tous, pas un de plus.	Тринадцать кликов на всех, ни одним больше.
+SUIVEZ LE LAPIN !	ЗА КРОЛИКОМ!
+ACHETEZ LA CASQUETTE !	КУПИТЕ КЕПКУ!
+TOURNEZ EN ROND !	БЕГАЙТЕ КРУГАМИ!
+SAUTEZ !	ПРЫГАЙТЕ!
 MONTREZ LE TRAÎTRE !	УКАЖИТЕ НА ПРЕДАТЕЛЯ!
-N'importe lequel.	На любого.
-Clique sur quelqu'un.	Кликни на кого-нибудь.
 FERMEZ LES YEUX !	ЗАКРОЙТЕ ГЛАЗА!
-Pour mieux voir.	Чтобы лучше видеть.
-M est content.	М доволен.
+A DIT :	ГОВОРИТ:
+CLIQUE !	ЖМИ!
+NE TOUCHE À RIEN !	НИЧЕГО НЕ ТРОГАЙ!
+M EST CONTENT !	М ДОВОЛЕН!
+M EST DÉÇU !	М РАЗОЧАРОВАН!
+Il l'avait prévu.	Он это предвидел.
 C'était prévu.	Так и было задумано.
 Tout se tient.	Всё сходится.
 Rien n'arrive par hasard.	Случайностей не бывает.
 M avait raison.	М был прав.
-C'était prévu aussi.	И это было задумано.
+C'ÉTAIT W !	ЭТО БЫЛ W!
+Et vous avez obéi.	А вы послушались.
 M n'a jamais dit ça.	М такого не говорил.
 Bien imité.	Чисто сработано.
 Le troupeau, lui, a obéi.	А стадо послушалось.
 La tondeuse passe.	Пора стричь.
 BÊÊÊ !	БЕЕЕ!
-M A DIT :	М ГОВОРИТ:
-L'ŒIL EST TOUJOURS EN HAUT	ГЛАЗ ВСЕГДА СВЕРХУ
-VRAI : OBÉIS !	ПОДЛИННАЯ: СЛУШАЙСЯ!
-FAUX : SURTOUT PAS !	ПОДДЕЛКА: НИ ЗА ЧТО!
-C'ÉTAIT UN FAUX !	ЭТО ПОДДЕЛКА!
-C'ÉTAIT BIEN M !	ЭТО И ПРАВДА М!
-{0} coups de sabot.	{0} [удар|удара|ударов] копытом.
-{0} coup de sabot.	{0} [удар|удара|ударов] копытом.
-Et quelqu'un le savait.	И кто-то это знал.
-M est déçu. Il l'avait prévu.	М разочарован. Он это предвидел.
 TONDU !	НАЛЫСО!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	ПОДПИСЬ ВИДИШЬ ТОЛЬКО ТЫ. СКАЖИ ИМ ЧТО УГОДНО.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	ПОДПИСЬ ВИДИШЬ ТОЛЬКО ТЫ. СКАЖИ ИМ!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	ТЫ ТОЖЕ ЕЁ ВИДИШЬ. НЕ ПОДАВАЙ ВИДА.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	ОДИН ИЗ ВАС ВИДИТ ПОДПИСЬ. СЛУШАЙТЕ!
-TU OBÉIS	СЛУШАЕШЬСЯ
-TU BOUGES	ДВИГАЕШЬСЯ
-TOI : {0}	ТЫ: {0}
+TROP LENT !	СЛИШКОМ МЕДЛЕННО!
+TIRE !	ДЁРНИ!
 LA TEMPÊTE ARRIVE !	БУРЯ ГРЯДЁТ!
+C'ÉTAIT LA TEMPÊTE.	ЭТО БЫЛА БУРЯ.
 C'ÉTAIT PRÉVU !	ТАК И ЗАДУМАНО!
 W !	W!
 Les moutons de M	Овцы М
@@ -7844,7 +7822,7 @@ Un jour, toutes les cartes seront des chats.	Однажды все карты с
 Un chat retombe toujours sur ses pattes.	Кот всегда приземляется на лапы.
 Caresse une carte, elle ronronne.	Погладь карту, и она замурчит.
 M a dit : bêlez ! Toute la table obéit.	М говорит: блейте! Весь стол слушается.
-Certains ordres sont faux : un seul le voit.	Есть поддельные приказы, и видит это лишь один.
+Mais si c'est W, ne touche à rien.	А если это W, ничего не трогай.
 Un mouton prend ensuite un coup pour toi.	А потом овца примет удар за тебя.
 À la fin d'un combat, une chose à la fois.	В конце боя всё по очереди.
 Les pages à lire ne se cachent plus.	Страницы больше не закрывают друг друга.
