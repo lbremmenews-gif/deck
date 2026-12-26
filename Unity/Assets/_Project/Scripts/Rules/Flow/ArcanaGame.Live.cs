@@ -38,9 +38,9 @@ namespace Deck.Rules.Flow
         public int MachinGold = 25, MachinHurt = 6;
         // Seau : tout le monde libre, ou tous sauf un, chacun accroche sa meilleure carte à sa main (Marquée) ; la moitié des cadenas, des pièces ; sinon la colle s'arrache.
         public int SeauGold = 25, SeauHurt = 6;
-        // Le Passager en Trop : Salem et tout l'équipage dans la navette (ou tous sauf un), il s'endort sur la meilleure carte de chacun (Veilleuse) ; l'un ou l'autre, des pièces ; ni l'un ni l'autre, des PV.
+        // Le Passager en Trop : Salem dans la navette, il s'endort sur la meilleure carte de chacun (Veilleuse) ; attrapé, puis perdu, des pièces ; jamais attrapé, des PV.
         public int PassagerGold = 25, PassagerHurt = 6;
-        // Le Casse-Tête : quatre salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; deux, des pièces ; sinon des PV.
+        // Le Casse-Tête : trois salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; deux, des pièces ; sinon des PV.
         public int CubeSight = 2, CubeWin = 40, CubeGold = 25, CubeHurt = 6;
         // Au Coin du Bois : assez de film, la Maîtresse note une carte de chacun, et elle a la main lourde (mention « Lourde » : +3) ; la moitié, des pièces ; sinon des lignes à copier.
         public int BoisGold = 25, BoisHurt = 6;
@@ -54,7 +54,7 @@ namespace Deck.Rules.Flow
         public int BorgneWin = 40, BorgneHurt = 6, BorgneTickets = 3, TresorOdds = 5;
         // Midsommeil : le dernier debout porte la couronne du Sacre (ArcanaGame.Map.cs) ; le premier endormi finit dans le costume de l'ours, avec un cachet.
         public int SacreBear = 20;
-        // MAnon : sept ordres sur dix bien compris, des moutons suivent la table (ManonFights combats, le premier coup reçu par chacun est pour eux) ; la moitié, des pièces ; sinon le troupeau charge.
+        // MAnon : sept ordres sur dix réussis, des moutons suivent la table (ManonFights combats, le premier coup reçu par chacun est pour eux) ; la moitié, des pièces ; sinon le troupeau charge.
         public int ManonFights = 3, ManonGold = 25, ManonHurt = 6;
     }
 
@@ -94,28 +94,28 @@ namespace Deck.Rules.Flow
         private static readonly Dictionary<string, LiveText> LiveTexts = new Dictionary<string, LiveText>
         {
             { "ouija", new LiveText { Title = "La Planche Ouija",
-                Rule = "Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.",
-                Hand = "Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.",
+                Rule = "Écrivez le mot de l'esprit, lettre après lettre.",
+                Hand = "Tire la goutte vers la bonne lettre, avec les autres.",
                 Whisper = "Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche." } },
             { "statue", new LiveText { Title = "La Statue",
-                Rule = "Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.",
-                Hand = "Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.",
+                Rule = "Ne quittez jamais les deux statues des yeux.",
+                Hand = "Garde le clic pour ouvrir les yeux, à gauche ou à droite.",
                 Whisper = "Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens." } },
             { "garde", new LiveText { Title = "La Garde de Nuit",
                 Rule = "Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.",
                 Hand = "Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.",
                 Whisper = "Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu." } },
             { "cassette", new LiveText { Title = "La Cassette Maudite",
-                Rule = "Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.",
-                Hand = "Clique ta réponse : toute la table la voit, et tu peux en changer.",
+                Rule = "Regardez bien la bande, puis répondez aux questions.",
+                Hand = "Clique la réponse : la plus choisie compte.",
                 Whisper = "Ta bande est la vraie, toujours. Raconte-leur un autre film." } },
             { "mandela", new LiveText { Title = "L'Effet Mandela",
-                Rule = "Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.",
-                Hand = "Clique l'objet qui a changé : le plus montré est la réponse de la table.",
+                Rule = "Retenez ce salon, puis trouvez l'objet qui a changé.",
+                Hand = "Clique l'objet qui a changé : le plus choisi compte.",
                 Whisper = "Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre." } },
             { "zone51", new LiveText { Title = "Zone 51",
-                Rule = "Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.",
-                Hand = "Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».",
+                Rule = "Courez au hangar, mais jamais dans la lumière.",
+                Hand = "Garde le clic pour courir, lâche-le pour te cacher.",
                 Whisper = "Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien." } },
             { "radio", new LiveText { Title = "La Radio des Nombres",
                 Rule = "Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.",
@@ -142,20 +142,20 @@ namespace Deck.Rules.Flow
                 Hand = "Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.",
                 Whisper = "Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit." } },
             { "seau", new LiveText { Title = "Seau",
-                Rule = "Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.",
-                Hand = "Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.",
-                Whisper = "Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous." } },
+                Rule = "Trouvez les clés avant que les seaux se renversent.",
+                Hand = "Clique un objet pour le jeter, une clé pour libérer un ami.",
+                Whisper = "Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient." } },
             { "passager", new LiveText { Title = "Le Passager en Trop",
-                Rule = "De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.",
-                Hand = "Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.",
-                Whisper = "Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries." } },
+                Rule = "Attrapez Salem le chat et ramenez-le à la navette.",
+                Hand = "Clique où tu veux aller.",
+                Whisper = "La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem." } },
             { "cube", new LiveText { Title = "Le Casse-Tête",
-                Rule = "Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.",
-                Hand = "Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.",
-                Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti." } },
+                Rule = "Trouvez ensemble la seule porte qui n'est pas piégée.",
+                Hand = "Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.",
+                Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu." } },
             { "bois", new LiveText { Title = "Au Coin du Bois",
-                Rule = "Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.",
-                Hand = "Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.",
+                Rule = "Filmez la Maîtresse : seule la caméra la voit.",
+                Hand = "Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !",
                 Whisper = "Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne." } },
             { "chaine", new LiveText { Title = "La Chaîne Fantôme",
                 Rule = "Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.",
@@ -170,13 +170,13 @@ namespace Deck.Rules.Flow
                 Hand = "Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.",
                 Whisper = "Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu." } },
             { "sacre", new LiveText { Title = "Midsommeil",
-                Rule = "Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.",
-                Hand = "Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.",
+                Rule = "Sautez quand la guirlande passe : le dernier debout porte la couronne.",
+                Hand = "Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.",
                 Whisper = "Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne." } },
             { "manon", new LiveText { Title = "MAnon",
-                Rule = "M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.",
-                Hand = "L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».",
-                Whisper = "M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux." } }
+                Rule = "Obéis à M, jamais à W.",
+                Hand = "Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.",
+                Whisper = "M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus." } }
         };
 
         /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
@@ -687,6 +687,7 @@ namespace Deck.Rules.Flow
                     tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Marquée : en main au début de chaque combat." });
                 }
                 for (int i = 0; i < N; i++) if ((r.M >> i & 1) == 1) lines.Add(NameOf(i) + " reçoit quand même son seau. Les plumes, ça tient chaud.");
+                SeauKeepers(r, lines);
             }
             else if (r.Level == 1)
             {
@@ -694,6 +695,7 @@ namespace Deck.Rules.Flow
                 lines.Add("La moitié des cadenas a sauté. La marionnette paie la serpillière : " + LiveK.SeauGold + " pièces chacun.");
                 tiles.Add(PictureTile("mini_seau_cadenas_1", "Les cadenas", open, "Les autres seaux se sont renversés."));
                 tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.SeauGold + " pièces", "C'est pour la serpillière."));
+                SeauKeepers(r, lines);
             }
             else
             {
@@ -701,16 +703,29 @@ namespace Deck.Rules.Flow
                 lines.Add("Les seaux se renversent. La colle s'arrache d'un coup : chacun perd " + LiveK.SeauHurt + " PV.");
                 tiles.Add(PictureTile("mini_seau_seau_1", "Les seaux", open, "Des plumes partout. De loin, on dirait des anges."));
                 tiles.Add(PictureTile("mini_seau_plume_0", "Pour chacun", "-" + LiveK.SeauHurt + " PV", "La colle s'arrache d'un coup."));
+                SeauKeepers(r, lines);
+            }
+        }
+
+        /// Chez qui dormait encore la clé de chacun de ceux qui sont restés sous leur seau : deux baignoires, et l'une des deux est peut-être celle d'un menteur.
+        private void SeauKeepers(LiveResult r, List<string> lines)
+        {
+            for (int i = 0; i < N; i++)
+            {
+                List<string> who = Enumerable.Range(0, N).Where(o => (r.M >> 4 + 4 * i & 1 << o) != 0).Select(NameOf).ToList();
+                if (who.Count == 1) lines.Add("La clé de " + NameOf(i) + " dormait chez " + who[0] + ".");
+                else if (who.Count > 1) lines.Add("La clé de " + NameOf(i) + " dormait chez " + who[0] + " et chez " + who[1] + ".");
             }
         }
 
         private void PassagerEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            bool cat = (r.M & 256) == 0; string hugs = r.N == 0 ? "Aucun câlin" : r.N + (r.N > 1 ? " câlins" : " câlin");
+            string hugs = r.N == 0 ? "Aucun câlin" : r.N + (r.N > 1 ? " câlins" : " câlin");
             if (r.Level == 2)
             {
                 lines.Add("Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.");
-                tiles.Add(PictureTile("mini_passager_salem_0", "Salem", "À bord", "Il ne dit pas merci. Il ronronne."));
+                string bearer = r.M > 0 && r.M <= N ? NameOf(r.M - 1) + " l'a porté jusqu'à la navette. Salem ronronne." : "Il ne dit pas merci. Il ronronne."; if (r.M > 0 && r.M <= N) lines.Add(bearer);
+                tiles.Add(PictureTile("mini_passager_salem_0", "Salem", "À bord", bearer));
                 Mention kept = Cat.Mentions["veilleuse"];
                 for (int i = 0; i < N; i++)
                 {
@@ -719,15 +734,14 @@ namespace Deck.Rules.Flow
                     lines.Add(NameOf(i) + " : « " + best.Def.Name + " » restera en main d'un tour à l'autre.");
                     tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Veilleuse : reste en main d'un tour à l'autre." });
                 }
-                for (int i = 0; i < N; i++) if ((r.M >> i & 1) == 1) lines.Add(NameOf(i) + " rentre à pied. Dans l'espace, c'est long.");
             }
             else if (r.Level == 1)
             {
                 LivePay(LiveK.PassagerGold);
-                lines.Add(cat ? "Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : " + LiveK.PassagerGold + " pièces chacun." : "La navette part sans Salem. Il y avait une caisse à bord : " + LiveK.PassagerGold + " pièces chacun.");
-                tiles.Add(PictureTile("mini_passager_salem_" + (cat ? 0 : 2), "Salem", cat ? "À bord" : "Resté là-haut", cat ? "Il ne dit pas merci. Il ronronne." : "Il vous regarde partir. Il s'en souviendra."));
+                lines.Add("La navette part sans Salem. Il y avait une caisse à bord : " + LiveK.PassagerGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_passager_salem_2", "Salem", "Resté là-haut", "Il vous regarde partir. Il s'en souviendra."));
                 tiles.Add(PictureTile("mini_passager_chose_0", "La chose", hugs, "Au visage, et sans demander."));
-                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.PassagerGold + " pièces", cat ? "C'est pour le taxi." : "La caisse de bord."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.PassagerGold + " pièces", "La caisse de bord."));
             }
             else
             {
@@ -947,11 +961,10 @@ namespace Deck.Rules.Flow
                 tiles.Add(PictureTile("mini_manon_enseigne_0", "Les ordres", done, "Le troupeau a compris, lui : il a tout fait."));
                 tiles.Add(PictureTile("mini_manon_mouton_0", "Pour chacun", "-" + LiveK.ManonHurt + " PV", "C'est doux, un mouton. Deux cents, moins."));
             }
-            // le plus tondu ; qui a crié au faux pour rien ; et celui qui garde la pancarte
-            int Errors(int s) => r.M >> (3 * s) & 7; int Lies(int s) => r.M >> (12 + 3 * s) & 7; List<int> all = Enumerable.Range(0, Math.Min(4, N)).ToList(); int bald = all.OrderByDescending(Errors).First(), loud = all.OrderByDescending(Lies).First(), marked = r.M >> 24 & 7;
+            // le plus tondu ; et, si la corde a servi, toute la table l'apprend, sans savoir qui l'a tirée
+            int Errors(int s) => r.M >> (3 * s) & 7; int pulls = r.M >> 12 & 3, bald = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Errors).First();
             if (Errors(bald) > 0) tiles.Add(PictureTile("mini_manon_touffe", "Le plus tondu", NameOf(bald), Errors(bald) == 1 ? "Une erreur, une touffe." : Errors(bald) + " erreurs."));
-            if (Lies(loud) > 0) tiles.Add(PictureTile("mini_manon_cachet_1", "La voix la plus sûre d'elle", NameOf(loud), Lies(loud) == 1 ? "Une fois, le faux était vrai." : Lies(loud) + " fois, le faux était vrai."));
-            if (marked < N) tiles.Add(PictureTile("mini_manon_pancarte", "Montré du sabot", NameOf(marked), "M avait dit : n'importe lequel."));
+            if (pulls > 0) tiles.Add(PictureTile("mini_manon_poignee", "Quelqu'un a tiré la corde", pulls == 1 ? "Une fois" : pulls + " fois", "C'est l'un de vous. M ne dira pas qui."));
         }
 
         /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.

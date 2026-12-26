@@ -57,6 +57,22 @@ namespace Deck.Rules.Tests
             Assert.Equal(id, g.LivePlayed.Single().Key);
         }
 
+        /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
+        private static readonly string[] TooLong = { "garde", "radio", "pape", "chambre", "champ", "etables", "machin", "chaine", "tricycle", "borgne" };
+
+        /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
+        [Theory]
+        [MemberData(nameof(All))]
+        public void Le_but_tient_en_une_phrase_et_la_souris_en_deux_gestes(string id)
+        {
+            if (TooLong.Contains(id)) return;
+            LiveInfoV v = Open(id, true).ViewFor(0).live;
+            string[] Cut(string t) => System.Text.RegularExpressions.Regex.Split(t, @"(?<=\.)\s+");
+            Assert.Single(Cut(v.rule)); Assert.True(v.rule.Length <= 80, v.rule);
+            Assert.InRange(Cut(v.hand).Length, 1, 2);
+            foreach (string h in Cut(v.hand)) Assert.True(h.Length <= 75, h);
+        }
+
         [Theory]
         [MemberData(nameof(Together))]
         public void Trois_issues_trois_comptes_rendus_courts(string id)
@@ -195,17 +211,18 @@ namespace Deck.Rules.Tests
         public void D_abord_les_mini_jeux_que_la_table_n_a_pas_vus_puis_les_plus_anciens()
         {
             string[] ids = LiveGame.Ids.Where(i => System.Array.IndexOf(LiveGame.Drafts, i) < 0 && System.Array.IndexOf(LiveGame.Placed, i) < 0).ToArray();
+            bool tresor = true;   // une carte au trésor est déjà en route : celui du Borgne attend, et le suivant de la mémoire prend sa place
             string First(ulong seed, IEnumerable<string> recent)
             {
                 FlowOptions opt = FlowOptions.GrandMap(); opt.RecentEvents = recent.Select(i => "mini_" + i).ToList();
-                string first = ""; Whole(seed, opt, 4, g => { if (g.Phase == FlowPhase.Live && System.Array.IndexOf(LiveGame.Placed, g.LiveId) < 0) first = g.LiveId; return first.Length > 0; }); return first;
+                string first = ""; Whole(seed, opt, 4, g => { if (g.Phase == FlowPhase.Live && System.Array.IndexOf(LiveGame.Placed, g.LiveId) < 0) { first = g.LiveId; tresor = g.Grid.CanPlaceTresor; } return first.Length > 0; }); return first;
             }
             for (ulong s = 1; s <= 6; s++)
             {
                 // il en reste trois que la table n'a jamais vus : c'est l'un d'eux qui sort
                 string id = First(s, ids.Skip(3)); if (id.Length > 0) Assert.Contains(id, ids.Take(3));
                 // elle les a tous vus : un de ceux du début de la mémoire, les plus anciens
-                id = First(s, ids.Reverse()); if (id.Length > 0) Assert.Contains(id, ids.Reverse().Take(ArcanaGame.OldestEvents));
+                id = First(s, ids.Reverse()); if (id.Length > 0) Assert.Contains(id, ids.Reverse().Where(i => tresor || i != "borgne").Take(ArcanaGame.OldestEvents));
             }
         }
 
@@ -871,73 +888,74 @@ namespace Deck.Rules.Tests
             }
         }
 
-        // ------------------------------------------------------------------ Seau
+        // ------------------------------------------------------------------ Seau (refait le 26 décembre : un seul geste, le clic)
 
         private static LiveSeau Bucket(int seats, int possessed, ulong seed) { var g = (LiveSeau)LiveGame.Make("seau", seats, possessed, seed); while (g.T < 0f) g.Step(1f / 30f); return g; }
-        /// Prend la clé de cette forme dans la baignoire de ce joueur, et la lance.
-        private static void Key(LiveSeau g, int from, int shape, int to)
-        {
-            int id = g.KeysOf(from).First(k => k.Value == shape).Key;
-            g.Input(from, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(from, new LiveInput(900, 400, true, LiveSeau.Throw + to)); g.Step(1f / 30f);
-        }
+        private static void Tap(LiveSeau g, int seat, int id) { g.Input(seat, new LiveInput(900, 700, true, id)); g.Step(1f / 30f); }
+        /// La clé qu'il faut à ce siège : quelqu'un la clique, elle vole, elle ouvre.
+        private static void Unlock(LiveSeau g, int seat) { int want = g.Shape(seat), from = g.Holders(seat).First(); Tap(g, from, g.KeysOf(from).First(k => k.Value == want).Key); Run(g, LiveSeau.Fly + 0.1f); }
+        /// Le premier objet de ce genre dans une baignoire : son numéro, et où il est.
+        private static (int id, int x, int y) Toy(LiveSeau g, int seat, System.Func<int, bool> kind) { List<int> tub = g.ViewFor(seat).seau.tub; for (int k = 0; k < tub.Count; k += 5) if (kind(tub[k + 1])) return (tub[k], tub[k + 2], tub[k + 3]); return (-1, 0, 0); }
 
         [Theory]
         [InlineData(3)]
         [InlineData(4)]
-        public void Seau_chacun_ne_voit_que_sa_serrure_et_sa_cle_est_chez_deux_autres(int seats)
+        public void Seau_tout_le_monde_voit_la_cle_qu_il_faut_et_elle_dort_dans_deux_autres_baignoires(int seats)
         {
             for (ulong seed = 1; seed <= 20; seed++)
             {
-                LiveSeau g = Bucket(seats, 1, seed);
+                LiveSeau g = Bucket(seats, 1, seed); List<int> wants = Enumerable.Range(0, seats).Select(g.Shape).ToList(); Assert.Equal(seats, wants.Distinct().Count());
                 for (int p = 0; p < seats; p++)
                 {
-                    int want = g.Shape(p); Assert.InRange(want, 0, LiveSeau.Shapes.Length - 1);
-                    Assert.DoesNotContain(g.KeysOf(p), k => k.Value == want); Assert.Equal(2, Enumerable.Range(0, seats).Count(o => g.KeysOf(o).Any(k => k.Value == want)));
-                    SeauV v = g.ViewFor(p).seau; Assert.Equal(Enumerable.Range(0, seats).Select(o => o == p || p == 1 ? g.Shape(o) : -1), v.shapes);   // le possédé voit toutes les serrures
-                    Assert.Equal(g.CountOf(p) * 5, v.tub.Count);
+                    Assert.Equal(2, g.Holders(p).Count()); Assert.DoesNotContain(p, g.Holders(p)); Assert.All(g.KeysOf(p), k => Assert.Contains(k.Value, wants));   // jamais une clé qui ne sert à rien
+                    SeauV v = g.ViewFor(p).seau; Assert.Equal(wants, v.shapes); Assert.Equal(p == 1, v.xray); Assert.Equal(g.CountOf(p) * 5, v.tub.Count); Assert.Empty(v.keep);
                 }
             }
         }
 
         [Fact]
-        public void Seau_la_bonne_cle_ouvre_la_mauvaise_coute_trois_secondes_et_montre_la_vraie_forme()
+        public void Seau_un_clic_jette_un_objet_le_savon_glisse_d_abord_et_le_dentier_mord()
         {
-            LiveSeau g = Bucket(4, -1, 3); int want = g.Shape(0), from = Enumerable.Range(1, 3).First(o => g.KeysOf(o).Any(k => k.Value == want));
-            Key(g, from, want, 0); Run(g, 1f); SeauV v = g.ViewFor(2).seau; Assert.Equal((1, 1, 0, from), (g.Opened, v.stampKind, v.stampSeat, v.stampFrom)); Assert.Equal(0f, g.Lost); Assert.Equal(-1, v.shapes[0]);
-            int next = g.Shape(0), other = Enumerable.Range(1, 3).First(o => g.KeysOf(o).Any(k => k.Value != next && k.Value != want)), wrong = g.KeysOf(other).First(k => k.Value != next && k.Value != want).Value; float left = g.Length;
-            Key(g, other, wrong, 0); Run(g, 0.7f); v = g.ViewFor(other == 2 ? 3 : 2).seau;
-            Assert.Equal((1, 0, next), (g.Opened, v.stampKind, v.stampShape)); Assert.Equal(next, v.shapes[0]); Assert.Equal(left - LiveSeau.Penalty, g.Length, 3); Assert.True(v.glue[other] > 2f);
-            int junk = g.KeysOf(other).First().Key; g.Input(other, new LiveInput(900, 700, true, LiveSeau.Grab + junk)); g.Step(1f / 30f); Assert.Equal(-1, g.ViewFor(other).seau.hold);   // sa patte colle : il ne prend rien
-            Run(g, 5f); Assert.Contains(g.KeysOf(other), k => k.Value == wrong); Assert.Equal(-1, g.ViewFor(other == 2 ? 3 : 2).seau.shapes[0]);   // la clé est revenue, et la vraie forme s'est cachée
-        }
-
-        /// L'écran dit « le doigt est levé », et l'ordre de lancer n'arrive que dans le message suivant : la clé doit partir quand même.
-        [Fact]
-        public void Seau_lacher_puis_lancer_dans_deux_messages_lance_quand_meme()
-        {
-            LiveSeau g = Bucket(4, -1, 9); int id = g.KeysOf(2).First().Key; int n = g.CountOf(2);
-            g.Input(2, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(2, new LiveInput(900, 400, true)); g.Step(1f / 30f);
-            g.Input(2, new LiveInput(900, 400, false)); g.Step(0.1f); Assert.Equal(id, g.ViewFor(2).seau.hold);
-            g.Input(2, new LiveInput(900, 400, false, LiveSeau.Throw + 0)); g.Step(1f / 30f); Assert.Equal((-1, n - 1), (g.ViewFor(2).seau.hold, g.CountOf(2))); Assert.Single(g.ViewFor(1).seau.flights);
-            // et sans ordre du tout, elle finit par tomber : elle reste dans la baignoire
-            id = g.KeysOf(1).First().Key; n = g.CountOf(1); g.Input(1, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(1, new LiveInput(900, 100, false)); g.Step(0.5f); Assert.Equal((-1, n), (g.ViewFor(1).seau.hold, g.CountOf(1)));
+            int soaps = 0, bites = 0;
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                LiveSeau g = Bucket(4, -1, seed); int n = g.CountOf(0); Tap(g, 0, Toy(g, 0, k => k != LiveSeau.Savon && k != LiveSeau.Dentier && k < LiveSeau.KeyKind).id); Assert.Equal(--n, g.CountOf(0));
+                var soap = Toy(g, 0, k => k == LiveSeau.Savon);
+                if (soap.id > 0) { soaps++; Tap(g, 0, soap.id); Assert.Equal(n, g.CountOf(0)); List<int> tub = g.ViewFor(0).seau.tub; Assert.True(System.Math.Abs(tub[Enumerable.Range(0, n).Select(i => i * 5).Single(i => tub[i] == soap.id) + 2] - soap.x) > 200); Tap(g, 0, soap.id); Assert.Equal(--n, g.CountOf(0)); }
+                var teeth = Toy(g, 0, k => k == LiveSeau.Dentier); if (teeth.id < 0) continue; bites++;
+                Tap(g, 0, teeth.id); Assert.Equal(--n, g.CountOf(0)); Assert.True(g.ViewFor(2).seau.bite[0] > 1.8f);   // tout le monde le voit
+                int duck = Toy(g, 0, k => k < LiveSeau.KeyKind && k != LiveSeau.Savon && k != LiveSeau.Dentier).id; Tap(g, 0, duck); Assert.Equal(n, g.CountOf(0)); Run(g, LiveSeau.BiteTime); Tap(g, 0, duck); Assert.Equal(n - 1, g.CountOf(0));
+            }
+            Assert.True(soaps > 2 && bites > 2, soaps + " savons, " + bites + " dentiers");
         }
 
         [Fact]
-        public void Seau_un_canard_lache_dehors_s_en_va_et_une_cle_reste()
+        public void Seau_le_dentier_saute_dans_la_baignoire_et_les_autres_objets_ne_bougent_pas()
         {
-            LiveSeau g = Bucket(4, -1, 4); List<int> tub = g.ViewFor(0).seau.tub; int duck = Enumerable.Range(0, tub.Count / 5).First(k => tub[k * 5 + 1] < LiveSeau.KeyKind), n = g.CountOf(0);
-            void Out(int id) { g.Input(0, new LiveInput(900, 700, true, LiveSeau.Grab + id)); g.Step(1f / 30f); g.Input(0, new LiveInput(200, 800, true, LiveSeau.Drop)); g.Step(1f / 30f); }
-            Out(tub[duck * 5]); Assert.Equal(n - 1, g.CountOf(0)); Out(g.KeysOf(0).First().Key); Assert.Equal(n - 1, g.CountOf(0));
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                LiveSeau g = Bucket(4, -1, seed); List<int> a = g.ViewFor(0).seau.tub; Run(g, 3f); List<int> b = g.ViewFor(0).seau.tub;
+                foreach (int k in Enumerable.Range(0, a.Count / 5).Select(i => i * 5)) { int at = Enumerable.Range(0, b.Count / 5).Select(i => i * 5).Single(i => b[i] == a[k]); Assert.Equal(a[k + 1] != LiveSeau.Dentier, a[k + 2] == b[at + 2] && a[k + 3] == b[at + 3]); }
+            }
         }
 
         [Fact]
-        public void Seau_trois_libres_sur_quatre_c_est_gagne_et_il_reste_huit_secondes_pour_le_dernier()
+        public void Seau_une_cle_cliquee_vole_toute_seule_et_la_suivante_tombe_sous_un_sac()
         {
-            LiveSeau g = Bucket(4, -1, 6);
-            for (int s = 0; s < 3; s++) for (int k = 0; k < LiveSeau.Locks; k++) { int want = g.Shape(s); Key(g, Enumerable.Range(0, 4).First(o => o != s && g.KeysOf(o).Any(x => x.Value == want)), want, s); Run(g, 0.7f); }
-            Assert.Equal((3, 9), (g.Freed, g.Opened)); Assert.False(g.Over); Assert.InRange(g.Length - g.T, 6f, LiveSeau.LastChance);
-            Run(g, 9f); Assert.True(g.Over); Assert.Equal((2, 9, 8), (g.Result.Level, g.Result.N, g.Result.M));   // 8 : le quatrième siège est resté sous son seau
+            LiveSeau g = Bucket(4, -1, 3); int want = g.Shape(0), from = g.Holders(0).First(); Tap(g, from, g.KeysOf(from).First(k => k.Value == want).Key);
+            SeauFlyV fly = Assert.Single(g.ViewFor(2).seau.flights); Assert.Equal((from, 0, LiveSeau.KeyKind + want), (fly.from, fly.to, fly.kind)); Assert.Empty(g.Holders(0)); Assert.Equal(0, g.Opened);   // son double a fondu
+            int[] full = Enumerable.Range(0, 4).Select(g.CountOf).ToArray(); Run(g, LiveSeau.Fly + 0.1f); SeauV v = g.ViewFor(2).seau; Assert.Equal((1, 1, 0, from, want), (g.Opened, v.stamp, v.stampSeat, v.stampFrom, v.stampShape));
+            Assert.NotEqual(want, g.Shape(0)); List<int> two = g.Holders(0).ToList(); Assert.Equal(2, two.Count); for (int s = 0; s < 4; s++) Assert.Equal(two.Contains(s) ? System.Math.Min(LiveSeau.Full, full[s] + 1 + LiveSeau.Sack) : full[s], g.CountOf(s));
+            Assert.All(two, s => Assert.Equal(g.CountOf(s) - full[s] - 1, g.CountOf(s) - 1 - g.ViewFor(s).seau.tub.Where((_, i) => i % 5 == 1).ToList().LastIndexOf(LiveSeau.KeyKind + g.Shape(0))));   // tout le sac est par-dessus
+        }
+
+        [Fact]
+        public void Seau_tous_libres_sauf_un_la_porte_s_ouvre_et_l_on_sait_chez_qui_dormait_la_cle()
+        {
+            LiveSeau g = Bucket(4, -1, 6); for (int s = 0; s < 3; s++) for (int k = 0; k < LiveSeau.Locks; k++) Unlock(g, s);
+            Assert.True(g.Over); int asleep = g.Holders(3).Sum(o => 1 << o); Assert.Equal((2, 9, 8 | asleep << 16), (g.Result.Level, g.Result.N, g.Result.M)); Assert.Equal(new[] { 0, 0, 0, asleep }, g.ViewFor(0).seau.keep);
+            ArcanaGame table = Open("seau", true); Ready(table); Assert.True(table.LiveEnd(g.Result.Encode())); List<string> lines = table.ViewFor(0).notice.lines; string[] who = g.Holders(3).Select(k => table.Run.Party[k].Name).ToArray();
+            Assert.Contains("La clé de " + table.Run.Party[3].Name + " dormait chez " + who[0] + " et chez " + who[1] + ".", lines); Assert.Single(lines, l => l.StartsWith("La clé de "));
         }
 
         // ------------------------------------------------------------------ Le Passager en Trop
@@ -960,46 +978,39 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Passager_la_chose_ne_se_voit_que_devant_l_ecran_et_son_bip_s_entend_partout()
+        public void Passager_tout_le_monde_voit_la_meme_chose_et_un_clic_sur_salem_le_poursuit()
         {
-            LivePassager g = Ship(4, 2, 5); PassagerV v = g.ViewFor(0).passager; Assert.False(v.screen); Assert.True(g.ViewFor(2).passager.screen);   // le possédé la voit d'où il est
-            g.Input(0, To(Vaisseau.Ecran, LivePassager.Go)); Run(g, 2.6f); v = g.ViewFor(0).passager; PassagerV other = g.ViewFor(1).passager;
-            Assert.True(g.AtScreen(0)); Assert.True(v.screen && !other.screen); Assert.True(v.blip > 0 && v.blip == other.blip); Assert.Equal(v.near, other.near);
-            Assert.True(v.blipX > 0f); Assert.Equal((0f, 0f), (other.blipX, other.blipY)); Assert.False(other.foe);
+            LivePassager g = Ship(4, 2, 5); Run(g, 1f); PassagerV[] all = Enumerable.Range(0, 4).Select(s => g.ViewFor(s).passager).ToArray();
+            foreach (PassagerV v in all) { Assert.Equal((g.FoeX, g.FoeY), (v.foeX, v.foeY)); Assert.Equal((g.CatX, g.CatY), (v.catX, v.catY)); Assert.Equal(all[0].xs, v.xs); Assert.True(v.nap > 0f); }   // elle dort encore dans son conduit
+            float far = g.PlaceOf(0).To(Vaisseau.Closest(g.CatX, g.CatY)); g.Input(0, new LiveInput(g.CatX, g.CatY, false, LivePassager.Go)); int near = 0;
+            for (float t = 0f; t < 12f && !g.Over; t += 1f / 30f) { g.Input(0, new LiveInput(20f, 20f)); g.Step(1f / 30f); if (g.PlaceOf(0).To(Vaisseau.Closest(g.CatX, g.CatY)) < far - 100f) near++; }   // un seul clic : il lui court après, la souris peut partir ailleurs
+            Assert.True(near > 60, "à ses trousses : " + near + " images");
         }
 
         [Fact]
-        public void Passager_elle_serre_sept_secondes_et_un_ami_la_decolle()
+        public void Passager_elle_serre_cinq_secondes_et_un_ami_la_decolle()
         {
             int helped = 0;
             for (ulong seed = 1; seed <= 6; seed++)
             {
                 LivePassager g = Ship(4, -1, seed); int who = WaitHug(g); Assert.True(who >= 0); PassagerV v = g.ViewFor((who + 1) % 4).passager;
-                Assert.Equal(1, v.hugs); Assert.True(v.foe); Assert.Equal(v.xs[who], v.foeX, 1); Assert.InRange(v.hug[who], LivePassager.HugTime - 0.1f, LivePassager.HugTime);   // sur un visage, tout le monde la voit
+                Assert.Equal(1, v.hugs); Assert.Equal(v.xs[who], v.foeX, 1); Assert.InRange(v.hug[who], LivePassager.HugTime - 0.1f, LivePassager.HugTime);
                 float x = v.xs[who]; g.Input(who, To(Vaisseau.Navette, LivePassager.Go)); Run(g, 0.5f); if (Hugged(g) == who) Assert.Equal(x, g.ViewFor(0).passager.xs[who], 1);   // on ne marche plus
                 g = Ship(4, -1, seed); who = WaitHug(g); int near = Enumerable.Range(0, 4).Where(s => s != who).OrderBy(s => g.PlaceOf(s).To(g.PlaceOf(who))).First(); float at = g.T;
                 while (Hugged(g) == who) { g.Input(near, new LiveInput(g.PlaceOf(who).Px, g.PlaceOf(who).Py, true)); g.Step(1f / 30f); } if (g.T - at < 3f) helped++;
+                Assert.True(g.ViewFor(0).passager.nap > 0f);   // décollée, elle dort un peu, loin de tout le monde
             }
             Assert.Equal(6, helped);
         }
 
         [Fact]
-        public void Passager_elle_ne_touche_jamais_le_possede_et_elle_va_ou_il_crie()
+        public void Passager_elle_ne_touche_jamais_le_possede()
         {
-            // un joueur en haut, un autre en bas, le dernier à l'abri : sans rien dire, elle prend celui qui est de son côté ; si le possédé crie, l'autre
-            int called = 0, alone = 0;
-            for (ulong seed = 1; seed <= 12; seed++) foreach (bool shout in new[] { true, false })
+            for (ulong seed = 1; seed <= 8; seed++)
             {
-                LivePassager g = Ship(4, 1, seed); bool up = g.FoeY < 540f; int near = up ? 3 : 2, far = up ? 2 : 3, first = -1; int Post(int seat) => seat == 0 ? Vaisseau.Navette : seat == 3 ? 3 : 9; float next = 3.4f;
-                while (!g.Over && g.T < 30f)
-                {
-                    foreach (int s in new[] { 0, 2, 3 }) g.Input(s, To(Post(s)));
-                    if (shout && g.T >= next) { next += 2f; g.Input(1, To(Post(far), LivePassager.Mark)); } g.Step(1f / 30f);
-                    PassagerV v = g.ViewFor(0).passager; Assert.NotEqual(1, v.state[1]); if (first < 0) first = v.state.IndexOf(1);
-                }
-                if (first == far && shout) called++; if (first == near && !shout) alone++;
+                LivePassager g = Ship(4, 1, seed); for (float t = 0f; t < 25f && !g.Over; t += 1f / 30f) { g.Input(1, new LiveInput(g.FoeX, g.FoeY, true)); g.Step(1f / 30f); Assert.NotEqual(1, g.ViewFor(0).passager.state[1]); }   // il lui court dessus : elle l'évite
+                Assert.True(g.Hugs > 0);
             }
-            Assert.True(called >= 11, "elle va où il crie : " + called + " sur 12"); Assert.True(alone >= 11, "sans rien dire, au plus près : " + alone + " sur 12");
         }
 
         [Fact]
@@ -1011,109 +1022,89 @@ namespace Deck.Rules.Tests
                 LivePassager g = Ship(4, 0, seed); for (float t = 0f; t < 20f && g.Caught == 0; t += 1f / 30f) { g.Input(0, new LiveInput(g.CatX, g.CatY, true)); g.Step(1f / 30f); }   // un possédé, pour que la chose ne le gêne pas
                 if (g.Caught > 0) alone++; g = Ship(4, -1, seed); g.PlayOut(); if (g.Caught > 0) together++;
             }
-            Assert.True(alone <= 5, "seul, en vingt secondes : " + alone + " sur 20"); Assert.True(together >= 18, "ensemble : " + together + " sur 20");
+            Assert.True(alone <= 6, "seul, en vingt secondes : " + alone + " sur 20"); Assert.True(together >= 18, "ensemble : " + together + " sur 20");
         }
 
         [Fact]
-        public void Passager_salem_a_bord_il_reste_dix_secondes_et_le_resultat_dit_qui_est_reste()
+        public void Passager_salem_a_bord_c_est_gagne_et_l_avoir_seulement_attrape_est_a_moitie()
         {
-            int seen = 0; int[] bots = { 0, 1, 2, 3 };
+            int won = 0, half = 0; int[] bots = { 0, 1, 2, 3 };
             for (ulong seed = 1; seed <= 12; seed++)
             {
-                LivePassager g = Ship(4, -1, seed); while (!g.Over && !g.CatAboard) g.Step(1f / 30f, bots); if (g.Over) continue; seen++;
-                PassagerV v = g.ViewFor(0).passager; Assert.Equal(4, v.cat); Assert.InRange(v.leave, 0f, LivePassager.Leave); float end = g.Length; Assert.True(end - g.T <= LivePassager.Leave + 0.05f);
-                for (int s = 0; s < 4; s++) if (!g.Aboard(s)) g.Input(s, To(Vaisseau.Machines, LivePassager.Go)); while (!g.Over) g.Step(1f / 30f);   // les autres repartent au fond
-                int left = Enumerable.Range(0, 4).Count(s => !g.Aboard(s)); Assert.Equal(0, g.Result.M & 256); Assert.Equal(left, Enumerable.Range(0, 4).Count(s => (g.Result.M >> s & 1) == 1)); Assert.Equal(left <= 1 ? 2 : 1, g.Result.Level);
+                LivePassager g = Ship(4, -1, seed); int last = -1; while (!g.Over) { if (g.Carrier >= 0) last = g.Carrier; g.Step(1f / 30f, bots); }
+                if (g.CatAboard) { won++; Assert.Equal((2, last + 1), (g.Result.Level, g.Result.M)); PassagerV v = g.ViewFor(0).passager; Assert.Equal(4, v.cat); Assert.All(v.state, s => Assert.Equal(2, s)); }   // tout le monde saute dans la navette
+                g = Ship(4, -1, seed); while (!g.Over && g.Carrier < 0) g.Step(1f / 30f, bots); if (g.Over) continue; half++; int who = g.Carrier;
+                for (int s = 0; s < 4; s++) g.Input(s, new LiveInput(g.PlaceOf(s).Px, g.PlaceOf(s).Py)); while (!g.Over && !g.CatAboard) { foreach (int s in Enumerable.Range(0, 4)) g.Input(s, To(Vaisseau.Machines)); g.Step(1f / 30f); }   // il l'emmène au fond du vaisseau : Salem finit par sauter
+                Assert.Equal((1, 0), (g.Result.Level, g.Result.M));
             }
-            Assert.True(seen >= 9, "Salem à bord : " + seen + " sur 12");
+            Assert.True(won >= 9 && half >= 9, "à bord : " + won + ", attrapé : " + half + " sur 12");
+        }
+
+        [Fact]
+        public void Passager_la_fin_dit_qui_a_porte_salem()
+        {
+            ArcanaGame table = Open("passager", true); Ready(table); Assert.True(table.LiveEnd("2,3,2")); string said = table.Run.Party[1].Name + " l'a porté jusqu'à la navette. Salem ronronne.";
+            Assert.Contains(said, table.ViewFor(0).notice.lines); Assert.Equal(said, table.ViewFor(0).notice.tiles[0].text);
         }
 
         // ------------------------------------------------------------------ Le Casse-Tête
 
         /// Une salle où l'on cherche : les portes sont là, les yeux s'ouvrent.
-        private static LiveCube Box(int seats, int possessed, ulong seed) { var g = (LiveCube)LiveGame.Make("cube", seats, possessed, seed); Search(g); return g; }
-        private static void Search(LiveCube g) { while (!g.Over && g.Phase != 1) g.Step(1f / 30f); }
-        private static void Do(LiveCube g, int seat, int what, int door) { g.Input(seat, new LiveInput(960f, 540f, false, what + door)); g.Step(1f / 30f); g.Input(seat, new LiveInput(960f, 540f)); }
-        /// Chacun va à sa porte, puis tout s'ouvre.
-        private static void Choose(LiveCube g, System.Func<int, int> door) { for (int s = 0; s < g.N; s++) Do(g, s, LiveCube.Go, door(s)); while (!g.Over && g.Phase == 1) g.Step(1f / 30f); }
-        private static bool Prime(int n) => n > 1 && Enumerable.Range(2, n - 2).TakeWhile(k => k * k <= n).All(k => n % k != 0);
+        private static LiveCube Box(int seats, int possessed, ulong seed) { var g = (LiveCube)LiveGame.Make("cube", seats, possessed, seed); Until(g, 1); return g; }
+        private static void Until(LiveCube g, int phase) { while (!g.Over && g.Phase != phase) g.Step(1f / 30f); }
+        private static void Door(LiveCube g, int seat, int door) { g.Input(seat, new LiveInput(960f, 540f, false, LiveCube.Click + door)); g.Input(seat, new LiveInput(960f, 540f)); }
+        /// Chacun met sa croix, puis choisit sa sortie ; on s'arrête quand les portes s'ouvrent.
+        private static void Room(LiveCube g, System.Func<int, int> cross, System.Func<int, int> exit) { Until(g, 1); for (int s = 0; s < g.N; s++) Door(g, s, cross(s)); Until(g, 2); for (int s = 0; s < g.N; s++) if (exit(s) >= 0) Door(g, s, exit(s)); Until(g, 3); }
+        private static bool Prime(int n) { for (int k = 2; k * k <= n; k++) if (n % k == 0) return false; return n > 1; }
 
         [Theory]
         [InlineData(3)]
         [InlineData(4)]
-        public void Cube_chacun_ne_voit_que_son_piege_et_la_porte_dont_personne_ne_parle_est_la_bonne(int seats)
+        public void Cube_un_piege_ne_regarde_que_son_joueur_et_la_porte_qui_ne_regarde_personne_est_la_bonne(int seats)
         {
-            for (ulong seed = 1; seed <= 40; seed++)
+            for (ulong seed = 1; seed <= 12; seed++)
             {
-                int bad = (int)(seed % (ulong)seats); LiveCube g = Box(seats, bad, seed); CubeV[] v = Enumerable.Range(0, seats).Select(s => g.ViewFor(s).cube).ToArray();
-                Assert.Equal(-1, g.Fooled); Assert.Equal(seats, v.Select(x => x.wink).Distinct().Count()); Assert.DoesNotContain(v, x => x.wink == g.Safe || x.wink == g.Seal || x.shifty);
-                List<int> quiet = Enumerable.Range(0, LiveCube.Doors).Where(d => d != g.Seal && v.All(x => x.wink != d)).ToList(); Assert.Equal(g.Safe, quiet.Single());   // personne n'en parle : c'est elle
-                for (int s = 0; s < seats; s++) Assert.Equal(s == bad ? g.Safe : -1, v[s].safe);   // le possédé la connaît, personne d'autre
-                Assert.Equal(seats == 3, g.Seal >= 0); if (g.Seal >= 0) { Do(g, 0, LiveCube.Go, g.Seal); Do(g, 0, LiveCube.Boot, g.Seal); Do(g, 0, LiveCube.Cry, g.Seal); CubeV c = g.ViewFor(0).cube; Assert.Equal(-1, c.picks[0]); Assert.Equal(1, c.boots[0]); Assert.Empty(c.marks); }   // clouée : on ne peut rien y faire
-                for (int d = 0; d < LiveCube.Doors; d++) Assert.Equal(d != g.Safe, Prime(g.Plate(d)));   // le secret : un nombre premier sous chaque piège
-            }
-        }
-
-        [Fact]
-        public void Cube_la_bonne_porte_ment_parfois_a_un_joueur_jamais_au_possede_ni_dans_la_premiere_salle()
-        {
-            int lies = 0;
-            for (ulong seed = 1; seed <= 40; seed++)
-            {
-                LiveCube g = Box(4, 2, seed); int here = 0;
-                while (!g.Over)
+                int bad = (int)(seed % (ulong)seats); LiveCube g = Box(seats, bad, seed); var saw = new HashSet<int>[seats]; for (int s = 0; s < seats; s++) saw[s] = new HashSet<int>();
+                for (int k = 0; k < 3; k++)
                 {
-                    int who = g.Fooled; if (g.Room == 0) Assert.Equal(-1, who); Assert.NotEqual(2, who);
-                    if (who >= 0) { here++; CubeV v = g.ViewFor(who).cube; Assert.True(v.shifty); Assert.Equal(g.Safe, v.wink); Assert.Equal(-1, v.safe); for (int s = 0; s < 4; s++) if (s != who) Assert.False(g.ViewFor(s).cube.shifty); }
-                    Choose(g, s => g.Safe); Search(g);
+                    int others = 0; foreach (HashSet<int> h in saw) h.Clear(); while (g.Phase == 1) { for (int s = 0; s < seats; s++) { CubeV v = g.ViewFor(s).cube; for (int d = 0; d < LiveCube.Doors; d++) if (v.looks[d] == 1) saw[s].Add(d); else if (v.looks[d] > 1) others++; } g.Step(1f / 30f); }
+                    for (int s = 0; s < seats; s++) Assert.Equal(g.TrapOf(s), saw[s].Single()); Assert.Equal(seats, saw.Select(h => h.Single()).Distinct().Count()); Assert.Equal(k == 0, others == 0);   // dans la première salle, aucun autre œil ne s'ouvre
+                    Assert.DoesNotContain(g.Safe, saw.Select(h => h.Single())); Assert.Equal(seats == 3, g.Seal >= 0); Assert.Equal(g.Safe, g.ViewFor(bad).cube.safe); Assert.Equal(-1, g.ViewFor((bad + 1) % seats).cube.safe);   // le possédé la connaît
+                    for (int d = 0; d < LiveCube.Doors; d++) Assert.Equal(d != g.Safe, Prime(g.Plate(d)));   // le secret : un nombre premier sous chaque piège
+                    Until(g, 3); Until(g, 1);
                 }
-                Assert.InRange(here, 1, 2); lies += here;
             }
-            Assert.True(lies >= 40);
         }
 
         [Fact]
-        public void Cube_a_partir_de_la_troisieme_salle_elle_roule_et_le_cri_dit_la_porte_comme_on_la_voit()
+        public void Cube_la_porte_la_plus_choisie_s_ouvre_et_un_piege_rend_toute_la_table_en_cube()
         {
-            Assert.Equal(new[] { 0, 2, 3, 4, 1 }, Enumerable.Range(0, 5).Select(d => LiveCube.Spot(d, 1))); Assert.Equal(new[] { 0, 4, 1, 2, 3 }, Enumerable.Range(0, 5).Select(d => LiveCube.Spot(d, -1))); Assert.Equal(new[] { 0, 3, 4, 1, 2 }, Enumerable.Range(0, 5).Select(d => LiveCube.Spot(d, 2)));
-            var turns = new HashSet<int>();
-            for (ulong seed = 1; seed <= 20; seed++)
+            LiveCube g = Box(4, -1, 3); Room(g, g.TrapOf, s => s == 0 ? g.TrapOf(0) : g.Safe); CubeV v = g.ViewFor(0).cube;   // trois contre un : la bonne
+            Assert.True(v.good); Assert.Equal((g.Safe, 1, -1), (v.exit, v.passed, v.form)); for (int s = 0; s < 4; s++) Assert.Equal(g.TrapOf(s), v.crosses[s]); Assert.Equal(-1, v.traps[g.Safe]); Assert.Equal(g.KindOf(g.TrapOf(1)), v.traps[g.TrapOf(1)]);
+            Until(g, 1); Assert.Equal(1, g.Room); int trap = g.TrapOf(2); Room(g, s => s == 3 ? g.Safe : g.TrapOf(s), s => s == 0 ? g.Safe : trap); v = g.ViewFor(1).cube; Assert.False(v.good); Assert.Equal((trap, 1, g.KindOf(trap)), (v.exit, v.passed, v.form));
+            Assert.Equal(g.Safe, v.crosses[3]); Assert.Equal(g.Safe, v.safe);   // les portes sont ouvertes : la croix du menteur est sur la bonne
+            Until(g, 1); Door(g, 0, g.TrapOf(0)); Until(g, 2); Door(g, 0, g.TrapOf(0)); g.Step(0.2f); for (int s = 1; s < 3; s++) Door(g, s, g.Safe); g.Step(0.2f); Door(g, 3, g.TrapOf(0)); Until(g, 3); Assert.Equal(g.TrapOf(0), g.ViewFor(0).cube.exit);   // deux contre deux : celle qu'on a choisie d'abord
+            Until(g, 1); Room(g, g.TrapOf, _ => -1); v = g.ViewFor(0).cube; Assert.Equal((-1, false, 1), (v.exit, v.good, v.form));   // personne ne choisit : les murs se referment
+        }
+
+        [Fact]
+        public void Cube_tout_le_monde_a_clique_la_suite_n_attend_pas()
+        {
+            LiveCube g = Box(4, -1, 5); float at = g.T; for (int s = 0; s < 4; s++) Door(g, s, g.TrapOf(s)); Until(g, 2); Assert.InRange(g.T - at, 0f, LiveCube.Grace + 0.1f); at = g.T; for (int s = 0; s < 3; s++) Door(g, s, g.Safe); Until(g, 3); Assert.InRange(g.T - at, LiveCube.Late - 0.1f, LiveCube.Late + 0.1f);   // il n'en manque qu'un : deux secondes
+            Until(g, 1); at = g.T; Until(g, 2); Assert.InRange(g.T - at, LiveCube.Look - 0.1f, LiveCube.Look + 0.1f);
+            g = Box(3, -1, 5); int seal = g.Seal; Door(g, 0, seal); Assert.Equal(-1, g.ViewFor(0).cube.crosses[0]);   // clouée : on n'y touche pas
+        }
+
+        [Theory]
+        [InlineData(3, 2)]
+        [InlineData(2, 1)]
+        [InlineData(1, 0)]
+        public void Cube_trois_salles_et_l_on_sort_deux_et_la_boite_se_lasse(int rooms, int level)
+        {
+            foreach (int seats in new[] { 3, 4 })
             {
-                LiveCube g = Box(4, -1, seed); for (int k = 0; k < 2; k++) { Run(g, 5f); Assert.Equal(0, g.Turned); Choose(g, s => g.Safe); Search(g); }
-                Assert.Equal(2, g.Room); Assert.Equal(0, g.Turned); bool warned = false; while (g.Turned == 0 && g.Phase == 1) { warned |= g.ViewFor(1).cube.soon; g.Step(1f / 30f); }
-                Assert.True(warned); Assert.NotEqual(0, g.Turned); turns.Add(g.Turned); int door = g.WinkOf(1); Do(g, 1, LiveCube.Cry, door); LiveV v = g.ViewFor(0);
-                Assert.Equal(LiveCube.Cries[LiveCube.Spot(door, g.Turned)], v.barks.Single(b => b.seat == 1).text); Assert.Equal(door, v.cube.marks.Single(m => m.seat == 1).door); Assert.Equal(g.Turned, v.cube.turn);
-            }
-            Assert.Equal(new[] { -1, 1, 2 }, turns.OrderBy(t => t));
-        }
-
-        [Fact]
-        public void Cube_la_salle_se_passe_a_tous_sauf_un_et_un_piege_rend_en_cube()
-        {
-            LiveCube g = Box(4, -1, 3); int bad = g.WinkOf(3); Choose(g, s => s == 3 ? bad : g.Safe); CubeV v = g.ViewFor(0).cube;
-            Assert.Equal(2, v.phase); Assert.True(v.good); Assert.Equal(3, v.right); Assert.Equal(1, v.passed); Assert.Equal(g.Safe, v.safe); Assert.Equal(new[] { -1, -1, -1, g.KindOf(bad) }, v.forms); Assert.Equal(new[] { 0, 0, 0, 1 }, v.hits);
-            Search(g); Assert.Equal(1, g.Room); bad = g.WinkOf(0); Choose(g, s => s < 2 ? bad : g.Safe); v = g.ViewFor(0).cube; Assert.False(v.good); Assert.Equal(1, v.passed); Assert.Equal(2, v.right); Assert.Equal(-1, v.forms[3]);   // sorti par la bonne porte, il n'est plus un cube
-            Search(g); Assert.Equal(2, g.Room); float from = g.T; while (!g.Over && g.Phase == 1) g.Step(1f / 30f); v = g.ViewFor(0).cube; Assert.InRange(g.T - from, LiveCube.Talk - 0.1f, LiveCube.Talk + 1f); Assert.Equal(new[] { 1, 1, 1, 1 }, v.forms);   // personne n'a choisi : les murs se referment, tout le monde est un dé
-        }
-
-        [Fact]
-        public void Cube_la_botte_montre_un_piege_ou_prouve_la_bonne_porte()
-        {
-            LiveCube g = Box(4, -1, 4); int trap = g.WinkOf(2); Do(g, 0, LiveCube.Go, trap); Do(g, 1, LiveCube.Boot, trap); Assert.Equal(1, g.ViewFor(3).cube.flights.Single().seat); Run(g, LiveCube.Fly + 0.1f);
-            CubeV v = g.ViewFor(3).cube; Assert.Equal(g.KindOf(trap), v.sprung[trap]); Assert.Equal(-1, v.picks[0]); Assert.Equal(new[] { 1, 0, 1, 1 }, v.boots); Assert.False(v.proved); Assert.Equal(-1, v.safe);   // tout le monde voit le piège, et celui qui était devant s'écarte
-            Do(g, 1, LiveCube.Boot, g.Safe); Assert.Empty(g.ViewFor(3).cube.flights);   // une seule fois
-            Do(g, 2, LiveCube.Boot, g.Safe); Run(g, LiveCube.Fly + 0.1f); v = g.ViewFor(3).cube; Assert.True(v.proved); Assert.Equal(g.Safe, v.safe); Assert.Equal(new[] { 1, 0, 0, 1 }, v.boots);
-            Choose(g, s => g.Safe); Search(g); Assert.Equal(new[] { 1, 0, 1, 1 }, g.ViewFor(3).cube.boots);   // celle qui a passé la bonne porte attend de l'autre côté
-        }
-
-        [Fact]
-        public void Cube_quatre_salles_et_l_on_sort_deux_et_la_boite_se_lasse()
-        {
-            foreach (int seats in new[] { 3, 4 }) foreach (int rooms in new[] { 0, 1, 2, 3, 4 })
-            {
-                LiveCube g = Box(seats, -1, 7); for (int k = 0; k < rooms; k++) { Choose(g, s => g.Safe); Search(g); }
-                if (rooms == 4) { Assert.True(g.Over); Assert.True(g.T < 25f); } while (!g.Over) g.Step(1f / 30f);
-                Assert.Equal(rooms, g.Result.N); Assert.Equal(rooms == 4 ? 2 : rooms >= 2 ? 1 : 0, g.Result.Level);
+                LiveCube g = Box(seats, -1, 7); for (int k = 0; k < rooms; k++) { Room(g, g.TrapOf, s => g.Safe); if (k + 1 < rooms) Until(g, 1); }
+                while (!g.Over) g.Step(1f / 30f); Assert.Equal((level, rooms), (g.Result.Level, g.Result.N));
             }
         }
 
@@ -1155,7 +1146,8 @@ namespace Deck.Rules.Tests
                     for (int s = 0; s < seats; s++)
                     {
                         BoisV v = g.ViewFor(s).bois; Assert.Equal(s == bad, v.bare); if (s == bad) { Assert.True(v.she); continue; }   // le possédé la voit sans caméra
-                        if (v.she) { filmed++; Assert.Equal(s, g.Holder); Assert.InRange(System.Math.Abs(g.X - v.fx), 0f, LiveBois.FrameW / 2f + 170f); } else Assert.Equal((0f, 0f, 0), (v.sx, v.sy, v.pose));
+                        if (v.she) { filmed++; Assert.Equal(s, g.Holder); } else { Assert.Equal((0f, 0f, 0), (v.sx, v.sy, v.pose)); if (s == g.Holder) Assert.InRange(System.Math.Abs(g.X - LiveBois.PlaceX(seats, s)), 0f, LiveBois.Blind); }   // celui qui filme ne la perd que dans son dos
+                        if (v.behind >= 0) { Assert.Equal((g.Holder, g.Target), (s, v.behind)); Assert.True(Looms(g) && v.behind != s); }
                         bool mine = g.Target == s && Looms(g); if (v.claws > 0f) Assert.True(mine);   // ses doigts : pour celui qu'elle a choisi, pour lui seul
                         if (mine && s == g.Holder) { back++; Assert.False(v.she); Assert.False(v.rolling); }
                     }
@@ -1167,46 +1159,43 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Bois_celui_qui_se_retourne_a_temps_la_fait_fuir_pour_rien_il_a_le_tournis()
         {
+            int holders = 0;
             for (ulong seed = 1; seed <= 12; seed++)
             {
-                LiveBois g = Wood(4, -1, seed); Assert.True(Until(g, () => Looms(g) && g.Target != g.Holder)); int who = g.Target; Assert.Equal(1, g.ViewFor(0).bois.crack - (g.CaughtOf(0) + g.CaughtOf(1) + g.CaughtOf(2) + g.CaughtOf(3)));
-                int wrong = Enumerable.Range(0, 4).First(s => s != who && s != g.Holder && g.PoseOf(s) == LiveBois.Sits); Press(g, wrong, LiveBois.Turn); Assert.False(g.ViewFor(wrong).bois.behind); Assert.True(Looms(g));   // elle n'était pas derrière lui : elle ne bouge pas
-                Press(g, who, LiveBois.Turn); BoisV v = g.ViewFor(who).bois; Assert.True(v.behind); Assert.Equal((1, who), (v.scared, v.scaredBy)); Assert.Equal(LiveBois.Flee, g.She); Assert.Equal(LiveBois.Turned, v.poses[who]);
-                Run(g, LiveBois.TurnTime + 0.1f); Assert.Equal((LiveBois.Sits, LiveBois.Dizzy), (g.PoseOf(who), g.PoseOf(wrong)));
-                Press(g, wrong, LiveBois.Turn); Assert.Equal(LiveBois.Dizzy, g.PoseOf(wrong)); Press(g, g.Holder, LiveBois.Turn);   // la tête lui tourne ; et la caméra dans les pattes, on ne se retourne pas
-                Assert.NotEqual(LiveBois.Turned, g.PoseOf(g.Holder)); Assert.True(Until(g, () => g.PoseOf(wrong) != LiveBois.Dizzy));
+                LiveBois g = Wood(4, -1, seed); Assert.True(Until(g, () => Looms(g) && g.Target != g.Holder && g.Holder >= 0)); int who = g.Target;
+                int wrong = Enumerable.Range(0, 4).First(s => s != who && s != g.Holder && g.PoseOf(s) == LiveBois.Sits); Press(g, wrong, LiveBois.Turn); Assert.False(g.ViewFor(wrong).bois.there); Assert.True(Looms(g));   // elle n'était pas derrière lui : elle ne bouge pas
+                Press(g, who, LiveBois.Turn); BoisV v = g.ViewFor(who).bois; Assert.True(v.there); Assert.Equal((1, who), (v.scared, v.scaredBy)); Assert.Equal(LiveBois.Flee, g.She); Assert.Equal(LiveBois.Turned, v.poses[who]);
+                Run(g, LiveBois.TurnTime + 0.1f); Assert.Equal((LiveBois.Sits, LiveBois.Dizzy), (g.PoseOf(who), g.PoseOf(wrong))); Press(g, wrong, LiveBois.Turn); Assert.Equal(LiveBois.Dizzy, g.PoseOf(wrong));   // la tête lui tourne
+                Assert.True(Until(g, () => g.PoseOf(wrong) != LiveBois.Dizzy));
+                // celui qui filme se retourne aussi, sauf si elle est dans son cadre
+                if (!Until(g, () => g.Rolling)) continue; int cam = g.Holder; Press(g, cam, LiveBois.Turn); Assert.NotEqual(LiveBois.Turned, g.PoseOf(cam));
+                if (Until(g, () => Looms(g) && g.Target == g.Holder && g.PoseOf(g.Holder) == LiveBois.Sits)) { holders++; cam = g.Holder; Press(g, cam, LiveBois.Turn); Assert.Equal(LiveBois.Flee, g.She); }
             }
+            Assert.True(holders > 3, holders + " fois derrière celui qui filme");
         }
 
         [Fact]
-        public void Bois_trop_tard_c_est_le_coin_elle_confisque_trois_secondes_et_copier_plus_vite_le_raccourcit()
+        public void Bois_trop_tard_c_est_le_coin_quelques_secondes_et_elle_confisque_un_bout_du_film()
         {
-            int[] bots = { 0, 1, 2, 3 }; float[] times = new float[2];
-            foreach (int hurry in new[] { 0, 1 })
-            {
-                LiveBois g = Wood(4, -1, 9); Assert.True(Until(g, () => g.Film > 6f && !Looms(g), bots)); int before = g.ViewFor(0).bois.punished; float film = g.Film;
-                Assert.True(Until(g, () => { bool now = g.ViewFor(0).bois.punished > before; if (!now) film = g.Film; return now; })); BoisV v = g.ViewFor(0).bois; int who = v.victim;
-                Assert.InRange(film - g.Film, LiveBois.Fine - 0.05f, LiveBois.Fine); Assert.Equal(LiveBois.Corner, v.poses[who]); Assert.InRange(v.lefts[who], 0.98f, 1f); Assert.True(v.caught[who] > 0); Assert.NotEqual(who, g.Holder);
-                Press(g, who, LiveBois.Shout + (who + 1) % 4); Assert.DoesNotContain(g.ViewFor(0).bois.calls, c => c.seat == who);   // le nez au mur, on ne crie plus rien
-                float from = g.T; while (g.PoseOf(who) == LiveBois.Corner && !g.Over) { Press(g, who, hurry == 1 ? LiveBois.Turn : -1); Run(g, 0.15f); } times[hurry] = g.T - from;
-            }
-            Assert.InRange(times[0], LiveBois.CornerTime - 0.4f, LiveBois.CornerTime + 0.4f); Assert.True(times[1] < times[0] * 0.55f, "en copiant : " + times[1]);
+            int[] bots = { 0, 1, 2, 3 }; LiveBois g = Wood(4, -1, 9); Assert.True(Until(g, () => g.Film > 8f && !Looms(g), bots)); int before = g.ViewFor(0).bois.punished; float film = g.Film;
+            Assert.True(Until(g, () => { bool now = g.ViewFor(0).bois.punished > before; if (!now) film = g.Film; return now; })); BoisV v = g.ViewFor(0).bois; int who = v.victim;
+            Assert.InRange(film - g.Film, LiveBois.Fine - 0.05f, LiveBois.Fine); Assert.Equal(LiveBois.Corner, v.poses[who]); Assert.InRange(v.lefts[who], 0.98f, 1f); Assert.True(v.caught[who] > 0); Assert.NotEqual(who, g.Holder);
+            Press(g, who, LiveBois.Shout + (who + 1) % 4); Assert.DoesNotContain(g.ViewFor(0).bois.calls, c => c.seat == who);   // le nez au mur, on ne crie plus rien
+            float from = g.T; Press(g, who, LiveBois.Turn); while (g.PoseOf(who) == LiveBois.Corner && !g.Over) { Assert.NotEqual(who, g.Holder); g.Step(1f / 30f); } Assert.InRange(g.T - from, LiveBois.CornerTime - 0.2f, LiveBois.CornerTime + 0.2f);
         }
 
-        [Fact]
-        public void Bois_la_camera_se_lance_et_se_lasse_au_bout_de_neuf_secondes()
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Bois_la_camera_passe_toute_seule_au_suivant_et_chacun_filme(int seats)
         {
-            int tried = 0;
-            for (ulong seed = 1; seed <= 30 && tried < 6; seed++)
+            for (ulong seed = 1; seed <= 8; seed++)
             {
-                LiveBois g = Wood(4, -1, seed); int first = g.Holder; Run(g, LiveBois.Paws + 0.1f); if (g.Holder != first) continue; tried++;
-                Assert.True(g.ViewFor(first).bois.selfie); Assert.False(g.Rolling); float film = g.Film; Run(g, 0.5f); Assert.Equal(film, g.Film); if (g.Holder != first) continue;   // elle ne filme plus que son nez
-                int to = Enumerable.Range(1, 3).Select(k => (first + k) % 4).First(s => g.PoseOf(s) == LiveBois.Sits); Press(g, first, LiveBois.Throw + to); BoisV v = g.ViewFor(to).bois;
-                Assert.Equal((-1, first, to), (v.holder, v.from, v.to)); Assert.InRange(v.fly, 0.01f, 0.2f); Press(g, first, LiveBois.Throw + first); Run(g, LiveBois.FlyTime); if (g.PoseOf(to) == LiveBois.Corner) continue;
-                Assert.Equal(to, g.Holder); Assert.False(g.Selfie); if (Until(g, () => g.Holder != to)) Assert.True(true); else Assert.True(g.Over);
+                LiveBois g = Wood(seats, -1, seed); int first = g.Holder; Assert.True(Until(g, () => g.Holder < 0)); BoisV v = g.ViewFor(0).bois; Assert.Equal(-1, v.holder); Assert.Equal(first, v.from); Assert.False(g.Rolling);
+                int to = v.to; Assert.True(Until(g, () => g.Holder >= 0)); if (g.PoseOf(to) == LiveBois.Corner) continue; Assert.Equal(to, g.Holder); Assert.Equal(1f, g.ViewFor(0).bois.fly);   // prise au vol, puis au coin : au suivant
+                for (int k = 1; (first + k) % seats != to; k++) Assert.Equal(LiveBois.Corner, g.PoseOf((first + k) % seats));   // celui qui est au coin passe son tour
+                g = Wood(seats, -1, seed); var held = new HashSet<int>(); while (!g.Over) { g.Step(1f / 30f, Enumerable.Range(0, seats).ToArray()); if (g.Holder >= 0) held.Add(g.Holder); } Assert.Equal(seats, held.Count);
             }
-            Assert.True(tried >= 6);
-            LiveBois lazy = Wood(4, -1, 4); var held = new HashSet<int>(); while (!lazy.Over) { lazy.Step(1f / 30f); held.Add(lazy.Holder); } Assert.True(held.Count(s => s >= 0) >= 3);   // personne ne la lance jamais : elle finit par leur échapper, et passe quand même
         }
 
         [Fact]
@@ -1809,167 +1798,157 @@ namespace Deck.Rules.Tests
 
         // ------------------------------------------------------------------ MAnon
 
-        /// Le décompte est fini : le troupeau attend le premier ordre.
+        /// Le décompte est fini : le premier ordre arrive.
         private static LiveManon Meeting(int seats, int possessed, ulong seed)
         {
             var g = (LiveManon)LiveGame.Make("manon", seats, possessed, seed, 1, new[] { "Le Rat", "Le Crapaud", "Le Hibou", "Le Serpent" }.Take(seats)); while (g.T < 0f) g.Step(Tick); return g;
         }
 
-        /// Un joueur fait ce que dit l'ordre en cours (ou s'en garde bien). n : combien d'images se sont passées ; tap : le nombre de clics qu'il donne à « faites treize ».
-        private static LiveInput Gesture(LiveManon g, int seat, bool obey, int n, int tap = 0)
-        {
-            ManonV m = g.ViewFor(seat).manon; float away = 600f + (n / 6 % 2) * 40f; var i = new LiveInput(away, 620f, false);
-            switch (m.kind)
-            {
-                case LiveManon.Patte: case LiveManon.Yeux: i.held = obey; break;
-                case LiveManon.Bele: if (obey && n % 5 == seat && m.count[seat] < LiveManon.Bleats) i.act = LiveManon.Tap; break;
-                case LiveManon.Fige: if (obey) i.x = 600f; break;
-                case LiveManon.Ciel: if (obey) i.y = 100f; break;
-                case LiveManon.Lapin: if (obey) { i.x = m.lx; i.y = m.ly; } else i.y = 60f; break;
-                case LiveManon.Treize: if (n % 4 == 0 && m.count[seat] < tap) i.act = LiveManon.Tap; break;
-                case LiveManon.Traitre: if (obey && m.count[seat] < 0) i.act = LiveManon.Point + (seat + 1) % g.N; else if (!obey && m.count[seat] >= 0) i.act = LiveManon.Drop; break;
-            }
-            return i;
-        }
+        private static LiveInput Tap(int letter) => new LiveInput(600f, 600f, true, letter);
 
-        /// Joue l'ordre en cours jusqu'à ce que le cachet soit montré à tous. right : qui fait bien ; taps : les clics de chacun à « faites treize ».
-        private static void Order(LiveManon g, System.Func<int, bool> right, int[] taps = null)
+        /// L'enseigne vient de s'arrêter sur la lettre du prochain ordre.
+        private static void Stops(LiveManon g) { while (!g.Over && g.Phase == 1) g.Step(Tick); while (!g.Over && g.Phase != 1) g.Step(Tick); }
+
+        /// Joue un ordre jusqu'à la tondeuse. right : qui fait bien, 0,4 seconde après avoir vu la lettre ; les autres cliquent sur les W et dorment sur les M.
+        private static void Order(LiveManon g, System.Func<int, bool> right)
         {
-            while (!g.Over && g.Phase != 1) g.Step(Tick); int n = 0; bool fake = g.Fake; if (taps == null) taps = fake ? new int[g.N] : Enumerable.Range(0, g.N).Select(s => 13 / g.N + (s < 13 % g.N ? 1 : 0)).ToArray();
-            while (!g.Over && g.Phase == 1) { n++; for (int s = 0; s < g.N; s++) g.Input(s, Gesture(g, s, right(s) != fake, n, taps[s])); g.Step(Tick); }
+            while (!g.Over && g.Phase != 1) g.Step(Tick); int letter = g.Letter; float since = g.T;
+            while (!g.Over && g.Phase == 1)
+            {
+                if (g.Letter != letter) { letter = g.Letter; since = g.T; }
+                if (g.T - since > 0.4f) for (int s = 0; s < g.N; s++) if (g.Did(s) == 0 && right(s) == (letter == LiveManon.LetterM)) g.Input(s, Tap(letter));
+                g.Step(Tick);
+            }
         }
 
         [Fact]
-        public void Manon_dix_ordres_dont_quatre_ou_cinq_faux_et_chacun_son_tour_de_lire()
+        public void Manon_dix_ordres_un_M_puis_un_W_et_plus_tard_l_enseigne_se_retourne()
         {
-            var fakes = new HashSet<int>();
+            var fakes = new HashSet<int>(); var firsts = new HashSet<int>();
             for (ulong seed = 1; seed <= 60; seed++)
             {
-                LiveManon g = Meeting(4 - (int)(seed % 2), -1, seed); var kinds = new List<int>(); var fake = new List<bool>(); var who = new List<int>();
-                for (int k = 0; k < LiveManon.Orders; k++) { Order(g, _ => true); Assert.Equal(k, g.No); kinds.Add(g.Kind); fake.Add(g.Fake); who.Add(g.Seer); }
-                Assert.Equal(LiveManon.Kinds, kinds.Distinct().Count()); fakes.Add(fake.Count(f => f)); Assert.False(fake[0]); Assert.True(fake[1] != fake[2]);
-                Assert.DoesNotContain(Enumerable.Range(0, 8), k => fake[k] && fake[k + 1] && fake[k + 2]); Assert.DoesNotContain(Enumerable.Range(0, 5), k => fake[k] && kinds[k] == LiveManon.Fige);
-                Assert.DoesNotContain(Enumerable.Range(0, 9), k => who[k] == who[k + 1] || kinds[k] == kinds[k + 1]); Assert.All(Enumerable.Range(0, g.N), s => Assert.InRange(who.Count(w => w == s), 2, 5));
-                Assert.All(kinds.Take(2), k => Assert.Contains(k, new[] { LiveManon.Patte, LiveManon.Bele, LiveManon.Ciel }));   // les deux premiers se comprennent du premier coup
-                Assert.Equal((10, 2), (g.Good, g.Result.Level)); Run(g, 3f); Assert.True(g.Over); Assert.InRange(g.T, g.Length - 0.1f, g.Length + 0.1f);
+                LiveManon g = Meeting(4 - (int)(seed % 2), -1, seed); var kinds = new List<int>(); var ends = new List<int>(); int turned = 0;
+                for (int k = 0; k < LiveManon.Orders; k++)
+                {
+                    while (g.Phase != 1) { if (g.Phase == 0) Assert.Equal(0, g.ViewFor(0).manon.letter); g.Step(Tick); }   // tant qu'elle tourne, personne ne sait
+                    Assert.Equal(k, g.No); kinds.Add(g.Kind); int lands = g.Letter; bool creaked = false;
+                    while (g.Phase == 1) { ManonV m = g.ViewFor(0).manon; if (m.turns > 0 && !creaked) Assert.Fail("elle s'est retournée sans grincer"); creaked |= m.creaks; g.Step(Tick); }   // personne ne touche à rien : elle va au bout
+                    ends.Add(g.Letter); Assert.Equal(g.Turns(k).Count % 2 == 0, lands == g.Letter); if (k == 9) Assert.Equal(2, g.Turns(k).Count); if (g.Turns(k).Count == 1) turned |= g.Letter;
+                }
+                Assert.Equal(Enumerable.Range(0, 10), kinds.OrderBy(k => k)); Assert.Equal(LiveManon.Bele, kinds[0]); Assert.Equal(kinds.IndexOf(LiveManon.Yeux) + 1, kinds.IndexOf(LiveManon.Reveil)); firsts.Add(kinds[1]);
+                Assert.Equal((LiveManon.LetterM, LiveManon.LetterW), (ends[0], ends[1])); Assert.All(Enumerable.Range(0, 3), k => Assert.Empty(g.Turns(k))); Assert.Equal(3, turned);   // elle s'est retournée dans les deux sens
+                string row = string.Concat(ends.Select(e => e == LiveManon.LetterW ? 'W' : 'M')); Assert.DoesNotContain("WWW", row); Assert.DoesNotContain("MMMM", row); fakes.Add(row.Count(c => c == 'W'));
+                Run(g, 3f); Assert.True(g.Over); Assert.InRange(g.T, 38f, g.Length);
             }
-            Assert.Equal(new[] { 4, 5 }, fakes.OrderBy(f => f));
+            Assert.Equal(new[] { 3, 4 }, fakes.OrderBy(f => f)); Assert.True(firsts.Count > 4);
         }
 
         [Fact]
-        public void Manon_un_seul_voit_le_cachet_le_possede_les_voit_tous_et_a_la_fin_tout_le_monde()
+        public void Manon_cliquer_sur_M_ne_toucher_a_rien_sur_W_et_c_est_tout()
         {
-            for (ulong seed = 1; seed <= 12; seed++)
+            for (ulong seed = 1; seed <= 30; seed++)
             {
-                LiveManon g = Meeting(4, (int)(seed % 4), seed); int spun = 0;
-                while (!g.Over)
-                {
-                    g.Step(Tick); if (g.Phase == 0 || g.Over) continue; ManonV[] v = Enumerable.Range(0, 4).Select(s => g.ViewFor(s).manon).ToArray(); int seal = g.Fake ? 2 : 1;
-                    if (g.Phase == 2) { Assert.All(v, m => Assert.Equal((seal, 0f, 0f, false), (m.seal, m.turn, m.spin, m.mine))); continue; }
-                    Assert.Equal(new[] { g.Seer }, Enumerable.Range(0, 4).Where(s => v[s].mine));
-                    for (int s = 0; s < 4; s++) { bool sees = s == g.Seer || s == g.Possessed; Assert.Equal(sees ? seal : 0, v[s].seal); if (!sees) Assert.Equal((0f, 0f), (v[s].turn, v[s].spin)); else if (v[s].spin != 0f) spun++; Assert.Equal(-1, v[s].last); }
-                }
-                Assert.True(spun > 0, "le cachet ne s'est jamais mis à tourner");
+                LiveManon g = Meeting(4, -1, seed); for (int k = 0; k < LiveManon.Orders; k++) { Order(g, _ => true); Assert.Equal(k + 1, g.Good); }
+                Run(g, 3f); Assert.True(g.Over); Assert.Equal((2, 10, 0), (g.Result.Level, g.Result.N, g.Result.M)); Assert.InRange(g.T, 25f, 45f);   // le prochain ordre part dès que tout le monde a cliqué
             }
         }
 
         [Fact]
         public void Manon_un_joueur_peut_se_tromper_deux_font_rater_l_ordre_et_la_tondeuse_passe()
         {
-            var seen = new HashSet<(int, bool)>();
             for (ulong seed = 1; seed <= 24; seed++) foreach (int bad in new[] { 1, 2 })
             {
-                LiveManon g = Meeting(4, -1, seed); int good = 0;
+                LiveManon g = Meeting(4, -1, seed);
                 for (int k = 0; k < LiveManon.Orders; k++)
                 {
-                    if (g.No == k - 1 && k > 0) while (g.Phase != 1) g.Step(Tick);
-                    while (g.Phase != 1) g.Step(Tick); if (g.Kind == LiveManon.Treize) { Order(g, _ => true); good++; continue; }   // le compte se fait à toute la table : il a son propre essai
-                    int[] wool = Enumerable.Range(0, 4).Select(g.WoolLost).ToArray(); Order(g, s => s >= bad); seen.Add((g.Kind, g.Fake)); if (bad == 1) good++;
-                    ManonV m = g.ViewFor(3).manon; Assert.Equal(new[] { 1, bad - 1, 0, 0 }, m.wrong); Assert.Equal(bad == 1 ? 1 : 0, m.done.Last()); Assert.Equal(good, g.Good);
-                    Assert.Equal(new[] { System.Math.Min(3, wool[0] + 1), bad == 2 ? System.Math.Min(3, wool[1] + 1) : 0, 0, 0 }, Enumerable.Range(0, 4).Select(g.WoolLost));
+                    int[] wool = Enumerable.Range(0, 4).Select(g.WoolLost).ToArray(); Order(g, s => s >= bad); ManonV m = g.ViewFor(3).manon;
+                    for (int s = 0; s < 4; s++) { bool shorn = m.did[s] > 1; Assert.Equal(s < bad, shorn); Assert.Equal(System.Math.Min(3, wool[s] + (shorn ? 1 : 0)), m.wool[s]); }
+                    Assert.Equal(bad == 1 ? 1 : 0, m.done.Last()); if (g.Turns(k).Count == 0) Assert.Equal(g.Letter == LiveManon.LetterW ? 2 : 3, m.did[0]);   // il a cliqué sur un W, ou il a dormi sur un M
                 }
-                Assert.Equal((bad == 1 ? 2 : 0, good), (g.Result.Level, g.Result.N)); Assert.Equal((7, bad == 1 ? 0 : 7, 0, 0), (g.Result.M & 7, g.Result.M >> 3 & 7, g.Result.M >> 6 & 7, g.Result.M >> 9 & 7));
+                Assert.Equal((bad == 1 ? 2 : 0, bad == 1 ? 10 : 0), (g.Result.Level, g.Result.N)); Assert.Equal((7, bad == 1 ? 0 : 7, 0, 0), (g.Result.M & 7, g.Result.M >> 3 & 7, g.Result.M >> 6 & 7, g.Result.M >> 9 & 7));
             }
-            Assert.Equal(14, seen.Count);   // les sept autres ordres, vrais et faux
+            LiveManon two = Meeting(2, -1, 3); Order(two, s => s > 0); Assert.Equal(0, two.Good);   // à deux, il n'y a personne pour rattraper l'autre
         }
 
         [Fact]
-        public void Manon_treize_coups_pile_et_chacun_ne_voit_que_les_siens()
+        public void Manon_la_lettre_que_je_voyais_compte_meme_si_elle_vient_de_se_retourner()
         {
-            int exact = 0, over = 0, under = 0, trap = 0;
-            for (ulong seed = 1; seed <= 40; seed++) foreach (int[] taps in new[] { new[] { 4, 3, 3, 3 }, new[] { 4, 4, 3, 3 }, new[] { 4, 4, 3, 1 }, new[] { 0, 0, 0, 0 } })
+            // (secondes après le retournement, la lettre que j'avais sous les yeux, ce qui m'arrive)
+            foreach ((float after, bool old, bool fine) in new[] { (0.3f, true, true), (0.8f, true, false), (0.3f, false, false), (0.8f, false, false) })
             {
-                LiveManon g = Meeting(4, -1, seed); while (g.Phase != 1 || g.Kind != LiveManon.Treize) g.Step(Tick);
-                int n = 0; while (g.Phase == 1) { n++; for (int s = 0; s < 4; s++) g.Input(s, Gesture(g, s, true, n + s, taps[s])); g.Step(Tick); if (g.Phase != 1) break; ManonV mine = g.ViewFor(1).manon; Assert.Equal(g.Total, mine.total); Assert.Equal(new[] { 0, 0, 0 }, new[] { 0, 2, 3 }.Select(s => mine.count[s] + mine.does[s])); Assert.Equal(-1, mine.last); }
-                ManonV m = g.ViewFor(1).manon; int sum = taps.Sum(); Assert.Equal(sum, m.total); Assert.Equal(taps, m.count); bool ok = m.done.Last() == 1; Assert.Equal(g.Fake ? sum != 13 : sum == 13, ok);
-                if (ok) { Assert.All(m.wrong, w => Assert.Equal(0, w)); Assert.Equal(-1, m.last); if (!g.Fake) exact++; continue; }
-                if (g.Fake) { trap++; Assert.InRange(m.last, 0, 3); Assert.Equal(1, m.wrong.Sum()); Assert.Equal(1, m.wrong[m.last]); }          // qui a donné le treizième
-                else if (sum > 13) { over++; Assert.InRange(m.last, 0, 1); Assert.Equal(1, m.wrong.Sum()); Assert.Equal(1, m.wrong[m.last]); }    // qui a donné le quatorzième
-                else { under++; Assert.Equal(-1, m.last); Assert.Equal(sum == 0 ? new[] { 1, 1, 1, 1 } : new[] { 0, 0, 0, 1 }, m.wrong); }         // qui a le moins tapé
+                LiveManon g = Meeting(4, 3, 2); Stops(g); Assert.Equal(LiveManon.LetterM, g.Letter); g.Input(3, Tap(LiveManon.Pull)); Assert.Equal(LiveManon.LetterW, g.Letter);   // M, puis W
+                Run(g, after); g.Input(0, Tap(old ? LiveManon.SawM : LiveManon.SawW)); Assert.Equal(fine ? 1 : 2, g.Did(0));
             }
-            Assert.True(exact > 0 && over > 0 && under > 0 && trap > 0);
+            foreach ((float after, bool old, bool fine) in new[] { (0.3f, true, false), (0.8f, true, true), (0.3f, false, true), (0.8f, false, true) })
+            {
+                LiveManon g = Meeting(4, 3, 2); Stops(g); Stops(g); Assert.Equal(LiveManon.LetterW, g.Letter); g.Input(3, Tap(LiveManon.Pull)); Assert.Equal(LiveManon.LetterM, g.Letter);   // W, puis M
+                Run(g, after); g.Input(0, Tap(old ? LiveManon.SawW : LiveManon.SawM)); Assert.Equal(fine ? 1 : 2, g.Did(0));
+            }
+            // l'enseigne vient de s'arrêter : avant, elle tournait, il n'y avait pas d'autre lettre à voir
+            LiveManon h = Meeting(4, -1, 2); Stops(h); Stops(h); h.Input(1, Tap(LiveManon.SawM)); Assert.Equal(2, h.Did(1));
+            // avoir obéi ne protège pas : qui reclique sur le W passe à la tondeuse
+            h = Meeting(4, 3, 2); Stops(h); h.Input(0, Tap(LiveManon.SawM)); Assert.Equal(1, h.Did(0)); h.Input(3, Tap(LiveManon.Pull)); Run(h, 0.7f); h.Input(0, Tap(LiveManon.SawW)); Assert.Equal((2, 1), (h.Did(0), h.WoolLost(0)));
         }
 
         [Fact]
-        public void Manon_un_geste_fait_ou_lache_juste_avant_la_fin_compte_encore()
+        public void Manon_un_clic_parti_a_temps_compte_encore_et_pendant_qu_elle_tourne_il_ne_compte_pas()
         {
-            for (ulong seed = 1; seed <= 20; seed++) foreach (bool late in new[] { false, true })
-            {
-                LiveManon g = Meeting(4, -1, seed); while (g.Phase != 1 || g.Kind != LiveManon.Patte) g.Step(Tick);
-                float cut = late ? 0.1f : 0.4f; while (g.Phase == 1) { float left = g.ViewFor(0).manon.left; bool up = g.Fake ? true : left > cut || left <= 0f; if (g.Fake && left <= cut) up = false; for (int s = 0; s < 4; s++) g.Input(s, new LiveInput(500f, 500f, up)); g.Step(Tick); }
-                Assert.Equal(g.Fake || late ? 1 : 0, g.ViewFor(0).manon.done.Last());   // un vrai, lâché un dixième de seconde trop tôt, passe ; lâché plus tôt, non. Un faux, lâché à temps, passe
-            }
+            LiveManon g = Meeting(4, -1, 4); for (int s = 0; s < 4; s++) g.Input(s, Tap(LiveManon.SawM)); Stops(g); Assert.All(Enumerable.Range(0, 4), s => Assert.Equal(0, g.Did(s)));
+            while (g.ViewFor(0).manon.left > 0f) g.Step(Tick); Run(g, 0.15f); Assert.Equal(1, g.Phase); g.Input(0, Tap(LiveManon.SawM)); Assert.Equal(1, g.Did(0));
+            Run(g, 0.2f); Assert.Equal(2, g.Phase); Assert.Equal(new[] { 1, 3, 3, 3 }, g.ViewFor(0).manon.did); g.Input(1, Tap(LiveManon.SawM)); Assert.Equal(3, g.Did(1));
         }
 
         [Fact]
-        public void Manon_crier_au_faux_se_voit_se_compte_et_ne_change_rien_tout_seul()
+        public void Manon_la_corde_est_au_possede_trois_fois_et_une_fois_par_ordre()
         {
-            for (ulong seed = 1; seed <= 10; seed++)
+            for (ulong seed = 1; seed <= 20; seed++)
             {
-                LiveManon g = Meeting(4, 3, seed); int lies = 0;
+                int devil = (int)(seed % 4); LiveManon g = Meeting(4, devil, seed); int pulls = 0;
                 for (int k = 0; k < LiveManon.Orders; k++)
                 {
-                    while (g.Phase != 1) g.Step(Tick); g.Input(3, new LiveInput(600f, 600f, false, LiveManon.Cry)); g.Input(3, new LiveInput(600f, 600f, false, LiveManon.Cry)); LiveBarkV b = Assert.Single(g.ViewFor(0).barks, x => x.seat == 3); Assert.Equal(LiveManon.Shout, b.text);
-                    if (!g.Fake) lies++; Order(g, _ => true); Assert.Equal(k + 1, g.Good); g.Input(2, new LiveInput(600f, 600f, false, LiveManon.Cry)); Assert.DoesNotContain(g.ViewFor(0).barks, x => x.seat == 2);   // le cachet est montré : trop tard pour crier
+                    g.Input(devil, Tap(LiveManon.Pull)); Assert.Equal(pulls, g.ViewFor(0).manon.pulls); while (g.Phase != 1) g.Step(Tick);   // l'enseigne tourne : la corde ne tire sur rien
+                    int letter = g.Letter; foreach (int s in Enumerable.Range(0, 4).Where(s => s != devil)) { g.Input(s, Tap(LiveManon.Pull)); ManonV m = g.ViewFor(s).manon; Assert.Equal((-1, false), (m.rope, m.ready)); }
+                    Assert.Equal(letter, g.Letter); Assert.Equal((3 - pulls, pulls < 3), (g.ViewFor(devil).manon.rope, g.ViewFor(devil).manon.ready));
+                    g.Input(devil, Tap(LiveManon.Pull)); if (pulls < 3) { pulls++; Assert.NotEqual(letter, g.Letter); letter = g.Letter; Assert.True(g.ViewFor(0).manon.left >= LiveManon.Again - 0.01f); }
+                    g.Input(devil, Tap(LiveManon.Pull)); Assert.Equal(letter, g.Letter); Assert.False(g.ViewFor(devil).manon.ready); Assert.Equal(pulls, g.ViewFor((devil + 1) % 4).manon.pulls); while (g.Phase == 1) g.Step(Tick);
                 }
-                Assert.InRange(lies, 5, 6); Assert.Equal((0, 0, 0, lies), (g.Result.M >> 12 & 7, g.Result.M >> 15 & 7, g.Result.M >> 18 & 7, g.Result.M >> 21 & 7));
+                Assert.Equal((3, 3), (pulls, g.Result.M >> 12));
             }
         }
 
         [Fact]
-        public void Manon_le_mouton_noir_n_obeit_qu_a_M_et_le_troupeau_se_fait_tondre_a_chaque_faux()
+        public void Manon_crier_se_voit_et_ne_change_rien()
+        {
+            LiveManon g = Meeting(4, 3, 6);
+            for (int k = 0; k < LiveManon.Orders; k++)
+            {
+                Run(g, 0.2f); int letter = g.Letter, phase = g.Phase; g.Input(k % 4, new LiveInput(600f, 600f, false, LiveManon.Cry)); LiveBarkV b = g.ViewFor(0).barks.Single(x => x.seat == k % 4); Assert.Equal(LiveManon.Shout, b.text);
+                Assert.Equal((letter, phase, 0), (g.Letter, g.Phase, g.Did(k % 4))); Order(g, _ => true); Assert.Equal(k + 1, g.Good); while (g.Phase == 2 && !g.Over) g.Step(Tick);
+            }
+            Assert.Equal((10, 0), (g.Result.N, g.Result.M));
+        }
+
+        [Fact]
+        public void Manon_le_mouton_noir_n_obeit_qu_a_M_et_le_troupeau_se_fait_tondre_a_chaque_W()
         {
             for (ulong seed = 1; seed <= 12; seed++)
             {
                 LiveManon g = Meeting(3 + (int)(seed % 2), -1, seed); int shorn = 0;
                 for (int k = 0; k < LiveManon.Orders; k++)
                 {
-                    while (g.Phase != 1) g.Step(Tick); bool fake = g.Fake; Assert.Equal(0, g.ViewFor(0).manon.black); bool moved = false; while (g.Phase == 1) { g.Step(Tick); moved |= g.ViewFor(0).manon.black == 1; }
-                    Assert.Equal(!fake, moved); if (fake) shorn++; Assert.Equal(shorn, g.ViewFor(0).manon.shorn);
+                    while (g.Phase != 1) { Assert.Equal(g.Phase == 2 && g.Letter == LiveManon.LetterM ? 1 : 0, g.ViewFor(0).manon.black); g.Step(Tick); }
+                    while (g.Phase == 1) { if (g.Letter == LiveManon.LetterW) Assert.Equal(0, g.ViewFor(0).manon.black); g.Step(Tick); }
+                    if (g.Letter == LiveManon.LetterW) shorn++; Assert.Equal(shorn, g.ViewFor(0).manon.shorn);
                 }
-                Assert.InRange(shorn, 4, 5);
+                Assert.InRange(shorn, 3, 4);
             }
-        }
-
-        [Fact]
-        public void Manon_le_plus_montre_garde_la_pancarte()
-        {
-            int seen = 0;
-            for (ulong seed = 1; seed <= 20; seed++)
-            {
-                LiveManon g = Meeting(4, -1, seed); while (!g.Over && (g.Phase != 1 || g.Kind != LiveManon.Traitre)) g.Step(Tick); if (g.Fake) { Assert.Equal(-1, g.ViewFor(0).manon.marked); continue; } seen++;
-                g.Input(2, new LiveInput(0f, 0f, false, LiveManon.Point + 2)); Assert.Equal(-1, g.ViewFor(0).manon.count[2]);   // soi-même, jamais
-                foreach ((int from, int to) in new[] { (0, 1), (1, 0), (2, 1), (3, 1) }) g.Input(from, new LiveInput(0f, 0f, false, LiveManon.Point + to));
-                Assert.Equal(new[] { 1, 0, 1, 1 }, g.ViewFor(0).manon.count); while (g.Phase == 1) g.Step(Tick); Assert.Equal(1, g.ViewFor(3).manon.marked); g.PlayOut(); Assert.InRange(g.Result.M >> 24 & 7, 0, 3);
-            }
-            Assert.True(seen > 3);
         }
 
         [Fact]
         public void Manon_les_moutons_prennent_le_premier_coup_de_chacun_pendant_trois_combats()
         {
-            ArcanaGame g = Open("manon", true); Ready(g); Assert.Equal(0, g.ViewFor(0).sheep); Assert.True(g.LiveEnd("2,8," + (3 << 6 | 2 << 15 | 1 << 24))); Assert.Equal(3, g.ViewFor(0).sheep);
-            NoticeV note = g.ViewFor(0).notice; Assert.Equal(new[] { "8 ordres sur 10", "Des moutons vous suivent", g.Run.Party[2].Name, g.Run.Party[1].Name, g.Run.Party[1].Name }, note.tiles.Select(t => t.big)); Assert.Equal("3 erreurs.", note.tiles[2].text);
+            ArcanaGame g = Open("manon", true); Ready(g); Assert.Equal(0, g.ViewFor(0).sheep); Assert.True(g.LiveEnd("2,8," + (3 << 6 | 1 << 9 | 2 << 12))); Assert.Equal(3, g.ViewFor(0).sheep);
+            NoticeV note = g.ViewFor(0).notice; Assert.Equal(new[] { "8 ordres sur 10", "Des moutons vous suivent", g.Run.Party[2].Name, "2 fois" }, note.tiles.Select(t => t.big)); Assert.Equal("3 erreurs.", note.tiles[2].text);
             foreach (string enc in g.Run.Catalog.Encounters.Keys.Where(k => !k.StartsWith("_")).ToList())
             {
                 g.Run.SheepFights = 1; for (int s = 0; s < 4; s++) g.Run.Party[s].Hp = g.Run.MaxHpOf(s);

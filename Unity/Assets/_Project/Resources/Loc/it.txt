@@ -6261,11 +6261,11 @@ Six heures. Une intrusion cette nuit.	Le sei. Un'intrusione stanotte.
 La Planche Ouija	La Tavola Ouija
 La Statue	La Statua
 La Garde de Nuit	La Guardia di Notte
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Uno spirito pensa a una parola francese di sei lettere. Ognuno ne conosce una parte: ditela. Al terzo errore, se ne va.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Due angeli di pietra, uno per corridoio. Avanzano appena nessuno li guarda. I vostri occhi si stancano: datevi il cambio.
+Écrivez le mot de l'esprit, lettre après lettre.	Scrivete la parola dello spirito, in francese, lettera dopo lettera.
+Ne quittez jamais les deux statues des yeux.	Non perdete mai di vista le due statue.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Tre mascotte vogliono entrare. Ognuno ha una sola telecamera: dite cosa vedete. Chiudere una porta scarica la batteria.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Tira il puntatore sulla lettera giusta. Clicca una lettera per suggerirla agli altri.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Tieni premuto il clic per aprire gli occhi. Il mouse sceglie il corridoio. Clic destro: avvisare gli altri.
+Tire la goutte vers la bonne lettre, avec les autres.	Tira il puntatore verso la lettera giusta, insieme agli altri.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Tieni premuto il clic per aprire gli occhi, a sinistra o a destra.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Clicca una porta per chiuderla, una mascotte per abbagliarla. Clic destro: gridare dov'è.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Tu conosci tutta la parola. Tira piano di traverso: nessuno sente quale dito bara.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Di' che stai guardando, e tieni gli occhi chiusi. Nessuno vede i tuoi.
@@ -6355,6 +6355,7 @@ PORTE GAUCHE !	PORTA SINISTRA!
 PORTE DROITE !	PORTA DESTRA!
 TA SOURIS	IL TUO MOUSE
 SI VOUS RÉUSSISSEZ	SE CI RIUSCITE
+Sans micro : clic droit pour crier.	Senza microfono: clic destro per gridare.
 On attend les autres…	Si aspettano gli altri…
 <size=70%>EST PRÊT</size>	<size=70%>È PRONTO</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>LEGGE LE REGOLE</size>
@@ -6375,8 +6376,8 @@ Personne n'est entré cette nuit.	Nessuno è entrato stanotte.
 La garde s'arrête là.	La guardia finisce qui.
 Une mascotte est entrée cette nuit.	Una mascotte è entrata stanotte.
 Deux mascottes sont entrées cette nuit.	Due mascotte sono entrate stanotte.
-C'est ta lettre : clique-la pour la souffler.	È la tua lettera: cliccala per suggerirla.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Qualcun altro conosce questa lettera. Ascolta.
+C'est ta lettre : dis-la, ou clique-la.	È la tua lettera: dilla, o cliccala.
+Un ami connaît cette lettre : écoute-le.	Un amico conosce questa lettera: ascoltalo.
 COULOIR\nDE GAUCHE	CORRIDOIO\nDI SINISTRA
 COULOIR\nDE DROITE	CORRIDOIO\nDI DESTRA
 Tes yeux piquent trop. Laisse-les se reposer.	Ti bruciano troppo gli occhi. Lasciali riposare.
@@ -6664,16 +6665,17 @@ Ces effets se règlent ou se coupent.	Questi effetti si regolano o si tolgono.
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	La Cassetta Maledetta
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Guardate bene il nastro: una voce vi interrogherà. I vostri nastri non sono tutti uguali. Conta la risposta più indicata.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Clicca la tua risposta: tutto il tavolo la vede, e puoi cambiarla.
+Regardez bien la bande, puis répondez aux questions.	Guardate bene il nastro, poi rispondete alle domande.
+Clique la réponse : la plus choisie compte.	Clicca la risposta: conta la più scelta.
+Vos bandes n'étaient pas toutes pareilles.	I vostri nastri non erano tutti uguali.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Il tuo nastro è sempre quello vero. Racconta loro un altro film.
 L'Effet Mandela	L'Effetto Mandela
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorizzate bene questo salotto. La luce si spegne tre volte: ogni volta un oggetto cambia. Uno di voi avrà un falso ricordo.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Clicca l'oggetto che è cambiato: il più indicato è la risposta del tavolo.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Memorizzate questo salotto, poi trovate l'oggetto che è cambiato.
+Clique l'objet qui a changé : le plus choisi compte.	Clicca l'oggetto che è cambiato: conta il più scelto.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Ti dirò l'oggetto vero. Difendi piuttosto il falso ricordo di qualcun altro.
 Zone 51	Area 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Correte fino all'hangar. Se la luce vi sorprende a correre, tornate indietro. Uno solo ha il binocolo e vede muoversi la guardia: tocca a lui gridare.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Tieni premuto per correre. Lascia per nasconderti. Clic destro: gridare «Stop!».
+Courez au hangar, mais jamais dans la lumière.	Correte all'hangar, ma mai nella luce.
+Garde le clic pour courir, lâche-le pour te cacher.	Tieni premuto per correre, lascia per nasconderti.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Quando hai il binocolo, taci. E grida «Stop!» quando non succede niente.
 {0} cartes améliorées chacun.	{0} carte migliorate a testa.
 {0} pièces par joueur arrivé, et un coffre.	{0} monete per ogni giocatore arrivato, e un forziere.
@@ -6747,7 +6749,6 @@ Combien ?	Quanti?
 DRING !	DRIN!
 Ta bande est brouillée. Les autres ont vu l'image.	Il tuo nastro è disturbato. Gli altri hanno visto l'immagine.
 Ta bande saute : tu as peut-être mal vu.	Il tuo nastro salta: forse hai visto male.
-Clique ta réponse. La plus montrée compte.	Clicca la tua risposta. Conta la più indicata.
 C'était bien cette image.	Era proprio questa immagine.
 Le téléphone sonne…	Squilla il telefono…
 JUSTE !	GIUSTO!
@@ -7246,29 +7247,15 @@ La Porte des Étables : des signes à décrire.	La Porta delle Stalle: segni da 
 Le Machin : l'un de vous est une copie.	Il Coso: uno di voi è una copia.
 Quatre mini-jeux de plus, à toute la table.	Altri quattro minigiochi, per tutto il tavolo.
 Seau	L'Enigma del Secchio
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Un secchio di colla e piume pende sopra ognuno. Vedi solo la tua serratura, e la sua chiave è nella vasca di un altro. Gridate la vostra forma, frugate e lanciatevi le chiavi in tempo.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Tieni premuto il clic su un oggetto per prenderlo. Lascia le chiavi su un giocatore, e tutto il resto fuori dalla vasca. Clic destro: gridi la tua forma; su una chiave, gridi che ce l'hai.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Tu vedi tutte le serrature. Nascondi le loro chiavi sotto le paperelle. Ma dopo una chiave sbagliata, la vera forma appare a tutti.
+Trouvez les clés avant que les seaux se renversent.	Trovate le chiavi prima che i secchi si rovescino.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Clicca un oggetto per buttarlo via, una chiave per liberare un amico.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Tieni le loro chiavi: clicca tutto, tranne quelle. Ma alla fine si vedrà in quali vasche erano.
 La meilleure carte de chacun commence en main.	La carta migliore di ognuno parte in mano.
-LE CŒUR	IL CUORE
-LA FRAISE	LA FRAGOLA
-LA LUNE	LA LUNA
-LE CROISSANT	IL CORNETTO
-L'ÉTOILE	LA STELLA
-L'ÉTOILE DE MER	LA STELLA MARINA
 LE POISSON	IL PESCE
-LE BONBON	LA CARAMELLA
-L'OS	L'OSSO
-LE NŒUD PAPILLON	IL PAPILLON
-LE GANT	IL GUANTO
-LE CACTUS	IL CACTUS
-IL ME FAUT {0} !	MI SERVE {0}!
-J'AI {0} !	HO {0}!
-L'ÉTOILE !	LA STELLA!
 TOI	TU
 LIBRE !	LIBERTÀ!
--3 S	-3 S
-TA PATTE COLLE !	ZAMPA INCOLLATA!
+ÉTAIT CHEZ	ERA DA
+AÏE !	AHI!
 LIBRES	LIBERTÀ
 À MOITIÉ LIBRES	LIBERTÀ A METÀ
 DES PLUMES PARTOUT	PIUME DAPPERTUTTO
@@ -7290,10 +7277,12 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	I se
 Les seaux	I secchi
 Des plumes partout. De loin, on dirait des anges.	Piume dappertutto. Da lontano sembrate angeli.
 La colle s'arrache d'un coup.	La colla si strappa in un colpo.
+La clé de {0} dormait chez {1}.	La chiave di {0} dormiva nella vasca di {1}.
+La clé de {0} dormait chez {1} et chez {2}.	La chiave di {0} dormiva nelle vasche di {1} e di {2}.
 Le Passager en Trop	Un Passeggero di Troppo
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Dall'uovo della colazione è uscita una cosa che salta in faccia. Davanti allo schermo verde, un giocatore la vede e avvisa gli altri. Mettete all'angolo il gatto Salem, poi tornate tutti alla navetta con lui.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Clicca un punto della nave e ci vai. Passa su Salem per prenderlo, e su un amico per staccargli la cosa. Clic destro: mostri un punto a tutto il tavolo.
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	Tu vedi sempre la cosa. Non ti tocca mai, e va dove gridi tu.
+Attrapez Salem le chat et ramenez-le à la navette.	Acchiappate il gatto Salem e riportatelo alla navetta.
+Clique où tu veux aller.	Clicca dove vuoi andare.
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	La cosa non abbraccerà mai te. Fingi di correre, e lascia scappare Salem.
 Une carte de chacun ne quitte plus sa main.	Una carta di ognuno non lascia più la mano.
 Aucun câlin	Nessun abbraccio
 {0} câlins	{0} abbracci
@@ -7303,46 +7292,34 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Sa
 Il ne dit pas merci. Il ronronne.	Non dice grazie. Fa le fusa.
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}: «{1}» resterà in mano da un turno all'altro.
 Veilleuse : reste en main d'un tour à l'autre.	Nottambula: resta in mano da un turno all'altro.
-{0} rentre à pied. Dans l'espace, c'est long.	{0} torna a piedi. Nello spazio, ci vuole un bel po'.
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem è salvo, ma non siete tutti a bordo. Paga il taxi del ritorno: {0} monete a testa.
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0} lo ha portato fino alla navetta. Salem fa le fusa.
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	La navetta parte senza Salem. C'era una cassa a bordo: {0} monete a testa.
 Resté là-haut	Rimasto lassù
 Il vous regarde partir. Il s'en souviendra.	Vi guarda partire. Se ne ricorderà.
 La chose	La cosa
 Au visage, et sans demander.	Dritto in faccia, e senza chiedere.
-C'est pour le taxi.	È per il taxi.
 La caisse de bord.	La cassa di bordo.
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	La navetta parte senza di voi. La cosa è molto affettuosa: ognuno perde {0} PV.
 Demain, pas d'œuf au petit déjeuner.	Domani, niente uova a colazione.
-BLOQUE ICI !	BLOCCA QUI!
-SALEM EST LÀ !	SALEM È QUI!
 DÉCOLLAGE	DECOLLO
-PRESQUE TOUS À BORD	QUASI TUTTI A BORDO
+SALEM RESTE LÀ-HAUT	SALEM RESTA LASSÙ
 LA NAVETTE EST PARTIE	LA NAVETTA È PARTITA
 Salem est à bord. Il a déjà pris votre place.	Salem è a bordo. Ha già preso il vostro posto.
-Il en manque toujours un. C'est souvent Salem.	Ne manca sempre uno. Di solito è Salem.
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	L'avete tenuto in braccio. Non gli è piaciuto.
 Dans l'espace, personne ne vous entend miauler.	Nello spazio, nessuno vi sente miagolare.
 CÂLIN !	ABBRACCIO!
 IL A FILÉ !	È SCAPPATO!
 ATTRAPÉ !	PRESO!
 SALEM EST À BORD !	SALEM È A BORDO!
 Tu ne vois plus rien. Un ami doit te toucher.	Non vedi più niente. Un amico deve toccarti.
-Tu es à bord. On attend les autres.	Sei a bordo. Aspettiamo gli altri.
-Salem est à bord : rentre à la navette !	Salem è a bordo: torna alla navetta!
 Tu tiens Salem : à la navette, vite !	Hai Salem: alla navetta, presto!
-Reste là : sans toi, personne ne voit la chose.	Resta qui: senza di te, nessuno vede la cosa.
-Salem fuit : il faut boucher toutes ses issues.	Salem scappa: bisogna chiudergli tutte le uscite.
-DÉPART : {0}	PARTENZA: {0}
+Un ami tient Salem : attire la chose ailleurs !	Un amico ha Salem: attira la cosa altrove!
+Salem file ? Arrivez des deux côtés à la fois !	Salem scappa? Arrivate dai due lati insieme!
 Le Casse-Tête	Il Rompicapo
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Una porta con una trappola ti fa l'occhiolino: grida quale. Ognuno vede la sua: quella che nessuno nomina è quella giusta. Superate quattro stanze, e attenti alle porte che mentono.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Clicca una porta per andarci. Prendi il tuo stivale e lascialo su una porta: se c'è una trappola, si vede subito. Clic destro su una porta: gridare che ha una trappola.
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Tu conosci la porta giusta. Mettici la tua croce: crederanno che una porta ti abbia mentito.
+Trouvez ensemble la seule porte qui n'est pas piégée.	Trovate insieme l'unica porta senza trappola.
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	Una porta ti guarda? È una trappola: cliccala. Poi clicca la porta senza croce: è l'uscita.
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	Tu conosci la porta giusta. Mettici la tua croce: dirai che hai visto male.
 Le plan des alentours, et {0} pièces chacun.	La mappa dei dintorni, e {0} monete a testa.
-PIÈGE EN FACE !	TRAPPOLA DI FRONTE!
-PIÈGE AU PLAFOND !	TRAPPOLA SUL SOFFITTO!
-PIÈGE À DROITE !	TRAPPOLA A DESTRA!
-PIÈGE AU SOL !	TRAPPOLA SUL PAVIMENTO!
-PIÈGE À GAUCHE !	TRAPPOLA A SINISTRA!
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Uscite dalla scatola, e la mappa era stampata sotto. Ognuno trova anche {0} monete.
 {0} cases autour de vous se retournent pour toute la table.	{0} caselle intorno a voi si girano per tutto il tavolo.
 Une case autour de vous se retourne pour toute la table.	Una casella intorno a voi si gira per tutto il tavolo.
@@ -7363,18 +7340,15 @@ Elle se lasse et vous recrache.	Si annoia e vi sputa fuori.
 Elles sont un peu carrées.	Sono un po' quadrate.
 Quelqu'un la remélange.	Qualcuno la rimescola.
 Et une botte dans la figure.	E uno stivale in faccia.
-Rien n'a bougé : c'est la bonne porte !	Non si è mosso niente: è la porta giusta!
 La porte dorée est la bonne. Dis le contraire !	La porta dorata è quella giusta. Di' il contrario!
-Une porte te fait de l'œil. Crie-la aux autres !	Una porta ti fa l'occhiolino. Gridalo agli altri!
-Écoute bien : quelle porte personne ne nomme ?	Ascolta bene: quale porta non nomina nessuno?
+Une porte te regarde ? C'est un piège : clique-la !	Una porta ti guarda? È una trappola: cliccala!
+Ta croix est posée. Tu peux encore la déplacer.	La tua croce è messa. Puoi ancora spostarla.
+Par où sortir ? Clique la porte sans croix !	Da dove si esce? Clicca la porta senza croce!
 Tu as choisi. Tu peux encore changer.	Hai scelto. Puoi ancora cambiare.
 ÇA S'OUVRE : {0}	SI APRE: {0}
-TA BOTTE	IL TUO STIVALE
-PLUS DE BOTTE	NIENTE STIVALE
+VITE : {0}	PRESTO: {0}
 ON PASSE !	SI PASSA!
 REMÉLANGÉS !	RIMESCOLATI!
-PIÈGE !	TRAPPOLA!
-RIEN NE BOUGE !	NON SI MUOVE NIENTE!
 VOUS ÊTES SORTIS	SIETE FUORI
 PRESQUE DEHORS	QUASI FUORI
 ON VOUS REMÉLANGE	VI RIMESCOLANO
@@ -7382,8 +7356,8 @@ Dehors, quelqu'un vous tient dans sa main.	Fuori, qualcuno vi tiene in mano.
 On vous a tournés du mauvais côté.	Vi hanno girati dalla parte sbagliata.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Qualcuno gioca con voi, e non è per niente bravo.
 Au Coin du Bois	L'Angolo del Bosco
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmate la Maestra: la vede solo chi tiene la videocamera. Crac! È dietro a qualcuno: grida il suo nome, e lui si volta. Non è da nessuna parte? Allora è dietro di te.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Muovi il mouse per tenere la Maestra nell'inquadratura. Clicca un amico per lanciargli la videocamera; senza, clicca per voltarti. Clic destro su un amico: gridare che lei è dietro di lui.
+Filmez la Maîtresse : seule la caméra la voit.	Filmate la Maestra: la vede solo la videocamera.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	Hai la videocamera? Tieni la Maestra nell'inquadratura. Gridano il tuo nome? È dietro di te: clicca!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Tu la vedi sempre. Filma di fianco, o grida il nome sbagliato. Nell'angolo nessuno sospetta di te.
 DERRIÈRE TOI !	DIETRO DI TE!
 La Maîtresse	La Maestra
@@ -7408,20 +7382,19 @@ PERSONNE	NESSUNO
 C'est elle qui a eu peur.	È lei che si è spaventata.
 Juste un champignon. La tête te tourne.	Solo un fungo. Ti gira la testa.
 Je ne filmerai plus la Maîtresse.	Non filmerò più la Maestra.
-Clique pour écrire plus vite !	Clicca per scrivere più in fretta!
 TON DOS	LA TUA SCHIENA
 REC	REC
 FIN DE BANDE	FINE NASTRO
 {0} s sur {1}	{0} s su {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	È dietro di te! Lancia la videocamera e voltati!
-Elle ne filme plus que ton nez : lance-la à un ami !	Ormai filma solo il tuo naso: lanciala a un amico!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Trovala. Se non è da nessuna parte, è dietro di te!
-Elle est derrière quelqu'un : clic droit, vite !	È dietro a qualcuno: clic destro, presto!
+Elle n'est nulle part ? Elle est derrière toi : clique !	Non è da nessuna parte? È dietro di te: clicca!
+À TOI DE FILMER !	TOCCA A TE FILMARE!
+Suis-la avec ta souris !	Seguila con il mouse!
+Crie « {0} » : elle est dans son dos !	Grida «{0}»: è alle sue spalle!
 Garde-la dans le cadre.	Tienila nell'inquadratura.
 Tu as le tournis : tu ne peux plus te retourner.	Ti gira la testa: non puoi più voltarti.
-{0} filme son nez.	{0} si sta filmando il naso.
-{0} l'a dans le cadre. Écoute !	{0} ce l'ha nell'inquadratura. Ascolta!
-{0} ne la voit pas…	{0} non la vede…
+Attrape ! C'est à toi de filmer.	Prendi! Tocca a te filmare.
+{0} filme. On crie ton nom ? Clique !	{0} sta filmando. Gridano il tuo nome? Clicca!
+La caméra passe au joueur suivant.	La videocamera passa al giocatore successivo.
 C'EST DANS LA BOÎTE	BUONA LA PRIMA
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Si è vista nel filmato. È andata nell'angolo da sola.
 PLUS DE BANDE	NASTRO FINITO
@@ -7590,8 +7563,8 @@ Les cris	Le grida
 {0} mauvais conseils	{0} cattivi consigli
 Le perroquet n'y est pour rien.	Il pappagallo non c'entra.
 Midsommeil	Midsonnia
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Salta quando passa la ghirlanda: alla terza caduta, ti addormenti. Tira il nastro di un altro: salta suo malgrado, al momento giusto o no. L'ultimo in piedi porta la corona.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Clicca per saltare. Clic destro su un ballerino: tirare il suo nastro, anche se dormi.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Saltate quando passa la ghirlanda: l'ultimo in piedi porta la corona.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Clicca per saltare. Clic destro su un ballerino: salta suo malgrado.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Tu puoi tirare i nastri il doppio delle volte. Fai cadere chi ha più bisogno della corona.
 La couronne : +{0} PV max et un soin complet.	La corona: +{0} PV max e una cura completa.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} finisce nel costume da orso, per {1} monete. Nessuno ne parla.
@@ -7614,9 +7587,9 @@ LE SERPENT S'ENDORT	IL SERPENTE SI ADDORMENTA
 LE RAT (TOI)	IL RATTO (TU)
 LE SERPENT (TOI)	IL SERPENTE (TU)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M dà ordini alle sue pecore: obbedisci prima che scada il tempo. Un ordine firmato W è falso: non eseguirlo per nessun motivo. Solo uno di voi vede la firma, e ogni volta cambia: ascoltatelo.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	Lo schermo gigante dice cosa fare con il mouse. Clic destro: gridare «È un falso!».
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M sono io. Tu vedi tutte le firme: grida al falso quando è vera, e taci quando è falsa.
+Obéis à M, jamais à W.	Ascolta M, mai W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Clicca quando l'insegna mostra una M. Non toccare niente quando mostra una W.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M sono io. Clicca sulla corda quando vuoi: l'insegna si capovolge. Tre volte, non una di più.
 Pendant {0} combats, un mouton prend ton premier coup.	Per {0} combattimenti, una pecora prende il tuo primo colpo.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	Il gregge vi ha scelto. Vi segue senza sapere dove, ed è sicuro che faccia parte del piano.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	Per {0} combattimenti, una pecora prende il primo colpo al posto di ciascuno.
@@ -7624,7 +7597,7 @@ Les ordres	Gli ordini
 Aucun ordre compris	Nessun ordine capito
 {0} ordre sur {1}	{0} ordine su {1}
 {0} ordres sur {1}	{0} ordini su {1}
-Depuis, ils ne jurent que par W.	Da allora credono solo a W.
+Depuis, ils ne jurent que par W.	Ora credono solo a W.
 Des moutons vous suivent	Delle pecore vi seguono
 {0} combats : le premier coup est pour eux.	{0} combattimenti: il primo colpo è per loro.
 La tempête est reportée. On vous rembourse le billet : {0} pièces chacun.	La tempesta è rinviata. Vi rimborsano il biglietto: {0} monete a testa.
@@ -7636,12 +7609,11 @@ C'est doux, un mouton. Deux cents, moins.	Una pecora è morbida. Duecento, meno.
 Le plus tondu	Chi ha perso più lana
 Une erreur, une touffe.	Un errore, un ciuffo.
 {0} erreurs.	{0} errori.
-Une fois, le faux était vrai.	Una volta, il falso era vero.
-{0} fois, le faux était vrai.	{0} volte, il falso era vero.
-Montré du sabot	Zoccoli puntati
-M avait dit : n'importe lequel.	M aveva detto: uno qualsiasi.
-C'est un faux !	È un falso!
-UN FAUX !	FALSO!
+Quelqu'un a tiré la corde	Qualcuno ha tirato la corda
+Une fois	Una volta
+2 fois	2 volte
+C'est l'un de vous. M ne dira pas qui.	È stato uno di voi. M non dirà chi.
+C'est un W !	È una W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Una pecora protegge ogni eroe: il primo colpo è per lei. Ancora {0} combattimenti.
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Una pecora protegge ogni eroe: il primo colpo è per lei. Ancora un combattimento.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Una pecora protegge ogni eroe: il primo colpo è per lei. È l'ultima volta.
@@ -7654,58 +7626,37 @@ LA TEMPÊTE EST REPORTÉE	LA TEMPESTA È RINVIATA
 DE FAUX MOUTONS !	PECORE FALSE!
 Le troupeau a un doute. C'est bien la première fois.	Il gregge ha un dubbio. È la prima volta.
 LEVEZ LA PATTE !	ALZATE LO ZOCCOLO!
-Ils savent pourquoi.	Loro sanno perché.
-Garde le clic enfoncé.	Tieni premuto il clic.
+RÉVEILLEZ-VOUS !	SVEGLIATEVI!
 BÊLEZ !	BELATE!
-Les antennes vous entendent.	Le antenne vi sentono.
-Clique quatre fois.	Clicca quattro volte.
-NE BOUGEZ PLUS !	NON MUOVETEVI!
-C'est vous qu'on filme.	State venendo ripresi.
-Ne touche plus à ta souris.	Non toccare il mouse.
 REGARDEZ LE CIEL !	GUARDATE IL CIELO!
-Ce ne sont pas des nuages.	Quelle non sono nuvole.
-Monte ta souris tout en haut.	Porta il mouse tutto in alto.
-SUIVEZ LE LAPIN BLANC !	SEGUITE IL CONIGLIO BIANCO!
-Il connaît la sortie.	Conosce l'uscita.
-Garde ta souris sur le lapin.	Tieni il mouse sul coniglio.
-FAITES TREIZE !	FATE TREDICI!
-M est la treizième lettre.	M è la tredicesima lettera, se contate le straniere.
-Treize clics à vous tous, pas un de plus.	Tredici clic in tutto, non uno di più.
+SUIVEZ LE LAPIN !	SEGUITE IL CONIGLIO!
+ACHETEZ LA CASQUETTE !	COMPRATE IL CAPPELLINO!
+TOURNEZ EN ROND !	GIRATE IN TONDO!
+SAUTEZ !	SALTATE!
 MONTREZ LE TRAÎTRE !	INDICATE IL TRADITORE!
-N'importe lequel.	Uno qualsiasi.
-Clique sur quelqu'un.	Clicca su qualcuno.
 FERMEZ LES YEUX !	CHIUDETE GLI OCCHI!
-Pour mieux voir.	Per vedere meglio.
-M est content.	M è contento.
+A DIT :	DICE:
+CLIQUE !	CLICCA!
+NE TOUCHE À RIEN !	NON TOCCARE NIENTE!
+M EST CONTENT !	M È CONTENTO!
+M EST DÉÇU !	M È DELUSO!
+Il l'avait prévu.	L'aveva previsto.
 C'était prévu.	Era previsto.
 Tout se tient.	Tutto torna.
 Rien n'arrive par hasard.	Niente succede per caso.
 M avait raison.	M aveva ragione.
-C'était prévu aussi.	Era previsto anche questo.
+C'ÉTAIT W !	ERA W!
+Et vous avez obéi.	E avete obbedito.
 M n'a jamais dit ça.	M non l'ha mai detto.
 Bien imité.	Ben imitato.
 Le troupeau, lui, a obéi.	Il gregge, lui, ha obbedito.
 La tondeuse passe.	Passa la tosatrice.
 BÊÊÊ !	BEEE!
-M A DIT :	M DICE:
-L'ŒIL EST TOUJOURS EN HAUT	L'OCCHIO È SEMPRE IN ALTO
-VRAI : OBÉIS !	VERA: OBBEDISCI!
-FAUX : SURTOUT PAS !	FALSA: NON FARLO!
-C'ÉTAIT UN FAUX !	ERA UN FALSO!
-C'ÉTAIT BIEN M !	ERA PROPRIO M!
-{0} coups de sabot.	{0} [colpo|colpi] di zoccolo.
-{0} coup de sabot.	{0} [colpo|colpi] di zoccolo.
-Et quelqu'un le savait.	E qualcuno lo sapeva.
-M est déçu. Il l'avait prévu.	M è deluso. L'aveva previsto.
 TONDU !	RASATURA COMPLETA!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	SOLO TU VEDI LA FIRMA. DI' LORO QUELLO CHE VUOI.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	SOLO TU VEDI LA FIRMA. DILLO AGLI ALTRI!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	LA VEDI ANCHE TU. FAI FINTA DI NIENTE.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	UNO DI VOI VEDE LA FIRMA. ASCOLTATE!
-TU OBÉIS	OBBEDISCI
-TU BOUGES	TI MUOVI
-TOI : {0}	TU: {0}
+TROP LENT !	TROPPO LENTO!
+TIRE !	TIRA!
 LA TEMPÊTE ARRIVE !	ARRIVA LA TEMPESTA!
+C'ÉTAIT LA TEMPÊTE.	ERA QUELLA LA TEMPESTA.
 C'ÉTAIT PRÉVU !	ERA PREVISTO!
 W !	W!
 Les moutons de M	Le pecore di M
@@ -7847,7 +7798,7 @@ Un jour, toutes les cartes seront des chats.	Un giorno, tutte le carte saranno g
 Un chat retombe toujours sur ses pattes.	Un gatto cade sempre in piedi.
 Caresse une carte, elle ronronne.	Accarezza una carta e farà le fusa.
 M a dit : bêlez ! Toute la table obéit.	M dice: belate! Tutto il tavolo obbedisce.
-Certains ordres sont faux : un seul le voit.	Certi ordini sono falsi e solo uno lo vede.
+Mais si c'est W, ne touche à rien.	Ma se è W, non toccare niente.
 Un mouton prend ensuite un coup pour toi.	Poi una pecora prende un colpo al posto tuo.
 À la fin d'un combat, une chose à la fois.	A fine combattimento, una cosa alla volta.
 Les pages à lire ne se cachent plus.	Le pagine da leggere non si coprono più.

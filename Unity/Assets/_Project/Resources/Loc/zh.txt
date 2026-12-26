@@ -6255,11 +6255,11 @@ Six heures. Une intrusion cette nuit.	六点了。今晚有一次入侵。
 La Planche Ouija	通灵板
 La Statue	雕像
 La Garde de Nuit	守夜班
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	幽灵想着一个六个字母的法语单词。你们每人知道一部分：说出来。错到第三次，它就走了。
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	两尊石天使，每条走廊一尊。没人盯着，它们就前进。眼睛会累：轮流来看。
+Écrivez le mot de l'esprit, lettre après lettre.	把幽灵想的法语单词，一个字母一个字母地拼出来。
+Ne quittez jamais les deux statues des yeux.	两尊石像，一刻也别让它们离开视线。
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	三只吉祥物想要进来。每人只有一个摄像头：说出你看到的。关门会耗电池。
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	把指针拉到正确的字母上。点击一个字母，悄悄告诉其他人。
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	按住左键睁开眼睛。鼠标选择走廊。右键：提醒其他人。
+Tire la goutte vers la bonne lettre, avec les autres.	和大家一起，把指针拉向正确的字母。
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	按住左键睁开眼睛，看左边或右边。
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	点击门来关门，点击吉祥物用闪光晃它。右键：喊出它在哪。
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	你知道整个单词。轻轻往歪处拉：没人感觉得到是哪根手指在作弊。
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	说你在看，然后闭着眼睛。没人看得见你的眼睛。
@@ -6349,6 +6349,7 @@ PORTE GAUCHE !	左门！
 PORTE DROITE !	右门！
 TA SOURIS	你的鼠标
 SI VOUS RÉUSSISSEZ	如果成功
+Sans micro : clic droit pour crier.	没有麦克风：右键喊话。
 On attend les autres…	等待其他人……
 <size=70%>EST PRÊT</size>	<size=70%>已就绪</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>正在看规则</size>
@@ -6369,8 +6370,8 @@ Personne n'est entré cette nuit.	今晚没人进来。
 La garde s'arrête là.	守夜到此为止。
 Une mascotte est entrée cette nuit.	今晚有一只吉祥物进来了。
 Deux mascottes sont entrées cette nuit.	今晚有两只吉祥物进来了。
-C'est ta lettre : clique-la pour la souffler.	这是你的字母：点击它来提示。
-Quelqu'un d'autre connaît cette lettre. Écoute.	别人知道这个字母。仔细听。
+C'est ta lettre : dis-la, ou clique-la.	这是你的字母：说出来，或者点击它。
+Un ami connaît cette lettre : écoute-le.	有朋友知道这个字母：听他说。
 COULOIR\nDE GAUCHE	左侧\n走廊
 COULOIR\nDE DROITE	右侧\n走廊
 Tes yeux piquent trop. Laisse-les se reposer.	眼睛太酸了。让它们休息一下。
@@ -6658,16 +6659,17 @@ Ces effets se règlent ou se coupent.	这些效果可调节或关闭。
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	诅咒录像带
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	仔细看录像：一个声音会向你们提问。你们的带子不全一样。选的人最多的答案算数。
-Clique ta réponse : toute la table la voit, et tu peux en changer.	点击你的答案：全桌都看得见，还可以改。
+Regardez bien la bande, puis répondez aux questions.	仔细看录像，然后回答问题。
+Clique la réponse : la plus choisie compte.	点击答案：选的人最多的算数。
+Vos bandes n'étaient pas toutes pareilles.	你们的录像带并不全都一样。
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	你的带子永远是真的。给他们讲另一部电影吧。
 L'Effet Mandela	曼德拉效应
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	好好记住这间客厅。灯会熄灭三次：每次有一件东西变了。你们当中会有人有一段假记忆。
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	点击变了的东西：选的人最多的那件就是全桌的答案。
+Retenez ce salon, puis trouvez l'objet qui a changé.	记住这间客厅，然后找出变了的东西。
+Clique l'objet qui a changé : le plus choisi compte.	点击变了的东西：选的人最多的算数。
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	我会告诉你真正变了的东西。你不如去替别人的假记忆辩护。
 Zone 51	51区
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	跑到机库去。奔跑时被灯光照到就要后退。只有一个人有望远镜，能看见守卫的动作：由他来喊。
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	按住左键奔跑。松开就躲起来。右键：大喊“停！”。
+Courez au hangar, mais jamais dans la lumière.	跑到机库去，但有灯光时千万别跑。
+Garde le clic pour courir, lâche-le pour te cacher.	按住左键奔跑，松开就躲起来。
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	望远镜在你手里时，别出声。什么都没有的时候，就喊“停！”
 {0} cartes améliorées chacun.	每人升级{0}张牌。
 {0} pièces par joueur arrivé, et un coffre.	每到一名玩家得{0}枚金币，外加一个宝箱。
@@ -6741,7 +6743,6 @@ Combien ?	多少？
 DRING !	叮铃铃！
 Ta bande est brouillée. Les autres ont vu l'image.	你的带子全是雪花。其他人看到了画面。
 Ta bande saute : tu as peut-être mal vu.	你的带子在跳：你可能看错了。
-Clique ta réponse. La plus montrée compte.	点击你的答案。选的人最多的算数。
 C'était bien cette image.	就是这个画面。
 Le téléphone sonne…	电话响了……
 JUSTE !	答对了！
@@ -7240,29 +7241,15 @@ La Porte des Étables : des signes à décrire.	牲际之门：描述那些怪�
 Le Machin : l'un de vous est une copie.	怪东西：你们当中有一个是复制体。
 Quatre mini-jeux de plus, à toute la table.	新增四个全桌一起玩的小游戏。
 Seau	水桶惊魂
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	每人头上都吊着一桶胶水和羽毛。你只看得见自己的锁，钥匙在别人的浴缸里。喊出你的形状，翻找，赶在结束前把钥匙扔给对方。
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	在物品上按住左键可以拿起它。把钥匙放到玩家身上，其他东西丢到浴缸外面。右键：喊出你的形状；点在钥匙上，就喊你有这把。
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	你能看见所有的锁。把他们的钥匙藏到鸭子下面。但扔错一把钥匙后，真正的形状会给所有人看到。
+Trouvez les clés avant que les seaux se renversent.	赶在水桶翻倒之前，把钥匙找出来。
+Clique un objet pour le jeter, une clé pour libérer un ami.	点击杂物把它扔出去，点击钥匙救出朋友。
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	扣住他们的钥匙：什么都点，就是别点钥匙。不过最后大家会看到钥匙在谁的浴缸里。
 La meilleure carte de chacun commence en main.	每人最好的一张牌开局必在手中。
-LE CŒUR	爱心
-LA FRAISE	草莓
-LA LUNE	月亮
-LE CROISSANT	牛角包
-L'ÉTOILE	星星
-L'ÉTOILE DE MER	海星
 LE POISSON	鱼
-LE BONBON	糖果
-L'OS	骨头
-LE NŒUD PAPILLON	领结
-LE GANT	手套
-LE CACTUS	仙人掌
-IL ME FAUT {0} !	我要{0}！
-J'AI {0} !	我有{0}！
-L'ÉTOILE !	星星！
 TOI	你
 LIBRE !	自由了！
--3 S	-3秒
-TA PATTE COLLE !	你的爪子粘住了！
+ÉTAIT CHEZ	在谁那里
+AÏE !	哎哟！
 LIBRES	自由了
 À MOITIÉ LIBRES	只自由了一半
 DES PLUMES PARTOUT	到处都是羽毛
@@ -7284,10 +7271,12 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	桶�
 Les seaux	水桶
 Des plumes partout. De loin, on dirait des anges.	到处都是羽毛。远远看去，就像一群天使。
 La colle s'arrache d'un coup.	胶水只能一把撕下来。
+La clé de {0} dormait chez {1}.	{0}的钥匙一直睡在{1}的浴缸里。
+La clé de {0} dormait chez {1} et chez {2}.	{0}的钥匙一直睡在{1}和{2}的浴缸里。
 Le Passager en Trop	多出来的乘客
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	早餐的蛋里钻出了一个会扑脸的东西。站在绿色屏幕前的玩家看得见它，要提醒其他人。把黑猫塞勒姆堵住，然后带着他一起回到飞船。
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	点击飞船上的一个地方，你就会走过去。从塞勒姆身上走过就能抱起他，从朋友身上走过就能扯下那东西。右键：给全桌指出一个地方。
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	你一直都能看见那东西。它从不碰你，而且你往哪里喊，它就往哪里去。
+Attrapez Salem le chat et ramenez-le à la navette.	抓住黑猫塞勒姆，把他带回飞船。
+Clique où tu veux aller.	想去哪里，就点哪里。
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	那东西永远不会抱你。假装在跑，让塞勒姆溜掉。
 Une carte de chacun ne quitte plus sa main.	每人有一张牌从此不再离开手牌。
 Aucun câlin	没有拥抱
 {0} câlins	{0}次拥抱
@@ -7297,46 +7286,34 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	�
 Il ne dit pas merci. Il ronronne.	他没说谢谢。他在打呼噜。
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}：“{1}”回合结束后仍会留在手中。
 Veilleuse : reste en main d'un tour à l'autre.	长明：回合结束后仍留在手中。
-{0} rentre à pied. Dans l'espace, c'est long.	{0}走路回家。在太空里，这要走很久。
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	塞勒姆得救了，但没有全员上船。他付了回程的出租车钱：每人{0}枚金币。
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0}把他抱上了飞船。塞勒姆在打呼噜。
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	飞船没带上塞勒姆就走了。船上有个钱箱：每人{0}枚金币。
 Resté là-haut	还留在上面
 Il vous regarde partir. Il s'en souviendra.	他看着你们离开。他会记住的。
 La chose	那个东西
 Au visage, et sans demander.	直接扑到脸上，问都不问。
-C'est pour le taxi.	这是出租车钱。
 La caisse de bord.	船上的钱箱。
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	飞船没等你们就走了。那东西非常黏人：每人失去{0}点生命。
 Demain, pas d'œuf au petit déjeuner.	明天早餐不吃蛋了。
-BLOQUE ICI !	堵住这里！
-SALEM EST LÀ !	塞勒姆在这！
 DÉCOLLAGE	起飞
-PRESQUE TOUS À BORD	只差一点
+SALEM RESTE LÀ-HAUT	塞勒姆留在上面了
 LA NAVETTE EST PARTIE	飞船已经走了
 Salem est à bord. Il a déjà pris votre place.	塞勒姆上船了。他已经占了你们的座位。
-Il en manque toujours un. C'est souvent Salem.	总是少一个。多半是塞勒姆。
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	你们把他抱在怀里了。他不喜欢这样。
 Dans l'espace, personne ne vous entend miauler.	在太空里，没有谁听得见你们喵喵叫。
 CÂLIN !	抱抱！
 IL A FILÉ !	他跑了！
 ATTRAPÉ !	抓到了！
 SALEM EST À BORD !	塞勒姆上船了！
 Tu ne vois plus rien. Un ami doit te toucher.	你什么都看不见了。得有朋友来碰你一下。
-Tu es à bord. On attend les autres.	你已经上船了。等等其他人。
-Salem est à bord : rentre à la navette !	塞勒姆上船了：快回飞船！
 Tu tiens Salem : à la navette, vite !	你抱着塞勒姆：快去飞船！
-Reste là : sans toi, personne ne voit la chose.	留在这里：没有你，谁都看不见那东西。
-Salem fuit : il faut boucher toutes ses issues.	塞勒姆会逃跑：要把他的出路全都堵住。
-DÉPART : {0}	出发：{0}
+Un ami tient Salem : attire la chose ailleurs !	朋友抱着塞勒姆：把那东西引到别处去！
+Salem file ? Arrivez des deux côtés à la fois !	塞勒姆跑了？从两边一起包抄！
 Le Casse-Tête	烧脑盒子
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	一扇有陷阱的门在对你眨眼：喊出是哪一扇。每人只看得见自己的那扇：没人提到的门才是对的。通过四个房间，小心会说谎的门。
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	点击一扇门，走到它前面。拿起你的靴子，在一扇门上松开：有陷阱会立刻现形。右键点击一扇门：喊出它有陷阱。
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	你知道哪扇门是对的。把你的叉放在上面：大家会以为是门骗了你。
+Trouvez ensemble la seule porte qui n'est pas piégée.	一起找出唯一没有陷阱的门。
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	有扇门在看你？那是陷阱：点它。然后点没有叉的门：那就是出口。
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	你知道哪扇门是对的。把你的叉放在上面：就说你看错了。
 Le plan des alentours, et {0} pièces chacun.	一张周围的地图，每人{0}枚金币。
-PIÈGE EN FACE !	正前方有陷阱！
-PIÈGE AU PLAFOND !	天花板有陷阱！
-PIÈGE À DROITE !	右边有陷阱！
-PIÈGE AU SOL !	地上有陷阱！
-PIÈGE À GAUCHE !	左边有陷阱！
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	你们走出盒子，原来地图就印在盒底。每人还捡到{0}枚金币。
 {0} cases autour de vous se retournent pour toute la table.	你们周围有{0}个格子为全桌翻开。
 Une case autour de vous se retourne pour toute la table.	你们周围有一个格子为全桌翻开。
@@ -7357,18 +7334,15 @@ Elle se lasse et vous recrache.	它玩腻了，把你们吐了出来。
 Elles sont un peu carrées.	它们有点方。
 Quelqu'un la remélange.	它又被打乱了。
 Et une botte dans la figure.	脸上还挨了一靴子。
-Rien n'a bougé : c'est la bonne porte !	什么都没动：就是这扇门！
 La porte dorée est la bonne. Dis le contraire !	金色的门才是对的。反着说！
-Une porte te fait de l'œil. Crie-la aux autres !	一扇门在对你眨眼。快喊给大家听！
-Écoute bien : quelle porte personne ne nomme ?	仔细听：哪扇门没人提到？
+Une porte te regarde ? C'est un piège : clique-la !	有扇门在看你？那是陷阱：快点它！
+Ta croix est posée. Tu peux encore la déplacer.	你的叉已经打上了。还可以换一扇门。
+Par où sortir ? Clique la porte sans croix !	从哪里出去？点那扇没有叉的门！
 Tu as choisi. Tu peux encore changer.	你已经选好了。还可以改。
 ÇA S'OUVRE : {0}	开门：{0}
-TA BOTTE	你的靴子
-PLUS DE BOTTE	没有靴子了
+VITE : {0}	快点：{0}
 ON PASSE !	通过！
 REMÉLANGÉS !	打乱了！
-PIÈGE !	陷阱！
-RIEN NE BOUGE !	什么都没动！
 VOUS ÊTES SORTIS	你们出来了
 PRESQUE DEHORS	差一点就出来了
 ON VOUS REMÉLANGE	你们又被打乱了
@@ -7376,8 +7350,8 @@ Dehors, quelqu'un vous tient dans sa main.	外面，不知是谁把你们拿在�
 On vous a tournés du mauvais côté.	你们被转错了方向。
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	不知是谁在拿你们玩，而且玩得很差。
 Au Coin du Bois	林中面壁
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	拍下女老师：只有拿着摄像机的人看得见她。咔嚓！她在某人背后：喊他的名字，他就会转身。哪里都没有她？那她就在你背后。
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	移动鼠标，让女老师留在画面里。点击一位朋友，把摄像机扔给他；手里没有摄像机时，点击就转身。右键点击一位朋友：喊她在他背后。
+Filmez la Maîtresse : seule la caméra la voit.	拍下女老师：只有摄像机看得见她。
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	摄像机在你手里？让女老师留在画面里。有人喊你的名字？她就在你背后：快点击！
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	你一直看得见她。故意拍偏，或者喊错名字。站在角落里，没人会怀疑你。
 DERRIÈRE TOI !	在你背后！
 La Maîtresse	女老师
@@ -7402,20 +7376,19 @@ PERSONNE	没有人
 C'est elle qui a eu peur.	被吓到的是她。
 Juste un champignon. La tête te tourne.	只是一朵蘑菇。你头晕了。
 Je ne filmerai plus la Maîtresse.	我再也不拍女老师了。
-Clique pour écrire plus vite !	连续点击，写得更快！
 TON DOS	你的背后
 REC	REC
 FIN DE BANDE	磁带到头了
 {0} s sur {1}	{0}秒，共{1}秒
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	她就在你背后！把摄像机扔出去，赶快转身！
-Elle ne filme plus que ton nez : lance-la à un ami !	它只拍得到你的鼻子了：快扔给一位朋友！
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	找到她。要是哪里都没有，她就在你背后！
-Elle est derrière quelqu'un : clic droit, vite !	她在某人背后：快点右键！
+Elle n'est nulle part ? Elle est derrière toi : clique !	哪里都没有她？她就在你背后：快点击！
+À TOI DE FILMER !	轮到你拍了！
+Suis-la avec ta souris !	用鼠标跟着她！
+Crie « {0} » : elle est dans son dos !	快喊“{0}”：她就在那人背后！
 Garde-la dans le cadre.	让她留在画面里。
 Tu as le tournis : tu ne peux plus te retourner.	你头晕了：暂时不能转身。
-{0} filme son nez.	{0}在拍自己的鼻子。
-{0} l'a dans le cadre. Écoute !	{0}拍到她了。仔细听！
-{0} ne la voit pas…	{0}看不见她……
+Attrape ! C'est à toi de filmer.	接住！轮到你拍了。
+{0} filme. On crie ton nom ? Clique !	{0}在拍。有人喊你的名字？快点击！
+La caméra passe au joueur suivant.	摄像机传给下一位玩家。
 C'EST DANS LA BOÎTE	拍到她了
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	她在影片里看见了自己。她自己走去面壁了。
 PLUS DE BANDE	没有磁带了
@@ -7584,8 +7557,8 @@ Les cris	喊声
 {0} mauvais conseils	{0}个坏主意
 Le perroquet n'y est pour rien.	跟那只鸟没有关系。
 Midsommeil	仲夏夜好眠
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	花环扫过时就跳：第三次摔倒，你就睡着了。拉别人的丝带：他不想跳也得跳，时机对不对都一样。最后还站着的人戴上王冠。
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	点击跳跃。右键点一个跳舞的人：拉他的丝带，睡着了也可以。
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	花环扫过时就跳：最后还站着的人戴上王冠。
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	点击跳跃。右键点一个跳舞的人：他不想跳也得跳。
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	你拉丝带的次数是别人的两倍。绊倒最需要王冠的那个人。
 La couronne : +{0} PV max et un soin complet.	王冠：最大生命+{0}，外加完全治疗。
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0}最后穿进了熊的戏服，得到{1}枚金币。没有人提起这件事。
@@ -7608,9 +7581,9 @@ LE SERPENT S'ENDORT	蛇睡着了
 LE RAT (TOI)	老鼠（你）
 LE SERPENT (TOI)	蛇（你）
 MAnon	匿名者M
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M向他的羊群下命令：在时间结束前照做。署名为W的命令是假的：千万别照做。只有一名玩家能看到署名，而且每次都不同：听他的。
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	大屏幕会告诉你鼠标该做什么。右键：大喊“这是假的！”。
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M就是我。所有署名你都看得到：真的时候喊假的，假的时候闭嘴。
+Obéis à M, jamais à W.	听M的话，千万别听W的。
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	招牌显示M时就点击。显示W时什么都别碰。
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M就是我。想什么时候点绳子都行：招牌会翻过来。只有三次。
 Pendant {0} combats, un mouton prend ton premier coup.	接下来{0}场战斗，一只羊替你挨第一下。
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	羊群选中了你们。它们跟着你们，不知道要去哪，但确信这都在计划中。
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	接下来{0}场战斗，每位英雄的第一下都由一只羊来挨。
@@ -7630,12 +7603,11 @@ C'est doux, un mouton. Deux cents, moins.	一只羊很软。两百只就不软�
 Le plus tondu	被剃得最光
 Une erreur, une touffe.	一次失误，一撮毛。
 {0} erreurs.	{0}次失误。
-Une fois, le faux était vrai.	有一次，假的其实是真的。
-{0} fois, le faux était vrai.	有{0}次，假的其实是真的。
-Montré du sabot	被蹄子指着
-M avait dit : n'importe lequel.	M说过：随便哪个都行。
-C'est un faux !	这是假的！
-UN FAUX !	假的！
+Quelqu'un a tiré la corde	有谁拉了绳子
+Une fois	一次
+2 fois	2次
+C'est l'un de vous. M ne dira pas qui.	是你们当中的一位。M不会说是谁。
+C'est un W !	是W！
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	每位英雄都有一只羊保护：第一下由它来挨。还有{0}场战斗。
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	每位英雄都有一只羊保护：第一下由它来挨。还有一场战斗。
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	每位英雄都有一只羊保护：第一下由它来挨。这是最后一次。
@@ -7648,58 +7620,37 @@ LA TEMPÊTE EST REPORTÉE	风暴改期了
 DE FAUX MOUTONS !	假羊！
 Le troupeau a un doute. C'est bien la première fois.	羊群起了疑心。这可是头一回。
 LEVEZ LA PATTE !	举起蹄子！
-Ils savent pourquoi.	他们知道为什么。
-Garde le clic enfoncé.	按住左键。
+RÉVEILLEZ-VOUS !	醒醒！
 BÊLEZ !	学羊叫！
-Les antennes vous entendent.	天线听得见你们。
-Clique quatre fois.	点击四次。
-NE BOUGEZ PLUS !	别动！
-C'est vous qu'on filme.	你们正在被拍。
-Ne touche plus à ta souris.	别碰鼠标。
 REGARDEZ LE CIEL !	看天空！
-Ce ne sont pas des nuages.	那些不是云。
-Monte ta souris tout en haut.	把鼠标移到最上面。
-SUIVEZ LE LAPIN BLANC !	跟着白兔走！
-Il connaît la sortie.	它知道出口在哪。
-Garde ta souris sur le lapin.	让鼠标跟住兔子。
-FAITES TREIZE !	凑满十三！
-M est la treizième lettre.	M是第十三个字母。
-Treize clics à vous tous, pas un de plus.	你们一共点十三下，一下也别多。
+SUIVEZ LE LAPIN !	跟着兔子走！
+ACHETEZ LA CASQUETTE !	买帽子！
+TOURNEZ EN ROND !	转圈跑！
+SAUTEZ !	跳起来！
 MONTREZ LE TRAÎTRE !	指出叛徒！
-N'importe lequel.	随便哪个都行。
-Clique sur quelqu'un.	随便点一个。
 FERMEZ LES YEUX !	闭上眼睛！
-Pour mieux voir.	为了看得更清楚。
-M est content.	M很满意。
+A DIT :	说：
+CLIQUE !	点击！
+NE TOUCHE À RIEN !	什么都别碰！
+M EST CONTENT !	M很满意！
+M EST DÉÇU !	M很失望！
+Il l'avait prévu.	他早就料到了。
 C'était prévu.	一切都在计划中。
 Tout se tient.	一切都说得通。
 Rien n'arrive par hasard.	没有什么是偶然的。
 M avait raison.	M是对的。
-C'était prévu aussi.	这也在计划中。
+C'ÉTAIT W !	那是W！
+Et vous avez obéi.	你们却照做了。
 M n'a jamais dit ça.	M从没说过这话。
 Bien imité.	仿得不错。
 Le troupeau, lui, a obéi.	羊群倒是照做了。
 La tondeuse passe.	推子来了。
 BÊÊÊ !	咩！
-M A DIT :	M说：
-L'ŒIL EST TOUJOURS EN HAUT	眼睛永远在上面
-VRAI : OBÉIS !	真的：照做！
-FAUX : SURTOUT PAS !	假的：千万别做！
-C'ÉTAIT UN FAUX !	那是假的！
-C'ÉTAIT BIEN M !	真的是M！
-{0} coups de sabot.	蹄子敲了{0}下。
-{0} coup de sabot.	蹄子敲了{0}下。
-Et quelqu'un le savait.	而且有谁早就知道。
-M est déçu. Il l'avait prévu.	M很失望。他早就料到了。
 TONDU !	剃光了！
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	只有你能看到署名。想跟他们说什么都行。
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	只有你能看到署名。告诉他们！
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	你也看得见。装作没事。
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	你们当中有一位能看到署名。仔细听！
-TU OBÉIS	你在服从
-TU BOUGES	你动了
-TOI : {0}	你：{0}
+TROP LENT !	太慢了！
+TIRE !	快拉！
 LA TEMPÊTE ARRIVE !	风暴将至！
+C'ÉTAIT LA TEMPÊTE.	刚才那就是风暴。
 C'ÉTAIT PRÉVU !	计划之中！
 W !	W！
 Les moutons de M	M的羊
@@ -7842,7 +7793,7 @@ Un jour, toutes les cartes seront des chats.	总有一天，所有卡牌都会�
 Un chat retombe toujours sur ses pattes.	猫总是四脚着地。
 Caresse une carte, elle ronronne.	摸一摸卡牌，它会打呼噜。
 M a dit : bêlez ! Toute la table obéit.	M说：学羊叫！全桌照做。
-Certains ordres sont faux : un seul le voit.	有些命令是假的，只有一名玩家看得出来。
+Mais si c'est W, ne touche à rien.	如果是W，什么都别碰。
 Un mouton prend ensuite un coup pour toi.	之后，会有一只羊替你挨一下。
 À la fin d'un combat, une chose à la fois.	战斗结束时，一次只出现一件事。
 Les pages à lire ne se cachent plus.	要读的页面不再互相遮挡。

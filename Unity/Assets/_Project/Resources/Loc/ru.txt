@@ -6287,11 +6287,11 @@ Six heures. Une intrusion cette nuit.	Шесть часов. За ночь: од
 La Planche Ouija	Доска Уиджа
 La Statue	Статуя
 La Garde de Nuit	Ночная смена
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Дух загадал французское слово из шести букв. Каждый знает его часть: назовите её. После третьей ошибки он уходит.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Два каменных ангела, по одному в коридоре. Они идут, как только никто не смотрит. Глаза устают: сменяйте друг друга.
+Écrivez le mot de l'esprit, lettre après lettre.	Напишите слово духа, по-французски, буква за буквой.
+Ne quittez jamais les deux statues des yeux.	Никогда не спускайте глаз с двух статуй.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Три маскота хотят войти. У каждого только одна камера: говорите, что видите. Закрытая дверь сажает батарею.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Тяни указатель к верной букве. Нажми на букву, чтобы подсказать её другим.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Удерживай кнопку, чтобы открыть глаза. Мышь выбирает коридор. Правая кнопка: предупредить других.
+Tire la goutte vers la bonne lettre, avec les autres.	Тяни указатель к верной букве вместе с остальными.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Удерживай кнопку, чтобы открыть глаза, слева или справа.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Нажми на дверь, чтобы закрыть её, на маскота, чтобы ослепить его. Правая кнопка: крикнуть, где он.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Ты знаешь всё слово. Тяни чуть вбок: никто не почувствует, чей палец жульничает.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Скажи, что смотришь, и держи глаза закрытыми. Твоих никто не видит.
@@ -6381,6 +6381,7 @@ PORTE GAUCHE !	ЛЕВАЯ ДВЕРЬ!
 PORTE DROITE !	ПРАВАЯ ДВЕРЬ!
 TA SOURIS	ТВОЯ МЫШЬ
 SI VOUS RÉUSSISSEZ	ЕСЛИ СПРАВИТЕСЬ
+Sans micro : clic droit pour crier.	Нет микрофона: кричи правой кнопкой.
 On attend les autres…	Ждём остальных…
 <size=70%>EST PRÊT</size>	<size=70%>ГОТОВ</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>ЧИТАЕТ ПРАВИЛА</size>
@@ -6401,8 +6402,8 @@ Personne n'est entré cette nuit.	Этой ночью никто не вошёл
 La garde s'arrête là.	Смена окончена.
 Une mascotte est entrée cette nuit.	Этой ночью вошёл один маскот.
 Deux mascottes sont entrées cette nuit.	Этой ночью вошли два маскота.
-C'est ta lettre : clique-la pour la souffler.	Это твоя буква: нажми на неё, чтобы подсказать.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Эту букву знает кто-то другой. Слушай.
+C'est ta lettre : dis-la, ou clique-la.	Это твоя буква: назови её или нажми на неё.
+Un ami connaît cette lettre : écoute-le.	Эту букву знает друг: послушай его.
 COULOIR\nDE GAUCHE	ЛЕВЫЙ\nКОРИДОР
 COULOIR\nDE DROITE	ПРАВЫЙ\nКОРИДОР
 Tes yeux piquent trop. Laisse-les se reposer.	Глаза слишком щиплет. Дай им отдохнуть.
@@ -6690,16 +6691,17 @@ Ces effets se règlent ou se coupent.	Эти эффекты можно наст�
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	Проклятая кассета
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Смотрите запись внимательно: голос будет вас расспрашивать. Плёнки у вас не совсем одинаковые. Считается самый частый ответ.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Нажми на свой ответ: его увидит весь стол, и его можно менять.
+Regardez bien la bande, puis répondez aux questions.	Внимательно посмотрите запись, а потом ответьте на вопросы.
+Clique la réponse : la plus choisie compte.	Нажми на ответ: считается самый частый.
+Vos bandes n'étaient pas toutes pareilles.	Плёнки у вас были не совсем одинаковые.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Твоя плёнка всегда настоящая. Расскажи им другое кино.
 L'Effet Mandela	Эффект Манделы
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Хорошо запомните эту гостиную. Свет гаснет трижды: каждый раз меняется один предмет. У кого-то из вас будет ложное воспоминание.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Нажми на изменившийся предмет: самый частый выбор и есть ответ стола.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Запомните эту гостиную, а потом найдите предмет, который изменился.
+Clique l'objet qui a changé : le plus choisi compte.	Нажми на изменившийся предмет: считается самый частый выбор.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Я назову тебе настоящий предмет. А ты защищай чужое ложное воспоминание.
 Zone 51	Зона 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Бегите к ангару. Застанет свет на бегу — отступаете назад. Бинокль только у одного, и он видит охранника: ему и кричать.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Удерживай кнопку, чтобы бежать. Отпусти, чтобы спрятаться. Правая кнопка: крикнуть «Стой!».
+Courez au hangar, mais jamais dans la lumière.	Бегите к ангару, но только не на свету.
+Garde le clic pour courir, lâche-le pour te cacher.	Удерживай кнопку, чтобы бежать, отпусти, чтобы спрятаться.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Когда бинокль у тебя, молчи. И кричи «Стой!», когда ничего нет.
 {0} cartes améliorées chacun.	Каждому по {0} [улучшенной карте|улучшенные карты|улучшенных карт].
 {0} pièces par joueur arrivé, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
@@ -6773,7 +6775,6 @@ Combien ?	Сколько?
 DRING !	ДЗЫНЬ!
 Ta bande est brouillée. Les autres ont vu l'image.	У тебя на плёнке помехи. Другие видели картинку.
 Ta bande saute : tu as peut-être mal vu.	Твоя плёнка дёргается: возможно, тебе показалось.
-Clique ta réponse. La plus montrée compte.	Нажми на свой ответ. Считается самый частый.
 C'était bien cette image.	Да, это была именно эта картинка.
 Le téléphone sonne…	Звонит телефон…
 JUSTE !	ВЕРНО!
@@ -7272,29 +7273,15 @@ La Porte des Étables : des signes à décrire.	Звериные врата: о�
 Le Machin : l'un de vous est une copie.	Нечто этакое: один из вас копия.
 Quatre mini-jeux de plus, à toute la table.	Ещё четыре мини-игры для всего стола.
 Seau	Ведро: игра на выживание
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Над каждым висит ведро с клеем и перьями. Ты видишь только свой замок, а ключ от него в чужой ванне. Кричите свою форму, ройтесь и бросайте друг другу ключи, пока не поздно.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Удерживай кнопку на предмете, чтобы взять его. Ключи отпускай на игрока, а всё остальное мимо ванны. Правая кнопка: крикнуть свою форму; на ключе: крикнуть, что он у тебя.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Ты видишь все замки. Прячь чужие ключи под утками. Но после неверного ключа настоящую форму увидят все.
+Trouvez les clés avant que les seaux se renversent.	Найдите ключи, пока вёдра не опрокинулись.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Нажми на предмет, чтобы выбросить его, на ключ, чтобы освободить друга.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Придержи их ключи: нажимай на всё, кроме них. Но в конце все увидят, в каких ваннах они лежали.
 La meilleure carte de chacun commence en main.	Лучшая карта каждого начинает бой в руке.
-LE CŒUR	СЕРДЦЕ
-LA FRAISE	КЛУБНИКА
-LA LUNE	ЛУНА
-LE CROISSANT	КРУАССАН
-L'ÉTOILE	ЗВЕЗДА
-L'ÉTOILE DE MER	МОРСКАЯ ЗВЕЗДА
 LE POISSON	РЫБА
-LE BONBON	КОНФЕТА
-L'OS	КОСТЬ
-LE NŒUD PAPILLON	БАБОЧКА
-LE GANT	ПЕРЧАТКА
-LE CACTUS	КАКТУС
-IL ME FAUT {0} !	МОЙ ЗАМОК: {0}!
-J'AI {0} !	У МЕНЯ {0}!
-L'ÉTOILE !	ЗВЕЗДА!
 TOI	ТЫ
 LIBRE !	СВОБОДА!
--3 S	-3 С
-TA PATTE COLLE !	ЛАПА ПРИЛИПЛА!
+ÉTAIT CHEZ	БЫЛ У
+AÏE !	АЙ!
 LIBRES	СВОБОДА
 À MOITIÉ LIBRES	СВОБОДА НАПОЛОВИНУ
 DES PLUMES PARTOUT	ПЕРЬЯ ПОВСЮДУ
@@ -7316,10 +7303,12 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Вё
 Les seaux	Вёдра
 Des plumes partout. De loin, on dirait des anges.	Повсюду перья. Издалека вы похожи на ангелов.
 La colle s'arrache d'un coup.	Клей отдирается одним рывком.
+La clé de {0} dormait chez {1}.	Ключ для {0} спал в ванне у {1}.
+La clé de {0} dormait chez {1} et chez {2}.	Ключ для {0} спал в ваннах у {1} и у {2}.
 Le Passager en Trop	Лишний пассажир
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Из яйца на завтрак вылезла тварь, которая прыгает в лицо. У зелёного экрана один игрок видит её и предупреждает остальных. Загоните кота Салема в угол и все вместе вернитесь с ним в челнок.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Нажми на место на корабле, и ты туда пойдёшь. Пройди по Салему, чтобы взять его, и по другу, чтобы отлепить от него тварь. Правая кнопка: показать место всему столу.
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	Ты всегда видишь тварь. Она никогда тебя не трогает и идёт туда, где ты кричишь.
+Attrapez Salem le chat et ramenez-le à la navette.	Поймайте кота Салема и отнесите его в челнок.
+Clique où tu veux aller.	Нажми туда, куда хочешь пойти.
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	Тебя тварь никогда не обнимет. Делай вид, что бежишь, и дай Салему ускользнуть.
 Une carte de chacun ne quitte plus sa main.	Одна карта каждого больше не уходит из руки.
 Aucun câlin	Ни одного объятия
 {0} câlins	{0} [объятие|объятия|объятий]
@@ -7329,46 +7318,34 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	С
 Il ne dit pas merci. Il ronronne.	Он не говорит спасибо. Он мурлычет.
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}: «{1}» будет оставаться в руке от хода к ходу.
 Veilleuse : reste en main d'un tour à l'autre.	Ночник: остаётся в руке от хода к ходу.
-{0} rentre à pied. Dans l'espace, c'est long.	{0} идёт домой пешком. В космосе это долго.
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Салем спасён, но на борту не все. Он платит за такси до дома: каждому {0} [монета|монеты|монет].
+{0} l'a porté jusqu'à la navette. Salem ronronne.	До челнока его донёс игрок: {0}. Салем мурлычет.
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	Челнок улетает без Салема. На борту была касса: каждому {0} [монета|монеты|монет].
 Resté là-haut	Остался наверху
 Il vous regarde partir. Il s'en souviendra.	Он смотрит, как вы улетаете. Он это запомнит.
 La chose	Тварь
 Au visage, et sans demander.	Прямо в лицо и без спроса.
-C'est pour le taxi.	Это на такси.
 La caisse de bord.	Бортовая касса.
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	Челнок улетает без вас. Тварь очень ласковая: каждый теряет {0} ОЗ.
 Demain, pas d'œuf au petit déjeuner.	Завтра никаких яиц на завтрак.
-BLOQUE ICI !	ПЕРЕКРОЙ ТУТ!
-SALEM EST LÀ !	САЛЕМ ЗДЕСЬ!
 DÉCOLLAGE	ВЗЛЁТ
-PRESQUE TOUS À BORD	ПОЧТИ ВСЕ НА БОРТУ
+SALEM RESTE LÀ-HAUT	САЛЕМ ОСТАЁТСЯ ТАМ
 LA NAVETTE EST PARTIE	ЧЕЛНОК УЛЕТЕЛ
 Salem est à bord. Il a déjà pris votre place.	Салем на борту. Он уже занял ваше место.
-Il en manque toujours un. C'est souvent Salem.	Кого-то всегда не хватает. Чаще всего Салема.
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	Вы держали его на руках. Ему это не понравилось.
 Dans l'espace, personne ne vous entend miauler.	В космосе никто не услышит, как вы мяукаете.
 CÂLIN !	ОБНИМАШКИ!
 IL A FILÉ !	УДРАЛ!
 ATTRAPÉ !	ПОЙМАН!
 SALEM EST À BORD !	САЛЕМ НА БОРТУ!
 Tu ne vois plus rien. Un ami doit te toucher.	Ты ничего не видишь. Друг должен тебя коснуться.
-Tu es à bord. On attend les autres.	Ты на борту. Ждём остальных.
-Salem est à bord : rentre à la navette !	Салем на борту: беги в челнок!
 Tu tiens Salem : à la navette, vite !	Салем у тебя: скорее в челнок!
-Reste là : sans toi, personne ne voit la chose.	Стой здесь: без тебя тварь никто не видит.
-Salem fuit : il faut boucher toutes ses issues.	Салем убегает: перекройте ему все выходы.
-DÉPART : {0}	ОТЛЁТ: {0}
+Un ami tient Salem : attire la chose ailleurs !	Салем у друга: отвлеки тварь на себя!
+Salem file ? Arrivez des deux côtés à la fois !	Салем убегает? Заходите сразу с двух сторон!
 Le Casse-Tête	Головоломка
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Дверь с ловушкой подмигивает тебе: крикни, какая. Каждый видит свою: та, о которой никто не сказал, и есть верная. Пройдите четыре комнаты и не верьте дверям, которые врут.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Нажми на дверь, чтобы подойти к ней. Возьми свой ботинок и отпусти его на двери: ловушка сразу себя покажет. Правая кнопка на двери: крикнуть, что там ловушка.
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Ты знаешь верную дверь. Поставь на неё свой крест: все решат, что дверь тебе соврала.
+Trouvez ensemble la seule porte qui n'est pas piégée.	Найдите вместе единственную дверь без ловушки.
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	На тебя смотрит дверь? Это ловушка: нажми на неё. Потом нажми на дверь без креста: это выход.
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	Ты знаешь верную дверь. Поставь на неё свой крест: потом скажешь, что показалось.
 Le plan des alentours, et {0} pièces chacun.	План окрестностей и по {0} [монете|монеты|монет] каждому.
-PIÈGE EN FACE !	ЛОВУШКА ПРЯМО!
-PIÈGE AU PLAFOND !	ЛОВУШКА НА ПОТОЛКЕ!
-PIÈGE À DROITE !	ЛОВУШКА СПРАВА!
-PIÈGE AU SOL !	ЛОВУШКА НА ПОЛУ!
-PIÈGE À GAUCHE !	ЛОВУШКА СЛЕВА!
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Вы выбираетесь из коробки, а план был напечатан снизу. Каждый находит ещё {0} [монету|монеты|монет].
 {0} cases autour de vous se retournent pour toute la table.	Для всего стола вокруг вас открывается клеток: {0}.
 Une case autour de vous se retourne pour toute la table.	Для всего стола рядом с вами открывается одна клетка.
@@ -7389,18 +7366,15 @@ Elle se lasse et vous recrache.	Ей надоело, и она вас выплю
 Elles sont un peu carrées.	Они слегка квадратные.
 Quelqu'un la remélange.	Кто-то снова её перемешивает.
 Et une botte dans la figure.	И ботинок в лицо.
-Rien n'a bougé : c'est la bonne porte !	Ничего не шевельнулось: это верная дверь!
 La porte dorée est la bonne. Dis le contraire !	Золотая дверь верная. Говори наоборот!
-Une porte te fait de l'œil. Crie-la aux autres !	Дверь тебе подмигивает. Крикни остальным!
-Écoute bien : quelle porte personne ne nomme ?	Слушай внимательно: какую дверь никто не назвал?
+Une porte te regarde ? C'est un piège : clique-la !	На тебя смотрит дверь? Это ловушка: нажми на неё!
+Ta croix est posée. Tu peux encore la déplacer.	Крест поставлен. Его ещё можно передвинуть.
+Par où sortir ? Clique la porte sans croix !	Где выход? Нажми на дверь без креста!
 Tu as choisi. Tu peux encore changer.	Выбор сделан. Его ещё можно изменить.
 ÇA S'OUVRE : {0}	ОТКРЫТИЕ: {0}
-TA BOTTE	ТВОЙ БОТИНОК
-PLUS DE BOTTE	БОТИНКА НЕТ
+VITE : {0}	СКОРЕЕ: {0}
 ON PASSE !	ПРОШЛИ!
 REMÉLANGÉS !	ПЕРЕМЕШАНЫ!
-PIÈGE !	ЛОВУШКА!
-RIEN NE BOUGE !	ВСЁ ТИХО!
 VOUS ÊTES SORTIS	ВЫ ВЫБРАЛИСЬ
 PRESQUE DEHORS	ПОЧТИ СНАРУЖИ
 ON VOUS REMÉLANGE	ВАС СНОВА МЕШАЮТ
@@ -7408,8 +7382,8 @@ Dehors, quelqu'un vous tient dans sa main.	Снаружи кто-то держи
 On vous a tournés du mauvais côté.	Вас повернули не в ту сторону.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Кто-то играет с вами, и у него плохо получается.
 Au Coin du Bois	В лесном углу
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Снимайте Учительницу: её видит только тот, у кого камера. Хрусть! Она у кого-то за спиной: крикни имя, и он обернётся. Её нигде нет? Значит, она за спиной у тебя.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Двигай мышью, чтобы держать Учительницу в кадре. Нажми на друга, чтобы бросить ему камеру; без камеры нажми, чтобы обернуться. Правая кнопка на друге: крикнуть, что она у него за спиной.
+Filmez la Maîtresse : seule la caméra la voit.	Снимайте Учительницу: её видит только камера.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	Камера у тебя? Держи Учительницу в кадре. Кричат твоё имя? Она у тебя за спиной: жми!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Ты видишь её всегда. Снимай мимо или крикни не то имя. В углу тебя никто не заподозрит.
 DERRIÈRE TOI !	СЗАДИ!
 La Maîtresse	Учительница
@@ -7434,20 +7408,19 @@ PERSONNE	НИКОГО
 C'est elle qui a eu peur.	Испугалась она, а не ты.
 Juste un champignon. La tête te tourne.	Просто гриб. Голова кружится.
 Je ne filmerai plus la Maîtresse.	Я больше не буду снимать.
-Clique pour écrire plus vite !	Нажимай, чтобы писать быстрее!
 TON DOS	ТВОЯ СПИНА
 REC	REC
 FIN DE BANDE	КОНЕЦ ПЛЁНКИ
 {0} s sur {1}	{0} с из {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	Она у тебя за спиной! Бросай камеру и обернись!
-Elle ne filme plus que ton nez : lance-la à un ami !	Камера снимает только твой нос: бросай её другу!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Найди её. Если её нигде нет, она у тебя за спиной!
-Elle est derrière quelqu'un : clic droit, vite !	Она у кого-то за спиной: правая кнопка, быстрее!
+Elle n'est nulle part ? Elle est derrière toi : clique !	Её нигде нет? Она у тебя за спиной: жми!
+À TOI DE FILMER !	ТВОЯ ОЧЕРЕДЬ СНИМАТЬ!
+Suis-la avec ta souris !	Следи за ней мышью!
+Crie « {0} » : elle est dans son dos !	Крикни «{0}»: она сзади!
 Garde-la dans le cadre.	Держи её в кадре.
 Tu as le tournis : tu ne peux plus te retourner.	Голова кружится: обернуться пока нельзя.
-{0} filme son nez.	{0} снимает свой нос.
-{0} l'a dans le cadre. Écoute !	{0} держит её в кадре. Слушай!
-{0} ne la voit pas…	{0} её не видит…
+Attrape ! C'est à toi de filmer.	Лови! Твоя очередь снимать.
+{0} filme. On crie ton nom ? Clique !	Снимает {0}. Кричат твоё имя? Жми!
+La caméra passe au joueur suivant.	Камера переходит к следующему игроку.
 C'EST DANS LA BOÎTE	СТОП, СНЯТО!
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Она увидела себя на плёнке. И сама встала в угол.
 PLUS DE BANDE	ПЛЁНКА КОНЧИЛАСЬ
@@ -7616,8 +7589,8 @@ Les cris	Крики
 {0} mauvais conseils	Дурных советов: {0}
 Le perroquet n'y est pour rien.	Попугай тут ни при чём.
 Midsommeil	Сонцестояние
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Прыгай, когда проносится гирлянда: на третьем падении ты засыпаешь. Дёрни чужую ленту: её хозяин подпрыгнет поневоле, вовремя или нет. Кто устоит последним, наденет корону.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Нажми, чтобы прыгнуть. Правая кнопка на танцоре: дёрнуть его ленту, даже если ты спишь.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Прыгайте, когда проносится гирлянда: кто устоит последним, наденет корону.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Нажми, чтобы прыгнуть. Правая кнопка на танцоре: он подпрыгнет поневоле.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Ты можешь дёргать ленты вдвое чаще. Роняй того, кому корона нужнее всего.
 La couronne : +{0} PV max et un soin complet.	Корона: +{0} макс. ОЗ и полное лечение.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} оказывается в костюме медведя, за {1} [монету|монеты|монет]. Все молчат.
@@ -7640,9 +7613,9 @@ LE SERPENT S'ENDORT	ЗМЕЯ ЗАСЫПАЕТ
 LE RAT (TOI)	КРЫСА (ТЫ)
 LE SERPENT (TOI)	ЗМЕЯ (ТЫ)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	М отдаёт приказы своим овцам: выполняй их, пока не вышло время. Приказ с подписью W поддельный: ни в коем случае не выполняй его. Подпись видит только один из вас, каждый раз другой: слушайте его.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	Огромный экран говорит, что делать мышью. Правая кнопка: крикнуть «Это подделка!».
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	М — это я. Ты видишь все подписи: кричи о подделке, когда подпись настоящая, и молчи, когда она поддельная.
+Obéis à M, jamais à W.	Слушай М, а не W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Жми, когда на вывеске М. Когда W — ничего не трогай.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	М — это я. Жми на верёвку, когда захочешь: вывеска перевернётся. Три раза, не больше.
 Pendant {0} combats, un mouton prend ton premier coup.	{0} [бой|боя|боёв] подряд первый удар по тебе принимает овца.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	Стадо выбрало вас. Оно идёт за вами, не зная куда, и уверено, что так и задумано.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	{0} [бой|боя|боёв] подряд овца принимает первый удар за каждого.
@@ -7662,12 +7635,11 @@ C'est doux, un mouton. Deux cents, moins.	Одна овца мягкая. Две
 Le plus tondu	Меньше всего шерсти
 Une erreur, une touffe.	Одна ошибка, один клок.
 {0} erreurs.	{0} [ошибка|ошибки|ошибок].
-Une fois, le faux était vrai.	Один раз подделка была настоящей.
-{0} fois, le faux était vrai.	{0} [раз|раза|раз] подделка была настоящей.
-Montré du sabot	Все копыта указали сюда
-M avait dit : n'importe lequel.	М сказал: на любого.
-C'est un faux !	Это подделка!
-UN FAUX !	ПОДДЕЛКА!
+Quelqu'un a tiré la corde	Кто-то дёрнул за верёвку
+Une fois	Один раз
+2 fois	2 [раз|раза|раз]
+C'est l'un de vous. M ne dira pas qui.	Это кто-то из вас. М не скажет кто.
+C'est un W !	Это W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Каждого героя защищает овца: первый удар примет она. Ещё {0} [бой|боя|боёв].
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Каждого героя защищает овца: первый удар примет она. Ещё один бой.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Каждого героя защищает овца: первый удар примет она. Это в последний раз.
@@ -7680,58 +7652,37 @@ LA TEMPÊTE EST REPORTÉE	БУРЯ ПЕРЕНОСИТСЯ
 DE FAUX MOUTONS !	ПОДДЕЛЬНЫЕ ОВЦЫ!
 Le troupeau a un doute. C'est bien la première fois.	Стадо засомневалось. Впервые в жизни.
 LEVEZ LA PATTE !	ПОДНИМИТЕ КОПЫТО!
-Ils savent pourquoi.	Они знают зачем.
-Garde le clic enfoncé.	Удерживай кнопку мыши.
+RÉVEILLEZ-VOUS !	ПРОСНИТЕСЬ!
 BÊLEZ !	БЛЕЙТЕ!
-Les antennes vous entendent.	Антенны вас слышат.
-Clique quatre fois.	Кликни четыре раза.
-NE BOUGEZ PLUS !	НЕ ДВИГАЙТЕСЬ!
-C'est vous qu'on filme.	Вас снимают.
-Ne touche plus à ta souris.	Не трогай мышь.
 REGARDEZ LE CIEL !	СМОТРИТЕ НА НЕБО!
-Ce ne sont pas des nuages.	Это не облака.
-Monte ta souris tout en haut.	Подними мышь на самый верх.
-SUIVEZ LE LAPIN BLANC !	ЗА БЕЛЫМ КРОЛИКОМ!
-Il connaît la sortie.	Он знает выход.
-Garde ta souris sur le lapin.	Держи мышь на кролике.
-FAITES TREIZE !	НАБЕРИТЕ ТРИНАДЦАТЬ!
-M est la treizième lettre.	М — тринадцатая буква, если не считать Ё.
-Treize clics à vous tous, pas un de plus.	Тринадцать кликов на всех, ни одним больше.
+SUIVEZ LE LAPIN !	ЗА КРОЛИКОМ!
+ACHETEZ LA CASQUETTE !	КУПИТЕ КЕПКУ!
+TOURNEZ EN ROND !	БЕГАЙТЕ КРУГАМИ!
+SAUTEZ !	ПРЫГАЙТЕ!
 MONTREZ LE TRAÎTRE !	УКАЖИТЕ НА ПРЕДАТЕЛЯ!
-N'importe lequel.	На любого.
-Clique sur quelqu'un.	Кликни на кого-нибудь.
 FERMEZ LES YEUX !	ЗАКРОЙТЕ ГЛАЗА!
-Pour mieux voir.	Чтобы лучше видеть.
-M est content.	М доволен.
+A DIT :	ГОВОРИТ:
+CLIQUE !	ЖМИ!
+NE TOUCHE À RIEN !	НИЧЕГО НЕ ТРОГАЙ!
+M EST CONTENT !	М ДОВОЛЕН!
+M EST DÉÇU !	М РАЗОЧАРОВАН!
+Il l'avait prévu.	Он это предвидел.
 C'était prévu.	Так и было задумано.
 Tout se tient.	Всё сходится.
 Rien n'arrive par hasard.	Случайностей не бывает.
 M avait raison.	М был прав.
-C'était prévu aussi.	И это было задумано.
+C'ÉTAIT W !	ЭТО БЫЛ W!
+Et vous avez obéi.	А вы послушались.
 M n'a jamais dit ça.	М такого не говорил.
 Bien imité.	Чисто сработано.
 Le troupeau, lui, a obéi.	А стадо послушалось.
 La tondeuse passe.	Пора стричь.
 BÊÊÊ !	БЕЕЕ!
-M A DIT :	М ГОВОРИТ:
-L'ŒIL EST TOUJOURS EN HAUT	ГЛАЗ ВСЕГДА СВЕРХУ
-VRAI : OBÉIS !	ПОДЛИННАЯ: СЛУШАЙСЯ!
-FAUX : SURTOUT PAS !	ПОДДЕЛКА: НИ ЗА ЧТО!
-C'ÉTAIT UN FAUX !	ЭТО ПОДДЕЛКА!
-C'ÉTAIT BIEN M !	ЭТО И ПРАВДА М!
-{0} coups de sabot.	{0} [удар|удара|ударов] копытом.
-{0} coup de sabot.	{0} [удар|удара|ударов] копытом.
-Et quelqu'un le savait.	И кто-то это знал.
-M est déçu. Il l'avait prévu.	М разочарован. Он это предвидел.
 TONDU !	НАЛЫСО!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	ПОДПИСЬ ВИДИШЬ ТОЛЬКО ТЫ. СКАЖИ ИМ ЧТО УГОДНО.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	ПОДПИСЬ ВИДИШЬ ТОЛЬКО ТЫ. СКАЖИ ИМ!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	ТЫ ТОЖЕ ЕЁ ВИДИШЬ. НЕ ПОДАВАЙ ВИДА.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	ОДИН ИЗ ВАС ВИДИТ ПОДПИСЬ. СЛУШАЙТЕ!
-TU OBÉIS	СЛУШАЕШЬСЯ
-TU BOUGES	ДВИГАЕШЬСЯ
-TOI : {0}	ТЫ: {0}
+TROP LENT !	СЛИШКОМ МЕДЛЕННО!
+TIRE !	ДЁРНИ!
 LA TEMPÊTE ARRIVE !	БУРЯ ГРЯДЁТ!
+C'ÉTAIT LA TEMPÊTE.	ЭТО БЫЛА БУРЯ.
 C'ÉTAIT PRÉVU !	ТАК И ЗАДУМАНО!
 W !	W!
 Les moutons de M	Овцы М
@@ -7878,7 +7829,7 @@ Un jour, toutes les cartes seront des chats.	Однажды все карты с
 Un chat retombe toujours sur ses pattes.	Кот всегда приземляется на лапы.
 Caresse une carte, elle ronronne.	Погладь карту, и она замурчит.
 M a dit : bêlez ! Toute la table obéit.	М говорит: блейте! Весь стол слушается.
-Certains ordres sont faux : un seul le voit.	Есть поддельные приказы, и видит это лишь один.
+Mais si c'est W, ne touche à rien.	А если это W, ничего не трогай.
 Un mouton prend ensuite un coup pour toi.	А потом овца примет удар за тебя.
 À la fin d'un combat, une chose à la fois.	В конце боя всё по очереди.
 Les pages à lire ne se cachent plus.	Страницы больше не закрывают друг друга.

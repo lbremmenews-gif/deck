@@ -6263,11 +6263,11 @@ Six heures. Une intrusion cette nuit.	Las seis. Una intrusión esta noche.
 La Planche Ouija	La Tabla Ouija
 La Statue	La Estatua
 La Garde de Nuit	La Guardia Nocturna
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Un espíritu piensa en una palabra francesa de seis letras. Cada uno conoce una parte: decidla. Al tercer error, se va.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Dos ángeles de piedra, uno por pasillo. Avanzan en cuanto nadie los mira. Vuestros ojos se cansan: turnaos.
+Écrivez le mot de l'esprit, lettre après lettre.	Escribid la palabra del espíritu, en francés, letra a letra.
+Ne quittez jamais les deux statues des yeux.	No perdáis nunca de vista las dos estatuas.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Tres mascotas quieren entrar. Cada uno tiene una sola cámara: decid lo que veis. Cerrar una puerta gasta la batería.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Lleva el puntero a la letra correcta. Haz clic en una letra para soplársela a los demás.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Mantén el clic para abrir los ojos. Tu ratón elige el pasillo. Clic derecho: avisar a los demás.
+Tire la goutte vers la bonne lettre, avec les autres.	Lleva el puntero hacia la letra correcta, junto con los demás.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Mantén el clic para abrir los ojos, a la izquierda o a la derecha.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Haz clic en una puerta para cerrarla, en una mascota para deslumbrarla. Clic derecho: gritar dónde está.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Tú conoces toda la palabra. Tira suavemente hacia otro lado: nadie nota qué dedo hace trampa.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Di que estás mirando y ten los ojos cerrados. Nadie ve los tuyos.
@@ -6357,6 +6357,7 @@ PORTE GAUCHE !	¡PUERTA IZQUIERDA!
 PORTE DROITE !	¡PUERTA DERECHA!
 TA SOURIS	TU RATÓN
 SI VOUS RÉUSSISSEZ	SI LO LOGRÁIS
+Sans micro : clic droit pour crier.	Sin micro: clic derecho para gritar.
 On attend les autres…	Esperando a los demás…
 <size=70%>EST PRÊT</size>	<size=70%>PREPARADO</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>LEYENDO LAS REGLAS</size>
@@ -6377,8 +6378,8 @@ Personne n'est entré cette nuit.	Nadie entró esta noche.
 La garde s'arrête là.	La guardia termina aquí.
 Une mascotte est entrée cette nuit.	Una mascota entró esta noche.
 Deux mascottes sont entrées cette nuit.	Dos mascotas entraron esta noche.
-C'est ta lettre : clique-la pour la souffler.	Es tu letra: haz clic en ella para soplarla.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Otra persona conoce esta letra. Escucha.
+C'est ta lettre : dis-la, ou clique-la.	Es tu letra: dila o haz clic en ella.
+Un ami connaît cette lettre : écoute-le.	Un amigo conoce esta letra: escúchalo.
 COULOIR\nDE GAUCHE	PASILLO\nIZQUIERDO
 COULOIR\nDE DROITE	PASILLO\nDERECHO
 Tes yeux piquent trop. Laisse-les se reposer.	Te pican demasiado los ojos. Déjalos descansar.
@@ -6666,16 +6667,17 @@ Ces effets se règlent ou se coupent.	Estos efectos se ajustan o se quitan.
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	La Cinta Maldita
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Mirad bien la cinta: una voz os interrogará. Vuestras cintas no son todas iguales. Cuenta la respuesta más señalada.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Haz clic en tu respuesta: toda la mesa la ve, y puedes cambiarla.
+Regardez bien la bande, puis répondez aux questions.	Mirad bien la cinta y luego responded a las preguntas.
+Clique la réponse : la plus choisie compte.	Haz clic en la respuesta: cuenta la más elegida.
+Vos bandes n'étaient pas toutes pareilles.	Vuestras cintas no eran todas iguales.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Tu cinta es siempre la verdadera. Cuéntales otra película.
 L'Effet Mandela	El Efecto Mandela
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorizad bien este salón. La luz se apaga tres veces: cada vez cambia un objeto. Uno de vosotros tendrá un falso recuerdo.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Haz clic en el objeto que ha cambiado: el más señalado es la respuesta de la mesa.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Memorizad este salón y luego encontrad el objeto que ha cambiado.
+Clique l'objet qui a changé : le plus choisi compte.	Haz clic en el objeto que ha cambiado: cuenta el más elegido.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Te diré el objeto verdadero. Defiende mejor el falso recuerdo de otra persona.
 Zone 51	Área 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Corred hasta el hangar. Si la luz os pilla corriendo, retrocedéis. Solo uno tiene los prismáticos y ve moverse al guardia: le toca gritar.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Mantén el clic para correr. Suéltalo para esconderte. Clic derecho: gritar «¡Alto!».
+Courez au hangar, mais jamais dans la lumière.	Corred hasta el hangar, pero nunca bajo la luz.
+Garde le clic pour courir, lâche-le pour te cacher.	Mantén el clic para correr, suéltalo para esconderte.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Cuando tengas los prismáticos, calla. Y grita «¡Alto!» cuando no pase nada.
 {0} cartes améliorées chacun.	{0} cartas mejoradas cada uno.
 {0} pièces par joueur arrivé, et un coffre.	{0} monedas por cada jugador que llegue, y un cofre.
@@ -6749,7 +6751,6 @@ Combien ?	¿Cuántos?
 DRING !	¡RIIING!
 Ta bande est brouillée. Les autres ont vu l'image.	Tu cinta está borrosa. Los demás vieron la imagen.
 Ta bande saute : tu as peut-être mal vu.	Tu cinta salta: quizá viste mal.
-Clique ta réponse. La plus montrée compte.	Haz clic en tu respuesta. Cuenta la más señalada.
 C'était bien cette image.	Sí que era esta imagen.
 Le téléphone sonne…	Suena el teléfono…
 JUSTE !	¡CORRECTO!
@@ -7248,29 +7249,15 @@ La Porte des Étables : des signes à décrire.	La Puerta de los Establos: signo
 Le Machin : l'un de vous est une copie.	La Cosita: uno de vosotros es una copia.
 Quatre mini-jeux de plus, à toute la table.	Cuatro minijuegos más, para toda la mesa.
 Seau	El Juego del Cubo
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Un cubo de pegamento y plumas cuelga sobre cada uno. Solo ves tu cerradura, y su llave está en la bañera de otro. Gritad vuestra forma, rebuscad y lanzaos las llaves a tiempo.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Mantén el clic sobre un objeto para agarrarlo. Suelta las llaves sobre un jugador, y todo lo demás fuera de la bañera. Clic derecho: gritas tu forma; sobre una llave, gritas que la tienes.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Tú ves todas las cerraduras. Esconde sus llaves debajo de los patos. Pero tras una llave equivocada, la forma verdadera aparece para todos.
+Trouvez les clés avant que les seaux se renversent.	Encontrad las llaves antes de que se vuelquen los cubos.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Haz clic en un objeto para tirarlo, en una llave para liberar a un amigo.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Guárdate sus llaves: haz clic en todo menos en ellas. Pero al final se verá en qué bañeras estaban.
 La meilleure carte de chacun commence en main.	La mejor carta de cada uno empieza en la mano.
-LE CŒUR	EL CORAZÓN
-LA FRAISE	LA FRESA
-LA LUNE	LA LUNA
-LE CROISSANT	EL CRUASÁN
-L'ÉTOILE	LA ESTRELLA
-L'ÉTOILE DE MER	LA ESTRELLA DE MAR
 LE POISSON	EL PEZ
-LE BONBON	EL CARAMELO
-L'OS	EL HUESO
-LE NŒUD PAPILLON	LA PAJARITA
-LE GANT	EL GUANTE
-LE CACTUS	EL CACTUS
-IL ME FAUT {0} !	¡NECESITO {0}!
-J'AI {0} !	¡TENGO {0}!
-L'ÉTOILE !	¡LA ESTRELLA!
 TOI	TÚ
 LIBRE !	¡LIBRE!
--3 S	-3 S
-TA PATTE COLLE !	¡PATA PEGADA!
+ÉTAIT CHEZ	LA TENÍA
+AÏE !	¡AY!
 LIBRES	LIBRES
 À MOITIÉ LIBRES	MEDIO LIBRES
 DES PLUMES PARTOUT	PLUMAS POR TODAS PARTES
@@ -7292,10 +7279,12 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Los 
 Les seaux	Los cubos
 Des plumes partout. De loin, on dirait des anges.	Plumas por todas partes. De lejos parecéis ángeles.
 La colle s'arrache d'un coup.	El pegamento se arranca de un tirón.
+La clé de {0} dormait chez {1}.	La llave de {0} dormía en la bañera de {1}.
+La clé de {0} dormait chez {1} et chez {2}.	La llave de {0} dormía en las bañeras de {1} y de {2}.
 Le Passager en Trop	Un Pasajero de Más
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Del huevo del desayuno ha salido una cosa que salta a la cara. Ante la pantalla verde, un jugador la ve y avisa a los demás. Acorralad al gato Salem y volved todos a la lanzadera con él.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Haz clic en un punto de la nave y vas allí. Pasa sobre Salem para llevártelo, y sobre un amigo para despegarle la cosa. Clic derecho: muestras un punto a toda la mesa.
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	Tú siempre ves la cosa. Nunca te toca, y va adonde tú gritas.
+Attrapez Salem le chat et ramenez-le à la navette.	Atrapad al gato Salem y llevadlo a la lanzadera.
+Clique où tu veux aller.	Haz clic adonde quieras ir.
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	A ti la cosa nunca te abrazará. Finge que corres y deja escapar a Salem.
 Une carte de chacun ne quitte plus sa main.	Una carta de cada uno ya no deja su mano.
 Aucun câlin	Ningún abrazo
 {0} câlins	{0} abrazos
@@ -7305,46 +7294,34 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Sa
 Il ne dit pas merci. Il ronronne.	No da las gracias. Ronronea.
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}: «{1}» se quedará en la mano de un turno a otro.
 Veilleuse : reste en main d'un tour à l'autre.	Trasnochadora: se queda en la mano de un turno a otro.
-{0} rentre à pied. Dans l'espace, c'est long.	{0} vuelve a pie. En el espacio, eso va para largo.
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem está a salvo, pero no estáis todos a bordo. Paga el taxi de vuelta: {0} monedas para cada uno.
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0} lo ha llevado hasta la lanzadera. Salem ronronea.
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	La lanzadera se va sin Salem. Había una caja a bordo: {0} monedas para cada uno.
 Resté là-haut	Se quedó allí arriba
 Il vous regarde partir. Il s'en souviendra.	Os mira marcharos. Se acordará.
 La chose	La cosa
 Au visage, et sans demander.	En plena cara, y sin preguntar.
-C'est pour le taxi.	Es para el taxi.
 La caisse de bord.	La caja de a bordo.
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	La lanzadera se va sin vosotros. La cosa es muy cariñosa: cada uno pierde {0} PV.
 Demain, pas d'œuf au petit déjeuner.	Mañana, nada de huevos para desayunar.
-BLOQUE ICI !	¡BLOQUEA AQUÍ!
-SALEM EST LÀ !	¡SALEM ESTÁ AQUÍ!
 DÉCOLLAGE	DESPEGUE
-PRESQUE TOUS À BORD	CASI TODOS A BORDO
+SALEM RESTE LÀ-HAUT	SALEM SE QUEDA ARRIBA
 LA NAVETTE EST PARTIE	LA LANZADERA SE HA IDO
 Salem est à bord. Il a déjà pris votre place.	Salem está a bordo. Ya os ha quitado el sitio.
-Il en manque toujours un. C'est souvent Salem.	Siempre falta uno. Suele ser Salem.
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	Lo habéis tenido en brazos. No le ha gustado.
 Dans l'espace, personne ne vous entend miauler.	En el espacio, nadie os oye maullar.
 CÂLIN !	¡ABRAZO!
 IL A FILÉ !	¡SE ESCAPÓ!
 ATTRAPÉ !	¡ATRAPADO!
 SALEM EST À BORD !	¡SALEM ESTÁ A BORDO!
 Tu ne vois plus rien. Un ami doit te toucher.	Ya no ves nada. Un amigo tiene que tocarte.
-Tu es à bord. On attend les autres.	Estás a bordo. Esperamos a los demás.
-Salem est à bord : rentre à la navette !	Salem está a bordo: ¡vuelve a la lanzadera!
 Tu tiens Salem : à la navette, vite !	Tienes a Salem: ¡a la lanzadera, rápido!
-Reste là : sans toi, personne ne voit la chose.	Quédate aquí: sin ti, nadie ve la cosa.
-Salem fuit : il faut boucher toutes ses issues.	Salem huye: hay que cerrarle todas las salidas.
-DÉPART : {0}	SALIDA: {0}
+Un ami tient Salem : attire la chose ailleurs !	Un amigo tiene a Salem: ¡atrae la cosa a otra parte!
+Salem file ? Arrivez des deux côtés à la fois !	¿Salem se escapa? ¡Llegad por los dos lados a la vez!
 Le Casse-Tête	El Rompecabezas
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Una puerta con trampa te guiña el ojo: grita cuál es. Cada uno ve la suya: la que nadie nombra es la buena. Pasad cuatro salas, y cuidado con las puertas que mienten.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Haz clic en una puerta para ir a ella. Toma tu bota y suéltala sobre una puerta: si hay una trampa, se ve enseguida. Clic derecho en una puerta: gritar que tiene trampa.
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Tú conoces la puerta buena. Pon tu cruz en ella: creerán que una puerta te ha mentido.
+Trouvez ensemble la seule porte qui n'est pas piégée.	Encontrad juntos la única puerta que no tiene trampa.
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	¿Te mira una puerta? Es una trampa: haz clic en ella. Luego haz clic en la puerta sin cruz: es la salida.
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	Tú conoces la puerta buena. Pon tu cruz en ella: dirás que has visto mal.
 Le plan des alentours, et {0} pièces chacun.	El plano de los alrededores, y {0} monedas cada uno.
-PIÈGE EN FACE !	¡TRAMPA DE FRENTE!
-PIÈGE AU PLAFOND !	¡TRAMPA EN EL TECHO!
-PIÈGE À DROITE !	¡TRAMPA A LA DERECHA!
-PIÈGE AU SOL !	¡TRAMPA EN EL SUELO!
-PIÈGE À GAUCHE !	¡TRAMPA A LA IZQUIERDA!
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Salís de la caja, y el plano estaba impreso debajo. Cada uno encuentra además {0} monedas.
 {0} cases autour de vous se retournent pour toute la table.	{0} casillas a vuestro alrededor se dan la vuelta para toda la mesa.
 Une case autour de vous se retourne pour toute la table.	Una casilla a vuestro alrededor se da la vuelta para toda la mesa.
@@ -7365,18 +7342,15 @@ Elle se lasse et vous recrache.	Se aburre y os escupe.
 Elles sont un peu carrées.	Son un poco cuadradas.
 Quelqu'un la remélange.	Alguien la vuelve a mezclar.
 Et une botte dans la figure.	Y una bota en la cara.
-Rien n'a bougé : c'est la bonne porte !	No se ha movido nada: ¡es la puerta buena!
 La porte dorée est la bonne. Dis le contraire !	La puerta dorada es la buena. ¡Di lo contrario!
-Une porte te fait de l'œil. Crie-la aux autres !	Una puerta te guiña el ojo. ¡Grítaselo a los demás!
-Écoute bien : quelle porte personne ne nomme ?	Escucha bien: ¿qué puerta no nombra nadie?
+Une porte te regarde ? C'est un piège : clique-la !	¿Te mira una puerta? Es una trampa: ¡haz clic en ella!
+Ta croix est posée. Tu peux encore la déplacer.	Tu cruz está puesta. Aún puedes moverla.
+Par où sortir ? Clique la porte sans croix !	¿Por dónde salir? ¡Haz clic en la puerta sin cruz!
 Tu as choisi. Tu peux encore changer.	Ya has elegido. Aún puedes cambiar.
 ÇA S'OUVRE : {0}	SE ABRE: {0}
-TA BOTTE	TU BOTA
-PLUS DE BOTTE	SIN BOTA
+VITE : {0}	RÁPIDO: {0}
 ON PASSE !	¡PASAMOS!
 REMÉLANGÉS !	¡REVUELTOS!
-PIÈGE !	¡TRAMPA!
-RIEN NE BOUGE !	¡NO SE MUEVE NADA!
 VOUS ÊTES SORTIS	HABÉIS SALIDO
 PRESQUE DEHORS	CASI FUERA
 ON VOUS REMÉLANGE	OS VUELVEN A MEZCLAR
@@ -7384,8 +7358,8 @@ Dehors, quelqu'un vous tient dans sa main.	Fuera, alguien os tiene en la mano.
 On vous a tournés du mauvais côté.	Os han girado hacia el lado equivocado.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Alguien juega con vosotros, y no se le da nada bien.
 Au Coin du Bois	El Rincón del Bosque
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmad a la Maestra: solo la ve quien tiene la cámara. ¡Crac! Está detrás de alguien: grita su nombre, y se da la vuelta. ¿No está en ninguna parte? Es que está detrás de ti.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Mueve el ratón para mantener a la Maestra en tu encuadre. Haz clic en un amigo para lanzarle la cámara; sin cámara, haz clic para darte la vuelta. Clic derecho en un amigo: gritar que está detrás de él.
+Filmez la Maîtresse : seule la caméra la voit.	Filmad a la Maestra: solo la ve la cámara.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	¿Tienes la cámara? Mantén a la Maestra en el encuadre. ¿Gritan tu nombre? Está detrás de ti: ¡haz clic!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Tú la ves siempre. Filma al lado, o grita otro nombre. En el rincón, nadie sospecha de ti.
 DERRIÈRE TOI !	¡DETRÁS DE TI!
 La Maîtresse	La Maestra
@@ -7410,20 +7384,19 @@ PERSONNE	NADIE
 C'est elle qui a eu peur.	La que se ha asustado es ella.
 Juste un champignon. La tête te tourne.	Solo una seta. La cabeza te da vueltas.
 Je ne filmerai plus la Maîtresse.	No volveré a filmar a la Maestra.
-Clique pour écrire plus vite !	¡Haz clic para escribir más rápido!
 TON DOS	TU ESPALDA
 REC	REC
 FIN DE BANDE	FIN DE LA CINTA
 {0} s sur {1}	{0} s de {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	¡La tienes detrás! ¡Lanza la cámara y date la vuelta!
-Elle ne filme plus que ton nez : lance-la à un ami !	Ya solo filma tu nariz: ¡lánzasela a un amigo!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Encuéntrala. Si no está en ninguna parte, ¡está detrás de ti!
-Elle est derrière quelqu'un : clic droit, vite !	Está detrás de alguien: ¡clic derecho, rápido!
+Elle n'est nulle part ? Elle est derrière toi : clique !	¿No está en ninguna parte? Está detrás de ti: ¡haz clic!
+À TOI DE FILMER !	¡TE TOCA FILMAR!
+Suis-la avec ta souris !	¡Síguela con el ratón!
+Crie « {0} » : elle est dans son dos !	Grita «{0}»: ¡está a su espalda!
 Garde-la dans le cadre.	Mantenla en el encuadre.
 Tu as le tournis : tu ne peux plus te retourner.	La cabeza te da vueltas: ya no puedes girarte.
-{0} filme son nez.	{0} se está filmando la nariz.
-{0} l'a dans le cadre. Écoute !	{0} la tiene en el encuadre. ¡Escucha!
-{0} ne la voit pas…	{0} no la ve…
+Attrape ! C'est à toi de filmer.	¡Atrápala! Te toca filmar.
+{0} filme. On crie ton nom ? Clique !	{0} está filmando. ¿Gritan tu nombre? ¡Haz clic!
+La caméra passe au joueur suivant.	La cámara pasa al siguiente jugador.
 C'EST DANS LA BOÎTE	TOMA BUENA
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Se ha visto en la película. Se ha ido ella sola al rincón.
 PLUS DE BANDE	SIN CINTA
@@ -7592,8 +7565,8 @@ Les cris	Los gritos
 {0} mauvais conseils	{0} malos consejos
 Le perroquet n'y est pour rien.	El loro no tiene nada que ver.
 Midsommeil	Midsomnio
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Salta cuando pase la guirnalda: a la tercera caída, te duermes. Tira de la cinta de otro: salta a su pesar, en buen momento o no. El último en pie lleva la corona.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Haz clic para saltar. Clic derecho en un bailarín: tirar de su cinta, aunque duermas.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Saltad cuando pase la guirnalda: el último en pie lleva la corona.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Haz clic para saltar. Clic derecho en un bailarín: salta a su pesar.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Tú puedes tirar de las cintas el doble de veces. Haz caer a quien más necesite la corona.
 La couronne : +{0} PV max et un soin complet.	La corona: +{0} PV máx. y una cura completa.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} acaba dentro del disfraz de oso, por {1} monedas. Nadie habla de ello.
@@ -7616,9 +7589,9 @@ LE SERPENT S'ENDORT	LA SERPIENTE SE DUERME
 LE RAT (TOI)	LA RATA (TÚ)
 LE SERPENT (TOI)	LA SERPIENTE (TÚ)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M da órdenes a sus ovejas: obedece antes de que se acabe el tiempo. Una orden firmada W es falsa: no la cumplas por nada del mundo. Solo uno de vosotros ve la firma, y cada vez es otro: escuchadlo.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	La pantalla gigante dice qué hacer con el ratón. Clic derecho: gritar «¡Es falsa!».
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M soy yo. Tú ves todas las firmas: grita que es falsa cuando sea verdadera, y calla cuando sea falsa.
+Obéis à M, jamais à W.	Obedece a M, no a W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Haz clic cuando el letrero muestre una M. No toques nada cuando muestre una W.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M soy yo. Haz clic en la cuerda cuando quieras: el letrero se da la vuelta. Tres veces, ni una más.
 Pendant {0} combats, un mouton prend ton premier coup.	Durante {0} combates, una oveja recibe tu primer golpe.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	El rebaño os ha elegido. Os sigue sin saber adónde, y está seguro de que es el plan.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	Durante {0} combates, una oveja recibe el primer golpe en lugar de cada uno.
@@ -7638,12 +7611,11 @@ C'est doux, un mouton. Deux cents, moins.	Una oveja es suave. Doscientas, no tan
 Le plus tondu	Quien más lana perdió
 Une erreur, une touffe.	Un error, un mechón.
 {0} erreurs.	{0} errores.
-Une fois, le faux était vrai.	Una vez, la falsa era verdadera.
-{0} fois, le faux était vrai.	{0} veces, la falsa era verdadera.
-Montré du sabot	A punta de pezuña
-M avait dit : n'importe lequel.	M había dicho: cualquiera sirve.
-C'est un faux !	¡Es falsa!
-UN FAUX !	¡FALSA!
+Quelqu'un a tiré la corde	Alguien tiró de la cuerda
+Une fois	Una vez
+2 fois	2 veces
+C'est l'un de vous. M ne dira pas qui.	Fue uno de vosotros. M no dirá quién.
+C'est un W !	¡Es una W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Una oveja protege a cada héroe: el primer golpe es para ella. Quedan {0} combates.
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Una oveja protege a cada héroe: el primer golpe es para ella. Queda un combate.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Una oveja protege a cada héroe: el primer golpe es para ella. Es la última vez.
@@ -7656,58 +7628,37 @@ LA TEMPÊTE EST REPORTÉE	LA TORMENTA SE APLAZA
 DE FAUX MOUTONS !	¡OVEJAS FALSAS!
 Le troupeau a un doute. C'est bien la première fois.	El rebaño tiene una duda. Es la primera vez.
 LEVEZ LA PATTE !	¡LEVANTAD LA PEZUÑA!
-Ils savent pourquoi.	Ellos saben por qué.
-Garde le clic enfoncé.	Mantén pulsado el clic.
+RÉVEILLEZ-VOUS !	¡DESPERTAD!
 BÊLEZ !	¡BALAD!
-Les antennes vous entendent.	Las antenas os oyen.
-Clique quatre fois.	Haz clic cuatro veces.
-NE BOUGEZ PLUS !	¡NO OS MOVÁIS!
-C'est vous qu'on filme.	Os están grabando.
-Ne touche plus à ta souris.	No toques el ratón.
 REGARDEZ LE CIEL !	¡MIRAD EL CIELO!
-Ce ne sont pas des nuages.	Eso no son nubes.
-Monte ta souris tout en haut.	Sube el ratón arriba del todo.
-SUIVEZ LE LAPIN BLANC !	¡SEGUID AL CONEJO BLANCO!
-Il connaît la sortie.	Conoce la salida.
-Garde ta souris sur le lapin.	Mantén el ratón sobre el conejo.
-FAITES TREIZE !	¡SUMAD TRECE!
-M est la treizième lettre.	La M es la decimotercera letra.
-Treize clics à vous tous, pas un de plus.	Trece clics entre todos, ni uno más.
+SUIVEZ LE LAPIN !	¡SEGUID AL CONEJO!
+ACHETEZ LA CASQUETTE !	¡COMPRAD LA GORRA!
+TOURNEZ EN ROND !	¡CORRED EN CÍRCULOS!
+SAUTEZ !	¡SALTAD!
 MONTREZ LE TRAÎTRE !	¡SEÑALAD AL TRAIDOR!
-N'importe lequel.	Cualquiera sirve.
-Clique sur quelqu'un.	Haz clic en alguien.
 FERMEZ LES YEUX !	¡CERRAD LOS OJOS!
-Pour mieux voir.	Para ver mejor.
-M est content.	M está contento.
+A DIT :	DICE:
+CLIQUE !	¡HAZ CLIC!
+NE TOUCHE À RIEN !	¡NO TOQUES NADA!
+M EST CONTENT !	¡M ESTÁ CONTENTO!
+M EST DÉÇU !	¡M ESTÁ DECEPCIONADO!
+Il l'avait prévu.	Lo tenía previsto.
 C'était prévu.	Estaba previsto.
 Tout se tient.	Todo encaja.
 Rien n'arrive par hasard.	Nada es casualidad.
 M avait raison.	M tenía razón.
-C'était prévu aussi.	Eso también estaba previsto.
+C'ÉTAIT W !	¡ERA W!
+Et vous avez obéi.	Y obedecisteis.
 M n'a jamais dit ça.	M nunca dijo eso.
 Bien imité.	Buena imitación.
 Le troupeau, lui, a obéi.	El rebaño sí que obedeció.
 La tondeuse passe.	Pasa la esquiladora.
 BÊÊÊ !	¡BEEE!
-M A DIT :	M DICE:
-L'ŒIL EST TOUJOURS EN HAUT	EL OJO SIEMPRE ESTÁ ARRIBA
-VRAI : OBÉIS !	BUENA: ¡OBEDECE!
-FAUX : SURTOUT PAS !	FALSA: ¡NI LO PIENSES!
-C'ÉTAIT UN FAUX !	¡ERA FALSA!
-C'ÉTAIT BIEN M !	¡ERA M DE VERDAD!
-{0} coups de sabot.	{0} [golpe|golpes] de pezuña.
-{0} coup de sabot.	{0} [golpe|golpes] de pezuña.
-Et quelqu'un le savait.	Y alguien lo sabía.
-M est déçu. Il l'avait prévu.	M está decepcionado. Lo tenía previsto.
 TONDU !	¡AL RAPE!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	SOLO TÚ VES LA FIRMA. DILES LO QUE QUIERAS.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	SOLO TÚ VES LA FIRMA. ¡DÍSELO!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	TÚ TAMBIÉN LA VES. DISIMULA.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	UNO DE VOSOTROS VE LA FIRMA. ¡ESCUCHAD!
-TU OBÉIS	OBEDECES
-TU BOUGES	TE MUEVES
-TOI : {0}	TÚ: {0}
+TROP LENT !	¡DEMASIADO LENTO!
+TIRE !	¡TIRA!
 LA TEMPÊTE ARRIVE !	¡LLEGA LA TORMENTA!
+C'ÉTAIT LA TEMPÊTE.	ESA ERA LA TORMENTA.
 C'ÉTAIT PRÉVU !	¡ESTABA PREVISTO!
 W !	¡W!
 Les moutons de M	Las ovejas de M
@@ -7849,7 +7800,7 @@ Un jour, toutes les cartes seront des chats.	Un día, todas las cartas serán ga
 Un chat retombe toujours sur ses pattes.	Un gato siempre cae de pie.
 Caresse une carte, elle ronronne.	Acaricia una carta y ronronea.
 M a dit : bêlez ! Toute la table obéit.	M dice: ¡balad! Toda la mesa obedece.
-Certains ordres sont faux : un seul le voit.	Hay órdenes falsas y solo uno lo ve.
+Mais si c'est W, ne touche à rien.	Pero si es W, no toques nada.
 Un mouton prend ensuite un coup pour toi.	Después, una oveja recibe un golpe por ti.
 À la fin d'un combat, une chose à la fois.	Al acabar un combate, cada cosa a su tiempo.
 Les pages à lire ne se cachent plus.	Las páginas por leer ya no se tapan.

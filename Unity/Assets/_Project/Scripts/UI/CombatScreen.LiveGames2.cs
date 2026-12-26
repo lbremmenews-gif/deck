@@ -142,7 +142,7 @@ namespace Deck.UI
                 if (lines != null) LivePut(lines, 450f, 278f + 8f * Mathf.Sin(st * 3f));
                 string o = tape ? "LECTURE" : k.phase >= 2 ? "QUESTION " + (k.q + 1) + " SUR " + F.LiveCassette.Shots : "", n = tape ? "IMAGE " + (k.shot + 1) + " SUR " + F.LiveCassette.Shots : "";
                 if (osd.text != o) osd.text = o; if (num.text != n) num.text = n;
-                string say = tape ? (k.snow ? "Ta bande est brouillée. Les autres ont vu l'image." : k.hop ? "Ta bande saute : tu as peut-être mal vu." : "") : k.phase == 2 ? "Clique ta réponse. La plus montrée compte." : reply ? "C'était bien cette image." : "";
+                string say = tape ? (k.snow ? "Ta bande est brouillée. Les autres ont vu l'image." : k.hop ? "Ta bande saute : tu as peut-être mal vu." : "") : k.phase == 1 ? "Vos bandes n'étaient pas toutes pareilles." : k.phase == 2 ? "Clique la réponse : la plus choisie compte." : reply ? "C'était bien cette image." : "";
                 if (tell.text != say) tell.text = say; tellBack.enabled = say.Length > 0;
                 string q = k.phase == 1 ? "Le téléphone sonne…" : k.phase == 2 && k.q >= 0 ? F.LiveCassette.Ask(k.qMotif, k.qKind) : "";
                 if (ask.text != q) ask.text = q;

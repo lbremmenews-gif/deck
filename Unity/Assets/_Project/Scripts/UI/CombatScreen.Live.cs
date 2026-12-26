@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les événements en mini-jeux (demande de Loïc du 24 décembre 2026) : ce que les écrans ont en commun. La consigne, puis la scène : la main du
     /// joueur part vers l'hôte (LiveLink.Send), l'image de l'hôte revient quinze fois par seconde et l'écran glisse de l'une à l'autre.
-    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames16.cs.
+    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames16.cs ; la consigne : .LiveBrief.cs, et sa scène : .LiveTeasers.cs.
     /// Règles : Rules/Flow/LiveGame.cs. Décors et pièces : Docs/maquette-vfx/minijeux.js (mêmes mesures). Notice : Docs/MINI_JEUX.md.
     /// </summary>
     public sealed partial class CombatScreen
@@ -22,6 +22,7 @@ namespace Deck.UI
         private static readonly Color LiveNight = new Color(0.05f, 0.04f, 0.07f, 1f), LiveRed = new Color(0.78f, 0.24f, 0.17f, 1f);
 
         private int _liveSeen = -1;            // le numéro du mini-jeu à l'écran
+        private float _liveAt;                 // quand il est arrivé : la scène de la consigne commence par son début, et ne repart pas quand un autre est prêt
         private F.LiveV _lv, _lvOld;           // la dernière image de l'hôte et celle d'avant
         private float _lvK, _liveT;            // où l'on en est entre les deux, et le temps du jeu qui va avec
         private int _liveAct = -1;             // le geste à envoyer avec la prochaine main
@@ -61,7 +62,7 @@ namespace Deck.UI
             F.LiveInfoV a = f.live;
             if (a.serial != _liveSeen)
             {
-                _liveSeen = a.serial; _lv = _lvOld = null; _liveT = -F.LiveGame.Countdown; _liveAct = -1; _liveSentAt = -10f; _liveHeldSent = _liveEndSeen = _liveStarted = false; _liveCount = -1;
+                _liveSeen = a.serial; _liveAt = Now; _lv = _lvOld = null; _liveT = -F.LiveGame.Countdown; _liveAct = -1; _liveSentAt = -10f; _liveHeldSent = _liveEndSeen = _liveStarted = false; _liveCount = -1;
                 for (int i = 0; i < _liveOld.Length; i++) _liveOld[i] = -1;
                 _liveBarkSeen.Clear(); _liveShakeAt = _livePopAt = -10f; _liveScareAt = -100f; _liveLid = 0f; _liveSaidOpen = false; _liveOpened = false; _livePlanSig = "";
                 Sfx.Play("mini_entree", 0.8f);
@@ -118,22 +119,11 @@ namespace Deck.UI
         /// <summary>Le lieu en pleine lumière à gauche, la consigne sur un papier à droite : ce qu'il faut faire, ce que fait la souris, ce qu'on gagne.</summary>
         private void LiveBrief(F.LiveInfoV a, RectTransform world, F.FlowView f)
         {
-            if (a.id == "ouija") { OuijaCandles(world, null); ToyPiece(world, "mini_ouija_goutte", 640, 720, 187, 216); }
-            else if (a.id == "statue") for (int s = 0; s < 2; s++) LiveAngel(ToyPiece(world, "mini_statue_0", 0, 0, 760, 960, 0.5f, 1f), s, 60f);
-            else if (a.id == "cassette")
-            {
-                RectTransform screen = LiveMask(world, "Écran de la télévision", 510, 100, 900, 556);
-                RectTransform shot = UiKit.Rect("Image", screen); PlaceTL(shot, 0, 0, 900, 556);
-                CassetteShot(shot, 5, 1, 0); ToyPiece(screen, "mini_garde_lignes", 0, 0, 900, 556);
-                foreach (float cx in CassetteX) ToyPiece(world, "mini_cassette_bande", cx - 116, 810, 232, 148);
-            }
-            else if (a.id == "mandela") MandelaThings(world);
-            else if (a.id == "zone51")
-            {
-                List<F.SeatV> seats = f.seats.OrderBy(s => s.player).ToList(); int skip = Mathf.Max(0, 4 - seats.Count) / 2;
-                ZoneLamp(world, false);
-                for (int i = 0; i < seats.Count; i++) { int lane = Mathf.Min(3, i + skip), k = i; ZoneRunner z = ZoneMake(world, seats[i], lane); _mapAnim.Add((now, st) => ZonePose(z, k % 2 == 0 ? 1 : 0, 8f + 17f * k, lane, 0, now)); }
-            }
+            if (a.id == "ouija") OuijaTeaser(world, f);
+            else if (a.id == "statue") StatueTeaser(world);
+            else if (a.id == "cassette") CassetteTeaser(world);
+            else if (a.id == "mandela") MandelaTeaser(world);
+            else if (a.id == "zone51") ZoneTeaser(world, f);
             else if (a.id == "radio")
             {
                 Action<float> eye = RadioEye(world), needle = RadioNeedle(world); Action<float, bool, float> doll = RadioDoll(world);
@@ -193,7 +183,7 @@ namespace Deck.UI
                 {
                     if (br == null || name == null) return;
                     F.LiveBarkV b = _lv != null ? _lv.barks.FirstOrDefault(k => k.seat == seat) : null;
-                    bool on = b != null;
+                    bool fresh = b != null && (!_liveBarkSeen.TryGetValue(seat, out int heard) || heard != b.serial), on = b != null && (fresh || !_lv.over || now - at < F.LiveGame.BarkSeconds);   // à la fin, l'horloge du jeu s'arrête : un cri s'efface quand même
                     if (br.gameObject.activeSelf != on) { br.gameObject.SetActive(on); name.enabled = !on; if (on) at = now; }
                     if (!on) return;
                     if (said.text != b.text) { said.text = b.text; at = now; DebugLiveBubbles++; }
@@ -421,8 +411,8 @@ namespace Deck.UI
             }
             else if (v.id == "passager")
             {
-                big = l == 2 ? "DÉCOLLAGE" : l == 1 ? "PRESQUE TOUS À BORD" : "LA NAVETTE EST PARTIE";
-                small = l == 2 ? "Salem est à bord. Il a déjà pris votre place." : l == 1 ? "Il en manque toujours un. C'est souvent Salem." : "Dans l'espace, personne ne vous entend miauler.";
+                big = l == 2 ? "DÉCOLLAGE" : l == 1 ? "SALEM RESTE LÀ-HAUT" : "LA NAVETTE EST PARTIE";
+                small = l == 2 ? "Salem est à bord. Il a déjà pris votre place." : l == 1 ? "Vous l'avez tenu dans vos bras. Il n'a pas aimé ça." : "Dans l'espace, personne ne vous entend miauler.";
             }
             else if (v.id == "cube")
             {
@@ -506,7 +496,7 @@ namespace Deck.UI
                 else { Sfx.Play("mini_tricycle_flot", 1f); Sfx.Play(l == 1 ? "mini_tricycle_soupe" : "mini_tricycle_couverts", 0.9f, 1f, 0.75f); if (l == 0) Sfx.Play("mini_tricycle_jumelles", 0.9f, 1f, 1f); }
             }
             else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
-            Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, v.id == "manon" ? 3f : 0.9f);   // à MAnon, le M bascule d'abord
+            Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, v.id == "manon" ? 3.45f : 0.9f);   // à MAnon, l'enseigne s'arrête d'abord sur W
         }
     }
 }

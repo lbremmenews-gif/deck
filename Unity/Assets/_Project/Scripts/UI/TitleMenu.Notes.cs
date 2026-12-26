@@ -54,7 +54,7 @@ namespace Deck.UI
                     "Caresse une carte, elle ronronne.").Pic("scene_lieu_chats"),
                 new Section("LES MINI-JEUX", "picto_main",
                     "M a dit : bêlez ! Toute la table obéit.",
-                    "Certains ordres sont faux : un seul le voit.",
+                    "Mais si c'est W, ne touche à rien.",
                     "Un mouton prend ensuite un coup pour toi.").Pic("mini_manon"),
                 new Section("CONFORT", "picto_etoile",
                     "À la fin d'un combat, une chose à la fois.",

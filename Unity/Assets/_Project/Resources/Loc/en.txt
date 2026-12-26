@@ -7429,11 +7429,11 @@ Six heures. Une intrusion cette nuit.	Six o'clock. One break-in tonight.
 La Planche Ouija	The Ouija Board
 La Statue	The Statue
 La Garde de Nuit	The Night Shift
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	A spirit has a six-letter word in mind, in French. Each of you knows part of it: say it. At the third mistake, it leaves.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Two stone angels, one in each corridor. They advance whenever nobody is watching. Your eyes get tired: take turns.
+Écrivez le mot de l'esprit, lettre après lettre.	Spell out the spirit's word, in French, letter by letter.
+Ne quittez jamais les deux statues des yeux.	Never take your eyes off the two statues.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Three mascots want in. Each of you has only one camera: say what you see. Closing a door drains the battery.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Pull the pointer to the right letter. Click a letter to whisper it to the others.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Hold the mouse button to open your eyes. Your mouse picks the corridor. Right-click: warn the others.
+Tire la goutte vers la bonne lettre, avec les autres.	Pull the pointer toward the right letter, together with the others.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Hold the mouse button to open your eyes, on the left or on the right.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Click a door to close it, a mascot to dazzle it. Right-click: shout where it is.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	You know the whole word. Nudge it gently off course: nobody can feel which finger is cheating.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Say you're watching, and keep your eyes shut. Nobody can see yours.
@@ -7523,6 +7523,7 @@ PORTE GAUCHE !	LEFT DOOR!
 PORTE DROITE !	RIGHT DOOR!
 TA SOURIS	YOUR MOUSE
 SI VOUS RÉUSSISSEZ	IF YOU SUCCEED
+Sans micro : clic droit pour crier.	No mic: right-click to shout.
 On attend les autres…	Waiting for the others…
 <size=70%>EST PRÊT</size>	<size=70%>IS READY</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>READING THE RULES</size>
@@ -7543,8 +7544,8 @@ Personne n'est entré cette nuit.	Nobody got in tonight.
 La garde s'arrête là.	The shift ends here.
 Une mascotte est entrée cette nuit.	One mascot got in tonight.
 Deux mascottes sont entrées cette nuit.	Two mascots got in tonight.
-C'est ta lettre : clique-la pour la souffler.	This is your letter: click it to whisper it.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Someone else knows this letter. Listen.
+C'est ta lettre : dis-la, ou clique-la.	This is your letter: say it, or click it.
+Un ami connaît cette lettre : écoute-le.	A friend knows this letter: listen to them.
 COULOIR\nDE GAUCHE	LEFT\nCORRIDOR
 COULOIR\nDE DROITE	RIGHT\nCORRIDOR
 Tes yeux piquent trop. Laisse-les se reposer.	Your eyes sting too much. Let them rest.
@@ -7832,16 +7833,17 @@ Ces effets se règlent ou se coupent.	These effects can be adjusted or turned of
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	The Cursed Tape
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Watch the tape closely: a voice will question you. Your tapes aren't all the same. The most-picked answer counts.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Click your answer: the whole table sees it, and you can change it.
+Regardez bien la bande, puis répondez aux questions.	Watch the tape closely, then answer the questions.
+Clique la réponse : la plus choisie compte.	Click the answer: the most-picked one counts.
+Vos bandes n'étaient pas toutes pareilles.	Your tapes weren't all the same.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Your tape is always the true one. Tell them about a different movie.
 L'Effet Mandela	The Mandela Effect
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorize this lounge. The light goes out three times: each time, one object changes. One of you will have a false memory.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Click the object that changed: the one picked most is the table's answer.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Memorize this lounge, then find the object that changed.
+Clique l'objet qui a changé : le plus choisi compte.	Click the object that changed: the most-picked one counts.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	I'll tell you the real object. Better to defend someone else's false memory.
 Zone 51	Area 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Run to the hangar. If the light catches you running, you get sent back. Only one of you has the binoculars and sees the guard move: they must shout.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Hold the mouse button to run. Let go to hide. Right-click: shout "Stop!".
+Courez au hangar, mais jamais dans la lumière.	Run to the hangar, but never in the light.
+Garde le clic pour courir, lâche-le pour te cacher.	Hold the mouse button to run, let go to hide.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	When you have the binoculars, keep quiet. And shout "Stop!" when there's nothing.
 {0} cartes améliorées chacun.	{0} upgraded cards each.
 {0} pièces par joueur arrivé, et un coffre.	{0} coins per player who makes it, and a chest.
@@ -7915,7 +7917,6 @@ Combien ?	How many?
 DRING !	RING!
 Ta bande est brouillée. Les autres ont vu l'image.	Your tape is scrambled. The others saw the picture.
 Ta bande saute : tu as peut-être mal vu.	Your tape is skipping: you may have seen it wrong.
-Clique ta réponse. La plus montrée compte.	Click your answer. The most shown one counts.
 C'était bien cette image.	It really was this picture.
 Le téléphone sonne…	The phone is ringing…
 JUSTE !	RIGHT!
@@ -8414,27 +8415,13 @@ La Porte des Étables : des signes à décrire.	The Stablegate: odd signs to des
 Le Machin : l'un de vous est une copie.	The Thingy: one of you is a copy.
 Quatre mini-jeux de plus, à toute la table.	Four more mini-games for the whole table.
 Seau	Seesaw
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	A bucket of glue and feathers hangs over each of you. You only see your own lock, and its key is in someone else's bathtub. Shout your shape, dig around, and throw each other the keys in time.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Hold the mouse button on an object to pick it up. Drop keys on a player, and everything else outside the tub. Right-click to shout your shape; on a key, to shout that you have it.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	You see every lock. Hide their keys under the ducks. But after a wrong key, the real shape shows up for everyone.
+Trouvez les clés avant que les seaux se renversent.	Find the keys before the buckets tip over.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Click an object to toss it out, a key to free a friend.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Keep their keys: click everything but those. But in the end, everyone will see which tubs they were in.
 La meilleure carte de chacun commence en main.	Each player's best card starts in hand.
-LE CŒUR	THE HEART
-LA FRAISE	THE STRAWBERRY
-LA LUNE	THE MOON
-LE CROISSANT	THE CROISSANT
-L'ÉTOILE	THE STAR
-L'ÉTOILE DE MER	THE STARFISH
-LE BONBON	THE CANDY
-L'OS	THE BONE
-LE NŒUD PAPILLON	THE BOW TIE
-LE GANT	THE GLOVE
-LE CACTUS	THE CACTUS
-IL ME FAUT {0} !	I NEED {0}!
-J'AI {0} !	I'VE GOT {0}!
-L'ÉTOILE !	THE STAR!
 LIBRE !	FREE!
--3 S	-3 S
-TA PATTE COLLE !	YOUR PAW IS STUCK!
+ÉTAIT CHEZ	WAS WITH
+AÏE !	OUCH!
 LIBRES	FREE
 À MOITIÉ LIBRES	HALF FREE
 DES PLUMES PARTOUT	FEATHERS EVERYWHERE
@@ -8456,10 +8443,12 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	The 
 Les seaux	The buckets
 Des plumes partout. De loin, on dirait des anges.	Feathers everywhere. From afar, you'd pass for angels.
 La colle s'arrache d'un coup.	The glue comes off in one go.
+La clé de {0} dormait chez {1}.	The key for {0} was sleeping in the tub of {1}.
+La clé de {0} dormait chez {1} et chez {2}.	The key for {0} was sleeping in the tubs of {1} and {2}.
 Le Passager en Trop	One Passenger Too Many
-De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	A thing that jumps at faces came out of the breakfast egg. At the green screen, one player can see it and warns the others. Corner Salem the cat, then all get back to the shuttle with him.
-Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Click a spot on the ship to go there. Walk over Salem to grab him, and over a friend to pull the thing off. Right-click to show a spot to the whole table.
-Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries.	You always see the thing. It never touches you, and it goes wherever you shout.
+Attrapez Salem le chat et ramenez-le à la navette.	Catch Salem the cat and bring him back to the shuttle.
+Clique où tu veux aller.	Click where you want to go.
+La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem.	The thing will never hug you. Pretend to run, and let Salem slip away.
 Une carte de chacun ne quitte plus sa main.	Each player keeps one card in hand for good.
 Aucun câlin	No hugs
 {0} câlins	{0} hugs
@@ -8469,46 +8458,34 @@ Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.	Sa
 Il ne dit pas merci. Il ronronne.	He doesn't say thank you. He purrs.
 {0} : « {1} » restera en main d'un tour à l'autre.	{0}: "{1}" will stay in hand from one turn to the next.
 Veilleuse : reste en main d'un tour à l'autre.	Watchful: stays in hand from one turn to the next.
-{0} rentre à pied. Dans l'espace, c'est long.	{0} walks home. In space, that takes a while.
-Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : {0} pièces chacun.	Salem is safe, but you didn't all make it aboard. He pays for the taxi home: {0} coins each.
+{0} l'a porté jusqu'à la navette. Salem ronronne.	{0} carried him to the shuttle. Salem is purring.
 La navette part sans Salem. Il y avait une caisse à bord : {0} pièces chacun.	The shuttle leaves without Salem. There was a cash box on board: {0} coins each.
 Resté là-haut	Still up there
 Il vous regarde partir. Il s'en souviendra.	He watches you leave. He will remember this.
 La chose	The thing
 Au visage, et sans demander.	Right in the face, without asking.
-C'est pour le taxi.	It's for the taxi.
 La caisse de bord.	The ship's cash box.
 La navette part sans vous. La chose est très affectueuse : chacun perd {0} PV.	The shuttle leaves without you. The thing is very affectionate: each player loses {0} HP.
 Demain, pas d'œuf au petit déjeuner.	Tomorrow, no eggs for breakfast.
-BLOQUE ICI !	BLOCK HERE!
-SALEM EST LÀ !	SALEM'S HERE!
 DÉCOLLAGE	LIFTOFF
-PRESQUE TOUS À BORD	ALMOST ALL ABOARD
+SALEM RESTE LÀ-HAUT	SALEM STAYS UP THERE
 LA NAVETTE EST PARTIE	THE SHUTTLE IS GONE
 Salem est à bord. Il a déjà pris votre place.	Salem is on board. He already took your seat.
-Il en manque toujours un. C'est souvent Salem.	There's always one missing. It's usually Salem.
+Vous l'avez tenu dans vos bras. Il n'a pas aimé ça.	You held him in your arms. He didn't like it.
 Dans l'espace, personne ne vous entend miauler.	In space, no one can hear you meow.
 CÂLIN !	HUG!
 IL A FILÉ !	HE GOT AWAY!
 ATTRAPÉ !	GOT HIM!
 SALEM EST À BORD !	SALEM IS ON BOARD!
 Tu ne vois plus rien. Un ami doit te toucher.	You can't see a thing. A friend has to touch you.
-Tu es à bord. On attend les autres.	You're on board. We're waiting for the others.
-Salem est à bord : rentre à la navette !	Salem is on board: get back to the shuttle!
 Tu tiens Salem : à la navette, vite !	You've got Salem: to the shuttle, quick!
-Reste là : sans toi, personne ne voit la chose.	Stay here: without you, nobody can see the thing.
-Salem fuit : il faut boucher toutes ses issues.	Salem runs away: block all his exits.
-DÉPART : {0}	LEAVING: {0}
+Un ami tient Salem : attire la chose ailleurs !	A friend has Salem: lure the thing away!
+Salem file ? Arrivez des deux côtés à la fois !	Salem runs away? Come from both sides at once!
 Le Casse-Tête	The Brain Teaser
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	A trapped door is winking at you: shout which one. Everyone sees their own: the one nobody mentions is the right door. Get through four rooms, and beware of doors that lie.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Click a door to go to it. Grab your boot and drop it on a door: a trap shows itself at once. Right-click a door: shout that it is trapped.
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	You know the right door. Put your cross on it: they will think a door lied to you.
+Trouvez ensemble la seule porte qui n'est pas piégée.	Together, find the only door that isn't trapped.
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	Is a door looking at you? It's a trap: click it. Then click the door with no cross: that's the way out.
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	You know the right door. Put your cross on it: you can say you didn't see well.
 Le plan des alentours, et {0} pièces chacun.	A map of the area, and {0} coins each.
-PIÈGE EN FACE !	TRAP STRAIGHT AHEAD!
-PIÈGE AU PLAFOND !	TRAP ON THE CEILING!
-PIÈGE À DROITE !	TRAP ON THE RIGHT!
-PIÈGE AU SOL !	TRAP ON THE FLOOR!
-PIÈGE À GAUCHE !	TRAP ON THE LEFT!
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	You get out of the box, and the map was printed underneath. Everyone also finds {0} coins.
 {0} cases autour de vous se retournent pour toute la table.	{0} tiles around you flip over for the whole table.
 Une case autour de vous se retourne pour toute la table.	One tile next to you flips over for the whole table.
@@ -8529,18 +8506,15 @@ Elle se lasse et vous recrache.	It gets bored and spits you out.
 Elles sont un peu carrées.	They are slightly square.
 Quelqu'un la remélange.	Someone is scrambling it again.
 Et une botte dans la figure.	And a boot in the face.
-Rien n'a bougé : c'est la bonne porte !	Nothing moved: this is the right door!
 La porte dorée est la bonne. Dis le contraire !	The golden door is the right one. Say the opposite!
-Une porte te fait de l'œil. Crie-la aux autres !	A door is winking at you. Shout it to the others!
-Écoute bien : quelle porte personne ne nomme ?	Listen closely: which door does nobody mention?
+Une porte te regarde ? C'est un piège : clique-la !	Is a door looking at you? It's a trap: click it!
+Ta croix est posée. Tu peux encore la déplacer.	Your cross is on. You can still move it.
+Par où sortir ? Clique la porte sans croix !	Which way out? Click the door with no cross!
 Tu as choisi. Tu peux encore changer.	You have chosen. You can still change.
 ÇA S'OUVRE : {0}	OPENING: {0}
-TA BOTTE	YOUR BOOT
-PLUS DE BOTTE	NO BOOT LEFT
+VITE : {0}	QUICK: {0}
 ON PASSE !	WE'RE THROUGH!
 REMÉLANGÉS !	SCRAMBLED!
-PIÈGE !	TRAP!
-RIEN NE BOUGE !	NOTHING MOVES!
 VOUS ÊTES SORTIS	YOU ARE OUT
 PRESQUE DEHORS	ALMOST OUT
 ON VOUS REMÉLANGE	SCRAMBLED AGAIN
@@ -8548,8 +8522,8 @@ Dehors, quelqu'un vous tient dans sa main.	Outside, someone is holding you in th
 On vous a tournés du mauvais côté.	Someone turned you the wrong way.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Someone is playing with you, and they're not very good at it.
 Au Coin du Bois	The Corner of the Woods
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Film the Teacher: only the one holding the camera can see her. Crack! She's behind someone: shout their name, and they turn around. She's nowhere? Then she's behind you.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Move the mouse to keep the Teacher in your frame. Click a friend to throw them the camera; without it, click to turn around. Right-click a friend: shout that she's behind them.
+Filmez la Maîtresse : seule la caméra la voit.	Film the Teacher: only the camera can see her.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	Got the camera? Keep the Teacher in the frame. Is someone shouting your name? She's behind you: click!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	You can always see her. Film right next to her, or shout the wrong name. In the corner, nobody suspects you.
 DERRIÈRE TOI !	BEHIND YOU!
 La Maîtresse	The Teacher
@@ -8573,20 +8547,19 @@ BOUH !	BOO!
 C'est elle qui a eu peur.	She's the one who got scared.
 Juste un champignon. La tête te tourne.	Just a mushroom. Your head is spinning.
 Je ne filmerai plus la Maîtresse.	I will not film the Teacher.
-Clique pour écrire plus vite !	Click to write faster!
 TON DOS	YOUR BACK
 REC	REC
 FIN DE BANDE	END OF TAPE
 {0} s sur {1}	{0} s of {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	She's right behind you! Throw the camera and turn around!
-Elle ne filme plus que ton nez : lance-la à un ami !	It only films your nose now: throw it to a friend!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Find her. If she's nowhere, she's behind you!
-Elle est derrière quelqu'un : clic droit, vite !	She's behind someone: right-click, quick!
+Elle n'est nulle part ? Elle est derrière toi : clique !	She's nowhere? She's behind you: click!
+À TOI DE FILMER !	YOUR TURN TO FILM!
+Suis-la avec ta souris !	Follow her with your mouse!
+Crie « {0} » : elle est dans son dos !	Shout "{0}": she's right behind them!
 Garde-la dans le cadre.	Keep her in the frame.
 Tu as le tournis : tu ne peux plus te retourner.	You're dizzy: you can't turn around for now.
-{0} filme son nez.	{0} is filming their own nose.
-{0} l'a dans le cadre. Écoute !	{0} has her in the frame. Listen!
-{0} ne la voit pas…	{0} can't see her…
+Attrape ! C'est à toi de filmer.	Catch! It's your turn to film.
+{0} filme. On crie ton nom ? Clique !	{0} is filming. Is someone shouting your name? Click!
+La caméra passe au joueur suivant.	The camera goes to the next player.
 C'EST DANS LA BOÎTE	IT'S IN THE CAN
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	She saw herself in the film. She went to the corner all by herself.
 PLUS DE BANDE	OUT OF TAPE
@@ -8755,8 +8728,8 @@ Les cris	The shouts
 {0} mauvais conseils	{0} bad tips
 Le perroquet n'y est pour rien.	The parrot had nothing to do with it.
 Midsommeil	Midsomnia
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Jump when the garland sweeps by: on your third fall, you fall asleep. Pull someone's ribbon: they jump against their will, at the right time or not. The last one standing wears the crown.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Click to jump. Right-click a dancer: pull their ribbon, even while you're asleep.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Jump when the garland sweeps by: the last one standing wears the crown.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Click to jump. Right-click a dancer: they jump against their will.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	You can pull ribbons twice as often. Trip whoever needs the crown the most.
 La couronne : +{0} PV max et un soin complet.	The crown: +{0} max HP and a full heal.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} ends up in the bear suit, for {1} coins. Nobody mentions it.
@@ -8779,9 +8752,9 @@ LE SERPENT S'ENDORT	THE SNAKE FALLS ASLEEP
 LE RAT (TOI)	THE RAT (YOU)
 LE SERPENT (TOI)	THE SNAKE (YOU)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M gives orders to his sheep: obey before time runs out. An order signed W is a fake: whatever you do, don't obey it. Only one player sees the signature, and it keeps changing: listen to them.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	The giant screen tells you what to do with your mouse. Right-click: shout "It's a fake!".
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M, that's me. You see every signature: cry fake when it's real, and keep quiet when it's fake.
+Obéis à M, jamais à W.	Obey M, never W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Click when the sign shows an M. Don't touch anything when it shows a W.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M, that's me. Click the rope whenever you like: the sign flips over. Three times, no more.
 Pendant {0} combats, un mouton prend ton premier coup.	For {0} fights, a sheep takes the first hit for you.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	The flock has chosen you. It follows you without knowing where, and it's sure that's the plan.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	For {0} fights, a sheep takes the first hit for each of you.
@@ -8801,12 +8774,11 @@ C'est doux, un mouton. Deux cents, moins.	One sheep is soft. Two hundred, less s
 Le plus tondu	The most shorn
 Une erreur, une touffe.	One mistake, one tuft.
 {0} erreurs.	{0} mistakes.
-Une fois, le faux était vrai.	Once, the fake was real.
-{0} fois, le faux était vrai.	{0} times, the fake was real.
-Montré du sabot	Hoof-picked
-M avait dit : n'importe lequel.	M had said: any one will do.
-C'est un faux !	It's a fake!
-UN FAUX !	FAKE!
+Quelqu'un a tiré la corde	Someone pulled the rope
+Une fois	Once
+2 fois	2 times
+C'est l'un de vous. M ne dira pas qui.	It was one of you. M won't say who.
+C'est un W !	It's a W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	A sheep guards every hero, and the first hit is for the sheep. {0} more fights.
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	A sheep guards every hero, and the first hit is for the sheep. One more fight.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	A sheep guards every hero, and the first hit is for the sheep. This is the last time.
@@ -8819,58 +8791,37 @@ LA TEMPÊTE EST REPORTÉE	THE STORM IS POSTPONED
 DE FAUX MOUTONS !	FAKE SHEEP!
 Le troupeau a un doute. C'est bien la première fois.	The flock has a doubt. That's a first.
 LEVEZ LA PATTE !	RAISE YOUR HOOF!
-Ils savent pourquoi.	They know why.
-Garde le clic enfoncé.	Hold the mouse button.
+RÉVEILLEZ-VOUS !	WAKE UP!
 BÊLEZ !	BLEAT!
-Les antennes vous entendent.	The antennas can hear you.
-Clique quatre fois.	Click four times.
-NE BOUGEZ PLUS !	DON'T MOVE!
-C'est vous qu'on filme.	You're the ones on camera.
-Ne touche plus à ta souris.	Don't touch your mouse.
 REGARDEZ LE CIEL !	LOOK AT THE SKY!
-Ce ne sont pas des nuages.	Those aren't clouds.
-Monte ta souris tout en haut.	Move your mouse all the way up.
-SUIVEZ LE LAPIN BLANC !	FOLLOW THE WHITE RABBIT!
-Il connaît la sortie.	It knows the way out.
-Garde ta souris sur le lapin.	Keep your mouse on the rabbit.
-FAITES TREIZE !	MAKE IT THIRTEEN!
-M est la treizième lettre.	M is the thirteenth letter.
-Treize clics à vous tous, pas un de plus.	Thirteen clicks between you, not one more.
+SUIVEZ LE LAPIN !	FOLLOW THE RABBIT!
+ACHETEZ LA CASQUETTE !	BUY THE CAP!
+TOURNEZ EN ROND !	RUN IN CIRCLES!
+SAUTEZ !	JUMP!
 MONTREZ LE TRAÎTRE !	POINT AT THE TRAITOR!
-N'importe lequel.	Any one will do.
-Clique sur quelqu'un.	Click on someone.
 FERMEZ LES YEUX !	CLOSE YOUR EYES!
-Pour mieux voir.	To see better.
-M est content.	M is pleased.
+A DIT :	SAYS:
+CLIQUE !	CLICK!
+NE TOUCHE À RIEN !	HANDS OFF!
+M EST CONTENT !	M IS PLEASED!
+M EST DÉÇU !	M IS DISAPPOINTED!
+Il l'avait prévu.	He saw it coming.
 C'était prévu.	All part of the plan.
 Tout se tient.	It all adds up.
 Rien n'arrive par hasard.	Nothing happens by chance.
 M avait raison.	M was right.
-C'était prévu aussi.	That was planned too.
+C'ÉTAIT W !	IT WAS W!
+Et vous avez obéi.	And you obeyed.
 M n'a jamais dit ça.	M never said that.
 Bien imité.	Nice forgery.
 Le troupeau, lui, a obéi.	The flock obeyed, of course.
 La tondeuse passe.	Here come the clippers.
 BÊÊÊ !	BAAA!
-M A DIT :	M SAYS:
-L'ŒIL EST TOUJOURS EN HAUT	THE EYE IS ALWAYS AT THE TOP
-VRAI : OBÉIS !	REAL: OBEY!
-FAUX : SURTOUT PAS !	FAKE: DON'T DO IT!
-C'ÉTAIT UN FAUX !	IT WAS A FAKE!
-C'ÉTAIT BIEN M !	IT REALLY WAS M!
-{0} coups de sabot.	{0} hoof [tap|taps].
-{0} coup de sabot.	{0} hoof [tap|taps].
-Et quelqu'un le savait.	And someone knew it.
-M est déçu. Il l'avait prévu.	M is disappointed. He saw it coming.
 TONDU !	SHORN!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	ONLY YOU CAN SEE THE SIGNATURE. TELL THEM WHATEVER YOU LIKE.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	ONLY YOU CAN SEE THE SIGNATURE. TELL THEM!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	YOU CAN SEE IT TOO. ACT NATURAL.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	ONE OF YOU CAN SEE THE SIGNATURE. LISTEN!
-TU OBÉIS	YOU OBEY
-TU BOUGES	YOU MOVED
-TOI : {0}	YOU: {0}
+TROP LENT !	TOO SLOW!
+TIRE !	PULL!
 LA TEMPÊTE ARRIVE !	THE STORM IS COMING!
+C'ÉTAIT LA TEMPÊTE.	THAT WAS THE STORM.
 C'ÉTAIT PRÉVU !	AS PLANNED!
 W !	W!
 Les moutons de M	M's sheep
@@ -10905,7 +10856,7 @@ Un jour, toutes les cartes seront des chats.	One day, every card will be a cat.
 Un chat retombe toujours sur ses pattes.	A cat always lands on its feet.
 Caresse une carte, elle ronronne.	Pet a card and it purrs.
 M a dit : bêlez ! Toute la table obéit.	M says: bleat! The whole table obeys.
-Certains ordres sont faux : un seul le voit.	Some orders are fake, and only one of you can tell.
+Mais si c'est W, ne touche à rien.	But if it's W, don't touch a thing.
 Un mouton prend ensuite un coup pour toi.	Afterwards, a sheep takes a hit for you.
 À la fin d'un combat, une chose à la fois.	When combat ends, one thing at a time.
 Les pages à lire ne se cachent plus.	Pages to read no longer hide each other.
