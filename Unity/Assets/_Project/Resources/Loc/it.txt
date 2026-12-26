@@ -6261,11 +6261,11 @@ Six heures. Une intrusion cette nuit.	Le sei. Un'intrusione stanotte.
 La Planche Ouija	La Tavola Ouija
 La Statue	La Statua
 La Garde de Nuit	La Guardia di Notte
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Uno spirito pensa a una parola francese di sei lettere. Ognuno ne conosce una parte: ditela. Al terzo errore, se ne va.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Due angeli di pietra, uno per corridoio. Avanzano appena nessuno li guarda. I vostri occhi si stancano: datevi il cambio.
+Écrivez le mot de l'esprit, lettre après lettre.	Scrivete la parola dello spirito, in francese, lettera dopo lettera.
+Ne quittez jamais les deux statues des yeux.	Non perdete mai di vista le due statue.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Tre mascotte vogliono entrare. Ognuno ha una sola telecamera: dite cosa vedete. Chiudere una porta scarica la batteria.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Tira il puntatore sulla lettera giusta. Clicca una lettera per suggerirla agli altri.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Tieni premuto il clic per aprire gli occhi. Il mouse sceglie il corridoio. Clic destro: avvisare gli altri.
+Tire la goutte vers la bonne lettre, avec les autres.	Tira il puntatore verso la lettera giusta, insieme agli altri.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Tieni premuto il clic per aprire gli occhi, a sinistra o a destra.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Clicca una porta per chiuderla, una mascotte per abbagliarla. Clic destro: gridare dov'è.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Tu conosci tutta la parola. Tira piano di traverso: nessuno sente quale dito bara.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Di' che stai guardando, e tieni gli occhi chiusi. Nessuno vede i tuoi.
@@ -6355,6 +6355,7 @@ PORTE GAUCHE !	PORTA SINISTRA!
 PORTE DROITE !	PORTA DESTRA!
 TA SOURIS	IL TUO MOUSE
 SI VOUS RÉUSSISSEZ	SE CI RIUSCITE
+Sans micro : clic droit pour crier.	Senza microfono: clic destro per gridare.
 On attend les autres…	Si aspettano gli altri…
 <size=70%>EST PRÊT</size>	<size=70%>È PRONTO</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>LEGGE LE REGOLE</size>
@@ -6375,8 +6376,8 @@ Personne n'est entré cette nuit.	Nessuno è entrato stanotte.
 La garde s'arrête là.	La guardia finisce qui.
 Une mascotte est entrée cette nuit.	Una mascotte è entrata stanotte.
 Deux mascottes sont entrées cette nuit.	Due mascotte sono entrate stanotte.
-C'est ta lettre : clique-la pour la souffler.	È la tua lettera: cliccala per suggerirla.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Qualcun altro conosce questa lettera. Ascolta.
+C'est ta lettre : dis-la, ou clique-la.	È la tua lettera: dilla, o cliccala.
+Un ami connaît cette lettre : écoute-le.	Un amico conosce questa lettera: ascoltalo.
 COULOIR\nDE GAUCHE	CORRIDOIO\nDI SINISTRA
 COULOIR\nDE DROITE	CORRIDOIO\nDI DESTRA
 Tes yeux piquent trop. Laisse-les se reposer.	Ti bruciano troppo gli occhi. Lasciali riposare.
@@ -6664,16 +6665,17 @@ Ces effets se règlent ou se coupent.	Questi effetti si regolano o si tolgono.
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	La Cassetta Maledetta
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Guardate bene il nastro: una voce vi interrogherà. I vostri nastri non sono tutti uguali. Conta la risposta più indicata.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Clicca la tua risposta: tutto il tavolo la vede, e puoi cambiarla.
+Regardez bien la bande, puis répondez aux questions.	Guardate bene il nastro, poi rispondete alle domande.
+Clique la réponse : la plus choisie compte.	Clicca la risposta: conta la più scelta.
+Vos bandes n'étaient pas toutes pareilles.	I vostri nastri non erano tutti uguali.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Il tuo nastro è sempre quello vero. Racconta loro un altro film.
 L'Effet Mandela	L'Effetto Mandela
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorizzate bene questo salotto. La luce si spegne tre volte: ogni volta un oggetto cambia. Uno di voi avrà un falso ricordo.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Clicca l'oggetto che è cambiato: il più indicato è la risposta del tavolo.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Memorizzate questo salotto, poi trovate l'oggetto che è cambiato.
+Clique l'objet qui a changé : le plus choisi compte.	Clicca l'oggetto che è cambiato: conta il più scelto.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Ti dirò l'oggetto vero. Difendi piuttosto il falso ricordo di qualcun altro.
 Zone 51	Area 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Correte fino all'hangar. Se la luce vi sorprende a correre, tornate indietro. Uno solo ha il binocolo e vede muoversi la guardia: tocca a lui gridare.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Tieni premuto per correre. Lascia per nasconderti. Clic destro: gridare «Stop!».
+Courez au hangar, mais jamais dans la lumière.	Correte all'hangar, ma mai nella luce.
+Garde le clic pour courir, lâche-le pour te cacher.	Tieni premuto per correre, lascia per nasconderti.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Quando hai il binocolo, taci. E grida «Stop!» quando non succede niente.
 {0} cartes améliorées chacun.	{0} carte migliorate a testa.
 {0} pièces par joueur arrivé, et un coffre.	{0} monete per ogni giocatore arrivato, e un forziere.
@@ -6747,7 +6749,6 @@ Combien ?	Quanti?
 DRING !	DRIN!
 Ta bande est brouillée. Les autres ont vu l'image.	Il tuo nastro è disturbato. Gli altri hanno visto l'immagine.
 Ta bande saute : tu as peut-être mal vu.	Il tuo nastro salta: forse hai visto male.
-Clique ta réponse. La plus montrée compte.	Clicca la tua risposta. Conta la più indicata.
 C'était bien cette image.	Era proprio questa immagine.
 Le téléphone sonne…	Squilla il telefono…
 JUSTE !	GIUSTO!
@@ -7246,29 +7247,15 @@ La Porte des Étables : des signes à décrire.	La Porta delle Stalle: segni da 
 Le Machin : l'un de vous est une copie.	Il Coso: uno di voi è una copia.
 Quatre mini-jeux de plus, à toute la table.	Altri quattro minigiochi, per tutto il tavolo.
 Seau	L'Enigma del Secchio
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Un secchio di colla e piume pende sopra ognuno. Vedi solo la tua serratura, e la sua chiave è nella vasca di un altro. Gridate la vostra forma, frugate e lanciatevi le chiavi in tempo.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Tieni premuto il clic su un oggetto per prenderlo. Lascia le chiavi su un giocatore, e tutto il resto fuori dalla vasca. Clic destro: gridi la tua forma; su una chiave, gridi che ce l'hai.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Tu vedi tutte le serrature. Nascondi le loro chiavi sotto le paperelle. Ma dopo una chiave sbagliata, la vera forma appare a tutti.
+Trouvez les clés avant que les seaux se renversent.	Trovate le chiavi prima che i secchi si rovescino.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Clicca un oggetto per buttarlo via, una chiave per liberare un amico.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Tieni le loro chiavi: clicca tutto, tranne quelle. Ma alla fine si vedrà in quali vasche erano.
 La meilleure carte de chacun commence en main.	La carta migliore di ognuno parte in mano.
-LE CŒUR	IL CUORE
-LA FRAISE	LA FRAGOLA
-LA LUNE	LA LUNA
-LE CROISSANT	IL CORNETTO
-L'ÉTOILE	LA STELLA
-L'ÉTOILE DE MER	LA STELLA MARINA
 LE POISSON	IL PESCE
-LE BONBON	LA CARAMELLA
-L'OS	L'OSSO
-LE NŒUD PAPILLON	IL PAPILLON
-LE GANT	IL GUANTO
-LE CACTUS	IL CACTUS
-IL ME FAUT {0} !	MI SERVE {0}!
-J'AI {0} !	HO {0}!
-L'ÉTOILE !	LA STELLA!
 TOI	TU
 LIBRE !	LIBERTÀ!
--3 S	-3 S
-TA PATTE COLLE !	ZAMPA INCOLLATA!
+ÉTAIT CHEZ	ERA DA
+AÏE !	AHI!
 LIBRES	LIBERTÀ
 À MOITIÉ LIBRES	LIBERTÀ A METÀ
 DES PLUMES PARTOUT	PIUME DAPPERTUTTO
@@ -7290,6 +7277,8 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	I se
 Les seaux	I secchi
 Des plumes partout. De loin, on dirait des anges.	Piume dappertutto. Da lontano sembrate angeli.
 La colle s'arrache d'un coup.	La colla si strappa in un colpo.
+La clé de {0} dormait chez {1}.	La chiave di {0} dormiva nella vasca di {1}.
+La clé de {0} dormait chez {1} et chez {2}.	La chiave di {0} dormiva nelle vasche di {1} e di {2}.
 Le Passager en Trop	Un Passeggero di Troppo
 De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Dall'uovo della colazione è uscita una cosa che salta in faccia. Davanti allo schermo verde, un giocatore la vede e avvisa gli altri. Mettete all'angolo il gatto Salem, poi tornate tutti alla navetta con lui.
 Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Clicca un punto della nave e ci vai. Passa su Salem per prenderlo, e su un amico per staccargli la cosa. Clic destro: mostri un punto a tutto il tavolo.
@@ -7590,8 +7579,8 @@ Les cris	Le grida
 {0} mauvais conseils	{0} cattivi consigli
 Le perroquet n'y est pour rien.	Il pappagallo non c'entra.
 Midsommeil	Midsonnia
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Salta quando passa la ghirlanda: alla terza caduta, ti addormenti. Tira il nastro di un altro: salta suo malgrado, al momento giusto o no. L'ultimo in piedi porta la corona.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Clicca per saltare. Clic destro su un ballerino: tirare il suo nastro, anche se dormi.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Saltate quando passa la ghirlanda: l'ultimo in piedi porta la corona.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Clicca per saltare. Clic destro su un ballerino: salta suo malgrado.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Tu puoi tirare i nastri il doppio delle volte. Fai cadere chi ha più bisogno della corona.
 La couronne : +{0} PV max et un soin complet.	La corona: +{0} PV max e una cura completa.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} finisce nel costume da orso, per {1} monete. Nessuno ne parla.

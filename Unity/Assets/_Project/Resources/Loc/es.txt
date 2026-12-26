@@ -6263,11 +6263,11 @@ Six heures. Une intrusion cette nuit.	Las seis. Una intrusión esta noche.
 La Planche Ouija	La Tabla Ouija
 La Statue	La Estatua
 La Garde de Nuit	La Guardia Nocturna
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Un espíritu piensa en una palabra francesa de seis letras. Cada uno conoce una parte: decidla. Al tercer error, se va.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Dos ángeles de piedra, uno por pasillo. Avanzan en cuanto nadie los mira. Vuestros ojos se cansan: turnaos.
+Écrivez le mot de l'esprit, lettre après lettre.	Escribid la palabra del espíritu, en francés, letra a letra.
+Ne quittez jamais les deux statues des yeux.	No perdáis nunca de vista las dos estatuas.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Tres mascotas quieren entrar. Cada uno tiene una sola cámara: decid lo que veis. Cerrar una puerta gasta la batería.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Lleva el puntero a la letra correcta. Haz clic en una letra para soplársela a los demás.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Mantén el clic para abrir los ojos. Tu ratón elige el pasillo. Clic derecho: avisar a los demás.
+Tire la goutte vers la bonne lettre, avec les autres.	Lleva el puntero hacia la letra correcta, junto con los demás.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Mantén el clic para abrir los ojos, a la izquierda o a la derecha.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Haz clic en una puerta para cerrarla, en una mascota para deslumbrarla. Clic derecho: gritar dónde está.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Tú conoces toda la palabra. Tira suavemente hacia otro lado: nadie nota qué dedo hace trampa.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Di que estás mirando y ten los ojos cerrados. Nadie ve los tuyos.
@@ -6357,6 +6357,7 @@ PORTE GAUCHE !	¡PUERTA IZQUIERDA!
 PORTE DROITE !	¡PUERTA DERECHA!
 TA SOURIS	TU RATÓN
 SI VOUS RÉUSSISSEZ	SI LO LOGRÁIS
+Sans micro : clic droit pour crier.	Sin micro: clic derecho para gritar.
 On attend les autres…	Esperando a los demás…
 <size=70%>EST PRÊT</size>	<size=70%>PREPARADO</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>LEYENDO LAS REGLAS</size>
@@ -6377,8 +6378,8 @@ Personne n'est entré cette nuit.	Nadie entró esta noche.
 La garde s'arrête là.	La guardia termina aquí.
 Une mascotte est entrée cette nuit.	Una mascota entró esta noche.
 Deux mascottes sont entrées cette nuit.	Dos mascotas entraron esta noche.
-C'est ta lettre : clique-la pour la souffler.	Es tu letra: haz clic en ella para soplarla.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Otra persona conoce esta letra. Escucha.
+C'est ta lettre : dis-la, ou clique-la.	Es tu letra: dila o haz clic en ella.
+Un ami connaît cette lettre : écoute-le.	Un amigo conoce esta letra: escúchalo.
 COULOIR\nDE GAUCHE	PASILLO\nIZQUIERDO
 COULOIR\nDE DROITE	PASILLO\nDERECHO
 Tes yeux piquent trop. Laisse-les se reposer.	Te pican demasiado los ojos. Déjalos descansar.
@@ -6666,16 +6667,17 @@ Ces effets se règlent ou se coupent.	Estos efectos se ajustan o se quitan.
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	La Cinta Maldita
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Mirad bien la cinta: una voz os interrogará. Vuestras cintas no son todas iguales. Cuenta la respuesta más señalada.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Haz clic en tu respuesta: toda la mesa la ve, y puedes cambiarla.
+Regardez bien la bande, puis répondez aux questions.	Mirad bien la cinta y luego responded a las preguntas.
+Clique la réponse : la plus choisie compte.	Haz clic en la respuesta: cuenta la más elegida.
+Vos bandes n'étaient pas toutes pareilles.	Vuestras cintas no eran todas iguales.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Tu cinta es siempre la verdadera. Cuéntales otra película.
 L'Effet Mandela	El Efecto Mandela
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorizad bien este salón. La luz se apaga tres veces: cada vez cambia un objeto. Uno de vosotros tendrá un falso recuerdo.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Haz clic en el objeto que ha cambiado: el más señalado es la respuesta de la mesa.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Memorizad este salón y luego encontrad el objeto que ha cambiado.
+Clique l'objet qui a changé : le plus choisi compte.	Haz clic en el objeto que ha cambiado: cuenta el más elegido.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Te diré el objeto verdadero. Defiende mejor el falso recuerdo de otra persona.
 Zone 51	Área 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Corred hasta el hangar. Si la luz os pilla corriendo, retrocedéis. Solo uno tiene los prismáticos y ve moverse al guardia: le toca gritar.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Mantén el clic para correr. Suéltalo para esconderte. Clic derecho: gritar «¡Alto!».
+Courez au hangar, mais jamais dans la lumière.	Corred hasta el hangar, pero nunca bajo la luz.
+Garde le clic pour courir, lâche-le pour te cacher.	Mantén el clic para correr, suéltalo para esconderte.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Cuando tengas los prismáticos, calla. Y grita «¡Alto!» cuando no pase nada.
 {0} cartes améliorées chacun.	{0} cartas mejoradas cada uno.
 {0} pièces par joueur arrivé, et un coffre.	{0} monedas por cada jugador que llegue, y un cofre.
@@ -6749,7 +6751,6 @@ Combien ?	¿Cuántos?
 DRING !	¡RIIING!
 Ta bande est brouillée. Les autres ont vu l'image.	Tu cinta está borrosa. Los demás vieron la imagen.
 Ta bande saute : tu as peut-être mal vu.	Tu cinta salta: quizá viste mal.
-Clique ta réponse. La plus montrée compte.	Haz clic en tu respuesta. Cuenta la más señalada.
 C'était bien cette image.	Sí que era esta imagen.
 Le téléphone sonne…	Suena el teléfono…
 JUSTE !	¡CORRECTO!
@@ -7248,29 +7249,15 @@ La Porte des Étables : des signes à décrire.	La Puerta de los Establos: signo
 Le Machin : l'un de vous est une copie.	La Cosita: uno de vosotros es una copia.
 Quatre mini-jeux de plus, à toute la table.	Cuatro minijuegos más, para toda la mesa.
 Seau	El Juego del Cubo
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Un cubo de pegamento y plumas cuelga sobre cada uno. Solo ves tu cerradura, y su llave está en la bañera de otro. Gritad vuestra forma, rebuscad y lanzaos las llaves a tiempo.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Mantén el clic sobre un objeto para agarrarlo. Suelta las llaves sobre un jugador, y todo lo demás fuera de la bañera. Clic derecho: gritas tu forma; sobre una llave, gritas que la tienes.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Tú ves todas las cerraduras. Esconde sus llaves debajo de los patos. Pero tras una llave equivocada, la forma verdadera aparece para todos.
+Trouvez les clés avant que les seaux se renversent.	Encontrad las llaves antes de que se vuelquen los cubos.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Haz clic en un objeto para tirarlo, en una llave para liberar a un amigo.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Guárdate sus llaves: haz clic en todo menos en ellas. Pero al final se verá en qué bañeras estaban.
 La meilleure carte de chacun commence en main.	La mejor carta de cada uno empieza en la mano.
-LE CŒUR	EL CORAZÓN
-LA FRAISE	LA FRESA
-LA LUNE	LA LUNA
-LE CROISSANT	EL CRUASÁN
-L'ÉTOILE	LA ESTRELLA
-L'ÉTOILE DE MER	LA ESTRELLA DE MAR
 LE POISSON	EL PEZ
-LE BONBON	EL CARAMELO
-L'OS	EL HUESO
-LE NŒUD PAPILLON	LA PAJARITA
-LE GANT	EL GUANTE
-LE CACTUS	EL CACTUS
-IL ME FAUT {0} !	¡NECESITO {0}!
-J'AI {0} !	¡TENGO {0}!
-L'ÉTOILE !	¡LA ESTRELLA!
 TOI	TÚ
 LIBRE !	¡LIBRE!
--3 S	-3 S
-TA PATTE COLLE !	¡PATA PEGADA!
+ÉTAIT CHEZ	LA TENÍA
+AÏE !	¡AY!
 LIBRES	LIBRES
 À MOITIÉ LIBRES	MEDIO LIBRES
 DES PLUMES PARTOUT	PLUMAS POR TODAS PARTES
@@ -7292,6 +7279,8 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Los 
 Les seaux	Los cubos
 Des plumes partout. De loin, on dirait des anges.	Plumas por todas partes. De lejos parecéis ángeles.
 La colle s'arrache d'un coup.	El pegamento se arranca de un tirón.
+La clé de {0} dormait chez {1}.	La llave de {0} dormía en la bañera de {1}.
+La clé de {0} dormait chez {1} et chez {2}.	La llave de {0} dormía en las bañeras de {1} y de {2}.
 Le Passager en Trop	Un Pasajero de Más
 De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Del huevo del desayuno ha salido una cosa que salta a la cara. Ante la pantalla verde, un jugador la ve y avisa a los demás. Acorralad al gato Salem y volved todos a la lanzadera con él.
 Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Haz clic en un punto de la nave y vas allí. Pasa sobre Salem para llevártelo, y sobre un amigo para despegarle la cosa. Clic derecho: muestras un punto a toda la mesa.
@@ -7592,8 +7581,8 @@ Les cris	Los gritos
 {0} mauvais conseils	{0} malos consejos
 Le perroquet n'y est pour rien.	El loro no tiene nada que ver.
 Midsommeil	Midsomnio
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Salta cuando pase la guirnalda: a la tercera caída, te duermes. Tira de la cinta de otro: salta a su pesar, en buen momento o no. El último en pie lleva la corona.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Haz clic para saltar. Clic derecho en un bailarín: tirar de su cinta, aunque duermas.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Saltad cuando pase la guirnalda: el último en pie lleva la corona.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Haz clic para saltar. Clic derecho en un bailarín: salta a su pesar.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Tú puedes tirar de las cintas el doble de veces. Haz caer a quien más necesite la corona.
 La couronne : +{0} PV max et un soin complet.	La corona: +{0} PV máx. y una cura completa.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} acaba dentro del disfraz de oso, por {1} monedas. Nadie habla de ello.

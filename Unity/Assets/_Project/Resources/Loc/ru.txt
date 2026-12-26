@@ -6287,11 +6287,11 @@ Six heures. Une intrusion cette nuit.	Шесть часов. За ночь: од
 La Planche Ouija	Доска Уиджа
 La Statue	Статуя
 La Garde de Nuit	Ночная смена
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	Дух загадал французское слово из шести букв. Каждый знает его часть: назовите её. После третьей ошибки он уходит.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Два каменных ангела, по одному в коридоре. Они идут, как только никто не смотрит. Глаза устают: сменяйте друг друга.
+Écrivez le mot de l'esprit, lettre après lettre.	Напишите слово духа, по-французски, буква за буквой.
+Ne quittez jamais les deux statues des yeux.	Никогда не спускайте глаз с двух статуй.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Три маскота хотят войти. У каждого только одна камера: говорите, что видите. Закрытая дверь сажает батарею.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Тяни указатель к верной букве. Нажми на букву, чтобы подсказать её другим.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Удерживай кнопку, чтобы открыть глаза. Мышь выбирает коридор. Правая кнопка: предупредить других.
+Tire la goutte vers la bonne lettre, avec les autres.	Тяни указатель к верной букве вместе с остальными.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Удерживай кнопку, чтобы открыть глаза, слева или справа.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Нажми на дверь, чтобы закрыть её, на маскота, чтобы ослепить его. Правая кнопка: крикнуть, где он.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Ты знаешь всё слово. Тяни чуть вбок: никто не почувствует, чей палец жульничает.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Скажи, что смотришь, и держи глаза закрытыми. Твоих никто не видит.
@@ -6381,6 +6381,7 @@ PORTE GAUCHE !	ЛЕВАЯ ДВЕРЬ!
 PORTE DROITE !	ПРАВАЯ ДВЕРЬ!
 TA SOURIS	ТВОЯ МЫШЬ
 SI VOUS RÉUSSISSEZ	ЕСЛИ СПРАВИТЕСЬ
+Sans micro : clic droit pour crier.	Нет микрофона: кричи правой кнопкой.
 On attend les autres…	Ждём остальных…
 <size=70%>EST PRÊT</size>	<size=70%>ГОТОВ</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>ЧИТАЕТ ПРАВИЛА</size>
@@ -6401,8 +6402,8 @@ Personne n'est entré cette nuit.	Этой ночью никто не вошёл
 La garde s'arrête là.	Смена окончена.
 Une mascotte est entrée cette nuit.	Этой ночью вошёл один маскот.
 Deux mascottes sont entrées cette nuit.	Этой ночью вошли два маскота.
-C'est ta lettre : clique-la pour la souffler.	Это твоя буква: нажми на неё, чтобы подсказать.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Эту букву знает кто-то другой. Слушай.
+C'est ta lettre : dis-la, ou clique-la.	Это твоя буква: назови её или нажми на неё.
+Un ami connaît cette lettre : écoute-le.	Эту букву знает друг: послушай его.
 COULOIR\nDE GAUCHE	ЛЕВЫЙ\nКОРИДОР
 COULOIR\nDE DROITE	ПРАВЫЙ\nКОРИДОР
 Tes yeux piquent trop. Laisse-les se reposer.	Глаза слишком щиплет. Дай им отдохнуть.
@@ -6690,16 +6691,17 @@ Ces effets se règlent ou se coupent.	Эти эффекты можно наст�
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	Проклятая кассета
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Смотрите запись внимательно: голос будет вас расспрашивать. Плёнки у вас не совсем одинаковые. Считается самый частый ответ.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Нажми на свой ответ: его увидит весь стол, и его можно менять.
+Regardez bien la bande, puis répondez aux questions.	Внимательно посмотрите запись, а потом ответьте на вопросы.
+Clique la réponse : la plus choisie compte.	Нажми на ответ: считается самый частый.
+Vos bandes n'étaient pas toutes pareilles.	Плёнки у вас были не совсем одинаковые.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Твоя плёнка всегда настоящая. Расскажи им другое кино.
 L'Effet Mandela	Эффект Манделы
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Хорошо запомните эту гостиную. Свет гаснет трижды: каждый раз меняется один предмет. У кого-то из вас будет ложное воспоминание.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Нажми на изменившийся предмет: самый частый выбор и есть ответ стола.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Запомните эту гостиную, а потом найдите предмет, который изменился.
+Clique l'objet qui a changé : le plus choisi compte.	Нажми на изменившийся предмет: считается самый частый выбор.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	Я назову тебе настоящий предмет. А ты защищай чужое ложное воспоминание.
 Zone 51	Зона 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Бегите к ангару. Застанет свет на бегу — отступаете назад. Бинокль только у одного, и он видит охранника: ему и кричать.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Удерживай кнопку, чтобы бежать. Отпусти, чтобы спрятаться. Правая кнопка: крикнуть «Стой!».
+Courez au hangar, mais jamais dans la lumière.	Бегите к ангару, но только не на свету.
+Garde le clic pour courir, lâche-le pour te cacher.	Удерживай кнопку, чтобы бежать, отпусти, чтобы спрятаться.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	Когда бинокль у тебя, молчи. И кричи «Стой!», когда ничего нет.
 {0} cartes améliorées chacun.	Каждому по {0} [улучшенной карте|улучшенные карты|улучшенных карт].
 {0} pièces par joueur arrivé, et un coffre.	{0} [монета|монеты|монет] за каждого, кто добежит, и сундук.
@@ -6773,7 +6775,6 @@ Combien ?	Сколько?
 DRING !	ДЗЫНЬ!
 Ta bande est brouillée. Les autres ont vu l'image.	У тебя на плёнке помехи. Другие видели картинку.
 Ta bande saute : tu as peut-être mal vu.	Твоя плёнка дёргается: возможно, тебе показалось.
-Clique ta réponse. La plus montrée compte.	Нажми на свой ответ. Считается самый частый.
 C'était bien cette image.	Да, это была именно эта картинка.
 Le téléphone sonne…	Звонит телефон…
 JUSTE !	ВЕРНО!
@@ -7272,29 +7273,15 @@ La Porte des Étables : des signes à décrire.	Звериные врата: о�
 Le Machin : l'un de vous est une copie.	Нечто этакое: один из вас копия.
 Quatre mini-jeux de plus, à toute la table.	Ещё четыре мини-игры для всего стола.
 Seau	Ведро: игра на выживание
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	Над каждым висит ведро с клеем и перьями. Ты видишь только свой замок, а ключ от него в чужой ванне. Кричите свою форму, ройтесь и бросайте друг другу ключи, пока не поздно.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Удерживай кнопку на предмете, чтобы взять его. Ключи отпускай на игрока, а всё остальное мимо ванны. Правая кнопка: крикнуть свою форму; на ключе: крикнуть, что он у тебя.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	Ты видишь все замки. Прячь чужие ключи под утками. Но после неверного ключа настоящую форму увидят все.
+Trouvez les clés avant que les seaux se renversent.	Найдите ключи, пока вёдра не опрокинулись.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Нажми на предмет, чтобы выбросить его, на ключ, чтобы освободить друга.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Придержи их ключи: нажимай на всё, кроме них. Но в конце все увидят, в каких ваннах они лежали.
 La meilleure carte de chacun commence en main.	Лучшая карта каждого начинает бой в руке.
-LE CŒUR	СЕРДЦЕ
-LA FRAISE	КЛУБНИКА
-LA LUNE	ЛУНА
-LE CROISSANT	КРУАССАН
-L'ÉTOILE	ЗВЕЗДА
-L'ÉTOILE DE MER	МОРСКАЯ ЗВЕЗДА
 LE POISSON	РЫБА
-LE BONBON	КОНФЕТА
-L'OS	КОСТЬ
-LE NŒUD PAPILLON	БАБОЧКА
-LE GANT	ПЕРЧАТКА
-LE CACTUS	КАКТУС
-IL ME FAUT {0} !	МОЙ ЗАМОК: {0}!
-J'AI {0} !	У МЕНЯ {0}!
-L'ÉTOILE !	ЗВЕЗДА!
 TOI	ТЫ
 LIBRE !	СВОБОДА!
--3 S	-3 С
-TA PATTE COLLE !	ЛАПА ПРИЛИПЛА!
+ÉTAIT CHEZ	БЫЛ У
+AÏE !	АЙ!
 LIBRES	СВОБОДА
 À MOITIÉ LIBRES	СВОБОДА НАПОЛОВИНУ
 DES PLUMES PARTOUT	ПЕРЬЯ ПОВСЮДУ
@@ -7316,6 +7303,8 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Вё
 Les seaux	Вёдра
 Des plumes partout. De loin, on dirait des anges.	Повсюду перья. Издалека вы похожи на ангелов.
 La colle s'arrache d'un coup.	Клей отдирается одним рывком.
+La clé de {0} dormait chez {1}.	Ключ для {0} спал в ванне у {1}.
+La clé de {0} dormait chez {1} et chez {2}.	Ключ для {0} спал в ваннах у {1} и у {2}.
 Le Passager en Trop	Лишний пассажир
 De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	Из яйца на завтрак вылезла тварь, которая прыгает в лицо. У зелёного экрана один игрок видит её и предупреждает остальных. Загоните кота Салема в угол и все вместе вернитесь с ним в челнок.
 Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Нажми на место на корабле, и ты туда пойдёшь. Пройди по Салему, чтобы взять его, и по другу, чтобы отлепить от него тварь. Правая кнопка: показать место всему столу.
@@ -7616,8 +7605,8 @@ Les cris	Крики
 {0} mauvais conseils	Дурных советов: {0}
 Le perroquet n'y est pour rien.	Попугай тут ни при чём.
 Midsommeil	Сонцестояние
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Прыгай, когда проносится гирлянда: на третьем падении ты засыпаешь. Дёрни чужую ленту: её хозяин подпрыгнет поневоле, вовремя или нет. Кто устоит последним, наденет корону.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Нажми, чтобы прыгнуть. Правая кнопка на танцоре: дёрнуть его ленту, даже если ты спишь.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Прыгайте, когда проносится гирлянда: кто устоит последним, наденет корону.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Нажми, чтобы прыгнуть. Правая кнопка на танцоре: он подпрыгнет поневоле.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	Ты можешь дёргать ленты вдвое чаще. Роняй того, кому корона нужнее всего.
 La couronne : +{0} PV max et un soin complet.	Корона: +{0} макс. ОЗ и полное лечение.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} оказывается в костюме медведя, за {1} [монету|монеты|монет]. Все молчат.

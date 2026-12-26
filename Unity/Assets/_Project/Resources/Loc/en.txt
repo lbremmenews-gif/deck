@@ -7429,11 +7429,11 @@ Six heures. Une intrusion cette nuit.	Six o'clock. One break-in tonight.
 La Planche Ouija	The Ouija Board
 La Statue	The Statue
 La Garde de Nuit	The Night Shift
-Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.	A spirit has a six-letter word in mind, in French. Each of you knows part of it: say it. At the third mistake, it leaves.
-Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.	Two stone angels, one in each corridor. They advance whenever nobody is watching. Your eyes get tired: take turns.
+Écrivez le mot de l'esprit, lettre après lettre.	Spell out the spirit's word, in French, letter by letter.
+Ne quittez jamais les deux statues des yeux.	Never take your eyes off the two statues.
 Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Three mascots want in. Each of you has only one camera: say what you see. Closing a door drains the battery.
-Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.	Pull the pointer to the right letter. Click a letter to whisper it to the others.
-Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.	Hold the mouse button to open your eyes. Your mouse picks the corridor. Right-click: warn the others.
+Tire la goutte vers la bonne lettre, avec les autres.	Pull the pointer toward the right letter, together with the others.
+Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Hold the mouse button to open your eyes, on the left or on the right.
 Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Click a door to close it, a mascot to dazzle it. Right-click: shout where it is.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	You know the whole word. Nudge it gently off course: nobody can feel which finger is cheating.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Say you're watching, and keep your eyes shut. Nobody can see yours.
@@ -7523,6 +7523,7 @@ PORTE GAUCHE !	LEFT DOOR!
 PORTE DROITE !	RIGHT DOOR!
 TA SOURIS	YOUR MOUSE
 SI VOUS RÉUSSISSEZ	IF YOU SUCCEED
+Sans micro : clic droit pour crier.	No mic: right-click to shout.
 On attend les autres…	Waiting for the others…
 <size=70%>EST PRÊT</size>	<size=70%>IS READY</size>
 <size=70%>LIT LA CONSIGNE</size>	<size=70%>READING THE RULES</size>
@@ -7543,8 +7544,8 @@ Personne n'est entré cette nuit.	Nobody got in tonight.
 La garde s'arrête là.	The shift ends here.
 Une mascotte est entrée cette nuit.	One mascot got in tonight.
 Deux mascottes sont entrées cette nuit.	Two mascots got in tonight.
-C'est ta lettre : clique-la pour la souffler.	This is your letter: click it to whisper it.
-Quelqu'un d'autre connaît cette lettre. Écoute.	Someone else knows this letter. Listen.
+C'est ta lettre : dis-la, ou clique-la.	This is your letter: say it, or click it.
+Un ami connaît cette lettre : écoute-le.	A friend knows this letter: listen to them.
 COULOIR\nDE GAUCHE	LEFT\nCORRIDOR
 COULOIR\nDE DROITE	RIGHT\nCORRIDOR
 Tes yeux piquent trop. Laisse-les se reposer.	Your eyes sting too much. Let them rest.
@@ -7832,16 +7833,17 @@ Ces effets se règlent ou se coupent.	These effects can be adjusted or turned of
 
 # Événements en mini-jeux, suite
 La Cassette Maudite	The Cursed Tape
-Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.	Watch the tape closely: a voice will question you. Your tapes aren't all the same. The most-picked answer counts.
-Clique ta réponse : toute la table la voit, et tu peux en changer.	Click your answer: the whole table sees it, and you can change it.
+Regardez bien la bande, puis répondez aux questions.	Watch the tape closely, then answer the questions.
+Clique la réponse : la plus choisie compte.	Click the answer: the most-picked one counts.
+Vos bandes n'étaient pas toutes pareilles.	Your tapes weren't all the same.
 Ta bande est la vraie, toujours. Raconte-leur un autre film.	Your tape is always the true one. Tell them about a different movie.
 L'Effet Mandela	The Mandela Effect
-Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.	Memorize this lounge. The light goes out three times: each time, one object changes. One of you will have a false memory.
-Clique l'objet qui a changé : le plus montré est la réponse de la table.	Click the object that changed: the one picked most is the table's answer.
+Retenez ce salon, puis trouvez l'objet qui a changé.	Memorize this lounge, then find the object that changed.
+Clique l'objet qui a changé : le plus choisi compte.	Click the object that changed: the most-picked one counts.
 Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre.	I'll tell you the real object. Better to defend someone else's false memory.
 Zone 51	Area 51
-Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.	Run to the hangar. If the light catches you running, you get sent back. Only one of you has the binoculars and sees the guard move: they must shout.
-Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».	Hold the mouse button to run. Let go to hide. Right-click: shout "Stop!".
+Courez au hangar, mais jamais dans la lumière.	Run to the hangar, but never in the light.
+Garde le clic pour courir, lâche-le pour te cacher.	Hold the mouse button to run, let go to hide.
 Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien.	When you have the binoculars, keep quiet. And shout "Stop!" when there's nothing.
 {0} cartes améliorées chacun.	{0} upgraded cards each.
 {0} pièces par joueur arrivé, et un coffre.	{0} coins per player who makes it, and a chest.
@@ -7915,7 +7917,6 @@ Combien ?	How many?
 DRING !	RING!
 Ta bande est brouillée. Les autres ont vu l'image.	Your tape is scrambled. The others saw the picture.
 Ta bande saute : tu as peut-être mal vu.	Your tape is skipping: you may have seen it wrong.
-Clique ta réponse. La plus montrée compte.	Click your answer. The most shown one counts.
 C'était bien cette image.	It really was this picture.
 Le téléphone sonne…	The phone is ringing…
 JUSTE !	RIGHT!
@@ -8414,27 +8415,13 @@ La Porte des Étables : des signes à décrire.	The Stablegate: odd signs to des
 Le Machin : l'un de vous est une copie.	The Thingy: one of you is a copy.
 Quatre mini-jeux de plus, à toute la table.	Four more mini-games for the whole table.
 Seau	Seesaw
-Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.	A bucket of glue and feathers hangs over each of you. You only see your own lock, and its key is in someone else's bathtub. Shout your shape, dig around, and throw each other the keys in time.
-Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.	Hold the mouse button on an object to pick it up. Drop keys on a player, and everything else outside the tub. Right-click to shout your shape; on a key, to shout that you have it.
-Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous.	You see every lock. Hide their keys under the ducks. But after a wrong key, the real shape shows up for everyone.
+Trouvez les clés avant que les seaux se renversent.	Find the keys before the buckets tip over.
+Clique un objet pour le jeter, une clé pour libérer un ami.	Click an object to toss it out, a key to free a friend.
+Garde leurs clés : clique tout, sauf elles. Mais à la fin, on verra dans quelles baignoires elles étaient.	Keep their keys: click everything but those. But in the end, everyone will see which tubs they were in.
 La meilleure carte de chacun commence en main.	Each player's best card starts in hand.
-LE CŒUR	THE HEART
-LA FRAISE	THE STRAWBERRY
-LA LUNE	THE MOON
-LE CROISSANT	THE CROISSANT
-L'ÉTOILE	THE STAR
-L'ÉTOILE DE MER	THE STARFISH
-LE BONBON	THE CANDY
-L'OS	THE BONE
-LE NŒUD PAPILLON	THE BOW TIE
-LE GANT	THE GLOVE
-LE CACTUS	THE CACTUS
-IL ME FAUT {0} !	I NEED {0}!
-J'AI {0} !	I'VE GOT {0}!
-L'ÉTOILE !	THE STAR!
 LIBRE !	FREE!
--3 S	-3 S
-TA PATTE COLLE !	YOUR PAW IS STUCK!
+ÉTAIT CHEZ	WAS WITH
+AÏE !	OUCH!
 LIBRES	FREE
 À MOITIÉ LIBRES	HALF FREE
 DES PLUMES PARTOUT	FEATHERS EVERYWHERE
@@ -8456,6 +8443,8 @@ Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	The 
 Les seaux	The buckets
 Des plumes partout. De loin, on dirait des anges.	Feathers everywhere. From afar, you'd pass for angels.
 La colle s'arrache d'un coup.	The glue comes off in one go.
+La clé de {0} dormait chez {1}.	The key for {0} was sleeping in the tub of {1}.
+La clé de {0} dormait chez {1} et chez {2}.	The key for {0} was sleeping in the tubs of {1} and {2}.
 Le Passager en Trop	One Passenger Too Many
 De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.	A thing that jumps at faces came out of the breakfast egg. At the green screen, one player can see it and warns the others. Corner Salem the cat, then all get back to the shuttle with him.
 Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.	Click a spot on the ship to go there. Walk over Salem to grab him, and over a friend to pull the thing off. Right-click to show a spot to the whole table.
@@ -8755,8 +8744,8 @@ Les cris	The shouts
 {0} mauvais conseils	{0} bad tips
 Le perroquet n'y est pour rien.	The parrot had nothing to do with it.
 Midsommeil	Midsomnia
-Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.	Jump when the garland sweeps by: on your third fall, you fall asleep. Pull someone's ribbon: they jump against their will, at the right time or not. The last one standing wears the crown.
-Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.	Click to jump. Right-click a dancer: pull their ribbon, even while you're asleep.
+Sautez quand la guirlande passe : le dernier debout porte la couronne.	Jump when the garland sweeps by: the last one standing wears the crown.
+Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Click to jump. Right-click a dancer: they jump against their will.
 Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne.	You can pull ribbons twice as often. Trip whoever needs the crown the most.
 La couronne : +{0} PV max et un soin complet.	The crown: +{0} max HP and a full heal.
 {0} finit dans le costume de l'ours, pour {1} pièces. Personne n'en parle.	{0} ends up in the bear suit, for {1} coins. Nobody mentions it.

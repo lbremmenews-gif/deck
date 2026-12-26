@@ -43,8 +43,6 @@
   ];
   // la forme seule, à l'encre, telle qu'elle est gravée sur le cadenas (80 x 80)
   const gravure = (c, r, k) => at(c, 4, 4, 0.72, () => FORMES[k](c, r, '#fff6dc', 7));
-  // une serrure ordinaire : on ne sait pas laquelle c'est (80 x 80)
-  const inconnue = (c, r) => { K.blob(c, r, 40, 28, 15, 15, INK, 0); K.shape(c, r, [[33, 34], [47, 34], [54, 68], [26, 68]], INK, 3); reflet(c, r, [[33, 22], [37, 18]], 4, 0.4); };
 
   // ================================================================== UNE CLÉ (178 x 88) : sa tête est la forme
   function cle(c, r, k) {
@@ -87,12 +85,8 @@
       [[36, 38, 7], [58, 26, 5], [80, 40, 8], [104, 26, 6], [126, 40, 7], [60, 50, 4.5], [104, 50, 4]].forEach(q => { K.blob(c, r, q[0], q[1], q[2], q[2] * 0.8, '#a87424', 3.5); });
       [[20, 16, 9], [36, 8, 6]].forEach(q => { K.blob(c, r, q[0], q[1], q[2], q[2], 'rgba(255,255,255,0.85)', 4); });
     },
-    // 5 : un dentier
-    (c, r) => {
-      const g = '#d96a66'; P.forme(c, r, lisse([[12, 72], [22, 28], [60, 8], [100, 8], [134, 28], [146, 72], [120, 62], [78, 52], [38, 62]]), '#ec8a80', g, 8); P.forme(c, r, lisse([[14, 84], [40, 74], [78, 68], [118, 74], [144, 84], [128, 106], [78, 112], [30, 106]]), '#ec8a80', '#c24f50', 8);
-      [[34, 54, -0.35], [50, 46, -0.2], [68, 42, -0.05], [87, 42, 0.05], [105, 46, 0.2], [121, 54, 0.35]].forEach(q => at(c, q[0], q[1], 1, () => { P.forme(c, r, arrondi(-8.5, -10, 8.5, 13, 5, 4), '#ffffff', '#e8e0c8', 5); }, q[2])); [[42, 80, 0.2], [60, 76, 0.08], [78, 75, 0], [96, 76, -0.08], [114, 80, -0.2]].forEach(q => at(c, q[0], q[1], 1, () => { P.forme(c, r, arrondi(-8.5, -9, 8.5, 10, 5, 4), '#ffffff', '#e8e0c8', 5); }, q[2]));
-      reflet(c, r, arc(78, 44, 50, 28, -2.5, -1.9, 7), 6, 0.6);
-    },
+    // 5 : le dentier à ressort, la gueule ouverte (fermée : dentier(c, r, false))
+    (c, r) => dentier(c, r, true),
     // 6 : une ventouse
     (c, r) => {
       P.forme(c, r, arrondi(47, 10, 65, 160, 8, 5), '#e6b678', '#a9713a', 7); K.line(c, r, [[53, 24], [53, 140]], 4, '#fbe3bd', 0.5); P.forme(c, r, lisse([[42, 146], [70, 146], [84, 172], [102, 198], [100, 214], [56, 220], [12, 214], [10, 198], [28, 172]]), '#d8503c', '#942a26', 8);
@@ -146,6 +140,28 @@
       const g = c.createRadialGradient(48, 44, 6, 60, 60, 54); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#dcd2bb'); K.shape(c, r, rond(60, 60, 50, 50), g, 8); K.blob(c, r, 64, 62, 24, 24, SAUGE, 6); K.blob(c, r, 65, 63, 11, 11, INK, 0); K.blob(c, r, 57, 54, 5, 5, '#fff', 0); [[20, 44, 34, 50], [22, 78, 36, 72], [98, 40, 88, 48]].forEach(q => K.line(c, r, fil([[q[0], q[1]], [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2 + 4], [q[2], q[3]]]), 3.5, RED, 0.4));
     }
   ];
+  // le dentier : deux mâchoires, deux petites chaussures, une clé dans le dos. Il claque tout seul et saute dans la baignoire (156 x 116)
+  function dentier(c, r, ouvert) {
+    const h = ouvert ? 0 : 17, haut = [[34, 46, -0.35], [49, 39, -0.2], [66, 35, -0.05], [84, 35, 0.05], [101, 39, 0.2], [116, 46, 0.35]], bas = [[42, 72, 0.2], [58, 68, 0.08], [75, 67, 0], [92, 68, -0.08], [108, 72, -0.2]];
+    [[50, -1], [100, 1]].forEach(q => { K.line(c, r, [[q[0], 88], [q[0] + q[1] * 3, 100]], 11, INK, 0.3); P.forme(c, r, lisse([[q[0] - 17 + q[1] * 5, 108], [q[0] - 12 + q[1] * 5, 98], [q[0] + 6 + q[1] * 5, 97], [q[0] + 18 + q[1] * 5, 104], [q[0] + 16 + q[1] * 5, 111], [q[0] - 14 + q[1] * 5, 112]]), '#5f86c8', '#2f55a4', 5); });
+    K.line(c, r, [[124, 74], [136, 70]], 10, INK, 0.3); [[141, 60, -0.3], [142, 79, 0.4]].forEach(q => at(c, q[0], q[1], 1, () => K.shape(c, r, rond(0, 0, 7, 10), '#f0c65a', 5), q[2]));
+    P.forme(c, r, lisse([[18, 80], [40, 70], [75, 64], [112, 70], [134, 80], [122, 96], [76, 101], [30, 96]]), '#ec8a80', '#c24f50', 7.5); bas.forEach(q => at(c, q[0], q[1], 1, () => P.forme(c, r, arrondi(-8, -9, 8, 10, 5, 4), '#ffffff', '#e8e0c8', 4.5), q[2]));
+    at(c, 0, h, 1, () => {
+      P.forme(c, r, lisse([[14, 62], [23, 24], [56, 7], [96, 7], [128, 24], [138, 62], [114, 54], [75, 45], [38, 54]]), '#ec8a80', '#d96a66', 7.5); haut.forEach(q => at(c, q[0], q[1], 1, () => P.forme(c, r, arrondi(-8, -9, 8, 12, 5, 4), '#ffffff', '#e8e0c8', 4.5), q[2]));
+      reflet(c, r, arc(75, 40, 48, 26, -2.5, -1.9, 7), 6, 0.6);
+    });
+  }
+  // le sac que la marionnette vide dans une baignoire : tenu par deux fils, la gueule en bas, son œil cousu dessus (240 x 290)
+  function sac(c, r) {
+    [[74, 40, 58, -6], [166, 40, 182, -6]].forEach(q => K.line(c, r, [[q[0], q[1]], [q[2], q[3]]], 4, INK, 0.4));
+    P.forme(c, r, lisse([[56, 262], [70, 236], [54, 196], [22, 146], [30, 86], [70, 46], [120, 36], [170, 46], [210, 86], [218, 146], [186, 196], [170, 236], [184, 262], [120, 274]]), '#dfbd88', '#a87c48', 9);
+    [[[40, 104], [62, 152], [58, 176]], [[204, 100], [184, 150], [184, 178]], [[92, 54], [84, 80]], [[150, 54], [158, 82]]].forEach(q => K.line(c, r, fil(q), 5, '#8a6236', 0.6));
+    [[66, 34], [174, 34]].forEach(q => { K.blob(c, r, q[0] + (q[0] < 120 ? 6 : -6), 48, 17, 13, '#c99e64', 7); K.line(c, r, [[q[0] + (q[0] < 120 ? -4 : -16), 47], [q[0] + (q[0] < 120 ? 16 : 4), 47]], 4.5, RED, 0.4); });
+    K.shape(c, r, rond(120, 262, 66, 17), '#3a2a22', 8); K.line(c, r, fil([[70, 236], [96, 243], [120, 239], [146, 244], [170, 236]]), 5, '#8a6236', 0.6);
+    P.oeil(c, r, 120, 134, 58, RED, 1, { lw: 7, blanc: '#fffaf0' }); [[-52, -22], [-34, -38], [0, -45], [34, -38], [52, -22]].forEach(q => K.line(c, r, [[120 + q[0], 134 + q[1]], [120 + q[0] * 1.24, 134 + q[1] * 1.34]], 5.5, INK, 0.4));
+    [[78, 176], [98, 188], [120, 192], [142, 188], [162, 176]].forEach((q, i) => { K.line(c, r, [[q[0] - 6, q[1] - 6], [q[0] + 6, q[1] + 6]], 4, RED, 0.4); K.line(c, r, [[q[0] + 6, q[1] - 6], [q[0] - 6, q[1] + 6]], 4, RED, 0.4); });
+    reflet(c, r, fil([[44, 128], [48, 94], [72, 66]]), 8, 0.4);
+  }
   const objetBain = (c, r, k) => { OBJETS[k](c, r); P.matiere(c, { atop: true, pigment: 0.35, grain: 0.45 }); };
 
   // ================================================================== LES POSTES : poulie, seau, cadenas, chaîne
@@ -317,5 +333,5 @@
     P.matiere(c, { pigment: 0.26, grain: 0.42 }); L.vignette(c, 0.18, 960, 540, 900, 1420);
   }
 
-  Object.assign(window.minijeux, { FORMES_SEAU: FORMES, TAILLES_SEAU: TAILLES, SEAU, salleDeBain: salle, bordBain: bord, robinetBain: robinet, objetBain, cleSeau: cle, gravure, serrureInconnue: inconnue, noeudSeau: noeud, anse, seau, plumeSeau: plume, coulee, cadenas, cadenasPetit: petit, verrouSeau: verrou, maillons, herosEnchaine: heros, marionnette, porteSeau: porte });
+  Object.assign(window.minijeux, { FORMES_SEAU: FORMES, TAILLES_SEAU: TAILLES, SEAU, salleDeBain: salle, bordBain: bord, robinetBain: robinet, objetBain, dentierSeau: dentier, sacSeau: sac, cleSeau: cle, gravure, noeudSeau: noeud, anse, seau, plumeSeau: plume, coulee, cadenas, cadenasPetit: petit, verrouSeau: verrou, maillons, herosEnchaine: heros, marionnette, porteSeau: porte });
 })();
