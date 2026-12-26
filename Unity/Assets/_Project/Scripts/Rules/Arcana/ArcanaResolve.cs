@@ -165,6 +165,7 @@ namespace Deck.Rules.Arcana
         {
             if (t.Jailed > 0 || t.Cell) return;
             if (SlipAway(f, t, amount)) return;
+            if (SheepTakes(f, t, amount)) return;
             if (amount > 0) amount += PreyExtra(f, t);   // la Proie de Melchisédech (carte du Chien)
             if (amount > 0 && t.EvilEyeRound == Round) amount = amount * (100 + B.EvilEyePercent) / 100;   // l'Œil qui frappe
             HeroUnit holder = Holder(t);

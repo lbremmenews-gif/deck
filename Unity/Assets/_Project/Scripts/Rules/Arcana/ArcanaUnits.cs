@@ -160,6 +160,8 @@ namespace Deck.Rules.Arcana
         public int DejaVu;
         /// Le coup de ce tour est déjà revenu.
         public bool DejaVuHit;
+        /// Un mouton de M se tient devant lui (mini-jeu « MAnon ») : il prendra le prochain coup d'ange à sa place.
+        public bool Sheep;
         /// Bis : nombre de prochaines cartes jouées deux fois ce tour.
         public int EchoNext;
         /// Cartes créées dans sa main ce tour (Babioles, copies).

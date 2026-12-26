@@ -75,6 +75,7 @@ namespace Deck.Rules.Arcana
             if (h.Has(PassiveKind.ForgeArmor)) Put(l, "cuirasse", "Cuirasse", CuirasseArmor(h), false, "À la fin de son tour, il gagne " + CuirasseArmor(h) + " Armure (" + (B.CuirassePercent == 100 ? "autant que sa Forge" : B.CuirassePercent == 50 ? "la moitié de sa Forge" : B.CuirassePercent + " % de sa Forge") + ").");
             if (h.Forge > 0) Put(l, "forge", "Forge", h.Forge, false, "L'Épée fait " + h.Forge + " dégât" + (h.Forge > 1 ? "s" : "") + " de plus pour ce combat (déjà compté sur la carte)." + (B.ForgeMax > 0 ? (h.Forge >= B.ForgeMax ? " Forge maximale : elle ne monte plus." : " La Forge ne dépasse pas " + B.ForgeMax + ".") : ""));
             if (h.Slip > 0) Put(l, "glissant", "Glissant", h.Slip, false, h.Slip > 1 ? "Les " + h.Slip + " prochains coups d'ange sur lui passent à côté." : "Le prochain coup d'ange sur lui passe à côté.");
+            if (h.Sheep) Put(l, "mouton", "Mouton", 0, false, "Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.");
             if (h.Bubbles.Count > 0)
             {
                 int dmg = h.Bubbles.Where(b => b.Kind != 1).Sum(b => b.Amount), arm = h.Bubbles.Where(b => b.Kind == 1).Sum(b => b.Amount);
