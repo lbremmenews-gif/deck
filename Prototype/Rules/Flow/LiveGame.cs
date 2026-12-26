@@ -544,157 +544,174 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class GardeV
     {
-        public int cam;                                  // ma caméra (0 hall, 1 escalier, 2 buanderie, 3 bazar)
-        public List<int> cams = new List<int>();         // celle de chaque joueur : le plan sur le bureau dit qui regarde quoi
-        public List<int> seen = new List<int>();         // les mascottes que j'y vois (0 à 2)
-        public bool left, right;                         // les portes fermées
-        public float battery = 100f;
-        public int hits;                                 // combien sont entrées
-        public int knock;                                // monte quand on frappe à une porte fermée
-        public int scratch;                              // monte quand quelque chose arrive derrière une porte : « on gratte », sans dire laquelle
-        public bool scratching;
-        public int door;                                 // monte à chaque porte ouverte ou fermée
-        public int scare = -1;                           // la dernière mascotte entrée
-        public float flash;                              // 0 : mon flash est prêt ; 1 : je viens de m'en servir
-        public int flashed;                              // monte quand mon flash chasse une mascotte
+        public List<int> watch = new List<int>();        // de chaque joueur, la porte que montre sa télé : le siège de celui qui la garde
+        public int who = -1;                             // dans ce couloir : 0 à 2 une mascotte, 3 Salem, -1 personne
+        public int step;                                 // 0 deux yeux au fond, 1 au milieu du couloir, 2 contre la porte
+        public int mine, his;                            // ma porte, et celle de ma télé : 0 ouverte, 1 fermée, 2 coincée, elle remonte
+        public float up, hisUp;                          // 0 à 1 : de combien une porte coincée est remontée
+        public bool eyes;                                // derrière ma porte, deux yeux : elle entre
+        public int bong, hisBong;                        // monte quand une mascotte se cogne dans la porte
+        public int nil, hisNil;                          // monte quand la porte s'est fermée pour rien
+        public int ring, by = -1;                        // monte quand on me prévient, et par qui
+        public List<int> inside = new List<int>();       // les mascottes assises sur le canapé, dans l'ordre
+        public int door = -1, eye = -1, why;             // la dernière entrée : la porte de qui, qui la surveillait, et ce qu'il avait fait
+        public float rest;                               // depuis combien de secondes on regarde cette entrée (0 : on joue)
+        public float night;                              // 0 à 1 : de minuit à six heures
     }
 
-    /// La Garde de Nuit. Quatre caméras, une par joueur ; deux portes, que tout le monde peut fermer ; trois mascottes qui rôdent. Elles passent
-    /// d'une pièce lointaine à une pièce proche, puis à la porte de ce côté. Seul celui qui a la caméra proche sait de quel côté elle arrive.
-    /// Une porte fermée vide la batterie. Gestes : 0 porte gauche, 1 porte droite, 2 flash (sur ma caméra), 3 crier « elle est là ! ».
+    /// La Garde de Nuit. Chacun garde une porte sans voir ce qui arrive derrière : son couloir est sur la télé d'un autre. Deux gestes : 0, fermer sa porte ;
+    /// 1, prévenir celui dont on voit le couloir. Une mascotte se cogne dans une porte fermée et s'en va, et la porte se rouvre aussitôt. Fermée pour rien, la
+    /// porte se coince : elle met des secondes à remonter, et tout passe dessous. Salem se promène aussi : de loin, ce sont deux yeux dans le noir, on peut s'y
+    /// tromper. Celle qui entre s'assoit sur le canapé et ne rôde plus ; à trois, il n'y a plus de place. Après chaque entrée, la table voit qui surveillait
+    /// cette porte et s'il avait prévenu, puis les télés changent de couloir.
     public sealed class LiveGarde : LiveGame
     {
-        public static float Seconds = 45f, Drain = 0.5f, DoorDrain = 4.6f, KnockCost = 3f, DoorWait = 2.6f, FlashRest = 9f;
-        public const int MaxHits = 3, Mascots = 3, Left = 0, Right = 1, Flash = 2, Cry = 3;
-        public static readonly string[] Cams = { "LE HALL", "L'ESCALIER", "LA BUANDERIE", "LE BAZAR" };
-        private const int Back = -1, AtLeft = 4, AtRight = 5;
+        public static float Seconds = 48f, Far = 1.7f, Mid = 1.9f, Near = 2.4f, Glow = 1f, Bump = 0.3f, Reopen = 0.6f, Down = 1.3f, Jam = 9f, Pause = 4f, First = 1.15f, Last = 0.74f;
+        /// Les robots, sur cent : distraits devant leur télé, distraits devant leur porte, trop pressés de prévenir, assez vifs quand ils voient les yeux ; puis le possédé.
+        public static int Slip = 6, Deaf = 3, Jumpy = 10, Flinch = 45, BadMute = 30, BadDeaf = 20, BadLie = 4;
+        public const int Seats = 3, Cat = 3, Shut = 0, Warn = 1;
+        /// Pourquoi elle est entrée : il n'a rien dit ; il a prévenu trop tard ; l'autre n'a pas fermé ; la porte était coincée, parce qu'on avait crié pour rien, ou fermé tout seul.
+        public const int Mute = 0, Late = 1, Ajar = 2, Lied = 3, Hasty = 4;
 
-        public override float Length => Seconds;
-        public int Hits { get; private set; }
-        public float Battery { get; private set; } = 100f;
-        private readonly int[] _room = { Back, Back, Back };
-        private readonly float[] _leave = new float[Mascots];
-        private int[] _cam = new int[0];
-        private readonly bool[] _shut = new bool[2];
-        private float[] _flashAt = new float[0];
-        private int[] _flashed = new int[0];
-        private int _knock, _scratch, _door, _scare = -1, _count = Mascots;
-        private float _scratchAt = -100f;
+        public override float Length => Seconds + Seats * Pause + 1f;
+        private float _clock, _rest, _catNext;
+        private int[] _watch = new int[0], _who = new int[0], _step = new int[0], _door = new int[0], _jamBy = new int[0], _ring = new int[0], _ringBy = new int[0], _bong = new int[0], _nil = new int[0], _count = new int[0], _pass = new int[0], _mute = new int[0], _ajar = new int[0];
+        private float[] _from = new float[0], _to = new float[0], _since = new float[0], _warned = new float[0], _cried = new float[0], _free = new float[0], _said = new float[0];
+        private readonly float[] _next = new float[Seats];
+        private readonly List<int> _inside = new List<int>();
+        private int _lastDoor = -1, _lastEye = -1, _why;
         // les robots
-        private float[] _botAt = new float[0], _botOpenAt = new float[0], _botSeenAt = new float[0];
-        private int[] _botPlan = new int[0], _botSaw = new int[0];
-        private readonly int[] _botDoor = new int[8];
+        private float[] _botWarn = new float[0], _botShut = new float[0];
+        private int[] _botSaw = new int[0], _botEyes = new int[0], _botRing = new int[0], _botGlow = new int[0];
+
+        // Pour les essais : la porte que montre la télé de ce siège, ce qu'il y a dans un couloir, l'état d'une porte, qui est sur le canapé.
+        public int WatchOf(int seat) => _watch[seat];
+        public int EyeOf(int door) => Array.IndexOf(_watch, door);
+        public int WhoAt(int door) => _who[door];
+        public int StepAt(int door) => _step[door];
+        public int DoorOf(int seat) => _door[seat];
+        public int Inside => _inside.Count;
+        public int Why => _why;
+        public float Clock => _clock;
+        public bool Resting => _rest > 0f;
+        /// Combien de couloirs elles prennent à la fois : toujours une porte tranquille.
+        private int Crowd => Math.Max(1, Math.Min(Seats, N - 1));
+        private bool Mascot(int d) => _who[d] >= 0 && _who[d] < Cat;
 
         protected override void Setup()
         {
-            var order = Enumerable.Range(0, 4).ToList(); R.Shuffle(order);
-            // à moins de quatre, ce sont les caméras lointaines qui restent sans personne, et une mascotte de moins rôde
-            if (N < 4) order = order.OrderBy(c => c == 1 || c == 2 ? 0 : 1).Take(N).ToList();
-            if (N < 4) R.Shuffle(order);
-            _count = N < 4 ? Mascots - 1 : Mascots;
-            _cam = Enumerable.Range(0, N).Select(i => order[i % order.Count]).ToArray();
-            for (int m = 0; m < Mascots; m++) _leave[m] = 1f + m * 3.5f + F(0f, 2f);
-            _flashAt = Enumerable.Repeat(-100f, N).ToArray(); _flashed = new int[N];
-            _botAt = new float[N]; _botOpenAt = Enumerable.Repeat(-1f, N).ToArray(); _botSeenAt = Enumerable.Repeat(-1f, N).ToArray();
-            _botPlan = Enumerable.Repeat(-1, N).ToArray(); _botSaw = Enumerable.Repeat(-1, N).ToArray();
+            int[] All(int v) => Enumerable.Repeat(v, N).ToArray(); float[] Alls(float v) => Enumerable.Repeat(v, N).ToArray();
+            _watch = All(-1); _who = All(-1); _step = All(0); _door = All(0); _jamBy = All(-1); _ring = All(0); _ringBy = All(-1); _bong = All(0); _nil = All(0); _count = All(0); _pass = All(0); _mute = All(0); _ajar = All(0);
+            _from = Alls(0f); _to = Alls(0f); _since = Alls(0f); _warned = Alls(-1f); _cried = Alls(-100f); _free = Alls(-100f); _said = Alls(-100f);
+            _botWarn = Alls(float.MaxValue); _botShut = Alls(float.MaxValue); _botSaw = All(-1); _botEyes = All(-1); _botRing = All(0); _botGlow = All(-1);
+            Deal(); for (int m = 0; m < Seats; m++) _next[m] = 0.4f + 1.9f * m; _catNext = F(9f, 12f);
         }
 
-        public int CamOf(int seat) => _cam[seat];
-        public int RoomOf(int mascot) => _room[mascot];
-        public bool Shut(int door) => _shut[door];
+        /// Les télés changent de couloir : jamais le sien, et le moins possible celui d'avant.
+        private void Deal()
+        {
+            int[] best = null; int least = int.MaxValue;
+            for (int k = 0; k < 40; k++)
+            {
+                List<int> o = Enumerable.Range(0, N).ToList(); R.Shuffle(o);
+                if (N > 1 && Enumerable.Range(0, N).Any(i => o[i] == i)) continue;
+                int same = Enumerable.Range(0, N).Count(i => o[i] == _watch[i]); if (same < least) { least = same; best = o.ToArray(); }
+            }
+            _watch = best ?? Enumerable.Range(0, N).Select(i => (i + 1) % N).ToArray();
+        }
 
         protected override void Act(int seat, LiveInput i)
         {
-            if (i.act == Left || i.act == Right)
+            if (_rest > 0f) return;
+            if (i.act == Shut && _door[seat] == 0) { _door[seat] = 1; _since[seat] = _clock; }
+            else if (i.act == Warn && _clock - _said[seat] >= 1.2f)
             {
-                if (Battery <= 0f) return;
-                _shut[i.act] = !_shut[i.act]; _door++;
+                int d = _watch[seat]; if (!Bark(seat, Names[d].ToUpperInvariant() + ", FERME !")) return;
+                _said[seat] = _clock; _ring[d]++; _ringBy[d] = seat;
+                if (!Mascot(d)) _cried[d] = _clock; else if (_warned[d] < 0f) _warned[d] = _clock;
             }
-            else if (i.act == Flash)
-            {
-                if (T - _flashAt[seat] < FlashRest) return;
-                _flashAt[seat] = T;
-                for (int m = 0; m < _count; m++)
-                    if (_room[m] == _cam[seat]) { _room[m] = Back; _leave[m] = T + Pause(2f, 4f); _flashed[seat]++; }
-            }
-            else if (i.act == Cry)
-                Bark(seat, Cams[_cam[seat]] + " : ELLE EST LÀ !");
-            else if (i.act == Cry + 1 || i.act == Cry + 2)
-                Bark(seat, i.act == Cry + 1 ? "PORTE GAUCHE !" : "PORTE DROITE !");
         }
 
-        /// Les mascottes s'énervent : de moins en moins de temps dans chaque pièce.
-        private float Pause(float a, float b) => F(a, b) * (1f - 0.35f * Clamp(T / Seconds, 0f, 1f));
+        /// Elles s'énervent au fil de la nuit ; la première visite à chaque porte prend son temps.
+        private float Pace(int door) => (First + (Last - First) * Clamp(_clock / Seconds, 0f, 1f)) * (_count[door] <= 1 ? 1.15f : 1f);
+        private void Walk(int d, int step) { _step[d] = step; _from[d] = _clock; _to[d] = _clock + (step == 0 ? Far : step == 1 ? Mid : Near) * Pace(d); }
+        private void Leave(int d) { int m = _who[d]; _who[d] = -1; _free[d] = _clock; _warned[d] = -1f; if (m == Cat) _catNext = _clock + F(8f, 12f); else if (m >= 0) _next[m] = _clock + F(1f, 2.8f) * (Seats - _inside.Count) / Seats; }
+
+        /// Un couloir vide, celui où l'on est le moins passé.
+        private int Corridor()
+        {
+            List<int> free = Enumerable.Range(0, N).Where(d => _who[d] < 0 && _clock - _free[d] > 0.9f && _door[d] != 1).ToList(); if (free.Count == 0) return -1;
+            int few = free.Min(d => _count[d]); free = free.Where(d => _count[d] == few).ToList(); return free[R.Next(free.Count)];
+        }
 
         protected override void Tick(float dt)
         {
-            Battery = Clamp(Battery - dt * (Drain + (_shut[0] ? DoorDrain : 0f) + (_shut[1] ? DoorDrain : 0f)), 0f, 100f);
-            if (Battery <= 0f && (_shut[0] || _shut[1])) { _shut[0] = _shut[1] = false; _door++; }
-            for (int m = 0; m < _count; m++)
+            if (_rest > 0f) { _rest += dt; if (_rest >= Pause) { _rest = 0f; if (_inside.Count >= Seats) Finish(); else Deal(); } return; }
+            _clock += dt; if (_clock >= Seconds) { Finish(); return; }
+            for (int d = 0; d < N; d++)
             {
-                if (T < _leave[m]) continue;
-                switch (_room[m])
-                {
-                    case Back: _room[m] = R.Next(2) == 0 ? 0 : 3; _leave[m] = T + Pause(3f, 5f); break;
-                    case 0: case 3:
-                        // la pièce proche du même côté, ou elle traverse l'hôtel
-                        _room[m] = R.Next(4) == 0 ? 3 - _room[m] : _room[m] == 0 ? 1 : 2; _leave[m] = T + Pause(3f, 4.6f); break;
-                    case 1: case 2: _room[m] = _room[m] == 1 ? AtLeft : AtRight; _leave[m] = T + DoorWait; _scratch++; _scratchAt = T; break;
-                    default:
-                        if (_shut[_room[m] - AtLeft]) { _knock++; Battery = Math.Max(0f, Battery - KnockCost); }
-                        else { Hits++; _scare = m; if (Hits >= MaxHits) { Finish(); return; } }
-                        _room[m] = Back; _leave[m] = T + Pause(2.5f, 5f);
-                        break;
-                }
+                bool here = Mascot(d);
+                if (_door[d] == 1 && here && _step[d] == 2 && _clock - Math.Max(_since[d], _from[d]) >= Bump) { _bong[d]++; _door[d] = 3; _since[d] = _clock; Leave(d); }
+                else if (_door[d] == 1 && !here && _clock - _since[d] >= Down) { _door[d] = 2; _since[d] = _clock; _nil[d]++; _jamBy[d] = _clock - _cried[d] < Down + 2.5f ? EyeOf(d) : d; }
+                else if (_door[d] == 3 && _clock - _since[d] >= Reopen || _door[d] == 2 && _clock - _since[d] >= Jam) { _door[d] = 0; _since[d] = _clock; }
+                if (_who[d] < 0 || _clock < _to[d]) continue;
+                if (_who[d] == Cat) { if (_step[d] == 0) Walk(d, 1); else Leave(d); }
+                else if (_step[d] < 2) Walk(d, _step[d] + 1);
+                else if (_door[d] != 1) { Enter(d); return; }
             }
+            int busy = Enumerable.Range(0, N).Count(Mascot);
+            for (int m = 0; m < Seats && busy < Crowd; m++)
+            {
+                if (_inside.Contains(m) || _clock < _next[m] || Array.IndexOf(_who, m) >= 0) continue;
+                int d = Corridor(); if (d < 0) break; _who[d] = m; _count[d]++; _pass[d]++; _warned[d] = -1f; Walk(d, 0); busy++;
+            }
+            if (_clock >= _catNext && Array.IndexOf(_who, Cat) < 0) { int d = Corridor(); if (d >= 0) { _who[d] = Cat; _pass[d]++; Walk(d, 0); } }
         }
 
-        public override LiveResult Result => new LiveResult { Level = Hits == 0 ? 2 : Hits == 1 ? 1 : 0, N = Hits, M = (int)Battery };
+        private void Enter(int d)
+        {
+            int m = _who[d], w = EyeOf(d); _lastDoor = d; _lastEye = w;
+            _why = _door[d] == 2 ? _jamBy[d] == w ? Lied : Hasty : _warned[d] < 0f ? Mute : _clock - _warned[d] < 0.8f ? Late : Ajar;
+            if (_why == Ajar || _why == Hasty) _ajar[d]++; else _mute[w]++;
+            _inside.Add(m); _rest = 1e-4f; _count[d] += 2;   // elles évitent un moment la porte par où l'une vient de passer
+            for (int k = 0; k < N; k++) { _who[k] = -1; _door[k] = 0; _warned[k] = -1f; _cried[k] = _free[k] = -100f; _botWarn[k] = _botShut[k] = float.MaxValue; }
+            for (int k = 0; k < Seats; k++) _next[k] = _clock + 0.5f + 1.2f * k; _catNext = Math.Max(_catNext, _clock + 5f);
+        }
+
+        /// N : combien sont entrées. M : deux bits par siège, les fois où une mascotte est passée sous ses yeux ; puis deux bits par siège, les fois où sa porte
+        /// est restée ouverte alors que ça sonnait ; puis la dernière entrée.
+        public override LiveResult Result => new LiveResult { Level = _inside.Count <= 1 ? 2 : _inside.Count == 2 ? 1 : 0, N = _inside.Count, M = Enumerable.Range(0, N).Sum(p => Math.Min(3, _mute[p]) << 2 * p | Math.Min(3, _ajar[p]) << 8 + 2 * p) | (_inside.Count > 0 ? _inside[_inside.Count - 1] : 0) << 16 };
+        public static int MuteOf(int m, int seat) => m >> 2 * seat & 3;
+        public static int AjarOf(int m, int seat) => m >> 8 + 2 * seat & 3;
+        public static int LastOf(int m) => m >> 16 & 3;
 
         protected override void Fill(LiveV v, int seat)
         {
-            GardeV g = v.garde;
-            g.cam = _cam[seat]; g.cams.AddRange(_cam);
-            for (int m = 0; m < _count; m++) { if (_room[m] == g.cam) g.seen.Add(m); if (_room[m] >= AtLeft) g.scratching = true; }
-            g.left = _shut[0]; g.right = _shut[1]; g.battery = Battery; g.hits = Hits; g.knock = _knock; g.scratch = _scratch; g.door = _door; g.scare = _scare;
-            g.flash = Clamp(1f - (T - _flashAt[seat]) / FlashRest, 0f, 1f); g.flashed = _flashed[seat];
+            GardeV g = v.garde; int d = _watch[seat]; g.watch.AddRange(_watch); g.inside.AddRange(_inside); g.night = Clamp(_clock / Seconds, 0f, 1f); g.rest = _rest;
+            g.who = _who[d]; g.step = _step[d]; g.mine = Math.Min(2, _door[seat] == 3 ? 1 : _door[seat]); g.his = _door[d] == 3 ? 1 : _door[d];
+            g.up = _door[seat] == 2 ? Clamp((_clock - _since[seat]) / Jam, 0f, 1f) : 0f; g.hisUp = _door[d] == 2 ? Clamp((_clock - _since[d]) / Jam, 0f, 1f) : 0f;
+            g.eyes = Glows(seat); g.bong = _bong[seat]; g.hisBong = _bong[d]; g.nil = _nil[seat]; g.hisNil = _nil[d]; g.ring = _ring[seat]; g.by = _ringBy[seat];
+            g.door = _lastDoor; g.eye = _lastEye; g.why = _why;
         }
+        private bool Glows(int d) => Mascot(d) && _step[d] == 2 && _door[d] != 1 && _to[d] - _clock < Glow;
 
-        /// Un robot flashe ce qu'il voit s'il le peut, crie la porte quand une mascotte quitte sa pièce proche, ferme la porte qu'on crie puis la
-        /// rouvre. Le possédé crie l'autre porte ou se tait, ne flashe pas, et rouvre parfois une porte trop tôt.
+        /// Un robot prévient quand il reconnaît une mascotte, un peu plus tard s'il rêvassait ; parfois trop vite, sur deux yeux qui sont ceux du chat. Il ferme sa porte
+        /// quand on le prévient, et de temps en temps juste à temps, quand il voit les yeux. Le possédé se tait une fois sur deux, crie pour rien, et n'entend pas toujours.
         protected override LiveInput BotHand(int seat, float dt)
         {
-            var hand = new LiveInput(); bool bad = seat == Possessed; int cam = _cam[seat], now = -1;
-            for (int m = 0; m < _count; m++) if (_room[m] == cam) now = m;
-            if (now != _botSaw[seat])
+            var hand = new LiveInput(); if (_rest > 0f) return hand;
+            bool bad = seat == Possessed; int d = _watch[seat], pass = _pass[d] * 8 + d;
+            if (Mascot(d) && _step[d] >= 1 && _botSaw[seat] != pass)
             {
-                int was = _botSaw[seat]; _botSaw[seat] = now; _botSeenAt[seat] = T;
-                if (was >= 0 && now < 0 && (cam == 1 || cam == 2) && _room[was] >= AtLeft && !(bad && R.Next(3) == 0))
-                { _botPlan[seat] = (cam == 1) != (bad && R.Next(2) == 0) ? Cry + 1 : Cry + 2; _botAt[seat] = T + F(0.25f, 0.7f); }
+                _botSaw[seat] = pass; bool mute = R.Next(100) < (bad ? BadMute : Slip);
+                float late = _clock + F(0.35f, 1.4f) + (mute ? bad ? 100f : F(1.4f, 3.4f) : 0f); if (_warned[d] < 0f) _botWarn[seat] = late;
             }
-            if (_botPlan[seat] >= 0 && T >= _botAt[seat]) { hand.act = _botPlan[seat]; _botPlan[seat] = -1; return hand; }
-            if (!bad && now >= 0 && T - _botSeenAt[seat] > 1.1f + 0.3f * seat && T - _flashAt[seat] >= FlashRest) { hand.act = Flash; return hand; }
-            // le portier : le premier robot loyal qui n'a pas les mains prises ferme la porte criée (celui qui crie la ferme aussi s'il est seul)
-            LiveBarkV cry = Barks.Where(b => b.text.StartsWith("PORTE ", StringComparison.Ordinal) && T - b.at > 0.25f && T - b.at < 1f).OrderByDescending(b => b.at).FirstOrDefault();
-            if (_botOpenAt[seat] >= 0f)
-            {
-                if (T < _botOpenAt[seat]) return hand;
-                int d = _botDoor[seat];
-                _botOpenAt[seat] = -1f;
-                if (_shut[d]) hand.act = d;
-                return hand;
-            }
-            if (cry != null && !bad)
-            {
-                int d = cry.text.Contains("GAUCHE") ? 0 : 1;
-                if (!_shut[d] && R.Next(6) == 0) { hand.act = d; _botDoor[seat] = d; _botOpenAt[seat] = T + DoorWait + F(0.1f, 0.6f); }
-            }
-            else if (!bad && !_shut[0] && !_shut[1] && T - _scratchAt > 1f && T - _scratchAt < DoorWait && R.Next(40) == 0)
-            {
-                // on gratte et personne n'a crié : il ferme une porte au hasard
-                int d = R.Next(2); hand.act = d; _botDoor[seat] = d; _botOpenAt[seat] = T + DoorWait;
-            }
-            else if (bad && (_shut[0] || _shut[1]) && R.Next(260) == 0) hand.act = _shut[0] ? 0 : 1;
+            if (_who[d] >= 0 && _step[d] == 0 && _botEyes[seat] != pass) { _botEyes[seat] = pass; if (!bad && R.Next(100) < Jumpy) _botWarn[seat] = _clock + F(0.4f, 1.1f); }
+            if (_clock >= _botWarn[seat]) { _botWarn[seat] = float.MaxValue; if (_who[d] >= 0) { hand.act = Warn; return hand; } }
+            if (bad && _who[d] < 0 && _door[d] == 0 && _clock > 6f && F() < dt * BadLie * 0.01f) { hand.act = Warn; return hand; }
+            if (_ring[seat] != _botRing[seat]) { _botRing[seat] = _ring[seat]; if (R.Next(100) >= (bad ? BadDeaf : Deaf)) _botShut[seat] = Math.Min(_botShut[seat], _clock + F(0.3f, 0.9f)); }
+            if (Glows(seat) && _botGlow[seat] != _pass[seat]) { _botGlow[seat] = _pass[seat]; if (!bad && R.Next(100) < Flinch) _botShut[seat] = Math.Min(_botShut[seat], _clock + F(0.4f, 0.7f)); }
+            if (_clock >= _botShut[seat]) { _botShut[seat] = float.MaxValue; if (_door[seat] == 0) hand.act = Shut; }
             return hand;
         }
     }

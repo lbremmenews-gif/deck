@@ -5232,6 +5232,20 @@ Vocal ouvert	Voice chat open
 c'est toi	it's you
 Ta porte	Your door
 TA PORTE	YOUR DOOR
+{0} GARDE CETTE PORTE	{0} GUARDS THIS DOOR
+PRÉVENIR {0}	WARN {0}
+FERMER TA PORTE	CLOSE YOUR DOOR
+ELLE REMONTE…	IT'S GOING UP…
+SA PORTE EST COINCÉE	THEIR DOOR IS JAMMED
+FERME !	CLOSE IT!
+BONG !	BONG!
+POUR RIEN !	FOR NOTHING!
+À TROIS, C'EST PERDU.	AT THREE, YOU LOSE.
+{0} REGARDAIT, ET N'A RIEN DIT.	{0} WAS WATCHING, AND SAID NOTHING.
+{0} A PRÉVENU TROP TARD.	{0} WARNED TOO LATE.
+{0} AVAIT PRÉVENU, {1} N'A PAS FERMÉ.	{0} HAD WARNED, {1} DIDN'T CLOSE.
+{0} AVAIT CRIÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} HAD SHOUTED FOR NOTHING: THE DOOR WAS JAMMED.
+{0} AVAIT FERMÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} HAD CLOSED IT FOR NOTHING: THE DOOR WAS JAMMED.
 Ta porte est prise. Attends les autres, sans un mot.	Your door is taken. Wait for the others, without a word.
 Clique une porte. Personne ne voit laquelle.	Click a door. No one sees which.
  Le désigné	 The one named
@@ -7150,8 +7164,6 @@ Il te restera 1 pièce.	You'll have 1 coin left.
 Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Step {0}  ·  Night falls at step {1}  ·  {2}
 {0} devient Chef.	{0} becomes Chief.
 {0} devient Chef de l'étage.	{0} becomes Floor Chief.
-Six heures. Personne n'est entré cette nuit.	Six o'clock. Nobody got in tonight.
-Six heures. {0} intrusions cette nuit.	Six o'clock. {0} break-ins tonight.
  La table, elle, croit voir : carole hotel.	 The table believes it sees: the Carole Hotel.
 {0} est Chef.	{0} is Chief.
 {0} : {1} PV laissés aux anges.	{0}: {1} HP lost to the angels.
@@ -7362,10 +7374,8 @@ Payer	Pay
 Tu as 1 pièce	You have 1 coin
 {0} reçoit {1} pièces.	{0} receives {1} coins.
 Encore {0}.	{0} left.
-BATTERIE	BATTERY
 INVITER	INVITE
 PUBLIQUE	PUBLIC
-MINUIT	MIDNIGHT
 {0} H	{0} AM
 LECTURE	PLAY
 sorti	out
@@ -7434,19 +7444,20 @@ Le jeu se lit en sept langues.	The game now reads in seven languages.
 Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Floors cleared: {0}    ·    Deliverances: {1}    ·    Trial mistakes: {2}
 Clique la carte\nà améliorer.	Click the card\nto upgrade.
 Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Just one, courtesy of the Mole.\nYou'll see the result before confirming.
-Six heures. Une intrusion cette nuit.	Six o'clock. One break-in tonight.
+Six heures. Une seule mascotte est entrée, et elle dort sur le canapé.	Six o'clock. Only one mascot got in, and it's asleep on the couch.
+Six heures. Deux mascottes sont entrées, et elles gardent la télécommande.	Six o'clock. Two mascots got in, and they're keeping the remote.
 La Planche Ouija	The Ouija Board
 La Statue	The Statue
 La Garde de Nuit	The Night Shift
 Écrivez le mot de l'esprit, lettre après lettre.	Spell out the spirit's word, in French, letter by letter.
 Ne quittez jamais les deux statues des yeux.	Never take your eyes off the two statues.
-Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Three mascots want in. Each of you has only one camera: say what you see. Closing a door drains the battery.
+Ne laissez entrer aucune mascotte : chacun surveille la porte d'un autre.	Let no mascot in: each of you watches someone else's door.
 Tire la goutte vers la bonne lettre, avec les autres.	Pull the pointer toward the right letter, together with the others.
 Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Hold the mouse button to open your eyes, on the left or on the right.
-Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Click a door to close it, a mascot to dazzle it. Right-click: shout where it is.
+Une mascotte sur ta télé ? Clique la télé pour prévenir. Ça sonne ? Clique ta porte pour la fermer.	A mascot on your TV? Click the TV to warn. Your bell rings? Click your door to close it.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	You know the whole word. Nudge it gently off course: nobody can feel which finger is cheating.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Say you're watching, and keep your eyes shut. Nobody can see yours.
-Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Shout the wrong door, or shout too late. They'll think you misread the screen.
+Ne dis rien, ou préviens pour rien : sa porte se coince. Mais on saura toujours qui surveillait.	Say nothing, or warn for nothing: their door jams. But they'll always know who was watching.
 Une carte rare chacun.	A rare card each.
 Un coffre de reliques.	A chest of relics.
 {0} pièces et une fiole chacun.	{0} coins and a vial each.
@@ -7483,14 +7494,23 @@ Celle de gauche	The one on the left
 Personne ne la regardait.	Nobody was watching it.
 Sa main est froide.	Its hand is cold.
 Personne n'est entré	Nobody got in
-Une intrusion	One break-in
-{0} intrusions	{0} break-ins
+Une mascotte	One mascot
+Elle dort déjà sur le canapé.	It's already asleep on the couch.
+Deux mascottes	Two mascots
+Elles se disputent la télécommande.	They're fighting over the remote.
+Trois mascottes	Three mascots
+Il n'y a plus de place sur le canapé.	There's no room left on the couch.
+Vous dormez par terre : chacun perd {0} PV.	You sleep on the floor: each of you loses {0} HP.
+Vous dormez par terre.	You sleep on the floor.
+Devant sa télé	At the TV
+Une mascotte est passée sous ses yeux.	One mascot walked past their eyes.
+{0} mascottes sont passées sous ses yeux.	{0} mascots walked past their eyes.
+Ça sonnait	The bell rang
+Sa porte est restée ouverte.	Their door stayed open.
+Sa porte est restée ouverte, {0} fois.	Their door stayed open {0} times.
 Six heures. Personne n'est entré.	Six o'clock. Nobody got in.
-C'est la troisième intrusion : la garde s'arrête là.	That's the third break-in: the shift ends here.
-Six heures. {0} cette nuit.	Six o'clock. {0} tonight.
+Trois mascottes sur le canapé : la garde s'arrête là.	Three mascots on the couch: the shift ends here.
 Les mascottes sont rentrées dormir.	The mascots went home to sleep.
-Elles voulaient juste jouer.	They just wanted to play.
-Il fallait fermer la porte.	You should have closed the door.
 La Taupe paie la garde : {0} pièces chacun.	The Mole pays for the shift: {0} coins each.
 La paie	The pay
 La Taupe compte deux fois.	The Mole counts twice.
@@ -7523,13 +7543,7 @@ JE FERME À GAUCHE !	I'M BLINKING LEFT!
 JE FERME À DROITE !	I'M BLINKING RIGHT!
 JE PRENDS LA GAUCHE !	I'VE GOT THE LEFT!
 JE PRENDS LA DROITE !	I'VE GOT THE RIGHT!
-LE HALL	THE LOBBY
-L'ESCALIER	THE STAIRS
-LA BUANDERIE	THE LAUNDRY
-LE BAZAR	THE BAZAAR
-{0} : ELLE EST LÀ !	{0}: IT'S HERE!
-PORTE GAUCHE !	LEFT DOOR!
-PORTE DROITE !	RIGHT DOOR!
+{0}, FERME !	{0}, CLOSE IT!
 TA SOURIS	YOUR MOUSE
 SI VOUS RÉUSSISSEZ	IF YOU SUCCEED
 Sans micro : clic droit pour crier.	No mic: right-click to shout.
@@ -7547,12 +7561,12 @@ Personne ne regardait à droite.	Nobody was watching the right.
 Personne ne regardait à gauche.	Nobody was watching the left.
 Elles n'ont presque pas bougé.	They barely moved.
 Elles étaient tout près.	They were very close.
-TROIS INTRUSIONS	THREE BREAK-INS
+PLUS DE PLACE !	NO ROOM LEFT!
 SIX HEURES	SIX O'CLOCK
 Personne n'est entré cette nuit.	Nobody got in tonight.
-La garde s'arrête là.	The shift ends here.
-Une mascotte est entrée cette nuit.	One mascot got in tonight.
-Deux mascottes sont entrées cette nuit.	Two mascots got in tonight.
+Une seule mascotte est entrée. Elle dort déjà.	Only one mascot got in. It's already asleep.
+Deux mascottes regardent la télé. Elles choisissent le programme.	Two mascots are watching TV. They pick the channel.
+Les trois mascottes sont sur le canapé. La garde s'arrête là.	All three mascots are on the couch. The shift ends here.
 C'est ta lettre : dis-la, ou clique-la.	This is your letter: say it, or click it.
 Un ami connaît cette lettre : écoute-le.	A friend knows this letter: listen to them.
 COULOIR\nDE GAUCHE	LEFT\nCORRIDOR
@@ -7562,17 +7576,7 @@ Garde le clic enfoncé pour ouvrir les yeux.	Hold the mouse button to open your 
 Clic droit : « Je ferme ! »	Right-click: "I'm blinking!"
 Clic droit : « Je prends la gauche ! »	Right-click: "I've got the left!"
 Clic droit : « Je prends la droite ! »	Right-click: "I've got the right!"
-PLUS DE BATTERIE	BATTERY DEAD
-ELLE EST LÀ !	IT'S HERE!
-FLASH PRÊT	FLASH READY
-FLASH : {0} S	FLASH: {0} S
-INTRUSIONS : {0} / {1}	BREAK-INS: {0} / {1}
-On gratte à une porte…	Something's scratching at a door…
-CHASSÉE !	CHASED OFF!
-PAR OÙ ELLES ARRIVENT	WHERE THEY COME FROM
-VOUS	YOU
 FERMÉE	CLOSED
-OUVERTE	OPEN
 Ta pioche	Your draw pile
 Rangée par nom, pas dans l'ordre du tirage.	Sorted by name, not in draw order.
 Il te manque {0}	You're short {0}

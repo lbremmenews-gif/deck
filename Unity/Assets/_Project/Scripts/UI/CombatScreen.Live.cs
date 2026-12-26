@@ -64,7 +64,7 @@ namespace Deck.UI
             {
                 _liveSeen = a.serial; _liveAt = Now; _lv = _lvOld = null; _liveT = -F.LiveGame.Countdown; _liveAct = -1; _liveSentAt = -10f; _liveHeldSent = _liveEndSeen = _liveStarted = false; _liveCount = -1;
                 for (int i = 0; i < _liveOld.Length; i++) _liveOld[i] = -1;
-                _liveBarkSeen.Clear(); _liveShakeAt = _livePopAt = -10f; _liveScareAt = -100f; _liveLid = 0f; _liveSaidOpen = false; _liveOpened = false; _livePlanSig = "";
+                _liveBarkSeen.Clear(); _liveShakeAt = _livePopAt = -10f; _liveScareAt = -100f; _liveLid = 0f; _liveSaidOpen = false; _liveOpened = false;
                 Sfx.Play("mini_entree", 0.8f);
             }
             if (a.stage == 1 && !_liveStarted)
@@ -139,7 +139,7 @@ namespace Deck.UI
             else if (a.id == "borgne") BgTeaser(world, f);
             else if (a.id == "sacre") SaTeaser(world, f);
             else if (a.id == "manon") MnTeaser(world, f);
-            else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
+            else GaTeaser(world, f);
 
             LiveBriefSheet(a);
         }
@@ -306,8 +306,8 @@ namespace Deck.UI
         /// <summary>Trois, deux, un, avec le geste à faire ; à la fin, une phrase dit comment cela s'est passé.</summary>
         private void LiveCountBuild(F.LiveInfoV a)
         {
-            // opaque : rien de ce qu'il couvre ne se lit derrière ses mots. À la Garde, il descend un peu : la ligne de la batterie ne dépasse pas dessous
-            Image band = FairBox(_phase, 0, a.id == "garde" ? 440 : 400, StageW, 236, LiveNight, "Bandeau");
+            // opaque : rien de ce qu'il couvre ne se lit derrière ses mots.
+            Image band = FairBox(_phase, 0, 400, StageW, 236, LiveNight, "Bandeau");
             FairBox(band.transform, 0, 0, StageW, 5, UiKit.Ochre); FairBox(band.transform, 0, 231, StageW, 5, UiKit.Ochre);
             TextMeshProUGUI big = FairTxt(band.transform, "", 160, 14, 1600, 128, 96, UiKit.Cream);
             TextMeshProUGUI small = LiveFit(FairTxt(band.transform, "", 260, 142, 1400, 76, 30, UiKit.Cream, false), 20f);
@@ -330,7 +330,7 @@ namespace Deck.UI
                 }
                 else if (word)
                 {
-                    big.transform.localScale = Vector3.one; LivePut(band, 960f, a.id == "zone51" ? 190f : 830f);   // en bas, la dernière image reste visible ; à Zone 51, dans le ciel : on voit qui est au hangar
+                    big.transform.localScale = Vector3.one; LivePut(band, 960f, a.id == "zone51" || a.id == "garde" ? 190f : 830f);   // en bas, la dernière image reste visible ; en haut à Zone 51 et à la Garde : on voit qui est au hangar, et qui est sur le canapé
                     LiveEndWords(_lv, out string b, out string s); big.text = b; small.text = s;
                 }
                 else if (_liveCount > 0) { _liveCount = 0; Sfx.Play("foire_partez", 0.8f); }
@@ -444,8 +444,8 @@ namespace Deck.UI
             }
             else
             {
-                big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";
-                small = l == 2 ? "Personne n'est entré cette nuit." : v.garde.hits >= F.LiveGarde.MaxHits ? "La garde s'arrête là." : v.garde.hits == 1 ? "Une mascotte est entrée cette nuit." : "Deux mascottes sont entrées cette nuit.";
+                int n = v.garde.inside.Count; big = n >= F.LiveGarde.Seats ? "PLUS DE PLACE !" : "SIX HEURES";
+                small = n >= F.LiveGarde.Seats ? "Les trois mascottes sont sur le canapé. La garde s'arrête là." : n == 2 ? "Deux mascottes regardent la télé. Elles choisissent le programme." : n == 1 ? "Une seule mascotte est entrée. Elle dort déjà." : "Personne n'est entré cette nuit.";
             }
         }
 
@@ -492,6 +492,7 @@ namespace Deck.UI
                 if (l == 2) { Sfx.Play("mini_tricycle_sortie", 1f, 1f, 0.12f); Sfx.Play("mini_tricycle_vent", 0.8f, 1f, 0.5f); Sfx.Play("mini_tricycle_gele", 0.8f, 1f, 0.9f); }
                 else { Sfx.Play("mini_tricycle_flot", 1f); Sfx.Play(l == 1 ? "mini_tricycle_soupe" : "mini_tricycle_couverts", 0.9f, 1f, 0.75f); if (l == 0) Sfx.Play("mini_tricycle_jumelles", 0.9f, 1f, 1f); }
             }
+            else if (v.id == "garde") { if (l > 0) Sfx.Play("mini_tricycle_cloche", 0.9f); else Sfx.Play("mini_chaine_rire", 0.9f); }
             else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
             Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, v.id == "manon" ? 3.45f : 0.9f);   // à MAnon, l'enseigne s'arrête d'abord sur W
         }

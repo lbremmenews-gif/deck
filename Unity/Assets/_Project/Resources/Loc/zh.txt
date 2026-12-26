@@ -4383,6 +4383,20 @@ Grande carte	大地图
 Mon bulletin	我的选票
 c'est toi	是你
 TA PORTE	你的门
+{0} GARDE CETTE PORTE	{0}守着这扇门
+PRÉVENIR {0}	提醒{0}
+FERMER TA PORTE	关上你的门
+ELLE REMONTE…	正在升起……
+SA PORTE EST COINCÉE	那扇门卡住了
+FERME !	关门！
+BONG !	咚！
+POUR RIEN !	白关了！
+À TROIS, C'EST PERDU.	坐满三只就输了。
+{0} REGARDAIT, ET N'A RIEN DIT.	{0}在看，却什么也没说。
+{0} A PRÉVENU TROP TARD.	{0}提醒得太晚了。
+{0} AVAIT PRÉVENU, {1} N'A PAS FERMÉ.	{0}提醒过了，{1}没有关门。
+{0} AVAIT CRIÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0}白喊了一声：门卡住了。
+{0} AVAIT FERMÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0}白关了一次门：门卡住了。
 Ta porte est prise. Attends les autres, sans un mot.	你的门选好了。等待其他人，一个字都别说。
 Clique une porte. Personne ne voit laquelle.	点击一扇门。没人看得见是哪一扇。
  Le désigné	被指定的人
@@ -5945,8 +5959,6 @@ Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	第{0}步  ·  黑夜在第{1}步
 {0} devient Chef.	{0}成为首领。
 {0} devient Chef de l'étage.	{0}成为本层首领。
 Melchisedec rit : {0} se rouvre.	Melchisedec大笑：{0}重新睁开。
-Six heures. Personne n'est entré cette nuit.	六点了。今晚没人进来。
-Six heures. {0} intrusions cette nuit.	六点了。今晚有{0}次入侵。
  La table, elle, croit voir : carole hotel.	而全桌以为看到的是：Carole Hotel。
 {0} est Chef.	{0}成为首领。
 {0} : {1} PV laissés aux anges.	{0}：被天使夺走{1}点生命。
@@ -6193,10 +6205,8 @@ Payer	付钱
 Tu as 1 pièce	你有1枚金币
 {0} reçoit {1} pièces.	{0}获得{1}枚金币。
 Encore {0}.	还剩{0}。
-BATTERIE	电池
 INVITER	邀请
 PUBLIQUE	公开
-MINUIT	午夜
 {0} H	{0}点
 LECTURE	播放
 sorti	已离开
@@ -6265,19 +6275,20 @@ Le jeu se lit en sept langues.	游戏现有七种语言。
 Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	通过楼层：{0}    ·    解救：{1}    ·    审判失误：{2}
 Clique la carte\nà améliorer.	点击要升级的\n牌。
 Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	只能一张，鼹鼠请客。\n确认前会先看到结果。
-Six heures. Une intrusion cette nuit.	六点了。今晚有一次入侵。
+Six heures. Une seule mascotte est entrée, et elle dort sur le canapé.	六点了。只进来了一只吉祥物，它正睡在沙发上。
+Six heures. Deux mascottes sont entrées, et elles gardent la télécommande.	六点了。进来了两只吉祥物，遥控器归它们了。
 La Planche Ouija	通灵板
 La Statue	雕像
 La Garde de Nuit	守夜班
 Écrivez le mot de l'esprit, lettre après lettre.	把幽灵想的法语单词，一个字母一个字母地拼出来。
 Ne quittez jamais les deux statues des yeux.	两尊石像，一刻也别让它们离开视线。
-Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	三只吉祥物想要进来。每人只有一个摄像头：说出你看到的。关门会耗电池。
+Ne laissez entrer aucune mascotte : chacun surveille la porte d'un autre.	别让吉祥物进来：每个人都看着别人的门。
 Tire la goutte vers la bonne lettre, avec les autres.	和大家一起，把指针拉向正确的字母。
 Garde le clic pour ouvrir les yeux, à gauche ou à droite.	按住左键睁开眼睛，看左边或右边。
-Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	点击门来关门，点击吉祥物用闪光晃它。右键：喊出它在哪。
+Une mascotte sur ta télé ? Clique la télé pour prévenir. Ça sonne ? Clique ta porte pour la fermer.	电视上有吉祥物？点电视提醒对方。铃响了？点你的门把它关上。
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	你知道整个单词。轻轻往歪处拉：没人感觉得到是哪根手指在作弊。
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	说你在看，然后闭着眼睛。没人看得见你的眼睛。
-Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	喊错门，或者喊得太晚。大家会以为你看错了。
+Ne dis rien, ou préviens pour rien : sa porte se coince. Mais on saura toujours qui surveillait.	别出声，或者没事也喊：对方的门会卡住。不过大家总会知道是谁在看。
 Une carte rare chacun.	每人一张稀有牌。
 Un coffre de reliques.	一箱遗物。
 {0} pièces et une fiole chacun.	每人{0}枚金币和一个药瓶。
@@ -6314,14 +6325,23 @@ Celle de gauche	左边那尊
 Personne ne la regardait.	没人盯着它。
 Sa main est froide.	它的手很凉。
 Personne n'est entré	没人进来
-Une intrusion	一次入侵
-{0} intrusions	{0}次入侵
+Une mascotte	一只吉祥物
+Elle dort déjà sur le canapé.	它已经睡在沙发上了。
+Deux mascottes	两只吉祥物
+Elles se disputent la télécommande.	它们在抢遥控器。
+Trois mascottes	三只吉祥物
+Il n'y a plus de place sur le canapé.	沙发上没有位置了。
+Vous dormez par terre : chacun perd {0} PV.	你们睡在地上：每人失去{0}点生命。
+Vous dormez par terre.	你们睡在地上。
+Devant sa télé	坐在电视前
+Une mascotte est passée sous ses yeux.	有一只吉祥物从眼皮底下溜了过去。
+{0} mascottes sont passées sous ses yeux.	有{0}只吉祥物从眼皮底下溜了过去。
+Ça sonnait	铃在响
+Sa porte est restée ouverte.	门一直开着。
+Sa porte est restée ouverte, {0} fois.	门有{0}次一直开着。
 Six heures. Personne n'est entré.	六点了。没人进来。
-C'est la troisième intrusion : la garde s'arrête là.	这是第三次入侵：守夜到此为止。
-Six heures. {0} cette nuit.	六点了。今晚{0}。
+Trois mascottes sur le canapé : la garde s'arrête là.	沙发上坐了三只吉祥物：守夜到此为止。
 Les mascottes sont rentrées dormir.	吉祥物回去睡觉了。
-Elles voulaient juste jouer.	它们只是想玩。
-Il fallait fermer la porte.	早该把门关上。
 La Taupe paie la garde : {0} pièces chacun.	鼹鼠付守夜费：每人{0}枚金币。
 La paie	工钱
 La Taupe compte deux fois.	鼹鼠数了两遍。
@@ -6354,13 +6374,7 @@ JE FERME À GAUCHE !	左边我要闭眼了！
 JE FERME À DROITE !	右边我要闭眼了！
 JE PRENDS LA GAUCHE !	左边交给我！
 JE PRENDS LA DROITE !	右边交给我！
-LE HALL	大厅
-L'ESCALIER	楼梯
-LA BUANDERIE	洗衣房
-LE BAZAR	杂货铺
-{0} : ELLE EST LÀ !	{0}：它在这！
-PORTE GAUCHE !	左门！
-PORTE DROITE !	右门！
+{0}, FERME !	{0}，关门！
 TA SOURIS	你的鼠标
 SI VOUS RÉUSSISSEZ	如果成功
 Sans micro : clic droit pour crier.	没有麦克风：右键喊话。
@@ -6378,12 +6392,12 @@ Personne ne regardait à droite.	没人盯着右边。
 Personne ne regardait à gauche.	没人盯着左边。
 Elles n'ont presque pas bougé.	它们几乎没动。
 Elles étaient tout près.	它们已经很近。
-TROIS INTRUSIONS	三次入侵
+PLUS DE PLACE !	坐满了！
 SIX HEURES	六点了
 Personne n'est entré cette nuit.	今晚没人进来。
-La garde s'arrête là.	守夜到此为止。
-Une mascotte est entrée cette nuit.	今晚有一只吉祥物进来了。
-Deux mascottes sont entrées cette nuit.	今晚有两只吉祥物进来了。
+Une seule mascotte est entrée. Elle dort déjà.	只进来了一只吉祥物。它已经睡着了。
+Deux mascottes regardent la télé. Elles choisissent le programme.	两只吉祥物在看电视。看什么由它们决定。
+Les trois mascottes sont sur le canapé. La garde s'arrête là.	三只吉祥物都坐在沙发上了。守夜到此为止。
 C'est ta lettre : dis-la, ou clique-la.	这是你的字母：说出来，或者点击它。
 Un ami connaît cette lettre : écoute-le.	有朋友知道这个字母：听他说。
 COULOIR\nDE GAUCHE	左侧\n走廊
@@ -6393,17 +6407,7 @@ Garde le clic enfoncé pour ouvrir les yeux.	按住左键睁开眼睛。
 Clic droit : « Je ferme ! »	右键：“我要闭眼了！”
 Clic droit : « Je prends la gauche ! »	右键：“左边交给我！”
 Clic droit : « Je prends la droite ! »	右键：“右边交给我！”
-PLUS DE BATTERIE	电池耗尽
-ELLE EST LÀ !	它在这！
-FLASH PRÊT	闪光就绪
-FLASH : {0} S	闪光：{0}秒
-INTRUSIONS : {0} / {1}	入侵：{0} / {1}
-On gratte à une porte…	有东西在挠门……
-CHASSÉE !	赶跑了！
-PAR OÙ ELLES ARRIVENT	它们从哪里来
-VOUS	你们
 FERMÉE	已关
-OUVERTE	已开
 Ta pioche	你的抽牌堆
 Rangée par nom, pas dans l'ordre du tirage.	按名称排列，不是抽牌顺序。
 Il te manque {0}	你还差{0}

@@ -58,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "garde", "pape", "chambre", "champ", "borgne" };
+        private static readonly string[] TooLong = { "pape", "chambre", "champ", "borgne" };
 
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
@@ -140,7 +140,7 @@ namespace Deck.Rules.Tests
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? (level == 0 ? 3 : 2 - level) : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : id == "cube" ? 2 * level : id == "bois" ? (level == 2 ? 26 : level == 1 ? 14 : 1) : id == "borgne" ? 3 + 3 * level : id == "manon" ? 2 + 3 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? 3 - level : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : id == "cube" ? 2 * level : id == "bois" ? (level == 2 ? 26 : level == 1 ? 14 : 1) : id == "borgne" ? 3 + 3 * level : id == "manon" ? 2 + 3 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -302,34 +302,118 @@ namespace Deck.Rules.Tests
 
         // ------------------------------------------------------------------------------------------ la Garde de Nuit
 
-        [Fact]
-        public void Garde_quatre_cameras_differentes_et_chacun_ne_voit_que_la_sienne()
+        /// Une garde sans robots, au moment où une mascotte est à ce pas dans le couloir de ce siège (0 au fond, 1 au milieu, 2 contre la porte).
+        private static LiveGarde Night(int seats, ulong seed, out int door, int step = 1)
         {
-            var g = (LiveGarde)LiveGame.Make("garde", 4, -1, 4);
-            Assert.Equal(4, Enumerable.Range(0, 4).Select(g.CamOf).Distinct().Count());
-            for (int i = 0; i < 900 && !g.Over; i++)
+            var g = (LiveGarde)LiveGame.Make("garde", seats, -1, seed); door = -1;
+            for (int k = 0; k < 600 && door < 0; k++) { g.Step(1f / 30f); door = Enumerable.Range(0, seats).Select(d => (int?)d).FirstOrDefault(d => g.WhoAt(d.Value) >= 0 && g.WhoAt(d.Value) < LiveGarde.Cat && g.StepAt(d.Value) == step) ?? -1; }
+            Assert.True(door >= 0); return g;
+        }
+        private static void Press(LiveGame g, int seat, int act) => g.Input(seat, new LiveInput(0f, 0f, false, act));
+        private static void Until(LiveGame g, System.Func<bool> done, float most = 20f) { for (int k = 0; k < most * 30 && !g.Over && !done(); k++) g.Step(1f / 30f); Assert.True(done()); }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Garde_ma_tele_montre_la_porte_d_un_autre_et_chaque_porte_a_quelqu_un_qui_la_voit(int seats)
+        {
+            for (ulong s = 1; s < 20; s++)
             {
-                g.Step(1f / 30f);
-                for (int p = 0; p < 4; p++) Assert.All(g.ViewFor(p).garde.seen, m => Assert.Equal(g.CamOf(p), g.RoomOf(m)));
+                var g = (LiveGarde)LiveGame.Make("garde", seats, -1, s); int[] first = Enumerable.Range(0, seats).Select(g.WatchOf).ToArray();
+                Assert.All(Enumerable.Range(0, seats), p => { Assert.NotEqual(p, g.WatchOf(p)); Assert.Equal(p, g.WatchOf(g.EyeOf(p))); });
+                Until(g, () => g.Inside == 1, 30f); Until(g, () => !g.Resting);   // une mascotte est entrée : les télés changent de couloir
+                Assert.All(Enumerable.Range(0, seats), p => Assert.NotEqual(p, g.WatchOf(p)));
+                if (seats > 2) Assert.All(Enumerable.Range(0, seats), p => Assert.NotEqual(first[p], g.WatchOf(p)));
+            }
+        }
+
+        /// Rien, chez moi, ne dit qu'une mascotte arrive, sauf ses yeux à la dernière seconde : il faut qu'on me prévienne.
+        [Fact]
+        public void Garde_je_vois_le_couloir_d_un_autre_jamais_le_mien()
+        {
+            var g = (LiveGarde)LiveGame.Make("garde", 4, -1, 4); int glows = 0;
+            for (int i = 0; i < 700 && !g.Over; i++)
+            {
+                g.Step(1f / 30f); if (g.Resting) continue;
+                for (int p = 0; p < 4; p++)
+                {
+                    GardeV v = g.ViewFor(p).garde; Assert.Equal(g.WhoAt(g.WatchOf(p)), v.who); if (!v.eyes) continue;
+                    glows++; Assert.Equal(2, g.StepAt(p)); Assert.InRange(g.WhoAt(p), 0, 2);
+                }
+            }
+            Assert.True(glows > 10);
+        }
+
+        /// Prévenu, il ferme : elle se cogne, elle s'en va, et la porte se rouvre tout de suite. Même si l'on a fermé un peu tôt : la porte attend qu'elle arrive.
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void Garde_une_porte_fermee_a_temps_l_arrete_et_se_rouvre(int step)
+        {
+            LiveGarde g = Night(4, 7, out int d, step); int eye = g.EyeOf(d); Press(g, eye, LiveGarde.Warn);
+            LiveV v = g.ViewFor(d); Assert.Equal(1, v.garde.ring); Assert.Equal(eye, v.garde.by); Assert.EndsWith(", FERME !", v.barks.Single().text);
+            Press(g, d, LiveGarde.Shut); Assert.Equal(1, g.ViewFor(d).garde.mine); Assert.Equal(1, g.ViewFor(eye).garde.his);
+            Until(g, () => g.ViewFor(d).garde.bong == 1, 8f); Assert.Equal(0, g.Inside); Assert.Equal(-1, g.WhoAt(d)); Until(g, () => g.DoorOf(d) == 0, 1.5f); Assert.Equal(0, g.ViewFor(d).garde.nil);
+        }
+
+        /// Fermée pour rien, une porte se coince et tout passe dessous. La table voit si quelqu'un avait crié pour rien, ou si l'on a fermé tout seul.
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Garde_une_porte_fermee_pour_rien_se_coince(bool lied)
+        {
+            for (ulong s = 1; s < 60; s++)
+            {
+                var g = (LiveGarde)LiveGame.Make("garde", 4, -1, s); while (g.Clock < 20f) g.Step(1f / 30f, new[] { 0, 1, 2, 3 }); if (g.Resting || g.Over) continue;   // au milieu de la nuit
+                int d = Enumerable.Range(0, 4).FirstOrDefault(k => g.WhoAt(k) < 0 && g.DoorOf(k) == 0); if (g.WhoAt(d) >= 0 || g.DoorOf(d) != 0) continue; int entered = g.Inside, nil = g.ViewFor(d).garde.nil;
+                if (lied) Press(g, g.EyeOf(d), LiveGarde.Warn); Press(g, d, LiveGarde.Shut); int eye = g.EyeOf(d);
+                int[] others = Enumerable.Range(0, 4).Where(k => k != d).ToArray(); for (int k = 0; k < 60 && g.WhoAt(d) < 0; k++) g.Step(1f / 30f, others); if (g.DoorOf(d) != 2) continue;   // quelqu'un arrivait déjà : elle n'est pas coincée
+                Assert.Equal(nil + 1, g.ViewFor(d).garde.nil); Press(g, d, LiveGarde.Shut); Assert.Equal(2, g.DoorOf(d));   // rien à faire tant qu'elle remonte
+                for (int k = 0; k < 270 && g.Inside == entered && !g.Over; k++) g.Step(1f / 30f, others);
+                GardeV v = g.ViewFor(0).garde; if (g.Inside == entered || v.door != d) continue;
+                Assert.Equal(lied ? LiveGarde.Lied : LiveGarde.Hasty, v.why); Assert.Equal(eye, v.eye); return;
+            }
+            Assert.Fail("aucune mascotte n'est passée sous une porte coincée");
+        }
+
+        [Fact]
+        public void Garde_apres_une_entree_la_table_voit_qui_surveillait_et_ce_qu_il_a_fait()
+        {
+            LiveGarde g = Night(4, 3, out int d); int eye = g.EyeOf(d); Until(g, () => g.Inside == 1, 8f);
+            Assert.All(Enumerable.Range(0, 4), p => { GardeV v = g.ViewFor(p).garde; Assert.Equal((d, eye, LiveGarde.Mute), (v.door, v.eye, v.why)); Assert.True(v.rest > 0f); Assert.Single(v.inside); });
+            Assert.Equal(1, LiveGarde.MuteOf(g.Result.M, eye)); Assert.Equal(0, LiveGarde.AjarOf(g.Result.M, d));
+            float clock = g.Clock; Press(g, d, LiveGarde.Shut); Run(g, 1f); Assert.Equal(clock, g.Clock); Assert.Equal(0, g.DoorOf(d));   // pendant qu'on regarde, rien ne bouge
+            g = Night(4, 3, out d); Press(g, g.EyeOf(d), LiveGarde.Warn); Until(g, () => g.Inside == 1, 8f); Assert.Equal(LiveGarde.Ajar, g.Why); Assert.Equal(1, LiveGarde.AjarOf(g.Result.M, d));
+            g = Night(4, 3, out d, 2); eye = g.EyeOf(d); Until(g, () => g.ViewFor(d).garde.eyes, 8f); Run(g, 0.5f); Press(g, eye, LiveGarde.Warn); Until(g, () => g.Inside == 1, 8f); Assert.Equal(LiveGarde.Late, g.Why);
+        }
+
+        /// Celle qui est entrée ne rôde plus ; à trois, le canapé est plein, et la nuit s'arrête. Salem, lui, n'entre jamais.
+        [Fact]
+        public void Garde_personne_ne_fait_rien_et_le_canape_se_remplit()
+        {
+            for (ulong s = 1; s < 20; s++)
+            {
+                var g = (LiveGarde)LiveGame.Make("garde", 4, -1, s);
+                for (int i = 0; i < 3000 && !g.Over; i++) { g.Step(1f / 30f); GardeV v = g.ViewFor(0).garde; for (int d = 0; d < 4; d++) Assert.DoesNotContain(g.WhoAt(d), v.inside.Where(m => !g.Resting)); }
+                Assert.True(g.Over); Assert.Equal(new[] { 0, 1, 2 }, g.ViewFor(0).garde.inside.OrderBy(m => m)); Assert.Equal(0, g.Result.Level); Assert.Equal(3, g.Result.N);
             }
         }
 
         [Fact]
-        public void Garde_les_portes_fermees_arretent_tout_mais_la_batterie_ne_tient_pas()
+        public void Garde_les_robots_se_trompent_parfois_a_cause_du_chat()
         {
-            var g = (LiveGarde)LiveGame.Make("garde", 4, -1, 4);
-            Run(g, 3.2f);
-            g.Input(0, new LiveInput(0f, 0f, false, LiveGarde.Left)); g.Input(1, new LiveInput(0f, 0f, false, LiveGarde.Right));
-            Assert.True(g.Shut(0) && g.Shut(1));
-            Run(g, 5f); Assert.Equal(0, g.Hits);
-            Run(g, 60f);
-            Assert.False(g.Shut(0)); Assert.Equal(0f, g.Battery); Assert.True(g.Hits > 0);
+            int nothing = 0; for (ulong s = 1; s < 40; s++) { var g = (LiveGarde)LiveGame.Make("garde", 4, -1, s); g.PlayOut(); nothing += Enumerable.Range(0, 4).Sum(p => g.ViewFor(p).garde.nil); }
+            Assert.InRange(nothing, 3, 60);   // l'étourderie existe : le possédé peut s'en servir d'excuse
         }
 
         [Fact]
-        public void Garde_personne_ne_fait_rien_et_elles_entrent()
+        public void Garde_le_compte_rendu_dit_qui_a_laisse_passer()
         {
-            for (ulong s = 1; s < 10; s++) { LiveGame g = LiveGame.Make("garde", 4, -1, s); Run(g, 60f); Assert.Equal(0, g.Result.Level); }
+            ArcanaGame g = Open("garde", true); Ready(g); Assert.True(g.LiveEnd("1,2," + (1 << 2 * 1 | 1 << 8 + 2 * 3 | 2 << 16))); NoticeV note = g.ViewFor(0).notice;
+            Assert.Equal(g.Run.Party[1].Name, note.tiles.Single(t => t.tag == "Devant sa télé").big); Assert.Equal(g.Run.Party[3].Name, note.tiles.Single(t => t.tag == "Ça sonnait").big);
+            g = Open("garde", true); Ready(g); Assert.True(g.LiveEnd("2,0,0")); Assert.DoesNotContain(g.ViewFor(0).notice.tiles, t => t.tag == "Devant sa télé" || t.tag == "Ça sonnait");
         }
 
         [Theory]

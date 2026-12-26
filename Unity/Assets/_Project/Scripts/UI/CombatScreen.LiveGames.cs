@@ -241,162 +241,204 @@ namespace Deck.UI
 
         // ================================================================== LA GARDE DE NUIT
 
-        private static readonly string[] GardeCamDecor = { "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3" };
-        private string _livePlanSig = "";
+        private const float GaTvX = 470f, GaTvY = 120f, GaTvW = 900f, GaTvH = 556f, GaDoorX = 44f, GaDoorY = 190f, GaDoorW = 300f, GaDoorH = 702f;   // l'écran de la télé et l'embrasure de ma porte : GARDE, dans Docs/maquette-vfx/minijeux.js
+        private const float GaSeatY = 706f, GaScare = 0.95f, GaFly = 0.55f;   // une mascotte entre : elle est sur nous, puis elle saute sur le canapé
+        private static readonly float[] GaSofa = { 1338f, 1552f, 1766f };     // les trois places du canapé
+        private static readonly Color GaGreen = UiKit.Hex(0xc4dcc8), GaGlass = new Color(0.04f, 0.07f, 0.06f, 0.88f);
 
-        private RectTransform GardeTv(RectTransform world)
+        /// <summary>La loge du gardien : à la télé, le couloir d'un autre ; à gauche, ma porte et sa sonnette. La consigne et le jeu ont la même.</summary>
+        private sealed class GaRoom
         {
-            RectTransform tv = UiKit.Rect("Écran de la télévision", world);
-            PlaceTL(tv, 510, 116, 900, 556);
-            tv.gameObject.AddComponent<RectMask2D>();
-            return tv;
+            public RectTransform tv, door, dent, bump, call; public RawImage cam; public readonly Image[] mask = new Image[F.LiveGarde.Seats];
+            public Image eyes, cat, shut, lines, face, chime, bell, gate, peep, from; public TextMeshProUGUI name, warnT, closeT; public Button warn, close;
+            public int shown = -1, who = -1, step; public float since = -100f, fuzz = -100f, down, hisDown;      // le couloir à l'écran, ce qui y marche, depuis quand ; où en sont les deux rideaux (1 : en bas)
+            public float warned = -100f, rang = -100f, bong = -100f, hisBong = -100f;                            // quand je l'ai prévenu, quand on m'a prévenu, quand on s'est cogné
         }
 
-        private void GardeCam(RectTransform tv, int cam)
+        private GaRoom GaMake(RectTransform world)
         {
-            RectTransform rt = UiKit.Rect("Caméra " + cam, tv);
-            var ri = rt.gameObject.AddComponent<RawImage>();
-            ri.texture = GreyboxArt.Extra("Decors/" + GardeCamDecor[Mathf.Clamp(cam, 0, 3)]); ri.raycastTarget = false;
-            if (ri.texture == null) ri.color = UiKit.Hex(0x35463c);
-            PlaceTL(rt, 0, 0, 900, 556);
-        }
-
-        private void GardeBuild(RectTransform world, RectTransform top, F.FlowView f)
-        {
-            Color green = UiKit.Hex(0xb9d8bf), red = UiKit.Hex(0xf0624a);
-            RectTransform tv = GardeTv(world);
-            RectTransform camAt = UiKit.Rect("Caméra", tv); PlaceTL(camAt, 0, 0, 900, 556);
-            var masks = new Image[F.LiveGarde.Mascots]; var seenAt = new float[masks.Length]; var was = new bool[masks.Length];
-            for (int m = 0; m < masks.Length; m++) { masks[m] = ToyPiece(tv, "mini_garde_masque_" + m, 0, 0, 420, 560, 0.5f, 1f); if (masks[m] != null) { masks[m].enabled = false; masks[m].color = UiKit.Hex(0xc4dcc8); } }
-            Image beam = FairBox(tv, 0, 0, 900, 556, new Color(1f, 0.9f, 0.62f, 0f), "Lampe");
-            Image lines = ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556);
-            Image off = FairBox(tv, 0, 0, 900, 556, new Color(0.03f, 0.04f, 0.04f, 0f), "Écran noir");
-            FairBox(tv, 0, 496, 900, 60, new Color(0.05f, 0.09f, 0.08f, 0.78f), "Ligne du bas");
-            TextMeshProUGUI camT = LiveFit(FairTxt(tv, "", 26, 14, 590, 44, 30, green, true, TextAlignmentOptions.MidlineLeft), 17f, true);
-            TextMeshProUGUI hourT = LiveFit(FairTxt(tv, "", 640, 14, 234, 44, 34, green, true, TextAlignmentOptions.MidlineRight), 20f, true);
-            TextMeshProUGUI cue = LiveFit(FairTxt(tv, "", 100, 440, 700, 50, 34, red), 20f, true);
-            LiveFit(FairTxt(tv, "BATTERIE", 26, 500, 128, 40, 23, green, true, TextAlignmentOptions.MidlineLeft), 11f, true);
-            Image bat = FairBox(tv, 160, 508, 210, 24, UiKit.Ink), batF = FairBox(bat.transform, 4, 4, 202, 16, green); batF.rectTransform.pivot = new Vector2(0f, 0.5f);
-            TextMeshProUGUI flashT = LiveFit(FairTxt(tv, "", 390, 500, 220, 40, 23, green), 11f, true);
-            TextMeshProUGUI hitsT = LiveFit(FairTxt(tv, "", 620, 500, 254, 40, 23, green, true, TextAlignmentOptions.MidlineRight), 11f, true);
-            TextMeshProUGUI deadT = LiveFit(FairTxt(tv, "PLUS DE BATTERIE", 50, 230, 800, 90, 54, red), 28f, true); deadT.enabled = false;
-
-            // les deux portes : un rideau de fer descend dans l'embrasure
-            var doors = new Image[2]; var btn = new Image[2, 2]; var doorX = new[] { 70f, 1530f }; var slide = new float[2];
-            for (int d = 0; d < 2; d++)
+            var r = new GaRoom();
+            RectTransform Dent(RectTransform parent, float w, float size)
             {
-                RectTransform hole = UiKit.Rect("Embrasure " + d, world); PlaceTL(hole, doorX[d], 190, 320, 660); hole.gameObject.AddComponent<RectMask2D>();
-                doors[d] = ToyPiece(hole, "mini_garde_porte", 0, -40, 320, 700, 0.5f, 1f);
-                for (int k = 0; k < 2; k++) btn[d, k] = ToyPiece(world, "mini_garde_bouton_" + k, doorX[d] + 80, 864, 160, 110);
+                RectTransform d = CuPoint("Bosse", parent); ToyPiece(d, "mini_garde_bosse", -w * 0.5f, -w * 0.47f, w, w * 0.94f);
+                LiveOutlined(LiveFit(FairTxt(d, "BONG !", -w * 0.75f, w * 0.36f, w * 1.5f, size * 1.3f, size, UiKit.Ochre), 16f, true)); return d;
             }
-            Button cry = KitButton(top, "bouton_rouge", "ELLE EST LÀ !", 945, 706, 330, 62, 25, UiKit.Cream, () => _liveAct = GardeCry());
+            // ---- la télé : un couloir et ce qui y marche, le rideau de fer au bout ; en haut, celui qui garde cette porte, et sa sonnette
+            r.tv = LiveMask(world, "Télé", GaTvX, GaTvY, GaTvW, GaTvH); r.cam = LiveDecor(r.tv, "mini_garde_cam_0", GaTvW, GaTvH, UiKit.Hex(0x35463c));
+            r.eyes = ToyPiece(r.tv, "mini_garde_regard", 0, 0, 108, 57); r.cat = ToyPiece(r.tv, "mini_passager_salem_0", 355, 242, 190, 200, 0.5f, 1f);
+            for (int m = 0; m < r.mask.Length; m++) r.mask[m] = ToyPiece(r.tv, "mini_garde_masque_" + m, 240, 0, 420, 560, 0.5f, 1f);
+            r.shut = ToyPiece(r.tv, "mini_garde_rideau", 0, -600, 900, 600, 0.5f, 1f); r.dent = Dent(r.tv, 330f, 84f); r.lines = ToyPiece(r.tv, "mini_garde_lignes", 0, 0, GaTvW, GaTvH);
+            FairBox(r.tv, 0, 0, GaTvW, 84, GaGlass, "Bandeau de la télé"); r.face = ToyPiece(r.tv, "lien_rond_hibou", 8, 4, 76, 76); r.chime = ToyPiece(r.tv, "mini_garde_sonnette_0", 88, 8, 68, 68);
+            r.name = LiveFit(FairTxt(r.tv, "", 172, 10, 700, 64, 34, GaGreen, true, TextAlignmentOptions.MidlineLeft), 15f, true);
+            // ---- ma porte : le noir, un rideau de fer ; au-dessus, sa plaque et sa sonnette
+            r.door = LiveMask(world, "Ma porte", GaDoorX, GaDoorY, GaDoorW, GaDoorH); r.peep = ToyPiece(r.door, "mini_garde_yeux", 20, 90, 260, 195);
+            r.gate = ToyPiece(r.door, "mini_garde_porte", -10, -702, 320, 702, 0.5f, 1f); r.bump = Dent(r.door, 270f, 62f);
+            LiveFit(FairTxt(world, "TA PORTE", 34, 88, 204, 48, 31, UiKit.Ink), 13f, true); r.bell = ToyPiece(world, "mini_garde_sonnette_0", 252, 62, 100, 100);
+            r.call = CuPoint("On me prévient", world, 200f, 590f); Image sign = FairBox(r.call, -128, -44, 284, 88, LiveRed, "Ruban"); UiKit.InkOutline(sign.gameObject, 5f);
+            LiveFit(FairTxt(sign.transform, "FERME !", 66, 6, 200, 76, 42, UiKit.Cream), 16f, true); r.from = ToyPiece(r.call, "lien_rond_hibou", -176, -58, 116, 116);
+            return r;
+        }
 
-            TextMeshProUGUI cryT = cry.GetComponentInChildren<TextMeshProUGUI>(); if (cryT != null) LiveFit(cryT, 14f, true);
+        /// <summary>Les deux gestes, en toutes lettres : la télé et la porte se cliquent aussi.</summary>
+        private void GaButtons(GaRoom r, RectTransform parent, Action warn, Action close)
+        {
+            r.warn = KitButton(parent, "bouton_rouge", "", 920, 846, 486, 94, 35, UiKit.Cream, warn); r.warnT = LiveFit(r.warn.GetComponentInChildren<TextMeshProUGUI>(), 13f, true); r.warnT.margin = new Vector4(36f, 0f, 42f, 10f);
+            r.close = KitButton(parent, "bouton_rouge", "FERMER TA PORTE", 196, 936, 350, 82, 28, UiKit.Cream, close); r.closeT = LiveFit(r.close.GetComponentInChildren<TextMeshProUGUI>(), 12f, true); r.closeT.margin = new Vector4(28f, 0f, 34f, 10f);
+        }
 
-            // le plan sur le bureau : le chemin des mascottes, et qui regarde quelle caméra
-            RectTransform plan = UiKit.Rect("Plan", world); PlaceTL(plan, 560, 772, 800, 190);
-            // une mascotte vient d'entrer : elle est sur nous
-            Image[] scare = new Image[masks.Length];
-            for (int m = 0; m < masks.Length; m++) { scare[m] = ToyPiece(world, "mini_garde_masque_" + m, 0, 0, 420, 560, 0.5f, 0.42f); if (scare[m] != null) scare[m].enabled = false; }
-            int camSeen = -1;
+        private void GaName(GaRoom r, string name, string face) { LiveText(r.name, name + " GARDE CETTE PORTE"); SeSwap(r.face, face); }
 
+        /// <summary>Ce que montre la télé. Dans le grésillement, elles sautent d'un endroit à l'autre, jamais en douceur. Vrai quand quelque chose vient d'y bouger.</summary>
+        private bool GaTv(GaRoom r, float now, int cam, int who, int step)
+        {
+            if (now < r.since) r.since = r.fuzz = -100f;   // la consigne tourne en rond
+            bool cut = cam != r.shown, moved = who != r.who || who >= 0 && step != r.step;
+            if (cut) { r.shown = cam; Texture2D pic = GreyboxArt.Extra("Decors/mini_garde_cam_" + cam); if (pic != null) { r.cam.texture = pic; r.cam.color = Color.white; } }
+            if (moved) { r.who = who; r.step = step; r.since = now; }
+            if (moved || cut) r.fuzz = now;
+            float t = now - r.since; int beat = Mathf.FloorToInt(t / 0.55f);
+            if (r.eyes != null) { CuShow(r.eyes, who >= 0 && step == 0 && t % 1.9f < 1.74f); LivePut(r.eyes, 450f + (beat % 4 == 2 ? 9f : 0f), cam == 1 ? 194f : 262f); }   // l'escalier est plus haut
+            for (int m = 0; m < r.mask.Length; m++)
+            {
+                Image k = r.mask[m]; bool on = who == m && step > 0; CuShow(k, on); if (!on || k == null) continue;
+                if (step == 1) { k.color = GaGreen; k.transform.localScale = Vector3.one * 0.46f; LivePut(k, 450f + (beat % 2 == 0 ? -9f : 9f), 418f); LiveTurn(k, beat % 2 == 0 ? -3f : 3f); }
+                else { k.color = UiKit.Hex(0xe6efe2); k.transform.localScale = Vector3.one * (1.2f + 0.07f * Mathf.Clamp01(t / 2f) + 0.012f * Mathf.Sin(now * 9f)); LivePut(k, 450f + 5f * Mathf.Sin(now * 31f), 690f); LiveTurn(k, 2f * Mathf.Sin(now * 2.3f)); }
+            }
+            CuShow(r.cat, who == F.LiveGarde.Cat && step > 0); if (r.cat != null) { r.cat.color = GaGreen; LiveTurn(r.cat, 2f * Mathf.Sin(now * 2f)); }
+            float fuzz = Mathf.Clamp01(1f - (now - r.fuzz) / 0.35f);
+            if (r.lines != null) { r.lines.color = new Color(1f, 1f, 1f, 0.45f + 0.55f * fuzz); LivePut(r.lines, 450f + 24f * fuzz * Mathf.Sin(now * 90f), 278f + 7f * Mathf.Sin(now * 3f)); }
+            return moved;
+        }
+
+        /// <summary>Un rideau de fer tombe d'un coup et remonte vite ; coincé (2), il remonte cran par cran.</summary>
+        private static float GaSlide(float down, int state, float up) => Mathf.MoveTowards(down, state == 2 ? 1f - Mathf.Floor(up * 12f) / 12f : state == 1 ? 1f : 0f, Time.unscaledDeltaTime * (state == 1 ? 9f : 4f));
+
+        /// <summary>Les rideaux de fer, les bosses, les sonnettes : tout ce qui bouge pareil dans la consigne et dans le jeu. peep : deux yeux, juste derrière ma porte.</summary>
+        private void GaMove(GaRoom r, float now, bool peep)
+        {
+            if (r.shut != null) LivePut(r.shut, GaTvW * 0.5f, GaTvH * r.hisDown); if (r.gate != null) LivePut(r.gate, GaDoorW * 0.5f, GaDoorH * r.down);
+            void Dent(RectTransform d, float t, float x, float y, float lift)
+            {
+                bool on = t >= 0f && t < 1f && lift < 0.95f; if (d.gameObject.activeSelf != on) d.gameObject.SetActive(on); if (!on) return;
+                d.localScale = Vector3.one * SeBounce(t / 0.18f); LivePut(d, x + 9f * Mathf.Sin(now * 75f) * Mathf.Clamp01(1f - t / 0.35f), y - 600f * lift);
+            }
+            Dent(r.dent, now - r.hisBong, 450f, 296f, 1f - r.hisDown); Dent(r.bump, now - r.bong, GaDoorW * 0.5f, 320f, 1f - r.down);
+            void Chime(Image b, float t, float last) { bool on = t >= 0f && t < last; SeSwap(b, on ? "mini_garde_sonnette_1" : "mini_garde_sonnette_0"); if (b != null) { LiveTurn(b, on ? 17f * Mathf.Sin(now * 46f) : 0f); b.transform.localScale = Vector3.one * (on ? 1.18f : 1f); } }
+            float rings = now - r.rang; bool calls = rings >= 0f && rings < 3.2f && r.down < 0.5f;
+            Chime(r.chime, now - r.warned, 1.1f); Chime(r.bell, calls ? rings : -1f, 3.2f);
+            if (r.call.gameObject.activeSelf != calls) r.call.gameObject.SetActive(calls); if (calls) r.call.localScale = Vector3.one * SeBounce(rings / 0.2f) * (1f + 0.05f * Mathf.Sin(now * 11f));
+            CuShow(r.peep, peep); if (peep && r.peep != null) LivePut(r.peep, 150f + 4f * Mathf.Sin(now * 37f), 210f + 4f * Mathf.Cos(now * 29f));
+        }
+
+        /// <summary>À la consigne : elle approche à la télé, on clique la télé, et l'autre ferme sa porte ; puis c'est ma sonnette, et je ferme la mienne.</summary>
+        private void GaTeaser(RectTransform world, F.FlowView f)
+        {
+            const float Loop = 10.6f, Far = 0.5f, Mid = 1.6f, Near = 2.7f, Tap = 3.3f, Fall = 3.7f, Hit = 4.2f, Rise = 5f, Ring = 5.8f, Close = 7.2f, Bump = 8.1f, Open = 9f;
+            F.SeatV friend = f.seats.OrderBy(q => q.player).FirstOrDefault(q => _v == null || q.player != _v.playerId); string name = friend != null ? Caps(friend.name) : "HIBOU", face = "lien_rond_" + (friend != null ? Deck.Authority.ArcanaAuthority.ToArcana(friend.classId) : "hibou");
+            GaRoom r = GaMake(world); GaButtons(r, world, null, null); GaName(r, name, face); SeSwap(r.from, face); LiveText(r.warnT, "PRÉVENIR " + name); PlaceTL(r.name.rectTransform, 172, 10, 506, 64);   // la feuille couvre le bout de la télé
+            RectTransform hand = CuPoint("Souris", world); Action<char> mouse = LbMouse(hand, 0f, 0f); Image dark = FairBox(world, -40, -40, StageW + 80, StageH + 80, UiKit.Ink, "Noir");
             _mapAnim.Add((now, st) =>
             {
-                if (_lv == null || camT == null || lines == null) return;
-                F.GardeV g = _lv.garde; bool over = _lv.over, dead = g.battery <= 0f, play = !over && _liveT >= 0f;
-                if (camSeen != g.cam) { camSeen = g.cam; UiKit.Clear(camAt); GardeCam(camAt, g.cam); camT.text = "CAMÉRA " + (g.cam + 1) + " : " + F.LiveGarde.Cams[Mathf.Clamp(g.cam, 0, 3)]; }
-                string sig = string.Join(",", g.cams) + (g.left ? "G" : "g") + (g.right ? "D" : "d");
-                if (sig != _livePlanSig || plan.childCount == 0) { _livePlanSig = sig; GardePlan(plan, f, g); }
-                int hour = Mathf.Clamp((int)(Mathf.Max(0f, _liveT) / F.LiveGarde.Seconds * 6f), 0, 6);
-                string h = hour == 0 ? "MINUIT" : hour + " H"; if (hourT.text != h) hourT.text = h;
-                // les mascottes que ma caméra voit : elles sautent d'une pose à l'autre, jamais en douceur
-                for (int m = 0; m < masks.Length; m++)
-                {
-                    bool on = g.seen.Contains(m) && !dead;
-                    if (on != was[m]) { was[m] = on; seenAt[m] = now; if (on) Sfx.Play("mini_neige", 0.6f); }
-                    if (masks[m] == null) continue;
-                    masks[m].enabled = on; if (!on) continue;
-                    int beat = Mathf.FloorToInt((now - seenAt[m]) / 1.4f); bool near = g.cam == 1 || g.cam == 2;
-                    float sc = (near ? 0.92f : 0.68f) + 0.05f * (beat % 3);
-                    masks[m].transform.localScale = new Vector3(beat % 2 == 0 ? sc : -sc, sc, 1f);
-                    LivePut(masks[m], 220f + 230f * m + 26f * (beat % 3), near ? 590f : 520f);
-                }
-                float noise = 0f; for (int m = 0; m < masks.Length; m++) noise = Mathf.Max(noise, 1f - (now - seenAt[m]) / 0.35f);
-                lines.color = new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f + 0.5f * noise)); LivePut(lines, 450f + (noise > 0f ? 22f * Mathf.Sin(now * 90f) : 0f), 278f + 8f * Mathf.Sin(st * 3f));
-                Color bc = beam.color; bc.a = Mathf.MoveTowards(bc.a, 0f, Time.unscaledDeltaTime * 1.6f); beam.color = bc;
-                Color oc = off.color; oc.a = Mathf.MoveTowards(oc.a, dead ? 0.94f : 0f, Time.unscaledDeltaTime * 4f); off.color = oc; deadT.enabled = dead && !over;
-                float b = Mathf.Lerp(_lvOld.garde.battery, g.battery, _lvK) / 100f;
-                batF.rectTransform.sizeDelta = new Vector2(202f * Mathf.Clamp01(b), 16f); LivePut(batF, 4f, 12f); batF.color = b < 0.25f ? red : green;
-                string fl = g.flash <= 0f ? "FLASH PRÊT" : "FLASH : " + Mathf.CeilToInt(g.flash * F.LiveGarde.FlashRest) + " S"; if (flashT.text != fl) flashT.text = fl;
-                string hi = "INTRUSIONS : " + g.hits + " / " + F.LiveGarde.MaxHits; if (hitsT.text != hi) { hitsT.text = hi; hitsT.color = g.hits > 0 ? red : green; }
-                cue.enabled = g.scratching && !over && (st * 3f) % 2f < 1.4f; if (cue.text.Length == 0) cue.text = "On gratte à une porte…";
-                for (int d = 0; d < 2; d++)
-                {
-                    bool shut = d == 0 ? g.left : g.right;
-                    slide[d] = Mathf.MoveTowards(slide[d], shut ? 1f : 0f, Time.unscaledDeltaTime * (shut ? 7f : 4f));
-                    if (doors[d] != null) LivePut(doors[d], 160f, 660f - 636f * (1f - slide[d]));
-                    for (int k = 0; k < 2; k++) if (btn[d, k] != null) btn[d, k].enabled = (k == 1) == shut;
-                }
-                if (cry != null)
-                {
-                    if (cry.gameObject.activeSelf == over) cry.gameObject.SetActive(!over);   // à la fin, la mascotte est devant tout
-                    cry.interactable = play; int c = GardeCry(); string w = c == F.LiveGarde.Cry ? "ELLE EST LÀ !" : c == F.LiveGarde.Cry + 1 ? "PORTE GAUCHE !" : "PORTE DROITE !";
-                    if (cryT != null && cryT.text != w) cryT.text = w;
-                }
-                if (LiveNew(0, g.door)) { Sfx.Play("mini_rideau", 0.8f); LiveShake(5f); }
-                if (LiveNew(1, g.scratch)) Sfx.Varied("mini_gratte", 0.9f, 0.1f);
-                if (LiveNew(2, g.knock)) { Sfx.Play("toc", 1f, 0.7f); LiveShake(9f); }
-                if (LiveNew(3, g.flashed)) LivePop(960f, 400f, "CHASSÉE !", UiKit.Ochre);
-                if (LiveNew(4, g.hits)) { _liveScareAt = now; LiveShake(36f); Sfx.Play("foire_bouh", 1f); Sfx.Play("mini_neige", 0.9f, 0.7f); }
-                float u = (now - _liveScareAt) / 1.1f;
-                for (int m = 0; m < scare.Length; m++)
-                {
-                    if (scare[m] == null) continue;
-                    bool on = u >= 0f && u < 1f && m == g.scare; scare[m].enabled = on; if (!on) continue;
-                    float k = Mathf.Clamp01(u / 0.16f), gone = Mathf.Clamp01((u - 0.72f) / 0.28f);
-                    scare[m].transform.localScale = Vector3.one * (0.5f + 1.9f * k * k); LivePut(scare[m], 960f, 500f + 1300f * gone * gone);
-                }
-                // la main : une porte (ou son bouton), ma télévision pour le flash, le clic droit pour crier
-                if (!play) return;
-                if (_liveRight) _liveAct = GardeCry();
-                if (!_fairClick) return;
-                for (int d = 0; d < 2; d++) if (_fairMx >= doorX[d] - 10f && _fairMx <= doorX[d] + 330f && _fairMy >= 170f && _fairMy <= 978f) _liveAct = d;
-                if (_fairMx >= 510f && _fairMx <= 1410f && _fairMy >= 116f && _fairMy <= 672f && g.flash <= 0f && !dead)
-                {
-                    _liveAct = F.LiveGarde.Flash; Color c = beam.color; c.a = 0.42f; beam.color = c; Sfx.Play("mini_flash", 0.8f);
-                }
+                if (world == null) return; float t = Mathf.Repeat(now - _liveAt, Loop);
+                float Drop(float from, float to) => t < from ? 0f : t < to ? Mathf.Clamp01((t - from) / 0.12f) : 1f - Mathf.Clamp01((t - to) / 0.3f);
+                r.hisDown = Drop(Fall, Rise); r.down = Drop(Close, Open); r.warned = Tap; r.hisBong = Hit; r.rang = Ring; r.bong = Bump;
+                GaTv(r, t, 0, t < Far || t > Hit ? -1 : 0, t < Mid ? 0 : t < Near ? 1 : 2); GaMove(r, t, t > Ring + 0.5f && t < Bump);
+                Vector2 rest = new Vector2(700f, 730f), tv = new Vector2(1010f, 560f), door = new Vector2(292f, 740f), m = t < Tap + 0.6f ? Vector2.Lerp(rest, tv, EtSmooth((t - Tap + 0.8f) / 0.65f)) : Vector2.Lerp(tv, door, EtSmooth((t - Close + 1f) / 0.85f));
+                LivePut(hand, m.x, m.y); mouse(t < Tap - 0.9f ? ' ' : t < Tap ? 'N' : t < Tap + 0.45f ? 'G' : t < Close - 1.05f ? ' ' : t < Close - 0.05f ? 'N' : t < Close + 0.45f ? 'G' : ' ');
+                r.warn.transform.localScale = Vector3.one * (t > Tap && t < Tap + 0.2f ? 0.95f : 1f); r.close.transform.localScale = Vector3.one * (t > Close && t < Close + 0.2f ? 0.95f : 1f);
+                LiveShow(dark, Mathf.Max(1f - Mathf.Clamp01(t / 0.2f), Mathf.Clamp01((t - Loop + 0.25f) / 0.22f)));
             });
         }
 
-        /// <summary>Ce que je crie : ma pièce ; ou ma porte, quand je garde une pièce proche, que je n'y vois plus rien et qu'on gratte.</summary>
-        private int GardeCry()
-        {
-            F.GardeV g = _lv != null ? _lv.garde : null;
-            if (g == null || !g.scratching || g.seen.Count > 0 || (g.cam != 1 && g.cam != 2)) return F.LiveGarde.Cry;
-            return F.LiveGarde.Cry + g.cam;
-        }
+        /// <summary>Tests : où cliquer pour prévenir, et pour fermer ma porte.</summary>
+        public Vector2 DebugGardeTv => new Vector2(GaTvX + 450f, GaTvY + 420f);
+        public Vector2 DebugGardeDoor => new Vector2(GaDoorX + 150f, GaDoorY + 500f);
 
-        /// <summary>Le plan : LE HALL mène à L'ESCALIER, puis à la porte gauche ; LE BAZAR mène à LA BUANDERIE, puis à la porte droite. Sous chaque pièce, qui la regarde.</summary>
-        private void GardePlan(RectTransform plan, F.FlowView f, F.GardeV g)
+        private void GardeBuild(RectTransform world, RectTransform top, F.FlowView f)
         {
-            UiKit.Clear(plan);
-            float[] xs = { 28, 184, 478, 634 };
-            LiveFit(FairTxt(plan, "PAR OÙ ELLES ARRIVENT", 60, 19, 680, 28, 18, LiveRed), 12f, true);
-            for (int i = 0; i < 4; i++)
+            List<F.SeatV> seats = f.seats.OrderBy(s => s.player).ToList(); int mine = _v != null ? _v.playerId : 0;
+            F.SeatV At(int player) => seats.FirstOrDefault(s => s.player == player); string Who(int player) => At(player) != null ? Caps(At(player).name) : "";
+            string Face(int player) => "lien_rond_" + (At(player) != null ? Deck.Authority.ArcanaAuthority.ToArcana(At(player).classId) : "hibou");
+            GaRoom r = GaMake(world);
+
+            // ---- à la télé, après une entrée : qui surveillait cette porte, et ce qu'il a fait
+            Image said = FairBox(r.tv, 0, 426, GaTvW, 130, GaGlass, "Ce qui s'est passé"); Image blame = ToyPiece(said.transform, "lien_rond_hibou", 14, 10, 110, 110); TextMeshProUGUI saidT = LiveFit(FairTxt(said.transform, "", 142, 12, 734, 106, 39, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft), 17f);
+
+            // ---- l'horloge, de minuit à six heures ; le canapé, et ce qu'on y perd
+            RectTransform hour = CuPoint("Aiguille", world, 1672f, 262f); FairBox(hour, -5, -86, 10, 98, UiKit.Ink, "Aiguille"); Image hub = ToyPiece(hour, "consigne_rond", -15, -15, 30, 30); if (hub != null) hub.color = UiKit.Ink;
+            var sit = new Image[GaSofa.Length]; for (int i = 0; i < sit.Length; i++) { sit[i] = ToyPiece(world, "mini_garde_masque_0", GaSofa[i] - 105f, GaSeatY, 210, 280, 0.5f, 1f); CuShow(sit[i], false); }
+            ToyPiece(world, "mini_garde_canape", 1200, 806, 704, 240);
+            Image tag = FairBox(world, 1458, 622, 424, 54, UiKit.Hex(0xf1ead7), "À trois"); UiKit.InkOutline(tag.gameObject, 4f); LiveFit(FairTxt(tag.transform, "À TROIS, C'EST PERDU.", 20, 2, 384, 50, 28, LiveRed), 12f, true); tag.gameObject.SetActive(false);
+            Image dawn = FairBox(world, -40, -40, StageW + 80, StageH + 80, new Color(1f, 0.78f, 0.36f, 0f), "Le jour");
+            var scare = new Image[F.LiveGarde.Seats]; for (int m = 0; m < scare.Length; m++) { scare[m] = ToyPiece(world, "mini_garde_masque_" + m, 0, 0, 420, 560, 0.5f, 0.42f); CuShow(scare[m], false); }
+
+            // ---- mes deux gestes, et la souris qui les montre tant que je ne les ai pas faits
+            bool play = false, peeped = false, boo = false, seated = true; int told = 0, closed = 0, door = -1; float landed = -100f;
+            void Warn() { if (!play || _lv.garde.his == 2 || Now - r.warned < 1.2f) return; r.warned = Now; told++; _liveAct = F.LiveGarde.Warn; Sfx.Play("mini_tricycle_sonnette", 0.4f, 1.3f); }
+            void Close() { if (!play || _lv.garde.mine != 0) return; closed++; _liveAct = F.LiveGarde.Shut; }
+            GaButtons(r, top, Warn, Close); Action<char> tapTv = LbMouse(top, 1180f, 796f, 72f), tapDoor = LbMouse(top, 390f, 884f, 72f);
+
+            _mapAnim.Add((now, st) =>
             {
-                int cam = i; bool mine = cam == g.cam;
-                Image box = FairBox(plan, xs[i], 52, 138, 96, mine ? UiKit.Hex(0xf3d27a) : UiKit.Hex(0xe3d8bd), "Pièce " + cam); UiKit.InkOutline(box.gameObject, 3f);
-                LiveFit(FairTxt(plan, F.LiveGarde.Cams[cam], xs[i] + 5, 56, 128, 34, 17, UiKit.Ink), 9f, true);
-                int seat = g.cams.IndexOf(cam); F.SeatV s = seat >= 0 ? f.seats.FirstOrDefault(k => k.player == seat) : null;
-                TextMeshProUGUI who = FairTxt(plan, mine ? "TOI" : s != null ? s.name : "Personne", xs[i] + 4, 90, 130, 50, 20, mine ? LiveRed : UiKit.Ink, mine);
-                who.enableAutoSizing = true; who.fontSizeMin = 12f; who.fontSizeMax = 20f;
-            }
-            Image us = FairBox(plan, 350, 52, 100, 96, UiKit.Hex(0x3b2f3a), "Vous"); UiKit.InkOutline(us.gameObject, 3f);
-            FairTxt(plan, "VOUS", 350, 52, 100, 96, 24, UiKit.Cream);
-            // les flèches et les deux portes
-            FairTxt(plan, "›", 159, 76, 32, 44, 36, UiKit.Ink); FairTxt(plan, "‹", 609, 76, 32, 44, 36, UiKit.Ink);
-            FairBox(plan, 331, 46, 11, 108, g.left ? LiveRed : UiKit.Hex(0xb9ac8f), "Porte gauche"); FairBox(plan, 458, 46, 11, 108, g.right ? LiveRed : UiKit.Hex(0xb9ac8f), "Porte droite");
-            FairTxt(plan, g.left ? "FERMÉE" : "OUVERTE", 272, 150, 124, 26, 18, g.left ? LiveRed : UiKit.Ink); FairTxt(plan, g.right ? "FERMÉE" : "OUVERTE", 404, 150, 124, 26, 18, g.right ? LiveRed : UiKit.Ink);
+                if (_lv == null || world == null || _lv.garde.watch.Count <= mine) return;
+                F.GardeV g = _lv.garde; bool over = _lv.over, rest = g.rest > 0f; play = !over && _liveT >= 0f && !rest;
+                int seen = rest ? g.door : g.watch[mine], his = rest ? 0 : g.his, own = rest ? 0 : g.mine, who = rest || over ? -1 : g.who;
+                if (seen != door) { bool first = door < 0; door = seen; _liveOld[1] = _liveOld[3] = _liveOld[7] = -1; r.hisBong = -100f; GaName(r, Who(door), Face(door)); if (!first) Sfx.Play("mini_chaine_clac", 0.7f); }
+                if (GaTv(r, now, Mathf.Max(0, door) % 4, who, g.step) && who >= 0)
+                {
+                    Sfx.Play("mini_neige", g.step == 0 ? 0.3f : 0.6f, g.step == 0 ? 0.75f : 1f);
+                    if (who == F.LiveGarde.Cat && g.step == 1) Sfx.Play("mini_passager_miaou", 0.45f, 1f, 0.2f); else if (g.step == 2) Sfx.Varied("mini_gratte", 0.6f, 0.1f);
+                }
+                if (LiveNew(0, g.bong)) { r.bong = now; LiveShake(15f); Sfx.Play("mini_etables_bong", 1f); }
+                if (LiveNew(1, g.hisBong)) { r.hisBong = now; LiveShake(5f); Sfx.Play("mini_etables_bong", 0.5f, 1.3f); }
+                if (LiveNew(2, g.nil)) { LivePop(214f, 470f, "POUR RIEN !", LiveRed, 400f); LiveShake(6f); Sfx.Play("foire_ferraille", 0.9f); }
+                if (LiveNew(3, g.hisNil)) Sfx.Play("foire_ferraille", 0.45f, 1.2f);
+                if (LiveNew(4, g.ring)) { r.rang = now; SeSwap(r.from, Face(g.by)); Sfx.Play("mini_tricycle_sonnette", 1f); }
+                if (LiveNew(6, own == 1 ? 1 : 0)) { r.rang = -100f; Sfx.Play("mini_rideau", 0.9f); LiveShake(4f); }
+                if (LiveNew(7, his == 1 ? 1 : 0)) Sfx.Play("mini_rideau", 0.4f, 1.2f);
+                bool peep = g.eyes && !rest && !over; if (peep && !peeped) Sfx.Play("mini_souffle", 0.8f); peeped = peep;
+                r.down = GaSlide(r.down, own, g.up); r.hisDown = GaSlide(r.hisDown, his, g.hisUp); GaMove(r, now, peep);
+                LiveTurn(hour, 180f * Mathf.Lerp(_lvOld.garde.night, g.night, _lvK));
+
+                // ---- elle est entrée : sur nous, puis sur le canapé ; et la télé dit pourquoi
+                if (LiveNew(5, g.inside.Count)) { _liveScareAt = now; boo = true; seated = false; LiveShake(38f); Sfx.Play("foire_bouh", 1f); Sfx.Play("mini_neige", 0.8f, 0.7f); }
+                float t = now - _liveScareAt; int last = g.inside.Count - 1;
+                for (int m = 0; m < scare.Length; m++)
+                {
+                    bool on = boo && last >= 0 && g.inside[last] == m && t < GaScare + GaFly; CuShow(scare[m], on); if (!on || scare[m] == null) continue;
+                    float near = Mathf.Clamp01(t / 0.14f), fly = EtSmooth((t - GaScare) / GaFly), shiver = t < GaScare ? 12f : 0f; float seat = GaSofa[Mathf.Min(last, GaSofa.Length - 1)];
+                    scare[m].transform.localScale = Vector3.one * Mathf.Lerp(0.5f + 1.9f * near * near, 0.5f, fly); LiveTurn(scare[m], 360f * fly);
+                    LivePut(scare[m], Mathf.Lerp(960f, seat, fly) + shiver * Mathf.Sin(now * 61f), Mathf.Lerp(540f, GaSeatY + 118f, fly) - 230f * Mathf.Sin(fly * Mathf.PI) + shiver * Mathf.Cos(now * 53f));
+                }
+                if (!seated && t >= GaScare + GaFly) { seated = true; landed = now; Sfx.Play("foire_pop", 0.9f, 0.8f); }
+                for (int i = 0; i < sit.Length; i++)
+                {
+                    bool on = i < g.inside.Count && (i < last || seated); CuShow(sit[i], on); if (!on || sit[i] == null) continue;
+                    SeSwap(sit[i], "mini_garde_masque_" + g.inside[i]); float glad = over && g.inside.Count >= sit.Length ? 1f : Mathf.Clamp01(1.2f - (now - landed));   // quand une autre arrive, elles sautent de joie
+                    LivePut(sit[i], GaSofa[i], GaSeatY + 280f - 34f * glad * Mathf.Abs(Mathf.Sin(now * 9f + i))); LiveTurn(sit[i], 3f * Mathf.Sin(now * 1.7f + i * 2f));
+                }
+                bool told1 = rest && t > GaScare; if (said.gameObject.activeSelf != told1) said.gameObject.SetActive(told1);
+                if (told1)
+                {
+                    string eye = Who(g.eye), own1 = Who(g.door); SeSwap(blame, Face(g.why == F.LiveGarde.Ajar || g.why == F.LiveGarde.Hasty ? g.door : g.eye));
+                    LiveText(saidT, g.why == F.LiveGarde.Mute ? eye + " REGARDAIT, ET N'A RIEN DIT." : g.why == F.LiveGarde.Late ? eye + " A PRÉVENU TROP TARD." : g.why == F.LiveGarde.Ajar ? eye + " AVAIT PRÉVENU, " + own1 + " N'A PAS FERMÉ."
+                        : (g.why == F.LiveGarde.Lied ? eye + " AVAIT CRIÉ" : own1 + " AVAIT FERMÉ") + " POUR RIEN : LA PORTE ÉTAIT COINCÉE.");
+                }
+                bool warnTag = seated && !over && g.inside.Count > 0 && g.inside.Count < sit.Length; if (tag.gameObject.activeSelf != warnTag) tag.gameObject.SetActive(warnTag);
+                LiveShow(dawn, Mathf.MoveTowards(dawn.color.a, over && g.inside.Count < sit.Length ? 0.06f : 0f, Time.unscaledDeltaTime * 0.08f));
+
+                // ---- mes deux boutons ; la télé et la porte se cliquent aussi
+                bool alert = who >= 0 && who < F.LiveGarde.Cat && g.step > 0 && his == 0 && now - r.warned > 1.6f, rung = now - r.rang < 3.2f || peep;
+                foreach (Button b in new[] { r.warn, r.close }) if (b.gameObject.activeSelf == (over || rest)) b.gameObject.SetActive(!over && !rest);
+                r.warn.interactable = play && his != 2; LiveText(r.warnT, his == 2 ? "SA PORTE EST COINCÉE" : "PRÉVENIR " + Who(door)); r.warn.transform.localScale = Vector3.one * (play && alert ? 1f + 0.05f * Mathf.Abs(Mathf.Sin(now * 7f)) : 1f);
+                r.close.interactable = play && own == 0; LiveText(r.closeT, own == 2 ? "ELLE REMONTE…" : own == 1 ? "FERMÉE" : "FERMER TA PORTE"); r.close.transform.localScale = Vector3.one * (play && own == 0 && rung ? 1f + 0.06f * Mathf.Abs(Mathf.Sin(now * 9f)) : 1f);
+                char click = (now * 1.6f) % 1f < 0.5f ? 'G' : 'N'; tapTv(play && alert && told < 2 ? click : ' '); tapDoor(play && own == 0 && rung && closed < 2 ? click : ' ');
+                if (!play) return;
+                if (_liveRight) Warn();
+                if (!_fairClick) return;
+                if (_fairMx >= GaTvX && _fairMx <= GaTvX + GaTvW && _fairMy >= GaTvY && _fairMy <= GaTvY + GaTvH) Warn();
+                else if (_fairMx >= 10f && _fairMx <= 378f && _fairMy >= 60f && _fairMy <= 890f) Close();
+            });
         }
     }
 }

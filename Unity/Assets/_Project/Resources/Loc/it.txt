@@ -4390,6 +4390,20 @@ Grande carte	Grande mappa
 Mon bulletin	La mia scheda
 c'est toi	sei tu
 TA PORTE	LA TUA PORTA
+{0} GARDE CETTE PORTE	{0} PROTEGGE QUESTA PORTA
+PRÉVENIR {0}	AVVISA {0}
+FERMER TA PORTE	CHIUDI LA TUA PORTA
+ELLE REMONTE…	STA RISALENDO…
+SA PORTE EST COINCÉE	LA SUA PORTA È BLOCCATA
+FERME !	CHIUDI!
+BONG !	BONG!
+POUR RIEN !	PER NIENTE!
+À TROIS, C'EST PERDU.	A TRE, AVETE PERSO.
+{0} REGARDAIT, ET N'A RIEN DIT.	{0} GUARDAVA, E NON HA DETTO NIENTE.
+{0} A PRÉVENU TROP TARD.	{0} HA AVVISATO TROPPO TARDI.
+{0} AVAIT PRÉVENU, {1} N'A PAS FERMÉ.	{0} AVEVA AVVISATO, {1} NON HA CHIUSO.
+{0} AVAIT CRIÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} AVEVA GRIDATO PER NIENTE: LA PORTA ERA BLOCCATA.
+{0} AVAIT FERMÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} AVEVA CHIUSO PER NIENTE: LA PORTA ERA BLOCCATA.
 Ta porte est prise. Attends les autres, sans un mot.	La tua porta è scelta. Aspetta in silenzio.
 Clique une porte. Personne ne voit laquelle.	Clicca una porta. Nessuno vede quale.
  Le désigné	 Il designato
@@ -5954,8 +5968,6 @@ Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Passo {0}  ·  la Notte scende al
 {0} devient Chef.	{0} diventa Capo.
 {0} devient Chef de l'étage.	{0} diventa Capo del piano.
 Melchisedec rit : {0} se rouvre.	Melchisedec ride: {0} si riapre.
-Six heures. Personne n'est entré cette nuit.	Le sei. Nessuno è entrato stanotte.
-Six heures. {0} intrusions cette nuit.	Le sei. {0} intrusioni stanotte.
  La table, elle, croit voir : carole hotel.	 Il tavolo, invece, crede di vedere: il Carole Hotel.
 {0} est Chef.	{0} è il Capo.
 {0} : {1} PV laissés aux anges.	{0}: {1} PV persi per mano degli angeli.
@@ -6199,10 +6211,8 @@ Payer	Pagare
 Tu as 1 pièce	Hai 1 moneta
 {0} reçoit {1} pièces.	{0} riceve {1} monete.
 Encore {0}.	Ancora {0}.
-BATTERIE	BATTERIA
 INVITER	INVITARE
 PUBLIQUE	PUBBLICO
-MINUIT	MEZZANOTTE
 {0} H	ORE {0}
 LECTURE	PLAY
 sorti	uscito
@@ -6271,19 +6281,20 @@ Le jeu se lit en sept langues.	Il gioco si legge in sette lingue.
 Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Piani superati: {0}    ·    Liberazioni: {1}    ·    Errori del tribunale: {2}
 Clique la carte\nà améliorer.	Clicca la carta\nda migliorare.
 Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Una sola, offre la Talpa.\nVedrai il risultato prima di confermare.
-Six heures. Une intrusion cette nuit.	Le sei. Un'intrusione stanotte.
+Six heures. Une seule mascotte est entrée, et elle dort sur le canapé.	Le sei. È entrata una sola mascotte, e dorme sul divano.
+Six heures. Deux mascottes sont entrées, et elles gardent la télécommande.	Le sei. Sono entrate due mascotte, e si tengono il telecomando.
 La Planche Ouija	La Tavola Ouija
 La Statue	La Statua
 La Garde de Nuit	La Guardia di Notte
 Écrivez le mot de l'esprit, lettre après lettre.	Scrivete la parola dello spirito, in francese, lettera dopo lettera.
 Ne quittez jamais les deux statues des yeux.	Non perdete mai di vista le due statue.
-Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Tre mascotte vogliono entrare. Ognuno ha una sola telecamera: dite cosa vedete. Chiudere una porta scarica la batteria.
+Ne laissez entrer aucune mascotte : chacun surveille la porte d'un autre.	Non fate entrare nessuna mascotte: ognuno sorveglia la porta di un altro.
 Tire la goutte vers la bonne lettre, avec les autres.	Tira il puntatore verso la lettera giusta, insieme agli altri.
 Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Tieni premuto il clic per aprire gli occhi, a sinistra o a destra.
-Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Clicca una porta per chiuderla, una mascotte per abbagliarla. Clic destro: gridare dov'è.
+Une mascotte sur ta télé ? Clique la télé pour prévenir. Ça sonne ? Clique ta porte pour la fermer.	Una mascotte sulla tua TV? Clicca la TV per avvisare. Suona il campanello? Clicca la tua porta per chiuderla.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Tu conosci tutta la parola. Tira piano di traverso: nessuno sente quale dito bara.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Di' che stai guardando, e tieni gli occhi chiusi. Nessuno vede i tuoi.
-Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Grida la porta sbagliata, o grida troppo tardi. Penseranno che hai visto male.
+Ne dis rien, ou préviens pour rien : sa porte se coince. Mais on saura toujours qui surveillait.	Non dire niente, o avvisa per niente: la sua porta si blocca. Ma si saprà sempre chi sorvegliava.
 Une carte rare chacun.	Una carta rara a testa.
 Un coffre de reliques.	Un forziere di reliquie.
 {0} pièces et une fiole chacun.	{0} monete e una fiala a testa.
@@ -6320,14 +6331,23 @@ Celle de gauche	Quella di sinistra
 Personne ne la regardait.	Nessuno la guardava.
 Sa main est froide.	La sua mano è fredda.
 Personne n'est entré	Nessuno è entrato
-Une intrusion	Un'intrusione
-{0} intrusions	{0} intrusioni
+Une mascotte	Una mascotte
+Elle dort déjà sur le canapé.	Dorme già sul divano.
+Deux mascottes	Due mascotte
+Elles se disputent la télécommande.	Litigano per il telecomando.
+Trois mascottes	Tre mascotte
+Il n'y a plus de place sur le canapé.	Non c'è più posto sul divano.
+Vous dormez par terre : chacun perd {0} PV.	Dormite per terra: ognuno perde {0} PV.
+Vous dormez par terre.	Dormite per terra.
+Devant sa télé	Davanti alla TV
+Une mascotte est passée sous ses yeux.	Una mascotte è passata sotto i suoi occhi.
+{0} mascottes sont passées sous ses yeux.	{0} mascotte sono passate sotto i suoi occhi.
+Ça sonnait	Il campanello suonava
+Sa porte est restée ouverte.	La sua porta è rimasta aperta.
+Sa porte est restée ouverte, {0} fois.	La sua porta è rimasta aperta {0} volte.
 Six heures. Personne n'est entré.	Le sei. Nessuno è entrato.
-C'est la troisième intrusion : la garde s'arrête là.	È la terza intrusione: la guardia finisce qui.
-Six heures. {0} cette nuit.	Le sei. {0} stanotte.
+Trois mascottes sur le canapé : la garde s'arrête là.	Tre mascotte sul divano: la guardia finisce qui.
 Les mascottes sont rentrées dormir.	Le mascotte sono tornate a dormire.
-Elles voulaient juste jouer.	Volevano solo giocare.
-Il fallait fermer la porte.	Bisognava chiudere la porta.
 La Taupe paie la garde : {0} pièces chacun.	La Talpa paga la guardia: {0} monete a testa.
 La paie	La paga
 La Taupe compte deux fois.	La Talpa conta due volte.
@@ -6360,13 +6380,7 @@ JE FERME À GAUCHE !	CHIUDO GLI OCCHI A SINISTRA!
 JE FERME À DROITE !	CHIUDO GLI OCCHI A DESTRA!
 JE PRENDS LA GAUCHE !	PRENDO LA SINISTRA!
 JE PRENDS LA DROITE !	PRENDO LA DESTRA!
-LE HALL	LA HALL
-L'ESCALIER	LE SCALE
-LA BUANDERIE	LA LAVANDERIA
-LE BAZAR	IL BAZAR
-{0} : ELLE EST LÀ !	{0}: È QUI!
-PORTE GAUCHE !	PORTA SINISTRA!
-PORTE DROITE !	PORTA DESTRA!
+{0}, FERME !	{0}, CHIUDI!
 TA SOURIS	IL TUO MOUSE
 SI VOUS RÉUSSISSEZ	SE CI RIUSCITE
 Sans micro : clic droit pour crier.	Senza microfono: clic destro per gridare.
@@ -6384,12 +6398,12 @@ Personne ne regardait à droite.	Nessuno guardava a destra.
 Personne ne regardait à gauche.	Nessuno guardava a sinistra.
 Elles n'ont presque pas bougé.	Non si sono quasi mosse.
 Elles étaient tout près.	Erano vicinissime.
-TROIS INTRUSIONS	TRE INTRUSIONI
+PLUS DE PLACE !	NON C'È PIÙ POSTO!
 SIX HEURES	LE SEI
 Personne n'est entré cette nuit.	Nessuno è entrato stanotte.
-La garde s'arrête là.	La guardia finisce qui.
-Une mascotte est entrée cette nuit.	Una mascotte è entrata stanotte.
-Deux mascottes sont entrées cette nuit.	Due mascotte sono entrate stanotte.
+Une seule mascotte est entrée. Elle dort déjà.	È entrata una sola mascotte. Dorme già.
+Deux mascottes regardent la télé. Elles choisissent le programme.	Due mascotte guardano la TV. Il programma lo scelgono loro.
+Les trois mascottes sont sur le canapé. La garde s'arrête là.	Le tre mascotte sono sul divano. La guardia finisce qui.
 C'est ta lettre : dis-la, ou clique-la.	È la tua lettera: dilla, o cliccala.
 Un ami connaît cette lettre : écoute-le.	Un amico conosce questa lettera: ascoltalo.
 COULOIR\nDE GAUCHE	CORRIDOIO\nDI SINISTRA
@@ -6399,17 +6413,7 @@ Garde le clic enfoncé pour ouvrir les yeux.	Tieni premuto il clic per aprire gl
 Clic droit : « Je ferme ! »	Clic destro: «Chiudo gli occhi!»
 Clic droit : « Je prends la gauche ! »	Clic destro: «Prendo la sinistra!»
 Clic droit : « Je prends la droite ! »	Clic destro: «Prendo la destra!»
-PLUS DE BATTERIE	BATTERIA SCARICA
-ELLE EST LÀ !	È QUI!
-FLASH PRÊT	FLASH PRONTO
-FLASH : {0} S	FLASH: {0} S
-INTRUSIONS : {0} / {1}	INTRUSIONI: {0} / {1}
-On gratte à une porte…	Qualcosa gratta a una porta…
-CHASSÉE !	SCACCIATA!
-PAR OÙ ELLES ARRIVENT	DA DOVE ARRIVANO
-VOUS	VOI
 FERMÉE	CHIUSA
-OUVERTE	APERTA
 Ta pioche	Il tuo mazzo di pesca
 Rangée par nom, pas dans l'ordre du tirage.	Ordinato per nome, non in ordine di pesca.
 Il te manque {0}	Ti mancano {0}

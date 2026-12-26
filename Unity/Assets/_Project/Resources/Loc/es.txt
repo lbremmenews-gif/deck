@@ -4393,6 +4393,20 @@ Grande carte	Gran mapa
 Mon bulletin	Mi papeleta
 c'est toi	eres tú
 TA PORTE	TU PUERTA
+{0} GARDE CETTE PORTE	{0} PROTEGE ESTA PUERTA
+PRÉVENIR {0}	AVISAR: {0}
+FERMER TA PORTE	CERRAR TU PUERTA
+ELLE REMONTE…	ESTÁ SUBIENDO…
+SA PORTE EST COINCÉE	SU PUERTA SE HA ATASCADO
+FERME !	¡CIERRA!
+BONG !	¡BONG!
+POUR RIEN !	¡PARA NADA!
+À TROIS, C'EST PERDU.	CON TRES, PERDÉIS.
+{0} REGARDAIT, ET N'A RIEN DIT.	{0} MIRABA, Y NO DIJO NADA.
+{0} A PRÉVENU TROP TARD.	{0} AVISÓ DEMASIADO TARDE.
+{0} AVAIT PRÉVENU, {1} N'A PAS FERMÉ.	{0} AVISÓ, PERO {1} NO CERRÓ.
+{0} AVAIT CRIÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} GRITÓ PARA NADA: LA PUERTA ESTABA ATASCADA.
+{0} AVAIT FERMÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} CERRÓ PARA NADA: LA PUERTA ESTABA ATASCADA.
 Ta porte est prise. Attends les autres, sans un mot.	Tu puerta está elegida. Espera en silencio.
 Clique une porte. Personne ne voit laquelle.	Haz clic en una puerta. Nadie ve cuál.
  Le désigné	 El señalado
@@ -5956,8 +5970,6 @@ Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Paso {0}  ·  la Noche cae en el 
 {0} devient Chef.	{0} es ahora Jefe.
 {0} devient Chef de l'étage.	{0} es ahora Jefe del piso.
 Melchisedec rit : {0} se rouvre.	Melchisedec ríe: {0} se vuelve a abrir.
-Six heures. Personne n'est entré cette nuit.	Las seis. Nadie entró esta noche.
-Six heures. {0} intrusions cette nuit.	Las seis. {0} intrusiones esta noche.
  La table, elle, croit voir : carole hotel.	 La mesa, en cambio, cree ver: el Carole Hotel.
 PV PERDUS	PÉRDIDA
 {0} est Chef.	{0} es el Jefe.
@@ -6201,10 +6213,8 @@ Payer	Pagar
 Tu as 1 pièce	Tienes 1 moneda
 {0} reçoit {1} pièces.	{0} recibe {1} monedas.
 Encore {0}.	Quedan {0}.
-BATTERIE	BATERÍA
 INVITER	INVITAR
 PUBLIQUE	PÚBLICA
-MINUIT	MEDIANOCHE
 {0} H	{0} H
 LECTURE	PLAY
 sorti	fuera
@@ -6273,19 +6283,20 @@ Le jeu se lit en sept langues.	El juego se lee en siete idiomas.
 Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Pisos superados: {0}    ·    Liberaciones: {1}    ·    Errores del tribunal: {2}
 Clique la carte\nà améliorer.	Haz clic en la carta\nque quieres mejorar.
 Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Una sola, invita el Topo.\nVerás el resultado antes de confirmar.
-Six heures. Une intrusion cette nuit.	Las seis. Una intrusión esta noche.
+Six heures. Une seule mascotte est entrée, et elle dort sur le canapé.	Las seis. Solo ha entrado una mascota, y duerme en el sofá.
+Six heures. Deux mascottes sont entrées, et elles gardent la télécommande.	Las seis. Han entrado dos mascotas, y se quedan con el mando.
 La Planche Ouija	La Tabla Ouija
 La Statue	La Estatua
 La Garde de Nuit	La Guardia Nocturna
 Écrivez le mot de l'esprit, lettre après lettre.	Escribid la palabra del espíritu, en francés, letra a letra.
 Ne quittez jamais les deux statues des yeux.	No perdáis nunca de vista las dos estatuas.
-Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Tres mascotas quieren entrar. Cada uno tiene una sola cámara: decid lo que veis. Cerrar una puerta gasta la batería.
+Ne laissez entrer aucune mascotte : chacun surveille la porte d'un autre.	No dejéis entrar a ninguna mascota: cada uno vigila la puerta de otro.
 Tire la goutte vers la bonne lettre, avec les autres.	Lleva el puntero hacia la letra correcta, junto con los demás.
 Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Mantén el clic para abrir los ojos, a la izquierda o a la derecha.
-Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Haz clic en una puerta para cerrarla, en una mascota para deslumbrarla. Clic derecho: gritar dónde está.
+Une mascotte sur ta télé ? Clique la télé pour prévenir. Ça sonne ? Clique ta porte pour la fermer.	¿Una mascota en tu tele? Haz clic en la tele para avisar. ¿Suena tu timbre? Haz clic en tu puerta para cerrarla.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Tú conoces toda la palabra. Tira suavemente hacia otro lado: nadie nota qué dedo hace trampa.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Di que estás mirando y ten los ojos cerrados. Nadie ve los tuyos.
-Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Grita la puerta equivocada, o grita demasiado tarde. Creerán que viste mal.
+Ne dis rien, ou préviens pour rien : sa porte se coince. Mais on saura toujours qui surveillait.	No digas nada, o avisa para nada: su puerta se atasca. Pero siempre se sabrá quién vigilaba.
 Une carte rare chacun.	Una carta rara cada uno.
 Un coffre de reliques.	Un cofre de reliquias.
 {0} pièces et une fiole chacun.	{0} monedas y un frasco cada uno.
@@ -6322,14 +6333,23 @@ Celle de gauche	La de la izquierda
 Personne ne la regardait.	Nadie la miraba.
 Sa main est froide.	Su mano está fría.
 Personne n'est entré	Nadie entró
-Une intrusion	Una intrusión
-{0} intrusions	{0} intrusiones
+Une mascotte	Una mascota
+Elle dort déjà sur le canapé.	Ya duerme en el sofá.
+Deux mascottes	Dos mascotas
+Elles se disputent la télécommande.	Se pelean por el mando.
+Trois mascottes	Tres mascotas
+Il n'y a plus de place sur le canapé.	Ya no queda sitio en el sofá.
+Vous dormez par terre : chacun perd {0} PV.	Dormís en el suelo: cada uno pierde {0} PV.
+Vous dormez par terre.	Dormís en el suelo.
+Devant sa télé	Ante su tele
+Une mascotte est passée sous ses yeux.	Una mascota pasó ante sus ojos.
+{0} mascottes sont passées sous ses yeux.	{0} mascotas pasaron ante sus ojos.
+Ça sonnait	Sonaba el timbre
+Sa porte est restée ouverte.	Su puerta se quedó abierta.
+Sa porte est restée ouverte, {0} fois.	Su puerta se quedó abierta {0} veces.
 Six heures. Personne n'est entré.	Las seis. Nadie entró.
-C'est la troisième intrusion : la garde s'arrête là.	Es la tercera intrusión: la guardia termina aquí.
-Six heures. {0} cette nuit.	Las seis. {0} esta noche.
+Trois mascottes sur le canapé : la garde s'arrête là.	Tres mascotas en el sofá: la guardia termina aquí.
 Les mascottes sont rentrées dormir.	Las mascotas se fueron a dormir.
-Elles voulaient juste jouer.	Solo querían jugar.
-Il fallait fermer la porte.	Había que cerrar la puerta.
 La Taupe paie la garde : {0} pièces chacun.	El Topo paga la guardia: {0} monedas cada uno.
 La paie	La paga
 La Taupe compte deux fois.	El Topo cuenta dos veces.
@@ -6362,13 +6382,7 @@ JE FERME À GAUCHE !	¡CIERRO LOS OJOS, IZQUIERDA!
 JE FERME À DROITE !	¡CIERRO LOS OJOS, DERECHA!
 JE PRENDS LA GAUCHE !	¡YO LA IZQUIERDA!
 JE PRENDS LA DROITE !	¡YO LA DERECHA!
-LE HALL	EL VESTÍBULO
-L'ESCALIER	LA ESCALERA
-LA BUANDERIE	LA LAVANDERÍA
-LE BAZAR	EL BAZAR
-{0} : ELLE EST LÀ !	{0}: ¡ESTÁ AQUÍ!
-PORTE GAUCHE !	¡PUERTA IZQUIERDA!
-PORTE DROITE !	¡PUERTA DERECHA!
+{0}, FERME !	¡{0}, CIERRA!
 TA SOURIS	TU RATÓN
 SI VOUS RÉUSSISSEZ	SI LO LOGRÁIS
 Sans micro : clic droit pour crier.	Sin micro: clic derecho para gritar.
@@ -6386,12 +6400,12 @@ Personne ne regardait à droite.	Nadie miraba a la derecha.
 Personne ne regardait à gauche.	Nadie miraba a la izquierda.
 Elles n'ont presque pas bougé.	Casi no se movieron.
 Elles étaient tout près.	Estaban muy cerca.
-TROIS INTRUSIONS	TRES INTRUSIONES
+PLUS DE PLACE !	¡NO QUEDA SITIO!
 SIX HEURES	LAS SEIS
 Personne n'est entré cette nuit.	Nadie entró esta noche.
-La garde s'arrête là.	La guardia termina aquí.
-Une mascotte est entrée cette nuit.	Una mascota entró esta noche.
-Deux mascottes sont entrées cette nuit.	Dos mascotas entraron esta noche.
+Une seule mascotte est entrée. Elle dort déjà.	Solo ha entrado una mascota. Ya está durmiendo.
+Deux mascottes regardent la télé. Elles choisissent le programme.	Dos mascotas ven la tele. Ellas eligen el canal.
+Les trois mascottes sont sur le canapé. La garde s'arrête là.	Las tres mascotas están en el sofá. La guardia termina aquí.
 C'est ta lettre : dis-la, ou clique-la.	Es tu letra: dila o haz clic en ella.
 Un ami connaît cette lettre : écoute-le.	Un amigo conoce esta letra: escúchalo.
 COULOIR\nDE GAUCHE	PASILLO\nIZQUIERDO
@@ -6401,17 +6415,7 @@ Garde le clic enfoncé pour ouvrir les yeux.	Mantén el clic para abrir los ojos
 Clic droit : « Je ferme ! »	Clic derecho: «¡Cierro los ojos!»
 Clic droit : « Je prends la gauche ! »	Clic derecho: «¡Yo la izquierda!»
 Clic droit : « Je prends la droite ! »	Clic derecho: «¡Yo la derecha!»
-PLUS DE BATTERIE	SIN BATERÍA
-ELLE EST LÀ !	¡ESTÁ AQUÍ!
-FLASH PRÊT	FLASH LISTO
-FLASH : {0} S	FLASH: {0} S
-INTRUSIONS : {0} / {1}	INTRUSIONES: {0} / {1}
-On gratte à une porte…	Algo araña una puerta…
-CHASSÉE !	¡AHUYENTADA!
-PAR OÙ ELLES ARRIVENT	POR DÓNDE LLEGAN
-VOUS	AQUÍ
 FERMÉE	CERRADA
-OUVERTE	ABIERTA
 Ta pioche	Tu pila de robo
 Rangée par nom, pas dans l'ordre du tirage.	Ordenada por nombre, no en el orden de robo.
 Il te manque {0}	Te faltan {0}
