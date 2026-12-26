@@ -91,3 +91,6 @@ k_mur_glace|1706x1920|0:480/540/2.0|60-130|Evt --propre --id mur_glace --seul 1 
 k_nibiru|1706x1920|0:480/540/2.0|60-130|Evt --propre --id nibiru --seul 1 --avant 3 --fin 0.2
 k_dome|1706x1920|0:480/540/2.0|60-130|Evt --propre --id dome --seul 1 --avant 3 --fin 0.2
 k_triangle|1706x1920|0:480/540/2.0|60-130|Evt --propre --id triangle --seul 1 --avant 3 --fin 0.2
+# ---- short 10 (les anges) : un coup différent pour chacun
+v_amour|1080x1920|0:1430/545/3.4|43-74|Jeu --rencontre ch3_elite --heros crapaud --propre --souris 1915/5 --main bond+,gifle+,epee --forge 40 --energie 9 --pv 400,120 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@20,bond+:0,@50,autres" --apres 0.8
+v_gabriel2|1080x1920|0:1430/545/3.4|44-74|Jeu --rencontre ch1_boss --heros serpent --propre --souris 1915/5 --main deluge+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,deluge+:0,@60,tous" --apres 0.8

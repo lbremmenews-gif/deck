@@ -8,7 +8,7 @@
 Le JSON sert au film : pour chaque réplique, qui parle, sa durée en images (60 par seconde), ses sous-titres [image, texte] et l'ouverture de la bouche, image par image."""
 import os, sys, json, subprocess, numpy as np, soundfile as sf
 ICI = os.path.dirname(os.path.abspath(__file__)); VOIX = os.path.expanduser(os.environ.get('VOIX') or '~/film/voix'); SR = 48000
-NIVEAU = {'hibou': -17.0, 'crapaud': -16.5, 'rat': -16.5, 'serpent': -17.0}      # niveau moyen des passages parlés, en dB
+NIVEAU = {'hibou': -17.0, 'crapaud': -16.5, 'rat': -16.5, 'serpent': -17.0, 'lecteur': -15.5}      # niveau moyen des passages parlés, en dB
 def ff(f, a, d, chaine): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.4f}', '-t', f'{d:.4f}', '-i', f, '-af', chaine, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).astype(np.float64)
 def main(short, langue):
     out = f'{VOIX}/{short}.{langue}'; os.makedirs(out, exist_ok=True); T = {}

@@ -1,0 +1,41 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Même nombre de groupes en anglais.
+titre|s9|0.02|1.98|lecteur|1.14|0||0.02 LES VRAIS|0.72 *ANGES*|1.08 DE LA BIBLE
+rang|s9|2.54|3.18|lecteur|1.12|0||2.54 CLASSÉS
+nombre|s9|3.50|4.52|lecteur|1.08|0||3.50 PAR NOMBRE|4.04 *D’YEUX.*
+justice|s9|5.08|6.14|lecteur|1.12|0||5.08 LA JUSTICE.
+un|s9|6.56|7.20|lecteur|1.0|0||6.56 *UN* ŒIL.
+bandeau|s9|7.35|8.74|rat|1.08|0||7.35 MAIS ELLE A|7.98 _UN BANDEAU !_
+balance|s9|9.16|10.36|lecteur|1.12|0||9.16 IL EST SUR|9.64 *LA BALANCE.*
+ok|s9|10.82|11.64|rat|1.06|0||10.82 D’ACCORD…
+deux|s9|11.90|12.38|rat|1.0|1||11.90 _DEUX._
+amour|s9|12.92|13.70|lecteur|1.06|0||12.92 L’AMOUREUX.
+quatre|s9|14.28|14.78|lecteur|1.0|0||14.28 *QUATRE.*
+dorment|s9|15.30|17.04|lecteur|1.1|0||15.30 TROIS|15.66 *FONT SEMBLANT*|16.36 DE DORMIR.
+flippant|s9|17.50|18.42|rat|1.1|0||17.50 FLIPPANT.
+seraphin|s9|19.04|19.98|lecteur|1.08|0||19.04 LE SÉRAPHIN.
+huit|s9|20.52|21.26|lecteur|1.0|0||20.52 *HUIT* YEUX.
+ailes|s9|21.66|22.52|lecteur|1.0|0||21.66 SIX AILES.
+chaud|s9|22.64|24.05|rat|1.1|0||22.64 _ZÉRO_ PATIENCE.
+oh|s9|24.47|25.94|rat|1.08|0||24.47 OOOH,
+cherubin|s9|25.98|27.15|rat|1.06|0||25.98 UN *CHÉRUBIN !*
+quinze|s9|27.66|28.38|lecteur|1.0|1||27.66 *QUINZE.*
+non|s9|28.69|29.60|rat|1.08|1||28.69 _AH NON !_
+non2|s9|29.77|30.48|rat|1.0|1||29.77 _NON !!_
+roue|s9|30.97|31.62|lecteur|1.0|0||30.97 LA ROUE.
+vingtcinq|s9|32.14|32.97|lecteur|1.02|0||32.14 *VINGT-CINQ.*
+cest|s9|33.41|34.40|rat|1.08|0||33.41 C’EST|33.70 UNE _ROUE._
+ange|s9|34.86|35.82|lecteur|1.02|0||34.86 C’EST|35.12 UN *ANGE.*
+roue2|s9|36.25|37.36|rat|1.02|1||36.25 C’EST UNE|36.74 _ROUE !!_
+gabriel|s9|37.60|38.58|lecteur|1.08|0||37.60 GABRIEL.
+vingtneuf|s9|39.10|40.03|lecteur|1.08|0||39.10 *VINGT-NEUF.*
+compte|s9|40.36|42.20|rat|1.14|0||40.36 J’EN COMPTE|40.98 _VINGT-CINQ._
+cachent|s9|42.50|43.98|lecteur|1.02|0||42.50 QUATRE|42.86 *SE CACHENT*|43.48 DE _TOI._
+aime|s9|44.45|45.42|rat|1.06|0||44.45 J’AIME|44.72 PAS ÇA.
+bats|s9|45.76|47.02|lecteur|1.08|0||45.76 ET TU|46.14 *LES AFFRONTES.*
+tous|s9|47.21|47.95|lecteur|1.0|1||47.21 _TOUS._
+puis|s9|48.30|49.04|lecteur|1.0|0||48.30 ET PUIS…
+mel|s9|49.40|50.44|lecteur|1.0|0||49.40 _MELCHISEDEC._
+vingtun|s9|51.02|52.10|lecteur|1.04|0||51.02 *VINGT ET UN* YEUX.
+tout|s9|52.60|53.34|rat|1.02|0||52.60 C’EST TOUT ?
+plus|s9|53.65|54.54|lecteur|1.0|0||53.65 PLUS|53.90 _DEUX._
+tiens|s9|55.27|55.96|lecteur|0.96|2||55.27 _LES TIENS._
