@@ -17,6 +17,13 @@ namespace Deck.UI
         private Vector3 _was;
         private bool _seen;
         private int _seed;
+        private float _roomLeft = 1f, _roomRight = 1f;
+
+        /// <summary>
+        /// Ce qui est posé juste au-dessus d'une oreille (un bouton) : pour son pied et sa demi-largeur, la hauteur à ne pas dépasser (float.MaxValue : rien).
+        /// L'oreille se baisse au lieu de passer sur le bouton.
+        /// </summary>
+        public System.Func<Vector3, float, float> Ceiling;
 
         /// <summary>
         /// Donne ses oreilles à une carte de w × h centrée sur « card » (elles passent derrière tout le reste). up : l'heure où elles se dressent
@@ -77,7 +84,16 @@ namespace Deck.UI
             float want = Mathf.Clamp(moved * 0.012f, -26f, 26f);
             _speed += ((want - _lean) * 260f - _speed * 15f) * dt; _lean = Mathf.Clamp(_lean + _speed * dt, -34f, 34f);
             float up = Rise(now - _upAt) * (1f - Mathf.Clamp01((now - _downAt) / (Grow * 0.6f)));
-            Pose(_left, -1f, up, now, 1); Pose(_right, 1f, up, now, 2);
+            _roomLeft = Mathf.MoveTowards(_roomLeft, Room(_left), dt * 7f); _roomRight = Mathf.MoveTowards(_roomRight, Room(_right), dt * 7f);
+            Pose(_left, -1f, Mathf.Min(up, _roomLeft), now, 1); Pose(_right, 1f, Mathf.Min(up, _roomRight), now, 2);
+        }
+
+        /// <summary>La part de sa hauteur qu'une oreille peut prendre sans toucher ce qu'il y a au-dessus d'elle.</summary>
+        private float Room(RectTransform ear)
+        {
+            if (Ceiling == null) return 1f;
+            float unit = Mathf.Max(0.0001f, transform.lossyScale.y), top = Ceiling(ear.position, ear.sizeDelta.x * 0.25f * unit); // une oreille est un triangle : sa pointe est étroite
+            return top >= float.MaxValue ? 1f : Mathf.Clamp01((top - ear.position.y) / (ear.sizeDelta.y * unit));
         }
 
         private void Pose(RectTransform ear, float side, float up, float now, int which)

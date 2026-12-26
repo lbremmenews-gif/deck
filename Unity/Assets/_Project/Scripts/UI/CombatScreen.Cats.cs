@@ -110,7 +110,29 @@ namespace Deck.UI
         // ------------------------------------------------------------------ les oreilles
 
         /// <summary>Les oreilles d'une carte de ma main. Elles se dressent à l'heure « up », rentrent à l'heure « down ».</summary>
-        private void HandEars(CardW c, float up, float down = float.MaxValue) => CatEars.On(c.root, FaceW, FaceH, _art != null ? _art.Ui("chat_oreille") : null, up, down);
+        private void HandEars(CardW c, float up, float down = float.MaxValue)
+        {
+            CatEars ears = CatEars.On(c.root, FaceW, FaceH, _art != null ? _art.Ui("chat_oreille") : null, up, down);
+            if (ears != null) ears.Ceiling = UnderButtons;
+        }
+
+        private static readonly Vector3[] EarCorners = new Vector3[4];
+
+        /// <summary>Le bas du bouton (POUVOIRS, FIN DU TOUR) sous lequel cette oreille se trouve : les cartes de droite passent juste dessous.</summary>
+        private float UnderButtons(Vector3 foot, float half)
+        {
+            float top = float.MaxValue;
+            void Under(RectTransform button)
+            {
+                if (button == null || !button.gameObject.activeInHierarchy) return;
+                button.GetWorldCorners(EarCorners);
+                // le bouton dessiné est un peu plus petit que sa place
+                float low = EarCorners[0].y + (EarCorners[1].y - EarCorners[0].y) * 0.14f, edge = (EarCorners[2].x - EarCorners[0].x) * 0.025f;
+                if (foot.y < low && foot.x + half > EarCorners[0].x + edge && foot.x - half < EarCorners[2].x - edge) top = Mathf.Min(top, low);
+            }
+            Under(_powersRt); Under(_endRt);
+            return top;
+        }
 
         /// <summary>Tant que les cartes sont des chats, celles de la table (héros et anges) ont aussi leurs oreilles.</summary>
         private void TableEars(UnitW uw, float up, float down = float.MaxValue)

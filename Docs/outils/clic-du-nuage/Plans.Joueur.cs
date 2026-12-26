@@ -51,7 +51,7 @@ public static class UnJoueur
             else geste = Decide();
             if (C.Authority != null && C.Over && fin < 0f) { fin = Heure; Dit("la partie est finie"); }
             if (fin >= 0f && Heure - fin > 14f) break;
-            if (_bloque) break;
+            if (_bloque || _juge && Heure > _jugeA + 48f) break;   // --tribunal : on est venu voir ce qui suit le verdict
             yield return null;
             if (Heure > dit + 60f) { dit = Heure; Dit("(" + montre.Elapsed.TotalSeconds.ToString("0") + " s de calcul)"); }
         }
@@ -108,7 +108,7 @@ public static class UnJoueur
         C.SelectSeat(C.Seat); Ecran.DebugFioleArrival("sirop_de_cierge", 0); Dit("un souvenir et une fiole arrivent avec cette fin de combat"); return true;
     }
     private static bool _combattait; private static int _finales, _pagesVues; private static float _finaleJusqu = -1f, _finaleA = -1f, _pageJusqu = -1f, _pageA = -1f;
-    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte (longue_vue et sacre aussi, voir Lieu)
+    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte (un mini-jeu, la boîte des chats et deux lieux aussi, voir Lieu)
     private static readonly Queue<string> _forces = new Queue<string>((Film.O("evenements") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
     private static void Prends() { if (++_photos <= 900) Film.Photo("p_" + ((int)(Heure * 10f)).ToString("00000") + "_" + Regex.Replace(_clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
 
@@ -143,19 +143,25 @@ public static class UnJoueur
         if (Heure - _bouge > 75f) { _bloque = true; Echec("plus rien ne bouge depuis " + (Heure - _bouge).ToString("0") + " s (" + _clef + ") ; boutons : " + string.Join(", ", Boutons(null).Select(b => "« " + b.dit + " »"))); return null; }
         if (Combat) { if (Heure - _agi < 1f || !C.Authority.Game.SeatCanAct(C.Seat) && !Vue.flow.combat.announcing) return null; }
         else if (Heure - _agi < 2.4f) return null;
+        // la feuille de Victoire : il tourne la page par la languette « suite », puis il regarde ses trois cartes avant de choisir
+        if (Phase == FlowPhase.Reward) { Bouton suite = Boutons(null).LastOrDefault(b => b.nom == "Suite"); if (suite != null) return Tourne(suite); }
         if (Demande()) return null;
         if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern)) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); if (!Lieu(id)) C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
         _agi = Heure; C.StepMine(); return null;
     }
 
-    // deux lieux de la carte se demandent comme un événement, et la table y prend la carte à choisir : la malle de la Longue-Vue, la couronne du Sacre (pour un autre que moi)
+    // se demandent aussi comme un événement : un mini-jeu (manon, radio…), la boîte des chats, et deux lieux de la carte où la table prend la carte à choisir,
+    // la malle de la Longue-Vue et la couronne du Sacre (pour un autre que moi)
     private static string _lieu = ""; private static float _robotsA = -1f;
     private static bool Lieu(string id)
     {
+        ArcanaGame g = C.Authority.Game;
+        System.Reflection.MethodInfo Regle(string nom) => typeof(ArcanaGame).GetMethod(nom, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        if (id == ArcanaGame.CatsPlace) { Regle("StartCats").Invoke(g, null); return true; }
+        if (id != "sacre" && LiveGame.Ids.Contains(id)) { Regle("StartLive").Invoke(g, new object[] { id }); return true; }
         if (id != "longue_vue" && id != "sacre") return false;
-        ArcanaGame g = C.Authority.Game; _lieu = id;
-        System.Reflection.MethodInfo ouvre = typeof(ArcanaGame).GetMethod("StartPlace", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-        ouvre.Invoke(g, id == "sacre"
+        _lieu = id;
+        Regle("StartPlace").Invoke(g, id == "sacre"
             ? new object[] { id, "Le Sacre", "Une seule couronne. Celui qui la porte gagne 12 PV max, un soin complet, 2 cartes améliorées et une nouvelle carte.", g.Run.Party.Select(l => l.Name).ToList() }
             : new object[] { id, "La Longue-Vue", "Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.", new List<string> { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : une carte pour chacun, au choix" } });
         return true;
@@ -164,7 +170,7 @@ public static class UnJoueur
     // --prison 1 : le premier mystère est la prison, et la table m'y enferme. --revelation 1 : au premier combat, le possédé se révèle ; au deuxième tour il ne
     // lui reste presque rien et la table gagne (--revelation 2 : il garde ses PV). --tribunal 1 : au premier tribunal, la table désigne le possédé ; --tribunal 2 :
     // elle me condamne, ou un innocent si je suis possédé. Le journal dit qui est le possédé : une autre graine pour l'être ou ne pas l'être.
-    private static bool _enferme, _revele, _tombe, _juge;
+    private static bool _enferme, _revele, _tombe, _juge; private static float _jugeA;
     private static bool Demande()
     {
         ArcanaGame g = C.Authority.Game; int n = (int)Film.N("revelation", 0f);
@@ -189,7 +195,7 @@ public static class UnJoueur
         {
             // les robots ont peut-être déjà voté : le tribunal se rouvre, et tous votent d'un coup, avant qu'un robot ne parle
             C.botsForOtherSeats = false; typeof(ArcanaGame).GetMethod("StartTribunal", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(g, null);
-            _juge = true; _agi = Heure; int p = g.Run.Possessed, vise = Film.N("tribunal", 0f) < 2f ? p : C.Seat != p ? C.Seat : (p + 1) % g.Run.Party.Count;
+            _juge = true; _jugeA = _agi = Heure; int p = g.Run.Possessed, vise = Film.N("tribunal", 0f) < 2f ? p : C.Seat != p ? C.Seat : (p + 1) % g.Run.Party.Count;
             int voix = C.Authority.Players.ToList().Count(q => C.SubmitAs(PlayerIntent.Flow(q, Deck.Rules.Flow.IntentKind.Accuse, q == vise ? (q + 1) % g.Run.Party.Count : vise)));
             C.botsForOtherSeats = true; C.SelectSeat(C.Seat); Dit("la table désigne (" + voix + " voix) le siège " + vise + (vise == C.Seat ? " (moi)" : "") + ", " + (vise == p ? "le possédé" : "un innocent"));
             _finales++; _finaleJusqu = Heure + 26f; _finaleA = Heure; return true;   // la suite image par image : le film, le compte rendu, le nouvel hôte
@@ -218,6 +224,11 @@ public static class UnJoueur
         if (Contenu(page) != avant) { _pageDepuis = Heure; _essais = 0; yield break; }
         if (++_essais == 3) { Echec("la page « " + page + " » ne se ferme pas : « " + (b != null ? b.dit : "Échap") + " », trois fois ; boutons : " + string.Join(", ", boutons.Select(x => "« " + x.dit + " »"))); if (page == "Compte rendu" || page == "Souvenir interdit") Ecran.DebugDismissNotice(); }
         if (_essais >= 6) _bloque = true;
+    }
+    private static IEnumerator Tourne(Bouton b)
+    {
+        Dit("je tourne la feuille (« suite »)"); IEnumerator g = Clique(b.ou); while (g.MoveNext()) yield return null;
+        _agi = _bouge = Heure; _photo1 = Heure + 0.45f; _photo2 = Heure + 1.7f;
     }
     private static string Contenu(string couche) { Transform c = Couche(couche); return c == null ? "" : string.Join("|", Moteur.Walk<TMP_Text>(c, false).Select(t => t.text).Take(30)) + c.childCount; }
 

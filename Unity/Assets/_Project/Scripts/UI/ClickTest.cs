@@ -5736,11 +5736,10 @@ namespace Deck.UI
             Screen.DebugDismissNotice();
             bool cinema = false;
             for (float w = 0f; w < 4f && !cinema; w += 0.1f) { cinema = _c.Ui.CinematicPlaying; yield return new WaitForSecondsRealtime(0.1f); }
-            // au Jugement toute la table voit la cinématique (« est entré en toi » ou « dans une autre âme ») ; au tribunal, le seul nouvel hôte
-            bool want = where == "jugement" || host == me;
-            Debug.Log("[CLIC] lot A : après le compte rendu, nouvel hôte siège " + host + ", cinématique de possession " + (cinema ? "vue" : "pas vue") + " sur l'écran du siège " + _c.Seat + (want ? "" : " (il n'est pas le nouvel hôte)"));
-            if (want) Check(cinema, "Délivrance (" + where + ") : la cinématique de possession vient une fois le compte rendu lu" + (host == me ? " (chez le nouvel hôte)" : ""));
-            else Check(!cinema, "Délivrance (" + where + ") : un loyal ne voit pas la cinématique du nouvel hôte");
+            // toute la table la voit (« est entré en toi » ou « dans une autre âme ») : si le nouvel hôte était seul à la regarder, les autres liraient
+            // qu'on n'attend plus que lui, et sauraient qui c'est (26 décembre)
+            Debug.Log("[CLIC] lot A : après le compte rendu, nouvel hôte siège " + host + ", cinématique de possession " + (cinema ? "vue" : "pas vue") + " sur l'écran du siège " + _c.Seat + (host == me ? "" : " (il n'est pas le nouvel hôte)"));
+            Check(cinema, "Délivrance (" + where + ") : la cinématique de possession vient une fois le compte rendu lu" + (host == me ? " (chez le nouvel hôte)" : " (un loyal la voit aussi)"));
             if (cinema) { yield return new WaitForSecondsRealtime(1f); yield return Shot("../animations/unity_delivrance_" + where + "_possession" + (host == me ? "_hote" : "") + ".png"); }
             for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
             yield return new WaitForSecondsRealtime(0.8f);
