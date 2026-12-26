@@ -1,8 +1,8 @@
 // 1. « Pas moi. » : qui nous a trahis ? Quatre cadres, trois menteurs possibles, un accusé. Un temps = 25 images (la musique du duel, 144 par minute).
 (function () {
   const V = window.V, TR = window.TR, CN = window.CN, C = CN.col, E = CN.E, D = TR.D, L = V.L, INK = C.INK, { clamp, lerp, seg, kf, mixc } = CN; const COUL = TR.COUL;
-  const ORD = ['rat', 'crapaud', 'hibou', 'serpent'], Y0 = 316, HB = 322, N = 636;
-  const DIT = [62, 87, 112, 162], COND = 250, TOMBE = 287, FAUX = 331, OUVRE = 387, ROUGE = 443, FIN = 495, CLIN = 582;
+  const ORD = ['rat', 'crapaud', 'hibou', 'serpent'], Y0 = 316, HB = 322;
+  const DIT = [62, 87, 112, 162], COND = 250, TOMBE = 287, FAUX = 331, OUVRE = 387, ROUGE = 443, FIN = 495, A = V.appel(FIN, [['01a', 20, { clic: 1 }], ['01b', 8]], { reste: 34 }), N = A.N, CLIN = A.fin['01b'] + 4;
   // les regards, façon western : l'un vers l'autre, puis tous sur le Serpent
   const LX = { rat: [[0, 0], [14, 0], [17, 0.9], [34, 0.9], [37, -0.8], [50, -0.8], [54, 0.2], [146, 0.2], [150, 0.4]], crapaud: [[0, 0], [22, 0], [25, -0.9], [42, -0.9], [45, 0.9], [72, 0.9], [76, 0]], hibou: [[0, 0], [30, 0], [33, 0.9], [52, 0.9], [55, -0.9], [96, -0.9], [100, 0]], serpent: [[0, 0.2], [40, 0.2], [43, -0.9], [60, -0.9], [63, 0.3], [140, 0.3], [143, -0.8], [152, -0.8], [155, 0.5]] };
   const LY = { rat: [[0, 0], [140, 0], [144, 1], [TOMBE + 14, 1], [TOMBE + 24, 1.1]], crapaud: [[0, 0], [142, 0], [146, 1], [TOMBE + 24, 1.1], [OUVRE - 8, 1], [OUVRE, 0]], hibou: [[0, 0], [144, 0], [148, 1], [TOMBE + 24, 1.1]], serpent: [[0, 0], [150, 0], [156, -0.9], [COND - 6, -0.9], [COND, -0.4]] };
@@ -14,7 +14,7 @@
     });
     c.strokeStyle = INK; c.lineWidth = 18; c.beginPath(); c.moveTo(-20, y - pli * sg); c.lineTo(1100, y + pli * sg); c.stroke();
   };
-  V.film('pas-moi', { images: N, dessine: (c, f) => {
+  V.film('pas-moi', { images: N, appel: A, dessine: (c, f) => {
     const [sx, sy] = [V.sec(f, COND, 30, 16), V.sec(f, 162, 14, 12), V.sec(f, ROUGE, 20, 16)].reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]); c.save(); c.translate(sx, sy); const ouvre = E.io3(seg(f, OUVRE, OUVRE + 24));
     if (ouvre < 1) {
       c.fillStyle = D.NOIR; c.fillRect(-50, -50, 1180, 2020);
@@ -28,15 +28,16 @@
     c.restore();
     // le titre : la question, puis la vérité
     if (f < COND + 20) V.titre(c, [[L('WHO BETRAYED US?', 'QUI NOUS A TRAHIS ?'), { fin: COND + 18 }]], 540, 206, 116, f, null); if (f >= FAUX) V.titre(c, [[L("IT WASN'T HIM.", "CE N'ÉTAIT PAS LUI."), { fond: C.RED, col: C.CREAM, fin: FIN - 2 }]], 540, 206, 122, f, FAUX);
-    V.carton(c, f, FIN, 196); V.grain(c, 0.5);
-    const noir = seg(f, N - 9, N - 1); if (noir > 0) { c.fillStyle = 'rgba(13,11,16,' + noir + ')'; c.fillRect(0, 0, 1080, 1920); }
+    V.souhait(c, f, A, { y: 190, b: 1490, sy: 1254 }); V.grain(c, 0.5);
   }, sons: [
     [0, 'choc', -1, 0, 0, 1.2, { taille: 0.5, salle: 0.2 }], [3, 'volets', -8, 0, 0, 0.5, {}], [16, 'regard', -9, -0.5, 0], [25, 'regard', -9, 0.4, 2], [35, 'regard', -9, -0.4, 4], [45, 'regard', -9, 0.4, 5],
     [62, 'couic', -3, -0.4, 0], [62, 'tampon', -1, -0.3, 0], [87, 'coassement', -3, 0.4, 0], [87, 'tampon', -1, 0.3, -2], [112, 'hulule', -4, -0.4, 0], [112, 'tampon', -1, -0.3, 1], [148, 'regard', -7, 0, -3], [162, 'tampon', 2, 0.2, -4, 0, { rouge: 1, gros: 1 }], [178, 'goutte', -5, 0.3, 0], [232, 'goutte', -4, 0.3, -5],
     [COND, 'tampon', 5, 0, -5, 0, { rouge: 1, gros: 1, baisse: 4 }], [COND, 'jeu:accuse', 0, 0, 0], [COND, 'choc', 0, 0, 0, 1.2, { taille: 0.7 }], [TOMBE, 'jeu:mini_borgne_porte', -4, 0, 0], [TOMBE + 6, 'glisse', -4, 0, 0, 0.5, {}], [TOMBE + 44, 'sourd', -2, 0, -4], [FAUX, 'tampon', 2, 0, -2, 0, { rouge: 1 }], [FAUX + 14, 'grillon', -14, 0.5, 0, 0.7],
-    [OUVRE + 8, 'souffle', -5, 0, 0, 0.7, {}], [ROUGE, 'choc', 4, 0, -2, 2.4, { taille: 1, baisse: 4 }], [ROUGE + 4, 'rugit', -4, 0, -3], [FIN, 'tampon', 0, 0, -3, 0, { gros: 1 }], [FIN + 8, 'tampon', -3, 0, 2], [FIN + 16, 'tampon', -4, 0, 4], [CLIN + 1, 'oeil_cligne', -4, 0.4, 0, 0.24, {}], [N - 14, 'oeil_ferme', -6, 0, 0, 0.3, {}]],
+    [OUVRE + 8, 'souffle', -5, 0, 0, 0.7, {}], [ROUGE, 'choc', 4, 0, -2, 2.4, { taille: 1, baisse: 4 }], [ROUGE + 4, 'rugit', -4, 0, -3], [CLIN + 1, 'oeil_cligne', -4, 0.4, 0, 0.24, {}]],
     musique: [['mus:b.wav', 96 * 25 / 60, 0, COND, -2, 0.0, 0.03], ['mus:b.wav', (166) * 25 / 60, ROUGE, N, -3, 0.01, 0.25]] });
+  // « c'était pas moi » : il regarde ailleurs, puis il revient pour le clin d'œil
+  function innocent(f) { const a = A.t['01b'] - 5; return E.io2(seg(f, a, a + 6)) * (1 - E.io2(seg(f, A.fin['01b'] - 6, A.fin['01b']))); }
   // le Crapaud en gros plan : il sourit, l'ombre pousse des cornes, puis ses yeux virent au rouge
   function visage(c, f, x, y, k) { const r = E.io2(seg(f, OUVRE + 18, OUVRE + 44)), rouge = seg(f, ROUGE, ROUGE + 8), z = lerp(1, 1.05, E.out4(seg(f, ROUGE, ROUGE + 9))); D.rayons(c, 540, y - 60, 18, mixc(COUL.crapaud[0], '#7a1d24', rouge), mixc(COUL.crapaud[1], INK, rouge), 0.1 + f * 0.004, 2200); c.save(); c.translate(540, y + 130); c.scale(1.25, 1.25); V.ombre(c, 'crapaud', f, r, 'rgba(13,11,16,' + 0.75 * r + ')'); c.restore();
-    const o = { souffle: f * 0.1, sourire: lerp(0.95, 1.12, r) * E.io2(seg(f, OUVRE - 4, OUVRE + 10)) + 0.25 * (1 - E.io2(seg(f, OUVRE - 4, OUVRE + 10))), dents: lerp(0, 1, E.back(seg(f, OUVRE + 16, OUVRE + 32))), lourd: kf(f, [[0, 0.12], [OUVRE, 0.26], [OUVRE + 22, 0.26], [OUVRE + 30, 0]]), lx: 0, ly: 0, demon: rouge * 0.55, mechant: r, bouche: 0 }; TR.pose(c, 'crapaud', x, y, k * z, o); if (f > CLIN && f < CLIN + 14) { c.save(); c.beginPath(); c.rect(540, 0, 540, 1920); c.clip(); TR.pose(c, 'crapaud', x, y, k * z, Object.assign({}, o, { cligne: 1 })); c.restore(); } }
+    const o = { souffle: f * 0.1, sourire: lerp(0.95, 1.12, r) * E.io2(seg(f, OUVRE - 4, OUVRE + 10)) + 0.25 * (1 - E.io2(seg(f, OUVRE - 4, OUVRE + 10))), dents: lerp(0, 1, E.back(seg(f, OUVRE + 16, OUVRE + 32))), lourd: kf(f, [[0, 0.12], [OUVRE, 0.26], [OUVRE + 22, 0.26], [OUVRE + 30, 0]]), lx: -1.1 * innocent(f), ly: -0.7 * innocent(f), demon: rouge * 0.55, mechant: r, bouche: 0.8 * V.bouche(A.S, 'crapaud', f) }; TR.pose(c, 'crapaud', x, y, k * z, o); if (f > CLIN && f < CLIN + 14) { c.save(); c.beginPath(); c.rect(540, 0, 540, 1920); c.clip(); TR.pose(c, 'crapaud', x, y, k * z, Object.assign({}, o, { cligne: 1 })); c.restore(); } }
 })();

@@ -1,0 +1,25 @@
+# La demande de la fin, film par film : 01 à 11, chaque phrase en morceaux (a, b, c). Le morceau qui dit « wishlist » n'est pas sous-titré : c'est le bouton qui l'écrit (souhait.js).
+01a|s8|0.04|1.40|crapaud|1.06|0||0.04 WISHLIST IT|0.58 ON STEAM.
+01b|s8|1.80|2.78|crapaud|1.04|0||1.80 IT WASN’T|2.24 *ME.*
+02a|s8|3.10|4.48|hibou|1.04|0||3.10 DIDN’T SEE ME,|3.78 *DID YOU?*
+02b|s8|5.00|6.18|hibou|1.0|0||5.00 WISHLIST IT|5.46 ON STEAM.
+03a|s8|6.52|7.68|crapaud|1.06|0||6.52 NOW CHECK|6.92 *THIS BOX.*
+03b|s8|8.12|9.54|crapaud|1.06|0||8.12 WISHLIST IT|8.66 ON STEAM.
+04a|s8|9.86|11.37|hibou|1.10|1||9.86 WISHLIST IT|10.48 ON STEAM!
+04b|s8|11.64|12.46|crapaud|0.92|2|demon|11.64 _BIGGER._
+05a|s8|12.96|13.58|hibou|1.10|0||12.96 UH…
+05b|s8|14.14|15.72|hibou|1.10|0||14.14 WISHLIST IT|15.20 ON STEAM!
+05c|s8|16.06|17.10|hibou|1.12|0||16.06 OKAY,|16.66 *BYE!*
+06a|s8|17.30|18.68|lecteur|1.06|0||17.30 WISHLIST IT|17.84 ON STEAM.
+06b|s8|19.02|20.06|lecteur|1.0|0||19.02 AND DON’T|19.56 _BLINK._
+07a|s8|20.22|21.12|lecteur|1.04|0||20.22 WHAT *CHANGED?*
+07b|s8|21.55|23.03|lecteur|1.06|0||21.55 IT’S ON YOUR|21.98 STEAM WISHLIST.
+08a|s8|23.27|24.99|crapaud|1.08|1|demon|23.27 WISHLIST IT|24.00 ON STEAM.
+08b|s8|25.54|26.56|crapaud|1.0|1|demon|25.54 I’LL BE|25.92 _WAITING._
+09a|s8|26.79|27.20|pigeon|1.0|-1|robot|26.79 COO.
+09b|s8|27.53|29.09|pigeon|1.08|0|robot|27.53 WISHLIST IT|28.24 ON STEAM.
+09c|s8|29.47|29.82|pigeon|1.0|-1|robot|29.47 COO.
+10a|s8|30.11|31.17|lecteur|1.06|0||30.11 BE NOT|30.48 *AFRAID.*
+10b|s8|31.58|33.02|lecteur|1.08|0||31.58 WISHLIST IT|32.24 ON STEAM.
+11a|s8|33.31|34.02|crapaud|1.0|-1||33.31 DON’T|33.58 *MOVE.*
+11b|s8|34.49|36.20|crapaud|1.06|-1||34.49 JUST|34.68 WISHLIST IT|35.44 ON STEAM.

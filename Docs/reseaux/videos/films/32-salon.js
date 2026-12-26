@@ -4,7 +4,7 @@
   const PR = 'p_salon';
   // le déroulé, et pour chaque morceau la première image de la prise (regarder, noir, chercher, réponse)
   // un temps de la musique de l'hôtel = 42,86 images (84 à la minute)
-  const B = 60 * 60 / 84, b = k => Math.round(k * B), t = { r1: 0, n1: b(3), c1: b(4), a1: b(7), r2: b(9), n2: b(12), c2: b(13), a2: b(16), r3: b(18), n3: b(21), c3: b(22), a3: b(26) }; t.menti = t.a3 + 86; t.serpent = t.menti + 70; t.menteur = t.serpent + 68; t.carton = t.menteur + 72; const N = t.carton + 134;
+  const B = 60 * 60 / 84, b = k => Math.round(k * B), t = { r1: 0, n1: b(3), c1: b(4), a1: b(7), r2: b(9), n2: b(12), c2: b(13), a2: b(16), r3: b(18), n3: b(21), c3: b(22), a3: b(26) }; t.menti = t.a3 + 86; t.serpent = t.menti + 70; t.menteur = t.serpent + 68; t.carton = t.menteur + 72; const A = V.appel(t.carton, [['07a', 26], ['07b', 32, { clic: 1 }]], { clic: S => S.fin['07a'] + 16, bt: t.carton + 12, reste: 40, sans: { souris: 1 } }), NO = [A.clic - 9, A.clic + 7], N = A.N;
   const M = [[t.r1, 332 - b(3)], [t.n1, 332], [t.c1, 408], [t.a1, 572], [t.r2, 1047 - b(3)], [t.n2, 1047], [t.c2, 1127], [t.a2, 1432], [t.r3, 1912 - b(3)], [t.n3, 1912], [t.c3, 1987], [t.a3, 2313]];
   const n = f => { let q = M[0]; for (const m of M) if (f >= m[0]) q = m; return f >= t.serpent ? nBocal(f) : f >= t.a3 ? q[1] + Math.floor((f - t.a3) * 0.78) : q[1] + f - q[0]; };
   // le salon en entier (prise de 760 points du jeu de large, de 592 à 1352), un peu plus large en français : la phrase de la réponse est plus longue. Ce qui dépasse en bas reste dans le noir de la barre des joueurs.
@@ -16,8 +16,8 @@
   const nBocal = f => 2134 + Math.min(28, Math.floor((f - t.serpent) * 0.2));
   // un cercle rouge tracé d'un trait, et une petite pancarte au-dessus d'une carte
   const cercle = (c, x, y, rx, ry, f, f0) => { const e = seg(f, f0, f0 + 11); if (e <= 0) return; c.save(); c.translate(x, y); c.rotate(-0.03); c.lineCap = 'round'; for (const [col, l] of [[INK, 22], [C.RED, 13]]) { c.beginPath(); for (let i = 0; i <= 60 * e; i++) { const a = -2.2 + i / 60 * 6.75, d = 1 + 0.05 * Math.sin(a * 1.7 + 1) + i / 60 * 0.05; c.lineTo(Math.cos(a) * rx * d, Math.sin(a) * ry * d); } c.strokeStyle = col; c.lineWidth = l; c.stroke(); } c.restore(); };
-  const CHOCS = [[t.c1, 10], [t.a1, 12], [t.r2, 12], [t.c2, 10], [t.a2, 12], [t.r3, 14], [t.c3, 10], [t.a3, 26], [t.menti, 18], [t.serpent, 22], [t.menteur, 26], [t.carton, 14]];
-  V.film('salon', { images: N, prises: f => { const p = pres(f); return [[p ? p[2] : PR, n(f)]]; },
+  const CHOCS = [[t.c1, 10], [t.a1, 12], [t.r2, 12], [t.c2, 10], [t.a2, 12], [t.r3, 14], [t.c3, 10], [t.a3, 26], [t.menti, 18], [t.serpent, 22], [t.menteur, 26], [t.carton, 14], [NO[1], 10]];
+  V.film('salon', { images: N, appel: A, prises: f => { const p = pres(f); return [[p ? p[2] : PR, n(f)]]; },
     dessine: (c, f) => {
       const [sx, sy] = CHOCS.reduce((a, [q, k]) => { const s = V.sec(f, q, k, 13); return [a[0] + s[0], a[1] + s[1]]; }, [0, 0]); c.save(); c.translate(sx, sy); const k = n(f);
       const p = pres(f);
@@ -36,14 +36,14 @@
       for (const [a, b] of [[t.c1, t.a1], [t.c2, t.a2], [t.c3, t.a3 - 6]]) if (f >= a + 6 && f < b - 4) { const u = 1 - seg(f, a + 6, b - 4), s = Math.max(1, Math.ceil(u * 3)); V.minuteur(c, 540, 1420, 78, u, s); }
       m(L('_NOPE._', '_RATÉ._'), t.a3 + 6, t.menti, 930, 230); m(L('THE GAME *LIED* TO YOU.', 'LE JEU T’A *MENTI.*'), t.menti + 10, t.serpent, 930, L(112, 124));
       m(L('SO WHY DID THE *SNAKE*', 'ALORS POURQUOI LE *SERPENT*'), t.serpent + 4, t.menteur, 260, L(112, 100)); m(L('SEE IT TOO?', 'L’A VU AUSSI ?'), t.serpent + 30, t.menteur, 400, 124); m(L('_LIAR._', '_MENTEUR._'), t.menteur + 4, t.carton, 420, L(260, 210));
-      if (f >= t.carton) { c.fillStyle = 'rgba(13,11,16,' + 0.5 * E.out4(seg(f, t.carton, t.carton + 9)) + ')'; c.fillRect(0, 0, 1080, 1920); V.carton(c, f, t.carton, 330); }
-      V.grain(c, 0.28); V.noirPlein(c, seg(f, N - 8, N - 1));
+      if (f >= t.carton) { c.fillStyle = 'rgba(13,11,16,' + 0.5 * E.out4(seg(f, t.carton, t.carton + 9)) + ')'; c.fillRect(0, 0, 1080, 1920); V.souhait(c, f, A, { y: 300, b: 1480, sy: 1270, souris: 0 }); if (f >= NO[0] && f < NO[1]) V.noirPlein(c, 1); }
+      V.grain(c, 0.28);
     },
     sons: () => { const s = []; const sn = (f, nom, g, pano, demi, d, o) => s.push([Math.round(f), nom, g || 0, pano || 0, demi || 0, d || 0, o || {}]);
       sn(0, 'tampon', -4, 0, 0); sn(60, 'pop', -5, 0, 2); [[t.r2, 0], [t.r3, -3]].forEach(([f, d]) => { sn(f, 'choc', -1, 0, d, 0.9, { taille: 0.55 }); sn(f + 2, 'tampon', -3, 0, d); });
       for (const [a, b] of [[t.c1, t.a1], [t.c2, t.a2], [t.c3, t.a3 - 6]]) for (let i = 0; i < 3; i++) sn(lerp(a + 6, b - 4, i / 3), 'tic', -3, 0, i * 2);
       sn(t.a1 + 4, 'glisse', -6, 0, 3, 0.2); sn(t.a2 + 4, 'glisse', -6, -0.3, 1, 0.2); sn(t.c3 + 46, 'pop', -1, 0.3, 3); sn(t.a3 - 34, 'aspire', -3, 0, 0, 0.55); sn(t.a3 + 1, 'choc', 4, 0, -5, 1.8, { taille: 1, baisse: 5 }); sn(t.a3 + 6, 'tampon', 1, 0, -4, 0, { rouge: 1 });
-      sn(t.menti, 'choc', 1, 0, -3, 1.2, { taille: 0.7 }); sn(t.serpent, 'choc', 2, 0, -4, 1.4, { taille: 0.8 }); sn(t.menteur, 'choc', 5, 0, -7, 2, { taille: 1, baisse: 5 }); sn(t.menteur, 'braam', -1, 0, -2, 1.4); return s.concat(V.sonsCarton(t.carton, N)); },
+      sn(t.menti, 'choc', 1, 0, -3, 1.2, { taille: 0.7 }); sn(t.serpent, 'choc', 2, 0, -4, 1.4, { taille: 0.8 }); sn(t.menteur, 'choc', 5, 0, -7, 2, { taille: 1, baisse: 5 }); sn(t.menteur, 'braam', -1, 0, -2, 1.4); sn(NO[0], 'jeu:mini_noir', 4); sn(NO[1], 'choc', -3, 0, 2, 0.7, { taille: 0.4 }); return s; },
     jeu: () => M.filter((q, i) => i % 4 !== 0).map(q => { const i = M.indexOf(q), fin = (M[i + 1] || [t.menti])[0]; return [PR, q[0], q[1] - (i % 4 === 2 ? 1 : 0), q[1] + fin - q[0], 1, { foire_juste: i === 11 ? null : 0 }, 2]; }),
     musique: () => [['jeu:hotel', 0.63, 0, t.a3 - 4, -3, 0.0, 0.05], ['jeu:hotel', 0.63 + 28 * B / 60, t.carton, N, -4, 0.02, 0.3]] });
 })();

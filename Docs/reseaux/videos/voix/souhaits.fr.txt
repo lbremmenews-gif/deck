@@ -1,0 +1,25 @@
+# La demande de la fin, film par film : 01 à 11, chaque phrase en morceaux (a, b, c). Le morceau qui dit « wishlist » n'est pas sous-titré : c'est le bouton qui l'écrit (souhait.js).
+01a|s12|0.06|2.07|crapaud|1.14|0||0.06 AJOUTE-LE|0.84 À TA WISHLIST|1.34 STEAM.
+01b|s12|2.49|3.34|crapaud|1.04|0||2.49 C’ÉTAIT|2.78 PAS *MOI.*
+02a|s12|3.74|4.80|hibou|1.04|0||3.74 TU M’AVAIS|4.06 *PAS VU, HEIN ?*
+02b|s12|5.28|6.80|hibou|1.08|0||5.28 AJOUTE-LE|5.92 À TA WISHLIST|6.30 STEAM.
+03a|s12|7.19|8.44|crapaud|1.08|0||7.19 COCHE AUSSI|7.70 *CETTE CASE.*
+03b|s12|8.89|10.78|crapaud|1.14|0||8.89 AJOUTE-LE|9.60 À TA WISHLIST|10.08 STEAM.
+04a|s12|11.02|12.90|hibou|1.16|1||11.02 AJOUTE-LE|11.74 À TA WISHLIST|12.18 STEAM !
+04b|s12|13.28|14.27|crapaud|0.96|2|demon|13.28 _PLUS GROS._
+05a|s12|14.78|15.40|hibou|1.10|0||14.78 EUH…
+05b|s12|15.68|17.48|hibou|1.16|0||15.68 AJOUTE-LE|16.44 À TA WISHLIST|16.82 STEAM !
+05c|s12|17.76|18.62|hibou|1.06|0||17.76 ALLEZ,|18.18 *SALUT !*
+06a|s12|18.85|20.76|lecteur|1.12|0||18.85 AJOUTE-LE|19.60 À TA WISHLIST|20.06 STEAM.
+06b|s12|21.13|22.05|lecteur|1.0|0||21.13 ET NE|21.36 _CLIGNE PAS._
+07a|s12|22.24|23.18|lecteur|1.04|0||22.24 QU’EST-CE QUI|22.64 A *CHANGÉ ?*
+07b|s12|23.56|25.20|lecteur|1.08|0||23.56 IL EST DANS|24.04 TA WISHLIST|24.52 STEAM.
+08a|s12|25.36|27.60|crapaud|1.18|1|demon|25.36 AJOUTE-LE|26.28 À TA WISHLIST|26.82 STEAM.
+08b|s12|28.05|28.69|crapaud|0.96|1|demon|28.05 JE _T’ATTENDS._
+09a|s12|29.00|29.35|pigeon|1.0|-1|robot|29.00 ROU.
+09b|s12|29.79|31.70|pigeon|1.16|0|robot|29.79 AJOUTE-LE|30.54 À TA WISHLIST|31.08 STEAM.
+09c|s12|32.04|32.38|pigeon|1.0|-1|robot|32.04 ROU.
+10a|s12|32.79|33.55|lecteur|1.0|0||32.79 N’AIE|33.02 *PAS PEUR.*
+10b|s12|33.89|35.75|lecteur|1.14|0||33.89 AJOUTE-LE|34.62 À TA WISHLIST|35.12 STEAM.
+11a|s12|36.03|36.54|crapaud|1.0|-1||36.03 BOUGE|36.28 *PAS.*
+11b|s12|37.00|39.00|crapaud|1.14|-1||37.00 AJOUTE-LE JUSTE|38.02 À TA WISHLIST|38.48 STEAM.

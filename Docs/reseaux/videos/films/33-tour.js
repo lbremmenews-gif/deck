@@ -3,7 +3,7 @@
 (function () {
   const V = window.V, TR = window.TR, CN = window.CN, C = CN.col, E = CN.E, D = TR.D, L = V.L, INK = C.INK, { clamp, lerp, seg } = CN;
   // un temps de la musique = 24 images (150 à la minute)
-  const t = { mourir: 48, plan: 96, rat: 120, langue: 264, hibou: 360, serpent: 552, reste: 744, fin: 816, glisse: 912, bouton: 1050, dents: 1160, duel: 1280, avait: 1400, carton: 1472 }, N = 1604;
+  const t = { mourir: 48, plan: 96, rat: 120, langue: 264, hibou: 360, serpent: 552, reste: 744, fin: 816, glisse: 912, bouton: 1050, dents: 1160, duel: 1280, avait: 1400, carton: 1472 }, A = V.appel(t.carton, [['08a', 22, { clic: 1 }], ['08b', 10]], { reste: 40 }), N = A.N;
   // chaque étape : la prise, puis les repères [image du film, image de la prise] entre lesquels elle défile
   const P = {
     boss: [[0, 0], [120, 120]],
@@ -42,8 +42,8 @@
   const CADRE = { u_dents_a: [680, 5.2], u_dents_b: [1095, 2.95], u_dents_c: [825, 4.8], u_dents_d: [1125, 5.65] }, bord = n => L(823 - (n - 349) / 7, 990);
   const cache = (c, prise, n, z, yc, sens) => { if (n > 501) return; const [X, zo] = CADRE[prise], k = 0.5625 * zo * 1.041 * z, x = 540 + (bord(n) - X) * k, y1 = yc - 63 * k, y2 = yc + 65 * k, g = c.createLinearGradient(0, y1, 0, y2); [[0, 0], [0.1, 1], [0.88, 1], [1, 0]].forEach(q => g.addColorStop(q[0], 'rgba(23,11,23,' + q[1] * seg(n, 342, 345) + ')')); c.fillStyle = g; c.fillRect(sens > 0 ? x : x - 1200, y1, 1200, y2 - y1); };
   // le possédé révélé prend la place du boss : la barre se remplit de ses points de vie à lui
-  const monte = f => lerp(4, 1268, E.io2(seg(f, t.duel + 34, t.duel + 74)));
-  V.film('tour', { images: N,
+  const monte = f => lerp(4, 1268, E.io2(seg(f, t.duel + 34, t.duel + 74))) + (f >= A.clic + 6 ? 1 : 0);
+  V.film('tour', { images: N, appel: A,
     prises: f => { if (f >= t.duel) return [['u_dents', nDuel(f)], ['u_duel_b', nDuel(f)]]; if (f >= t.dents) return dents().map(q => [q, nDents(f)]); if (f >= t.bouton) return [['u_bouton', nBouton(f)], ['u_langue_b', 14], ...AMIS.map(a => [a[0], 14])]; if (f >= t.glisse) return [['u_suit', nGlisse(f)]]; const [e] = etape(f), n = va(P[e], f); return [[pr(e) + '_a', n], [pr(e) + '_b', n]]; },
     dessine: (c, f) => {
       const [sx, sy] = CHOCS.reduce((a, [q, k]) => { const s = V.sec(f, q, k, k > 30 ? 26 : 13); return [a[0] + s[0], a[1] + s[1]]; }, [0, 0]); c.save(); c.translate(sx, sy);
@@ -77,8 +77,8 @@
       m(L('…TOAD?', '…CRAPAUD ?'), t.glisse + 92, t.bouton + 27, 1560, 170);
       if (f < t.dents) AMIS.forEach(a => { if (f >= a[1]) V.mots(c, L(a[4], a[5]), a[2], 1590, 92, f, a[1] + 3, { large: 320 }); });
       m(L('THE BOSS HAD *4.*', 'LE BOSS EN AVAIT *4.*'), t.duel + 4, t.duel + 60, 1020, 128); m(L('THE TOAD HAS _1268._', 'LE CRAPAUD, _1268._'), t.duel + 60, t.avait, 1020, 128); m(L('WE HAD IT.', 'ON L’AVAIT.'), t.avait, t.carton, 1020, 190);
-      if (f >= t.carton) V.carton(c, f, t.carton, 1230);
-      V.grain(c, 0.28); V.noirPlein(c, seg(f, N - 8, N - 1));
+      if (f >= t.carton) { V.souhait(c, f, A, { y: 1050, pas: 126, b: 1390, sy: 1560 }); V.bandeau(c, L('+1 HP', '+1 PV'), 860, 700, 104, f, A.clic + 6, { rot: 0.06, fond: C.RED, col: C.CREAM }); }
+      V.grain(c, 0.28);
     },
     sons: () => { const s = []; const sn = (f, nom, g, pano, demi, d, o) => s.push([Math.round(f), nom, g || 0, pano || 0, demi || 0, d || 0, o || {}]);
       sn(0, 'choc', 1, 0, -3, 1.2, { taille: 0.8 }); sn(t.mourir, 'choc', 1, 0, -5, 1.2, { taille: 0.8 }); TAMPONS.forEach(([a, x], i) => { sn(a, 'tampon', 1, (x - 540) / 900, -i); sn(a, 'jeu:coup_' + (1 + i % 3), 2, (x - 540) / 900, -2); }); sn(t.plan, 'tampon', -1, 0, 0); sn(t.plan + 4, 'aspire', -5, 0, 0, 0.32);
@@ -90,7 +90,7 @@
       AMIS.forEach((a, i) => { sn(a[1], 'pop', 0, (i - 1) * 0.5, i * 2); sn(a[1] + 4, 'tampon', -3, (i - 1) * 0.5, i); });
       // la révélation, la mâchoire qui claque, la barre qui se remplit, et plus personne ne parle
       sn(t.dents, 'choc', 6, 0, -6, 2.2, { taille: 1, baisse: 5 }); sn(t.dents, 'braam', 0, 0, 0, 1.7); sn(t.dents + 6, 'rugit', 1, 0, 0, 1.3); sn(t.dents, 'jeu:tribunal', 4); sn(t.dents + 3, 'jeu:murmure', 4); sn(t.duel - 2, 'machoire', 5); sn(t.duel - 2, 'jeu:morsure', 6); sn(t.duel - 2, 'choc', 2, 0, -4, 1.2, { taille: 0.7 }); sn(t.duel + 74, 'montee', -5, 0, 0, 0.66); sn(t.duel + 74, 'choc', 5, 0, -5, 1.6, { taille: 1 });
-      sn(t.avait, 'tampon', 0, 0, -4); sn(t.avait + 14, 'coassement', 3, 0, -1); sn(t.avait + 34, 'grillon', 4, 0.4, 0, 0.62); return s.concat(V.sonsCarton(t.carton, N)); },
+      sn(t.avait, 'tampon', 0, 0, -4); sn(t.avait + 14, 'coassement', 3, 0, -1); sn(t.avait + 34, 'grillon', 4, 0.4, 0, 0.62); sn(A.clic + 6, 'jeu:mini_point', 0); sn(A.t['08b'] - 4, 'haleine', -6, 0, -4, 1.2); return s; },
     jeu: () => { const J = []; for (const [e, regle, g] of [['rat', { enchainement: 9, palier: 5, survol: null, viser: null, malus: null, debut_tour: null, bonus: null, armure: null, melange: null, carte_pioche: null, carte_defausse: null, carte_prise: -4 }, 1], ['langue', { survol: null, viser: null, carte_prise: -4 }, 1], ['hibou', { enchainement: 9, carnage: 6, survol: null, viser: null, debut_tour: null, bonus: null, armure: null, melange: null, carte_pioche: null, carte_prise: -4 }, 2], ['serpent', { enchainement: 9, survol: null, viser: null, carte_prise: -4 }, 2], ['reste', {}, -6], ['fin', {}, 0]]) for (let i = 0; i < P[e].length - 1; i++) { const [a, x] = P[e][i], [b, y] = P[e][i + 1]; if (y > x) J.push([pr(e) + '_b', a, x, y, (y - x) / (b - a), regle, g]); }
       return J.concat([['u_suit', t.glisse, 96, 234, 1, {}, 4], ['u_bouton', t.bouton, 226, 334, 1, { '*': null, clic: 6 }, 8]]); },
     musique: () => [['jeu:elite', 0.2, 0, t.glisse + 84, -3, 0.0, 0.05, { arret: 46 }], ['jeu:revelation_2', 0, t.dents, t.avait, -2, 0.0, 0.04], ['jeu:revelation_2', 20, t.carton, N, -6, 0.02, 0.3]] });

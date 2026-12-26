@@ -15,7 +15,7 @@
     ['@cinq', 9, { d: 22 }], ['ici', 0], ['toi', 6], ['tresbon', 6],
     ['@six', 10, { d: 14 }], ['ok', 0], ['traitre', 4], ['@doute', 0, { d: 30 }], ['rat1', 0], ['rat2', 4], ['rat3', 4], ['quoi2', 9]
   ]), t = S.t, fin = S.fin, mot = (id, i) => V.mot(S, id, i);
-  const FIN = S.N + 5, N = FIN + 136;
+  const FIN = S.N + 5, A = V.appel(FIN + 6, [['11a', 52], ['11b', 26, { clic: 1 }]], { reste: 46, bt: FIN + 24, sans: { souris: 1 } }), NUIT0 = A.clic - 17, NUIT1 = A.clic + 9, N = A.N;
   if (window.TEMPS) console.log('LOG appel ' + Object.entries(t).map(([k, v]) => k + ' ' + (v / 60).toFixed(2)).join('  ') + '  FIN ' + (FIN / 60).toFixed(2) + '  N ' + (N / 60).toFixed(2));
 
   // ================================================================ le vrai jeu : les plans, dans la fenêtre du bas
@@ -25,7 +25,7 @@
     [t.cinq, 'y_arrive', 4], [t.toi - 2, 'y_arrive', 92], [mot('toi', 1) - 1, 'y_arrive', 202], [t.tresbon - 3, 'y_arrive', 322], [t.six, null]
   ];
   // la lumière : [image, allumée ou non]
-  const lumR = t.deux + 198 - RAT0, lumC = t.trois + 236 - CRA0, LUM = [[0, 0], [34, 1], [t.noir + 4, 0], [t.stop1 + 26, 1], [t.deux, 0], [lumR, 1], [t.trois, 0], [lumC, 1], [t.quatre, 0], [t.quatre + 56, 1], [t.cinq, 0], [t.cinq + 36, 1], [t.six, 0], [FIN, 1], [N - 7, 0]];
+  const lumR = t.deux + 198 - RAT0, lumC = t.trois + 236 - CRA0, LUM = [[0, 0], [34, 1], [t.noir + 4, 0], [t.stop1 + 26, 1], [t.deux, 0], [lumR, 1], [t.trois, 0], [lumC, 1], [t.quatre, 0], [t.quatre + 56, 1], [t.cinq, 0], [t.cinq + 36, 1], [t.six, 0], [FIN, 1], [NUIT0, 0], [NUIT1, 1], [N - 7, 0]];
   const lum = f => { let r = LUM[0]; for (const q of LUM) if (f >= q[0]) r = q; return r; };
   // ce que fait chacun : il court, il est cactus, on l'a repéré, il est arrivé
   // la bouche : le bec du Hibou et la mâchoire du Crapaud se posent devant leur tête
@@ -118,9 +118,9 @@
   // ================================================================ la lumière se rallume : quatre cactus, et l'un d'eux a des cornes
   const corneCactus = (g, X, Y, k, r) => { if (r <= 0) return; g.save(); g.translate(X, Y); g.scale(k, k); H.corne(g, -250, -500, -1, r, 1.15); H.corne(g, 250, -500, 1, r, 1.15); g.restore(); };
   const REV = FIN + 30, fini = (c, f) => {
-    const l = f < N - 7, r = E.back(seg(f, REV, REV + 12)), qui = 'crapaud'; c.fillStyle = l ? '#c9912f' : '#1d1540'; c.fillRect(0, 0, 1080, 1920); if (l) D.rayons(c, 540, 300, 18, JAUNE[0], JAUNE[1], f * 0.003, 1400);
-    V.webcams(c, f, {}, { grille: 1, par: (n, g, i, R) => { const [X, Y0b, k] = V.ancre(n, R[0], R[1], R[2], R[3]), tr = n === qui, ca = f - FIN, bas = n === 'serpent' ? 0.13 * R[3] : 0, Y = Y0b + bas; return Object.assign({ bouche: 0, sourire: 0, lourd: tr ? 0.1 : 0.05, pupille: tr ? 1 : 0.7, lx: tr ? 0 : { rat: 0.8, hibou: 0.7, serpent: -0.8 }[n] * (f % 70 < 40 ? 1 : 0), ly: tr ? 0 : { rat: 0, hibou: -0.8, serpent: -0.8 }[n], demon: tr ? seg(f, REV, REV + 6) : 0, fond: !l ? nuit(n, 0.34) : tr && f >= REV ? ROUGE : JAUNE, cligne: tr && Math.abs(f - REV - 58) < 3 ? 1 : ca % (60 + 13 * i) > 54 + 13 * i && !tr ? 1 : 0, dy: bas }, { surimp: g2 => { if (tr) corneCactus(g2, X, Y, k, r); V.cactusEn(g2, n, X, Y, k, seg(f, FIN - 3, FIN + 6), { bouche: 0, sourire: tr ? 1.4 * seg(f, REV, REV + 6) : 0, coiffe: tr && f >= REV ? 0 : 1 }); if (!l) { g2.fillStyle = 'rgba(24,12,60,.45)'; g2.fillRect(R[0], R[1], R[2], R[3]); } } }); } });
-    V.carton(c, f, FIN + 6, 226);
+    const l = f < N - 7 && !(f >= NUIT0 && f < NUIT1), r = E.back(seg(f, REV, REV + 12)), qui = 'crapaud'; c.fillStyle = l ? '#c9912f' : '#1d1540'; c.fillRect(0, 0, 1080, 1920); if (l) D.rayons(c, 540, 300, 18, JAUNE[0], JAUNE[1], f * 0.003, 1400);
+    V.webcams(c, f, {}, { grille: 1, par: (n, g, i, R) => { const [X, Y0b, k] = V.ancre(n, R[0], R[1], R[2], R[3]), tr = n === qui, ca = f - FIN, bas = n === 'serpent' ? 0.13 * R[3] : 0, Y = Y0b + bas; return Object.assign({ bouche: 0, sourire: 0, lourd: tr ? 0.1 : 0.05, pupille: tr ? 1 : 0.7, lx: tr ? 0 : { rat: 0.8, hibou: 0.7, serpent: -0.8 }[n] * (f % 70 < 40 ? 1 : 0), ly: tr ? 0 : { rat: 0, hibou: -0.8, serpent: -0.8 }[n], demon: tr ? seg(f, REV, REV + 6) : 0, fond: !l ? nuit(n, 0.34) : tr && f >= REV ? ROUGE : JAUNE, cligne: tr && Math.abs(f - A.fin['11b'] - 8) < 3 ? 1 : ca % (60 + 13 * i) > 54 + 13 * i && !tr ? 1 : 0, dy: bas }, { surimp: g2 => { if (tr) corneCactus(g2, X, Y, k, r); V.cactusEn(g2, n, X, Y, k, seg(f, FIN - 3, FIN + 6), { bouche: tr ? 0.42 * V.bouche(A.S, 'crapaud', f) : 0, sourire: tr ? 1.4 * seg(f, REV, REV + 6) : 0, coiffe: tr && f >= REV ? 0 : 1 }); if (!l) { g2.fillStyle = 'rgba(24,12,60,.45)'; g2.fillRect(R[0], R[1], R[2], R[3]); } } }); } });
+    V.souhait(c, f, A, { y: 190, pas: 122, b: 508, sy: 1158, sta: 140, bouton: { k: 0.92 }, souris: { a: FIN + 34, route: g => { const u = E.out3(seg(g, FIN + 34, A.t['11a'] - 6)), v = E.io3(seg(g, NUIT0 + 1, A.clic - 3)); return [lerp(lerp(1150, 905, u), 742, v), lerp(lerp(1240, 860, u), 522, v)]; } } });
   };
 
   // ================================================================ le film
@@ -168,7 +168,7 @@
     [[A1, 0], [A2, 2], [A3, 4]].forEach(([f, k], i) => { sn(f, 'jeu:marteau', 1 + i, 0, k - 2); sn(f, 'tampon', -1 + 0.5 * i, [-0.4, -0.1, -0.3][i], k - 3); }); sn(A3, 'choc', -4);
     sn(QUOI, 'choc', 1); sn(QUOI, 'fracas', -6); sn(QUOI + 16, 'tampon', -3, 0.4, 2);
     // la fin : quatre cactus, deux cornes
-    sn(REV, 'coassement', 0, 0.2, -7); sn(REV, 'tampon', -3, 0.2, -4); sn(REV + 2, 'twang', -9, 0.2, -4); grillon(REV + 22, 0.9, -7); sn(REV + 57, 'tic', -6, 0.2, 4); s.push(...V.sonsCarton(FIN + 6, N)); return s;
+    sn(REV, 'coassement', 0, 0.2, -7); sn(REV, 'tampon', -3, 0.2, -4); sn(REV + 2, 'twang', -9, 0.2, -4); grillon(REV + 22, 0.9, -7); grillon(NUIT1 + 12, 0.9, -7); sn(NUIT0 + 1, 'glisse', -4, 0.4, 6, 0.2); return s;
   };
   // les bruits du jeu : ses pas, ses cactus, son alerte, sa sirène ; l'interrupteur et les cris, c'est nous
   const TU = { mini_projecteur: null, mini_cri: null }, bruit = (prise, f, n0, n1, o) => [prise, f, n0, n1, 1, Object.assign({}, TU, { mini_pas: 5, mini_cactus: 6, mini_alerte: 7, mini_sirene: 5, ovni: 5 }, o), 0];
@@ -177,8 +177,10 @@
   const mes = n => 0.186 + n * 1.42857, B = (n, a, b, g, o) => ['mus:cactus.mp3', mes(n), Math.round(a), Math.round(b), g || 0, 0.004, 0.02, o || {}], COUP = 23.62;
   const musique = () => [B(0, 0, 34, 3), B(1, t.noir + 5, t.stop1 + 26, 5), B(4, t.deux + 1, lumR, 4), B(7, t.trois + 1, alerte + 3, 0.5), B(7 + (alerte + 2 - t.trois) / 85.714, alerte + 3, lumC, 6, { couleur: 'sourd' }), B(12, t.quatre + 1, t.quatre + 56, 5), B(13, t.cinq + 1, t.cinq + 36, 4),
     // la fin du morceau : son dernier coup tombe sur les cornes
-    ['mus:cactus.mp3', COUP - (REV + 4 - FIN) / 60, FIN, REV + 40, 4, 0.004, 0.2, {}]];
-  V.film('appel', { images: N, prises: f => f >= t.six || plein(f) ? [] : V.prises(P)(f), dessine: (c, f) => {
+    ['mus:cactus.mp3', COUP - (REV + 4 - FIN) / 60, FIN, REV + 40, 4, 0.004, 0.2, {}],
+    // le bout de noir où la souris file cliquer
+    B(1, NUIT0 + 1, NUIT1, 5)];
+  V.film('appel', { images: N, appel: A, prises: f => f >= t.six || plein(f) ? [] : V.prises(P)(f), dessine: (c, f) => {
     c.fillStyle = INK; c.fillRect(0, 0, 1080, 1920); const p = plein(f), [sx, sy] = CHOCS.map(q => V.sec(f, q[0], q[1], 13)).reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
     c.save(); c.translate(sx, sy); if (f >= FIN) fini(c, f); else if (f >= QUOI) quoi(c, f); else if (f >= t.six) tribunal(c, f); else if (p) p[2](c, f); else { V.fenetre(c, P, f, 0, Y0, 1080, 1500); bande(c, f); regle(c, f); if (f > alerte + 2 && f < lumC) V.rond(c, 540, 1125, 530, 92, E.out2(seg(f, alerte + 3, alerte + 15)), C.YELLOW, 15); } c.restore();
     flash(c, f); if (f < FIN && motDit(f) >= coupeAvant(f) - 1) V.sous(c, f, S, { y: ySous, x: (g, q) => q.id === 'ha' ? 330 : 540, ta: g => g >= QUOI && g < FIN ? 150 : plein(g) ? 132 : g >= t.six ? 118 : 108, tient: 8 }); V.grain(c, 0.42);

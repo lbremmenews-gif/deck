@@ -98,7 +98,7 @@ def maitre(couches, cible=-14.0):
 def main(film, langue):
     env = dict(os.environ, LANGUE=langue); q = json.loads(subprocess.run(['node', ICI + '/atelier.js', 'sons', film], capture_output=True, text=True, check=True, env=env).stdout); n = M.ech(s(q['images'])); bru, baisses = bruitages(q['sons'] + du_jeu(q['jeu']), n); dit = voix(q['voix'], n, langue) if q.get('voix') else None; mus = musique(q['musique'], n, baisses, dit); os.makedirs(SORTIE, exist_ok=True)
     fin = M.ech(0.02); bord = np.ones(n); bord[-fin:] = np.linspace(1, 0, fin); bru *= bord[:, None]; mus *= bord[:, None]
-    if dit is not None: bru *= M.db(-3.0 - 2.5 * dessous(dit))[:, None]      # sous une voix, les bruits aussi se poussent un peu
+    if dit is not None: d = dessous(dit); bru *= M.db(-(3.0 if q.get('raconte', True) else 3.0 * d) - 2.5 * d)[:, None]      # sous une voix, les bruits aussi se poussent un peu (dans un film raconté, ils restent un cran plus bas tout du long)
     dits = [dit] if dit is not None else []
     if dit is not None:      # ce qu'on comprend : la voix contre le reste, entre 300 et 4000 Hz, réplique par réplique. Sous 6 dB, on commence à tendre l'oreille
         bp = signal.butter(3, (300, 4000), 'band', fs=SR, output='sos'); a, r = signal.sosfilt(bp, dit.mean(1)), signal.sosfilt(bp, (mus + bru).mean(1)); eff = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); R = []
