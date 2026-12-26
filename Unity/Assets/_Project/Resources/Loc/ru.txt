@@ -4416,6 +4416,20 @@ Grande carte	Большая карта
 Mon bulletin	Мой бюллетень
 c'est toi	это ты
 TA PORTE	ТВОЯ ДВЕРЬ
+{0} GARDE CETTE PORTE	{0} СТОРОЖИТ ЭТУ ДВЕРЬ
+PRÉVENIR {0}	ПРЕДУПРЕДИТЬ: {0}
+FERMER TA PORTE	ЗАКРЫТЬ СВОЮ ДВЕРЬ
+ELLE REMONTE…	ПОДНИМАЕТСЯ…
+SA PORTE EST COINCÉE	ДВЕРЬ ЗАКЛИНИЛО
+FERME !	ЗАКРОЙ!
+BONG !	БОНГ!
+POUR RIEN !	ЗРЯ!
+À TROIS, C'EST PERDU.	ТРИ МАСКОТА — И ВСЁ ПРОПАЛО.
+{0} REGARDAIT, ET N'A RIEN DIT.	{0} СМОТРИТ И МОЛЧИТ.
+{0} A PRÉVENU TROP TARD.	{0} ПРЕДУПРЕЖДАЕТ СЛИШКОМ ПОЗДНО.
+{0} AVAIT PRÉVENU, {1} N'A PAS FERMÉ.	{0} ПРЕДУПРЕЖДАЕТ, {1} НЕ ЗАКРЫВАЕТ.
+{0} AVAIT CRIÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} КРИЧИТ ЗРЯ: ДВЕРЬ ЗАКЛИНИЛО.
+{0} AVAIT FERMÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} ЗАКРЫВАЕТ ЗРЯ: ДВЕРЬ ЗАКЛИНИЛО.
 Ta porte est prise. Attends les autres, sans un mot.	Дверь выбрана. Жди остальных, ни слова.
 Clique une porte. Personne ne voit laquelle.	Нажми на дверь. Никто не увидит на какую.
  Le désigné	 Избранник
@@ -5986,8 +6000,6 @@ Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Шаг {0}  ·  Ночь наст
 Melchisedec rit : {0} se rouvre.	Melchisedec смеётся: {0}, снова открывается.
 La balance reste droite. Elle sonne comme une cloche : chacun récupère {0} PV et améliore une carte.	Весы стоят ровно. Они звенят, как колокол: каждый восстанавливает {0} ОЗ и улучшает карту.
 Elle penche à droite. Le plateau touche terre : chacun améliore une carte, pas plus.	Она кренится вправо. Чаша касается земли: каждый улучшает карту, не больше.
-Six heures. Personne n'est entré cette nuit.	Шесть часов. За ночь никто не вошёл.
-Six heures. {0} intrusions cette nuit.	Шесть часов. За ночь {0} [вторжение|вторжения|вторжений].
  La table, elle, croit voir : carole hotel.	 А столу кажется, что здесь: Carole Hotel.
 PV PERDUS	ПОТЕРИ
 {0} est Chef.	{0} становится Вожаком.
@@ -6225,10 +6237,8 @@ Payer	Заплатить
 Tu as 1 pièce	Монет: 1
 {0} reçoit {1} pièces.	{0} получает {1} [монету|монеты|монет].
 Encore {0}.	Осталось: {0}.
-BATTERIE	БАТАРЕЯ
 INVITER	ПРИГЛАСИТЬ
 PUBLIQUE	ОТКРЫТЫЙ
-MINUIT	ПОЛНОЧЬ
 {0} H	{0} Ч
 LECTURE	ПУСК
 sorti	вышел
@@ -6297,19 +6307,20 @@ Le jeu se lit en sept langues.	Игра доступна на семи язык�
 Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Пройдено этажей: {0}    ·    Избавлений: {1}    ·    Ошибок трибунала: {2}
 Clique la carte\nà améliorer.	Нажми на карту,\nкоторую улучшаешь.
 Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Одна, за счёт Крота.\nРезультат увидишь до подтверждения.
-Six heures. Une intrusion cette nuit.	Шесть часов. За ночь: одно вторжение.
+Six heures. Une seule mascotte est entrée, et elle dort sur le canapé.	Шесть часов. Вошёл только один маскот, и он спит на диване.
+Six heures. Deux mascottes sont entrées, et elles gardent la télécommande.	Шесть часов. Вошли два маскота, и пульт теперь у них.
 La Planche Ouija	Доска Уиджа
 La Statue	Статуя
 La Garde de Nuit	Ночная смена
 Écrivez le mot de l'esprit, lettre après lettre.	Напишите слово духа, по-французски, буква за буквой.
 Ne quittez jamais les deux statues des yeux.	Никогда не спускайте глаз с двух статуй.
-Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Три маскота хотят войти. У каждого только одна камера: говорите, что видите. Закрытая дверь сажает батарею.
+Ne laissez entrer aucune mascotte : chacun surveille la porte d'un autre.	Не впускайте маскотов: каждый следит за чужой дверью.
 Tire la goutte vers la bonne lettre, avec les autres.	Тяни указатель к верной букве вместе с остальными.
 Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Удерживай кнопку, чтобы открыть глаза, слева или справа.
-Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Нажми на дверь, чтобы закрыть её, на маскота, чтобы ослепить его. Правая кнопка: крикнуть, где он.
+Une mascotte sur ta télé ? Clique la télé pour prévenir. Ça sonne ? Clique ta porte pour la fermer.	Маскот на экране? Нажми на экран, чтобы предупредить. Звонят? Нажми на свою дверь, чтобы закрыть её.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Ты знаешь всё слово. Тяни чуть вбок: никто не почувствует, чей палец жульничает.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Скажи, что смотришь, и держи глаза закрытыми. Твоих никто не видит.
-Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Крикни не ту дверь или крикни слишком поздно. Подумают, что ты не разглядел.
+Ne dis rien, ou préviens pour rien : sa porte se coince. Mais on saura toujours qui surveillait.	Молчи или предупреждай зря: чужую дверь заклинит. Но все всегда узнают, кто следил.
 Une carte rare chacun.	По редкой карте каждому.
 Un coffre de reliques.	Сундук с реликвиями.
 {0} pièces et une fiole chacun.	Каждому {0} [монету|монеты|монет] и флакон.
@@ -6346,14 +6357,23 @@ Celle de gauche	Та, что слева
 Personne ne la regardait.	На неё никто не смотрел.
 Sa main est froide.	Рука у неё холодная.
 Personne n'est entré	Никто не вошёл
-Une intrusion	Одно вторжение
-{0} intrusions	{0} [вторжение|вторжения|вторжений]
+Une mascotte	Один маскот
+Elle dort déjà sur le canapé.	Он уже спит на диване.
+Deux mascottes	Два маскота
+Elles se disputent la télécommande.	Они дерутся за пульт.
+Trois mascottes	Три маскота
+Il n'y a plus de place sur le canapé.	На диване больше нет места.
+Vous dormez par terre : chacun perd {0} PV.	Вы спите на полу: каждый теряет {0} ОЗ.
+Vous dormez par terre.	Вы спите на полу.
+Devant sa télé	У экрана
+Une mascotte est passée sous ses yeux.	Мимо этих глаз прошёл маскот.
+{0} mascottes sont passées sous ses yeux.	Мимо этих глаз прошли маскоты: {0}.
+Ça sonnait	Звонок звенел
+Sa porte est restée ouverte.	Дверь осталась открытой.
+Sa porte est restée ouverte, {0} fois.	Дверь оставалась открытой, раз: {0}.
 Six heures. Personne n'est entré.	Шесть часов. Никто не вошёл.
-C'est la troisième intrusion : la garde s'arrête là.	Это третье вторжение: смена окончена.
-Six heures. {0} cette nuit.	Шесть часов. За ночь: {0}.
+Trois mascottes sur le canapé : la garde s'arrête là.	Три маскота на диване: смена окончена.
 Les mascottes sont rentrées dormir.	Маскоты ушли спать.
-Elles voulaient juste jouer.	Они просто хотели поиграть.
-Il fallait fermer la porte.	Надо было закрыть дверь.
 La Taupe paie la garde : {0} pièces chacun.	Крот платит за смену: по {0} [монету|монеты|монет] каждому.
 La paie	Получка
 La Taupe compte deux fois.	Крот пересчитывает дважды.
@@ -6386,13 +6406,7 @@ JE FERME À GAUCHE !	ЗАКРЫВАЮ ГЛАЗА СЛЕВА!
 JE FERME À DROITE !	ЗАКРЫВАЮ ГЛАЗА СПРАВА!
 JE PRENDS LA GAUCHE !	Я БЕРУ ЛЕВУЮ!
 JE PRENDS LA DROITE !	Я БЕРУ ПРАВУЮ!
-LE HALL	ХОЛЛ
-L'ESCALIER	ЛЕСТНИЦА
-LA BUANDERIE	ПРАЧЕЧНАЯ
-LE BAZAR	БАЗАР
-{0} : ELLE EST LÀ !	{0}: ОН ЗДЕСЬ!
-PORTE GAUCHE !	ЛЕВАЯ ДВЕРЬ!
-PORTE DROITE !	ПРАВАЯ ДВЕРЬ!
+{0}, FERME !	{0}, ЗАКРОЙ!
 TA SOURIS	ТВОЯ МЫШЬ
 SI VOUS RÉUSSISSEZ	ЕСЛИ СПРАВИТЕСЬ
 Sans micro : clic droit pour crier.	Нет микрофона: кричи правой кнопкой.
@@ -6410,12 +6424,12 @@ Personne ne regardait à droite.	Направо никто не смотрел.
 Personne ne regardait à gauche.	Налево никто не смотрел.
 Elles n'ont presque pas bougé.	Они почти не сдвинулись.
 Elles étaient tout près.	Они были совсем рядом.
-TROIS INTRUSIONS	ТРИ ВТОРЖЕНИЯ
+PLUS DE PLACE !	МЕСТ БОЛЬШЕ НЕТ!
 SIX HEURES	ШЕСТЬ ЧАСОВ
 Personne n'est entré cette nuit.	Этой ночью никто не вошёл.
-La garde s'arrête là.	Смена окончена.
-Une mascotte est entrée cette nuit.	Этой ночью вошёл один маскот.
-Deux mascottes sont entrées cette nuit.	Этой ночью вошли два маскота.
+Une seule mascotte est entrée. Elle dort déjà.	Вошёл только один маскот. Он уже спит.
+Deux mascottes regardent la télé. Elles choisissent le programme.	Два маскота смотрят телевизор. Программу выбирают они.
+Les trois mascottes sont sur le canapé. La garde s'arrête là.	Все три маскота на диване. Смена окончена.
 C'est ta lettre : dis-la, ou clique-la.	Это твоя буква: назови её или нажми на неё.
 Un ami connaît cette lettre : écoute-le.	Эту букву знает друг: послушай его.
 COULOIR\nDE GAUCHE	ЛЕВЫЙ\nКОРИДОР
@@ -6425,17 +6439,7 @@ Garde le clic enfoncé pour ouvrir les yeux.	Удерживай кнопку, ч
 Clic droit : « Je ferme ! »	Правая кнопка: «Закрываю глаза!»
 Clic droit : « Je prends la gauche ! »	Правая кнопка: «Я беру левую!»
 Clic droit : « Je prends la droite ! »	Правая кнопка: «Я беру правую!»
-PLUS DE BATTERIE	БАТАРЕЯ СЕЛА
-ELLE EST LÀ !	ОН ЗДЕСЬ!
-FLASH PRÊT	ВСПЫШКА ГОТОВА
-FLASH : {0} S	ВСПЫШКА: {0} С
-INTRUSIONS : {0} / {1}	ВТОРЖЕНИЯ: {0} / {1}
-On gratte à une porte…	Кто-то скребётся в дверь…
-CHASSÉE !	ПРОГНАН!
-PAR OÙ ELLES ARRIVENT	ОТКУДА ОНИ ИДУТ
-VOUS	ВЫ
 FERMÉE	ЗАКРЫТА
-OUVERTE	ОТКРЫТА
 Ta pioche	Твоя стопка добора
 Rangée par nom, pas dans l'ordre du tirage.	По названию, а не в порядке добора.
 Il te manque {0}	Тебе не хватает: {0}

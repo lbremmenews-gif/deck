@@ -16,8 +16,8 @@ namespace Deck.Rules.Flow
         public int OuijaGold = 25, OuijaHurt = 6;
         // La Statue : loin toutes les deux, un coffre de reliques ; tenu jusqu'au bout, des pièces ; touché, des PV.
         public int StatueGold = 30, StatueHurt = 8;
-        // La Garde de Nuit : personne n'est entré, la paie double et une fiole ; une seule intrusion, la paie ; chaque intrusion coûte des PV.
-        public int GardeGold = 25, GardeHurt = 4;
+        // La Garde de Nuit : une mascotte entrée au plus, la paie double et une fiole ; deux, la paie ; trois, le canapé est plein, et on dort par terre.
+        public int GardeGold = 25, GardeHurt = 6;
         // La Cassette Maudite : quatre bonnes réponses sur cinq, des cartes améliorées ; trois, des pièces ; sinon la voix rappelle.
         public int CassetteUpgrades = 2, CassetteGold = 25, CassetteHurt = 7;
         // L'Effet Mandela : trois salons sur trois, la double paie et une fiole ; deux, la paie ; sinon la tête tourne.
@@ -102,9 +102,9 @@ namespace Deck.Rules.Flow
                 Hand = "Garde le clic pour ouvrir les yeux, à gauche ou à droite.",
                 Whisper = "Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens." } },
             { "garde", new LiveText { Title = "La Garde de Nuit",
-                Rule = "Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.",
-                Hand = "Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.",
-                Whisper = "Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu." } },
+                Rule = "Ne laissez entrer aucune mascotte : chacun surveille la porte d'un autre.",
+                Hand = "Une mascotte sur ta télé ? Clique la télé pour prévenir. Ça sonne ? Clique ta porte pour la fermer.",
+                Whisper = "Ne dis rien, ou préviens pour rien : sa porte se coince. Mais on saura toujours qui surveillait." } },
             { "cassette", new LiveText { Title = "La Cassette Maudite",
                 Rule = "Regardez bien la bande, puis répondez aux questions.",
                 Hand = "Clique la réponse : la plus choisie compte.",
@@ -376,23 +376,35 @@ namespace Deck.Rules.Flow
 
         private void GardeEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            string got = r.N == 0 ? "Personne n'est entré" : r.N == 1 ? "Une intrusion" : r.N + " intrusions";
-            int gold = r.Level == 2 ? LiveK.GardeGold * 2 : r.Level == 1 ? LiveK.GardeGold : 0, hurt = r.N * LiveK.GardeHurt;
-            lines.Add(r.Level == 2 ? "Six heures. Personne n'est entré." : r.N >= LiveGarde.MaxHits ? "C'est la troisième intrusion : la garde s'arrête là." : "Six heures. " + got + " cette nuit.");
-            tiles.Add(PictureTile("mini_garde_masque_" + (r.N % 3), "La nuit", got, r.Level == 2 ? "Les mascottes sont rentrées dormir." : "Elles voulaient juste jouer."));
-            if (hurt > 0)
+            string mask = "mini_garde_masque_" + Math.Min(2, LiveGarde.LastOf(r.M));
+            if (r.N == 0) { lines.Add("Six heures. Personne n'est entré."); tiles.Add(PictureTile(mask, "La nuit", "Personne n'est entré", "Les mascottes sont rentrées dormir.")); }
+            else if (r.N == 1) { lines.Add("Six heures. Une seule mascotte est entrée, et elle dort sur le canapé."); tiles.Add(PictureTile(mask, "La nuit", "Une mascotte", "Elle dort déjà sur le canapé.")); }
+            else if (r.N == 2) { lines.Add("Six heures. Deux mascottes sont entrées, et elles gardent la télécommande."); tiles.Add(PictureTile(mask, "La nuit", "Deux mascottes", "Elles se disputent la télécommande.")); }
+            else { lines.Add("Trois mascottes sur le canapé : la garde s'arrête là."); tiles.Add(PictureTile(mask, "La nuit", "Trois mascottes", "Il n'y a plus de place sur le canapé.")); }
+            if (r.Level == 0)
             {
-                LiveHurt(hurt);
-                lines.Add("Chacun perd " + hurt + " PV.");
-                tiles.Add(PictureTile("mini_garde_porte", "Pour chacun", "-" + hurt + " PV", "Il fallait fermer la porte."));
+                LiveHurt(LiveK.GardeHurt);
+                lines.Add("Vous dormez par terre : chacun perd " + LiveK.GardeHurt + " PV.");
+                tiles.Add(PictureTile("mini_garde_canape", "Pour chacun", "-" + LiveK.GardeHurt + " PV", "Vous dormez par terre."));
             }
-            if (gold > 0)
+            else
             {
+                int gold = r.Level == 2 ? LiveK.GardeGold * 2 : LiveK.GardeGold;
                 LivePay(gold);
                 lines.Add("La Taupe paie la garde : " + gold + " pièces chacun.");
                 tiles.Add(PictureTile("enveloppe_pieces_25", "La paie", gold + " pièces chacun", "La Taupe compte deux fois."));
             }
             if (r.Level == 2) LiveFioles(lines, tiles, "Trouvées dans la buanderie.");
+            if (r.N > 0) GardeBlame(r, tiles);
+        }
+
+        /// Quand elles entrent : qui les avait sur sa télé sans rien dire à temps, et qui n'a pas fermé sa porte. Une étourderie, ou pas.
+        private void GardeBlame(LiveResult r, List<TileV> tiles)
+        {
+            int[] all = Enumerable.Range(0, Math.Min(4, N)).ToArray();
+            int eye = all.OrderByDescending(s => LiveGarde.MuteOf(r.M, s)).First(), door = all.OrderByDescending(s => LiveGarde.AjarOf(r.M, s)).First(), saw = LiveGarde.MuteOf(r.M, eye), open = LiveGarde.AjarOf(r.M, door);
+            if (saw > 0) tiles.Add(PictureTile("mini_garde_tele", "Devant sa télé", NameOf(eye), saw == 1 ? "Une mascotte est passée sous ses yeux." : saw + " mascottes sont passées sous ses yeux."));
+            if (open > 0) tiles.Add(PictureTile("mini_garde_sonnette_1", "Ça sonnait", NameOf(door), open == 1 ? "Sa porte est restée ouverte." : "Sa porte est restée ouverte, " + open + " fois."));
         }
 
         /// Une fiole au hasard pour chacun ; ceux qui ont les poches pleines n'en ont pas.

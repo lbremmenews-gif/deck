@@ -51,6 +51,9 @@ namespace Deck.UI
             LivePut(b.root, b.x, 40f + b.dy); LiveTurn(b.root, (0.016f * Mathf.Sin(now * 1.15f + b.x) + 0.00004f * b.dy * Mathf.Sin(now * 9f)) * Mathf.Rad2Deg);
         }
 
+        /// <summary>Une phrase sur son bout de papier (w de large), en lignes égales : « MILIEU » restait tout seul en dessous, et l'allemand touchait le bord.</summary>
+        private static void MaSay(TextMeshProUGUI t, string phrase, float w) { t.fontSize = 32f; LbPut(t, Deck.Rules.Loc.T(phrase), 28f, 8f, w - 64f, 88f, 13f); }
+
         private void MaThing(Image im, int thing) { if (im == null || thing < 0) return; Sprite s = FSp("mini_machin_objet_" + thing); if (s != null && im.sprite != s) im.sprite = s; }
 
         /// <summary>La fenêtre : la neige qui file derrière les vitres. Rend de quoi la faire tomber : 0, la tempête ; 1, le beau temps, et un bonhomme de neige.</summary>
@@ -84,7 +87,7 @@ namespace Deck.UI
             Action<float, float> storm = MaWindow(world); var block = new MaBlock[3]; var slip = new RectTransform[3]; var token = new Image[3];
             for (int i = 0; i < 3; i++) { block[i] = MaHang(world, X(i), false); MaThing(block[i].thing, sees[i]); PlaceTL(block[i].label.rectTransform, -140 + 5f, 494 - 35f, 280, 58); LiveText(block[i].label, F.LiveMachin.Things[sees[i]]); ToyPiece(block[i].root, "lien_rond_" + heroes[i], -168f, 122f, 104, 104); }
             for (int i = 0; i < 3; i++) ToyPiece(world, "mini_machin_coupelle", X(i) - 140f, MaDish - 68f, 280, 150);
-            for (int i = 0; i < 3; i++) { slip[i] = CuPoint("Phrase", world, X(i), MaSlip); Image paper = ToyPiece(slip[i], "mini_machin_papier", -180, -54, 360, 108); if (paper != null) LiveFit(FairTxt(paper.transform, F.LiveMachin.Facts[says[i]], 16, 6, 322, 92, 32, UiKit.Ink), 13f); LiveTurn(slip[i], i * 1.6f - 1.6f); }
+            for (int i = 0; i < 3; i++) { slip[i] = CuPoint("Phrase", world, X(i), MaSlip); Image paper = ToyPiece(slip[i], "mini_machin_papier", -180, -54, 360, 108); if (paper != null) MaSay(FairTxt(paper.transform, "", 0, 0, 10, 10, 32, UiKit.Ink), F.LiveMachin.Facts[says[i]], 360f); LiveTurn(slip[i], i * 1.6f - 1.6f); }
             for (int i = 0; i < 3; i++) token[i] = ToyPiece(world, "lien_rond_" + heroes[i], 0, 0, 80, 80);
             Image wire = ToyPiece(world, "mini_machin_aiguille", 0, 0, 120, 340, 0.5f, 0.96f), beast = ToyPiece(world, "mini_machin_sang", 0, 0, 260, 260); RectTransform hand = CuPoint("Souris", world); Action<char> mouse = LbMouse(hand, 0f, 0f); Image dark = FairBox(world, -40, -40, StageW + 80, StageH + 80, UiKit.Ink, "Noir");
             _mapAnim.Add((now, st) =>
@@ -143,7 +146,7 @@ namespace Deck.UI
             for (int s = 0; s < all; s++)
             {
                 note[s] = CuPoint("Phrase", world, Cx(s), MaSlip); LiveTurn(note[s], (s * 7 + 3) % 5 * 0.5f - 1f); back[s] = ToyPiece(note[s], "mini_machin_papier_dos", -slipW * 0.5f, -54, slipW, 108); front[s] = ToyPiece(note[s], "mini_machin_papier", -slipW * 0.5f, -54, slipW, 108);
-                noteT[s] = LiveFit(FairTxt(front[s] != null ? front[s].transform : note[s], "", 20, 6, slipW - 48f, 92, 32, UiKit.Ink), 13f); lie[s] = FairBox(note[s], slipW * 0.5f - 152f, -76, 158, 52, UiKit.Hex(0xfffaf0), "Faux"); UiKit.InkOutline(lie[s].gameObject, 4f); LiveFit(FairTxt(lie[s].transform, "FAUX !", 6, 0, 146, 52, 32, LiveRed), 12f, true); LiveTurn(lie[s], 7f); lie[s].gameObject.SetActive(false); note[s].gameObject.SetActive(false);
+                noteT[s] = FairTxt(front[s] != null ? front[s].transform : note[s], "", 20, 6, slipW - 48f, 92, 32, UiKit.Ink); lie[s] = FairBox(note[s], slipW * 0.5f - 152f, -76, 158, 52, UiKit.Hex(0xfffaf0), "Faux"); UiKit.InkOutline(lie[s].gameObject, 4f); LiveFit(FairTxt(lie[s].transform, "FAUX !", 6, 0, 146, 52, 32, LiveRed), 12f, true); LiveTurn(lie[s], 7f); lie[s].gameObject.SetActive(false); note[s].gameObject.SetActive(false);
             }
             var dish = new Image[all]; Sprite bloody = FSp("mini_machin_coupelle"), dry = FSp("mini_machin_coupelle_vide"); for (int s = 0; s < all; s++) dish[s] = ToyPiece(world, "mini_machin_coupelle", Cx(s) - 140f, MaDish - 68f, 280, 150);
             var token = new Image[all]; var tokenOn = new int[all]; var tokenAt = new Vector2[all]; var tokenA = new float[all];
@@ -215,7 +218,7 @@ namespace Deck.UI
                     int p = seats[s].player, q = p < m.said.Count ? m.said[p] : -1; bool on = m.phase > 0 || q != -1; if (!on) continue;
                     if (!there[s]) { there[s] = true; noteAt[s] = now; note[s].gameObject.SetActive(true); if (m.phase == 0) Sfx.Play("mini_machin_jeton", 0.5f, 0.9f + 0.06f * s); }
                     float u = Mathf.Clamp01((now - noteAt[s]) / 0.22f), t = flipAt < 0f ? 0f : (now - flipAt - 0.11f * s) / 0.34f; bool open = t >= 0.5f;
-                    if (open && !turned[s]) { turned[s] = true; LiveText(noteT[s], q < 0 || q >= m.facts.Count ? "…" : F.LiveMachin.Facts[m.facts[q]]); Sfx.Play("mini_machin_papier", 0.7f, 0.9f + 0.05f * s); }
+                    if (open && !turned[s]) { turned[s] = true; MaSay(noteT[s], q < 0 || q >= m.facts.Count ? "…" : F.LiveMachin.Facts[m.facts[q]], slipW); Sfx.Play("mini_machin_papier", 0.7f, 0.9f + 0.05f * s); }
                     CuShow(front[s], open); noteT[s].enabled = open; CuShow(back[s], !open); LivePut(note[s], Cx(s), MaSlip + 60f * (1f - u)); float z = 0.6f + 0.4f * SeBounce(u); note[s].localScale = new Vector3(z * (t <= 0f || t >= 1f ? 1f : Mathf.Max(0.04f, Mathf.Abs(Mathf.Cos(t * Mathf.PI)))), z, 1f);
                     bool wrong = told && U > 0.3f && q >= 0 && q < m.facts.Count && !F.LiveMachin.True(m.facts[q], (p == m.copy) == (mine == m.copy) ? m.mine : m.other);
                     if (wrong && !lie[s].gameObject.activeSelf) { lie[s].gameObject.SetActive(true); Sfx.Play("mini_machin_jeton", 1f, 0.6f); LiveShake(5f); }

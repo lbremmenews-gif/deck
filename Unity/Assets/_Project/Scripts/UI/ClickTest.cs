@@ -1771,7 +1771,7 @@ namespace Deck.UI
             var game = _c.Authority.Game;
             _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.MapInfo && v.phase != "Combat", 2000);
             LocalGameController.LiveRealTime = true;
-            var art = new List<string> { "mini_bulle", "mini_ouija_goutte", "mini_ouija_planche", "mini_ouija_bougie_0", "mini_ouija_bougie_1", "mini_statue_main", "mini_statue_oeil", "mini_garde_lignes", "mini_garde_porte", "mini_garde_bouton_0", "mini_garde_bouton_1", "manchot_fiole", "enveloppe_pieces_25" };
+            var art = new List<string> { "mini_bulle", "mini_ouija_goutte", "mini_ouija_planche", "mini_ouija_bougie_0", "mini_ouija_bougie_1", "mini_statue_main", "mini_statue_oeil", "mini_garde_lignes", "mini_garde_porte", "mini_garde_rideau", "mini_garde_bosse", "mini_garde_yeux", "mini_garde_regard", "mini_garde_sonnette_0", "mini_garde_sonnette_1", "mini_garde_canape", "mini_garde_tele", "manchot_fiole", "enveloppe_pieces_25" };
             for (int i = 0; i < 3; i++) art.AddRange(new[] { "mini_flamme_" + i, "mini_statue_" + i, "mini_garde_masque_" + i });
             art.AddRange(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "mini_ouija_patte_" + h));
             art.AddRange(new[] { "mini_cassette_bande", "mini_cassette_telephone", "mini_cassette_telephone_1", "mini_mandela_fauteuil", "mini_zone51_cactus", "mini_zone51_hangar", "mini_zone51_iris", "mini_zone51_jumelles_0", "mini_zone51_jumelles_1", "mini_zone51_lumiere", "mini_zone51_projecteur", "mini_zone51_projecteur_0" });
@@ -2424,18 +2424,42 @@ namespace Deck.UI
                 }
                 else
                 {
-                    yield return Shot("../mini-jeux/unity_garde_jeu.png", false);
-                    yield return Click(new Vector2(230f, 500f)); yield return new WaitForSecondsRealtime(0.4f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.garde.left, "un clic sur la porte gauche la ferme");
-                    yield return Shot("../mini-jeux/unity_garde_porte.png", false);
-                    yield return Click(new Vector2(230f, 920f)); yield return new WaitForSecondsRealtime(0.4f);
-                    Check(Screen.DebugLiveView != null && !Screen.DebugLiveView.garde.left, "un clic sur son bouton la rouvre");
-                    yield return Click(new Vector2(960f, 400f)); yield return new WaitForSecondsRealtime(0.3f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.garde.flash > 0f, "un clic sur la télévision : mon flash part");
-                    yield return Click(new Vector2(945f, 706f)); yield return new WaitForSecondsRealtime(0.3f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me), "ELLE EST LÀ ! : ma bulle est à l'écran");
-                    for (float w = 0f; w < 25f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && Screen.DebugLiveView.garde.seen.Count == 0; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
-                    yield return Shot("../mini-jeux/unity_garde_mascotte.png", false);
+                    // une mascotte à la télé : je clique la télé, et l'autre est prévenu ; on me sonne : je clique ma porte ; puis je la ferme pour rien, exprès, et elle se coince ; à la fin, je ne fais plus rien, pour qu'une mascotte entre
+                    var watch = (Deck.Rules.Flow.LiveGarde)game.LiveNow; const int Salem = Deck.Rules.Flow.LiveGarde.Cat; bool jeu = false, eyes = false, near = false, cat = false, warned = false, shut = false, bong = false, behind = false, jammed = false, scare = false, why = false, sofa = false; int bumps = 0; float again = 0f;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 75f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && !watch.Over;)
+                    {
+                        var g = Screen.DebugLiveView.garde; float now = Time.realtimeSinceStartup; if (g.watch.Count == 0) { yield return null; continue; } int door = g.watch[me];
+                        if (g.rest > 0f)
+                        {
+                            if (!scare && g.rest < 0.9f) { scare = true; yield return new WaitForSecondsRealtime(0.25f); yield return Shot("../mini-jeux/unity_garde_bouh.png", false); }
+                            if (!why && g.rest > 1.9f) { why = true; Check(g.door >= 0 && g.eye >= 0 && g.inside.Count > 0, "une mascotte est entrée chez " + game.Run.Party[g.door].Name + " : la télé dit qui surveillait (" + game.Run.Party[g.eye].Name + ") et pourquoi"); yield return Shot("../mini-jeux/unity_garde_pourquoi.png", false); }
+                            yield return null; continue;
+                        }
+                        if (why && !sofa) { sofa = true; yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_garde_canape.png", false); continue; }
+                        if (!jeu && g.who >= 0 && g.step == 0) { jeu = eyes = true; yield return Shot("../mini-jeux/unity_garde_jeu.png", false); continue; }
+                        if (!cat && g.who == Salem && g.step == 1) { cat = true; yield return Shot("../mini-jeux/unity_garde_salem.png", false); continue; }
+                        if (g.eyes && !behind) { behind = true; yield return Shot("../mini-jeux/unity_garde_derriere.png", false); continue; }
+                        if (g.hisBong > bumps && !bong) { bong = true; yield return new WaitForSecondsRealtime(0.15f); yield return Shot("../mini-jeux/unity_garde_bong.png", false); continue; } bumps = g.hisBong;
+                        if (g.who >= 0 && g.who < Salem && g.step > 0 && g.his == 0 && now - again > 1.6f && (!warned || !why))
+                        {
+                            again = now; if (!warned) { yield return Shot("../mini-jeux/unity_garde_mascotte.png", false); if (Screen.DebugLiveView == null || Screen.DebugLiveView.garde.watch[me] != door) continue; }
+                            yield return Click(Screen.DebugGardeTv); yield return new WaitForSecondsRealtime(0.2f); if (warned || Screen.DebugLiveView == null) continue; string said = game.Run.Party[door].Name.ToUpperInvariant() + ", FERME !";
+                            warned = Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == said); Check(warned, "un clic sur la télé : je préviens, « " + said + " »"); continue;
+                        }
+                        if (g.who >= 0 && g.who < Salem && g.step == 2 && !near) { near = true; yield return Shot("../mini-jeux/unity_garde_contre.png", false); continue; }
+                        if (g.ring > 0 && g.mine == 0 && !shut && g.by >= 0)
+                        {
+                            yield return Shot("../mini-jeux/unity_garde_sonne.png", false); if (Screen.DebugLiveView == null) break; yield return Click(Screen.DebugGardeDoor); yield return new WaitForSecondsRealtime(0.25f); if (Screen.DebugLiveView == null) break;
+                            shut = Screen.DebugLiveView.garde.mine > 0; Check(shut, "un clic sur ma porte : elle se ferme"); yield return Shot("../mini-jeux/unity_garde_porte.png", false); continue;
+                        }
+                        if (shut && !jammed && g.mine == 0 && !g.eyes && watch.Clock > 14f && watch.WhoAt(me) < 0)
+                        {
+                            yield return Click(Screen.DebugGardeDoor); yield return new WaitForSecondsRealtime(1.9f); if (Screen.DebugLiveView == null) break; if (Screen.DebugLiveView.garde.mine != 2) { yield return new WaitForSecondsRealtime(1f); continue; }
+                            jammed = true; Check(true, "fermée pour rien, ma porte se coince et remonte cran par cran"); yield return Shot("../mini-jeux/unity_garde_coincee.png", false); continue;
+                        }
+                        yield return null;
+                    }
+                    Check(warned && eyes, "la Garde : prévenu (" + warned + "), fermé (" + shut + "), coincée (" + jammed + "), Salem vu (" + cat + "), des yeux derrière ma porte (" + behind + "), mascottes entrées : " + watch.Inside);
                 }
                 Check(Screen.DebugLiveSent > sent + 10 && (!CombatScreen.DebugLiveCry(id) || Screen.DebugLiveBubbles > cries), "ma main part vers l'hôte (" + (Screen.DebugLiveSent - sent) + " fois)" + (CombatScreen.DebugLiveCry(id) ? " et les bulles s'affichent (" + (Screen.DebugLiveBubbles - cries) + ")" : ""));
                 for (float w = 0f; w < 70f && game.LiveNow != null && !game.LiveNow.Over; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);

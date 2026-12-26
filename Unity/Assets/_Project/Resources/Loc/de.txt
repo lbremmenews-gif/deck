@@ -4417,6 +4417,20 @@ Vocal ouvert	Sprachchat offen
 c'est toi	das bist du
 Ta porte	Deine Tür
 TA PORTE	DEINE TÜR
+{0} GARDE CETTE PORTE	{0} BEWACHT DIESE TÜR
+PRÉVENIR {0}	{0} WARNEN
+FERMER TA PORTE	DEINE TÜR SCHLIESSEN
+ELLE REMONTE…	SIE GEHT HOCH…
+SA PORTE EST COINCÉE	DIE TÜR KLEMMT
+FERME !	ZUMACHEN!
+BONG !	BONG!
+POUR RIEN !	UMSONST!
+À TROIS, C'EST PERDU.	BEI DREI HABT IHR VERLOREN.
+{0} REGARDAIT, ET N'A RIEN DIT.	{0} HAT ZUGESEHEN UND NICHTS GESAGT.
+{0} A PRÉVENU TROP TARD.	{0} HAT ZU SPÄT GEWARNT.
+{0} AVAIT PRÉVENU, {1} N'A PAS FERMÉ.	{0} HATTE GEWARNT, {1} HAT NICHT ZUGEMACHT.
+{0} AVAIT CRIÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} HATTE UMSONST GERUFEN: DIE TÜR KLEMMTE.
+{0} AVAIT FERMÉ POUR RIEN : LA PORTE ÉTAIT COINCÉE.	{0} HATTE UMSONST ZUGEMACHT: DIE TÜR KLEMMTE.
 Ta porte est prise. Attends les autres, sans un mot.	Deine Tür steht fest. Warte, ohne ein Wort.
 Clique une porte. Personne ne voit laquelle.	Klicke auf eine Tür. Niemand sieht, auf welche.
  Le désigné	 Der Bestimmte
@@ -6006,8 +6020,6 @@ Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Schritt {0}  ·  die Nacht bricht
 {0} devient Chef de l'étage.	{0} wird Anführer des Stockwerks.
 Melchisedec rit : {0} se rouvre.	Melchisedec lacht: {0}, öffnet sich wieder.
 L'esprit n'a dit que {0} lettre sur {1}. Il laisse {2} pièces à chacun.	Der Geist sagte nur {0} Buchstaben von {1}. Er lässt jedem {2} Münzen da.
-Six heures. Personne n'est entré cette nuit.	Sechs Uhr. Heute Nacht kam niemand herein.
-Six heures. {0} intrusions cette nuit.	Sechs Uhr. {0} Einbrüche heute Nacht.
  La table, elle, croit voir : carole hotel.	 Der Tisch dagegen glaubt zu sehen: Carole Hotel.
 SE RÉVÉLER	ENTHÜLLUNG
 PV PERDUS	VERLUST
@@ -6266,10 +6278,8 @@ Payer	Zahlen
 Tu as 1 pièce	Du hast 1 Münze
 {0} reçoit {1} pièces.	{0} erhält {1} Münzen.
 Encore {0}.	Noch {0}.
-BATTERIE	BATTERIE
 INVITER	EINLADEN
 PUBLIQUE	ÖFFENTLICH
-MINUIT	MITTERNACHT
 {0} H	{0} UHR
 LECTURE	PLAY
 sorti	raus
@@ -6338,19 +6348,20 @@ Le jeu se lit en sept langues.	Das Spiel gibt es in sieben Sprachen.
 Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	Geschaffte Stockwerke: {0}    ·    Erlösungen: {1}    ·    Irrtümer des Tribunals: {2}
 Clique la carte\nà améliorer.	Klicke die Karte an,\ndie besser werden soll.
 Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	Nur eine, spendiert vom Maulwurf.\nDu siehst das Ergebnis vor dem Bestätigen.
-Six heures. Une intrusion cette nuit.	Sechs Uhr. Ein Einbruch heute Nacht.
+Six heures. Une seule mascotte est entrée, et elle dort sur le canapé.	Sechs Uhr. Nur ein Maskottchen kam herein, und es schläft auf dem Sofa.
+Six heures. Deux mascottes sont entrées, et elles gardent la télécommande.	Sechs Uhr. Zwei Maskottchen kamen herein, und sie behalten die Fernbedienung.
 La Planche Ouija	Das Ouija-Brett
 La Statue	Die Statue
 La Garde de Nuit	Die Nachtwache
 Écrivez le mot de l'esprit, lettre après lettre.	Schreibt das Wort des Geistes, auf Französisch, Buchstabe für Buchstabe.
 Ne quittez jamais les deux statues des yeux.	Lasst die beiden Statuen nie aus den Augen.
-Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.	Drei Maskottchen wollen rein. Jeder hat nur eine Kamera: Sagt, was ihr seht. Eine geschlossene Tür leert die Batterie.
+Ne laissez entrer aucune mascotte : chacun surveille la porte d'un autre.	Lasst kein Maskottchen rein: Jeder überwacht die Tür eines anderen.
 Tire la goutte vers la bonne lettre, avec les autres.	Zieh den Zeiger zum richtigen Buchstaben, zusammen mit den anderen.
 Garde le clic pour ouvrir les yeux, à gauche ou à droite.	Halte die Maustaste gedrückt, um die Augen zu öffnen, links oder rechts.
-Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.	Klick eine Tür an, um sie zu schließen, ein Maskottchen, um es zu blenden. Rechtsklick: rufen, wo es ist.
+Une mascotte sur ta télé ? Clique la télé pour prévenir. Ça sonne ? Clique ta porte pour la fermer.	Ein Maskottchen im Fernseher? Klick ihn an, um zu warnen. Es klingelt? Klick deine Tür an, um sie zu schließen.
 Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche.	Du kennst das ganze Wort. Zieh sanft daneben: Niemand spürt, welcher Finger mogelt.
 Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens.	Sag, dass du hinsiehst, und lass die Augen zu. Niemand sieht deine.
-Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu.	Ruf die falsche Tür, oder ruf zu spät. Man wird glauben, du hast dich verguckt.
+Ne dis rien, ou préviens pour rien : sa porte se coince. Mais on saura toujours qui surveillait.	Sag nichts, oder warne umsonst: Dann klemmt die Tür. Aber alle erfahren, wer zugesehen hat.
 Une carte rare chacun.	Eine seltene Karte für jeden.
 Un coffre de reliques.	Eine Truhe voller Relikte.
 {0} pièces et une fiole chacun.	{0} Münzen und eine Phiole für jeden.
@@ -6387,14 +6398,23 @@ Celle de gauche	Die linke
 Personne ne la regardait.	Niemand sah sie an.
 Sa main est froide.	Ihre Hand ist kalt.
 Personne n'est entré	Niemand kam herein
-Une intrusion	Ein Einbruch
-{0} intrusions	{0} Einbrüche
+Une mascotte	Ein Maskottchen
+Elle dort déjà sur le canapé.	Es schläft schon auf dem Sofa.
+Deux mascottes	Zwei Maskottchen
+Elles se disputent la télécommande.	Sie streiten um die Fernbedienung.
+Trois mascottes	Drei Maskottchen
+Il n'y a plus de place sur le canapé.	Auf dem Sofa ist kein Platz mehr.
+Vous dormez par terre : chacun perd {0} PV.	Ihr schlaft auf dem Boden: Jeder verliert {0} LP.
+Vous dormez par terre.	Ihr schlaft auf dem Boden.
+Devant sa télé	Vorm Fernseher
+Une mascotte est passée sous ses yeux.	Ein Maskottchen lief einfach vorbei.
+{0} mascottes sont passées sous ses yeux.	{0} Maskottchen liefen einfach vorbei.
+Ça sonnait	Es klingelte
+Sa porte est restée ouverte.	Die Tür blieb offen.
+Sa porte est restée ouverte, {0} fois.	Die Tür blieb {0}-mal offen.
 Six heures. Personne n'est entré.	Sechs Uhr. Niemand kam herein.
-C'est la troisième intrusion : la garde s'arrête là.	Das ist der dritte Einbruch: Die Wache endet hier.
-Six heures. {0} cette nuit.	Sechs Uhr. {0} heute Nacht.
+Trois mascottes sur le canapé : la garde s'arrête là.	Drei Maskottchen auf dem Sofa: Die Wache endet hier.
 Les mascottes sont rentrées dormir.	Die Maskottchen sind schlafen gegangen.
-Elles voulaient juste jouer.	Sie wollten nur spielen.
-Il fallait fermer la porte.	Man hätte die Tür schließen sollen.
 La Taupe paie la garde : {0} pièces chacun.	Der Maulwurf bezahlt die Wache: {0} Münzen für jeden.
 La paie	Der Lohn
 La Taupe compte deux fois.	Der Maulwurf zählt zweimal.
@@ -6427,13 +6447,7 @@ JE FERME À GAUCHE !	LINKS MACH ICH ZU!
 JE FERME À DROITE !	RECHTS MACH ICH ZU!
 JE PRENDS LA GAUCHE !	ICH NEHME LINKS!
 JE PRENDS LA DROITE !	ICH NEHME RECHTS!
-LE HALL	DIE LOBBY
-L'ESCALIER	DIE TREPPE
-LA BUANDERIE	DIE WASCHKÜCHE
-LE BAZAR	DER BASAR
-{0} : ELLE EST LÀ !	{0}: ES IST HIER!
-PORTE GAUCHE !	LINKE TÜR!
-PORTE DROITE !	RECHTE TÜR!
+{0}, FERME !	{0}, ZUMACHEN!
 TA SOURIS	DEINE MAUS
 SI VOUS RÉUSSISSEZ	WENN IHR ES SCHAFFT
 Sans micro : clic droit pour crier.	Ohne Mikro: Rechtsklick zum Rufen.
@@ -6451,12 +6465,12 @@ Personne ne regardait à droite.	Niemand sah nach rechts.
 Personne ne regardait à gauche.	Niemand sah nach links.
 Elles n'ont presque pas bougé.	Sie haben sich kaum bewegt.
 Elles étaient tout près.	Sie waren ganz nah.
-TROIS INTRUSIONS	DREI EINBRÜCHE
+PLUS DE PLACE !	KEIN PLATZ MEHR!
 SIX HEURES	SECHS UHR
 Personne n'est entré cette nuit.	Niemand kam heute Nacht herein.
-La garde s'arrête là.	Die Wache endet hier.
-Une mascotte est entrée cette nuit.	Ein Maskottchen kam heute Nacht herein.
-Deux mascottes sont entrées cette nuit.	Zwei Maskottchen kamen heute Nacht herein.
+Une seule mascotte est entrée. Elle dort déjà.	Nur ein Maskottchen kam herein. Es schläft schon.
+Deux mascottes regardent la télé. Elles choisissent le programme.	Zwei Maskottchen sehen fern. Das Programm suchen sie aus.
+Les trois mascottes sont sur le canapé. La garde s'arrête là.	Alle drei Maskottchen sitzen auf dem Sofa. Die Wache endet hier.
 C'est ta lettre : dis-la, ou clique-la.	Das ist dein Buchstabe: Sag ihn oder klick ihn an.
 Un ami connaît cette lettre : écoute-le.	Jemand anders kennt diesen Buchstaben: Hör zu.
 COULOIR\nDE GAUCHE	LINKER\nGANG
@@ -6466,17 +6480,7 @@ Garde le clic enfoncé pour ouvrir les yeux.	Halte die Maustaste gedrückt, um d
 Clic droit : « Je ferme ! »	Rechtsklick: „Ich mach zu!“
 Clic droit : « Je prends la gauche ! »	Rechtsklick: „Ich nehme links!“
 Clic droit : « Je prends la droite ! »	Rechtsklick: „Ich nehme rechts!“
-PLUS DE BATTERIE	BATTERIE LEER
-ELLE EST LÀ !	ES IST HIER!
-FLASH PRÊT	BLITZ BEREIT
-FLASH : {0} S	BLITZ: {0} S
-INTRUSIONS : {0} / {1}	EINBRÜCHE: {0} / {1}
-On gratte à une porte…	Etwas kratzt an einer Tür…
-CHASSÉE !	VERJAGT!
-PAR OÙ ELLES ARRIVENT	WOHER SIE KOMMEN
-VOUS	IHR
 FERMÉE	ZU
-OUVERTE	OFFEN
 Ta pioche	Dein Nachziehstapel
 Rangée par nom, pas dans l'ordre du tirage.	Nach Namen sortiert, nicht in Ziehreihenfolge.
 Il te manque {0}	Dir fehlen {0}

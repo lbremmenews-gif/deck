@@ -170,7 +170,6 @@ d376451daab43663b74a09703cddc8a9	Decors/hall_carole	Unity/Assets/_Project/Resour
 5559e0bd8681f9ffa49290e95fb99a87	Decors/menu_table	Unity/Assets/_Project/Resources/Decors/menu_table.jpg
 2462314e8077effb560eb8d967ccae29	Decors/mini_cassette	Unity/Assets/_Project/Resources/Decors/mini_cassette.jpg
 e2cff12bfb58fb2a6bfdbe6e3b75529c	Decors/mini_cassette_fond_6	Unity/Assets/_Project/Resources/Decors/mini_cassette_fond_6.jpg
-25975afd2423b2d79d1b77047ff73f04	Decors/mini_garde	Unity/Assets/_Project/Resources/Decors/mini_garde.jpg
 0a24771417a9539808f9d7349952ad9c	Decors/mini_ouija	Unity/Assets/_Project/Resources/Decors/mini_ouija.jpg
 c1f445db4ea5a638eeb8bb8b5b6743c1	Decors/mini_pape	Unity/Assets/_Project/Resources/Decors/mini_pape.jpg
 c685879d81bd589d5aad0ee977516dbd	Decors/mini_pape_antenne_0	Unity/Assets/_Project/Resources/Decors/mini_pape_antenne_0.jpg

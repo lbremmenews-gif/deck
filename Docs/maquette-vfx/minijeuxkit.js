@@ -43,7 +43,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('mini_garde_lignes', 900, 556, x => M.lignes(x, K.rnd(7034)));
     for (let k = 0; k < 3; k++) mk('mini_garde_masque_' + k, 420, 560, x => M.mascotte(x, K.rnd(7040 + k), k));
     mk('mini_garde_porte', 320, 700, x => M.porte(x, K.rnd(7044)));
-    mk('mini_garde_bouton_0', 160, 110, x => M.bouton(x, K.rnd(7045), false)); mk('mini_garde_bouton_1', 160, 110, x => M.bouton(x, K.rnd(7045), true));
+    mk('mini_garde_rideau', 900, 600, x => M.rideauFer(x, K.rnd(7046))); mk('mini_garde_bosse', 320, 300, x => M.bosseFer(x, K.rnd(7047))); mk('mini_garde_yeux', 320, 240, x => M.yeuxNoir(x, K.rnd(7048))); mk('mini_garde_regard', 320, 168, x => M.yeuxNoir(x, K.rnd(7048), false));
+    for (let k = 0; k < 2; k++) mk('mini_garde_sonnette_' + k, 150, 150, x => M.sonnette(x, K.rnd(7049), !!k)); mk('mini_garde_canape', 704, 240, x => M.canape(x, K.rnd(7050))); mk('mini_garde_tele', 320, 260, x => M.petiteTele(x, K.rnd(7051)));
     // la bulle de celui qui crie
     mk('mini_bulle', 440, 110, x => M.bulle(x, K.rnd(7050), 440));
     // la Cassette Maudite
