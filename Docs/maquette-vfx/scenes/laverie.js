@@ -64,7 +64,7 @@ window.SCENES.laverie = S => {
     P.vignette(x, 0.24, 940, 580, 780, 1380, '6,16,20');
   });
   // l'enseigne de la vitrine, à l'envers depuis dedans, qui grésille
-  const neon = on => S.piece('neon_' + (on ? 'allume' : 'eteint'), 1470, 70, 400, 120, (x, r) => {
+  const neon = on => S.piece('neon_' + (on ? 'allume' : 'eteint'), 1450, 36, 440, 184, (x, r) => {
     if (on) P.halo(x, 1670, 128, 210, '255,90,140', 0.4, 0.4);
     x.save(); x.translate(1670, 128); x.scale(-1, 1); S.text(x, 'LAVERIE', 0, 0, 52, on ? '#ffd2e4' : '#6a3a52', { spacing: 8 }); x.restore();
     if (on) { x.save(); x.globalAlpha = 0.5; x.translate(1670, 128); x.scale(-1, 1); S.text(x, 'LAVERIE', 0, 0, 52, '#ff5c9a', { spacing: 8 }); x.restore(); }

@@ -12,7 +12,7 @@ window.SCENES.triangle = S => {
     // le petit nuage de gauche passe sous la feuille des PV (bas à y 280, ombre à 292) : descendu, il se voit en entier
     [[1400, 200, 520, 70], [330, 342, 240, 34]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#c9e0d6', 3, { ventre: '40,90,100', ventreA: 0.5 }));
     P.forme(x, r, [[-10, 420], [1930, 420], [1930, 1090], [-10, 1090]], '#9ce0d8', '#28789c', 6);
-    P.brume(x, 340, 500, '236,246,236', 0, 0.85); P.brume(x, 500, 420, '236,246,236', 0, 0.85);
+    P.brume(x, 330, 424, '236,246,236', 0, 0.8); P.brume(x, 424, 520, '236,246,236', 0.8, 0);
     for (let i = 0; i < 26; i++) { const wx = r() * 1900, wy = 470 + r() * 580; K.line(x, r, [[wx, wy], [wx + 40, wy - 4]], 2, '#e4f4f4', 0.5); }
     // sous l'eau : une lueur, et des ombres longues qui tournent en rond
     P.lueur(x, 440, 640, 300, '150,255,220', 0.5, 0.6);
@@ -37,7 +37,7 @@ window.SCENES.triangle = S => {
     P.vignette(x, 0.24, 940, 580, 780, 1380, '4,20,30');
   });
   S.halo(440, 640, 260, { c: 'vert', min: 0.3, T: 4.4, sy: 0.6 });
-  { const brume = k => S.piece('brume_' + k, 0, 360, 880, 160, (x, r) => { const rr = K.rnd(20 + k); x.filter = 'blur(14px)'; for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(240,250,240,0.5)'; x.beginPath(); x.ellipse(80 + rr() * 720, 420 + rr() * 50, 120 + rr() * 80, 18 + rr() * 10, 0, 0, Math.PI * 2); x.fill(); } }, { brut: 1 }); S.calque({ frames: [brume(0)], bx: 70, bobT: 31, alphaMin: 0.5, alphaT: 9 }); S.calque({ frames: [brume(1)], bx: -90, bobT: 43, alphaMin: 0.4, alphaT: 12, phase: 5 }); }
+  { const brume = k => S.piece('brume_' + k, -240, 350, 1120, 176, (x, r) => { const rr = K.rnd(20 + k); x.filter = 'blur(14px)'; for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(240,250,240,0.5)'; x.beginPath(); x.ellipse(80 + rr() * 720, 420 + rr() * 50, 120 + rr() * 80, 18 + rr() * 10, 0, 0, Math.PI * 2); x.fill(); } }, { brut: 1 }); S.calque({ frames: [brume(0)], bx: 70, bobT: 31, alphaMin: 0.5, alphaT: 9 }); S.calque({ frames: [brume(1)], bx: -90, bobT: 43, alphaMin: 0.4, alphaT: 12, phase: 5 }); }
   // la chaussette qui tourne au milieu du triangle
   const sock = S.piece('chaussette', 400, 620, 90, 90, (x, r) => { K.shape(x, r, [[430, 630], [452, 630], [454, 680], [474, 690], [470, 702], [432, 696]], '#e0a0b0', 3); K.line(x, r, [[430, 642], [452, 642]], 3, C.CREAM, 0.3); });
   S.calque({ frames: [sock], rot: 40, rotT: 6, px: 0.5, py: 0.6 });

@@ -76,7 +76,7 @@ window.SCENES.lieu_chats = S => {
   S.calque({ frames: [S.piece('queue_boite', 480, 690, 170, 170, (x, r) => L.queue(x, r, [[500, 836], [548, 846], [588, 820], [596, 776], [574, 742]], 19, NUIT))], rot: 9, rotT: 2.1, px: 0.14, py: 0.86 });
 
   // ---------- des cartes s'envolent de la boîte : sur chacune, un chat
-  [[500, 352, -0.16, C.RED, OR, 3.1], [586, 500, 0.26, C.BLUE, NUIT, 2.6], [654, 632, 0.6, C.GREEN, '#f3ead6', 3.7]].forEach((q, i) => S.calque({ frames: [S.piece('carte_' + i, q[0] - 60, q[1] - 74, 120, 148, (x, r) => at(x, q[0], q[1], q[2], 1, () => {
+  [[500, 352, -0.16, C.RED, OR, 3.1], [586, 500, 0.26, C.BLUE, NUIT, 2.6], [654, 632, 0.6, C.GREEN, '#f3ead6', 3.7]].forEach((q, i) => S.calque({ frames: [S.piece('carte_' + i, q[0] - 68, q[1] - 78, 136, 156, (x, r) => at(x, q[0], q[1], q[2], 1, () => {
     K.shape(x, r, [[-36, -52], [36, -52], [36, 52], [-36, 52]], '#f6edd8', 4.5); K.shape(x, r, [[-28, -44], [28, -44], [28, 18], [-28, 18]], q[3], 3); L.tete(x, r, 0, -8, 0.52, 0, { col: q[4], raies: q[4] === OR ? 1 : 0, clair: q[4] === '#f3ead6' ? '#e7a08c' : undefined }); [28, 38].forEach((y, j) => K.line(x, r, [[-22 + j * 6, y], [22 - j * 6, y]], 3, INK, 0.3)); }))], bob: 11, bobT: q[5], rot: 6, rotT: q[5] * 1.7, phase: i * 0.9 }));
 
   // ---------- à la fenêtre : le chat biblique, six ailes et beaucoup trop d'yeux
@@ -84,7 +84,7 @@ window.SCENES.lieu_chats = S => {
     [-1, 1].forEach(s => [0, 1, 2].forEach(i => K.shape(x, r, [[s * 24, -14 + i * 18], [s * (112 - i * 12), -74 + i * 44], [s * (118 - i * 14), -44 + i * 42], [s * 28, 8 + i * 18]], CREME, 4.5))); if (!z) [-1, 1].forEach(s => [[82, -46], [62, -22], [88, 4], [60, 24], [72, 54]].forEach((q, i) => K.almond(x, r, s * q[0], q[1], 14, 8, [C.RED, C.BLUE, C.YELLOW][i % 3], s * -0.3, 1, 1)));
     L.tete(x, r, 0, 8, 1.05, 0, { col: CREME, clair: '#e7a08c', iris: C.RED, fente: 1, dort: z, coiffe: (c, q) => K.line(c, q, K.ellipsePts(0, -58, 28, 8, 16).concat([[28, -58]]), 6, C.YELLOW, 0.2) }); }); x.restore(); }, [3.6, 0.16], { bob: 8, bobT: 5.2 });
   S.calque({ frames: [S.piece('croisee', 1612, 140, 264, 424, (x, r) => { const m = (L.FEN.x0 + L.FEN.x1) / 2; [[[m, L.FEN.y0], [m, L.FEN.y1]], [[L.FEN.x0, 322], [L.FEN.x1, 322]]].forEach(l => { K.line(x, r, l, 15, INK, 0.3); K.line(x, r, l, 7.5, '#a8703f', 0.3); }); K.shape(x, r, rect(L.FEN.x0, L.FEN.y0, L.FEN.x1, L.FEN.y1), null, 5); })] });
-  S.calque({ frames: [S.piece('fenetre', 1770, 420, 150, 150, (x, r) => { L.deDos(x, r, 1842, 556, 0.92, { col: OR, raies: 1 }); })] });
+  S.calque({ frames: [S.piece('fenetre', 1764, 404, 156, 170, (x, r) => { L.deDos(x, r, 1842, 556, 0.92, { col: OR, raies: 1 }); })] });
 
   // ---------- sur la paillasse : un chat-pain, tout juste sorti du four ; une bagarre
   cligne('pain', [900, 560, 210, 136], (x, r, z) => CAT.pain(x, r, 1004, 690, 0.92, { col: OR, clair: CREME, dort: z, dir: -0.2 }), [2.9, 0.14], { phase: 0.4 });

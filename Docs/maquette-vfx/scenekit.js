@@ -200,6 +200,18 @@
     return mk(c.width, c.height, x => { x.save(); x.scale(PZ, PZ); x.translate(PM, PM); x.globalAlpha = 0.5; x.filter = 'blur(' + 7 * PZ + 'px)'; x.fillStyle = '#07040c'; x.fillRect(5, 8, w - 8, h - 6); x.restore(); x.drawImage(c, 0, 0); });
   }
 
+  // une lueur qui s'éteint en douceur avant le bord de sa pièce, au lieu d'y être coupée net : [haut, droite, bas, gauche], en points
+  function eteindre(x, x0, y0, w, h, doux) {
+    x.save(); x.globalCompositeOperation = 'destination-out';
+    const bord = (ax, ay, bx, by, rx, ry, rw, rh) => { const g = x.createLinearGradient(ax, ay, bx, by); for (let i = 0; i <= 8; i++) { const t = i / 8; g.addColorStop(t, 'rgba(0,0,0,' + (1 - t * t * (3 - 2 * t)) + ')'); } x.fillStyle = g; x.fillRect(rx, ry, rw, rh); };
+    const [ht, dr, bs, ga] = doux;
+    if (ht) bord(x0, y0, x0, y0 + ht, x0, y0, w, ht);
+    if (dr) bord(x0 + w, y0, x0 + w - dr, y0, x0 + w - dr, y0, dr, h);
+    if (bs) bord(x0, y0 + h, x0, y0 + h - bs, x0, y0 + h - bs, w, bs);
+    if (ga) bord(x0, y0, x0 + ga, y0, x0, y0, ga, h);
+    x.restore();
+  }
+
   // ---------- les pièces partagées par tous les lieux : flammes (4 images), halos de lumière
   const HALOS = { feu: '255,186,96', froid: '186,206,255', vert: '150,255,170', rouge: '255,90,70', or: '255,226,150', blanc: '255,250,235', rose: '255,150,200' };
   // les mesures d'un compte rendu (CombatScreen.ReportColumn.cs) : les changer ensemble
@@ -207,7 +219,7 @@
   let _commun = null;
   function commun() {
     if (_commun) return _commun; _commun = {};
-    for (let k = 0; k < 4; k++) _commun['scene_flamme_' + k] = mk(64, 100, x => P.flamme(x, 32, 94, 14, 84, k));
+    for (let k = 0; k < 4; k++) _commun['scene_flamme_' + k] = mk(64, 100, x => P.flamme(x, 32, 94, 14, 78, k));   // la plus haute des quatre monte à 87 : sa pointe reste dans l'image
     Object.keys(HALOS).forEach(n => { _commun['scene_halo_' + n] = mk(256, 256, x => P.halo(x, 128, 128, 128, HALOS[n], 0.6)); });
     _commun.scene_rais = mk(512, 512, x => { const r = K.rnd(5); x.filter = 'blur(5px)'; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + r() * 0.2, w = 0.03 + r() * 0.05, L = 250; const g = x.createRadialGradient(256, 256, 20, 256, 256, L); g.addColorStop(0, 'rgba(255,244,200,' + (0.3 + r() * 0.25) + ')'); g.addColorStop(1, 'rgba(255,244,200,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(256, 256); x.lineTo(256 + Math.cos(a - w) * L, 256 + Math.sin(a - w) * L); x.lineTo(256 + Math.cos(a + w) * L, 256 + Math.sin(a + w) * L); x.closePath(); x.fill(); } });
     _commun.scene_poudre = mk(512, 512, x => P.poussiere(x, K.rnd(9), 20, 20, 492, 492, 60, '255,240,190', { min: 1, max: 3.2 }));
@@ -259,9 +271,10 @@
       // un lieu qui garde sa colonne des PV nue (à appeler avant decor)
       sansFiche: () => { nue = true; },
       // une pièce : dessinée en coordonnées de l'écran, découpée dans le cadre (x0, y0, w, h)
+      // o.doux : [haut, droite, bas, gauche], la largeur sur laquelle une lueur ou une brume s'éteint avant ce bord (coupée net, elle se lit comme un rectangle)
       piece: (name, x0, y0, w, h, fn, o) => {
         const full = 'scene_' + id + '_' + name;
-        const cv = mk(w, h, x => { x.translate(-x0, -y0); fn(x, K.rnd(7000 + name.length * 13 + name.charCodeAt(0))); if (!(o && o.brut)) P.matiere(x, { atop: 1, ox: x0, oy: y0, seed: 11 + id.length, pigment: 0.3, grain: 0.6 }); });
+        const cv = mk(w, h, x => { x.translate(-x0, -y0); fn(x, K.rnd(7000 + name.length * 13 + name.charCodeAt(0))); if (!(o && o.brut)) P.matiere(x, { atop: 1, ox: x0, oy: y0, seed: 11 + id.length, pigment: 0.3, grain: 0.6 }); if (o && o.doux) eteindre(x, x0, y0, w, h, o.doux); });
         pieces[full] = cv.toDataURL('image/png'); canv[full] = cv;
         return { name: full, x0, y0, w, h };
       },

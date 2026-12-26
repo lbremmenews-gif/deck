@@ -68,7 +68,7 @@ window.SCENES.champ = S => {
   const crow = k => S.piece('corbeau_' + k, 420, 400, 90, 100, (x, r) => { K.blob(x, r, 462, 466, 22, 18, C.INK, 0); K.blob(x, r, 470 - (k ? 14 : 0), 444, 12, 11, C.INK, 0); K.shape(x, r, [[478 - (k ? 28 : 0), 442], [496 - (k ? 46 : 0), 446], [478 - (k ? 28 : 0), 450]], C.YELLOW, 2); K.blob(x, r, 472 - (k ? 16 : 0), 441, 2.5, 2.5, C.YELLOW, 0); });
   S.calque({ frames: [crow(0), crow(1), crow(0)], durees: [2.6, 1.2, 0.8], devant: true });
   // le blé de devant, qui ondule : de grands épis sombres à contre-jour
-  const front = k => S.piece('ble_' + k, 0, 830, 880, 250, (x, r) => { const rr = K.rnd(81); for (let i = 0; i < 58; i++) { const sx = 4 + i * 15.2 + rr() * 8, sy = 1084, h = 110 + rr() * 110, lean = (k ? 1 : -1) * (5 + rr() * 9) + (rr() - 0.5) * 16;
+  const front = k => S.piece('ble_' + k, 0, 796, 904, 284, (x, r) => { const rr = K.rnd(81); for (let i = 0; i < 58; i++) { const sx = 4 + i * 15.2 + rr() * 8, sy = 1084, h = 110 + rr() * 110, lean = (k ? 1 : -1) * (5 + rr() * 9) + (rr() - 0.5) * 16;
     K.line(x, r, [[sx, sy], [sx + lean * 0.4, sy - h * 0.6], [sx + lean, sy - h]], 3.4, '#3a2410', 0.3);
     const ex = sx + lean, ey = sy - h, col = i % 3 ? '#e2b955' : '#b9862a'; for (let g = 0; g < 4; g++) { K.blob(x, r, ex - 5 + lean * 0.04 * g, ey - g * 11, 5, 8, col, 2); K.blob(x, r, ex + 5 + lean * 0.04 * g, ey - 5 - g * 11, 5, 8, col, 2); }
     K.line(x, r, [[ex, ey - 44], [ex + lean * 0.3, ey - 62]], 1.4, '#3a2410', 0.3); } });

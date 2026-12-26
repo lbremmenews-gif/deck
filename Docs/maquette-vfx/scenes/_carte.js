@@ -33,7 +33,7 @@ window.CARTE = (() => {
       if (!o.flat) [[150, 210, 3], [330, 290, 7]].forEach(q => { const yy = y0 + q[0]; if (yy > 950) return;
         const sh = x.createLinearGradient(0, yy - 130, 0, yy + 10); sh.addColorStop(0, 'rgba(' + h.ombreN + ',0)'); sh.addColorStop(1, 'rgba(' + h.ombreN + ',0.4)'); x.fillStyle = sh; x.fillRect(x0 - 60, yy - 130, x1 - x0 + 120, 140);
         rang(yy, q[1], seed + q[2], 3, 0.4);
-        const g2 = x.createLinearGradient(0, yy, 0, 1080); g2.addColorStop(0, col); g2.addColorStop(1, P.mix(col, '#' + h.ombreN.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), 0.42)); x.fillStyle = g2; x.fillRect(x0 - 60, yy + 16, x1 - x0 + 120, 1200); });
+        const g2 = x.createLinearGradient(0, yy + 16, 0, 1080); g2.addColorStop(0, col); g2.addColorStop(1, P.mix(col, '#' + h.ombreN.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), 0.42)); x.fillStyle = g2; x.fillRect(x0 - 60, yy + 16, x1 - x0 + 120, 1200); });
     }
   }
   // le ciel du Paradis : un soleil bas derrière le sujet, ses rais, des bancs de nuages de plus en plus près, une colonnade très loin

@@ -42,7 +42,7 @@ window.SCENES.pole = S => {
     P.vignette(x, 0.24, 940, 580, 780, 1380, '2,6,22');
   });
   S.halo(250, 915, 200, { min: 0.5, T: 3, sy: 0.4 });
-  { const puits = S.piece('puits_lueur', -40, 230, 580, 700, (x, r) => P.rayon(x, PUITS, '255,190,90', 0.2, 22, [250, 912, 250, 250]), { brut: 1 }); S.calque({ frames: [puits], alphaMin: 0.35, alphaT: 4 }); }
+  { const puits = S.piece('puits_lueur', -40, 230, 580, 700, (x, r) => P.rayon(x, PUITS, '255,190,90', 0.2, 22, [250, 912, 250, 250]), { brut: 1, doux: [0, 0, 50, 0] }); S.calque({ frames: [puits], alphaMin: 0.35, alphaT: 4 }); }
   // la corde : elle part du piquet et pend dans le trou ; elle se balance
   const rope = S.piece('corde', 230, 740, 230, 240, (x, r) => { K.line(x, r, [[442, 766], [360, 800], [280, 860], [262, 970]], 5, '#c9a75c', 0.25); });
   S.calque({ frames: [rope], rot: 4, rotT: 2.6, px: 0.92, py: 0.1 });

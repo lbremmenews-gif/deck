@@ -44,7 +44,7 @@ window.SCENES.pyramides = S => {
   S.partage('scene_rais', 790 - 420, 250 - 420, 840, 840, { alphaMin: 0.3, alphaT: 5, rot: 8, rotT: 30 });
   { const chaleur = k => S.piece('chaleur_' + k, 0, 640, 880, 90, (x, r) => { const rr = K.rnd(60 + k); x.strokeStyle = 'rgba(255,250,230,0.5)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { const px = rr() * 800, py = 660 + rr() * 50; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px + 20, py - 6, px + 40, py + 6, px + 70, py); x.stroke(); } }, { brut: 1 }); S.calque({ frames: [chaleur(0), chaleur(1)], durees: [0.4, 0.4], alphaMin: 0.3, alphaT: 2 }); }
   // une soucoupe-grue qui flotte au-dessus, son câble pend vers la pointe manquante
-  const crane = S.piece('soucoupe', 300, 290, 300, 120, (x, r) => {
+  const crane = S.piece('soucoupe', 300, 276, 300, 140, (x, r) => {
     K.blob(x, r, 450, 330, 120, 22, '#c9ccd0', 5); K.blob(x, r, 450, 316, 50, 26, '#a9cbe0', 4);
     K.line(x, r, [[450, 350], [450, 400]], 2, C.INK, 0.3); K.blob(x, r, 450, 400, 6, 6, C.INK, 0);
     [380, 420, 480, 520].forEach(px => K.blob(x, r, px, 340, 5, 4, '#ffe48a', 0));

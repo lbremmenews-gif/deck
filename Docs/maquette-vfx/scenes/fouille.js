@@ -39,7 +39,7 @@ window.SCENES.fouille = S => {
   // deux projecteurs fouillent le ciel, au loin
   const proj = k => S.piece('projecteur_' + k, 560 + k * 480, 330, 240, 380, (x, r) => { const bx = 680 + k * 480; const g = x.createLinearGradient(0, 700, 0, 330); g.addColorStop(0, 'rgba(220,230,255,0.42)'); g.addColorStop(1, 'rgba(220,230,255,0)'); x.fillStyle = g; x.filter = 'blur(4px)'; x.beginPath(); x.moveTo(bx - 6, 700); x.lineTo(bx + 6, 700); x.lineTo(bx + 60, 340); x.lineTo(bx - 60, 340); x.closePath(); x.fill(); }, { brut: 1 });
   S.calque({ frames: [proj(0)], rot: 24, rotT: 11, px: 0.5, py: 0.97 }); S.calque({ frames: [proj(1)], rot: -20, rotT: 14, px: 0.5, py: 0.97, phase: 4 });
-  const lamp = col => S.piece('lampe_' + (col === C.RED ? 'rouge' : 'verte'), 220, 230, 80, 60, (x, r) => { K.blob(x, r, 260, 262, 20, 14, col, 3); P.halo(x, 260, 262, 40, col === C.RED ? '255,90,70' : '130,255,150', 0.8); });
+  const lamp = col => S.piece('lampe_' + (col === C.RED ? 'rouge' : 'verte'), 214, 216, 92, 92, (x, r) => { K.blob(x, r, 260, 262, 20, 14, col, 3); P.halo(x, 260, 262, 40, col === C.RED ? '255,90,70' : '130,255,150', 0.8); });
   S.calque({ frames: [lamp(C.GREEN), lamp(C.RED), lamp(C.GREEN), lamp(C.RED), lamp(C.GREEN)], durees: [5.2, 0.25, 0.15, 0.25, 0.8], sons: ['', 'bip', '', 'bip', ''], volume: 0.25 });
   const scan = S.piece('balayage', 140, 340, 240, 640, (x, r) => { x.fillStyle = 'rgba(160,230,160,0.35)'; x.fillRect(142, 340, 236, 10); });
   S.calque({ frames: [scan], bob: 300, bobT: 3, alphaMin: 0.2, alphaT: 1.5 });

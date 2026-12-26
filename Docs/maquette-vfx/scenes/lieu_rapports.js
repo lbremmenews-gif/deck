@@ -323,9 +323,9 @@ window.SCENES = window.SCENES || {};
       const hh = G.heure('gris'); P.ciel(x, 0, 1080, hh.ciel); P.lueur(x, 440, 300, 700, '255,250,230', 0.5);
       // des bancs de brume les uns derrière les autres
       [[1500, 360, 640, 150], [300, 300, 520, 120], [900, 470, 700, 170]].forEach((f, i) => P.cumulus(x, r, f[0], f[1], f[2], f[3], P.mix(hh.loin, '#ffffff', 0.2 + i * 0.15), 2.5, { ventre: hh.ombreN, ventreA: 0.4 }));
-      P.brume(x, 300, 640, '230,232,228', 0, 0.55);
+      P.brume(x, 300, 600, '230,232,228', 0, 0.5); P.brume(x, 600, 800, '230,232,228', 0.5, 0);
       x.save(); x.globalAlpha = 0.55; G.nuage(S, x, 520, 69, { fill: '#f7f3ea', open: true, flat: true }); x.restore();
-      P.brume(x, 520, 860, '240,240,234', 0.2, 0.6);
+      P.brume(x, 420, 860, '240,240,234', 0, 0.6);
       G.nuage(S, x, 860, 71, {});
       G.ville(S, x, 2, 1700, 990);
       G.lumiere(S, x, { cx: 440, cy: 560 });

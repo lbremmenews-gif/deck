@@ -38,7 +38,7 @@ window.SCENES.terre_plate = S => {
     P.vignette(x, 0.24, 940, 580, 780, 1380, '30,14,30');
   });
   [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => S.halo(96 + i * 100, 296, 34, { c: 'or', min: 0.45, T: 1.6 + (i % 3) * 0.5, phase: i * 0.4 }));
-  { const jour = S.piece('jour', 480, 400, 460, 690, (x, r) => { P.rayon(x, JOUR, '255,236,170', 0.22, 18); P.poussiere(x, r, 540, 440, 860, 1040, 40, '255,244,200', { min: 1, max: 3 }); }, { brut: 1 }); S.calque({ frames: [jour], alphaMin: 0.5, alphaT: 5 }); }
+  { const jour = S.piece('jour', 480, 400, 460, 690, (x, r) => { P.rayon(x, JOUR, '255,236,170', 0.22, 18); P.poussiere(x, r, 540, 440, 860, 1040, 40, '255,244,200', { min: 1, max: 3 }); }, { brut: 1, doux: [40, 0, 0, 0] }); S.calque({ frames: [jour], alphaMin: 0.5, alphaT: 5 }); }
   // la carte du monde en forme de pizza : elle tourne
   const pizza = S.piece('pizza', 540, 470, 220, 220, (x, r) => {
     K.blob(x, r, 650, 580, 104, 104, '#e8b25a', 6); K.blob(x, r, 650, 580, 88, 88, '#5fa3b0', 3);

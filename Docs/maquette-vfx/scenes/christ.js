@@ -126,7 +126,7 @@ window.SCENES.christ = S => {
 
   // ---------- ce qui bouge
   // l'auréole au bout de son fil : elle sautille avec lui, et tangue
-  const halo = S.piece('aureole', 490, 236, 140, 54, (x, r) => at(x, () => haloRing(x, r, 0, -122, 22, 6, 4)));
+  const halo = S.piece('aureole', 480, 230, 160, 104, (x, r) => at(x, () => haloRing(x, r, 0, -122, 22, 6, 4)));
   S.calque({ frames: [halo], devant: true, bob: 5, bobT: 0.8, rot: 6, rotT: 1.6, px: 0.5, py: 0.5 });
   // les notes de la flûte, qui montent et s'effacent
   const note = (x, r, nx, ny, k) => { K.blob(x, r, nx, ny, 4.2 * k, 3.2 * k, C.CREAM, 0); K.line(x, r, [[nx + 3.6 * k, ny], [nx + 3.6 * k, ny - 15 * k], [nx + 10 * k, ny - 11 * k]], 2.4, C.CREAM, 1); };
@@ -151,7 +151,7 @@ window.SCENES.christ = S => {
   // la lampe à lave : trois bulles qui montent, la lueur qui respire
   const lava = f => S.piece('lave_' + f, 760, 600, 76, 140, (x, r) => { [[790, 712 - f * 22, 9], [800, 690 - f * 16, 7], [794, 672 + f * 10, 6]].forEach(b => K.blob(x, r, b[0], b[1], b[2], b[2] * 1.3, C.ORANGE, 0)); });
   S.calque({ frames: [lava(0), lava(1), lava(2), lava(1)], durees: [0.8, 0.8, 0.8, 0.8] });
-  const lamp = S.piece('lueur', 680, 540, 240, 240, (x, r) => S.glow(x, 796, 680, 110, 0.35, '232,132,44'));
+  const lamp = S.piece('lueur', 676, 560, 240, 240, (x, r) => S.glow(x, 796, 680, 110, 0.35, '232,132,44'));
   S.calque({ frames: [lamp], alphaMin: 0.3, alphaT: 3.2 });
   // l'encens
   const smoke = f => S.piece('encens_' + f, 820, 540, 80, 140, (x, r) => { const d = f ? 8 : -8; K.line(x, r, [[858, 672], [858 + d, 640], [858 - d, 610], [858 + d, 580], [856, 556]], 3, '#d8d2e6', 1); });

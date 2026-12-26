@@ -35,7 +35,7 @@ window.SCENES.lieu_sacre = S => {
     S.objet({ option: i, piece: stool, tag: [cx, 948, 190, 84], son: 'plume', bob: 0 });
   });
   // la couronne, au-dessus, qui passe d'un tabouret à l'autre
-  const crown = k => S.piece('couronne_' + k, 60 + k * 200, 420, 200, 200, (x, r) => {
+  const crown = k => S.piece('couronne_' + k, 20 + k * 200, 420, 240, 230, (x, r) => {
     const cx = 130 + k * 200, cy = 540;
     S.P.halo(x, cx, cy, 96, '255,226,130', 0.7);
     const cour = [[cx - 48, cy + 26], [cx - 52, cy - 22], [cx - 26, cy], [cx, cy - 34], [cx + 26, cy], [cx + 52, cy - 22], [cx + 48, cy + 26]];

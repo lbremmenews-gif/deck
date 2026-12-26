@@ -33,7 +33,7 @@ window.SCENES.enlevement = S => {
     P.vignette(x, 0.24, 940, 580, 780, 1380, '10,50,40');
   });
   // la vache qui monte dans le rayon, tranquille, et redescend
-  const vache = S.piece('vache', 200, 600, 130, 90, (x, r) => { x.translate(265, 650); x.rotate(-0.25);
+  const vache = S.piece('vache', 185, 585, 165, 130, (x, r) => { x.translate(265, 650); x.rotate(-0.25);
     [[-30, 14], [-14, 16], [16, 16], [30, 14]].forEach(q => K.line(x, r, [[q[0], q[1]], [q[0] + 2, q[1] + 20]], 6, C.INK, 0.3));
     P.forme(x, r, K.ellipsePts(0, 0, 44, 24, 18), '#f6f0e0', '#cfc6b0', 4); K.blob(x, r, -14, -6, 12, 9, C.INK, 0); K.blob(x, r, 18, 6, 10, 7, C.INK, 0);
     P.forme(x, r, K.ellipsePts(50, -12, 17, 14, 14), '#f6f0e0', '#cfc6b0', 3.5); K.blob(x, r, 60, -8, 8, 6, '#f0b4ae', 2.5); K.blob(x, r, 48, -16, 2.5, 2.5, C.INK, 0);

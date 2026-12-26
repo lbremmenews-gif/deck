@@ -17,7 +17,7 @@ window.SCENES.loch = S => {
     P.forme(x, r, [[-10, 566], [1930, 566], [1930, 1090], [-10, 1090]], '#6cbcb8', '#28607c', 0);
     P.lueur(x, 700, 620, 360, '255,250,220', 0.3, 0.2);
     for (let i = 0; i < 46; i++) { const wy = 590 + r() * 440, wx = r() * 900, w = 30 + (wy - 560) * 0.18 + r() * 40; x.save(); x.globalAlpha = 0.5; K.line(x, r, [[wx, wy], [wx + w, wy + 1]], 1.4 + (wy - 560) / 300, r() < 0.5 ? '#dfe8d8' : '#1c3038', 0.6); x.restore(); }
-    P.brume(x, 540, 720, '226,232,210', 0.55, 0);
+    P.brume(x, 500, 566, '226,232,210', 0, 0.55); P.brume(x, 566, 720, '226,232,210', 0.55, 0);   // elle monte un peu sur la rive
     // l'écriteau de la rive
     K.line(x, r, [[150, 470], [150, 600]], 9, C.WOOD2, 0.3);
     S.drop(x, 40, 330, 262, 470, 0.4, 8);
@@ -41,7 +41,7 @@ window.SCENES.loch = S => {
     P.vignette(x, 0.24, 940, 580, 780, 1380, '6,16,22');
   });
   // la brume glisse sur l'eau
-  const brume = k => S.piece('brume_' + k, 0, 520 + k * 90, 900, 150, (x, r) => { x.filter = 'blur(22px)'; const rr = K.rnd(30 + k); for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(232,238,220,' + (0.25 + rr() * 0.2) + ')'; x.beginPath(); x.ellipse(80 + rr() * 740, 590 + k * 90 + rr() * 30, 120 + rr() * 120, 18 + rr() * 14, 0, 0, 7); x.fill(); } x.filter = 'none'; }, { brut: 1 });
+  const brume = k => S.piece('brume_' + k, -120, 520 + k * 90, 1020, 196, (x, r) => { x.filter = 'blur(22px)'; const rr = K.rnd(30 + k); for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(232,238,220,' + (0.25 + rr() * 0.2) + ')'; x.beginPath(); x.ellipse(80 + rr() * 740, 590 + k * 90 + rr() * 30, 120 + rr() * 120, 18 + rr() * 14, 0, 0, 7); x.fill(); } x.filter = 'none'; }, { brut: 1, doux: [0, 240, 0, 0] });   // à droite, elle s'éteint avant la colonne des textes
   S.calque({ frames: [brume(0)], bx: 50, bobT: 17, alphaMin: 0.5, alphaT: 7 });
   S.calque({ frames: [brume(1)], bx: -40, bobT: 13, alphaMin: 0.4, alphaT: 9, phase: 3, devant: true });
   // les deux bosses : les mêmes, à un reflet près

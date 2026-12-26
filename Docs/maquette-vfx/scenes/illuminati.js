@@ -42,7 +42,7 @@ window.SCENES.illuminati = S => {
   });
   S.calque({ frames: [eye(0), eye(1)], durees: [3.2, 0.25], sons: ['', 'paupiere'], volume: 0.3 });
   // le néon RECRUTEMENT
-  const neon = S.piece('neon', 520, 250, 360, 70, (x, r) => { S.box(x, r, 530, 262, 870, 310, '#2c2a33', 3); S.text(x, 'RECRUTEMENT', 700, 287, 30, '#ff5aa8', { spacing: 4 }); S.glow(x, 700, 287, 180, 0.3, '255,90,168'); });
+  const neon = S.piece('neon', 510, 100, 380, 374, (x, r) => { S.box(x, r, 530, 262, 870, 310, '#2c2a33', 3); S.text(x, 'RECRUTEMENT', 700, 287, 30, '#ff5aa8', { spacing: 4 }); S.glow(x, 700, 287, 180, 0.3, '255,90,168'); });
   S.calque({ frames: [neon, '', neon, ''], durees: [2.6, 0.08, 0.12, 0.08], sons: ['neon', '', '', ''], volume: 0.15 });
   // le parchemin et la plume : signer
   const scroll = S.piece('parchemin', 70, 640, 340, 220, (x, r) => {
