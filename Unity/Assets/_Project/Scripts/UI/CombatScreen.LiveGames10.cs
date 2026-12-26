@@ -27,6 +27,7 @@ namespace Deck.UI
         private static readonly string[] CuFront = { "mini_cube_porte_0", "mini_cube_porte_1", "mini_cube_porte_2" }, CuHatch = { "mini_cube_trappe_0", "mini_cube_trappe_1", "mini_cube_trappe_2" }, CuEyes = { "mini_cube_oeil_0", "mini_cube_oeil_1", "mini_cube_oeil_2", "mini_cube_oeil_3" };
         private static readonly string[] CuTrap = { "mini_cube_piege_0", "mini_cube_piege_1", "mini_cube_piege_2" }, CuNoise = { "mini_cube_froid", "mini_cube_presse", "mini_cube_grille" };
         private static readonly Rect CuBox = new Rect(1640, 712, 236, 236);   // la boîte de ma botte
+        private static readonly Vector2 CuCell = new Vector2(952f, 501f);   // la case du jouet où était la salle
 
         /// <summary>La salle. walls roule d'un bloc : les murs, les portes, les numéros. upright reste droit : les yeux, les pièges, les croix, les joueurs, les bottes.</summary>
         private sealed class CuRoom
@@ -176,11 +177,13 @@ namespace Deck.UI
                 {
                     // ---- la fin : la salle n'était qu'une case. Elle rapetisse, et voici le jouet, et celui qui joue avec
                     if (overAt < 0f) { overAt = now; outside.gameObject.SetActive(true); hands.gameObject.SetActive(true); aside.gameObject.SetActive(false); r.upright.gameObject.SetActive(false); foreach (GameObject g in r.plate) g.SetActive(false); CuWalls(r, now, Mathf.Max(0, m.room), m.turn, state, -1); }
-                    float w = now - overAt, u = EtSmooth(w / 0.75f); toy.localScale = Vector3.one * Mathf.Lerp(2.6f, 1f, u); bool win = _lv.level == 2, turned = !win && w > 1.5f && Mathf.FloorToInt((w - 1.5f) / 0.4f) % 2 == 0; CuShow(twist[0], !turned); CuShow(twist[1], turned);
-                    bool still = w < 1.1f; if (r.cam.gameObject.activeSelf != still) r.cam.gameObject.SetActive(still); if (still) { LivePut(r.cam, Mathf.Lerp(CuX, 952f, u), Mathf.Lerp(CuY, 501f, u)); r.cam.localRotation = Quaternion.identity; r.cam.localScale = Vector3.one * Mathf.Exp(Mathf.Lerp(0f, Mathf.Log(132f / CuSide), u)); r.veil.alpha = 1f - Mathf.Clamp01((w - 0.8f) / 0.3f); }
+                    float w = now - overAt, u = EtSmooth(w / 0.75f); Vector2 mid = Vector2.Lerp(new Vector2(CuX, CuY), CuCell, u); float side = Mathf.Exp(Mathf.Lerp(Mathf.Log(CuSide), Mathf.Log(132f), u)), far = side / 132f;
+                    // tout recule d'un seul mouvement, les mains avec le jouet : la salle reste dans sa case du début à la fin
+                    outside.localScale = Vector3.one * far; LivePut(outside, mid.x + (StageW * 0.5f - CuCell.x) * far, mid.y + (StageH * 0.5f - CuCell.y) * far); bool win = _lv.level == 2, turned = !win && w > 1.5f && Mathf.FloorToInt((w - 1.5f) / 0.4f) % 2 == 0; CuShow(twist[0], !turned); CuShow(twist[1], turned);
+                    bool still = w < 1.1f; if (r.cam.gameObject.activeSelf != still) r.cam.gameObject.SetActive(still); if (still) { LivePut(r.cam, mid.x, mid.y); r.cam.localRotation = Quaternion.identity; r.cam.localScale = Vector3.one * (side / CuSide); r.veil.alpha = 1f - Mathf.Clamp01((w - 0.8f) / 0.3f); }
                     for (int s = 0; s < all; s++)
                     {
-                        float z = Mathf.Clamp01((w - 0.95f - 0.17f * s) / 0.45f); if (z <= 0f) { CuPose(last[s], Vector2.zero, 0f, 0f, -1, false); continue; } Vector2 p = win ? Vector2.Lerp(new Vector2(952f, 501f), CuOut[s % 4], z) : CuIn[s % 4];
+                        float z = Mathf.Clamp01((w - 0.95f - 0.17f * s) / 0.45f); if (z <= 0f) { CuPose(last[s], Vector2.zero, 0f, 0f, -1, false); continue; } Vector2 p = win ? Vector2.Lerp(CuCell, CuOut[s % 4], z) : CuIn[s % 4];
                         if (win) p.y -= 190f * Mathf.Sin(z * Mathf.PI) + (z >= 1f ? 9f * Mathf.Abs(Mathf.Sin(now * 5f + s)) : 0f); else if (turned) p.y += 4f * Mathf.Sin(now * 60f + s);
                         CuPose(last[s], p, win ? 0.3f + 0.95f * z : 0.72f * SeBounce(z), win ? 344f * (1f - z) : 0f, win ? -1 : m.forms[seats[s].player], false);
                     }
