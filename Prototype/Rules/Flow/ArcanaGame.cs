@@ -146,6 +146,7 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
                 if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");
             Hush();
+            _noticeRead = new int[N];
             Jingle("jingle_possession");
             EyesStart();
             InitClues();
@@ -267,6 +268,7 @@ namespace Deck.Rules.Flow
 
         private void Notice(string title, IEnumerable<string> lines)
         {
+            KeepUnread();
             _noticeId++;
             _noticeTitle = title;
             _noticeCard = null;
@@ -1804,7 +1806,9 @@ namespace Deck.Rules.Flow
         {
             UpSource from = UpgradeSource();
             FlowPhase before = Phase;
+            int had = _noticeId;
             bool ok = ApplyIntent(it);
+            if (ok) _noticeRead[it.player] = Math.Max(_noticeRead[it.player], had);
             NoteUpgrades(from);   // toute carte améliorée, quelle qu'en soit la cause, se montre (ArcanaGame.Changes.cs)
             if (ok && _mum) Heard(it.player, before);
             return ok;
@@ -2171,18 +2175,9 @@ namespace Deck.Rules.Flow
             v.cats = Run.Cats.On; v.catLife = Run.Cats.On && Run.Cats.Life; v.catCard = me.CatCard;
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
-            v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
-            v.notice.tiles = _noticeTiles.Select(t => t.Copy()).ToList();
-            v.notice.sub = _noticeSub;
+            v.notice = NoticeNow();
+            FillUnread(v, seat);
             FillUpgrades(v, seat);
-            if (_noticeCard != null)
-            {
-                NoticeV c = _noticeCard, n = v.notice;
-                n.votes = new List<int>(c.votes); n.choices = new List<string>(c.choices); n.tally = new List<int>(c.tally);
-                n.focus = c.focus; n.winner = c.winner; n.stamp = c.stamp; n.verdict = c.verdict; n.rest = new List<string>(c.rest);
-                if (c.sub.Length > 0) n.sub = c.sub;
-                n.gifts = c.gifts.Select(g => new GiftV { player = g.player, kind = g.kind, id = g.id, name = g.name, text = g.text }).ToList();
-            }
 
             // la carte du chapitre (toujours envoyée : l'onglet CARTE s'ouvre à tout moment)
             foreach (MapNode n in Nodes)

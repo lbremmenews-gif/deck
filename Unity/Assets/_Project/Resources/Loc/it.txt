@@ -7998,3 +7998,5 @@ Personne ne saura qu'elle vient de toi.	Nessuno saprà che viene da te.
 Tu repars : plus d'enveloppe à ce passage.	Riparti: niente più buste in questa visita.
 Il faut au moins {0} pièces pour une enveloppe.	Servono almeno {0} monete per una busta.
 Tu en as {0}.	Ne hai {0}.
+Trop lent : tu ne votes pas.	Troppo lento: non voti.
+Trop lent : tu ne votes pas. On attend {0}.	Troppo lento: non voti. Si aspetta {0}.

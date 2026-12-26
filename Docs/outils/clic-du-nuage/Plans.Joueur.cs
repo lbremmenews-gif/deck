@@ -158,7 +158,7 @@ public static class UnJoueur
         if (page != _page) { _page = page; _pageDepuis = Heure; _essais = 0; }
         if (page != "") return Heure - _pageDepuis < 2.2f * Rythme ? null : Ferme(page, boutons);
         if (Ecran.DebugLiveId != "") return MiniJeu();
-        if (Heure - _bouge > 75f) { _bloque = true; Echec("plus rien ne bouge depuis " + (Heure - _bouge).ToString("0") + " s (" + _clef + ") ; boutons : " + string.Join(", ", Boutons(null).Select(b => "« " + b.dit + " »"))); return null; }
+        if (Heure - _bouge > 75f * Mathf.Max(1f, Rythme * 0.5f)) { _bloque = true; Echec("plus rien ne bouge depuis " + (Heure - _bouge).ToString("0") + " s (" + _clef + ") ; boutons : " + string.Join(", ", Boutons(null).Select(b => "« " + b.dit + " »"))); return null; }
         if (Combat) { if (Heure - _agi < 1f * Rythme || Juice.Held || Ecran.DebugInkOpenShown || !C.AMoi && !Vue.flow.combat.announcing) return null; }   // sous l'encre de l'ouverture, un joueur ne voit pas encore ses cartes
         else if (Heure - _agi < 2.4f * Rythme) return null;
         // la feuille de Victoire : il tourne la page par la languette « suite », puis il regarde ses trois cartes avant de choisir
@@ -191,7 +191,11 @@ public static class UnJoueur
         }
         if (id.StartsWith("case:"))   // une case de la carte, comme si la table venait d'y entrer : case:nuee, case:bras, case:christ, case:coffre… (les noms de CaseKind, GrandMap.cs)
         {
-            MapCase c = g.Grid.Pos; c.Kind = (CaseKind)Enum.Parse(typeof(CaseKind), id.Substring(5), true); c.Done = false; c.Seen = true;
+            // case:nuee+boule : et le Chef relit la boule juste après, comme sur une case où la table vient de marcher
+            string[] mots = id.Substring(5).Split('+');
+            if (mots.Contains("boule")) typeof(ArcanaGame).GetField("_gBallKey", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(g, -1);
+            string chef = mots.FirstOrDefault(m => m.StartsWith("chef")); if (chef != null) g.Grid.Appoint(int.Parse(chef.Substring(4)));   // case:nuee+boule+chef1 : et le Chef est l'invité
+            MapCase c = g.Grid.Pos; c.Kind = (CaseKind)Enum.Parse(typeof(CaseKind), mots[0], true); c.Done = false; c.Seen = true;
             Regle("EnterCase").Invoke(g, new object[] { c }); return true;
         }
         if (id.StartsWith("consigne:"))   // la feuille d'un mini-jeu seulement, puis celle d'après : consigne:radio, ou consigne:toutes

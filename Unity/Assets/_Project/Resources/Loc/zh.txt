@@ -7993,3 +7993,5 @@ Personne ne saura qu'elle vient de toi.	没人会知道是你送的。
 Tu repars : plus d'enveloppe à ce passage.	你离开了：这次不能再送信封。
 Il faut au moins {0} pièces pour une enveloppe.	装满一个信封至少要{0}枚金币。
 Tu en as {0}.	你有{0}枚。
+Trop lent : tu ne votes pas.	太慢了：你不能投票。
+Trop lent : tu ne votes pas. On attend {0}.	太慢了：你不能投票。等待{0}。

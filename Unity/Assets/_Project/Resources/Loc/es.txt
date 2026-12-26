@@ -8000,3 +8000,5 @@ Personne ne saura qu'elle vient de toi.	Nadie sabrá que viene de ti.
 Tu repars : plus d'enveloppe à ce passage.	Te vas: no más sobres en esta visita.
 Il faut au moins {0} pièces pour une enveloppe.	Hacen falta al menos {0} monedas para un sobre.
 Tu en as {0}.	Tienes {0}.
+Trop lent : tu ne votes pas.	Demasiado lento: no votas.
+Trop lent : tu ne votes pas. On attend {0}.	Demasiado lento: no votas. Esperando a {0}.

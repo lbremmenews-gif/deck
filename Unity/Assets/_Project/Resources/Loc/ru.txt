@@ -8029,3 +8029,5 @@ Personne ne saura qu'elle vient de toi.	Никто не узнает, что о�
 Tu repars : plus d'enveloppe à ce passage.	Ты уходишь: конвертов в этот заход больше нет.
 Il faut au moins {0} pièces pour une enveloppe.	Для конверта нужно не меньше {0} монет.
 Tu en as {0}.	У тебя {0}.
+Trop lent : tu ne votes pas.	Слишком медленно: ты не голосуешь.
+Trop lent : tu ne votes pas. On attend {0}.	Слишком медленно: ты не голосуешь. Ждём: {0}.

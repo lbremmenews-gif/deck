@@ -246,7 +246,7 @@ namespace Deck.UI
             wordBack.color = new Color(0.114f, 0.102f, 0.137f, 1f);
             Place(wordBack.rectTransform, 1846, 1028, 170, 34);
             wordBack.raycastTarget = false;
-            SuiteTab(_noticeLayer, "suite", () => { _noticeSeen[seat] = id0; ClearNotice(); });
+            SuiteTab(_noticeLayer, "suite", () => NoticeRead(seat, id0));
             return true;
         }
     }

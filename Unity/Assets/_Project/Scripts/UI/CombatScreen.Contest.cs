@@ -205,7 +205,7 @@ namespace Deck.UI
             string verdict = n.lines != null && n.lines.Count >= 3 ? n.lines[2] : "";
             if (verdict.Length > 0) ReportVerdict(verdict, 840f);
             DebugNoticeSheet = new Rect(300f, 140f, 1320f, 760f);
-            SuiteTab(_noticeLayer, "suite", () => { _noticeSeen[seat] = id; ClearNotice(); });
+            SuiteTab(_noticeLayer, "suite", () => NoticeRead(seat, id));
             return true;
         }
 

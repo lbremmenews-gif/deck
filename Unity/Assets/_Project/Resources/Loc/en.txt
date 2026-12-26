@@ -11045,3 +11045,5 @@ Ton enveloppe est sous la porte {0}, chez {1} : {2} pièces.	Your envelope is un
 Personne ne saura qu'elle vient de toi.	No one will know it came from you.
 Il faut au moins {0} pièces pour une enveloppe.	It takes at least {0} coins to fill an envelope.
 Tu en as {0}.	You have {0}.
+Trop lent : tu ne votes pas.	Too slow: you don't vote.
+Trop lent : tu ne votes pas. On attend {0}.	Too slow: you don't vote. Waiting for {0}.

@@ -53,7 +53,8 @@ carte par seconde. Une partie entière prend de 5 à 15 minutes, un cœur et 1 G
 - `--coups 10` : les coups des héros et des anges image par image (`c_…`, quinze par seconde), pendant les dix premières secondes où il y en a ;
   `--coupsde corde,main` : ces planches-là seulement (noms de `Resources/Strikes` et `Hits`).
 - Pour voir vite ce qui ne vient que tard ou rarement : `--evenements fez,cene` (ces événements d'abord ; un mini-jeu comme `manon`, la `boite` des chats,
-  `longue_vue`, `sacre` et `peage` aussi, et toute case de la carte : `case:nuee`, `case:bras`, `case:christ`, `case:coffre`… les noms de CaseKind ;
+  `longue_vue`, `sacre` et `peage` aussi, et toute case de la carte : `case:nuee`, `case:bras`, `case:christ`, `case:coffre`… les noms de CaseKind,
+  et `case:nuee+boule` pour que le Chef relise la boule juste après (`+chef1` : le Chef est le siège 1, l’invité en ligne) ;
   les pages à lire : `avis:porte`, `avis:enveloppes`, `avis:coup`, `avis:pacte`, `avis:pain`, `avis:carte`, `avis:gardien`, `avis:nuit` ;
   les feuilles de consigne des mini-jeux, l’une après l’autre, sans y jouer : `consigne:radio` ou `consigne:toutes` ; et `visite`, le Carole
   Hotel pièce par pièce, 400 pièces en poche : hall, bazar, mention, corbeille, Grand Oubli, amélioration, Manchot, Diable, Suite, enveloppes), `--souvenir 1` (un

@@ -1020,6 +1020,7 @@ namespace Deck.Rules.Flow
         public bool voiceChat;            // le vocal de groupe est ouvert pendant cette phase
         public string music = "";         // quelle musique jouer : carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, revelation(_2) (duel du révélé), melchisedech(_2) (combat final), evenement, hotel, tribunal, fin_restes, fin_melchisedech
         public NoticeV notice = new NoticeV();
+        public List<NoticeV> earlier = new List<NoticeV>();    // les avis d'avant celui-là, venus trop vite pour que ce joueur ait pu les lire : l'écran les ouvre d'abord, dans l'ordre
         public List<NoticeV> upgrades = new List<NoticeV>();   // les derniers messages « cartes améliorées » (title, sub, changes) : chacun s'ouvre une fois, après le compte rendu
         public SecretV secret = new SecretV();
         public List<SeatV> seats = new List<SeatV>();

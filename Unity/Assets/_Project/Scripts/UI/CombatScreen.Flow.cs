@@ -769,40 +769,62 @@ namespace Deck.UI
             DebugNoticeSceneId = ""; // l'avis refermé ne laisse pas son lieu aux essais
         }
 
-        /// <summary>Un avis attend encore d'être lu à ce siège.</summary>
+        /// <summary>Le dernier avis attend encore d'être lu à ce siège.</summary>
         private bool NoticeUnread(PlayerView v, F.FlowView f)
             => f.notice != null && f.notice.id > (_noticeSeen.TryGetValue(v.playerId, out int s) ? s : 0) && f.notice.lines != null;
 
-        /// <summary>… et il aura sa page à l'écran.</summary>
-        private bool NoticeWanted(PlayerView v, F.FlowView f)
+        /// <summary>
+        /// L'avis qui a sa page à l'écran maintenant : le plus ancien que ce siège n'a pas lu, ou null. Un second avis venu aussitôt (la Porte déplacée
+        /// par le possédé, la Nuit, l'Atout derrière la Porte) attend derrière le premier au lieu de prendre sa place (FlowView.earlier).
+        /// </summary>
+        private F.NoticeV NoticeNext(PlayerView v, F.FlowView f)
         {
-            if (!NoticeUnread(v, f)) return false;
             // de retour en plein mini-jeu après une coupure : le dernier avis est une vieille nouvelle, et il couvrirait le jeu
-            if (LivePlaying(f)) return false;
+            if (f.notice == null || LivePlaying(f)) return null;
+            // premier avis de ce siège (une partie reprise, un retour après coupure) : ceux d'avant sont de l'histoire ancienne
+            if (f.earlier != null && _noticeSeen.TryGetValue(v.playerId, out int seen))
+                foreach (F.NoticeV n in f.earlier) if (n.id > seen && n.id < f.notice.id && n.lines != null) return n;
+            if (!NoticeUnread(v, f)) return null;
             // Sur la grande carte, un lieu à lire écrit déjà ce texte en grand à droite du plateau (avec son bouton CONTINUER) : pas de second panneau par-dessus.
-            return !((F.FlowPhase)f.phase == F.FlowPhase.MapInfo && f.grid != null && f.grid.on && f.notice.title == f.grid.title);
+            return (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && f.grid != null && f.grid.on && f.notice.title == f.grid.title ? null : f.notice;
+        }
+
+        private bool NoticeWanted(PlayerView v, F.FlowView f) => NoticeNext(v, f) != null;
+
+        /// <summary>Un compte rendu d'avant celui du moment est ouvert, ou va s'ouvrir : le film du moment l'attend (la Porte qui change de place).</summary>
+        private bool EarlierToRead(PlayerView v, F.FlowView f) { F.NoticeV n = NoticeNext(v, f); return n != null && n.id < f.notice.id; }
+
+        /// <summary>La page est lue : elle s'en va, et ce qui attendait derrière elle vient (l'avis suivant, le film de la Porte).</summary>
+        private void NoticeRead(int seat, int id)
+        {
+            if (id >= UpgradeIds) _upgradeSeen[seat] = id - UpgradeIds; else _noticeSeen[seat] = id;
+            ClearNotice();
+            F.FlowView f = Flow;
+            if (_v == null || f == null || _v.playerId != seat || id >= UpgradeIds) return;
+            if (_doorFilmHeld) DoorFilmWatch(_v, f, null);
+            DrawNotice(_v, f);
         }
 
         private void DrawNotice(PlayerView v, F.FlowView f)
         {
             int seat = v.playerId;
-            bool want = NoticeWanted(v, f);
-            if (!want && NoticeUnread(v, f)) _noticeSeen[seat] = f.notice.id;   // il n'aura pas de page : il compte comme lu
-            if (!want)
+            F.NoticeV n = NoticeNext(v, f);
+            if (n == null && NoticeUnread(v, f)) _noticeSeen[seat] = f.notice.id;   // il n'aura pas de page : il compte comme lu
+            if (n == null)
             {
                 // un message « cartes améliorées » reste ouvert jusqu'à son clic (CombatScreen.Changes.cs)
                 if (_noticeShownId >= 0 && !(_noticeShownId >= UpgradeIds && _noticeShownSeat == seat)) ClearNotice();
                 return;
             }
-            if (_noticeShownId == f.notice.id && _noticeShownSeat == seat) return;
+            if (_noticeShownId == n.id && _noticeShownSeat == seat) return;
             if (WaitsForFinale("compte rendu", () => { if (Flow != null) DrawNotice(_v, Flow); })) return;
             if (TrophyShines) { _noticeAfterTrophy = true; return; }   // le trophée d'abord, seul ; il ouvre la page quand il s'efface
             _noticeAfterTrophy = false;
             ClearNotice();
-            _noticeShownId = f.notice.id;
+            _noticeShownId = n.id;
             _noticeShownSeat = seat;
             _noticeFlow = f;
-            DrawNoticeV2(seat, f.notice);
+            DrawNoticeV2(seat, n);
         }
 
         // ------------------------------------------------------------------ hors combat

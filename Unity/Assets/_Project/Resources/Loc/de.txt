@@ -8072,3 +8072,5 @@ Personne ne saura qu'elle vient de toi.	Niemand erfährt, dass er von dir ist.
 Tu repars : plus d'enveloppe à ce passage.	Du ziehst weiter: kein Umschlag mehr bei diesem Besuch.
 Il faut au moins {0} pièces pour une enveloppe.	Es braucht mindestens {0} Münzen für einen Umschlag.
 Tu en as {0}.	Du hast {0}.
+Trop lent : tu ne votes pas.	Zu langsam: Du stimmst nicht ab.
+Trop lent : tu ne votes pas. On attend {0}.	Zu langsam: Du stimmst nicht ab. Warten auf {0}.

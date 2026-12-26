@@ -143,7 +143,7 @@ namespace Deck.UI
             List<string> waiting = f.seats.Where(s => !s.ready && s.player != me).Select(s => MidName(ClueName(f, s.player, me))).ToList();
             string hint = !voted ? (g.conclave ? (g.chief == me ? "Tu es le Chef en place : vote pour un autre, ou blanc." : "Clique la carte de celui que tu veux pour Chef.") : "Clique la carte de celui que tu veux pour Chef.")
                 : waiting.Count == 0 ? "Tout le monde a voté."
-                : (myVote == -1 ? "Tu votes blanc. " : "Ton bulletin est posé. ") + "On attend " + JoinEt(waiting) + ".";
+                : (me == g.outgoing && g.chiefPerFloor ? "Trop lent : tu ne votes pas. " : myVote == -1 ? "Tu votes blanc. " : "Ton bulletin est posé. ") + "On attend " + JoinEt(waiting) + ".";
             DebugElectHint = hint;
             TextMeshProUGUI ht = Txt(_phase, hint, 25, voted ? CountGrey : UiKit.Ink, !voted, TextAlignmentOptions.MidlineLeft);
             if (voted) ht.fontStyle = FontStyles.Italic;

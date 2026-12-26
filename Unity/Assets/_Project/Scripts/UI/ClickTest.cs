@@ -9033,7 +9033,11 @@ namespace Deck.UI
                     "lot YX : un autre joueur lit en bas « le possédé peut encore déplacer la Porte » et voit la petite porte en haut (« " + Screen.DebugGridDoorLine + " », « " + Screen.DebugTopDoor + " »)");
                 SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot(dir + "unity_yeux_03d_carte_vue_par_un_autre.png");
+                Screen.DebugDismissNotice();
                 _c.SelectSeat(poss); yield return BeauCalm(1.0f);
+                // un compte rendu que l'autre joueur n'a pas encore pu lire quand la Porte s'en va (26 décembre : il disparaissait)
+                var tell = typeof(Deck.Rules.Flow.ArcanaGame).GetMethod("Notice", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (tell != null) tell.Invoke(game, new object[] { "Seau", new[] { "Chacun gagne 40 pièces." } });
                 var oldDoor = m.Door; int d0 = m.DoorDistance;
                 Vector2 dAt = Screen.DebugTargetStage("grid:coup" + Deck.Rules.Flow.ArcanaGame.CoupDoor);
                 if (dAt.x > -900f) { yield return Click(dAt); yield return new WaitForSecondsRealtime(0.8f); }
@@ -9060,7 +9064,14 @@ namespace Deck.UI
                     for (float w = 0f; FilmPlayer.Playing && w < 12f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                     Check(!FilmPlayer.Playing, "lot YX : le film de la Porte finit seul");
                 }
-                _c.SelectSeat(other); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                _c.SelectSeat(other); yield return new WaitForSecondsRealtime(1.2f);
+                if (tell != null)
+                {
+                    bool first = Screen.DebugNoticeOpen && View(other).flow.earlier.Any(n => n.title == "Seau");
+                    yield return Click(new Vector2(1835f, 950f)); yield return new WaitForSecondsRealtime(0.6f);
+                    Check(first && !Screen.DebugNoticeOpen, "lot YX : le compte rendu d'avant se lit d'abord, la Porte déplacée vient derrière (page ouverte : " + first + ", refermée d'un clic : " + !Screen.DebugNoticeOpen + " ; en attente : " + string.Join(", ", View(other).flow.earlier.Select(n => n.id + " " + n.title)) + ")");
+                }
+                Settle(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
                 SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot(dir + "unity_yeux_03e_porte_deplacee_avis.png");
                 _c.SelectSeat(poss);
