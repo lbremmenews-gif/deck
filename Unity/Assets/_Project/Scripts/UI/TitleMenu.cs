@@ -616,8 +616,8 @@ namespace Deck.UI
                     Image tag = Img(t, "etiquette_joueur_jaune", "Pris"); Local(tag.rectTransform, 0, 60, 128, 40);
                     tag.color = new Color(0.7f, 0.68f, 0.66f, 1f);
                     TextMeshProUGUI tt = Txt(tag.transform, Caps(taker.label.Replace(" · hôte", "")), 15, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
-                    tt.enableAutoSizing = true; tt.fontSizeMin = 9; tt.fontSizeMax = 15;
-                    Stretch(tt.rectTransform); tt.margin = new Vector4(0, 0, 0, 4);
+                    tt.enableAutoSizing = true; tt.fontSizeMin = 9; tt.fontSizeMax = 15; tt.textWrappingMode = TextWrappingModes.NoWrap;
+                    Stretch(tt.rectTransform); tt.margin = new Vector4(12, 0, 12, 4);   // l'étiquette dessinée est plus étroite que son image : un nom de quatorze lettres en sortait
                 }
                 if (mine)
                 {

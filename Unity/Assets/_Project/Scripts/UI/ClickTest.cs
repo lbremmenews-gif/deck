@@ -4645,6 +4645,13 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(3f); Settle(); yield return null;
                     int leftSeen = Screen.DebugBallLeft;
                     yield return Shot("../grande-carte/unity_boule_decompte_chef.png");
+                    // une page vient cacher la boule au Chef : son décompte attend qu'il l'ait lue, puis repart à quinze (partie en ligne du 26 décembre)
+                    Screen.DebugShowNotice(new Deck.Rules.Flow.NoticeV { id = 999, title = "La nuée", lines = new List<string> { "Une page à lire." } });
+                    yield return new WaitForSecondsRealtime(3f);
+                    int leftUnder = Screen.DebugBallLeft;
+                    Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(2f);
+                    Check(leftUnder == Deck.Rules.Flow.ArcanaGame.BallSeconds && Screen.DebugBallLeft >= 13 && View(me).flow.phase == Lant,
+                        "une page lui cache la boule : le décompte du Chef attend (" + leftUnder + " s sous la page, " + Screen.DebugBallLeft + " s deux secondes après)");
                     _c.SelectSeat(watcher); Settle(); yield return new WaitForSecondsRealtime(0.5f);
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     yield return Shot("../grande-carte/unity_boule_decompte_table.png");
