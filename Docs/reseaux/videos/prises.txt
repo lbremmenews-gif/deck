@@ -17,3 +17,9 @@ e_revele|1920x1080|||Revele
 e_crime|1920x1080|||Jeu --sabotages 1 --propre --rencontre ch1_boss --heros serpent --main boa+,braise+,deluge+ --energie 9 --pv 400,200 --pause 0 --avant 0.05 --pas-carte 6 --souris 1915/5 --joue "z740/560/2.2,@5,autres,@70,pv3=4,z860/560/1.2,anges" --apres 4
 # ---- la Zone 51 (13-cactus)
 zone51|1920x1080||425-550,640-905,980-1145,1230-1452,2570-2705|Live --id zone51 --robot 1 --sec 45
+# ---- 21. la case « Art » (21-case) : le vrai jeu qui explose
+c_heros|1080x960|0:462/560/2.5||Jeu --rencontre ch1_elite --heros rat --propre --souris 1915/5 --main babiole,babiole,trois_gobelets+,final+ --pouvoirs BabioleAoe=1 --energie 9 --pv 900,900 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@20,tous,@45,trois_gobelets+:0,@62,tous,@100,final+:0" --apres 0.8
+c_main|1080x1920|0:1400/545/3.4||Jeu --rencontre ch4_main --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 60 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0,@60,tous" --apres 0.8
+c_roue|1080x1920|0:1430/545/3.4||Jeu --rencontre ch1_elite --heros serpent --propre --souris 1915/5 --main boa+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,boa+:0,@60,tous" --apres 0.8
+c_gabriel|1080x1920|0:1430/545/3.4||Jeu --rencontre ch1_boss --heros rat --propre --souris 1915/5 --main babiole,final+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,final+:0,@60,tous" --apres 0.8
+c_paquets|1080x1920|0:960/545/3.2||Paquets

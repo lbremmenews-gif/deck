@@ -1,0 +1,28 @@
+sabote|s3|0.03|2.01|hibou|1.08|0||0.03 SOMEONE IS|0.60 _SABOTAGING_|1.20 MY GAME!
+quatre|s3|2.17|3.18|hibou|1.08|0||2.17 THERE ARE|2.54 *FOUR OF US.*
+un|s3|3.26|4.13|hibou|1.06|0||3.26 AND ONE OF US…
+traitre|s3|4.26|5.10|hibou|1.0|0||4.26 IS A|4.50 _TRAITOR._
+vie|s3|5.46|8.71|hibou|1.12|0||5.46 LAST NIGHT,|6.02 SOMEBODY GAVE|6.76 THE BOSS|7.08 *300,000*|8.20 *HEALTH!*
+vote|s3|9.22|9.97|hibou|1.06|0||9.22 SO WE VOTED.
+vire1|s3|10.29|11.15|hibou|1.06|0||10.29 AND WE|10.52 KICKED OUT…
+rat|s3|11.28|11.92|hibou|1.0|0||11.28 *THE RAT.*
+pasmoi|s3|12.10|14.47|rat|1.0|0||12.10 IT WASN’T|13.52 _MEEEE!_
+oups1|s3|14.85|15.51|hibou|1.0|2||14.85 …OOPS.
+lendemain|s3|16.20|16.99|hibou|1.08|0||16.20 THE NEXT DAY,
+cartes|s3|17.13|18.13|hibou|1.06|0||17.13 *EVERY CARD…*
+chat|s3|18.22|19.03|hibou|1.0|0||18.22 WAS A|18.54 *CAT.*
+vire2|s3|19.33|20.90|hibou|1.10|0||19.33 SO WE|19.60 KICKED OUT|20.20 *THE TOAD.*
+taper|s3|21.02|22.44|crapaud|1.0|0||21.02 I CAN’T|21.58 EVEN _TYPE!_
+oups2|s3|22.82|23.44|hibou|1.0|2||22.82 …OOPS.
+tete|s3|24.05|26.38|hibou|1.10|0||24.05 THEN EVERYTHING|24.86 HAD|25.20 *MY FACE*|25.88 ON IT!
+which|s3|26.59|26.95|hibou|1.0|0||26.59 WHICH…
+honnete|s3|27.07|27.64|hibou|1.0|0||27.07 HONESTLY?
+mieux|s3|27.84|28.50|hibou|1.0|0||27.84 *MUCH BETTER.*
+bref|s3|28.75|29.30|hibou|1.0|0||28.75 ANYWAY!
+byebye|s3|29.53|30.39|hibou|1.0|0||29.53 BYE BYE,|29.88 *SNAKE!*
+serieux|s3|31.45|33.02|serpent|1.0|0||31.45 SERIOUSSSLY?
+okay|s3|33.41|34.59|hibou|1.0|1||34.10 OKAY.
+seul|s3|35.10|36.15|hibou|1.0|2||35.10 IT’S JUST|35.44 *ME* NOW.
+monjeu|s3|36.53|37.26|hibou|1.0|2||36.53 MY GAME…
+sur|s3|37.49|38.31|hibou|1.0|3||37.49 IS *SAFE.*
+chut|s3|39.29|40.20|hibou|0.94|5||39.29 _DON’T_|39.64 _TELL THEM._

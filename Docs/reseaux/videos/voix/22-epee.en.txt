@@ -1,0 +1,25 @@
+petite|s2|0.13|2.03|crapaud|1.06|0||0.13 MY SWORD|0.88 IS TOO|1.28 *SMALL.*
+normale|s2|2.38|3.82|hibou|1.06|0||2.38 IT’S A|2.66 *NORMAL*|2.94 *SWORD.*
+curedent|s2|4.14|5.66|crapaud|1.06|0||4.14 IT’S A|4.70 _TOOTHPICK._
+fine|s2|6.60|8.05|hibou|1.10|0||6.60 OKAY,|7.24 FINE.
+regle|s2|8.30|8.93|hibou|1.06|0||8.30 *NEW RULE:*
+forge|s2|9.12|10.33|hibou|1.06|0||9.12 EVERY TIME|9.58 HE FORGES IT,
+grandit|s2|10.40|11.22|hibou|1.0|0||10.40 IT *GROWS!*
+mieux|s2|11.42|11.92|hibou|1.0|0||11.42 BETTER?
+gros1|s2|12.14|13.04|crapaud|1.0|0||12.14 BIGGER.
+la|s2|13.40|14.09|hibou|1.0|0||13.40 NOW?
+gros2|s2|14.33|15.24|crapaud|1.0|0||14.33 *BIGGER.*
+assez1|s2|15.53|16.27|hibou|1.0|0||15.53 THAT’S…
+assez2|s2|16.33|17.85|hibou|1.04|0||16.33 THAT’S|16.84 *ENOUGH,* TOAD.
+gros3|s2|18.19|19.43|crapaud|0.80|1||18.19 _BIGGERRR!!_
+okay|s2|19.79|20.55|hibou|1.0|0||19.79 OKAY.
+imbattable|s2|20.73|21.97|hibou|1.0|0||20.73 WE ARE|21.36 *UNBEATABLE!*
+rire|s2|22.03|23.10|hibou|1.0|0||
+souci|s2|23.20|25.71|hibou|1.10|1||23.20 THERE’S JUST|24.06 *ONE TINY*|25.00 *PROBLEM.*
+quatre|s2|26.12|27.59|hibou|1.04|2||26.12 ONE OF THE|26.66 *FOUR PLAYERS…*
+traitre|s2|27.89|28.94|hibou|1.0|2||27.89 IS THE|28.26 _TRAITOR._
+pitie|s2|29.28|32.02|hibou|1.0|4||29.28 PLEASE NOT THE TOAD|30.24 PLEASE NOT THE TOAD|31.06 *PLEASE NOT THE TOAD*
+ohnon|s2|32.55|33.46|hibou|1.0|3||32.55 OH NO.
+cours|s2|33.76|34.40|hibou|1.0|0||33.76 _RUN!!_
+bouclier|s2|34.67|36.24|crapaud|0.96|0|demon|34.67 CAN I HAVE|35.14 A *SHIELD*|35.62 NOW?
+non|s2|36.70|37.66|hibou|1.0|0||36.70 _NO!!_
