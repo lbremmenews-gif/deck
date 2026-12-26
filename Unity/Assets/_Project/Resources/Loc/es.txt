@@ -7358,8 +7358,8 @@ Dehors, quelqu'un vous tient dans sa main.	Fuera, alguien os tiene en la mano.
 On vous a tournés du mauvais côté.	Os han girado hacia el lado equivocado.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Alguien juega con vosotros, y no se le da nada bien.
 Au Coin du Bois	El Rincón del Bosque
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmad a la Maestra: solo la ve quien tiene la cámara. ¡Crac! Está detrás de alguien: grita su nombre, y se da la vuelta. ¿No está en ninguna parte? Es que está detrás de ti.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Mueve el ratón para mantener a la Maestra en tu encuadre. Haz clic en un amigo para lanzarle la cámara; sin cámara, haz clic para darte la vuelta. Clic derecho en un amigo: gritar que está detrás de él.
+Filmez la Maîtresse : seule la caméra la voit.	Filmad a la Maestra: solo la ve la cámara.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	¿Tienes la cámara? Mantén a la Maestra en el encuadre. ¿Gritan tu nombre? Está detrás de ti: ¡haz clic!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Tú la ves siempre. Filma al lado, o grita otro nombre. En el rincón, nadie sospecha de ti.
 DERRIÈRE TOI !	¡DETRÁS DE TI!
 La Maîtresse	La Maestra
@@ -7384,20 +7384,19 @@ PERSONNE	NADIE
 C'est elle qui a eu peur.	La que se ha asustado es ella.
 Juste un champignon. La tête te tourne.	Solo una seta. La cabeza te da vueltas.
 Je ne filmerai plus la Maîtresse.	No volveré a filmar a la Maestra.
-Clique pour écrire plus vite !	¡Haz clic para escribir más rápido!
 TON DOS	TU ESPALDA
 REC	REC
 FIN DE BANDE	FIN DE LA CINTA
 {0} s sur {1}	{0} s de {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	¡La tienes detrás! ¡Lanza la cámara y date la vuelta!
-Elle ne filme plus que ton nez : lance-la à un ami !	Ya solo filma tu nariz: ¡lánzasela a un amigo!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Encuéntrala. Si no está en ninguna parte, ¡está detrás de ti!
-Elle est derrière quelqu'un : clic droit, vite !	Está detrás de alguien: ¡clic derecho, rápido!
+Elle n'est nulle part ? Elle est derrière toi : clique !	¿No está en ninguna parte? Está detrás de ti: ¡haz clic!
+À TOI DE FILMER !	¡TE TOCA FILMAR!
+Suis-la avec ta souris !	¡Síguela con el ratón!
+Crie « {0} » : elle est dans son dos !	Grita «{0}»: ¡está a su espalda!
 Garde-la dans le cadre.	Mantenla en el encuadre.
 Tu as le tournis : tu ne peux plus te retourner.	La cabeza te da vueltas: ya no puedes girarte.
-{0} filme son nez.	{0} se está filmando la nariz.
-{0} l'a dans le cadre. Écoute !	{0} la tiene en el encuadre. ¡Escucha!
-{0} ne la voit pas…	{0} no la ve…
+Attrape ! C'est à toi de filmer.	¡Atrápala! Te toca filmar.
+{0} filme. On crie ton nom ? Clique !	{0} está filmando. ¿Gritan tu nombre? ¡Haz clic!
+La caméra passe au joueur suivant.	La cámara pasa al siguiente jugador.
 C'EST DANS LA BOÎTE	TOMA BUENA
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Se ha visto en la película. Se ha ido ella sola al rincón.
 PLUS DE BANDE	SIN CINTA

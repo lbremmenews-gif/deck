@@ -7382,8 +7382,8 @@ Dehors, quelqu'un vous tient dans sa main.	Снаружи кто-то держи
 On vous a tournés du mauvais côté.	Вас повернули не в ту сторону.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Кто-то играет с вами, и у него плохо получается.
 Au Coin du Bois	В лесном углу
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Снимайте Учительницу: её видит только тот, у кого камера. Хрусть! Она у кого-то за спиной: крикни имя, и он обернётся. Её нигде нет? Значит, она за спиной у тебя.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Двигай мышью, чтобы держать Учительницу в кадре. Нажми на друга, чтобы бросить ему камеру; без камеры нажми, чтобы обернуться. Правая кнопка на друге: крикнуть, что она у него за спиной.
+Filmez la Maîtresse : seule la caméra la voit.	Снимайте Учительницу: её видит только камера.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	Камера у тебя? Держи Учительницу в кадре. Кричат твоё имя? Она у тебя за спиной: жми!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Ты видишь её всегда. Снимай мимо или крикни не то имя. В углу тебя никто не заподозрит.
 DERRIÈRE TOI !	СЗАДИ!
 La Maîtresse	Учительница
@@ -7408,20 +7408,19 @@ PERSONNE	НИКОГО
 C'est elle qui a eu peur.	Испугалась она, а не ты.
 Juste un champignon. La tête te tourne.	Просто гриб. Голова кружится.
 Je ne filmerai plus la Maîtresse.	Я больше не буду снимать.
-Clique pour écrire plus vite !	Нажимай, чтобы писать быстрее!
 TON DOS	ТВОЯ СПИНА
 REC	REC
 FIN DE BANDE	КОНЕЦ ПЛЁНКИ
 {0} s sur {1}	{0} с из {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	Она у тебя за спиной! Бросай камеру и обернись!
-Elle ne filme plus que ton nez : lance-la à un ami !	Камера снимает только твой нос: бросай её другу!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Найди её. Если её нигде нет, она у тебя за спиной!
-Elle est derrière quelqu'un : clic droit, vite !	Она у кого-то за спиной: правая кнопка, быстрее!
+Elle n'est nulle part ? Elle est derrière toi : clique !	Её нигде нет? Она у тебя за спиной: жми!
+À TOI DE FILMER !	ТВОЯ ОЧЕРЕДЬ СНИМАТЬ!
+Suis-la avec ta souris !	Следи за ней мышью!
+Crie « {0} » : elle est dans son dos !	Крикни «{0}»: она сзади!
 Garde-la dans le cadre.	Держи её в кадре.
 Tu as le tournis : tu ne peux plus te retourner.	Голова кружится: обернуться пока нельзя.
-{0} filme son nez.	{0} снимает свой нос.
-{0} l'a dans le cadre. Écoute !	{0} держит её в кадре. Слушай!
-{0} ne la voit pas…	{0} её не видит…
+Attrape ! C'est à toi de filmer.	Лови! Твоя очередь снимать.
+{0} filme. On crie ton nom ? Clique !	Снимает {0}. Кричат твоё имя? Жми!
+La caméra passe au joueur suivant.	Камера переходит к следующему игроку.
 C'EST DANS LA BOÎTE	СТОП, СНЯТО!
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Она увидела себя на плёнке. И сама встала в угол.
 PLUS DE BANDE	ПЛЁНКА КОНЧИЛАСЬ

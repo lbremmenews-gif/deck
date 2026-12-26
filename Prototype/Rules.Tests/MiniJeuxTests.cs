@@ -58,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "garde", "radio", "pape", "chambre", "champ", "etables", "machin", "bois", "chaine", "tricycle", "borgne", "manon" };
+        private static readonly string[] TooLong = { "garde", "radio", "pape", "chambre", "champ", "etables", "machin", "chaine", "tricycle", "borgne", "manon" };
 
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
@@ -1145,7 +1145,8 @@ namespace Deck.Rules.Tests
                     for (int s = 0; s < seats; s++)
                     {
                         BoisV v = g.ViewFor(s).bois; Assert.Equal(s == bad, v.bare); if (s == bad) { Assert.True(v.she); continue; }   // le possédé la voit sans caméra
-                        if (v.she) { filmed++; Assert.Equal(s, g.Holder); Assert.InRange(System.Math.Abs(g.X - v.fx), 0f, LiveBois.FrameW / 2f + 170f); } else Assert.Equal((0f, 0f, 0), (v.sx, v.sy, v.pose));
+                        if (v.she) { filmed++; Assert.Equal(s, g.Holder); } else { Assert.Equal((0f, 0f, 0), (v.sx, v.sy, v.pose)); if (s == g.Holder) Assert.InRange(System.Math.Abs(g.X - LiveBois.PlaceX(seats, s)), 0f, LiveBois.Blind); }   // celui qui filme ne la perd que dans son dos
+                        if (v.behind >= 0) { Assert.Equal((g.Holder, g.Target), (s, v.behind)); Assert.True(Looms(g) && v.behind != s); }
                         bool mine = g.Target == s && Looms(g); if (v.claws > 0f) Assert.True(mine);   // ses doigts : pour celui qu'elle a choisi, pour lui seul
                         if (mine && s == g.Holder) { back++; Assert.False(v.she); Assert.False(v.rolling); }
                     }
@@ -1157,46 +1158,43 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Bois_celui_qui_se_retourne_a_temps_la_fait_fuir_pour_rien_il_a_le_tournis()
         {
+            int holders = 0;
             for (ulong seed = 1; seed <= 12; seed++)
             {
-                LiveBois g = Wood(4, -1, seed); Assert.True(Until(g, () => Looms(g) && g.Target != g.Holder)); int who = g.Target; Assert.Equal(1, g.ViewFor(0).bois.crack - (g.CaughtOf(0) + g.CaughtOf(1) + g.CaughtOf(2) + g.CaughtOf(3)));
-                int wrong = Enumerable.Range(0, 4).First(s => s != who && s != g.Holder && g.PoseOf(s) == LiveBois.Sits); Press(g, wrong, LiveBois.Turn); Assert.False(g.ViewFor(wrong).bois.behind); Assert.True(Looms(g));   // elle n'était pas derrière lui : elle ne bouge pas
-                Press(g, who, LiveBois.Turn); BoisV v = g.ViewFor(who).bois; Assert.True(v.behind); Assert.Equal((1, who), (v.scared, v.scaredBy)); Assert.Equal(LiveBois.Flee, g.She); Assert.Equal(LiveBois.Turned, v.poses[who]);
-                Run(g, LiveBois.TurnTime + 0.1f); Assert.Equal((LiveBois.Sits, LiveBois.Dizzy), (g.PoseOf(who), g.PoseOf(wrong)));
-                Press(g, wrong, LiveBois.Turn); Assert.Equal(LiveBois.Dizzy, g.PoseOf(wrong)); Press(g, g.Holder, LiveBois.Turn);   // la tête lui tourne ; et la caméra dans les pattes, on ne se retourne pas
-                Assert.NotEqual(LiveBois.Turned, g.PoseOf(g.Holder)); Assert.True(Until(g, () => g.PoseOf(wrong) != LiveBois.Dizzy));
+                LiveBois g = Wood(4, -1, seed); Assert.True(Until(g, () => Looms(g) && g.Target != g.Holder && g.Holder >= 0)); int who = g.Target;
+                int wrong = Enumerable.Range(0, 4).First(s => s != who && s != g.Holder && g.PoseOf(s) == LiveBois.Sits); Press(g, wrong, LiveBois.Turn); Assert.False(g.ViewFor(wrong).bois.there); Assert.True(Looms(g));   // elle n'était pas derrière lui : elle ne bouge pas
+                Press(g, who, LiveBois.Turn); BoisV v = g.ViewFor(who).bois; Assert.True(v.there); Assert.Equal((1, who), (v.scared, v.scaredBy)); Assert.Equal(LiveBois.Flee, g.She); Assert.Equal(LiveBois.Turned, v.poses[who]);
+                Run(g, LiveBois.TurnTime + 0.1f); Assert.Equal((LiveBois.Sits, LiveBois.Dizzy), (g.PoseOf(who), g.PoseOf(wrong))); Press(g, wrong, LiveBois.Turn); Assert.Equal(LiveBois.Dizzy, g.PoseOf(wrong));   // la tête lui tourne
+                Assert.True(Until(g, () => g.PoseOf(wrong) != LiveBois.Dizzy));
+                // celui qui filme se retourne aussi, sauf si elle est dans son cadre
+                if (!Until(g, () => g.Rolling)) continue; int cam = g.Holder; Press(g, cam, LiveBois.Turn); Assert.NotEqual(LiveBois.Turned, g.PoseOf(cam));
+                if (Until(g, () => Looms(g) && g.Target == g.Holder && g.PoseOf(g.Holder) == LiveBois.Sits)) { holders++; cam = g.Holder; Press(g, cam, LiveBois.Turn); Assert.Equal(LiveBois.Flee, g.She); }
             }
+            Assert.True(holders > 3, holders + " fois derrière celui qui filme");
         }
 
         [Fact]
-        public void Bois_trop_tard_c_est_le_coin_elle_confisque_trois_secondes_et_copier_plus_vite_le_raccourcit()
+        public void Bois_trop_tard_c_est_le_coin_quelques_secondes_et_elle_confisque_un_bout_du_film()
         {
-            int[] bots = { 0, 1, 2, 3 }; float[] times = new float[2];
-            foreach (int hurry in new[] { 0, 1 })
-            {
-                LiveBois g = Wood(4, -1, 9); Assert.True(Until(g, () => g.Film > 6f && !Looms(g), bots)); int before = g.ViewFor(0).bois.punished; float film = g.Film;
-                Assert.True(Until(g, () => { bool now = g.ViewFor(0).bois.punished > before; if (!now) film = g.Film; return now; })); BoisV v = g.ViewFor(0).bois; int who = v.victim;
-                Assert.InRange(film - g.Film, LiveBois.Fine - 0.05f, LiveBois.Fine); Assert.Equal(LiveBois.Corner, v.poses[who]); Assert.InRange(v.lefts[who], 0.98f, 1f); Assert.True(v.caught[who] > 0); Assert.NotEqual(who, g.Holder);
-                Press(g, who, LiveBois.Shout + (who + 1) % 4); Assert.DoesNotContain(g.ViewFor(0).bois.calls, c => c.seat == who);   // le nez au mur, on ne crie plus rien
-                float from = g.T; while (g.PoseOf(who) == LiveBois.Corner && !g.Over) { Press(g, who, hurry == 1 ? LiveBois.Turn : -1); Run(g, 0.15f); } times[hurry] = g.T - from;
-            }
-            Assert.InRange(times[0], LiveBois.CornerTime - 0.4f, LiveBois.CornerTime + 0.4f); Assert.True(times[1] < times[0] * 0.55f, "en copiant : " + times[1]);
+            int[] bots = { 0, 1, 2, 3 }; LiveBois g = Wood(4, -1, 9); Assert.True(Until(g, () => g.Film > 8f && !Looms(g), bots)); int before = g.ViewFor(0).bois.punished; float film = g.Film;
+            Assert.True(Until(g, () => { bool now = g.ViewFor(0).bois.punished > before; if (!now) film = g.Film; return now; })); BoisV v = g.ViewFor(0).bois; int who = v.victim;
+            Assert.InRange(film - g.Film, LiveBois.Fine - 0.05f, LiveBois.Fine); Assert.Equal(LiveBois.Corner, v.poses[who]); Assert.InRange(v.lefts[who], 0.98f, 1f); Assert.True(v.caught[who] > 0); Assert.NotEqual(who, g.Holder);
+            Press(g, who, LiveBois.Shout + (who + 1) % 4); Assert.DoesNotContain(g.ViewFor(0).bois.calls, c => c.seat == who);   // le nez au mur, on ne crie plus rien
+            float from = g.T; Press(g, who, LiveBois.Turn); while (g.PoseOf(who) == LiveBois.Corner && !g.Over) { Assert.NotEqual(who, g.Holder); g.Step(1f / 30f); } Assert.InRange(g.T - from, LiveBois.CornerTime - 0.2f, LiveBois.CornerTime + 0.2f);
         }
 
-        [Fact]
-        public void Bois_la_camera_se_lance_et_se_lasse_au_bout_de_neuf_secondes()
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Bois_la_camera_passe_toute_seule_au_suivant_et_chacun_filme(int seats)
         {
-            int tried = 0;
-            for (ulong seed = 1; seed <= 30 && tried < 6; seed++)
+            for (ulong seed = 1; seed <= 8; seed++)
             {
-                LiveBois g = Wood(4, -1, seed); int first = g.Holder; Run(g, LiveBois.Paws + 0.1f); if (g.Holder != first) continue; tried++;
-                Assert.True(g.ViewFor(first).bois.selfie); Assert.False(g.Rolling); float film = g.Film; Run(g, 0.5f); Assert.Equal(film, g.Film); if (g.Holder != first) continue;   // elle ne filme plus que son nez
-                int to = Enumerable.Range(1, 3).Select(k => (first + k) % 4).First(s => g.PoseOf(s) == LiveBois.Sits); Press(g, first, LiveBois.Throw + to); BoisV v = g.ViewFor(to).bois;
-                Assert.Equal((-1, first, to), (v.holder, v.from, v.to)); Assert.InRange(v.fly, 0.01f, 0.2f); Press(g, first, LiveBois.Throw + first); Run(g, LiveBois.FlyTime); if (g.PoseOf(to) == LiveBois.Corner) continue;
-                Assert.Equal(to, g.Holder); Assert.False(g.Selfie); if (Until(g, () => g.Holder != to)) Assert.True(true); else Assert.True(g.Over);
+                LiveBois g = Wood(seats, -1, seed); int first = g.Holder; Assert.True(Until(g, () => g.Holder < 0)); BoisV v = g.ViewFor(0).bois; Assert.Equal(-1, v.holder); Assert.Equal(first, v.from); Assert.False(g.Rolling);
+                int to = v.to; Assert.True(Until(g, () => g.Holder >= 0)); if (g.PoseOf(to) == LiveBois.Corner) continue; Assert.Equal(to, g.Holder); Assert.Equal(1f, g.ViewFor(0).bois.fly);   // prise au vol, puis au coin : au suivant
+                for (int k = 1; (first + k) % seats != to; k++) Assert.Equal(LiveBois.Corner, g.PoseOf((first + k) % seats));   // celui qui est au coin passe son tour
+                g = Wood(seats, -1, seed); var held = new HashSet<int>(); while (!g.Over) { g.Step(1f / 30f, Enumerable.Range(0, seats).ToArray()); if (g.Holder >= 0) held.Add(g.Holder); } Assert.Equal(seats, held.Count);
             }
-            Assert.True(tried >= 6);
-            LiveBois lazy = Wood(4, -1, 4); var held = new HashSet<int>(); while (!lazy.Over) { lazy.Step(1f / 30f); held.Add(lazy.Holder); } Assert.True(held.Count(s => s >= 0) >= 3);   // personne ne la lance jamais : elle finit par leur échapper, et passe quand même
         }
 
         [Fact]

@@ -8522,8 +8522,8 @@ Dehors, quelqu'un vous tient dans sa main.	Outside, someone is holding you in th
 On vous a tournés du mauvais côté.	Someone turned you the wrong way.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Someone is playing with you, and they're not very good at it.
 Au Coin du Bois	The Corner of the Woods
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Film the Teacher: only the one holding the camera can see her. Crack! She's behind someone: shout their name, and they turn around. She's nowhere? Then she's behind you.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Move the mouse to keep the Teacher in your frame. Click a friend to throw them the camera; without it, click to turn around. Right-click a friend: shout that she's behind them.
+Filmez la Maîtresse : seule la caméra la voit.	Film the Teacher: only the camera can see her.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	Got the camera? Keep the Teacher in the frame. Is someone shouting your name? She's behind you: click!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	You can always see her. Film right next to her, or shout the wrong name. In the corner, nobody suspects you.
 DERRIÈRE TOI !	BEHIND YOU!
 La Maîtresse	The Teacher
@@ -8547,20 +8547,19 @@ BOUH !	BOO!
 C'est elle qui a eu peur.	She's the one who got scared.
 Juste un champignon. La tête te tourne.	Just a mushroom. Your head is spinning.
 Je ne filmerai plus la Maîtresse.	I will not film the Teacher.
-Clique pour écrire plus vite !	Click to write faster!
 TON DOS	YOUR BACK
 REC	REC
 FIN DE BANDE	END OF TAPE
 {0} s sur {1}	{0} s of {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	She's right behind you! Throw the camera and turn around!
-Elle ne filme plus que ton nez : lance-la à un ami !	It only films your nose now: throw it to a friend!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Find her. If she's nowhere, she's behind you!
-Elle est derrière quelqu'un : clic droit, vite !	She's behind someone: right-click, quick!
+Elle n'est nulle part ? Elle est derrière toi : clique !	She's nowhere? She's behind you: click!
+À TOI DE FILMER !	YOUR TURN TO FILM!
+Suis-la avec ta souris !	Follow her with your mouse!
+Crie « {0} » : elle est dans son dos !	Shout "{0}": she's right behind them!
 Garde-la dans le cadre.	Keep her in the frame.
 Tu as le tournis : tu ne peux plus te retourner.	You're dizzy: you can't turn around for now.
-{0} filme son nez.	{0} is filming their own nose.
-{0} l'a dans le cadre. Écoute !	{0} has her in the frame. Listen!
-{0} ne la voit pas…	{0} can't see her…
+Attrape ! C'est à toi de filmer.	Catch! It's your turn to film.
+{0} filme. On crie ton nom ? Clique !	{0} is filming. Is someone shouting your name? Click!
+La caméra passe au joueur suivant.	The camera goes to the next player.
 C'EST DANS LA BOÎTE	IT'S IN THE CAN
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	She saw herself in the film. She went to the corner all by herself.
 PLUS DE BANDE	OUT OF TAPE

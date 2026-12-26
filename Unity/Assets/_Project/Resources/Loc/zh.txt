@@ -7350,8 +7350,8 @@ Dehors, quelqu'un vous tient dans sa main.	外面，不知是谁把你们拿在�
 On vous a tournés du mauvais côté.	你们被转错了方向。
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	不知是谁在拿你们玩，而且玩得很差。
 Au Coin du Bois	林中面壁
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	拍下女老师：只有拿着摄像机的人看得见她。咔嚓！她在某人背后：喊他的名字，他就会转身。哪里都没有她？那她就在你背后。
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	移动鼠标，让女老师留在画面里。点击一位朋友，把摄像机扔给他；手里没有摄像机时，点击就转身。右键点击一位朋友：喊她在他背后。
+Filmez la Maîtresse : seule la caméra la voit.	拍下女老师：只有摄像机看得见她。
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	摄像机在你手里？让女老师留在画面里。有人喊你的名字？她就在你背后：快点击！
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	你一直看得见她。故意拍偏，或者喊错名字。站在角落里，没人会怀疑你。
 DERRIÈRE TOI !	在你背后！
 La Maîtresse	女老师
@@ -7376,20 +7376,19 @@ PERSONNE	没有人
 C'est elle qui a eu peur.	被吓到的是她。
 Juste un champignon. La tête te tourne.	只是一朵蘑菇。你头晕了。
 Je ne filmerai plus la Maîtresse.	我再也不拍女老师了。
-Clique pour écrire plus vite !	连续点击，写得更快！
 TON DOS	你的背后
 REC	REC
 FIN DE BANDE	磁带到头了
 {0} s sur {1}	{0}秒，共{1}秒
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	她就在你背后！把摄像机扔出去，赶快转身！
-Elle ne filme plus que ton nez : lance-la à un ami !	它只拍得到你的鼻子了：快扔给一位朋友！
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	找到她。要是哪里都没有，她就在你背后！
-Elle est derrière quelqu'un : clic droit, vite !	她在某人背后：快点右键！
+Elle n'est nulle part ? Elle est derrière toi : clique !	哪里都没有她？她就在你背后：快点击！
+À TOI DE FILMER !	轮到你拍了！
+Suis-la avec ta souris !	用鼠标跟着她！
+Crie « {0} » : elle est dans son dos !	快喊“{0}”：她就在那人背后！
 Garde-la dans le cadre.	让她留在画面里。
 Tu as le tournis : tu ne peux plus te retourner.	你头晕了：暂时不能转身。
-{0} filme son nez.	{0}在拍自己的鼻子。
-{0} l'a dans le cadre. Écoute !	{0}拍到她了。仔细听！
-{0} ne la voit pas…	{0}看不见她……
+Attrape ! C'est à toi de filmer.	接住！轮到你拍了。
+{0} filme. On crie ton nom ? Clique !	{0}在拍。有人喊你的名字？快点击！
+La caméra passe au joueur suivant.	摄像机传给下一位玩家。
 C'EST DANS LA BOÎTE	拍到她了
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	她在影片里看见了自己。她自己走去面壁了。
 PLUS DE BANDE	没有磁带了

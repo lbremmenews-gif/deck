@@ -7356,8 +7356,8 @@ Dehors, quelqu'un vous tient dans sa main.	Fuori, qualcuno vi tiene in mano.
 On vous a tournés du mauvais côté.	Vi hanno girati dalla parte sbagliata.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Qualcuno gioca con voi, e non è per niente bravo.
 Au Coin du Bois	L'Angolo del Bosco
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmate la Maestra: la vede solo chi tiene la videocamera. Crac! È dietro a qualcuno: grida il suo nome, e lui si volta. Non è da nessuna parte? Allora è dietro di te.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Muovi il mouse per tenere la Maestra nell'inquadratura. Clicca un amico per lanciargli la videocamera; senza, clicca per voltarti. Clic destro su un amico: gridare che lei è dietro di lui.
+Filmez la Maîtresse : seule la caméra la voit.	Filmate la Maestra: la vede solo la videocamera.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	Hai la videocamera? Tieni la Maestra nell'inquadratura. Gridano il tuo nome? È dietro di te: clicca!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Tu la vedi sempre. Filma di fianco, o grida il nome sbagliato. Nell'angolo nessuno sospetta di te.
 DERRIÈRE TOI !	DIETRO DI TE!
 La Maîtresse	La Maestra
@@ -7382,20 +7382,19 @@ PERSONNE	NESSUNO
 C'est elle qui a eu peur.	È lei che si è spaventata.
 Juste un champignon. La tête te tourne.	Solo un fungo. Ti gira la testa.
 Je ne filmerai plus la Maîtresse.	Non filmerò più la Maestra.
-Clique pour écrire plus vite !	Clicca per scrivere più in fretta!
 TON DOS	LA TUA SCHIENA
 REC	REC
 FIN DE BANDE	FINE NASTRO
 {0} s sur {1}	{0} s su {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	È dietro di te! Lancia la videocamera e voltati!
-Elle ne filme plus que ton nez : lance-la à un ami !	Ormai filma solo il tuo naso: lanciala a un amico!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Trovala. Se non è da nessuna parte, è dietro di te!
-Elle est derrière quelqu'un : clic droit, vite !	È dietro a qualcuno: clic destro, presto!
+Elle n'est nulle part ? Elle est derrière toi : clique !	Non è da nessuna parte? È dietro di te: clicca!
+À TOI DE FILMER !	TOCCA A TE FILMARE!
+Suis-la avec ta souris !	Seguila con il mouse!
+Crie « {0} » : elle est dans son dos !	Grida «{0}»: è alle sue spalle!
 Garde-la dans le cadre.	Tienila nell'inquadratura.
 Tu as le tournis : tu ne peux plus te retourner.	Ti gira la testa: non puoi più voltarti.
-{0} filme son nez.	{0} si sta filmando il naso.
-{0} l'a dans le cadre. Écoute !	{0} ce l'ha nell'inquadratura. Ascolta!
-{0} ne la voit pas…	{0} non la vede…
+Attrape ! C'est à toi de filmer.	Prendi! Tocca a te filmare.
+{0} filme. On crie ton nom ? Clique !	{0} sta filmando. Gridano il tuo nome? Clicca!
+La caméra passe au joueur suivant.	La videocamera passa al giocatore successivo.
 C'EST DANS LA BOÎTE	BUONA LA PRIMA
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Si è vista nel filmato. È andata nell'angolo da sola.
 PLUS DE BANDE	NASTRO FINITO

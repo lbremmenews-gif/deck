@@ -7423,8 +7423,8 @@ Dehors, quelqu'un vous tient dans sa main.	Draußen hält euch jemand in der Han
 On vous a tournés du mauvais côté.	Jemand hat euch in die falsche Richtung gedreht.
 Quelqu'un s'amuse avec vous, et il n'est pas doué.	Jemand spielt mit euch, und besonders gut kann er es nicht.
 Au Coin du Bois	Ab in die Waldecke
-Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.	Filmt die Lehrerin: Nur wer die Kamera hält, sieht sie. Knacks! Sie steht hinter jemandem: Ruf den Namen, dann dreht er sich um. Sie ist nirgends? Dann steht sie hinter dir.
-Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.	Bewege die Maus, um die Lehrerin im Bild zu halten. Klicke einen Freund an, um ihm die Kamera zuzuwerfen; ohne Kamera klicke, um dich umzudrehen. Rechtsklick auf einen Freund: rufen, dass sie hinter ihm steht.
+Filmez la Maîtresse : seule la caméra la voit.	Filmt die Lehrerin: Nur die Kamera sieht sie.
+Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !	Hast du die Kamera? Halte die Lehrerin im Bild. Ruft jemand deinen Namen? Sie steht hinter dir: Klick!
 Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne.	Du siehst sie immer. Film daneben, oder ruf den falschen Namen. In der Ecke verdächtigt dich niemand.
 DERRIÈRE TOI !	HINTER DIR!
 La Maîtresse	Die Lehrerin
@@ -7449,20 +7449,19 @@ PERSONNE	NIEMAND
 C'est elle qui a eu peur.	Erschrocken ist nur sie.
 Juste un champignon. La tête te tourne.	Nur ein Pilz. Dir wird schwindelig.
 Je ne filmerai plus la Maîtresse.	Ich filme die Lehrerin nie wieder.
-Clique pour écrire plus vite !	Klicke, um schneller zu schreiben!
 TON DOS	DEIN RÜCKEN
 REC	REC
 FIN DE BANDE	BANDENDE
 {0} s sur {1}	{0} s von {1}
-Elle est dans ton dos ! Lance la caméra, et retourne-toi !	Sie steht hinter dir! Wirf die Kamera weg und dreh dich um!
-Elle ne filme plus que ton nez : lance-la à un ami !	Sie filmt nur noch deine Nase: Wirf sie einem Freund zu!
-Trouve-la. Si elle n'est nulle part, elle est derrière toi !	Finde sie. Ist sie nirgends, steht sie hinter dir!
-Elle est derrière quelqu'un : clic droit, vite !	Sie steht hinter jemandem: Rechtsklick, schnell!
+Elle n'est nulle part ? Elle est derrière toi : clique !	Sie ist nirgends? Sie steht hinter dir: Klick!
+À TOI DE FILMER !	DU FILMST JETZT!
+Suis-la avec ta souris !	Folge ihr mit der Maus!
+Crie « {0} » : elle est dans son dos !	Ruf „{0}“: Sie steht dahinter!
 Garde-la dans le cadre.	Halte sie im Bild.
 Tu as le tournis : tu ne peux plus te retourner.	Dir ist schwindelig: Du kannst dich nicht umdrehen.
-{0} filme son nez.	{0} filmt die eigene Nase.
-{0} l'a dans le cadre. Écoute !	{0} hat sie im Bild. Hör zu!
-{0} ne la voit pas…	{0} sieht sie nicht…
+Attrape ! C'est à toi de filmer.	Fang! Jetzt filmst du.
+{0} filme. On crie ton nom ? Clique !	{0} filmt. Ruft jemand deinen Namen? Klick!
+La caméra passe au joueur suivant.	Die Kamera geht an den nächsten Spieler.
 C'EST DANS LA BOÎTE	ALLES IM KASTEN
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Sie hat sich im Film gesehen. Sie ging ganz von selbst in die Ecke.
 PLUS DE BANDE	BAND ZU ENDE

@@ -374,8 +374,6 @@ S['mini_bois_rembobine'] = pose(1.15, [(0.0, env(filtre(np.tanh(2 * _rem) + 0.6 
 # on crie « derrière toi ! » : deux cordes graves pincées, et une troisième qui reste en l'air
 _pz = lambda f, d, tau: env(np.tanh(1.3 * sum(a * np.sin(2 * np.pi * f * k * t(d)) * np.exp(-t(d) / (tau / (0.6 + 0.4 * k))) for k, a in ((1, 0.9), (2, 0.8), (3, 0.55), (4, 0.35), (5, 0.2)))), 0.002, 0.05)
 S['mini_bois_derriere'] = pose(1.0, [(0.0, _pz(146.8, 0.3, 0.12), 0.8), (0.14, _pz(146.8, 0.3, 0.12), 0.8), (0.28, _pz(207.7, 0.7, 0.32), 0.95), (0.28, _pz(415.3, 0.7, 0.22), 0.4)])
-# la caméra se retourne vers ton nez : un petit moteur, deux bips contents
-S['mini_bois_selfie'] = pose(0.85, [(0.0, env(glisse(260, 540, 0.32, (1, 0.7, 0.5, 0.35)) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 46 * t(0.32)))), 0.02, 0.05), 0.3), (0.33, _cran(84, 0.7, 1.4), 0.5), (0.44, env(ton(1568, 0.09, None, (1, 0.15)), 0.004, 0.03), 0.5), (0.58, env(ton(2093, 0.13, None, (1, 0.15)), 0.004, 0.05), 0.5)])
 # la bande tourne, la bande s'arrête : un bip, un déclic
 S['mini_bois_rec'] = pose(0.2, [(0.0, _cran(85, 0.5, 1.6), 0.4), (0.02, env(ton(1318, 0.1, None, (1, 0.12)), 0.004, 0.04), 0.5)])
 S['mini_bois_stop'] = pose(0.2, [(0.0, _cran(86, 0.6, 1.2), 0.6), (0.03, env(ton(880, 0.08, None, (1, 0.12)), 0.004, 0.04), 0.35)])

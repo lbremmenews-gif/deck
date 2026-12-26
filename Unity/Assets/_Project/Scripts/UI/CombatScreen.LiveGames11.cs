@@ -9,10 +9,10 @@ using F = Deck.Rules.Flow;
 namespace Deck.UI
 {
     /// <summary>
-    /// Les mini-jeux du lot 11 : Au Coin du Bois. La table est autour du feu, dans ses sacs de couchage, avec une seule caméra. Celui qui la tient a un viseur vert
-    /// qui suit sa souris, et la Maîtresse n'existe que dedans : le même bois est dessiné deux fois, en couleurs pour tout le monde, en vert pour lui. Un clic lance
-    /// la caméra à l'ami le plus proche de la souris ; sans caméra, un clic, et l'on se retourne ; clic droit : « derrière toi ! ».
-    /// Les mesures sont celles de Docs/maquette-vfx/minijeux11.js (les images) et minijeuxfilm11.js (l'aperçu en film).
+    /// Les mini-jeux du lot 11 : Au Coin du Bois. La table est autour du feu, dans ses sacs de couchage, avec une seule caméra, qui passe d'elle-même au suivant.
+    /// Celui qui la tient a un viseur vert qui suit sa souris, et la Maîtresse n'existe que dedans : le même bois est dessiné deux fois, en couleurs pour tout le
+    /// monde, en vert pour lui ; une flèche dit de quel côté elle est partie. Un clic, et l'on se retourne ; clic droit : « derrière toi ! ».
+    /// Les mesures sont celles de Docs/maquette-vfx/minijeux11.js (les images).
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -101,20 +101,22 @@ namespace Deck.UI
             if (snow == null) return; float k = Mathf.Floor(now * 18f); snow.uvRect = new Rect(Mathf.Repeat(k * 0.381f, 1f) * (1f - w), Mathf.Repeat(k * 0.273f, 1f) * (1f - h), w, h);
         }
 
-        /// <summary>À la consigne, six secondes de partie : elle guette, se glisse derrière un joueur, « derrière toi ! », il se retourne, elle s'enfuit.</summary>
+        /// <summary>À la consigne : ma souris garde la Maîtresse dans le cadre, elle s'arrête derrière un ami, « derrière toi ! », il se retourne et elle s'enfuit. La caméra passe au suivant ; on me crie dessus, je clique, et je me retourne.</summary>
         private void BoTeaser(RectTransform world, F.FlowView f)
         {
-            List<string> heroes = f.seats.OrderBy(s => s.player).Select(s => Deck.Authority.ArcanaAuthority.ToArcana(s.classId)).Take(3).ToList(); while (heroes.Count < 3) heroes.Add("hibou"); float[] trees = { 30f, 405f, 775f, 1140f }, places = { 220f, 590f, 960f };
-            BoWood day = BoMake(world, trees, heroes, -1, 0, false); CuShow(day.fire, false); Image cam = ToyPiece(day.front, "mini_bois_camera_0", 0, 0, 190, 150); if (cam != null) { LivePut(cam, places[2] - 104f, BoY + 62f); LiveTurn(cam, 28f); cam.transform.localScale = new Vector3(-0.62f, 0.62f, 1f); }
+            List<string> heroes = f.seats.OrderBy(s => _v != null && s.player == _v.playerId ? 9 : s.player).Select(s => Deck.Authority.ArcanaAuthority.ToArcana(s.classId)).ToList(); string mine = heroes[heroes.Count - 1]; heroes = heroes.Take(Mathf.Min(2, heroes.Count - 1)).ToList(); while (heroes.Count < 2) heroes.Add("hibou"); heroes.Add(mine);   // deux amis, et moi à droite
+            float[] trees = { 30f, 405f, 775f, 1140f }, places = { 220f, 590f, 960f }; BoWood day = BoMake(world, trees, heroes, 2, 0, false); CuShow(day.fire, false); Image cam = ToyPiece(day.front, "mini_bois_camera_0", 0, 0, 190, 150), tap = LbTap(world);
             RectTransform finder = CuPoint("Viseur", world), glass = LiveMask(finder, "Verre", -BoFrameW * 0.5f, -BoFrameH * 0.5f, BoFrameW, BoFrameH); BoWood green = BoMake(glass, trees, heroes, 2, 1, true); CuShow(green.fire, false); ToyPiece(finder, "mini_bois_cadre", -320, -250, 640, 500);
-            RectTransform cry = BoShout(world, UiKit.Cream, out Image head); SeSwap(head, "lien_rond_" + heroes[2]); LivePut(cry, places[1], BoY + 130f);
+            RectTransform cry = BoShout(world, UiKit.Cream, out Image head); Action<char> mouse = LbMouse(world, 960f, 896f);
             _mapAnim.Add((now, st) =>
             {
-                if (world == null) return; float t = Mathf.Repeat(now, 6f), fx, x, y = F.LiveBois.WalkY; int pose = t < 0.9f ? F.LiveBois.Walk : t < 1.5f ? F.LiveBois.Peek : t < 2f ? F.LiveBois.Come : t < 3.2f ? F.LiveBois.Loom : F.LiveBois.Flee;
-                x = t < 0.9f ? Mathf.Lerp(-120f, 400f, t / 0.9f) : t < 1.5f ? 400f : t < 2f ? Mathf.Lerp(400f, places[1], (t - 1.5f) / 0.5f) : t < 3.2f ? places[1] : Mathf.Lerp(places[1], 1500f, t - 3.2f); if (pose == F.LiveBois.Come) y = Mathf.Lerp(F.LiveBois.WalkY, F.LiveBois.LoomY, (t - 1.5f) / 0.5f); else if (pose == F.LiveBois.Loom) y = F.LiveBois.LoomY;
-                fx = Mathf.Clamp(x, 280f, 840f); bool on = t < 4.3f; if (finder.gameObject.activeSelf != on) finder.gameObject.SetActive(on); LivePut(finder, fx, 446f); LivePut(green.root, BoFrameW * 0.5f - fx, BoFrameH * 0.5f - 446f); BoWalk(green, now, on, x, y, pose, 1, (t - 2f) / 1.4f, t < 3.6f);
-                for (int s = 0; s < 3; s++) { bool turned = s == 1 && t > 3.1f && t < 4.9f; float since = s != 1 ? 9f : t < 3.1f ? 9f : t < 4.9f ? t - 3.1f : t - 4.9f; BoSit(day.bag[s], now, s, places[s], BoY, turned ? 1 : 0, since); BoSit(green.bag[s], now, s, places[s], BoY, turned ? 1 : 0, since, 9f, 1f, 1); }
-                bool shout = t > 2.35f && t < 3.6f; if (cry.gameObject.activeSelf != shout) cry.gameObject.SetActive(shout); cry.localScale = Vector3.one * SeBounce((t - 2.35f) / 0.2f);
+                if (world == null) return; float t = Mathf.Repeat(now - _liveAt, 8.8f), fx, x, y = F.LiveBois.WalkY; int pose = t < 0.9f ? F.LiveBois.Walk : t < 1.6f ? F.LiveBois.Peek : t < 2.1f ? F.LiveBois.Come : t < 3.5f ? F.LiveBois.Loom : F.LiveBois.Flee; bool mineNow = t > 6.6f, films = t < 4.6f;
+                x = t < 0.9f ? Mathf.Lerp(-120f, 400f, t / 0.9f) : t < 1.6f ? 400f : t < 2.1f ? Mathf.Lerp(400f, places[1], (t - 1.6f) / 0.5f) : t < 3.5f ? places[1] : mineNow ? Mathf.Lerp(places[2], -300f, (t - 7.2f) / 1.3f) : Mathf.Lerp(places[1], 1500f, t - 3.6f); if (pose == F.LiveBois.Come) y = Mathf.Lerp(F.LiveBois.WalkY, F.LiveBois.LoomY, (t - 1.6f) / 0.5f); else if (pose == F.LiveBois.Loom || mineNow && t < 7.2f) y = F.LiveBois.LoomY;
+                fx = Mathf.Clamp(x, 280f, 840f); if (finder.gameObject.activeSelf != films) finder.gameObject.SetActive(films); LivePut(finder, fx, 446f); LivePut(green.root, BoFrameW * 0.5f - fx, BoFrameH * 0.5f - 446f); BoWalk(green, now, films, x, y, pose, 1, (t - 2.1f) / 1.4f, t < 3.9f); BoWalk(day, now, mineNow && t < 8.5f, x, y, F.LiveBois.Flee, -1, 0f, t < 7.2f);
+                for (int s = 0; s < 3; s++) { float a = s == 1 ? 3.4f : s == 2 ? 6.55f : 99f, b = a + 1.7f; bool turned = t > a && t < b; float since = t < a ? 9f : t < b ? t - a : t - b; BoSit(day.bag[s], now, s, places[s], BoY, turned ? 1 : 0, since); BoSit(green.bag[s], now, s, places[s], BoY, turned ? 1 : 0, since, 9f, 1f, 1); }
+                if (cam != null) { float u = Mathf.Clamp01((t - 4.8f) / 0.7f), h = Mathf.Sin(u * Mathf.PI), d = u < 0.5f ? -1f : 1f; LivePut(cam, Mathf.Lerp(places[2] - 104f, places[0] + 104f, u), BoY + 62f - 250f * h); LiveTurn(cam, u > 0f && u < 1f ? -516f * u : -28f * d); cam.transform.localScale = new Vector3((0.62f + 0.15f * h) * (u > 0f && u < 1f ? 1f : d), 0.62f + 0.15f * h, 1f); }
+                bool his = t > 2.6f && t < 3.9f, me = t > 5.8f && t < 7f; if (cry.gameObject.activeSelf != (his || me)) cry.gameObject.SetActive(his || me); if (his || me) { SeSwap(head, "lien_rond_" + heroes[me ? 0 : 2]); LivePut(cry, me ? 930f : places[1], me ? BoY - 134f : BoY + 130f); cry.localScale = Vector3.one * SeBounce((t - (me ? 5.8f : 2.6f)) / 0.2f); }
+                LbTapAt(tap, places[2], BoY + 40f, t - 6.5f); mouse(films ? 'M' : t > 6.5f && t < 6.8f ? 'G' : 'N');
             });
         }
 
@@ -135,23 +137,22 @@ namespace Deck.UI
             RectTransform finder = CuPoint("Viseur", stage), glass = LiveMask(finder, "Verre", -BoFrameW * 0.5f, -BoFrameH * 0.5f, BoFrameW, BoFrameH); BoWood green = BoMake(glass, trees, hero, mine, 1, true); const float Back = 2f * F.LiveBois.Blind;
             RectTransform blind = CuPoint("Dos", green.root, px[mine] - F.LiveBois.Blind); RawImage hiss = LiveDecor(blind, "mini_cassette_neige", Back, StageH, UiKit.Muted); FairBox(blind, 0, 0, Back, StageH, new Color(0.06f, 0.23f, 0.13f, 0.45f), "Voile");
             LiveOutlined(LiveFit(FairTxt(blind, "?", 10, 330, Back - 20, 240, 210, BoGlow), 60f, true)); LiveOutlined(LiveFit(FairTxt(blind, "TON DOS", 10, 556, Back - 20, 62, 40, BoGlow), 14f, true));
-            Image sweep = FairBox(glass, 0, 0, BoFrameW, 56, new Color(0.91f, 1f, 0.87f, 0.1f), "Balayage"); ToyPiece(finder, "mini_bois_cadre", -320, -250, 640, 500); RectTransform rec = CuPoint("Bande", finder, -206f, -160f); Image dot = ToyPiece(rec, "consigne_rond", -12, -12, 24, 24); LiveOutlined(LiveFit(FairTxt(rec, "REC", 18, -24, 150, 48, 32, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft), 12f, true)); finder.gameObject.SetActive(false);
+            Image sweep = FairBox(glass, 0, 0, BoFrameW, 56, new Color(0.91f, 1f, 0.87f, 0.1f), "Balayage"); ToyPiece(finder, "mini_bois_cadre", -320, -250, 640, 500); RectTransform rec = CuPoint("Bande", finder, -206f, -160f); Image dot = ToyPiece(rec, "consigne_rond", -12, -12, 24, 24); LiveOutlined(LiveFit(FairTxt(rec, "REC", 18, -24, 150, 48, 32, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft), 12f, true)); finder.gameObject.SetActive(false); Image side = ToyPiece(stage, "mini_passager_fleche", 0, 0, 117, 126); if (side != null) side.color = BoGold; CuShow(side, false);   // de quel côté elle est partie
 
-            // ---- par-dessus la scène : on m'a crié dessus, « crac ! », mon nez en gros plan, ce que je vois quand je me retourne, l'écorce, ses doigts
+            // ---- par-dessus la scène : on m'a crié dessus, « crac ! », ce que je vois quand je me retourne, l'écorce, ses doigts
             RectTransform cry = BoShout(stage, UiKit.Hex(0xffd45e), out Image crier); cry.gameObject.SetActive(false); CanvasGroup cryVeil = cry.gameObject.AddComponent<CanvasGroup>(); cryVeil.blocksRaycasts = false;
             RectTransform crack = CuPoint("Crac", stage); CanvasGroup crackVeil = crack.gameObject.AddComponent<CanvasGroup>(); crackVeil.blocksRaycasts = false; ToyPiece(crack, "mini_bois_crac", -300, -121, 600, 242); LiveFit(FairTxt(crack, "CRAC !", -140, -62, 280, 122, 72, LiveRed), 24f, true); LiveTurn(crack, -2.9f); crack.gameObject.SetActive(false);
-            RectTransform nose = CuPoint("Nez", stage, 960f, 500f); RawImage snout = LiveDecor(nose, "mini_bois_nez_" + hero[mine], BoFrameW, BoFrameH, UiKit.Muted); LivePut(snout, 0f, 0f); Image follows = ToyPiece(nose, "mini_bois_dos", -BoFrameW * 0.5f, -BoFrameH * 0.5f, BoFrameW, BoFrameH); ToyPiece(nose, "mini_bois_cadre", -320, -250, 640, 500); nose.gameObject.SetActive(false);
             RectTransform behind = CuPoint("Derriere", stage); LiveDecor(behind, "mini_bois_derriere", StageW, StageH, LiveNight); Image found = ToyPiece(behind, BoLady[0][3], 640, 190, 640, 820), fungus = ToyPiece(behind, "mini_bois_champignon", 840, 489, 240, 262);
             RectTransform ribbon = CuPoint("Ruban", behind, 960f, 838f); Image cloth = ToyPiece(ribbon, "ruban_titre", -430, -84, 860, 168); TextMeshProUGUI shout = LiveFit(FairTxt(ribbon, "", -330, -70, 660, 136, 84, UiKit.Ink), 30f, true); Image slip = FairBox(behind, 630, 918, 660, 52, UiKit.Cream, "Phrase"); UiKit.InkOutline(slip.gameObject, 5f); TextMeshProUGUI told = LiveFit(FairTxt(slip.transform, "", 10, 0, 640, 52, 29, UiKit.Ink), 13f, true); behind.gameObject.SetActive(false);
             RectTransform bark = CuPoint("Au coin", stage); LiveDecor(bark, "mini_bois_ecorce", StageW, StageH, LiveNight); Image board = FairBox(bark, 330, 416, 1260, 384, BoBoard, "Tableau"); UiKit.InkOutline(board.gameObject, 12f); string line = Deck.Rules.Loc.T(BoLine); var chalk = new TextMeshProUGUI[3];
             for (int i = 0; i < 3; i++) { LiveFit(FairTxt(board.transform, BoLine, 70, 24 + 114 * i, 1130, 108, 78, new Color(1f, 1f, 1f, 0.13f), true, TextAlignmentOptions.MidlineLeft), 30f, true); chalk[i] = LiveFit(FairTxt(board.transform, BoLine, 70, 24 + 114 * i, 1130, 108, 78, UiKit.Hex(0xfbf6e4), true, TextAlignmentOptions.MidlineLeft), 30f, true); chalk[i].maxVisibleCharacters = 0; }
-            Image cap = ToyPiece(bark, "mini_bois_bonnet", 791, 175, 337, 262); Image faster = FairBox(bark, 660, 846, 600, 60, BoGold, "Astuce"); UiKit.InkOutline(faster.gameObject, 6f); LiveFit(FairTxt(faster.transform, "Clique pour écrire plus vite !", 10, 0, 580, 60, 33, UiKit.Ink), 14f, true); bark.gameObject.SetActive(false);
+            Image cap = ToyPiece(bark, "mini_bois_bonnet", 791, 175, 337, 262); bark.gameObject.SetActive(false);
             Image[] claw = { ToyPiece(stage, "mini_bois_doigts", 0, 0, 430, 760), ToyPiece(stage, "mini_bois_doigts", 0, 0, 430, 760) }; if (claw[1] != null) claw[1].transform.localScale = new Vector3(-1f, 1f, 1f); foreach (Image c in claw) CuShow(c, false);
 
-            // ---- autour : la cassette, le temps, un conseil. Tout tient au-dessus du viseur
+            // ---- autour : la cassette, le temps, et ce qu'il faut faire maintenant
             RectTransform aside = UiKit.Rect("Autour", top); PlaceTL(aside, 0, 0, StageW, StageH); ToyPiece(aside, "mini_bois_compteur", 710, 72, 500, 104); Image[] reel = { ToyPiece(aside, "mini_bois_bobine", 744, 98, 52, 52), ToyPiece(aside, "mini_bois_bobine", 1124, 98, 52, 52) };
             FairBox(aside, 817, 131, 286, 15, UiKit.Hex(0x1c1e33), "Bande"); Image tape = FairBox(aside, 817, 131, 286, 15, UiKit.Ochre, "Pellicule"); tape.rectTransform.pivot = new Vector2(0f, 0.5f); LivePut(tape, 817f, 138.5f); Image light = ToyPiece(aside, "consigne_rond", 814, 92, 24, 24); TextMeshProUGUI count = LiveFit(FairTxt(aside, "", 842, 84, 262, 42, 31, UiKit.Cream), 14f, true);
-            LiveTimer(top, 150, 150); Image hint = FairBox(aside, 1262, 82, 600, 84, UiKit.Cream, "Conseil"); UiKit.InkOutline(hint.gameObject, 5f); TextMeshProUGUI said = LiveFit(FairTxt(hint.transform, "", 20, 1, 560, 82, 28, UiKit.Ink), 15f); hint.gameObject.SetActive(false);
+            LiveTimer(top, 150, 150); Image hint = FairBox(aside, 40, 866, 700, 88, UiKit.Cream, "Conseil"); UiKit.InkOutline(hint.gameObject, 6f); TextMeshProUGUI said = LiveFit(FairTxt(hint.transform, "", 16, 3, 668, 82, 38, UiKit.Ink), 18f); hint.gameObject.SetActive(false);
 
             // ---- la fin : la caméra est tombée par terre et filme encore ; au milieu du bois, deux murs font un coin
             RectTransform end = CuPoint("Fin", stage, 960f, 370f), set = CuPoint("Plateau", end, -960f, -540f); LiveDecor(set, "mini_bois_fin", StageW, StageH, UiKit.Muted); Image star = ToyPiece(set, BoLady[0][5], 0, 0, 640, 820); BoBag[] last = Enumerable.Range(0, all).Select(s => BoMakeBag(set, hero[s], s == mine, 0)).ToArray();
@@ -159,66 +160,63 @@ namespace Deck.UI
             foreach (int sx in new[] { 1, -1 }) foreach (int sy in new[] { 1, -1 }) { float cx = sx > 0 ? 70f : 1850f, cy = sy > 0 ? 100f : 940f; foreach (float w in new[] { 17f, 8f }) { Color c = w > 10f ? UiKit.Ink : UiKit.Cream; FairBox(after, Mathf.Min(cx, cx + 90f * sx) - w * 0.5f, cy - w * 0.5f, 90f + w, w, c, "Repère"); FairBox(after, cx - w * 0.5f, Mathf.Min(cy, cy + 90f * sy) - w * 0.5f, w, 90f + w, c, "Repère"); } }
             Image red = ToyPiece(after, "consigne_rond", 110, 140, 36, 36); TextMeshProUGUI mark = LiveOutlined(LiveFit(FairTxt(after, "REC", 160, 122, 520, 74, 50, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft), 20f, true)); end.gameObject.SetActive(false); after.gameObject.SetActive(false);
 
-            int holder = -9, scratched = -1, wrote = -1, seen = 0; int[] poses = new int[all]; float[] posed = Enumerable.Repeat(-9f, all).ToArray(), hatted = Enumerable.Repeat(-9f, all).ToArray(); var heard = new Dictionary<int, float>(); bool selfie = false, rolled = false, saw = false, first = true;
-            float fx = 960f, fy = 430f, held = -9f, spin = 0f, bend = 0f, crackAt = -9f, crackX = 960f, turnAt = -9f, noseAt = -9f, scaredAt = -9f, barkAt = -9f, freeAt = -9f, overAt = -1f;
+            int holder = -9, scratched = -1, wrote = -1, seen = 0; int[] poses = new int[all]; float[] posed = Enumerable.Repeat(-9f, all).ToArray(), hatted = Enumerable.Repeat(-9f, all).ToArray(); var heard = new Dictionary<int, float>(); bool rolled = false, saw = false, first = true;
+            float fx = 960f, fy = 430f, held = -9f, spin = 0f, bend = 0f, crackAt = -9f, crackX = 960f, turnAt = -9f, lostAt = 9e9f, hintAt = -9f, scaredAt = -9f, barkAt = -9f, freeAt = -9f, overAt = -1f;
             Color hot = UiKit.Hex(0xff4a30), dark = UiKit.Hex(0x7a2a26), cold = UiKit.Hex(0x6b7090);
-            void Hint(string text, Color paper) { bool on = text != null; if (hint.gameObject.activeSelf != on) hint.gameObject.SetActive(on); if (!on) return; LiveText(said, text); hint.color = paper; }
+            void Hint(float now, string text, Color paper) { bool on = text != null; if (hint.gameObject.activeSelf != on) hint.gameObject.SetActive(on); if (!on) return; if (hint.color != paper) { hint.color = paper; hintAt = now; } LiveText(said, text); hint.transform.localScale = Vector3.one * (0.85f + 0.15f * SeBounce((now - hintAt) / 0.25f)); }
             _mapAnim.Add((now, st) =>
             {
                 if (_lv == null || world == null) return; F.BoisV m = _lv.bois, o = _lvOld != null ? _lvOld.bois : m; if (m.poses.Count < all || m.lefts.Count < all) return; float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime); bool blink = Mathf.FloorToInt(now * 2.4f) % 2 == 0;
-                if (_lv.over) { if (overAt < 0f) { overAt = now; aside.gameObject.SetActive(false); foreach (RectTransform r in new[] { cry, crack, nose, behind, bark, blind }) r.gameObject.SetActive(false); foreach (Image c in claw) CuShow(c, false); CuShow(glow, false); CuShow(cam, false); finder.gameObject.SetActive(false); green.root.SetParent(stage, false); end.SetAsLastSibling(); after.SetAsLastSibling(); } Ending(now, now - overAt); return; }
+                if (_lv.over) { if (overAt < 0f) { overAt = now; aside.gameObject.SetActive(false); CuShow(side, false); foreach (RectTransform r in new[] { cry, crack, behind, bark, blind }) r.gameObject.SetActive(false); foreach (Image c in claw) CuShow(c, false); CuShow(glow, false); CuShow(cam, false); finder.gameObject.SetActive(false); green.root.SetParent(stage, false); end.SetAsLastSibling(); after.SetAsLastSibling(); } Ending(now, now - overAt); return; }
 
                 // ---- ce que l'hôte annonce : un « crac », la caméra qui change de mains, quelqu'un qui se retourne, une punition, un cri
                 if (LiveNew(0, m.crack)) { crackAt = now; crackX = m.holder != mine ? 960f : fx < 960f ? 1500f : 420f; Sfx.Play("mini_bois_crac", 0.95f); LiveShake(9f); }   // jamais devant mon viseur
-                if (m.holder != holder) { if (!first) Sfx.Play(m.holder < 0 ? "mini_bois_lance" : "mini_bois_attrape", 0.8f); if (m.holder >= 0) held = now; if (m.holder == mine) { fx = m.fx; fy = m.fy; } holder = m.holder; }
+                if (m.holder != holder) { if (!first) Sfx.Play(m.holder < 0 ? "mini_bois_lance" : "mini_bois_attrape", 0.8f); if (m.holder >= 0) held = now; if (m.holder == mine) { fx = m.fx; fy = m.fy; lostAt = 9e9f; LivePop(960f, 300f, "À TOI DE FILMER !", UiKit.Ochre); } holder = m.holder; }
                 for (int s = 0; s < all; s++)
                 {
                     int a = poses[s], b = m.poses[s]; if (a == b) continue; poses[s] = b; if ((a == F.LiveBois.Turned || a == F.LiveBois.Corner) != (b == F.LiveBois.Turned || b == F.LiveBois.Corner)) posed[s] = now; if (b == F.LiveBois.Corner) hatted[s] = now;
                     if (b == F.LiveBois.Turned) Sfx.Play("mini_bois_tourne", s == mine ? 0.8f : 0.45f); if (s != mine) continue;
-                    if (b == F.LiveBois.Dizzy) Sfx.Play("mini_bois_tournis", 0.45f); if (b == F.LiveBois.Turned) { turnAt = now; saw = m.behind; Sfx.Play(m.behind ? "mini_bois_bouh" : "mini_bois_personne", 0.9f, 1f, 0.14f); } if (b == F.LiveBois.Corner) { barkAt = now; wrote = -1; } if (a == F.LiveBois.Corner) freeAt = now;
+                    if (b == F.LiveBois.Dizzy) Sfx.Play("mini_bois_tournis", 0.45f); if (b == F.LiveBois.Turned) { turnAt = now; saw = m.there; Sfx.Play(m.there ? "mini_bois_bouh" : "mini_bois_personne", 0.9f, 1f, 0.14f); } if (b == F.LiveBois.Corner) { barkAt = now; wrote = -1; } if (a == F.LiveBois.Corner) freeAt = now;
                 }
-                if (LiveNew(1, m.scared)) { scaredAt = now; Sfx.Play("mini_bois_fuit", 0.8f, 1f, 0.05f); if (m.scaredBy != mine && m.scaredBy >= 0 && m.scaredBy < all) LivePop(px[m.scaredBy], 905f, "OUSTE !", UiKit.Ochre); }
-                if (LiveNew(2, m.punished)) { Sfx.Play("mini_bois_regle", 1f); Sfx.Play("mini_bois_coin", 0.8f, 1f, 0.12f); Sfx.Play("mini_bois_rembobine", 0.7f, 1f, 0.6f); LiveShake(18f); if (m.victim != mine && m.victim >= 0 && m.victim < all) LivePop(px[m.victim], 905f, "AU COIN !", BoHot); }
-                if (m.selfie != selfie) { selfie = m.selfie; if (selfie) { noseAt = now; Sfx.Play("mini_bois_selfie", 0.8f); } } if (m.rolling != rolled) { rolled = m.rolling; if (!first) Sfx.Play(rolled ? "mini_bois_rec" : "mini_bois_stop", 0.35f); }
+                if (LiveNew(1, m.scared)) { scaredAt = now; Sfx.Play("mini_bois_fuit", 0.8f, 1f, 0.05f); if (m.scaredBy != mine && m.scaredBy >= 0 && m.scaredBy < all) LivePop(px[m.scaredBy], 480f, "OUSTE !", UiKit.Ochre); }
+                if (LiveNew(2, m.punished)) { Sfx.Play("mini_bois_regle", 1f); Sfx.Play("mini_bois_coin", 0.8f, 1f, 0.12f); Sfx.Play("mini_bois_rembobine", 0.7f, 1f, 0.6f); LiveShake(18f); if (m.victim != mine && m.victim >= 0 && m.victim < all) LivePop(px[m.victim], 480f, "AU COIN !", BoHot); }
+                if (m.rolling != rolled) { rolled = m.rolling; if (!first) Sfx.Play(rolled ? "mini_bois_rec" : "mini_bois_stop", 0.35f); }
                 bool play = _liveT >= 0f, films = m.holder == mine, upright = poses[mine] == F.LiveBois.Sits || poses[mine] == F.LiveBois.Dizzy; first = false;
 
                 // ---- mes gestes : le viseur suit ma souris tout de suite, l'hôte le rattrape ; un clic, un clic droit
-                if (films && !m.selfie && play) { float dx = _fairMx - fx, dy = _fairMy - fy, d = Mathf.Sqrt(dx * dx + dy * dy), k = d < 0.01f ? 0f : Mathf.Min(1f, F.LiveBois.FrameSpeed * dt / d); fx = Mathf.Clamp(fx + dx * k, F.LiveBois.EdgeX, StageW - F.LiveBois.EdgeX); fy = Mathf.Clamp(fy + dy * k, 64f + BoFrameH * 0.5f, StageH - BoFrameH * 0.5f); }
+                if (films && play) { float dx = _fairMx - fx, dy = _fairMy - fy, d = Mathf.Sqrt(dx * dx + dy * dy), k = d < 0.01f ? 0f : Mathf.Min(1f, F.LiveBois.FrameSpeed * dt / d); fx = Mathf.Clamp(fx + dx * k, F.LiveBois.EdgeX, StageW - F.LiveBois.EdgeX); fy = Mathf.Clamp(fy + dy * k, 64f + BoFrameH * 0.5f, F.LiveBois.LowY); }
                 else if (!films) { float k = 1f - Mathf.Exp(-16f * dt); fx = Mathf.Lerp(fx, Mathf.Lerp(o.fx, m.fx, _lvK), k); fy = Mathf.Lerp(fy, Mathf.Lerp(o.fy, m.fy, _lvK), k); }
-                int Friend(bool free) { int best = -1; for (int s = 0; s < all; s++) if (s != mine && poses[s] != F.LiveBois.Corner && (!free || poses[s] != F.LiveBois.Turned) && (best < 0 || Mathf.Abs(px[s] - _fairMx) < Mathf.Abs(px[best] - _fairMx))) best = s; return best; }
-                if (play && _fairClick) { int to = films ? Friend(true) : -1; _liveAct = films ? to >= 0 ? F.LiveBois.Throw + to : -1 : F.LiveBois.Turn; }
-                if (play && _liveRight && poses[mine] != F.LiveBois.Corner) { int to = Friend(false); if (to >= 0) _liveAct = F.LiveBois.Shout + to; }
+                if (play && _fairClick) _liveAct = F.LiveBois.Turn;
+                if (play && _liveRight && poses[mine] != F.LiveBois.Corner) { int to = -1; for (int s = 0; s < all; s++) if (s != mine && poses[s] != F.LiveBois.Corner && (to < 0 || Mathf.Abs(px[s] - _fairMx) < Mathf.Abs(px[to] - _fairMx))) to = s; if (to >= 0) _liveAct = F.LiveBois.Shout + to; }
 
                 // ---- le bois : elle, si je la vois ; la fumée, qui penche ; la lumière de la caméra ; chacun dans son sac
-                bool glide = o.she && Mathf.Abs(o.sx - m.sx) + Mathf.Abs(o.sy - m.sy) < 320f; float sx = glide ? Mathf.Lerp(o.sx, m.sx, _lvK) : m.sx, sy = glide ? Mathf.Lerp(o.sy, m.sy, _lvK) : m.sy; bool startled = m.pose == F.LiveBois.Flee && now - scaredAt < 0.4f, sees = films && !m.selfie && upright;
+                bool glide = o.she && Mathf.Abs(o.sx - m.sx) + Mathf.Abs(o.sy - m.sy) < 320f; float sx = glide ? Mathf.Lerp(o.sx, m.sx, _lvK) : m.sx, sy = glide ? Mathf.Lerp(o.sy, m.sy, _lvK) : m.sy; bool startled = m.pose == F.LiveBois.Flee && now - scaredAt < 0.4f, sees = films && upright;
                 BoWalk(day, now, m.she && m.bare, sx, sy, m.pose, m.dir, m.su, startled); BoBurn(day, now); bend = Mathf.Lerp(bend, m.smoke, 1f - Mathf.Exp(-4f * dt)); int puff = Mathf.FloorToInt(now * 2.2f) % 2;
                 for (int i = 0; i < 2; i++) if (smoke[i] != null) { CuShow(smoke[i], i == puff); LiveTurn(smoke[i], 24f * bend + 1.1f * Mathf.Sin(now * 1.3f)); smoke[i].transform.localScale = new Vector3(1f, 1f + 0.03f * Mathf.Sin(now * 2.1f), 1f); }
-                bool shines = m.holder >= 0 && m.holder < all && !m.selfie && poses[m.holder] != F.LiveBois.Turned; CuShow(lamp, shines); if (shines && lamp != null) { LivePut(lamp, fx, fy); lamp.transform.localScale = Vector3.one * (1f + 0.02f * Mathf.Sin(now * 13f)); }
+                bool shines = m.holder >= 0 && m.holder < all && poses[m.holder] != F.LiveBois.Turned; CuShow(lamp, shines); if (shines && lamp != null) { LivePut(lamp, fx, fy); lamp.transform.localScale = Vector3.one * (1f + 0.02f * Mathf.Sin(now * 13f)); }
                 for (int s = 0; s < all; s++) BoSit(day.bag[s], now, s, px[s], BoY, poses[s], now - posed[s], now - hatted[s]);
 
-                // ---- la caméra : près de celui qui la tient, en l'air, ou par terre
-                bool nosy = m.selfie && m.holder >= 0 && m.holder < all; CuShow(glow, nosy); if (nosy && glow != null) { LivePut(glow, px[m.holder], BoY); LiveShow(glow, 0.25f + 0.06f * Mathf.Sin(now * 20f)); }
+                // ---- la caméra : près de celui qui la tient, ou en l'air
                 if (cam != null)
                 {
-                    SeSwap(cam, m.selfie ? "mini_bois_camera_1" : "mini_bois_camera_0"); int from = Mathf.Clamp(m.from, 0, all - 1);
-                    if (m.holder >= 0 && m.holder < all) { float d = BoSide(px[m.holder]), z = 0.62f * (0.8f + 0.2f * SeBounce((now - held) / 0.2f)); LivePut(cam, px[m.holder] + 104f * d, BoY + 62f); LiveTurn(cam, (m.selfie ? 11.5f : -28.6f + 0.0115f * (fy - 700f)) * d); cam.transform.localScale = new Vector3(m.selfie ? -z * d : z * d, z, 1f); }
+                    int from = Mathf.Clamp(m.from, 0, all - 1);
+                    if (m.holder >= 0 && m.holder < all) { float d = BoSide(px[m.holder]), z = 0.62f * (0.8f + 0.2f * SeBounce((now - held) / 0.2f)); LivePut(cam, px[m.holder] + 104f * d, BoY + 62f); LiveTurn(cam, (-28.6f + 0.0115f * (fy - 700f)) * d); cam.transform.localScale = new Vector3(z * d, z, 1f); }
                     else if (m.to >= 0 && m.to < all) { float a = px[from] + 104f * BoSide(px[from]), b = px[m.to] + 104f * BoSide(px[m.to]), u = Mathf.Clamp01(o.holder < 0 && o.to == m.to ? Mathf.Lerp(o.fly, m.fly, _lvK) : m.fly), h = Mathf.Sin(u * Mathf.PI); LivePut(cam, Mathf.Lerp(a, b, u), BoY + 62f - 250f * h); LiveTurn(cam, u * 516f * (b > a ? 1f : -1f)); cam.transform.localScale = Vector3.one * (0.7f + 0.15f * h); }
-                    else { LivePut(cam, px[from] + 104f, BoY + 150f); LiveTurn(cam, 28.6f); cam.transform.localScale = Vector3.one * 0.6f; }
                 }
 
                 // ---- mon viseur
-                if (finder.gameObject.activeSelf != sees) finder.gameObject.SetActive(sees);
+                if (finder.gameObject.activeSelf != sees) finder.gameObject.SetActive(sees); if (!sees || m.she) lostAt = 9e9f; else if (lostAt > 1e9f) lostAt = now; bool nowhere = now - lostAt > 0.6f;   // plus longtemps qu'il ne lui en faut pour passer dans mon dos
+                bool away = play && sees && m.she && Mathf.Abs(sx - fx) > BoFrameW * 0.5f; CuShow(side, away); if (away && side != null) { float d = sx < fx ? -1f : 1f; LivePut(side, fx + d * (392f + 14f * Mathf.Sin(now * 9f)), fy); LiveTurn(side, -90f * d); }
                 if (sees)
                 {
                     LivePut(finder, fx, fy); LivePut(green.root, BoFrameW * 0.5f - fx, BoFrameH * 0.5f - fy); BoWalk(green, now, m.she, sx, sy, m.pose, m.dir, m.su, startled); BoBurn(green, now); for (int s = 0; s < all; s++) BoSit(green.bag[s], now, s, px[s], BoY, poses[s], now - posed[s], now - hatted[s], 1f, 1);
                     BoSnow(hiss, now, 0.5f, 1f); LivePut(sweep, BoFrameW * 0.5f, Mathf.Repeat(now * 90f, BoFrameH + 60f) - 32f); if (rec.gameObject.activeSelf != m.rolling) rec.gameObject.SetActive(m.rolling); if (dot != null) dot.color = blink ? hot : dark;
                 }
 
-                // ---- par-dessus : le cri, le « crac », mon nez, mes doigts… enfin, les siens
+                // ---- par-dessus : le cri, le « crac », mes doigts… enfin, les siens
                 F.BoisCallV call = null; foreach (F.BoisCallV c in m.calls) { if (c.to != mine || c.seat == mine) continue; if (!heard.ContainsKey(c.serial)) { heard[c.serial] = now; Sfx.Play("mini_bois_derriere", 0.9f); } if (now - heard[c.serial] < 2.2f) call = c; }
                 if (cry.gameObject.activeSelf != (call != null)) cry.gameObject.SetActive(call != null); if (call != null) { float t = now - heard[call.serial]; SeSwap(crier, "lien_rond_" + hero[Mathf.Clamp(call.seat, 0, all - 1)]); LivePut(cry, Mathf.Clamp(px[mine], 250f, 1670f) + 5f * Mathf.Sin(now * 34f), BoY - 134f); cry.localScale = Vector3.one * 1.12f * SeBounce(t / 0.2f); cryVeil.alpha = Mathf.Clamp01((2.2f - t) / 0.3f); }
                 float ct = now - crackAt; bool loud = ct < 0.95f; if (crack.gameObject.activeSelf != loud) crack.gameObject.SetActive(loud); if (loud) { LivePut(crack, crackX, 356f); crack.localScale = Vector3.one * SeBounce(ct / 0.16f); crackVeil.alpha = Mathf.Clamp01((0.95f - ct) / 0.25f); }
-                bool sniff = m.selfie && films; if (nose.gameObject.activeSelf != sniff) nose.gameObject.SetActive(sniff); if (sniff) { nose.localScale = Vector3.one * 1.22f * SeBounce((now - noseAt) / 0.25f); LiveTurn(nose, -3.4f + 1.1f * Mathf.Sin(now * 3f)); CuShow(follows, m.behind); }
                 bool grabs = m.claws > 0f && upright; for (int i = 0; i < 2; i++) { CuShow(claw[i], grabs); if (!grabs || claw[i] == null) continue; float u = EtSmooth(m.claws), w = 14f * Mathf.Sin(now * 17f) * u, x = -215f + 380f * u + (i == 0 ? w : -w); LivePut(claw[i], i == 0 ? x : StageW - x, i == 0 ? 550f : 530f); }
                 if (grabs && scratched != m.crack) { scratched = m.crack; Sfx.Play("mini_bois_doigts", 0.9f); }
 
@@ -226,13 +224,13 @@ namespace Deck.UI
                 float td = now - turnAt; bool look = td < 1.6f; if (behind.gameObject.activeSelf != look) behind.gameObject.SetActive(look);
                 if (look)
                 {
-                    float u = td < 0.2f ? EtSmooth(td / 0.2f) : 1f - EtSmooth((td - 1.4f) / 0.2f), g = Mathf.Clamp01((td - 0.55f) / 0.75f); if (poses[mine] == F.LiveBois.Turned) saw = m.behind; LivePut(behind, StageW * (1f - u), 0f); CuShow(found, saw); CuShow(fungus, !saw);
+                    float u = td < 0.2f ? EtSmooth(td / 0.2f) : 1f - EtSmooth((td - 1.4f) / 0.2f), g = Mathf.Clamp01((td - 0.55f) / 0.75f); if (poses[mine] == F.LiveBois.Turned) saw = m.there; LivePut(behind, StageW * (1f - u), 0f); CuShow(found, saw); CuShow(fungus, !saw);
                     if (saw && found != null) { SeSwap(found, BoLady[0][g > 0.02f ? Mathf.FloorToInt(now / 0.1f) % 2 : 3]); LivePut(found, 960f + 420f * g * g, Mathf.Lerp(600f, 530f, g)); LiveTurn(found, g > 0.02f ? 6.9f : 2.9f * Mathf.Sin(now * 44f)); found.transform.localScale = Vector3.one * Mathf.Lerp(0.98f, 0.3f, EtSmooth(g)); }
                     if (!saw && fungus != null) { LiveTurn(fungus, 2.3f * Mathf.Sin(now * 3f)); fungus.transform.localScale = Vector3.one * (0.92f + 0.06f * SeBounce(td / 0.3f)); }
                     if (cloth != null) cloth.color = saw ? UiKit.Ochre : BoHot; shout.color = saw ? UiKit.Ink : UiKit.Cream; LiveText(shout, saw ? "BOUH !" : "PERSONNE"); LiveText(told, saw ? "C'est elle qui a eu peur." : "Juste un champignon. La tête te tourne."); ribbon.localScale = Vector3.one * (0.7f + 0.3f * SeBounce((td - 0.2f) / 0.16f));
                 }
 
-                // ---- je suis au coin : le nez contre l'écorce, à copier la punition ; chaque clic ajoute une lettre
+                // ---- je suis au coin, le nez contre l'écorce : la punition se copie toute seule
                 float gone = now - freeAt; bool corner = poses[mine] == F.LiveBois.Corner, facing = corner || gone < 0.25f; if (bark.gameObject.activeSelf != facing) bark.gameObject.SetActive(facing);
                 if (facing)
                 {
@@ -243,12 +241,15 @@ namespace Deck.UI
                 // ---- autour
                 if (m.rolling) spin += 149f * dt; for (int i = 0; i < 2; i++) if (reel[i] != null) LiveTurn(reel[i], i == 0 ? spin : -spin); tape.rectTransform.localScale = new Vector3(Mathf.Clamp01(m.film / Mathf.Max(1f, m.goal)), 1f, 1f); tape.color = m.rolling ? UiKit.Hex(0xff6a48) : UiKit.Ochre;
                 if (light != null) light.color = !m.rolling ? cold : blink ? hot : dark; count.color = m.rolling ? UiKit.Cream : UiKit.Hex(0xb9bfd8); int secs = Mathf.FloorToInt(m.film); if (secs != seen || count.text.Length == 0) { seen = secs; count.text = secs + " s sur " + Mathf.RoundToInt(m.goal); }
-                string who = m.holder >= 0 && m.holder < all ? seats[m.holder].name : "";
-                if (!play || corner || look) Hint(null, UiKit.Cream);
-                else if (films) Hint(m.behind ? "Elle est dans ton dos ! Lance la caméra, et retourne-toi !" : m.selfie ? "Elle ne filme plus que ton nez : lance-la à un ami !" : !m.rolling ? "Trouve-la. Si elle n'est nulle part, elle est derrière toi !" : m.pose == F.LiveBois.Loom ? "Elle est derrière quelqu'un : clic droit, vite !" : "Garde-la dans le cadre.", m.behind ? BoPink : m.selfie ? BoGold : UiKit.Cream);
-                else if (poses[mine] == F.LiveBois.Dizzy) Hint("Tu as le tournis : tu ne peux plus te retourner.", BoPink);
-                else if (who.Length == 0) Hint(null, UiKit.Cream);
-                else Hint(m.selfie ? who + " filme son nez." : m.rolling ? who + " l'a dans le cadre. Écoute !" : who + " ne la voit pas…", UiKit.Cream);
+                string Name(int s) => s >= 0 && s < all ? seats[s].name : "";
+                if (!play || corner || look) Hint(now, null, UiKit.Cream);
+                else if (call != null && poses[mine] == F.LiveBois.Sits) Hint(now, "Elle est derrière toi : clique !", BoPink);
+                else if (films && m.behind >= 0) Hint(now, "Crie « " + Name(m.behind) + " » : elle est dans son dos !", BoGold);
+                else if (films && nowhere) Hint(now, "Elle n'est nulle part ? Elle est derrière toi : clique !", BoPink);
+                else if (films) Hint(now, m.rolling ? "Garde-la dans le cadre." : "Suis-la avec ta souris !", UiKit.Cream);
+                else if (poses[mine] == F.LiveBois.Dizzy) Hint(now, "Tu as le tournis : tu ne peux plus te retourner.", BoPink);
+                else if (m.holder < 0) Hint(now, m.to == mine ? "Attrape ! C'est à toi de filmer." : "La caméra passe au joueur suivant.", UiKit.Cream);
+                else Hint(now, Name(m.holder) + " filme. On crie ton nom ? Clique !", UiKit.Cream);
             });
 
             // t : depuis la fin. D'abord la chute, dans le viseur vert ; puis la caméra, couchée, filme ce qui se passe au coin
