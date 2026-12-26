@@ -226,8 +226,8 @@ namespace Deck.UI
 
         private void SyncSecretTab(F.FlowView f)
         {
-            // il se retire pendant qu'un mini-jeu se joue : l'horloge et les conseils ont besoin du coin, et sa page couvrirait le jeu
-            bool on = f != null && f.secret != null && f.secret.active && !LivePlaying(f);
+            // il se retire pendant un mini-jeu : la feuille de la consigne, puis l'horloge et les conseils ont besoin du coin, et sa page couvrirait le jeu
+            bool on = f != null && f.secret != null && f.secret.active && (F.FlowPhase)f.phase != F.FlowPhase.Live;
             if (!on)
             {
                 if (_secretTab != null) { DestroyNow(_secretTab.gameObject); _secretTab = null; }

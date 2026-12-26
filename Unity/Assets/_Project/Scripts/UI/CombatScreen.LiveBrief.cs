@@ -54,7 +54,7 @@ namespace Deck.UI
         {
             if (!LbGames.TryGetValue(a.id, out var look)) look = ("", 0x2b4f8f, false);
             List<string> hands = LbCut(a.hand); if (LbCut(a.rule).Count > 1) { LiveBriefSteps(a); return; }
-            float hand = hands.Count > 1 ? LbHand : LbHand + 26f, cry = look.cry ? LbCry : 0f, h = LbBand + LbGoal + hands.Count * hand + LbPrize + cry + LbFoot, x = LbX, y = 66f + (LiveStripY - 66f - h) * 0.5f;
+            float hand = hands.Count > 1 ? LbHand : LbHand + 26f, cry = look.cry ? LbCry : 0f, h = LbBand + LbGoal + hands.Count * hand + LbPrize + cry + LbFoot, x = LbX, y = LbTop(a, h);
             Color hue = UiKit.Hex(look.hue);
 
             FairBox(_phase, x + 10, y + 14, LbW, h, new Color(0f, 0f, 0f, 0.4f), "Ombre du papier");
@@ -76,6 +76,12 @@ namespace Deck.UI
 
         private const float LbGoal = 184f, LbHand = 124f, LbCry = 40f;
 
+        // Chez le possédé, le souffle tient sous la feuille, à sa largeur. Il était posé en bas à gauche, sur le jeu qui se montre tout seul : à la Radio, il
+        // cachait le gros bouton et les pattes (partie du 26 décembre).
+        private const float LbWhisper = 110f;
+        private static bool LbWhispers(F.LiveInfoV a, float h) => !string.IsNullOrEmpty(a.whisper) && LiveStripY - 66f - h >= LbWhisper;
+        private static float LbTop(F.LiveInfoV a, float h) => 66f + (LiveStripY - 66f - h - (LbWhispers(a, h) ? LbWhisper : 0f)) * 0.5f;
+
         /// <summary>Le bas de la feuille : ce qu'on gagne, le cri de ceux qui n'ont pas de micro, et PRÊT.</summary>
         private void LiveBriefFoot(F.LiveInfoV a, float x, float y, bool cry)
         {
@@ -95,7 +101,9 @@ namespace Deck.UI
             if (!a.ready) KitButton(_phase, "bouton_rouge", "PRÊT", x + LbW * 0.5f, go, 360, 84, 36, UiKit.Cream, () => PlayFlow(FK.LiveReady));
             else FairTxt(_phase, "On attend les autres…", x + 44, go - 28, LbW - 88, 56, 27, UiKit.Ink, false);
 
-            if (!string.IsNullOrEmpty(a.whisper)) LiveBriefWhisper(a.whisper);
+            if (string.IsNullOrEmpty(a.whisper)) return;
+            if (LiveStripY - y - LbFoot >= LbWhisper - 6f) LiveBriefWhisper(a.whisper, x, y + LbFoot + 10f, LbW, 96f, 60f, 24);
+            else LiveBriefWhisper(a.whisper, 470f, 806f, 660f, 150f, 84f, 26);
         }
 
         /// <summary>Le clic d'une patte, dans la scène derrière la feuille : huit traits qui jaillissent.</summary>
@@ -112,7 +120,7 @@ namespace Deck.UI
             List<string> steps = LbCut(a.rule), hands = LbCut(a.hand);
             float step = LbStep * 3f / Mathf.Max(3, steps.Count);   // une phrase de plus dans une langue : les lignes se serrent, la feuille ne grandit pas
             float h = LbBand + LbPad + 3f * LbStep + LbGap + hands.Count * LbHand + LbPrize + LbFoot;
-            float x = LbX, y = 66f + (LiveStripY - 66f - h) * 0.5f;
+            float x = LbX, y = LbTop(a, h);
             Color hue = UiKit.Hex(look.hue);
 
             FairBox(_phase, x + 10, y + 14, LbW, h, new Color(0f, 0f, 0f, 0.4f), "Ombre du papier");
@@ -155,15 +163,14 @@ namespace Deck.UI
         }
 
         /// <summary>À l'écran du possédé seulement : le souffle de Melchisédech, sur un papier noir à part.</summary>
-        private void LiveBriefWhisper(string text)
+        private void LiveBriefWhisper(string text, float x, float y, float w, float h, float eyeW, int size)
         {
-            const float w = 660f, h = 150f, x = 470f, y = 806f;
             Image slip = FairBox(_phase, x, y, w, h, UiKit.Hex(0x2a1016), "Murmure");
             UiKit.InkOutline(slip.gameObject, 5f);
             Image eye = Img(_phase, "picto_oeil", "Œil"); eye.raycastTarget = false; eye.preserveAspect = true;
             if (eye.sprite == null) eye.enabled = false;
-            PlaceTL(eye.rectTransform, x + 22, y + 35, 84, 80);
-            TextMeshProUGUI low = FairTxt(_phase, "« " + text + " »", x + 128, y + 14, w - 156, h - 28f, 26, UiKit.Hex(0xf3b09c), false, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(eye.rectTransform, x + 22, y + (h - eyeW) * 0.5f, eyeW, eyeW);
+            TextMeshProUGUI low = FairTxt(_phase, "« " + text + " »", x + 44 + eyeW, y + 8, w - 66 - eyeW, h - 16f, size, UiKit.Hex(0xf3b09c), false, TextAlignmentOptions.MidlineLeft);
             low.fontStyle = FontStyles.Italic; LiveFit(low, 17f);
         }
     }

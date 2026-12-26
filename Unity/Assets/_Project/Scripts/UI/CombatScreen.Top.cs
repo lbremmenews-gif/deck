@@ -336,6 +336,8 @@ namespace Deck.UI
             return u;
         }
 
+        private bool _othersFinal;   // le dernier combat dessiné était celui de Melchisedec
+
         /// <summary>
         /// Sous la barre, à gauche : une ligne par autre joueur (écusson, vie, cartes en main, coche quand il a fini).
         /// Rien de secret : ce que tout le monde voit à la table.
@@ -344,10 +346,12 @@ namespace Deck.UI
         {
             if (_others == null) return;
             F.FlowView f = Flow;
+            // Au combat final, la colonne n'est pas là : elle n'arrive pas non plus avec le dernier coup (elle surgissait chez celui qui tenait Melchisedec).
+            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Combat && f.combat != null) _othersFinal = f.combat.final;
             // Sur la grande carte, la rangée des joueurs est déjà à droite : la colonne de gauche recouvrirait le plateau.
             // Dans un mini-jeu, la bande du bas montre déjà toute la table.
             // À la Fête foraine, l'ardoise montre déjà toute la table ; la colonne passait sur l'enseigne du Tir aux Yeux (PC, 19 décembre).
-            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair || (F.FlowPhase)f.phase == F.FlowPhase.Live || _pageShow > 0 || (F.FlowPhase)f.phase == F.FlowPhase.Reward || OverScreen || TreasureUp(f) || (F.FlowPhase)f.phase == F.FlowPhase.Tribunal || (F.FlowPhase)f.phase == F.FlowPhase.Bag
+            if (f != null && ((f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase)) || (F.FlowPhase)f.phase == F.FlowPhase.Fair || (F.FlowPhase)f.phase == F.FlowPhase.Live || _pageShow > 0 || (F.FlowPhase)f.phase == F.FlowPhase.Reward || OverScreen || _othersFinal && (F.FlowPhase)f.phase == F.FlowPhase.Over || TreasureUp(f) || (F.FlowPhase)f.phase == F.FlowPhase.Tribunal || (F.FlowPhase)f.phase == F.FlowPhase.Bag
                 // le hall du Carole Hotel : les héros sont là, en grand, leur vie dessous ; la colonne la redisait par-dessus le mur (24 décembre) ;
                 // au bazar et à l'atelier, elle posait un carré clair sur le décor
                 || (F.FlowPhase)f.phase == F.FlowPhase.Hotel))
