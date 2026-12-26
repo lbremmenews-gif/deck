@@ -119,6 +119,7 @@ namespace Deck.UI
                 FlowHeroes(f);
                 FlowBonds(f); // le héros qu'un ange a choisi : médaillon sur l'ange, jeton sur le héros (CombatScreen.Bonds.cs)
                 UpdateFamiliars(f);
+                UpdateFlock(f); // un mouton devant chacun (CombatScreen.LiveGames16.cs)
                 HeroStates(f);
                 if (f.combat.final) DrawFinalExtras(v, f);
                 else if (f.combat.duel) DrawDuelExtras(v, f); // la Révélation en duel (12 décembre) : chacun son tour

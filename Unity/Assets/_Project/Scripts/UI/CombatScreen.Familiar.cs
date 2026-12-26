@@ -428,7 +428,7 @@ namespace Deck.UI
             {
                 EventLine w = wait[i];
                 if (heroId >= 0 && w.targetId != heroId) continue;
-                FamiliarFx(w, at + (w.vfx == "familier_tombe" ? 0.1f : 0f));
+                if (w.vfx == "mouton") SheepLeaps(w, at); else FamiliarFx(w, at + (w.vfx == "familier_tombe" ? 0.1f : 0f));
                 wait.RemoveAt(i--);
             }
         }

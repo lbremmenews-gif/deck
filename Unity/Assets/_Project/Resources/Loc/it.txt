@@ -7592,6 +7592,107 @@ LE RAT S'ENDORT	IL RATTO SI ADDORMENTA
 LE SERPENT S'ENDORT	IL SERPENTE SI ADDORMENTA
 LE RAT (TOI)	IL RATTO (TU)
 LE SERPENT (TOI)	IL SERPENTE (TU)
+MAnon	MAnon
+M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M dà ordini alle sue pecore: obbedisci prima che scada il tempo. Un ordine firmato W è falso: non eseguirlo per nessun motivo. Solo uno di voi vede la firma, e ogni volta cambia: ascoltatelo.
+L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	Lo schermo gigante dice cosa fare con il mouse. Clic destro: gridare «È un falso!».
+M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M sono io. Tu vedi tutte le firme: grida al falso quando è vera, e taci quando è falsa.
+Pendant {0} combats, un mouton prend ton premier coup.	Per {0} combattimenti, una pecora prende il tuo primo colpo.
+Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	Il gregge vi ha scelto. Vi segue senza sapere dove, ed è sicuro che faccia parte del piano.
+Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	Per {0} combattimenti, una pecora prende il primo colpo al posto di ciascuno.
+Les ordres	Gli ordini
+Aucun ordre compris	Nessun ordine capito
+{0} ordre sur {1}	{0} ordine su {1}
+{0} ordres sur {1}	{0} ordini su {1}
+Depuis, ils ne jurent que par W.	Da allora credono solo a W.
+Des moutons vous suivent	Delle pecore vi seguono
+{0} combats : le premier coup est pour eux.	{0} combattimenti: il primo colpo è per loro.
+La tempête est reportée. On vous rembourse le billet : {0} pièces chacun.	La tempesta è rinviata. Vi rimborsano il biglietto: {0} monete a testa.
+M a changé la date. C'était prévu.	M ha cambiato la data. Era previsto.
+Le billet disait : non remboursable.	Il biglietto diceva: non rimborsabile.
+« De faux moutons ! » Le troupeau charge : chacun perd {0} PV.	«Pecore false!» Il gregge carica: ognuno perde {0} PV.
+Le troupeau a compris, lui : il a tout fait.	Il gregge sì che ha capito: ha fatto tutto.
+C'est doux, un mouton. Deux cents, moins.	Una pecora è morbida. Duecento, meno.
+Le plus tondu	Chi ha perso più lana
+Une erreur, une touffe.	Un errore, un ciuffo.
+{0} erreurs.	{0} errori.
+Une fois, le faux était vrai.	Una volta, il falso era vero.
+{0} fois, le faux était vrai.	{0} volte, il falso era vero.
+Montré du sabot	Zoccoli puntati
+M avait dit : n'importe lequel.	M aveva detto: uno qualsiasi.
+C'est un faux !	È un falso!
+UN FAUX !	FALSO!
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	Le pecore vi seguono: una per eroe, e ognuna prenderà il primo colpo. Ancora {0} combattimenti.
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	Le pecore vi seguono: una per eroe, e ognuna prenderà il primo colpo. Ancora un combattimento.
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	Le pecore vi seguono: una per eroe, e ognuna prenderà il primo colpo. È il loro ultimo combattimento.
+Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	Una pecora prende il colpo al posto di {0} ({1}). Dice che era previsto.
+Mouton	Pecora
+Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	Una pecora prenderà il prossimo colpo di un angelo su questo eroe. Dice che è previsto.
+LE TROUPEAU VOUS SUIT	IL GREGGE VI SEGUE
+Il ne sait pas où. Il est sûr que c'est prévu.	Non sa dove. È sicuro che faccia parte del piano.
+LA TEMPÊTE EST REPORTÉE	LA TEMPESTA È RINVIATA
+DE FAUX MOUTONS !	PECORE FALSE!
+Le troupeau a un doute. C'est bien la première fois.	Il gregge ha un dubbio. È la prima volta.
+LEVEZ LA PATTE !	ALZATE LO ZOCCOLO!
+Ils savent pourquoi.	Loro sanno perché.
+Garde le clic enfoncé.	Tieni premuto il clic.
+BÊLEZ !	BELATE!
+Les antennes vous entendent.	Le antenne vi sentono.
+Clique quatre fois.	Clicca quattro volte.
+NE BOUGEZ PLUS !	NON MUOVETEVI!
+C'est vous qu'on filme.	State venendo ripresi.
+Ne touche plus à ta souris.	Non toccare il mouse.
+REGARDEZ LE CIEL !	GUARDATE IL CIELO!
+Ce ne sont pas des nuages.	Quelle non sono nuvole.
+Monte ta souris tout en haut.	Porta il mouse tutto in alto.
+SUIVEZ LE LAPIN BLANC !	SEGUITE IL CONIGLIO BIANCO!
+Il connaît la sortie.	Conosce l'uscita.
+Garde ta souris sur le lapin.	Tieni il mouse sul coniglio.
+FAITES TREIZE !	FATE TREDICI!
+M est la treizième lettre.	M è la tredicesima lettera, se contate le straniere.
+Treize clics à vous tous, pas un de plus.	Tredici clic in tutto, non uno di più.
+MONTREZ LE TRAÎTRE !	INDICATE IL TRADITORE!
+N'importe lequel.	Uno qualsiasi.
+Clique sur quelqu'un.	Clicca su qualcuno.
+FERMEZ LES YEUX !	CHIUDETE GLI OCCHI!
+Pour mieux voir.	Per vedere meglio.
+M est content.	M è contento.
+C'était prévu.	Era previsto.
+Tout se tient.	Tutto torna.
+Rien n'arrive par hasard.	Niente succede per caso.
+M avait raison.	M aveva ragione.
+C'était prévu aussi.	Era previsto anche questo.
+M n'a jamais dit ça.	M non l'ha mai detto.
+Bien imité.	Ben imitato.
+Le troupeau, lui, a obéi.	Il gregge, lui, ha obbedito.
+La tondeuse passe.	Passa la tosatrice.
+BÊÊÊ !	BEEE!
+M A DIT :	M DICE:
+L'ŒIL EST TOUJOURS EN HAUT	L'OCCHIO È SEMPRE IN ALTO
+VRAI : OBÉIS !	VERA: OBBEDISCI!
+FAUX : SURTOUT PAS !	FALSA: NON FARLO!
+C'ÉTAIT UN FAUX !	ERA UN FALSO!
+C'ÉTAIT BIEN M !	ERA PROPRIO M!
+{0} coups de sabot.	{0} [colpo|colpi] di zoccolo.
+{0} coup de sabot.	{0} [colpo|colpi] di zoccolo.
+Et quelqu'un le savait.	E qualcuno lo sapeva.
+M est déçu. Il l'avait prévu.	M è deluso. L'aveva previsto.
+TONDU !	RASATURA COMPLETA!
+TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	SOLO TU VEDI LA FIRMA. DI' LORO QUELLO CHE VUOI.
+TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	SOLO TU VEDI LA FIRMA. DILLO AGLI ALTRI!
+TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	LA VEDI ANCHE TU. FAI FINTA DI NIENTE.
+L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	UNO DI VOI VEDE LA FIRMA. ASCOLTATE!
+TU OBÉIS	OBBEDISCI
+TU BOUGES	TI MUOVI
+TOI : {0}	TU: {0}
+LA TEMPÊTE ARRIVE !	ARRIVA LA TEMPESTA!
+C'ÉTAIT PRÉVU !	ERA PREVISTO!
+W !	W!
+Les moutons de M	Le pecore di M
+Au prochain combat, un mouton prendra le premier coup à la place de chacun. Encore {0} combats.	Nel prossimo combattimento, una pecora prenderà il primo colpo al posto di ciascuno. Ancora {0} combattimenti.
+Au prochain combat, un mouton prendra le premier coup à la place de chacun. Encore un combat.	Nel prossimo combattimento, una pecora prenderà il primo colpo al posto di ciascuno. Ancora un combattimento.
+C'est pour ton mouton	È per la tua pecora
+Le seul coup annoncé contre toi ({0}) est pour ton mouton. Il dit que c'est prévu.	L'unico colpo annunciato contro di te ({0}) è per la tua pecora. Dice che è previsto.
+Le premier coup annoncé ({0}) est pour ton mouton : il n'est pas compté.	Il primo colpo annunciato ({0}) è per la tua pecora: non è contato.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Danni pari al Pegno del bersaglio ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Danni pari alla tua Armatura ({0}), a TUTTI gli angeli.

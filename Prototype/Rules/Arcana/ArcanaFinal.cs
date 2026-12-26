@@ -238,9 +238,9 @@ namespace Deck.Rules.Arcana
         public int IncomingFor(HeroUnit h)
         {
             // Ce qui le vise, plus ce qui vise ceux devant qui il s'est mis ; rien s'il est lui-même couvert.
-            bool sees = h.Has(PassiveKind.RevealIntents);
+            bool sees = h.Has(PassiveKind.RevealIntents), sheep = h.Sheep;   // « MAnon » : le premier coup est pour son mouton
             int total = 0;
-            foreach (HeroUnit x in AliveHeroes) if (Guardian(x) == h) total += RawIncoming(x, sees);
+            foreach (HeroUnit x in AliveHeroes) if (Guardian(x) == h) total += RawIncoming(x, sees, ref sheep);
             if (h.EvilEyeRound == Round) total = total * (100 + B.EvilEyePercent) / 100;   // l'Œil qui frappe
             return total;
         }
@@ -256,7 +256,10 @@ namespace Deck.Rules.Arcana
             return prev == null ? "ne rapportera rien (aucune carte avant elle)" : "va rejouer « " + prev.Card.Name + " »";
         }
 
-        private int RawIncoming(HeroUnit h, bool sees)
+        /// Le mouton du héros prend un coup, un seul : 1 la première fois, 0 ensuite.
+        private static int Spared(ref bool sheep) { if (!sheep) return 0; sheep = false; return 1; }
+
+        private int RawIncoming(HeroUnit h, bool sees, ref bool sheep)
         {
             if (h.Jailed > 0 || h.Cell) return 0;
             int total = 0;
@@ -270,22 +273,21 @@ namespace Deck.Rules.Arcana
                         // la Balle du Chien : la carte d'avant tombe une seconde fois
                         BossPlay p = q.Card.Move.Op == MoveOp.Fetch ? FetchedBy(q) : q;
                         if (p == null) continue;
-                        if (p.Hidden && !sees) { total += HiddenGuess(f); continue; }
+                        if (p.Hidden && !sees) { total += HiddenGuess(f) * (1 - Spared(ref sheep)); continue; }
                         Move m = p.Card.Move;
                         if (!m.IsAttack) continue;
                         int hit = BossPlayHit(p);
                         bool onMe = m.Op == MoveOp.AttackAll || BellRinging || p.Target == h.Id;
-                        if (onMe) total += (hit + PreyExtra(f, h)) * m.Hits;
+                        if (onMe) total += (hit + PreyExtra(f, h)) * (m.Hits - (hit > 0 ? Spared(ref sheep) : 0));
                     }
                     // ce qui tombera sur lui à la fin de ce tour, avant les coups : la Brûlure, la bulle soufflée au tour d'avant
                     total += h.Burn + (h.DarkBubble > 0 && h.DarkBubbleRound < Round ? h.DarkBubble + PreyExtra(f, h) : 0);
                     continue;
                 }
                 if (f.Intent == null || !f.Intent.IsAttack) continue;
-                if (f.Def.HiddenIntent && !sees) { total += 3; continue; }
-                int dmg = IntentDamage(f) * f.Intent.Hits;
-                if (f.Intent.Op == MoveOp.AttackAll || BellRinging) total += dmg;
-                else if (f.IntentTarget == h.Id) total += dmg;
+                if (f.Def.HiddenIntent && !sees) { total += 3 * (1 - Spared(ref sheep)); continue; }
+                int dmg = IntentDamage(f);
+                if (dmg > 0 && (f.Intent.Op == MoveOp.AttackAll || BellRinging || f.IntentTarget == h.Id)) total += dmg * (f.Intent.Hits - Spared(ref sheep));
             }
             return total;
         }

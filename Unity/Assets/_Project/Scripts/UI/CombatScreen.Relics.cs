@@ -110,7 +110,7 @@ namespace Deck.UI
 
         /// <summary>
         /// À droite de la barre du haut, avant la carte : mes trois poches de fioles à place fixe (x 1486 à 1654, les crochets du combat),
-        /// puis, vers la gauche, mes reliques, le jeton « Pari tenu », les chaises de la télé, le tricycle et le carnet. Rend le bord gauche occupé.
+        /// puis, vers la gauche, mes reliques, le jeton « Pari tenu », les chaises de la télé, le tricycle, les moutons et le carnet. Rend le bord gauche occupé.
         /// </summary>
         private float DrawMyRelics(PlayerView v)
         {
@@ -121,7 +121,7 @@ namespace Deck.UI
             sb.Append(wager ? "pari|" : "|");
             if (me != null) foreach (F.RelicV r in me.relics) sb.Append(r.id).Append(',');
             sb.Append(FioleSig(v));
-            sb.Append('|').Append(f.clues).Append(f.fiches.Count).Append('|').Append(f.chairs).Append('|').Append(f.quiet);
+            sb.Append('|').Append(f.clues).Append(f.fiches.Count).Append('|').Append(f.chairs).Append('|').Append(f.quiet).Append('|').Append(f.sheep);
             string sig = sb.ToString();
             if (sig == _myRelicsSig && _myRelics != null) return _myRelicsLeft;
             _myRelicsSig = sig;
@@ -166,6 +166,16 @@ namespace Deck.UI
                 RectTransform trike = UiKit.Rect("Tricycle", _myRelics); Place(trike, x + 34f, 32f, 60f, 50f);
                 Local(Img(trike, "mini_tricycle_ico_tricycle", "Image").rectTransform, 0f, 0f, 58f, 47f);
                 TipOnText(trike, "Le tricycle de l'hôtel", "Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.");
+            }
+            if (f.sheep > 0)
+            {
+                // « MAnon » : des moutons suivent encore la table
+                x -= 60f;
+                RectTransform lamb = UiKit.Rect("Moutons", _myRelics); Place(lamb, x + 30f, 32f, 50f, 50f);
+                Local(Img(lamb, "etat_mouton", "Mouton").rectTransform, -2f, 0f, 48f, 48f);
+                Image pill = Img(lamb, "pastille_compte", "Combats"); pill.color = TopGold; Local(pill.rectTransform, 18, 18, 26, 26);
+                TextMeshProUGUI n = Txt(pill.transform, f.sheep.ToString(), 14, UiKit.Ink, true); n.margin = Vector4.zero; UiKit.Stretch(n.rectTransform);
+                TipOnText(lamb, "Les moutons de M", "Au prochain combat, un mouton prendra le premier coup à la place de chacun." + (f.sheep > 1 ? " Encore " + f.sheep + " combats." : " Encore un combat."));
             }
             x = CarnetIcon(_myRelics, f, x);
             _myRelicsLeft = x;

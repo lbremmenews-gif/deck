@@ -7586,6 +7586,107 @@ LE RAT S'ENDORT	老鼠睡着了
 LE SERPENT S'ENDORT	蛇睡着了
 LE RAT (TOI)	老鼠（你）
 LE SERPENT (TOI)	蛇（你）
+MAnon	匿名者M
+M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M向他的羊群下命令：在时间结束前照做。署名为W的命令是假的：千万别照做。只有一名玩家能看到署名，而且每次都不同：听他的。
+L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	大屏幕会告诉你鼠标该做什么。右键：大喊“这是假的！”。
+M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M就是我。所有署名你都看得到：真的时候喊假的，假的时候闭嘴。
+Pendant {0} combats, un mouton prend ton premier coup.	接下来{0}场战斗，一只羊替你挨第一下。
+Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	羊群选中了你们。它们跟着你们，不知道要去哪，但确信这都在计划中。
+Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	接下来{0}场战斗，每位英雄的第一下都由一只羊来挨。
+Les ordres	命令
+Aucun ordre compris	一条命令都没搞对
+{0} ordre sur {1}	命令：{0}/{1}
+{0} ordres sur {1}	命令：{0}/{1}
+Depuis, ils ne jurent que par W.	从此它们只信W。
+Des moutons vous suivent	有羊跟着你们
+{0} combats : le premier coup est pour eux.	{0}场战斗：第一下归它们。
+La tempête est reportée. On vous rembourse le billet : {0} pièces chacun.	风暴改期了。门票退款：每位{0}金币。
+M a changé la date. C'était prévu.	M改了日期。一切都在计划中。
+Le billet disait : non remboursable.	票上写着：概不退款。
+« De faux moutons ! » Le troupeau charge : chacun perd {0} PV.	“假羊！”羊群冲了过来：每位失去{0}点生命。
+Le troupeau a compris, lui : il a tout fait.	羊群倒是明白：它们全都照做了。
+C'est doux, un mouton. Deux cents, moins.	一只羊很软。两百只就不软了。
+Le plus tondu	被剃得最光
+Une erreur, une touffe.	一次失误，一撮毛。
+{0} erreurs.	{0}次失误。
+Une fois, le faux était vrai.	有一次，假的其实是真的。
+{0} fois, le faux était vrai.	有{0}次，假的其实是真的。
+Montré du sabot	被蹄子指着
+M avait dit : n'importe lequel.	M说过：随便哪个都行。
+C'est un faux !	这是假的！
+UN FAUX !	假的！
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	羊群跟着你们：每位英雄一只，替他挨第一下。还有{0}场战斗。
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	羊群跟着你们：每位英雄一只，替他挨第一下。还有一场战斗。
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	羊群跟着你们：每位英雄一只，替他挨第一下。这是它们的最后一场战斗。
+Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	一只羊替{0}挨了这一下（{1}）。它说这在计划中。
+Mouton	羊
+Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	天使对他的下一击由一只羊来挨。它说这在计划中。
+LE TROUPEAU VOUS SUIT	羊群跟着你们走
+Il ne sait pas où. Il est sûr que c'est prévu.	它们不知道去哪。但确信这在计划中。
+LA TEMPÊTE EST REPORTÉE	风暴改期了
+DE FAUX MOUTONS !	假羊！
+Le troupeau a un doute. C'est bien la première fois.	羊群起了疑心。这可是头一回。
+LEVEZ LA PATTE !	举起蹄子！
+Ils savent pourquoi.	他们知道为什么。
+Garde le clic enfoncé.	按住左键。
+BÊLEZ !	学羊叫！
+Les antennes vous entendent.	天线听得见你们。
+Clique quatre fois.	点击四次。
+NE BOUGEZ PLUS !	别动！
+C'est vous qu'on filme.	你们正在被拍。
+Ne touche plus à ta souris.	别碰鼠标。
+REGARDEZ LE CIEL !	看天空！
+Ce ne sont pas des nuages.	那些不是云。
+Monte ta souris tout en haut.	把鼠标移到最上面。
+SUIVEZ LE LAPIN BLANC !	跟着白兔走！
+Il connaît la sortie.	它知道出口在哪。
+Garde ta souris sur le lapin.	让鼠标跟住兔子。
+FAITES TREIZE !	凑满十三！
+M est la treizième lettre.	M是第十三个字母。
+Treize clics à vous tous, pas un de plus.	你们一共点十三下，一下也别多。
+MONTREZ LE TRAÎTRE !	指出叛徒！
+N'importe lequel.	随便哪个都行。
+Clique sur quelqu'un.	随便点一个。
+FERMEZ LES YEUX !	闭上眼睛！
+Pour mieux voir.	为了看得更清楚。
+M est content.	M很满意。
+C'était prévu.	一切都在计划中。
+Tout se tient.	一切都说得通。
+Rien n'arrive par hasard.	没有什么是偶然的。
+M avait raison.	M是对的。
+C'était prévu aussi.	这也在计划中。
+M n'a jamais dit ça.	M从没说过这话。
+Bien imité.	仿得不错。
+Le troupeau, lui, a obéi.	羊群倒是照做了。
+La tondeuse passe.	推子来了。
+BÊÊÊ !	咩！
+M A DIT :	M说：
+L'ŒIL EST TOUJOURS EN HAUT	眼睛永远在上面
+VRAI : OBÉIS !	真的：照做！
+FAUX : SURTOUT PAS !	假的：千万别做！
+C'ÉTAIT UN FAUX !	那是假的！
+C'ÉTAIT BIEN M !	真的是M！
+{0} coups de sabot.	蹄子敲了{0}下。
+{0} coup de sabot.	蹄子敲了{0}下。
+Et quelqu'un le savait.	而且有谁早就知道。
+M est déçu. Il l'avait prévu.	M很失望。他早就料到了。
+TONDU !	剃光了！
+TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	只有你能看到署名。想跟他们说什么都行。
+TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	只有你能看到署名。告诉他们！
+TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	你也看得见。装作没事。
+L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	你们当中有一位能看到署名。仔细听！
+TU OBÉIS	你在服从
+TU BOUGES	你动了
+TOI : {0}	你：{0}
+LA TEMPÊTE ARRIVE !	风暴将至！
+C'ÉTAIT PRÉVU !	计划之中！
+W !	W！
+Les moutons de M	M的羊
+Au prochain combat, un mouton prendra le premier coup à la place de chacun. Encore {0} combats.	下一场战斗，每位英雄的第一下都由一只羊来挨。还有{0}场战斗。
+Au prochain combat, un mouton prendra le premier coup à la place de chacun. Encore un combat.	下一场战斗，每位英雄的第一下都由一只羊来挨。还有一场战斗。
+C'est pour ton mouton	这下归你的羊
+Le seul coup annoncé contre toi ({0}) est pour ton mouton. Il dit que c'est prévu.	唯一针对你的攻击（{0}）归你的羊。它说这在计划中。
+Le premier coup annoncé ({0}) est pour ton mouton : il n'est pas compté.	第一下攻击（{0}）归你的羊：不算在内。
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	造成等同于目标抵押值的伤害（{0}）。
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	对所有天使造成等同于你护甲的伤害（{0}）。

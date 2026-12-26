@@ -8757,6 +8757,107 @@ LE RAT S'ENDORT	THE RAT FALLS ASLEEP
 LE SERPENT S'ENDORT	THE SNAKE FALLS ASLEEP
 LE RAT (TOI)	THE RAT (YOU)
 LE SERPENT (TOI)	THE SNAKE (YOU)
+MAnon	MAnon
+M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M gives orders to his sheep: obey before time runs out. An order signed W is a fake: whatever you do, don't obey it. Only one player sees the signature, and it keeps changing: listen to them.
+L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	The giant screen tells you what to do with your mouse. Right-click: shout "It's a fake!".
+M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M, that's me. You see every signature: cry fake when it's real, and keep quiet when it's fake.
+Pendant {0} combats, un mouton prend ton premier coup.	For {0} fights, a sheep takes the first hit for you.
+Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	The flock has chosen you. It follows you without knowing where, and it's sure that's the plan.
+Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	For {0} fights, a sheep takes the first hit for each of you.
+Les ordres	The orders
+Aucun ordre compris	No orders understood
+{0} ordre sur {1}	{0} of {1} orders
+{0} ordres sur {1}	{0} of {1} orders
+Depuis, ils ne jurent que par W.	Now they swear by W.
+Des moutons vous suivent	Sheep are following you
+{0} combats : le premier coup est pour eux.	{0} fights: the first hit is for them.
+La tempête est reportée. On vous rembourse le billet : {0} pièces chacun.	The storm is postponed. You get a refund on your ticket: {0} coins each.
+M a changé la date. C'était prévu.	M changed the date. All part of the plan.
+Le billet disait : non remboursable.	The ticket said: non-refundable.
+« De faux moutons ! » Le troupeau charge : chacun perd {0} PV.	"Fake sheep!" The flock charges: everyone loses {0} HP.
+Le troupeau a compris, lui : il a tout fait.	The flock got it right: it did everything.
+C'est doux, un mouton. Deux cents, moins.	One sheep is soft. Two hundred, less so.
+Le plus tondu	The most shorn
+Une erreur, une touffe.	One mistake, one tuft.
+{0} erreurs.	{0} mistakes.
+Une fois, le faux était vrai.	Once, the fake was real.
+{0} fois, le faux était vrai.	{0} times, the fake was real.
+Montré du sabot	Hoof-picked
+M avait dit : n'importe lequel.	M had said: any one will do.
+C'est un faux !	It's a fake!
+UN FAUX !	FAKE!
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	The sheep follow you: one per hero, and each will take the first hit. {0} more fights.
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	The sheep follow you: one per hero, and each will take the first hit. One more fight.
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	The sheep follow you: one per hero, and each will take the first hit. This is their last fight.
+Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	A sheep takes the hit for {0} ({1}). It says that was the plan.
+Mouton	Sheep
+Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	A sheep will take the next angel's hit on this hero. It says that's the plan.
+LE TROUPEAU VOUS SUIT	THE FLOCK FOLLOWS YOU
+Il ne sait pas où. Il est sûr que c'est prévu.	It doesn't know where. It's sure that's the plan.
+LA TEMPÊTE EST REPORTÉE	THE STORM IS POSTPONED
+DE FAUX MOUTONS !	FAKE SHEEP!
+Le troupeau a un doute. C'est bien la première fois.	The flock has a doubt. That's a first.
+LEVEZ LA PATTE !	RAISE YOUR HOOF!
+Ils savent pourquoi.	They know why.
+Garde le clic enfoncé.	Hold the mouse button.
+BÊLEZ !	BLEAT!
+Les antennes vous entendent.	The antennas can hear you.
+Clique quatre fois.	Click four times.
+NE BOUGEZ PLUS !	DON'T MOVE!
+C'est vous qu'on filme.	You're the ones on camera.
+Ne touche plus à ta souris.	Don't touch your mouse.
+REGARDEZ LE CIEL !	LOOK AT THE SKY!
+Ce ne sont pas des nuages.	Those aren't clouds.
+Monte ta souris tout en haut.	Move your mouse all the way up.
+SUIVEZ LE LAPIN BLANC !	FOLLOW THE WHITE RABBIT!
+Il connaît la sortie.	It knows the way out.
+Garde ta souris sur le lapin.	Keep your mouse on the rabbit.
+FAITES TREIZE !	MAKE IT THIRTEEN!
+M est la treizième lettre.	M is the thirteenth letter.
+Treize clics à vous tous, pas un de plus.	Thirteen clicks between you, not one more.
+MONTREZ LE TRAÎTRE !	POINT AT THE TRAITOR!
+N'importe lequel.	Any one will do.
+Clique sur quelqu'un.	Click on someone.
+FERMEZ LES YEUX !	CLOSE YOUR EYES!
+Pour mieux voir.	To see better.
+M est content.	M is pleased.
+C'était prévu.	All part of the plan.
+Tout se tient.	It all adds up.
+Rien n'arrive par hasard.	Nothing happens by chance.
+M avait raison.	M was right.
+C'était prévu aussi.	That was planned too.
+M n'a jamais dit ça.	M never said that.
+Bien imité.	Nice forgery.
+Le troupeau, lui, a obéi.	The flock obeyed, of course.
+La tondeuse passe.	Here come the clippers.
+BÊÊÊ !	BAAA!
+M A DIT :	M SAYS:
+L'ŒIL EST TOUJOURS EN HAUT	THE EYE IS ALWAYS AT THE TOP
+VRAI : OBÉIS !	REAL: OBEY!
+FAUX : SURTOUT PAS !	FAKE: DON'T DO IT!
+C'ÉTAIT UN FAUX !	IT WAS A FAKE!
+C'ÉTAIT BIEN M !	IT REALLY WAS M!
+{0} coups de sabot.	{0} hoof [tap|taps].
+{0} coup de sabot.	{0} hoof [tap|taps].
+Et quelqu'un le savait.	And someone knew it.
+M est déçu. Il l'avait prévu.	M is disappointed. He saw it coming.
+TONDU !	SHORN!
+TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	ONLY YOU CAN SEE THE SIGNATURE. TELL THEM WHATEVER YOU LIKE.
+TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	ONLY YOU CAN SEE THE SIGNATURE. TELL THEM!
+TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	YOU CAN SEE IT TOO. ACT NATURAL.
+L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	ONE OF YOU CAN SEE THE SIGNATURE. LISTEN!
+TU OBÉIS	YOU OBEY
+TU BOUGES	YOU MOVED
+TOI : {0}	YOU: {0}
+LA TEMPÊTE ARRIVE !	THE STORM IS COMING!
+C'ÉTAIT PRÉVU !	AS PLANNED!
+W !	W!
+Les moutons de M	M's sheep
+Au prochain combat, un mouton prendra le premier coup à la place de chacun. Encore {0} combats.	Next fight, a sheep will take the first hit for each of you. {0} more fights.
+Au prochain combat, un mouton prendra le premier coup à la place de chacun. Encore un combat.	Next fight, a sheep will take the first hit for each of you. One more fight.
+C'est pour ton mouton	That's for your sheep
+Le seul coup annoncé contre toi ({0}) est pour ton mouton. Il dit que c'est prévu.	The only announced blow against you ({0}) is for your sheep. It says that's the plan.
+Le premier coup annoncé ({0}) est pour ton mouton : il n'est pas compté.	The first announced blow ({0}) is for your sheep: it isn't counted.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Damage equal to the target's Pledge ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Damage equal to your Block ({0}), to ALL angels.

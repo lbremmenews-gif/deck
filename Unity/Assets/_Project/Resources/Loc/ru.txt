@@ -7618,6 +7618,107 @@ LE RAT S'ENDORT	КРЫСА ЗАСЫПАЕТ
 LE SERPENT S'ENDORT	ЗМЕЯ ЗАСЫПАЕТ
 LE RAT (TOI)	КРЫСА (ТЫ)
 LE SERPENT (TOI)	ЗМЕЯ (ТЫ)
+MAnon	MAnon
+M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	М отдаёт приказы своим овцам: выполняй их, пока не вышло время. Приказ с подписью W поддельный: ни в коем случае не выполняй его. Подпись видит только один из вас, каждый раз другой: слушайте его.
+L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	Огромный экран говорит, что делать мышью. Правая кнопка: крикнуть «Это подделка!».
+M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	М — это я. Ты видишь все подписи: кричи о подделке, когда подпись настоящая, и молчи, когда она поддельная.
+Pendant {0} combats, un mouton prend ton premier coup.	{0} [бой|боя|боёв] подряд первый удар по тебе принимает овца.
+Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	Стадо выбрало вас. Оно идёт за вами, не зная куда, и уверено, что так и задумано.
+Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	{0} [бой|боя|боёв] подряд овца принимает первый удар за каждого.
+Les ordres	Приказы
+Aucun ordre compris	Ни одного верного приказа
+{0} ordre sur {1}	{0} из {1} приказов
+{0} ordres sur {1}	{0} из {1} приказов
+Depuis, ils ne jurent que par W.	С тех пор они верят только W.
+Des moutons vous suivent	За вами идут овцы
+{0} combats : le premier coup est pour eux.	{0} [бой|боя|боёв]: первый удар достанется им.
+La tempête est reportée. On vous rembourse le billet : {0} pièces chacun.	Буря переносится. Вам возвращают деньги за билет, каждому: {0} [монета|монеты|монет].
+M a changé la date. C'était prévu.	М сменил дату. Так и было задумано.
+Le billet disait : non remboursable.	На билете было написано: возврату не подлежит.
+« De faux moutons ! » Le troupeau charge : chacun perd {0} PV.	«Поддельные овцы!» Стадо бросается на вас: каждый теряет {0} ОЗ.
+Le troupeau a compris, lui : il a tout fait.	Стадо-то всё поняло: оно выполнило всё.
+C'est doux, un mouton. Deux cents, moins.	Одна овца мягкая. Двести уже не очень.
+Le plus tondu	Меньше всего шерсти
+Une erreur, une touffe.	Одна ошибка, один клок.
+{0} erreurs.	{0} [ошибка|ошибки|ошибок].
+Une fois, le faux était vrai.	Один раз подделка была настоящей.
+{0} fois, le faux était vrai.	{0} [раз|раза|раз] подделка была настоящей.
+Montré du sabot	Все копыта указали сюда
+M avait dit : n'importe lequel.	М сказал: на любого.
+C'est un faux !	Это подделка!
+UN FAUX !	ПОДДЕЛКА!
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore {0} combats.	Овцы идут за вами: по одной на героя, и каждая примет первый удар. Ещё {0} [бой|боя|боёв].
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. Encore un combat.	Овцы идут за вами: по одной на героя, и каждая примет первый удар. Ещё один бой.
+Les moutons vous suivent : un par héros, et chacun prendra le premier coup. C'est leur dernier combat.	Овцы идут за вами: по одной на героя, и каждая примет первый удар. Это их последний бой.
+Un mouton prend le coup à la place de {0} ({1}). Il dit que c'était prévu.	{0}: удар принимает овца ({1}). Говорит, так и было задумано.
+Mouton	Овца
+Le prochain coup d'ange sur lui sera pour un mouton. Il dit que c'est prévu.	Следующий удар ангела по этому герою примет овца. Говорит, так и задумано.
+LE TROUPEAU VOUS SUIT	СТАДО ИДЁТ ЗА ВАМИ
+Il ne sait pas où. Il est sûr que c'est prévu.	Куда, оно не знает. Но уверено, что так и задумано.
+LA TEMPÊTE EST REPORTÉE	БУРЯ ПЕРЕНОСИТСЯ
+DE FAUX MOUTONS !	ПОДДЕЛЬНЫЕ ОВЦЫ!
+Le troupeau a un doute. C'est bien la première fois.	Стадо засомневалось. Впервые в жизни.
+LEVEZ LA PATTE !	ПОДНИМИТЕ КОПЫТО!
+Ils savent pourquoi.	Они знают зачем.
+Garde le clic enfoncé.	Удерживай кнопку мыши.
+BÊLEZ !	БЛЕЙТЕ!
+Les antennes vous entendent.	Антенны вас слышат.
+Clique quatre fois.	Кликни четыре раза.
+NE BOUGEZ PLUS !	НЕ ДВИГАЙТЕСЬ!
+C'est vous qu'on filme.	Вас снимают.
+Ne touche plus à ta souris.	Не трогай мышь.
+REGARDEZ LE CIEL !	СМОТРИТЕ НА НЕБО!
+Ce ne sont pas des nuages.	Это не облака.
+Monte ta souris tout en haut.	Подними мышь на самый верх.
+SUIVEZ LE LAPIN BLANC !	ЗА БЕЛЫМ КРОЛИКОМ!
+Il connaît la sortie.	Он знает выход.
+Garde ta souris sur le lapin.	Держи мышь на кролике.
+FAITES TREIZE !	НАБЕРИТЕ ТРИНАДЦАТЬ!
+M est la treizième lettre.	М — тринадцатая буква, если не считать Ё.
+Treize clics à vous tous, pas un de plus.	Тринадцать кликов на всех, ни одним больше.
+MONTREZ LE TRAÎTRE !	УКАЖИТЕ НА ПРЕДАТЕЛЯ!
+N'importe lequel.	На любого.
+Clique sur quelqu'un.	Кликни на кого-нибудь.
+FERMEZ LES YEUX !	ЗАКРОЙТЕ ГЛАЗА!
+Pour mieux voir.	Чтобы лучше видеть.
+M est content.	М доволен.
+C'était prévu.	Так и было задумано.
+Tout se tient.	Всё сходится.
+Rien n'arrive par hasard.	Случайностей не бывает.
+M avait raison.	М был прав.
+C'était prévu aussi.	И это было задумано.
+M n'a jamais dit ça.	М такого не говорил.
+Bien imité.	Чисто сработано.
+Le troupeau, lui, a obéi.	А стадо послушалось.
+La tondeuse passe.	Пора стричь.
+BÊÊÊ !	БЕЕЕ!
+M A DIT :	М ГОВОРИТ:
+L'ŒIL EST TOUJOURS EN HAUT	ГЛАЗ ВСЕГДА СВЕРХУ
+VRAI : OBÉIS !	ПОДЛИННАЯ: СЛУШАЙСЯ!
+FAUX : SURTOUT PAS !	ПОДДЕЛКА: НИ ЗА ЧТО!
+C'ÉTAIT UN FAUX !	ЭТО ПОДДЕЛКА!
+C'ÉTAIT BIEN M !	ЭТО И ПРАВДА М!
+{0} coups de sabot.	{0} [удар|удара|ударов] копытом.
+{0} coup de sabot.	{0} [удар|удара|ударов] копытом.
+Et quelqu'un le savait.	И кто-то это знал.
+M est déçu. Il l'avait prévu.	М разочарован. Он это предвидел.
+TONDU !	НАЛЫСО!
+TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	ПОДПИСЬ ВИДИШЬ ТОЛЬКО ТЫ. СКАЖИ ИМ ЧТО УГОДНО.
+TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	ПОДПИСЬ ВИДИШЬ ТОЛЬКО ТЫ. СКАЖИ ИМ!
+TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	ТЫ ТОЖЕ ЕЁ ВИДИШЬ. НЕ ПОДАВАЙ ВИДА.
+L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	ОДИН ИЗ ВАС ВИДИТ ПОДПИСЬ. СЛУШАЙТЕ!
+TU OBÉIS	СЛУШАЕШЬСЯ
+TU BOUGES	ДВИГАЕШЬСЯ
+TOI : {0}	ТЫ: {0}
+LA TEMPÊTE ARRIVE !	БУРЯ ГРЯДЁТ!
+C'ÉTAIT PRÉVU !	ТАК И ЗАДУМАНО!
+W !	W!
+Les moutons de M	Овцы М
+Au prochain combat, un mouton prendra le premier coup à la place de chacun. Encore {0} combats.	В следующем бою овца примет первый удар за каждого. Ещё {0} [бой|боя|боёв].
+Au prochain combat, un mouton prendra le premier coup à la place de chacun. Encore un combat.	В следующем бою овца примет первый удар за каждого. Ещё один бой.
+C'est pour ton mouton	Это твоей овце
+Le seul coup annoncé contre toi ({0}) est pour ton mouton. Il dit que c'est prévu.	Единственный объявленный удар по тебе ({0}) достанется твоей овце. Говорит, так и задумано.
+Le premier coup annoncé ({0}) est pour ton mouton : il n'est pas compté.	Первый объявленный удар ({0}) достанется твоей овце: он не учтён.
 # Phrases relevées en jouant
 Dégâts égaux au Gage de la cible ({0}).	Урон, равный Залогу цели ({0}).
 Dégâts égaux à ton Armure ({0}), à TOUS les anges.	Урон, равный твоей Броне ({0}), ВСЕМ ангелам.

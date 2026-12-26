@@ -44,8 +44,8 @@ namespace Deck.Rules.Flow
         public const string Shout = "C'est un faux !";
         /// Il faut Win ordres réussis pour que le troupeau suive la table, Half pour les pièces ; combien peuvent se tromper sans que l'ordre rate.
         public static int Win = 7, Half = 5, Slack = 1;
-        /// Le temps d'obéir au premier ordre et au dernier ; le cachet montré à tous ; entre deux ordres ; avant le premier.
-        public static float First = 5f, Last = 3.4f, Show = 1.7f, Gap = 0.3f, Lead = 1.2f;
+        /// Le temps d'obéir au premier ordre et au dernier ; à « faites treize », où il faut compter à voix haute ; le cachet montré à tous ; entre deux ordres ; avant le premier.
+        public static float First = 5f, Last = 3.4f, Long = 8f, Show = 1.7f, Gap = 0.3f, Lead = 1.2f;
         /// Un geste fait ou lâché juste avant la fin compte encore ; sans bouger la souris, depuis combien de temps ; en haut de l'écran, jusqu'où ; à côté du lapin, et depuis combien
         /// de temps (il peut passer tout seul sous une souris qui ne le suit pas).
         public static float Grace = 0.2f, Still = 1f, Sky = 235f, Near = 135f, Nudge = 9f, Follow = 0.75f;
@@ -57,7 +57,7 @@ namespace Deck.Rules.Flow
         private int[] _taps = new int[0], _point = new int[0], _wool = new int[0], _errors = new int[0], _lies = new int[0]; private bool[] _does = new bool[0], _wrong = new bool[0], _cried = new bool[0];
         private float[] _on = new float[0], _off = new float[0], _moved = new float[0], _ax = new float[0], _ay = new float[0], _with = new float[0]; private readonly List<int> _done = new List<int>();
 
-        public override float Length => Lead + Orders * (First + Last) / 2f + (Orders - 1) * Gap + Orders * Show;
+        public override float Length => Lead + Enumerable.Range(0, Orders).Sum(Time) + (Orders - 1) * Gap + Orders * Show + 0.01f;
         /// « LA TEMPÊTE ARRIVE ! », une goutte tombe, et le M se retourne : il en faut le temps.
         protected override float EndTime => 6f;
         /// Pour les essais et les robots.
@@ -70,7 +70,8 @@ namespace Deck.Rules.Flow
         public int Total => _total;
         public bool Does(int seat) => _does[seat];
         public int WoolLost(int seat) => _wool[seat];
-        private float Window => First + (Last - First) * _no / (Orders - 1);
+        private float Window => Time(_no);
+        private float Time(int no) => no < _kind.Length && _kind[no] == Treize ? Long : First + (Last - First) * no / (Orders - 1);
 
         protected override void Setup()
         {

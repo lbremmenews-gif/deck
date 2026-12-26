@@ -930,21 +930,21 @@ namespace Deck.Rules.Flow
                 Run.SheepFights = LiveK.ManonFights;
                 lines.Add("Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.");
                 lines.Add("Pendant " + LiveK.ManonFights + " combats, un mouton prend le premier coup à la place de chacun.");
-                tiles.Add(PictureTile("mini_manon_enseigne", "Les ordres", done, "Depuis, ils ne jurent que par W."));
+                tiles.Add(PictureTile("mini_manon_enseigne_0", "Les ordres", done, "Depuis, ils ne jurent que par W."));
                 tiles.Add(PictureTile("mini_manon_mouton_0", "Pour toute la table", "Des moutons vous suivent", LiveK.ManonFights + " combats : le premier coup est pour eux."));
             }
             else if (r.Level == 1)
             {
                 LivePay(LiveK.ManonGold);
                 lines.Add("La tempête est reportée. On vous rembourse le billet : " + LiveK.ManonGold + " pièces chacun.");
-                tiles.Add(PictureTile("mini_manon_enseigne", "Les ordres", done, "M a changé la date. C'était prévu."));
+                tiles.Add(PictureTile("mini_manon_enseigne_0", "Les ordres", done, "M a changé la date. C'était prévu."));
                 tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.ManonGold + " pièces", "Le billet disait : non remboursable."));
             }
             else
             {
                 LiveHurt(LiveK.ManonHurt);
                 lines.Add("« De faux moutons ! » Le troupeau charge : chacun perd " + LiveK.ManonHurt + " PV.");
-                tiles.Add(PictureTile("mini_manon_enseigne", "Les ordres", done, "Le troupeau a compris, lui : il a tout fait."));
+                tiles.Add(PictureTile("mini_manon_enseigne_0", "Les ordres", done, "Le troupeau a compris, lui : il a tout fait."));
                 tiles.Add(PictureTile("mini_manon_mouton_0", "Pour chacun", "-" + LiveK.ManonHurt + " PV", "C'est doux, un mouton. Deux cents, moins."));
             }
             // le plus tondu ; qui a crié au faux pour rien ; et celui qui garde la pancarte

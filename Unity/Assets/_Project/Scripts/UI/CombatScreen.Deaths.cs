@@ -180,7 +180,7 @@ namespace Deck.UI
             }
             // les familiers aussi : celui du combat d'avant restait sous le nouveau (deux bêtes, deux étiquettes), et celui du Serpent révélé sur la carte
             // du Hibou (partie entière du 26 décembre sur le PC). UpdateFamiliars refait ceux qui sont là
-            UiKit.Clear(_pets); _familiars.Clear(); _famArrive.Clear();
+            UiKit.Clear(_pets); _familiars.Clear(); _famArrive.Clear(); UiKit.Clear(_flockLayer); _flock.Clear(); _flockEnters = -10f;
             _relayoutAt = _finaleUntil = _dimFrom = _dimTo = -10f; _myCardNext = 0f;
             _animEnd = _lastHitAt = _strikesUntil = _foeFree = Now;
             Juice.DropLater(); Juice.ClearStamps(); Juice.ClearChains();
