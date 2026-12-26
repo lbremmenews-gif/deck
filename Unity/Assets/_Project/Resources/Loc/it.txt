@@ -7404,9 +7404,9 @@ Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle 
 {0} : « {1} » fait 3 de plus, pour toujours.	{0}: «{1}» fa 3 in più, per sempre.
 Lourde : +3 dégâts ou Armure.	Pesante: +3 danni o Armatura.
 La Chaîne Fantôme	Il Canale Fantasma
-Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	Ogni canale ha il suo fantasma: lo vedi solo se si muove, vicino alla tua zampa. Trovato? Grida: ci vogliono quasi tutte le zampe sopra. Premete insieme: una zampa sola lo fa scappare.
-Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Muovi il mouse per passare la zampa sul vetro. Clicca sul fantasma, insieme agli altri. Clic destro: gridare «Qui!», dove si trova la tua zampa.
-Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	Tu li vedi dappertutto, anche fermi. Premi troppo presto, o grida lontano da loro: nella neve sbagliano tutti.
+Un fantôme se cache dans la neige : posez toutes vos pattes dessus.	Un fantasma si nasconde nella neve: mettetegli sopra tutte le vostre zampe.
+Bouge ta patte doucement : les étincelles lui font peur.	Muovi la zampa piano: le scintille lo spaventano.
+Toi, tu le vois partout. Arrive trop vite, comme par accident : il se sauvera.	Tu lo vedi ovunque. Arriva troppo in fretta, come per sbaglio: scapperà.
 Une chaise sur chaque ange, pendant {0} combats.	Una sedia su ogni angelo, per {0} combattimenti.
 Aucune chaîne libérée	Nessun canale liberato
 {0} chaînes libérées	{0} canali liberati
@@ -7424,14 +7424,11 @@ Elles étaient dans le canapé.	Erano nel divano.
 Les fantômes gardent la télé, et la télécommande. Chacun perd {0} PV à la chercher.	I fantasmi si tengono la TV, e il telecomando. Ognuno perde {0} PV a cercarlo.
 Ils regardent la neige. Ils adorent.	Guardano la neve. La adorano.
 Elle était sous un meuble. Vous aussi.	Era sotto un mobile. Anche voi.
-Tombées de la télé	Cadute dalla TV
 {0} chaises	{0} sedie
 {0} chaise	{0} sedia
-Elles se sont empilées toutes seules.	Si sono impilate da sole.
-Elle est montée sur la table toute seule.	È salita sul tavolo da sola.
-La patte la plus pressée	La zampa più frettolosa
-Une fois trop tôt.	Troppo presto, una volta.
-{0} fois trop tôt.	Troppo presto, {0} volte.
+La patte électrique	La zampa elettrica
+Un fantôme en tremble encore.	Un fantasma sta ancora tremando.
+{0} fantômes en tremblent encore.	{0} fantasmi stanno ancora tremando.
 Les chaises vous ont suivis : une par ange. Elles reviendront {0} fois.	Le sedie vi hanno seguito: una per angelo. Torneranno altre {0} volte.
 Les chaises vous ont suivis : une par ange. Elles reviendront une fois.	Le sedie vi hanno seguito: una per angelo. Torneranno ancora una volta.
 Les chaises vous ont suivis : une par ange. C'était la dernière fois.	Le sedie vi hanno seguito: una per angelo. Era l'ultima volta.
@@ -7439,21 +7436,22 @@ Une chaise tombe sur {0} : {1}.	Una sedia cade su {0}: {1}.
 Les chaises de la télé	Le sedie della TV
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore {1} combats.	All'inizio di un combattimento, una sedia cade su ogni angelo: {0} danni. Ancora {1} combattimenti.
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore un combat.	All'inizio di un combattimento, una sedia cade su ogni angelo: {0} danni. Ancora un combattimento.
-ICI !	QUI!
 Météo : il neige partout, même dans la télé.	Meteo: nevica dappertutto, anche nella TV.
 C'est prêt : la soupe vous regarde.	È pronta: la zuppa vi guarda.
 Quatre chaises en bois, dont une possédée.	Quattro sedie di legno, di cui una posseduta.
 La course d'escargots, en direct, troisième jour.	La corsa delle lumache, in diretta, terzo giorno.
 Avis de recherche : on ne sait plus qui.	Scomparso: non ricordiamo più chi.
 Fin des programmes.	Fine delle trasmissioni.
-IL MANQUAIT UNE PATTE !	MANCAVA UNA ZAMPA!
-TROP TÔT !	TROPPO PRESTO!
-CE N'ÉTAIT QU'UNE CHAISE !	ERA SOLO UNA SEDIA!
-Tu as pris le jus : ta patte ne calme plus la neige.	Hai preso la scossa: la tua zampa non calma più la neve.
-Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	Si muove! Un fantasma, o una sedia? Guarda bene.
-Il est là ! Clic droit pour crier « Ici ! », et suis-le.	Eccolo! Clic destro per gridare «Qui!», e seguilo.
-Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Canale {0} di {1}: sono due. Scegliete lo stesso!
-Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Canale {0} di {1}: ci vogliono {2} zampe insieme.
+TROP VITE !	TROPPO VELOCE!
+{0} LUI A FAIT PEUR !	{0} L'HA SPAVENTATO!
+Aïe ! Ta patte a pris le jus.	Ahi! La tua zampa ha preso la scossa.
+Doucement ! Ta patte fait des étincelles.	Piano! La tua zampa fa scintille.
+Ça le chatouille : ne le lâchez pas !	Gli fa il solletico: non mollatelo!
+Il est là ! Pose ta patte dessus, doucement.	Eccolo! Mettici sopra la zampa, piano.
+Ils sont deux : choisissez le même !	Sono due: scegliete lo stesso!
+Où est-il ? Il n'apparaît que sous ta patte.	Dov'è? Appare solo sotto la tua zampa.
+Tu le tiens ! Suis-le, les autres arrivent.	Lo tieni! Seguilo, gli altri arrivano.
+Il est pris ! Ne lui faites pas peur.	È preso! Non spaventatelo.
 FIN DES PROGRAMMES	FINE DELLE TRASMISSIONI
 Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	I fantasmi restituiscono la linea. Le sedie, invece, vi seguono.
 UNE PAGE DE PUBLICITÉ	PAUSA PUBBLICITARIA

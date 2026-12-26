@@ -7430,9 +7430,9 @@ Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle 
 {0} : « {1} » fait 3 de plus, pour toujours.	{0}: «{1}» даёт на 3 больше, навсегда.
 Lourde : +3 dégâts ou Armure.	Тяжёлая: +3 урона или Брони.
 La Chaîne Fantôme	Призрачный канал
-Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	На каждом канале свой призрак: он виден, только если движется рядом с твоей лапой. Есть? Кричи: нужны почти все лапы. Жмите одновременно: одна лапа его спугнёт.
-Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Двигай мышью, чтобы водить лапой по стеклу. Нажми на призрака одновременно с остальными. Правая кнопка: крикнуть «Сюда!» там, где твоя лапа.
-Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	Ты видишь их везде, даже неподвижных. Нажми слишком рано или крикни подальше от них: в снегу ошибаются все.
+Un fantôme se cache dans la neige : posez toutes vos pattes dessus.	В снегу прячется призрак: накройте его всеми лапами.
+Bouge ta patte doucement : les étincelles lui font peur.	Двигай лапой плавно: искры его пугают.
+Toi, tu le vois partout. Arrive trop vite, comme par accident : il se sauvera.	Ты видишь его везде. Налети слишком быстро, будто случайно: он сбежит.
 Une chaise sur chaque ange, pendant {0} combats.	По стулу на каждого ангела: {0} [бой|боя|боёв].
 Aucune chaîne libérée	Ни одного канала
 {0} chaînes libérées	Каналов освобождено: {0}
@@ -7450,14 +7450,11 @@ Elles étaient dans le canapé.	Лежали в диване.
 Les fantômes gardent la télé, et la télécommande. Chacun perd {0} PV à la chercher.	Призраки оставили себе телевизор и пульт. Каждый теряет {0} ОЗ, пока ищет его.
 Ils regardent la neige. Ils adorent.	Они смотрят снег. Им нравится.
 Elle était sous un meuble. Vous aussi.	Он был под шкафом. Вы тоже.
-Tombées de la télé	Выпало из телевизора
 {0} chaises	{0} [стул|стула|стульев]
 {0} chaise	{0} [стул|стула|стульев]
-Elles se sont empilées toutes seules.	Сами сложились друг на друга.
-Elle est montée sur la table toute seule.	Сам забрался на стол.
-La patte la plus pressée	Самая торопливая лапа
-Une fois trop tôt.	Один раз слишком рано.
-{0} fois trop tôt.	Слишком рано: {0} [раз|раза|раз].
+La patte électrique	Электрическая лапа
+Un fantôme en tremble encore.	Один призрак до сих пор дрожит.
+{0} fantômes en tremblent encore.	Всё ещё дрожат призраки: {0}.
 Les chaises vous ont suivis : une par ange. Elles reviendront {0} fois.	Стулья пришли за вами: по одному на ангела. Вернутся ещё {0} [раз|раза|раз].
 Les chaises vous ont suivis : une par ange. Elles reviendront une fois.	Стулья пришли за вами: по одному на ангела. Вернутся ещё один раз.
 Les chaises vous ont suivis : une par ange. C'était la dernière fois.	Стулья пришли за вами: по одному на ангела. Это был последний раз.
@@ -7465,21 +7462,22 @@ Une chaise tombe sur {0} : {1}.	{0} получает стулом по голо�
 Les chaises de la télé	Стулья из телевизора
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore {1} combats.	В начале боя на каждого ангела падает стул: {0} урона. Осталось: {1} [бой|боя|боёв].
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore un combat.	В начале боя на каждого ангела падает стул: {0} урона. Остался один бой.
-ICI !	СЮДА!
 Météo : il neige partout, même dans la télé.	Погода: снег везде, даже в телевизоре.
 C'est prêt : la soupe vous regarde.	Готово: суп смотрит на вас.
 Quatre chaises en bois, dont une possédée.	Четыре деревянных стула, один одержимый.
 La course d'escargots, en direct, troisième jour.	Гонка улиток, прямой эфир, день третий.
 Avis de recherche : on ne sait plus qui.	Пропал кто-то. Кто, уже не помним.
 Fin des programmes.	Конец передач.
-IL MANQUAIT UNE PATTE !	НЕ ХВАТИЛО ОДНОЙ ЛАПЫ!
-TROP TÔT !	СЛИШКОМ РАНО!
-CE N'ÉTAIT QU'UNE CHAISE !	ЭТО ПРОСТО СТУЛ!
-Tu as pris le jus : ta patte ne calme plus la neige.	Тебя ударило током: лапа пока не усмиряет снег.
-Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	Движется! Призрак или стул? Смотри внимательно.
-Il est là ! Clic droit pour crier « Ici ! », et suis-le.	Вот он! Правая кнопка, чтобы крикнуть «Сюда!», и веди за ним лапу.
-Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Канал {0} из {1}: их двое. Все на одного!
-Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Канал {0} из {1}: нужны {2} [лапа|лапы|лап] сразу.
+TROP VITE !	СЛИШКОМ БЫСТРО!
+{0} LUI A FAIT PEUR !	ЕГО СПУГНУЛИ: {0}!
+Aïe ! Ta patte a pris le jus.	Ай! Твою лапу ударило током.
+Doucement ! Ta patte fait des étincelles.	Тише! Твоя лапа искрит.
+Ça le chatouille : ne le lâchez pas !	Ему щекотно: не отпускайте!
+Il est là ! Pose ta patte dessus, doucement.	Вот он! Положи на него лапу, только плавно.
+Ils sont deux : choisissez le même !	Их двое: выбирайте одного и того же!
+Où est-il ? Il n'apparaît que sous ta patte.	Где же он? Он виден только под твоей лапой.
+Tu le tiens ! Suis-le, les autres arrivent.	Он у тебя! Следуй за ним, остальные уже идут.
+Il est pris ! Ne lui faites pas peur.	Попался! Не спугните его.
 FIN DES PROGRAMMES	КОНЕЦ ПЕРЕДАЧ
 Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	Призраки ушли из эфира. А вот стулья идут за вами.
 UNE PAGE DE PUBLICITÉ	РЕКЛАМНАЯ ПАУЗА
