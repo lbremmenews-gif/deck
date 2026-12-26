@@ -26,7 +26,7 @@
 ## Le jour où Loïc a sa page Steamworks (100 $)
 
 1. Mettre le numéro du jeu dans `Unity/steam_appid.txt` et dans `SteamService.RealAppId` (`UI/SteamService.cs`).
-2. Créer les succès sur la page Steamworks (Stats & Achievements), avec ces noms d'API exactement :
+2. Créer les succès sur la page Steamworks (Stats & Achievements). D'un seul coup, dans les sept langues : `python3 Docs/outils/langue/succes_steam.py <dossier> <numéro du jeu>` écrit les deux fichiers à téléverser (onglet « Bulk Import/Export ») ; il reste à ajouter les icônes. À la main, avec ces noms d'API exactement :
 
 | Nom d'API | Nom affiché | Comment l'obtenir |
 | --- | --- | --- |

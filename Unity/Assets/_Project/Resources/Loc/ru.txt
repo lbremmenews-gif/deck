@@ -1550,7 +1550,7 @@ Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la 
 Le Conseil, le tribunal et la fin	Совет, трибунал и финал
 Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent.	После каждого стража — Совет: выбирают Вожака, голосуют, кому Козыри, отмечают подозреваемого. Один трибунал в середине партии: стол голосует, кого освободить как одержимого. В последнем бою одержимый играет за Melchisedec: стол побеждает, если одолеет его; он — если падут все герои.
 Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	Ты берёшь {0} [карту|карты|карт] и получаешь {1} [энергию|энергии|энергии]. Все играют одновременно: говорите друг с другом, так рождаются комбо. Несыгранное уходит в сброс.
-Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Поднимитесь по этажам Рая (их {0}): на каждом найдите Дверь и победите её стража. На самом верху Melchisedec. Но один из вас одержим им и втайне готовит вашу гибель.
+Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Поднимитесь на {0} [этаж|этажа|этажей] Рая: на каждом найдите Дверь и победите её стража. На самом верху Melchisedec. Но один из вас одержим им и втайне готовит вашу гибель.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Клетки скрыты, начинаем с середины. Видны лишь пройденные клетки и отели Carole. На каждом шаге Вожак выбирает путь, а ангелы крепнут: не мешкайте. Рисуй по карте фломастером.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Клетки скрыты, начинаем с середины. Видны лишь пройденные клетки и отели Carole. На каждом шаге голосуют за направление, а ангелы крепнут: не мешкайте. Рисуй по карте фломастером.
 Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds {0} PV.	Один Вожак на этаж: выберите того, кому доверяете. Только он видит вокруг и читает шар. Он называет число шагов, верное или другое, и выбирает путь. Раз за этаж «Протестую!» показывает шар: солгал — свергнут; нет — ты теряешь {0} ОЗ.
@@ -3250,7 +3250,7 @@ face cachée	рубашкой вверх
 Ma direction	Моё направление
 À TOI :	ТВОЯ ОЧЕРЕДЬ:
 CLIQUE UNE DIRECTION	ВЫБЕРИ НАПРАВЛЕНИЕ
-TU MONTRES	ТЫ УКАЗЫВАЕШЬ НА
+TU MONTRES	ТВОЙ ВЫБОР:
 Tu peux encore changer.	Ещё можно передумать.
 Tu peux aussi cliquer une case voisine, sur la carte.	Можно нажать и на соседнюю клетку карты.
 Personne n'a encore montré de direction.	Никто пока не указал направление.
@@ -3323,7 +3323,7 @@ cet Atout	этот Козырь
 le Chef : on ne lui prend rien, on ne lui donne rien	Вожак: у него ничего не берут и ему ничего не дают
 Choisie	Выбрано
 Tu es le Chef. Clique la carte à prendre, puis celui qui la reçoit. Ou ne prends rien.	Ты Вожак. Нажми на карту, которую берёшь, затем на того, кто её получит. Или не бери ничего.
-ne rien prendre	ничего не брать
+ne rien prendre	не брать
 Main à découvert	Открытая рука
 la table voit ta main	стол видит твою руку
 tu n'épingles personne	ты никого не отмечаешь
@@ -5915,6 +5915,8 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+Délivrance	Избавление
+Le pain est servi	Хлеб подан
 La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	Добыча Пса пала: он берёт {0} [карту|карты|карт] и получает {1} [энергию|энергии|энергии].
 Lance « {0} » sur un héros	Брось «{0}» в героя
 une carte	карту
@@ -6592,7 +6594,7 @@ La Brûlure : des PV perdus en fin de tour.	Ожог: потеря ОЗ в ко�
 L'Aveu : de l'Armure pour ta première carte sur l'ange.	Признание: Броня за твою первую карту по ангелу.
 Le Gage : l'ange tombe dès qu'il lui reste peu de PV.	Залог: ангел падает, как только у него мало ОЗ.
 Pastille rouge : malus. Pastille verte : bonus.	Красный значок: штраф. Зелёный значок: бонус.
-Montez les {0} étages du Paradis.	Пройдите этажи Рая. Их {0}.
+Montez les {0} étages du Paradis.	Пройдите {0} [этаж|этажа|этажей] Рая.
 À chaque étage, trouvez la Porte et battez son gardien.	На каждом этаже найдите Дверь и победите её стража.
 Tout en haut, battez Melchisedec, ou tombez tous.	На самом верху победите Melchisedec или падите все.
 Mais l'un de vous est possédé par lui, en secret.	Но один из вас втайне одержим им.
@@ -6609,7 +6611,7 @@ Deux Conclaves par étage peuvent le changer.	Два Конклава на эт�
 {0} Conclaves par étage peuvent le changer.	Сменить его могут Конклавы, на этаж: {0}.
 Tu pars avec des attaques et des armures simples.	Ты начинаешь с простых атак и брони.
 Un bagage lance ton deck.	Багаж задаёт начало твоей колоде.
-Après chaque combat, tu prends une carte parmi {0}.	После каждого боя бери одну карту. На выбор: {0}.
+Après chaque combat, tu prends une carte parmi {0}.	После каждого боя бери одну карту из {0}.
 Les cartes d'un même style vont ensemble.	Карты одного стиля сочетаются.
 La vie est rare : seul le Carole Hotel soigne vraiment.	Здоровье редкость: по-настоящему лечит только Carole Hotel.
 Il voit toute la carte. On voit ses effets, jamais qui les fait.	Он видит всю карту. Видно, что он делает, но не видно кто.

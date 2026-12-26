@@ -5939,6 +5939,8 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+Délivrance	Erlösung
+Le pain est servi	Das Brot ist serviert
 La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	Die Beute des Hundes ist gefallen: Er zieht {0} [Karte|Karten] und erhält {1} Energie.
 Lance « {0} » sur un héros	Wirf „{0}“ auf einen Helden
 Suivant.	Der Nächste.

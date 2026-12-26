@@ -300,7 +300,8 @@ namespace Deck.Rules.Tests
             var bad = new List<string>();
             void Look(string file, IEnumerable<string> lines) => bad.AddRange(lines.Where(l => old.IsMatch(l)).Select(l => file + " : " + l.Trim()));
             foreach (string f in Loc.Codes.Where(c => c != Loc.French).Select(c => "Unity/Assets/_Project/Resources/Loc/" + c + ".txt")
-                .Concat(new[] { "Docs/anglais/pas-affiches.txt", "Docs/outils/langue/peints/mots.txt", "Docs/COMMENT_JOUER.txt" }))
+                .Concat(Loc.Codes.Select(c => "Docs/notices/" + c + ".txt"))
+                .Concat(new[] { "Docs/anglais/pas-affiches.txt", "Docs/outils/langue/peints/mots.txt" }))
                 Look(f, File.ReadAllLines(Path.Combine(Root, f)));
             foreach (string f in new[] { "Audio/voix_off.json", "Unity/Assets/_Project/Resources/Audio/voix_off.json" })
                 Look(f, File.ReadAllLines(Path.Combine(Root, f)).Where(l => l.Contains("\"texte\"")));
@@ -312,6 +313,23 @@ namespace Deck.Rules.Tests
                 if (said.IsMatch(all)) bad.AddRange(code.Replace(all, "$1").Split('\n').Where(l => said.IsMatch(l)).Select(l => Path.GetFileName(f) + " : " + l.Trim()));
             }
             Assert.True(bad.Count == 0, bad.Count + " fois l'ancien nom du boss : il s'écrit « Melchisedec », comme le titre du jeu, dans toutes les langues.\n" + string.Join("\n", bad.Take(40)));
+        }
+
+        /// Les notices du zip des amis (Prototype/Sim/Notices.cs) : une par langue, qui nomme les mêmes boutons que la française, et des boutons
+        /// qui existent. Celle de la bêta 14 envoyait encore sur « CRÉER UNE TABLE », devenu « CRÉER ».
+        [Fact]
+        public void Les_notices_du_zip_nomment_les_boutons_du_jeu()
+        {
+            string[] Buttons(string lang) => Regex.Matches(File.ReadAllText(Path.Combine(Root, "Docs/notices/" + lang + ".txt")), @"\[\[(.+?)\]\]").Select(m => m.Groups[1].Value).ToArray();
+            string[] french = Buttons(Loc.French), named = french.Where(b => b != "version").Distinct().ToArray();
+            Assert.Contains("version", french);
+            string code = string.Join("\n", Directory.GetFiles(Path.Combine(Root, "Unity/Assets/_Project/Scripts"), "*.cs", SearchOption.AllDirectories).Where(f => !f.EndsWith("Test.cs")).Select(File.ReadAllText));
+            Assert.Empty(named.Where(b => !code.Contains("\"" + b + "\"")));
+            foreach (string lang in Loc.Codes.Where(c => c != Loc.French))
+            {
+                Assert.Equal(french, Buttons(lang));
+                In(lang, () => Assert.Empty(named.Where(b => Loc.TryT(b) == null)));
+            }
         }
 
         /// Des mots tenus ensemble pour l'écran (espace insécable, nobr) se traduisent comme les autres.

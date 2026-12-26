@@ -5198,7 +5198,7 @@ Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi 
 Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	One time only: you fight the table alone, with your own deck and {0} HP.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisedec enters one of you.
 Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, {0}, et Melchisedec entre dans l'un de vous.	One time only: you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, {0}, and Melchisedec enters one of you.
 Une seule fois, tu combats la table seul, avec ton propre deck.\n\nSi tu gagnes, la partie est à toi.\n\nSi tu perds, tu reviens avec ton jeu du premier jour, et Melchisedec entre dans l'un de vous.	One time only: you fight the table alone, with your own deck.\n\nIf you win, the game is yours.\n\nIf you lose, you come back with your first-day deck, and Melchisedec enters one of you.
-SE RÉVÉLER  <size=80%>· {0} PV</size>	REVEAL YOURSELF  <size=80%>· {0} HP</size>
+SE RÉVÉLER  <size=80%>· {0} PV</size>	REVEAL  <size=80%>· {0} HP</size>
 RÉVÉLER : ÉTAGE {0}	REVEAL: FLOOR {0}
 Se révéler : à l'étage {0}	Reveal yourself: on floor {0}
 Tu ne peux pas encore quitter la table. À partir de l'étage {0}, ce bouton s'allume en combat : une seule fois, tu combats la table seul, avec ton propre deck.	You can't turn against the table yet. From floor {0}, this button lights up in combat: one time only, you fight the table alone, with your own deck.
@@ -6768,9 +6768,9 @@ CHIEN	DOG
 Sous la table	Under the table
 Débloquer le Chien.	Unlock the Dog.
 Le coup du siècle	The hit of the century
-Faire le plus gros coup de la partie.	Land the biggest hit of the game.
+Faire le plus gros coup de la partie.	Land the biggest hit in a game.
 Le moulin	The windmill
-Jouer le plus de cartes en un tour dans la partie.	Play the most cards in one turn in the game.
+Jouer le plus de cartes en un tour dans la partie.	Play more cards in one turn than anyone else at the table.
 Autour de la table	Around the table
 Finir une partie en ligne avec des amis.	Finish an online game with friends.
 Toute la ménagerie	The whole menagerie
@@ -10249,7 +10249,7 @@ Ton choix : 	Your choice:
  ont choisi	 have chosen
 Compte rendu : 	Account: 
 et Melchisedec entre dans l'un de vous.	and Melchisedec enters one of you.
-SE RÉVÉLER  <size=80%>· 	REVEAL YOURSELF  <size=80%>· 
+SE RÉVÉLER  <size=80%>· 	REVEAL  <size=80%>· 
  PV</size>	 HP</size>
 RÉVÉLER : ÉTAGE 	REVEAL: FLOOR 
 Se révéler : à l'étage 	Reveal yourself: on floor 

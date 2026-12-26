@@ -1545,7 +1545,7 @@ Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la 
 Le Conseil, le tribunal et la fin	Il Consiglio, il tribunale e la fine
 Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent.	Dopo ogni guardiano, il Consiglio: si elegge un Capo, si vota a chi vanno le Briscole, si indica un sospetto. Un solo tribunale, a metà partita: il tavolo vota per liberare chi crede posseduto. Nell'ultimo combattimento, il posseduto gioca Melchisedec: il tavolo vince se lo batte; lui, se cadono tutti gli eroi.
 Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	Peschi {0} carte e ricevi {1} energia. Tutti giocano insieme: parlatevi, è lì che nascono le combo. Ciò che non giochi va negli scarti.
-Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Salite i {0} piani del Paradiso: a ognuno, trovate la Porta e battete il suo guardiano. In cima, Melchisedec. Ma uno di voi è posseduto da lui, e lavora in segreto per perdervi.
+Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Salite i {0} piani del Paradiso: a ognuno, trovate la Porta e battete il suo guardiano. In cima, Melchisedec. Ma uno di voi è posseduto da lui, e lavora in segreto per la vostra rovina.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Le caselle sono nascoste e si parte dal centro. Si vedono solo le caselle attraversate e i Carole Hotel. A ogni passo il Capo sceglie dove andare, e gli angeli si rafforzano: non perdete tempo. Disegnaci sopra col pennarello.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Le caselle sono nascoste e si parte dal centro. Si vedono solo le caselle attraversate e i Carole Hotel. A ogni passo si vota una direzione, e gli angeli si rafforzano: non perdete tempo. Disegnaci sopra col pennarello.
 Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds {0} PV.	Un Capo per piano: scegliete qualcuno di fidato. Solo lui vede intorno e legge la sfera. Dice il numero di passi, quello vero o un altro, e sceglie la direzione. Una volta per piano, «Contesto!» mostra la sfera: se ha mentito, cade; altrimenti perdi {0} PV.
@@ -3873,7 +3873,7 @@ Face cachée	Coperta
 NUÉE	SCIAME
 COFFRE	FORZIERE
 SECRET	SEGRETO
-SACRE	INCORONAZIONE
+SACRE	CORONA
 CLOCHE	CAMPANA
 AUTEL	ALTARE
 CHRIST	CRISTO
@@ -5890,6 +5890,8 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+Délivrance	Liberazione
+Le pain est servi	Il pane è servito
 La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	La Preda del Cane è caduta: pesca {0} [carta|carte] e ottiene {1} energia.
 LE COMBAT	IL COMBATTIMENTO
 Suivant.	Il prossimo.

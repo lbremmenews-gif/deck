@@ -1,0 +1,41 @@
+MELCHISEDEC
+Betaversion: [[version]]
+
+Ein Kartenspiel für 4: Ihr steigt gemeinsam die Stockwerke des Paradieses hinauf, aber einer von euch ist besessen und arbeitet heimlich an eurem Untergang.
+
+
+DAS SPIEL STARTEN
+
+1. Entpacke den ganzen Ordner aus der Zip-Datei (Rechtsklick, „Alle extrahieren“). Aus der Zip-Datei heraus läuft das Spiel nicht.
+2. Starte Melchisedec.exe.
+   Windows zeigt vielleicht eine Warnung, weil das Spiel noch in Arbeit und nicht signiert ist. Wenn du der Person vertraust, von der du es hast: „Weitere Informationen“, dann „Trotzdem ausführen“.
+3. Das Spiel spricht sieben Sprachen. Es nimmt die deines Computers; zum Ändern: [[RÉGLAGES]], dann [[LANGUE]]. Am selben Tisch kann jeder seine eigene haben.
+4. Trefft euch alle in einem Sprachkanal auf Discord, bevor ihr anfangt. Das Spiel hat keinen Sprachchat, und alles entscheidet sich beim Reden: Man diskutiert, man beschuldigt sich, man lügt.
+   Der Discord zum Spiel, um sich zu treffen oder Mitspieler zu finden: die Schaltfläche [[REJOINDRE LE DISCORD]] auf dem Startbildschirm oder https://discord.gg/myTv5FXJMW
+
+
+ZUSAMMEN SPIELEN
+
+- Nur einer eröffnet den Tisch: [[JOUER À PLUSIEURS]], dann [[CRÉER]]. Der Code des Tisches erscheint oben links (sechs Buchstaben und Ziffern). Er kopiert ihn ([[COPIER]]) und schickt ihn den anderen.
+- Die anderen: [[JOUER À PLUSIEURS]], dann [[REJOINDRE]]. Sie tippen den Code ein oder fügen ihn ein ([[COLLER LE CODE]]).
+- Jeder schreibt links seinen Namen („[[Ton nom]]“) und klickt dann unten auf seine Klasse: Ratte, Kröte, Eule oder Schlange (eine Klasse pro Spieler).
+- Zwei Helden verstecken sich noch hinter einem „?“. Findet heraus, wie man sie herbeiruft.
+- Wenn du fertig bist, klick rechts auf das grüne Häkchen („[[prêt]]“). Das Spiel beginnt von selbst, sobald alle bereit sind.
+- Man spielt zu zweit bis zu viert. Leere Plätze übernehmen Roboter.
+- Alle müssen genau dieselbe Version des Spiels haben. Sie steht unten rechts auf dem Startbildschirm. Ist sie nicht gleich, lehnt das Spiel den Tisch ab.
+
+
+GUT ZU WISSEN
+
+- Ein Spiel dauert etwa 45 Minuten. Plant die Zeit ein.
+- Die Regeln stehen am Ende dieser Datei und im Spiel: [[COLLECTION]], dann „[[Comment jouer]]“.
+- Allein ausprobieren: [[JOUER SEUL]]. Roboter übernehmen die anderen Plätze.
+- Esc öffnet das Menü.
+- Auf der Karte eines Stockwerks kann man mit dem Filzstift zeichnen: linke Maustaste gedrückt halten. Alle sehen die Striche. Rechtsklick löscht deinen letzten Strich.
+- Schließt der Spieler, der den Tisch eröffnet hat, das Spiel, hört es für alle auf, bleibt aber gespeichert: Er startet es neu, [[JOUER À PLUSIEURS]], dann [[REPRENDRE]], und gibt den anderen den neuen Code.
+- Fliegt ein anderer Spieler raus, spielt ein Roboter für ihn. Er kann zurückkommen: 30 Sekunden warten, das Spiel neu starten und denselben Code eingeben.
+
+
+DAS IST EIN TEST
+
+Noch ist nicht alles fertig. Sagt uns, was euch zum Lachen gebracht hat, was sich gezogen hat und was ihr nicht verstanden habt: Genau das wollen wir wissen.

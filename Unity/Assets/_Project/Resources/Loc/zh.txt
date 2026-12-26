@@ -5590,7 +5590,7 @@ Le moulin	风车
 Jouer le plus de cartes en un tour dans la partie.	在一局中单回合打出最多的牌。
 Autour de la table	围桌而坐
 Finir une partie en ligne avec des amis.	与朋友完成一局在线游戏。
-Toute la ménagerie	全体动物
+Toute la ménagerie	动物全家福
 Gagner avec le Rat, le Crapaud, le Hibou et le Serpent.	用老鼠、蟾蜍、猫头鹰和蛇各获胜一次。
 Le Livre ouvert	翻开的圣书
 Ouvrir toutes les Pages du Livre.	打开圣书的所有书页。
@@ -5882,6 +5882,8 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+Délivrance	解脱
+Le pain est servi	面包已经备好
 La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	狗的猎物倒下了：他抽{0}张牌并获得{1}点能量。
 Lance « {0} » sur un ange	把“{0}”扔向一名天使
 ÉNERGIE	能量

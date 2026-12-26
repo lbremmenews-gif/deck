@@ -1,0 +1,41 @@
+MELCHISEDEC
+Beta version: [[version]]
+
+A card game for 4: you climb the floors of Paradise together, but one of you is possessed and is secretly working to bring you all down.
+
+
+TO START THE GAME
+
+1. Take the whole folder out of the zip file (right-click, "Extract All"). The game does not run from inside the zip.
+2. Start Melchisedec.exe.
+   Windows may show a warning, because the game is still in the making and not signed yet. If you trust the person who sent it to you: "More info", then "Run anyway".
+3. The game speaks seven languages. It picks the one your computer uses; to change it: [[RÉGLAGES]], then [[LANGUE]]. At the same table, everyone can have their own.
+4. Get everyone on a Discord voice call before you begin. The game has no voice chat, and everything happens by talking: you argue, you accuse each other, you lie.
+   The game's Discord, to meet up or to find players: the [[REJOINDRE LE DISCORD]] button on the home screen, or https://discord.gg/myTv5FXJMW
+
+
+TO PLAY TOGETHER
+
+- Only one player opens the table: [[JOUER À PLUSIEURS]], then [[CRÉER]]. The table code appears at the top left (six letters and digits). That player copies it ([[COPIER]]) and sends it to the others.
+- The others: [[JOUER À PLUSIEURS]], then [[REJOINDRE]]. They type the code, or paste it ([[COLLER LE CODE]]).
+- Everyone writes their name on the left ("[[Ton nom]]"), then clicks their class at the bottom: the Rat, the Toad, the Owl or the Snake (one class per player).
+- Two more heroes are still hidden behind a "?". It is up to you to find out how to bring them in.
+- When you are ready, click the green check mark on the right ("[[prêt]]"). The game starts by itself once everyone is ready.
+- You can play with 2 to 4 people. Bots fill the empty seats.
+- Everyone must have exactly the same version of the game. It is written at the bottom right of the home screen. If it is not the same, the game refuses the table.
+
+
+GOOD TO KNOW
+
+- A game lasts about 45 minutes. Set the time aside.
+- The rules are at the end of this file, and in the game: [[COLLECTION]], then "[[Comment jouer]]".
+- To try it on your own: [[JOUER SEUL]]. Bots hold the other seats.
+- Esc opens the menu.
+- You can draw on the floor map with a marker: hold the left mouse button. Everyone sees the lines. Right-click erases your last line.
+- If the player who opened the table closes the game, it stops for everyone, but it is saved: they start the game again, [[JOUER À PLUSIEURS]], then [[REPRENDRE]], and give the others the new code.
+- If another player gets cut off, a bot plays in their place. They can come back: wait 30 seconds, start the game again and type the same code.
+
+
+THIS IS A TEST
+
+Not everything is finished. Tell us what made you laugh, what felt long, and what you did not understand: that is exactly what we are trying to find out.

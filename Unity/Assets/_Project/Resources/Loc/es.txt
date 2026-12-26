@@ -1546,7 +1546,7 @@ Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la 
 Le Conseil, le tribunal et la fin	El Consejo, el tribunal y el final
 Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent.	Tras cada guardián, el Consejo: se elige un Jefe, se vota a quién van los Triunfos, se señala a un sospechoso. Un solo tribunal, a mitad de la partida: la mesa vota para liberar a quien cree poseído. En el último combate, el poseído interpreta a Melchisedec: la mesa gana si lo vence; él, si caen todos los héroes.
 Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	Robas {0} cartas y recibes {1} de energía. Todos juegan a la vez: hablad, así nacen los combos. Lo que no juegas va al descarte.
-Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Subid los {0} pisos del Paraíso: en cada uno, encontrad la Puerta y venced a su guardián. Arriba del todo, Melchisedec. Pero uno de vosotros está poseído por él, y trabaja en secreto para perderos.
+Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Subid los {0} pisos del Paraíso: en cada uno, encontrad la Puerta y venced a su guardián. Arriba del todo, Melchisedec. Pero uno de vosotros está poseído por él, y trabaja en secreto para llevaros a la perdición.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Las casillas están ocultas y se sale del centro. Solo se ven las casillas recorridas y los Carole Hotel. A cada paso, el Jefe elige adónde ir, y los ángeles se refuerzan: no os entretengáis. Dibuja encima con rotulador.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Las casillas están ocultas y se sale del centro. Solo se ven las casillas recorridas y los Carole Hotel. A cada paso, se vota una dirección, y los ángeles se refuerzan: no os entretengáis. Dibuja encima con rotulador.
 Un Chef par étage : choisissez quelqu'un de confiance. Lui seul voit autour et lit la boule. Il donne le nombre de pas, le vrai ou un autre, et choisit la direction. Une fois par étage, « Je conteste ! » montre la boule : s'il a menti, il tombe ; sinon, tu perds {0} PV.	Un Jefe por piso: elegid a alguien de confianza. Solo él ve alrededor y lee la bola. Da el número de pasos, el verdadero u otro, y elige la dirección. Una vez por piso, «¡Protesto!» muestra la bola: si mintió, cae; si no, pierdes {0} PV.
@@ -5601,7 +5601,7 @@ Le moulin	El molino
 Jouer le plus de cartes en un tour dans la partie.	Jugar más cartas que nadie en un solo turno de la partida.
 Autour de la table	Alrededor de la mesa
 Finir une partie en ligne avec des amis.	Terminar una partida en línea con amigos.
-Toute la ménagerie	Toda la casa de fieras
+Toute la ménagerie	Toda la fauna
 Gagner avec le Rat, le Crapaud, le Hibou et le Serpent.	Ganar con la Rata, el Sapo, el Búho y la Serpiente.
 Le Livre ouvert	El Libro abierto
 Ouvrir toutes les Pages du Livre.	Abrir todas las Páginas del Libro.
@@ -5893,6 +5893,8 @@ FICHE DU HÉROS{0}	FICHA DEL HÉROE{0}
 {0} (coûte 1 de moins)	{0} (cuesta 1 menos)
 
 # Textes du 24 décembre
+Délivrance	Liberación
+Le pain est servi	El pan está servido
 La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	La Presa del Perro ha caído: roba {0} [carta|cartas] y gana {1} de energía.
 NOUVELLE FIOLE · RARE	NUEVO FRASCO · RARO
 Ton Armure tient ?	¿Tu Armadura aguanta?

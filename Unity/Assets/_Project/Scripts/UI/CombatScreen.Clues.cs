@@ -75,13 +75,14 @@ namespace Deck.UI
             {
                 // chez le possédé, le bouton ONGLET SOMBRE occupe le coin (x 1708 à 1904, y 82 à 126) : le coin s'écrit dessous
                 // (« Conseil n° 2 » était caché derrière, « Micros ouverts » touchait son bas : capture du 12 décembre)
+                // sur une seule ligne : la flamme de la bougie du Conseil (y 164) passait sur « Micros ouverts »
                 F.FlowView fv = Flow;
-                float cy = fv != null && fv.secret != null && fv.secret.active ? 138f : 84f;
+                bool under = fv != null && fv.secret != null && fv.secret.active;
                 TextMeshProUGUI c = Txt(parent, corner, 24, UiKit.Ink, true, TextAlignmentOptions.TopRight);
-                PlaceTL(c.rectTransform, 1500, cy, 380, 34);
+                PlaceTL(c.rectTransform, 1500, under ? 132f : 84f, 380, 34);
                 TextMeshProUGUI s = Txt(parent, cornerSub, 20, CountGrey, false, TextAlignmentOptions.TopRight);
                 s.fontStyle = FontStyles.Italic;
-                PlaceTL(s.rectTransform, 1500, cy + 34f, 380, 30);
+                PlaceTL(s.rectTransform, under ? 1484f - c.Measure(corner).x : 1500f, under ? 136f : 118f, 380, 30);
             }
             return b;
         }

@@ -63,6 +63,8 @@ Le moteur essaie dans cet ordre et s'arrête au premier succès. Inutile donc d'
 - Mesurer un texte : `texte.Measure("français")`, jamais `GetPreferredValues("français")`, sinon la place est celle du français.
 - Un texte écrit lettre par lettre : poser la phrase entière, puis la dévoiler avec `maxVisibleCharacters`. « Le Hibou dit la vér » n'est dans aucune table.
 - Un texte que le code coupe ou assemble : traduire d'abord (`Loc.T`), couper ensuite, et poser le morceau avec `LocText.PutShown(texte, morceau)`.
+- Une phrase posée en deux textes (« TU MONTRES », et dessous « LE NORD ») : la traduction du premier doit se lire avec le second (« DU ZEIGST NACH », « NORDEN »). Mieux : un seul texte.
+- L'article reste avec le mot qui change : « l'est », « le nord », jamais « le » + la direction (« Tu montres le est »).
 - Un `TextMeshProUGUI` fabriqué par Unity (l'invite d'un champ à remplir) ne se traduit pas seul : `ph.text = Loc.T("écris ton nom")`.
 - Une traduction plus longue que sa boîte rapetisse toute seule, juste avant d'être dessinée, jamais sous 60 % (`LocFit`, dans `UI/LocText.cs`). Le français ne bouge jamais. Pour tout couper : `LocFit.On = false`.
 - Pendant une vraie partie, le jeu écrit les textes les plus serrés dans `langue_serres_xx.txt`, à côté de `langue_manquants.txt` (la taille gardée, puis le texte). Sous 75 %, mieux vaut raccourcir la traduction.
