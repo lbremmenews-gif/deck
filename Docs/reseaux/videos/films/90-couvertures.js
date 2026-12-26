@@ -5,8 +5,8 @@
 // Le dessin vient de la vidéo elle-même (une image du film, sans ses mots) : la couverture ne promet rien qu'on ne verra pas.
 (function () {
   const V = window.V, TR = window.TR, CN = window.CN, C = CN.col, D = TR.D, L = V.L, INK = C.INK;
-  // une image d'un film, sans ses sous-titres, ses bandeaux ni son carton de fin ; o : z (zoom), x, y (décalage, en points de la vidéo)
-  const MOTS = ['sous', 'mots', 'carton', 'tampon', 'bandeau', 'titre', 'gros', 'comm', 'etiquette', 'minuteur', 'noir', 'titres', 'grain'];
+  // une image d'un film, sans ses sous-titres, ses bandeaux, son carton de fin ni le bouton des souhaits ; o : z (zoom), x, y (décalage, en points de la vidéo)
+  const MOTS = ['souhait', 'bouton', 'souris', 'sous', 'mots', 'carton', 'tampon', 'bandeau', 'titre', 'gros', 'comm', 'etiquette', 'minuteur', 'noir', 'titres', 'grain'];
   const nu = (c, film, f, o) => {
     o = o || {}; const avant = MOTS.map(m => V[m]); MOTS.forEach(m => { if (V[m] && !(o.garde || []).includes(m)) V[m] = () => 0; }); c.save(); c.translate(540 + (o.x || 0), 960 + (o.y || 0)); c.scale(o.z || 1, o.z || 1); c.translate(-540, -960);
     try { V.films[film].dessine(c, f); } finally { MOTS.forEach((m, i) => { V[m] = avant[i]; }); c.restore(); }
@@ -36,7 +36,7 @@
     // 8. un seul tour : l'ange n'a plus que quatre points de vie
     { nom: L('08-one-turn', '08-un-seul-tour'), film: 'tour', f: () => 800, d: (c, f) => { D.rayons(c, 540, 500, 18, '#eccb7d', '#dcb563', 0.1, 1800); V.carte(c, 'gabriel', 540, 506, 0.66, 0, 20); c.save(); c.beginPath(); c.roundRect(97, 781, 886, 110, 25); c.clip(); nu(c, 'tour', f, {}); c.restore(); c.save(); c.beginPath(); c.rect(0, 924, 1080, 1000); c.clip(); D.rayons(c, 540, 1500, 18, '#5c1a1c', '#3a1114', 0.1, 2400); ['rat', 'crapaud', 'hibou', 'serpent'].forEach((n, i) => V.carte(c, n, 150 + i * 260, 1610 + (i % 2) * 26, 0.56, [-0.08, 0.04, -0.04, 0.08][i], 20)); c.restore(); c.fillStyle = INK; c.fillRect(0, 914, 1080, 26); c.fillStyle = C.CREAM; c.fillRect(0, 924, 1080, 6); titre(c, [L('*4 HP* LEFT.', '*4 PV.*'), L('_ONE TURN._', '_UN SEUL TOUR._')], 1090, L([196, 204], [240, 170]), 205); } },
     // 9. tous les complots : le pigeon est un robot, et le Hibou n'a rien vu
-    { nom: L('09-every-conspiracy', '09-tous-les-complots'), film: 'complots', f: () => V.films.complots.images - 12, d: (c, f) => { nu(c, 'complots', f, { z: 1.12, y: -70 }); titre(c, [L('WHAT', 'QUEL'), L('*PIGEON?*', '*PIGEON ?*')], 1356, [150, 236], 184); } },
+    { nom: L('09-every-conspiracy', '09-tous-les-complots'), film: 'complots', f: () => V.films.complots.S.fin.quel - 8, d: (c, f) => { nu(c, 'complots', f, { z: 1.12, y: -70 }); titre(c, [L('WHAT', 'QUEL'), L('*PIGEON?*', '*PIGEON ?*')], 1356, [150, 236], 184); } },
     // 10. les vrais anges de la Bible
     { nom: L('10-biblically-accurate-angels', '10-les-vrais-anges-de-la-bible'), film: 'anges', f: () => quand('anges', 'titre', 92), d: (c, f) => { nu(c, 'anges', f, { y: 120 }); titre(c, [L('BIBLICALLY', 'LES *VRAIS*'), L('*ACCURATE*', 'ANGES')], 380, L([172, 196], [190, 236]), 192); } },
     // 11. tu es un cactus
