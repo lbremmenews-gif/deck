@@ -223,6 +223,7 @@ namespace Deck.Rules.Arcana
             TraitOnRoundStart();
             if (Round == 1 && Quiet) Emit(AEvent.Voice, vfx: "tricycle", text: "Sur la moquette, un tricycle ne fait aucun bruit : les anges passent leur premier tour.");
             if (Round == 1 && ChairHit > 0) ChairsFall();
+            if (Round == 1 && Flock) FlockComes();
             if (!CheckEnd() && Boss != null && Boss.Unit.Alive) BossBeginAnnounce();
         }
 
@@ -238,6 +239,25 @@ namespace Deck.Rules.Arcana
         /// La table est arrivée sans bruit (mini-jeu « Pas Très Brillant », ArcanaRun.QuietFights) : au premier tour, aucun ange ne fait rien.
         public bool Quiet;
         private bool Surprised => Quiet && Round == 1;
+
+        /// Les moutons de M suivent la table (mini-jeu « MAnon », ArcanaRun.SheepFights) : un par héros. FlockLeft : combien de combats encore, après celui-ci.
+        public bool Flock; public int FlockLeft;
+
+        private void FlockComes()
+        {
+            foreach (HeroUnit h in AliveHeroes) h.Sheep = true;
+            Emit(AEvent.Voice, amount: FlockLeft, vfx: "moutons", text: "Un mouton protège chaque héros : le premier coup est pour lui." + (FlockLeft > 1 ? " Encore " + FlockLeft + " combats." : FlockLeft == 1 ? " Encore un combat." : " C'est la dernière fois."));
+        }
+
+        /// Le premier coup d'ange est pour le mouton. C'était prévu.
+        private bool SheepTakes(FoeUnit f, HeroUnit t, int amount)
+        {
+            if (!t.Sheep || amount <= 0) return false;
+            t.Sheep = false;
+            Emit(AEvent.Buffed, actor: f.Id, target: t.Id, amount: amount, vfx: "mouton", text: "Un mouton prend le coup à la place de " + t.Name + " (" + amount + "). Il dit que c'était prévu.");
+            Emit(AEvent.Damaged, actor: f.Id, target: t.Id, amount: 0, vfx: "coup_ange", text: null);
+            return true;
+        }
 
         private static readonly Move Asleep = new Move { Op = MoveOp.Wait };
 

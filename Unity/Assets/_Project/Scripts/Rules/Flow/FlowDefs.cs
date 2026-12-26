@@ -24,7 +24,7 @@ namespace Deck.Rules.Flow
         Bag = 10,
         /// La Fête foraine du Diable (ArcanaGame.Fair.cs) : quatre stands tirés au sort parmi vingt, chacun joue sur son écran ; on repart quand tout le monde est à la sortie.
         Fair = 11,
-        /// Un événement en mini-jeu (ArcanaGame.Live.cs) : toute la table joue en même temps, en temps réel, moins d'une minute.
+        /// Un événement en mini-jeu (ArcanaGame.Live.cs) : toute la table joue en même temps, en temps réel, une minute environ.
         Live = 12
     }
 
@@ -1038,6 +1038,7 @@ namespace Deck.Rules.Flow
         // les indices
         public bool clues;                // la partie se joue avec les indices
         public int quiet;                 // « Pas Très Brillant » : combats à venir où les anges passent leur premier tour (0 : aucun)
+        public int sheep;                 // « MAnon » : combats à venir où un mouton prendra le premier coup à la place de chaque héros (0 : aucun)
         public int chairs, chairHit;      // « La Chaîne Fantôme » : combats à venir où une chaise tombera sur chaque ange, et ses dégâts (0 : aucune)
         public bool cats;                 // « La Boîte de Schrödinger » : toutes les cartes sont des chats, jusqu'à la fin de l'étage (l'écran change leurs images)
         public bool catLife;              // un chat retombe sur ses pattes : le premier héros qui tombe se relève (pas encore servi)

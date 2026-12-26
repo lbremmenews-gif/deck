@@ -422,6 +422,7 @@ namespace Deck.UI
         {
             string key = v == null ? "" : v.phase + "|" + v.over + "|" + (v.hasFlow && v.flow != null ? v.flow.phase.ToString() : "");
             if (_trapRt != null && !string.IsNullOrEmpty(_trapPhaseKey) && key != _trapPhaseKey) { Destroy(_trapRt.gameObject); _trapRt = null; }
+            if (_flockRt != null && key != _phaseKeyNow) { Destroy(_flockRt.gameObject); _flockRt = null; }   // l'avis des moutons aussi
             _phaseKeyNow = key;
         }
         /// <summary>Tests : le dernier avis « Atout piégé » montré à l'écran (vide : aucun).</summary>

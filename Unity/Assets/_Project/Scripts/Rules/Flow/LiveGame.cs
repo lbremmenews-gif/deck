@@ -9,7 +9,7 @@ namespace Deck.Rules.Flow
     // Les événements en mini-jeux (demande de Loïc du 24 décembre 2026 : « j'aime pas trop les événements où les joueurs doivent juste faire
     // un choix […] j'aime bien où c'est comme une sorte de mini-jeu, par exemple les backrooms »).
     //
-    //   Toute la table joue EN MÊME TEMPS, dans la même scène, pendant moins d'une minute. Personne n'a toutes les informations : il faut se
+    //   Toute la table joue EN MÊME TEMPS, dans la même scène, pendant une minute environ. Personne n'a toutes les informations : il faut se
     //   parler. Le possédé peut mentir ou tirer dans l'autre sens, et rien ne le montre du doigt.
     //
     //   L'hôte fait tourner le jeu (Step), reçoit les mains des joueurs (Input) et rend à chacun ce qu'il a le droit de voir (ViewFor).
@@ -66,9 +66,10 @@ namespace Deck.Rules.Flow
         public TricycleV tricycle = new TricycleV();
         public BorgneV borgne = new BorgneV();
         public SacreV sacre = new SacreV();
+        public ManonV manon = new ManonV();
     }
 
-    /// La scène part quinze fois par seconde vers chaque invité avec un bloc par jeu, et un seul est rempli : les dix-neuf autres, vides, pesaient les
+    /// La scène part quinze fois par seconde vers chaque invité avec un bloc par jeu, et un seul est rempli : les vingt autres, vides, pesaient les
     /// trois quarts de l'envoi. Trim les ôte au départ (Net/NetCodec.PackLive) ; à l'arrivée, un bloc absent reste comme neuf (UnpackLive).
     public static class LiveWire
     {
@@ -124,7 +125,7 @@ namespace Deck.Rules.Flow
     public abstract class LiveGame
     {
         public const float Countdown = 3f, StepMax = 1f / 30f, BarkSeconds = 3f;
-        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle", "borgne", "sacre" };
+        public static readonly string[] Ids = { "ouija", "statue", "garde", "cassette", "mandela", "zone51", "radio", "pape", "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle", "borgne", "sacre", "manon" };
         /// Celui qui a sa propre case sur la carte (Le Sacre) : jamais tiré à un mystère.
         public static readonly string[] Placed = { "sacre" };
         /// Pas encore d'écran dans Unity : jamais tirés au sort en partie, mais les robots y jouent.
@@ -184,6 +185,7 @@ namespace Deck.Rules.Flow
                 case "tricycle": return new LiveTricycle();
                 case "borgne": return new LiveBorgne();
                 case "sacre": return new LiveSacre();
+                case "manon": return new LiveManon();
                 default: return new LiveGarde();
             }
         }

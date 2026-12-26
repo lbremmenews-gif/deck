@@ -95,6 +95,7 @@ namespace Deck.UI
             _units = Layer("Héros et anges");
             // les familiers (et leurs étiquettes « Morsure 3 ») devant les héros, mais sous la main : une carte survolée les couvre
             _pets = Layer("Familiers");
+            _flockLayer = Layer("Moutons");   // les moutons de M, devant les héros (CombatScreen.LiveGames16.cs)
             _hud = Layer("Table");
             // mes fioles suspendues sous la barre, et leur étiquette (CombatScreen.FiolesVisibles.cs) : sous la main et les fenêtres
             _rackLayer = Layer("Fioles suspendues");
@@ -271,7 +272,7 @@ namespace Deck.UI
             return t;
         }
 
-        private static string Caps(string s) => (s ?? "").ToUpperInvariant();
+        private static string Caps(string s) => (s ?? "").ToUpperInvariant().Replace("MANON", "MAnon");   // ce nom-là s'écrit toujours comme cela
 
         private Button KitButton(Transform parent, string sprite, string label, float cx, float cy, float w, float h, float size, Color textColor, Action onClick)
         {
@@ -480,7 +481,7 @@ namespace Deck.UI
             bool scene = combat || (view != null && view.hasFlow && view.flow != null && (view.over || view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
             _hud.gameObject.SetActive(scene);
             _banner.gameObject.SetActive(true); // « Nouveau héros » le cache le temps de son écran (DrawUnlock)
-            _units.gameObject.SetActive(scene);
+            _units.gameObject.SetActive(scene); _flockLayer.gameObject.SetActive(scene);
             _back.gameObject.SetActive(scene);
             // les cartes en vedette (celles qui frappent ou encaissent) restent là pendant le dernier coup : la couche s'éteignait avec le combat, et
             // les héros comme le dernier ange disparaissaient à l'instant de la victoire (parties jouées comme un joueur, 26 décembre)
@@ -2334,8 +2335,9 @@ namespace Deck.UI
                             }
                             hit = ScheduleStrike(seq, l);
                             FlushArmor(ref armorWait, seq.start, hit);
+                            bool saved = famWait != null && famWait.Any(w => w.vfx == "mouton" && w.targetId == l.targetId);   // le chiffre est pour le mouton : pas de « 0 » sur le héros
                             if (famWait != null) FlushFamiliarHits(famWait, l.targetId, hit); // le familier recule et porte le chiffre à l'impact
-                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true, l.blocked);
+                            if (!saved) Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true, l.blocked);
                             if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => WoundVfx(hid)); } // blessé : griffures, flaque, encre qui ronge (une à la fois)
                             feelAt = hit;
                             break;
@@ -2395,6 +2397,7 @@ namespace Deck.UI
                     case "Voice":
                         if (l.vfx == "chaises") { feelAt = hit = ChairsCome(lines, l.text, now); break; }   // les chaises de la télé (CombatScreen.LiveGames12.cs)
                         if (l.vfx == "tricycle") { TricycleRolls(lines, l.text, now); break; }   // la table arrive sans bruit (CombatScreen.LiveGames13.cs)
+                        if (l.vfx == "moutons") { FlockComes(lines, l.text, now); break; }   // les moutons de M (CombatScreen.LiveGames16.cs)
                         if (IsMurmur(l)) { StepAt(l.targetId, 0, l.amount, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "oeil_reveil") feelAt = EyeOpens(l, Mathf.Max(hit, now)); // Melchisédech ouvre l'Œil qui réveille, personne n'est blessé
                         break;
@@ -2404,6 +2407,7 @@ namespace Deck.UI
                         feelAt = hit;
                         break;
                     case "Buffed":
+                        if (l.vfx == "mouton") { if (famWait == null) famWait = new List<EventLine>(); famWait.Add(l); break; }   // un mouton prend le coup : il attend celui de l'ange, juste après
                         if (IsFamiliarFx(l))
                         {
                             // le familier encaisse ou tombe : ces lignes précèdent le coup de l'ange (Damaged « coup_ange ») ; elles partent avec lui

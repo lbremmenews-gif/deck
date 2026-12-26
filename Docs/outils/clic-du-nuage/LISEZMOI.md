@@ -23,7 +23,7 @@ chauffe : tout ce qui passe ici n'est plus à lancer chez lui.
   volume qui sort, réseau) ; `Plans.Clic.cs` lance le jeu comme le fait le jeu exporté.
 
 Vitesse : un mini-jeu prend une vingtaine de secondes, un lot de une à trois minutes, l'essai complet une dizaine. Mémoire : autour de 1 Go, même pour les vingt
-mini-jeux à la suite. L'essai complet montait à 8 Go avant que l'outil relâche les images qui ne servent plus ; il n'a pas été repesé depuis : avec 16 Go, pas
+et un mini-jeux à la suite. L'essai complet montait à 8 Go avant que l'outil relâche les images qui ne servent plus ; il n'a pas été repesé depuis : avec 16 Go, pas
 plus de deux à la fois. Quand la mémoire manque, Linux arrête un programme sans rien dire : le journal s'interrompt sans sa ligne « fin », et le script ne rend
 pas 0. Le lot ENL n'est pas un essai : il enregistre un film, image par image. Le laisser de côté.
 
@@ -84,7 +84,7 @@ La case du nom à la table (`-deck-nom-test`) reste pour le PC : ici, un champ d
 héros, prêt) et jouent la même partie, au même pas. Les deux autres sièges sont tenus par les robots de l'hôte ; `JOUEURS=4 ./enligne.sh …` : quatre
 joueurs, chacun dans son programme (toute la machine y passe : rien d'autre en même temps).
 
-- `./enligne.sh deux ouija,garde` : ces mini-jeux **en temps réel** chez les deux (`tous` : les vingt). Avant le premier, chacun ouvre le menu Échap et y
+- `./enligne.sh deux ouija,garde` : ces mini-jeux **en temps réel** chez les deux (`tous` : les vingt et un). Avant le premier, chacun ouvre le menu Échap et y
   clique DISCORD. Puis il vérifie la consigne, le bouton PRÊT, que la scène de l'hôte arrive chez l'invité, qu'elle glisse sans s'arrêter, que la main de
   l'invité est au bon endroit chez l'hôte, la fin, et le retour à la partie.
   Une photo pendant et une à la fin, chez chacun : `/tmp/clic-du-nuage/<nom>/hote` et `invite`.

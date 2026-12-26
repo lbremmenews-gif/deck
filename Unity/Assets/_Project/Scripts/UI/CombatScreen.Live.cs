@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les événements en mini-jeux (demande de Loïc du 24 décembre 2026) : ce que les écrans ont en commun. La consigne, puis la scène : la main du
     /// joueur part vers l'hôte (LiveLink.Send), l'image de l'hôte revient quinze fois par seconde et l'écran glisse de l'une à l'autre.
-    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames15.cs.
+    /// L'état vit dans des champs : l'écran peut être redessiné en plein jeu, le jeu continue. Les jeux : CombatScreen.LiveGames.cs, puis .LiveGames2.cs à .LiveGames16.cs.
     /// Règles : Rules/Flow/LiveGame.cs. Décors et pièces : Docs/maquette-vfx/minijeux.js (mêmes mesures). Notice : Docs/MINI_JEUX.md.
     /// </summary>
     public sealed partial class CombatScreen
@@ -105,6 +105,7 @@ namespace Deck.UI
                 case "tricycle": TcBuild(world, top, f); break;
                 case "borgne": BgBuild(world, top, f); break;
                 case "sacre": SaBuild(world, top, f); break;
+                case "manon": MnBuild(world, top, f); break;
                 default: GardeBuild(world, top, f); break;
             }
             LivePopBuild(top);
@@ -151,6 +152,7 @@ namespace Deck.UI
             else if (a.id == "tricycle") TcTeaser(world);
             else if (a.id == "borgne") BgTeaser(world, f);
             else if (a.id == "sacre") SaTeaser(world, f);
+            else if (a.id == "manon") MnTeaser(world, f);
             else { RectTransform tv = GardeTv(world); GardeCam(tv, 0); ToyPiece(tv, "mini_garde_masque_0", 270, 90, 340, 453); ToyPiece(tv, "mini_garde_lignes", 0, 0, 900, 556); }
 
             LiveBriefSheet(a);
@@ -330,7 +332,7 @@ namespace Deck.UI
                 if (band == null) return;
                 bool count = _lv == null || _liveT < 0f, over = _lv != null && _lv.over;
                 if (over && overAt < 0f) overAt = now;
-                bool word = over && now - overAt > 0.9f;   // la dernière image d'abord, la phrase ensuite
+                bool word = over && now - overAt > 0.9f && a.id != "manon";   // la dernière image d'abord, la phrase ensuite ; à MAnon, elle s'écrit sur l'écran géant
                 if (band.gameObject.activeSelf != (count || word)) band.gameObject.SetActive(count || word);
                 if (count)
                 {
@@ -448,6 +450,11 @@ namespace Deck.UI
                 small = l == 2 ? "Le Borgne avait tout prévu, sauf de remplir les coffres." : l == 1 ? "La carte est trempée. On y devine encore une croix." : "L'orgue joue encore, mais en bulles.";
             }
             else if (v.id == "sacre") { big = "VIVE LA REINE DE MAI !"; small = "Sa robe respire toute seule. Et personne n'a parlé de l'ours."; }   // il y a toujours quelqu'un pour la porter
+            else if (v.id == "manon")
+            {
+                big = l == 2 ? "LE TROUPEAU VOUS SUIT" : l == 1 ? "LA TEMPÊTE EST REPORTÉE" : "DE FAUX MOUTONS !";
+                small = l == 2 ? "Il ne sait pas où. Il est sûr que c'est prévu." : l == 1 ? "M a changé la date. C'était prévu." : "Le troupeau a un doute. C'est bien la première fois.";
+            }
             else
             {
                 big = v.garde.hits >= F.LiveGarde.MaxHits ? "TROIS INTRUSIONS" : "SIX HEURES";
@@ -499,7 +506,7 @@ namespace Deck.UI
                 else { Sfx.Play("mini_tricycle_flot", 1f); Sfx.Play(l == 1 ? "mini_tricycle_soupe" : "mini_tricycle_couverts", 0.9f, 1f, 0.75f); if (l == 0) Sfx.Play("mini_tricycle_jumelles", 0.9f, 1f, 1f); }
             }
             else if (v.id == "pape" && l != 1) Sfx.Play(l == 2 ? "mini_foule_oh" : "mini_foule_hou", 0.9f);
-            Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, 0.9f);
+            Sfx.Play(l == 2 ? "foire_or" : l == 1 ? "foire_medaille" : "foire_rate", 0.8f, 1f, v.id == "manon" ? 3f : 0.9f);   // à MAnon, le M bascule d'abord
         }
     }
 }

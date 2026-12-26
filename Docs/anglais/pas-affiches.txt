@@ -634,6 +634,13 @@ Récompense
 Poste visé
 Ma baignoire
 En l'air
+Mouton noir
+Bêlement
+Bélier
+Sous la bande
+Anneau plein
+Mouton de garde
+Cri du mouton
 Couleur du dessin
 Mesure de fluidité
 Rythme des images

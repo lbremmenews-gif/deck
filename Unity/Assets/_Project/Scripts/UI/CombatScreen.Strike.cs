@@ -163,6 +163,7 @@ namespace Deck.UI
         private int FoeActorOf(EventLine l, HashSet<int> acted, out string guess)
         {
             guess = null;
+            if (l.vfx == "mouton") return NoFoeActor;   // un mouton va prendre ce coup : l'ange n'a qu'un moment, celui du coup, à la ligne suivante
             if (IsFoeUnit(l.sourceId)) return l.sourceId;
             if (l.sourceId >= 0) return NoFoeActor;
             bool onFoe = IsFoeUnit(l.targetId);

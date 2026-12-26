@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Deck.Authority;
@@ -72,16 +73,16 @@ namespace Deck.AuthorityCheck
         /// en plein jeu reprend le mini-jeu depuis le début.
         private static bool Live(Func<ArcanaAuthority, string> views)
         {
-            // les trois premiers mini-jeux qui viennent, puis Midsommeil, qui a sa case à lui : en l'attendant, les autres se jouent d'un coup
-            int seen = 0; bool danced = false;
-            for (int g = 0; g < 80 && (seen < 3 || !danced); g++)
+            // les trois premiers mini-jeux qui viennent, puis Midsommeil, qui a sa case à lui, et MAnon, dont les moutons suivent la table au combat : en les attendant, les autres se jouent d'un coup
+            int seen = 0; var missing = new List<string> { "sacre", "manon" };
+            for (int g = 0; g < 160 && (seen < 3 || missing.Count > 0); g++)
             {
                 bool wait = seen >= 3;
                 var auth = ArcanaAuthority.NewGame((ulong)(g * 31 + 5), new[] { "rat", "crapaud", "hibou", "serpent" }, null, true);
                 auth.LiveRealTime = !wait; auth.Start();
-                for (int step = 0; step < 60000 && !auth.Over && auth.Game.LiveNow == null; step++) { if (wait) auth.LiveRealTime = auth.Game.LiveId == "sacre"; auth.BotStep(step % 4); }
+                for (int step = 0; step < 60000 && !auth.Over && auth.Game.LiveNow == null; step++) { if (wait) auth.LiveRealTime = missing.Contains(auth.Game.LiveId); auth.BotStep(step % 4); }
                 if (auth.Game.LiveNow == null) continue;
-                seen++; danced |= auth.Game.LiveId == "sacre";
+                string id = auth.Game.LiveId; seen++; missing.Remove(id);
                 int before = auth.Journal.Count, sent = 0; float t = 0f;
                 var bots = new[] { 0, 1, 2, 3 };
                 while (auth.Game.LiveNow != null && t < 90f)
@@ -94,13 +95,13 @@ namespace Deck.AuthorityCheck
                     }
                 }
                 if (auth.Journal.Count != before + 1) { Fail("le mini-jeu a écrit " + (auth.Journal.Count - before) + " gestes au lieu d'un"); return false; }
-                for (int step = 0; step < 40; step++) auth.BotStep(step % 4);
+                for (int step = 0; step < (id == "manon" ? 200 : 40); step++) auth.BotStep(step % 4);
                 auth.LiveRealTime = false;
                 var back = ArcanaAuthority.Resume(GameJournal.Read(auth.SaveText("essai"), out _), "essai", out string err);
                 if (back == null || views(back) != views(auth)) { Fail("après un mini-jeu : " + (err ?? "vues différentes")); return false; }
-                Console.WriteLine("mini-jeu " + auth.Game.LivePlayed.Last().Key + " en temps réel : " + t.ToString("0") + " s, " + sent + " images envoyées, sauvegarde relue");
+                Console.WriteLine("mini-jeu " + id + " en temps réel : " + t.ToString("0") + " s, " + sent + " images envoyées, sauvegarde relue");
             }
-            if (seen < 3 || !danced) { Fail("mini-jeux rencontrés en 80 parties : " + seen + ", Midsommeil : " + danced); return false; }
+            if (seen < 3 || missing.Count > 0) { Fail("mini-jeux rencontrés en 160 parties : " + seen + ", jamais vus : " + string.Join(", ", missing)); return false; }
             return true;
         }
 

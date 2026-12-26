@@ -23,7 +23,7 @@ namespace Deck.UI
             { "ouija", ("MG", 0x5a3b7a) }, { "statue", ("TMD", 0x2b4f8f) }, { "garde", ("GD", 0x2f6b45) }, { "cassette", ("G", 0xb23a28) },
             { "mandela", ("G", 0x2f7d78) }, { "zone51", ("TND", 0x6b3f86) }, { "radio", ("TGD", 0xa5652a) }, { "pape", ("GD", 0xa8324a) },
             { "chambre", ("GD", 0x8f1f2b) }, { "champ", ("GG", 0x55702c) }, { "etables", ("TTD", 0x1f6290) }, { "machin", ("GG", 0xb4552d) },
-            { "seau", ("TND", 0xa8431f) }, { "passager", ("GMD", 0x2f6b5a) }, { "cube", ("GTD", 0x3a4f9a) }, { "bois", ("MGD", 0x2f7046) }, { "chaine", ("MGD", 0x74407a) }, { "tricycle", ("TGD", 0xb23a2a) }, { "borgne", ("GD", 0x2f5a86) }, { "sacre", ("GD", 0x3f7f55) }
+            { "seau", ("TND", 0xa8431f) }, { "passager", ("GMD", 0x2f6b5a) }, { "cube", ("GTD", 0x3a4f9a) }, { "bois", ("MGD", 0x2f7046) }, { "chaine", ("MGD", 0x74407a) }, { "tricycle", ("TGD", 0xb23a2a) }, { "borgne", ("GD", 0x2f5a86) }, { "sacre", ("GD", 0x3f7f55) }, { "manon", ("MD", 0xb03a26) }
         };
 
         /// <summary>Les phrases d'une consigne, traduites d'abord : la table des langues ne connaît que le texte entier.</summary>

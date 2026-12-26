@@ -6,7 +6,7 @@ l'anneau de pierre, l'eau et la tôle de la Porte des Étables ; le treuil, le s
 le canard, les cadenas et la colle de Seau ; le chat, la chose et le bip du Passager en Trop ; les portes, les pièges et la botte du Casse-Tête ;
 la brindille, la caméra et la règle d'Au Coin du Bois ; la neige, les émissions et les chaises de la Chaîne Fantôme ;
 les roues, la sonnette, les jumelles et la soupe de Pas Très Brillant ; l'orgue en os, la pierre ronde, la marée et la pancarte du Trésor du Borgne ;
-la flûte de saule, les rubans, la ronde qui souffle et l'ours de Midsommeil.
+la flûte de saule, les rubans, la ronde qui souffle et l'ours de Midsommeil ; le troupeau, la tondeuse, l'orgue et la tempête de MAnon.
 Mêmes outils que bruitages_foire.py (numpy seul), et espeak-ng pour les chiffres (apt-get install -y espeak-ng) : sans lui, ils sont laissés tels quels.
 Usage : python3 Audio/outils/bruitages_minijeux.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import os, shutil, subprocess, sys, tempfile, wave
@@ -604,6 +604,56 @@ S['mini_sacre_couronne'] = pose(1.4, [(0.0, _masse(92, 0.36, 110), 1.0), (0.0, _
 # l'ours : une couture grince, puis quelqu'un, là-dedans, pose une question
 S['mini_sacre_ours'] = pose(1.6, [(0.0, env(glisse(820, 1420, 0.07, (1, 0.4)), 0.008, 0.02), 0.4), (0.075, env(glisse(1380, 760, 0.11, (1, 0.4)), 0.008, 0.04), 0.35), (0.0, _soie(0.22, 3355, 1200, 5200), 0.16),
                                    (0.36, env(filtre(gorge(0.42, [(0, 148), (0.6, 142), (1, 136)], [(0, 300), (1, 340)], [(0, 760), (1, 820)], 3356, 0.1), 90, 760), 0.04, 0.12), 0.9), (0.86, env(filtre(gorge(0.5, [(0, 140), (0.45, 165), (1, 262)], [(0, 300), (0.6, 420), (1, 380)], [(0, 780), (1, 980)], 3358, 0.1), 90, 860), 0.04, 0.14), 1.0)])
+
+# ---- MAnon : un meeting de moutons, un porte-voix qui siffle, un orgue de prêcheur, une tondeuse, et une tempête d'une seule goutte
+def _bele(f0, d, graine, fin=0.86, bat=8.6):   # un mouton : « bê », la voix dans le nez, et la glotte qui bat
+    z = t(d); u = z / d; x = gorge(d, [(0, f0 * 0.84), (0.14, f0 * 1.05), (0.6, f0), (1, f0 * fin)], [(0, 380), (0.14, 700), (0.85, 640), (1, 430)], [(0, 1250), (0.14, 1830), (0.85, 1720), (1, 1300)], graine, 0.05)[:len(z)]
+    return env(x * (1 - 0.78 * (0.5 - 0.5 * np.cos(2 * np.pi * bat * np.maximum(0, z - 0.07) * (1 + 0.12 * u))) ** 0.8), 0.012, min(0.12, d / 3))
+def _troupeau(d, n, graine, flou=0.16):   # tout le troupeau, jamais tout à fait ensemble
+    r = np.random.default_rng(graine); return pose(d + flou + 0.1, [(r.uniform(0, flou), _bele(r.choice((262, 294, 330, 349, 392, 440, 523)) * r.uniform(0.97, 1.03), d * r.uniform(0.75, 1.0), graine + 3 * k, r.uniform(0.8, 0.95), r.uniform(7.4, 9.8)), r.uniform(0.4, 1.0)) for k in range(n)])
+def _preche(notes, d, chute=0.0, graine=3400):   # l'orgue du prêcheur : trois tirettes, et la cabine qui tourne
+    z = t(d); o = np.zeros(len(z)); c_ = 2 * np.pi * np.cumsum(6.7 * (1 - 0.6 * chute * z / d)) / SR
+    for j, f in enumerate(notes):
+        ph = 2 * np.pi * np.cumsum(f * (1 - chute * 0.16 * (z / d) ** 1.6) * (1 + 0.005 * np.sin(c_ + j))) / SR; o += 0.6 * np.sin(ph / 2) + np.sin(ph) + 0.75 * np.sin(1.5 * ph) + 0.5 * np.sin(2 * ph) + 0.35 * np.sin(3 * ph) + 0.22 * np.sin(4 * ph)
+    return env((np.tanh(0.5 * o) * (1 + 0.2 * np.sin(c_ + 1))) + 0.3 * np.pad(filtre(bruit(0.02, graine), 1500, 9000) * decay(0.02, 0.004), (0, len(z) - int(0.02 * SR))), 0.006, 0.12)
+S['mini_manon_bele'] = _bele(349, 0.62, 3401)
+S['mini_manon_troupeau'] = env(echo(_troupeau(0.95, 13, 3410), 0.12, 2, 0.24), 0.01, 0.3)
+# un ordre tombe : le porte-voix siffle, l'écran claque, et trois notes de gare, dont la dernière est fausse
+S['mini_manon_ordre'] = pose(1.15, [(0.0, env(glisse(1900, 2650, 0.2, (1, 0.25)) * np.linspace(0.3, 1, int(0.2 * SR)), 0.03, 0.02), 0.14), (0.0, env(filtre(bruit(0.05, 3420), 500, 6000) * decay(0.05, 0.01)), 0.7), (0.17, env(filtre(bruit(0.07, 3421), 250, 3800) * decay(0.07, 0.014)), 1.0), (0.17, _masse(77, 0.2, 130), 0.55)]
+                                      + [(0.2 + 0.13 * k, cloche(f, 0.7, 0.2), 0.5) for k, f in enumerate((783.99, 659.25, 554.37))])
+# la patte se lève, ou se repose : une manche de laine
+S['mini_manon_patte'] = pose(0.28, [(0.0, _soie(0.2, 3425, 700, 4200, 0.7), 0.7), (0.02, env(glisse(260, 520, 0.12, (1, 0.3)) * decay(0.12, 0.06), 0.004, 0.04), 0.4)])
+# un coup de sabot sur l'estrade
+S['mini_manon_sabot'] = pose(0.26, [(0.0, _masse(75, 0.2, 165), 0.9), (0.0, _bois(392), 0.8), (0.004, env(filtre(bruit(0.05, 3427), 600, 5200) * decay(0.05, 0.008)), 0.6)])
+# la lettre arrive dans mes pattes : du papier, et la cire qui tinte
+S['mini_manon_lettre'] = pose(0.6, [(0.0, _soie(0.16, 3430, 1600, 9000, 0.6), 0.8), (0.12, env(filtre(bruit(0.1, 3431), 2400, 9500) * decay(0.1, 0.02)), 0.5), (0.17, _verre(1318.5, 0.36), 0.5), (0.24, _verre(1760, 0.34), 0.45)])
+# le cachet tombe sur l'écran : un coup de tampon, la cire qui s'écrase, l'écran qui vibre
+S['mini_manon_cachet'] = pose(0.95, [(0.0, _masse(78, 0.4, 120), 1.0), (0.0, env(filtre(bruit(0.12, 3435), 200, 3600) * decay(0.12, 0.022)), 0.9), (0.02, env(filtre(bruit(0.22, 3436), 300, 1500) * np.abs(np.sin(2 * np.pi * 16 * t(0.22))) * decay(0.22, 0.07), 0.005, 0.05), 0.55), (0.0, _tole(76, 0.8), 0.4), (0.01, env(ton(98, 0.7, 0.2, (1, 0.6, 0.4)) * (0.6 + 0.4 * np.sin(2 * np.pi * 21 * t(0.7))), 0.005, 0.2), 0.4)])
+# c'était bien M : l'orgue monte, une ampoule s'allume. C'était un faux : l'orgue s'assoit sur ses touches
+S['mini_manon_vrai'] = pose(1.35, [(0.0, _preche((261.63, 329.63, 392.0), 0.17), 0.55), (0.17, _preche((293.66, 369.99, 440.0), 0.17), 0.6), (0.34, _preche((349.23, 440.0, 523.25, 698.46), 0.95), 0.8), (0.34, cloche(1396.9, 0.9, 0.3), 0.3), (0.36, _verre(2093, 0.4), 0.25)])
+S['mini_manon_faux'] = pose(1.3, [(0.0, _preche((349.23, 415.3, 523.25), 0.2), 0.6), (0.2, _preche((329.63, 392.0, 466.16, 493.88), 1.05, 1.0), 0.85), (0.2, _masse(74, 0.3, 92), 0.5)])
+S['mini_manon_casse'] = pose(0.75, [(0.0, env(filtre(bruit(0.05, 3440), 1500, 11000) * decay(0.05, 0.008)), 1.0), (0.0, env(glisse(900, 180, 0.08) * decay(0.08, 0.03)), 0.5)] + [(0.03 + 0.045 * k + 0.02 * (k * 5 % 3), _verre(2300 + 410 * (k * 3 % 5), 0.16), 0.42 - 0.045 * k) for k in range(8)] + [(0.05, env(ton(100, 0.3, 0.09, (1, 0.8, 0.7, 0.6, 0.5)) * (bruit(0.3, 3441) > -0.2), 0.002, 0.1), 0.22)])
+# la tondeuse passe : elle démarre, elle mord dans la laine, elle s'en va
+_v = t(1.15); _f = np.interp(_v, [0, 0.1, 0.3, 0.42, 0.75, 0.86, 1.15], [70, 124, 121, 96, 93, 122, 76]); _bz = np.sign(np.sin(2 * np.pi * np.cumsum(_f) / SR)) + 0.5 * np.sin(4 * np.pi * np.cumsum(_f) / SR)
+S['mini_manon_tonte'] = env(0.5 * filtre(_bz, 180, 5200) * np.interp(_v, [0, 0.08, 1.0, 1.15], [0, 1, 0.9, 0]) + 0.5 * filtre(bruit(1.15, 3445), 1400, 6500) * np.interp(_v, [0.28, 0.4, 0.74, 0.86], [0, 1, 1, 0]) * (0.6 + 0.4 * np.sin(2 * np.pi * 41 * _v)), 0.01, 0.12)
+S['mini_manon_touffe'] = pose(0.4, [(0.0, env(filtre(bruit(0.2, 3447), 300, 2600) * decay(0.2, 0.045), 0.006, 0.08), 0.9), (0.0, env(glisse(420, 170, 0.12, (1, 0.3)) * decay(0.12, 0.05), 0.003, 0.03), 0.6), (0.06, env(glisse(1500, 2400, 0.09, (1, 0.2)) * decay(0.09, 0.05), 0.01, 0.03), 0.16)])
+# le lapin rebondit : un ressort, et sa montre
+S['mini_manon_lapin'] = pose(0.3, [(0.0, env(glisse(330, 760, 0.13, (1, 0.4, 0.15)) * decay(0.13, 0.08), 0.004, 0.04), 0.6), (0.0, _masse(79, 0.08, 180), 0.35), (0.1, env(filtre(bruit(0.02, 3449), 3200, 9000) * decay(0.02, 0.003)), 0.5)])
+# la caméra descend : un petit moteur, et le bip de celui qui enregistre
+S['mini_manon_camera'] = pose(1.05, [(0.0, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(np.interp(t(0.6), [0, 0.1, 0.5, 0.6], [90, 210, 205, 120])) / SR)), 300, 3000), 0.02, 0.06), 0.32), (0.6, _tole(81, 0.4), 0.5)] + [(x, env(ton(1760, 0.09, None, (1, 0.2)), 0.003, 0.03), 0.4) for x in (0.72, 0.88)])
+# la pancarte : deux bouts de corde, une planche
+S['mini_manon_pancarte'] = pose(0.75, [(0.0, _soie(0.14, 3455, 900, 5200), 0.4), (0.13, _masse(80, 0.22, 140), 0.9), (0.13, _bois(208), 0.9), (0.15, _bois(294), 0.6), (0.34, _bois(196), 0.35), (0.5, _bois(202), 0.2)])
+# « la tempête arrive » : le vent se lève, un grondement
+_v = t(2.6); S['mini_manon_tempete'] = env(sum(a * filtre(bruit(2.6, 3460 + k), lo, hi) * (0.35 + 0.65 * np.sin(np.pi * np.clip(_v / 2.6, 0, 1)) ** 1.4 * (0.7 + 0.3 * np.sin(2 * np.pi * (0.9 + 0.4 * k) * _v + k))) for k, (lo, hi, a) in enumerate(((160, 460, 1.0), (420, 900, 0.7), (900, 1700, 0.35)))) + pose(2.6, [(1.25, env(filtre(bruit(1.3, 3465), 30, 170) * decay(1.3, 0.4) * (0.7 + 0.3 * np.sin(2 * np.pi * 5 * t(1.3))), 0.05, 0.4), 2.2)])[:len(_v)], 0.35, 0.6)
+# et il tombe une goutte. Une seule.
+S['mini_manon_goutte'] = env(echo(pose(0.5, [(0.0, env(glisse(620, 1750, 0.07, (1, 0.12)) * decay(0.07, 0.045), 0.002, 0.012), 1.0), (0.055, env(glisse(1500, 900, 0.12, (1, 0.1)) * decay(0.12, 0.05), 0.004, 0.04), 0.35), (0.0, _verre(2093, 0.3), 0.14)]), 0.19, 3, 0.36), 0.001, 0.3)
+# un clou saute : il couine, il part, il retombe
+S['mini_manon_clou'] = pose(1.1, [(0.0, env(filtre(np.sign(glisse(620, 1180, 0.2, (1,))), 900, 4200), 0.03, 0.02), 0.3), (0.2, env(ton(2637, 0.4, 0.1, (1, 0.5, 0.3)), 0.0006, 0.1), 0.7), (0.2, _masse(82, 0.08, 220), 0.6)] + [(x, env(ton(f, 0.2, 0.035, (1, 0.6)), 0.0006, 0.05), g) for x, f, g in ((0.62, 3520, 0.45), (0.77, 3729, 0.3), (0.86, 3520, 0.18), (0.92, 3729, 0.1))])
+# le M bascule : la tôle grince, il tombe tête en bas, il se balance, et ses ampoules tintent
+S['mini_manon_bascule'] = pose(2.6, [(0.0, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(np.interp(t(0.62), [0, 0.3, 0.62], [66, 104, 240])) / SR)) * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * t(0.62))), 420, 3300), 0.08, 0.05), 0.35), (0.3, env(filtre(bruit(0.42, 3470), 300, 2600) * np.sin(np.pi * np.linspace(0, 1, int(0.42 * SR)) ** 2) ** 2, 0.05, 0.03), 0.6), (0.68, _masse(83, 0.6, 104), 1.0), (0.68, _tole(84, 1.0), 0.9), (0.68, cloche(185, 1.8, 0.6), 0.6), (0.69, cloche(277.2, 1.5, 0.4), 0.35)]
+                                         + [(0.72 + 0.05 * k, _verre(1760 + 233 * (k * 3 % 7), 0.2), 0.3 - 0.022 * k) for k in range(12)] + [(1.25 + 0.42 * k, env(filtre(np.sign(glisse(180 + 30 * (k % 2), 236 + 30 * (k % 2), 0.22, (1,))), 420, 1900), 0.05, 0.08), 0.13 - 0.035 * k) for k in range(3)])
+# le troupeau adore : trois fois, en mesure, et il tape du sabot
+S['mini_manon_adore'] = env(echo(pose(2.7, [(0.62 * k, _troupeau(0.42, 13, 3480 + 40 * k, 0.05), 0.9 + 0.08 * k) for k in range(3)] + [(0.62 * k + 0.31 * j, _masse(85 + j, 0.2, 128), 0.6) for k in range(3) for j in range(2)] + [(1.86, _troupeau(0.7, 13, 3620, 0.12), 0.9)]), 0.1, 2, 0.22), 0.004, 0.4)
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; seul = sys.argv[2] if len(sys.argv) > 2 else ''   # un mot en plus : seulement les bruits dont le nom le contient
