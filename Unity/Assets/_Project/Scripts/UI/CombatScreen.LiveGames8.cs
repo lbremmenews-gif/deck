@@ -50,6 +50,8 @@ namespace Deck.UI
             return cut < 0 ? s : s.Substring(0, cut) + "\n" + s.Substring(cut + 1);
         }
 
+        /// <summary>La largeur de l'étiquette d'un cadenas (« LA FRAISE ») : plus large, celle du troisième poste mordait sur le miroir du mur.</summary>
+        private const float SeTagW = 160f;
         private SePost SeStation(RectTransform world, int s, int all, string hero, bool mine)
         {
             float x = (s + 0.5f) * StageW / Mathf.Max(1, all), k = mine ? 0.86f : 0.72f, w = 140f * k, h = 180f * k, lx = x + 101f; var p = new SePost { x = x, seat = s };
@@ -61,8 +63,8 @@ namespace Deck.UI
             for (int i = 0; i < p.small.Length; i++) p.small[i] = ToyPiece(world, "mini_seau_petit_0", x + 27.5f + 42f * i, 486, 33, 40);
             p.pad = UiKit.Rect("Cadenas", world); PlaceTL(p.pad, lx - w * 0.5f, SeFloor - h, w, h); p.veil = p.pad.gameObject.AddComponent<CanvasGroup>(); p.veil.blocksRaycasts = false; p.veil.interactable = false;
             p.pic = ToyPiece(p.pad, "mini_seau_cadenas_0", 0, 0, w, h); p.shape = ToyPiece(p.pad, "mini_seau_serrure", 30f * k, 78f * k, 80f * k, 80f * k);
-            p.tag = FairBox(world, lx - 91f, SeFloor - h - 64f, 182, 56, SePaper, "Forme"); UiKit.InkOutline(p.tag.gameObject, 4f); p.name = LiveFit(FairTxt(p.tag.transform, "", 5, 1, 172, 54, 32, UiKit.Ink), 9f, true); p.tag.gameObject.SetActive(false);
-            p.free = FairBox(world, lx - 91f, 372, 182, 56, UiKit.Hex(0xa9c8a0), "Libre"); UiKit.InkOutline(p.free.gameObject, 4f); LiveFit(FairTxt(p.free.transform, "LIBRE !", 5, 1, 172, 54, 32, UiKit.Ink), 12f, true); p.free.gameObject.SetActive(false);
+            p.tag = FairBox(world, lx - 91f, SeFloor - h - 64f, SeTagW, 56, SePaper, "Forme"); UiKit.InkOutline(p.tag.gameObject, 4f); p.name = LiveFit(FairTxt(p.tag.transform, "", 5, 1, SeTagW - 10f, 54, 32, UiKit.Ink), 9f, true); p.tag.gameObject.SetActive(false);
+            p.free = FairBox(world, lx - 91f, 372, SeTagW, 56, UiKit.Hex(0xa9c8a0), "Libre"); UiKit.InkOutline(p.free.gameObject, 4f); LiveFit(FairTxt(p.free.transform, "LIBRE !", 5, 1, SeTagW - 10f, 54, 32, UiKit.Ink), 12f, true); p.free.gameObject.SetActive(false);
             for (int i = 0; i < 3; i++) { p.glue[i] = ToyPiece(world, "mini_seau_plume_" + (i == 0 ? 0 : 3 - i), x - (i == 0 ? 143f : i == 1 ? 37f : 89f), i == 0 ? 361 : i == 1 ? 327 : 401, 50, 78); if (p.glue[i] == null) continue; LiveTurn(p.glue[i], i == 0 ? -34f : i == 1 ? 29f : 9f); p.glue[i].enabled = false; }
             p.pour = LiveMask(world, "Colle", x - 200f, 178, 280, 392); p.flow = ToyPiece(p.pour, "mini_seau_coulee", 24, 0, 232, 392); p.pour.gameObject.SetActive(false);
             return p;

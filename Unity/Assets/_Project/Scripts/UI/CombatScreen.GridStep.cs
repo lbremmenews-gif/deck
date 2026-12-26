@@ -33,6 +33,16 @@ namespace Deck.UI
 
         private const float StepLife = 1.55f, StepFade = 0.22f;
 
+        /// <summary>
+        /// Un combat commence : l'entracte (ou le film du combat final) passe devant la scène du pas, qui s'en va. Elle se jouait dessous, personne ne
+        /// la voyait ; depuis que l'horloge attend la fin de l'entracte (Juice.Hold), elle serait passée après lui, par-dessus l'ouverture du combat.
+        /// </summary>
+        public void DropStep()
+        {
+            if (_stepLayer == null) return;
+            Destroy(_stepLayer.gameObject); _stepLayer = null;
+        }
+
         /// <summary>Appelé à chaque vue : si la table vient de faire un pas, la scène se joue.</summary>
         private void DrawGridStep(PlayerView v, F.FlowView f)
         {
@@ -48,6 +58,9 @@ namespace Deck.UI
                 // (la pancarte, elle, attend toujours la carte : après le procès, elle redit où l'on est)
                 if (climbed && (F.FlowPhase)f.phase == F.FlowPhase.Tribunal && _passageFloor != g.floor && GridStepScene && !v.over) { _passageFloor = g.floor; PassageFilm(f, g); }
                 if (!GridPhaseOf((F.FlowPhase)f.phase)) return;   // un combat, un coffre, le Conseil : la pancarte attendra la carte
+                // au tout début de la partie, « Les pistes de la Taupe » et « Le Chef de l'étage » s'ouvrent avant tout : la pancarte couvrait la première
+                // (parties entières du 26 décembre sur le PC). On les lit d'abord, puis l'étage s'annonce, avant l'élection de son Chef
+                if (!climbed && (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && GridStepScene && !v.over) return;
                 // une page est ouverte (le verdict du tribunal, juste avant de monter) : le film ou la pancarte la couvraient (vu en filmant le jeu,
                 // 25 décembre). On la lit d'abord ; l'étage s'annonce quand on la referme
                 if (!_floorGo && GridStepScene && !v.over && (NoticeOpen || NoticeWanted(v, f)))

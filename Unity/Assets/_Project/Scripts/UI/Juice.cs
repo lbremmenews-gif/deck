@@ -15,6 +15,7 @@ namespace Deck.UI
     ///   2. l'horloge de l'écran lit Juice.Now au lieu de Time.realtimeSinceStartup (les arrêts sur image la figent) ;
     ///   3. à chaque image, la scène est décalée de Juice.ShakeOffset (en pixels de scène, y vers le bas) ;
     ///   4. Juice.Tick() est appelé à chaque image (fait tout seul en Play ; à appeler à la main pour les captures hors Play).
+    ///   5. tant qu'une page opaque couvre le combat : Juice.Hold() à chaque image, et l'horloge attend.
     /// Les coordonnées sont celles de la maquette : 1920 x 1080, origine en haut à gauche, y vers le bas.
     /// </summary>
     public static class Juice
@@ -63,11 +64,22 @@ namespace Deck.UI
             {
                 float rt = Time.realtimeSinceStartup;
                 if (_realLast < 0f) { _realLast = rt; _realAcc = rt; }
-                _realAcc += Mathf.Max(0f, rt - _realLast) * AnimSpeed;
+                if (!Held) _realAcc += Mathf.Max(0f, rt - _realLast) * AnimSpeed;
                 _realLast = rt;
                 return _realAcc;
             }
         }
+
+        private static int _heldFrame = -10;
+        /// <summary>
+        /// Une page opaque couvre tout le combat (l'entracte de l'ange aux yeux, le film du combat final) : l'horloge s'arrête, et ce qui
+        /// ouvre le combat se joue quand la page s'en va. Avant (revue PC du 26 décembre), la tache d'encre, les anges qui se retournent, les
+        /// chaises qui tombent et la phrase du Lecteur passaient dessous : personne ne les voyait. À redire à chaque image ; l'arrêt retombe
+        /// seul à l'image d'après (aucun risque d'écran figé pour de bon).
+        /// </summary>
+        public static void Hold() { if (Application.isPlaying) _heldFrame = Time.frameCount; }
+        /// <summary>Vrai tant qu'une page opaque couvre le combat.</summary>
+        public static bool Held => Application.isPlaying && Time.frameCount - _heldFrame <= 1;
         private static int _speedTest = -1;
         /// <summary>0 normale, 1 rapide (× 1,5), 2 très rapide (× 2) ; PlayerPrefs « vitesse_anim ».</summary>
         public static int AnimSpeedLevel
@@ -300,9 +312,32 @@ namespace Deck.UI
             for (int i = _layer.childCount - 1; i >= 0; i--)
             {
                 Transform c = _layer.GetChild(i);
-                if (c.name.StartsWith("Tampon ") || c.name.StartsWith("Mot ")) Kill(c.gameObject);   // les mots posés sur un ange (GROS COUP, COUP DE GRÂCE) aussi
+                if (c.name.StartsWith("Tampon ") || c.name.StartsWith("Mot ") || c.name == "Ruban") Kill(c.gameObject);   // les mots posés sur un ange (GROS COUP, COUP DE GRÂCE) aussi, et « La table inflige 47. »
             }
         }
+
+        private static int _bandFrame = -10;
+        /// <summary>
+        /// Le bandeau d'un œil (ou une bande de papier, une page à lire) tient la bande du haut : ni tampon (« ENCHAÎNEMENT ×5 ») ni billet (« La table inflige 47. ») tant qu'il y est,
+        /// ils s'écrivaient par-dessus sa phrase (parties entières du 26 décembre sur le PC). À redire à chaque image ; ceux déjà là s'en vont.
+        /// </summary>
+        public static void TakeBand()
+        {
+            bool taken = BandTaken;
+            _bandFrame = Time.frameCount;
+            if (!taken && Ready) EmptyBand();
+        }
+        /// <summary>Une seule chose à la fois dans la bande du haut : le mot ou le billet d'avant s'en va quand le suivant arrive (une image qui traîne en faisait partir deux ensemble).</summary>
+        private static void EmptyBand()
+        {
+            for (int i = _layer.childCount - 1; i >= 0; i--)
+            {
+                Transform c = _layer.GetChild(i);
+                if (c.name.StartsWith("Tampon ") || c.name == "Ruban") Kill(c.gameObject);
+            }
+        }
+        /// <summary>Vrai tant que quelque chose tient la bande du haut.</summary>
+        public static bool BandTaken => Application.isPlaying && Time.frameCount - _bandFrame <= 1;
 
         /// <summary>
         /// Le combat vient de finir : les tampons encore en file d'attente ne claqueront plus (un tour à gros enchaînements en laissait
@@ -314,6 +349,10 @@ namespace Deck.UI
             _stampFreeAt = 0f;
         }
         private static readonly float[] StampSlam = { 1.6f, 0.94f, 1.05f, 1f };
+        /// <summary>Pour le test : un tampon est à l'écran en ce moment.</summary>
+        public static bool DebugStampShown { get { if (Ready) foreach (Transform c in _layer) if (c.gameObject.activeSelf && c.name.StartsWith("Tampon ")) return true; return false; } }
+        /// <summary>Pour le test : combien de tampons et de billets sont à l'écran en ce moment (un au plus).</summary>
+        public static int DebugBandItems { get { int n = 0; if (Ready) foreach (Transform c in _layer) if (c.gameObject.activeSelf && (c.name.StartsWith("Tampon ") || c.name == "Ruban")) n++; return n; } }
         /// <summary>Pour le test : le dernier tampon posé, son centre (y de scène) et la taille de ses lettres.</summary>
         public static string DebugStamp = "";
         public static float DebugStampY, DebugStampSize;
@@ -358,10 +397,11 @@ namespace Deck.UI
 
         private static void StampNow(string word, Color color, float size)
         {
-            if (!Ready || !StampsOn) return;
+            if (!Ready || !StampsOn || BandTaken) return;
             // Le même mot déjà affiché (trois héros à ×5 dans le même tour) : un seul tampon.
             Transform same = _layer.Find("Tampon " + word);
             if (same != null && same.gameObject.activeSelf) return;
+            EmptyBand();
             float shown = Mathf.Clamp(size * 0.5f, 42f, 64f);
             const float y = 204f;
             DebugStamp = word; DebugStampY = y; DebugStampSize = shown;
@@ -483,11 +523,14 @@ namespace Deck.UI
         }
 
         /// <summary>Une ligne discrète en haut de la page (« La table inflige 47. »).</summary>
+        /// <summary>Pour le test : les bilans de tour écrits à l'écran depuis le début, et s'il y en a un en ce moment.</summary>
+        public static int DebugRibbons;
+        public static bool DebugRibbonShown { get { if (!Ready) return false; Transform r = _layer.Find("Ruban"); return r != null && r.gameObject.activeSelf; } }
         private const float RibbonX = 1020f, RibbonY = 215f; // revue PC 36 : à 200, le haut du billet mordait de 17 px sur les doigts peints (jusqu'à y 181)
 
         public static void Ribbon(string text)
         {
-            if (!Ready || string.IsNullOrEmpty(text)) return;
+            if (!Ready || Quiet || !StampsOn || string.IsNullOrEmpty(text)) return;   // le combat est fini : le bilan du dernier tour ne se pose pas sur la carte ni sur les récompenses
             // Un grand mot (ENCHAÎNEMENT ×5) occupe la même bande : la ligne attend qu'il s'efface, et le mot suivant attend la ligne.
             float wait = _stampFreeAt - Real;
             if (wait > 0.02f && wait < 3f && Application.isPlaying) { int gen = _stampGen; _stampFreeAt += 1.7f; After(wait + 0.2f, () => { if (gen == _stampGen && StampsOn && !Quiet) RibbonNow(text); }); return; }
@@ -497,9 +540,9 @@ namespace Deck.UI
 
         private static void RibbonNow(string text)
         {
-            if (!Ready) return;
-            // Une seule ligne à la fois : la nouvelle remplace l'ancienne (deux totaux superposés étaient illisibles).
-            for (int k = _layer.childCount - 1; k >= 0; k--) { Transform c = _layer.GetChild(k); if (c.name == "Ruban") Kill(c.gameObject); }
+            if (!Ready || BandTaken) return;
+            DebugRibbons++;
+            EmptyBand(); // une seule ligne à la fois : la nouvelle remplace l'ancienne (deux totaux superposés étaient illisibles)
             // revue PC 35 : écrit nu à (960, 150), le bilan passait sur la main peinte du décor, l'échelle et « qui tient l'échelle ? ».
             // Il est maintenant posé sur un billet de papier, dans le couloir entre les héros et les anges (x 1020), sous le décor
             // annoté et au-dessus des intentions des anges (y 170 à 230) : il ne touche plus rien.
@@ -637,6 +680,9 @@ namespace Deck.UI
             go.SetActive(false);
             if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go);
         }
+
+        /// <summary>Un nouveau combat commence : les mots, les bruits et les secousses du dernier coup d'avant, encore programmés, ne partent plus.</summary>
+        public static void DropLater() => Later.Clear();
 
         /// <summary>Avance tout d'un pas. Appelé seul en Play ; à appeler à la main pour les captures hors Play.</summary>
         public static void Tick()

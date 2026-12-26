@@ -222,15 +222,16 @@ namespace Deck.UI
             if (mine < 0)
             {
                 // 1er passage du PC : dans 225 px la consigne tombait à 14 points ; elle prend 330 px (les sceaux du nord sont partis à droite)
-                TextMeshProUGUI who = Txt(_phase, "À TOI :", 24, WsGold, true, TextAlignmentOptions.Center, 2);
-                Place(who.rectTransform, 1130f, 312f, 320f, 32f);
+                // l'accent du « À » mordait le filet du cadre (bêta 15, PC) : un peu plus petit, un peu plus bas
+                TextMeshProUGUI who = Txt(_phase, "À TOI :", 22, WsGold, true, TextAlignmentOptions.Center, 2);
+                Place(who.rectTransform, 1130f, 316f, 300f, 30f);
                 InkHalo.Add(who, 3f, UiKit.Ink);
                 Image mark = Img(_phase, "__aucun", "Étiquette de la consigne"); mark.sprite = null; mark.color = UiKit.Ochre; mark.raycastTarget = false;
-                Place(mark.rectTransform, 1130f, 354f, 320f, 42f);
+                Place(mark.rectTransform, 1132f, 354f, 308f, 42f);
                 UiKit.InkOutline(mark.gameObject, 2.5f);
                 TextMeshProUGUI what = Txt(_phase, "CLIQUE UNE DIRECTION", 21, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
                 what.enableAutoSizing = true; what.fontSizeMin = 15; what.fontSizeMax = 21;
-                Place(what.rectTransform, 1130f, 353f, 300f, 32f);
+                Place(what.rectTransform, 1132f, 353f, 290f, 32f);
                 TipOnText(what.rectTransform, "Ta direction", "Clique un écriteau, ou une case voisine sur la carte. Tu peux changer tant que tout le monde n'a pas répondu.");
                 Image arrow = Img(_phase, "fleche_courbe_claire", "Flèche vers la boussole");
                 if (arrow.sprite != null)

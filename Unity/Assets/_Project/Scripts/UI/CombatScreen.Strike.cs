@@ -464,7 +464,7 @@ namespace Deck.UI
             float a = now >= _dimFrom && now < _dimTo ? 0.2f * Mathf.Clamp01((now - _dimFrom) / 0.15f) * Mathf.Clamp01((_dimTo - now) / 0.25f) : 0f;
             Color vc = _focusVeil.color; vc.a = a; _focusVeil.color = vc;
             if (now > _strikesUntil) { _strikeFast = false; return; }
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying || Juice.Held) return; // sous l'entracte, le clic tenu passe l'entracte : il ne presse pas les coups
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             // Espace, ou un clic sur la table : « dépêche-toi ». Un clic sur une carte de ma main ou sur un bouton n'accélère plus rien :

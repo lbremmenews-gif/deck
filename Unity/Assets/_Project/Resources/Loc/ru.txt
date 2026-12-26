@@ -7756,6 +7756,7 @@ LES LANGUES	ЯЗЫКИ
 Les pancartes et les films sont traduits.	Вывески и ролики переведены.
 Les six traductions sont relues.	Все шесть переводов вычитаны.
 Le verdict se lit avant de changer d'étage.	Приговор читают до перехода на другой этаж.
+On voit enfin les combats commencer.	Наконец видно, как начинаются бои.
 Cinq anges à la fois ne se gênent plus.	Пять ангелов сразу больше не мешают друг другу.
 « Comment jouer » montre les quatre sabotages.	«Как играть» показывает четыре саботажа.
 Bêta 14 · 24 décembre	Бета 14 · 24 декабря

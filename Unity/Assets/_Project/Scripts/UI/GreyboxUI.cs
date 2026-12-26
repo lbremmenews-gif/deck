@@ -219,6 +219,7 @@ namespace Deck.UI
                     && prevSeat == s0 && !CinematicPlaying && _entracte == null && !FilmPlayer.Playing)
                 {
                     if (!PlayFusionFilm(view)) PlayEntracte(view); // combat final : le film de la fusion remplace l'entracte (GreyboxUI.Films.cs)
+                    if (FightCovered) { Juice.Hold(); _combat.DropStep(); } // dès cette image : l'écran vient de lancer l'ouverture du combat
                 }
                 _lastLogSeat = s0;
                 _lastLogCount = _log.Count;
@@ -336,6 +337,7 @@ namespace Deck.UI
                 _possessionAfterTrophy = false;
                 PossessionCinematic(_view);
             }
+            if (FightCovered) Juice.Hold(); // l'entracte, ou le film du combat final : l'ouverture du combat attend qu'on le voie
             if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null || FilmPlayer.Playing || _combat.TrophyOpen; // le trophée : ni raccourci ni bulle dessous
             // Salem se tait tant qu'un écran passe devant la partie : la révélation du rôle (avant « j'accepte »), une cinématique, un film
             if (_combat != null) _combat.GuideWait = (_overlay != null && _overlay.childCount > 0) || CinematicPlaying || _entracte != null || FilmPlayer.Playing || _combat.TrophyOpen;
@@ -680,6 +682,8 @@ namespace Deck.UI
 
         /// <summary>L'entracte de l'ange aux yeux est à l'écran.</summary>
         public bool EntractePlaying => _entracte != null;
+        /// <summary>Un combat commence sous une page opaque : l'entracte, le film de la fusion au combat final (fondus compris), ou la gueule d'un sabotage.</summary>
+        private bool FightCovered => _entracte != null || (FilmPlayer.Playing && FilmPlayer.Current.StartsWith("fusion_", StringComparison.Ordinal)) || (_combat != null && _combat.OmenHoldsFight);
         public EntracteCinematic Entracte => _entracte;
 
         /// <summary>Avant chaque nouveau combat : l'ange aux yeux s'ouvre sur le papier, puis le nom des adversaires s'écrit à l'encre.</summary>
@@ -687,7 +691,10 @@ namespace Deck.UI
         {
             if (_cinemaLayer == null || _art == null || _art.angel == null) return;
             string over = v.chapter > 0 ? "CHAPITRE " + v.chapter + (string.IsNullOrEmpty(v.chapterName) ? "" : "  ·  " + v.chapterName.ToUpperInvariant()) : "";
-            string title = string.Join("  ·  ", v.monsters.Select(m => (m.name ?? "").ToUpperInvariant()));
+            // sur la grande carte, on compte les étages : « CHAPITRE 5 » au deuxième étage ne disait rien à personne
+            var g = v.hasFlow && v.flow != null ? v.flow.grid : null;
+            if (g != null && g.on && g.floors > 1) over = "ÉTAGE " + (g.floor + 1) + "  ·  " + (g.floorName ?? "").ToUpperInvariant();
+            string title = EntracteCinematic.Names(v.monsters.Select(m => m.name));
             _entracte = EntracteCinematic.Create(_cinemaLayer, _art, over, title);
             EntracteCinematic mine = _entracte;
             _entracte.Finished += () => { if (_entracte == mine) _entracte = null; Debug.Log("[ENTRACTE] fin"); };

@@ -20,7 +20,7 @@ namespace Deck.UI
         /// <summary>Temps laissé à la fin d'un ange (la carte a fini de brûler), à la chute d'un héros, et plafond de l'attente.</summary>
         private const float FinaleShow = 1.25f, FinaleFall = 1.1f, FinaleImpact = 0.35f, FinaleMax = 4f;
         private float _finaleUntil = -10f, _finaleCalmUntil = -10f;
-        private bool _lastWasCombat;
+        private bool _lastWasCombat, _inFinale;
 
         /// <summary>Pour le test : derniers coups montrés, anges finis et héros tombés pendant ces derniers coups, durée de la dernière attente.</summary>
         public int DebugFinales, DebugFinaleDeaths, DebugFinaleFalls;
@@ -39,6 +39,12 @@ namespace Deck.UI
 
         /// <summary>Joue les dernières lignes du combat sur la scène restée en place, et retient la feuille jusqu'à la fin du coup.</summary>
         private void PlayFinale(PlayerView v, IReadOnlyList<EventLine> lines)
+        {
+            _inFinale = true;
+            try { ShowFinale(v, lines); } finally { _inFinale = false; }
+        }
+
+        private void ShowFinale(PlayerView v, IReadOnlyList<EventLine> lines)
         {
             float now = Now;
             // Défaite : le dernier héros tombe. La vue n'a plus de combat pour le dire ; la ligne « Downed » suffit.

@@ -29,6 +29,7 @@ namespace Deck.UI
         public string DebugEyeFx = "";
         public int DebugEyeFxTarget = -1;
         public string DebugEyeStrip = "";
+        public bool DebugEyeStripUp => _eyeStripRt != null;
         public float DebugEyeFxAt = -10f;
 
         /// <summary>La règle d'un œil, sans « En combat : » ni « Sur la carte : » (la ligne au-dessus le dit) ni ce que la page de droite dit déjà.</summary>
@@ -167,12 +168,22 @@ namespace Deck.UI
             Local(t.rectTransform, 0, 0, tw, th + 4f);
             var cg = strip.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
-            float start = Now;
-            const float seconds = 6f;
+            float start = Now, gone = -1f;
+            const float seconds = 6f, leave = 0.25f;
             _fezAnim.Add(now =>
             {
                 if (strip == null) return false;
                 float k = now - start;
+                // le combat est fini : le bandeau s'en va, sans attendre ses six secondes (parties entières du 26 décembre : il restait sur la carte et les récompenses)
+                if (gone < 0f && !(_v != null && _v.phase == "Combat" && !_v.over) && now >= _finaleUntil) gone = now;
+                if (gone >= 0f)
+                {
+                    cg.alpha = Mathf.Min(cg.alpha, 1f - (now - gone) / leave);
+                    if (now - gone < leave) return true;
+                    Destroy(strip.gameObject); if (_eyeStripRt == strip) _eyeStripRt = null;
+                    return false;
+                }
+                Juice.TakeBand();
                 // la bande du Lecteur est au même endroit en combat : sa phrase attend, cachée, comme pour une bulle de Salem
                 // (capture du PC, 13 décembre : la phrase du Lecteur dépassait derrière le bandeau de l'Œil qui réveille)
                 if (k < seconds) Narrator.Yield = true;

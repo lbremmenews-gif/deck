@@ -27,6 +27,16 @@ mini-jeux à la suite. L'essai complet montait à 8 Go avant que l'outil relâch
 plus de deux à la fois. Quand la mémoire manque, Linux arrête un programme sans rien dire : le journal s'interrompt sans sa ligne « fin », et le script ne rend
 pas 0. Le lot ENL n'est pas un essai : il enregistre un film, image par image. Le laisser de côté.
 
+## Une partie entière, seul
+
+`seul.sh <nom> [options]` joue une partie du début à la fin, seul avec trois robots, sur la grande carte (`UI/SoloTest.cs`, celui de `-deck-solo-test`). Une
+minute, un seul cœur : `./seul.sh partie`, ou `./seul.sh partie_ru -deck-class serpent -deck-ru -deck-seed 12`. Changer de héros, de langue et de graine à chaque
+fois : c'est ce qui trouve les défauts.
+
+- Il rend 0 si la partie va au bout sans erreur et si rien ne traîne d'un combat à l'autre : un ange mort sous un vivant, un bandeau ou un mot resté sur la
+  carte. Chaque reste donne une ligne « [SOLO] DÉFAUT » et une photo `solo_defaut_n.png`.
+- Les robots jouent sans s'arrêter : les coups s'empilent bien plus que dans une vraie partie. Une photo chargée au milieu d'un tour n'est pas un défaut.
+
 ## L'essai des menus
 
 `menu.sh <nom> [langue]` lance ensemble les deux essais, en moins de deux minutes. `./menu.sh menus`, ou `./menu.sh menus_de de` en allemand. La Collection

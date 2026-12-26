@@ -17,7 +17,14 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private RectTransform _omenLayer;
-        private const float OmenLife = 2.9f, OmenFade = 0.35f;
+        private bool _omenThreat;
+        /// <summary>
+        /// Un combat commence pendant que la gueule annonce un sabotage : le combat attend qu'elle se referme (Juice.Hold, tenu par GreyboxUI), sinon elle
+        /// passait devant la tache d'encre, les chaises qui tombent et les anges qui se retournent. (« … SE RÉVÈLE », en plein combat, n'arrête rien.)
+        /// Jamais pendant le trophée de la Révélation : il avance à l'horloge du combat et la gueule l'attend ; à s'attendre l'un l'autre, le jeu restait figé.
+        /// </summary>
+        public bool OmenHoldsFight => _omenLayer != null && _omenThreat && !TrophyOpen && _v != null && _v.phase == "Combat" && !_v.over;
+        private const float OmenLife = 2.9f, OmenFade = 0.35f, OmenRead = 1.8f;
         // la gueule : son milieu, la hauteur d'une mâchoire et de sa gencive, l'écart entre le milieu et la gencive quand elle est ouverte, puis ce qu'elle dit
         private const float OmY = 520f, OmJawH = 200f, OmGum = 112f, OmOpen = 138f, OmLineY = -20f, OmSubY = 40f, OmEyeX = 780f;
 
@@ -37,11 +44,11 @@ namespace Deck.UI
                 // Loïc, 10 décembre au soir, croyait que le possédé refaisait ses sabotages : le compte qui reste passe sous la phrase
                 if (l.kind == "menace_reste") rest = l.text;
             }
-            if (said != null) OmenShow(said, rest);
+            if (said != null) { OmenShow(said, rest); _omenThreat = true; }
         }
 
         /// <summary>Pour le test : rejoue le bandeau.</summary>
-        public void DebugOmen() => OmenShow("Quelque chose d'horrible va se passer.");
+        public void DebugOmen() { OmenShow("Quelque chose d'horrible va se passer."); _omenThreat = true; }
 
         private void OmenShow(string text, string rest = "")
         {
@@ -55,7 +62,7 @@ namespace Deck.UI
             layer.pivot = new Vector2(0f, 1f);
             layer.sizeDelta = new Vector2(StageW, StageH);
             layer.anchoredPosition = Vector2.zero;
-            _omenLayer = layer;
+            _omenLayer = layer; _omenThreat = false;
             var cg = layer.gameObject.AddComponent<CanvasGroup>();
             cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false;
 
@@ -129,14 +136,23 @@ namespace Deck.UI
                 eyes.Add(eye.rectTransform);
             }
 
-            float start = Now;
-            bool shut = false;
-            Sfx.Play("murmure", 0.9f, 0.7f);
-            Sfx.Play("malus", 0.45f, 0.6f);
-            _fezAnim.Add(now =>
+            // son temps à elle : l'horloge du combat s'arrête pendant qu'elle est là (OmenHoldsFight)
+            float t = 0f, last = Time.realtimeSinceStartup;
+            bool shut = false, heard = false;
+            _fezAnim.Add(_ =>
             {
                 if (layer == null) return false;
-                float t = now - start;
+                float real = Time.realtimeSinceStartup;
+                // une page pleine (l'entracte de l'ange aux yeux, un film) passe devant : la gueule attend et se rouvre après, sauf si sa phrase a déjà été lue
+                if (InputBlocked)
+                {
+                    last = real; cg.alpha = 0f;
+                    t = t >= OmenRead ? OmenLife + OmenFade : 0f;
+                    return true;
+                }
+                t += Mathf.Min(0.25f, real - last) * Juice.AnimSpeed;   // une image qui traîne (le décor du combat se charge) ne lui mange pas sa phrase
+                last = real;
+                if (!heard) { heard = true; Sfx.Play("murmure", 0.9f, 0.7f); Sfx.Play("malus", 0.45f, 0.6f); }
                 if (t >= OmenLife + OmenFade)
                 {
                     if (_omenLayer == layer) _omenLayer = null;

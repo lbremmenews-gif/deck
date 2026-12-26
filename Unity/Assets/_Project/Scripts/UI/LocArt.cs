@@ -22,18 +22,20 @@ namespace Deck.UI
     {
         /// Un morceau : sa place dans la planche, sa place dans l'image (en haut à gauche), et son pas s'il se répète (cartes animées).
         private struct Patch { public int sx, sy, w, h, dx, dy, nx, ny, px, py; }
-        private sealed class Words { public string path; public bool b; public int w, h; public Patch[] patches; }
+        private sealed class Words { public string path; public bool b, lost; public int w, h; public Patch[] patches; }
         /// D'où vient une image faite ici : son chemin dans Resources, ou l'image française elle-même quand la scène la garde en mémoire.
         private struct Source { public string path; public Object french; }
 
         private const GraphicsFormat Plain = GraphicsFormat.R8G8B8A8_SRGB;
-        /// Mis à vrai, toutes les images restent en français. Le jeu le fait seul si la carte graphique n'arrive pas à copier.
+        /// Mis à vrai, toutes les images restent en français. Le jeu le fait seul après trois images ratées.
         public static bool Off;
+        private static bool _noExact; // cette carte graphique ne copie pas d'une image à l'autre
+        private static int _losses;
 
         private static string _lang;
         private static readonly Dictionary<string, Words> Index = new Dictionary<string, Words>(StringComparer.Ordinal);   // par nom d'image, sans son dossier
         private static readonly Texture2D[] Sheets = new Texture2D[2];
-        private static readonly bool[] Seen = new bool[4];
+        private static readonly bool[] Seen = new bool[2];   // la première image de chaque façon est vérifiée (copie exacte, image refaite)
         private static readonly Dictionary<string, Texture2D> Textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
         private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
         private static readonly Dictionary<Object, Source> From = new Dictionary<Object, Source>();
@@ -210,61 +212,94 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ les poser
 
-        /// Une copie de l'image avec ses mots, faite par la carte graphique ; null si ce n'est pas possible.
+        /// Une copie de l'image avec ses mots, ou null : elle reste alors en français. Une image ratée n'empêche pas les autres ; à la troisième, tout s'arrête.
         private static Texture2D Paint(Texture2D french, Words w)
         {
-            if (french == null) return null;
+            if (french == null || w.lost) return null;
+            Texture2D sheet = Sheet(w.b);
+            // même taille et même format que la planche (décors, cartes animées, pièces d'interface) : une copie exacte, sans rien décompresser
+            bool same = sheet != null && french.width == w.w && french.height == w.h && french.mipmapCount == 1 && french.graphicsFormat == sheet.graphicsFormat
+                && (french.graphicsFormat == Plain || (w.w | w.h) % 4 == 0);
+            for (int way = same && !_noExact ? 0 : 1; way < 2; way++)
+                try
+                {
+                    if (sheet == null) throw new NotSupportedException("planche absente");
+                    Texture2D t = way == 0 ? Exact(french, w, sheet) : Redrawn(french, w, sheet);
+                    t.name = french.name;
+                    t.filterMode = french.filterMode;
+                    t.wrapMode = french.wrapMode;
+                    t.anisoLevel = french.anisoLevel;
+                    if (!Seen[way]) Debug.Log("[LANGUES] mots peints, " + (way == 0 ? "copie exacte" : "image refaite") + " : « " + french.name + " » (" + w.w + " × " + w.h + ", " + french.graphicsFormat + ")");
+                    Seen[way] = true;
+                    return t;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[LANGUES] mots peints, « " + french.name + " » " + (way == 0 ? "ne se copie pas" : "reste en français") + " : " + e.Message + " (" + french.width + " × " + french.height + ", " + french.graphicsFormat + ")");
+                    if (way == 0) _noExact = true; // cette carte graphique refuse : l'autre façon, plus lente, pour toutes
+                }
+            w.lost = true;
+            if (++_losses >= 3) { Off = true; Debug.LogWarning("[LANGUES] mots peints arrêtés : toutes les images restent en français"); }
+            return null;
+        }
+
+        /// La copie exacte, faite par la carte graphique. La première est relue en tout petit : hors de ses mots, elle doit être l'originale (une copie ratée serait noire).
+        private static Texture2D Exact(Texture2D french, Words w, Texture2D sheet)
+        {
+            if ((SystemInfo.copyTextureSupport & CopyTextureSupport.Basic) == 0) throw new NotSupportedException("copie impossible");
+            var t = new Texture2D(w.w, w.h, french.format, false, false);
+            try
+            {
+                t.Apply(false, true);
+                Graphics.CopyTexture(french, t);
+                Lay(w, sheet, t);
+                if (Seen[0]) return t;
+                Color32[] a = Tiny(french), b = Tiny(t);
+                int off = 0, all = 0;
+                for (int i = 0; i < a.Length; i++)
+                {
+                    // le point lu est au milieu de la case, sans vignette ni flou : juste à côté d'un mot, il ne compte pas
+                    int x = (2 * (i % TinySide) + 1) * w.w / (2 * TinySide), y = w.h - 1 - (2 * (i / TinySide) + 1) * w.h / (2 * TinySide);
+                    if (Touches(w, x, y, 4)) continue;
+                    all++;
+                    if (Far(a[i], b[i], 40)) off++;
+                }
+                if (off * 20 > all) throw new NotSupportedException("la copie ne ressemble pas à l'image (" + off + " points sur " + all + ")");
+                return t;
+            }
+            catch { Object.Destroy(t); throw; }
+        }
+
+        /// <summary>
+        /// L'image refaite sur une toile à la taille du dessin d'origine, puis relue par le processeur : les cartes fixes (Unity les étire à 512 × 1024, les
+        /// compresse et les réduit en vignettes) et tout ce que la carte graphique ne sait pas copier. Les vignettes sont refaites par Unity : copiées une à une
+        /// depuis la toile (premiers essais de la bêta 15 sur le PC), elles ne passaient pas, et toutes les images restaient en français.
+        /// </summary>
+        private static Texture2D Redrawn(Texture2D french, Words w, Texture2D sheet)
+        {
             RenderTexture active = RenderTexture.active, canvas = null, words = null;
-            bool srgb = GL.sRGBWrite;
+            bool srgb = GL.sRGBWrite, small = french.mipmapCount > 1;
             Texture2D t = null;
             try
             {
-                CopyTextureSupport can = SystemInfo.copyTextureSupport;
-                Texture2D sheet = Sheet(w.b);
-                if (sheet == null || (can & CopyTextureSupport.Basic) == 0) throw new NotSupportedException(sheet == null ? "planche absente" : "copie impossible");
-                // même taille et même format que la planche (décors, cartes animées, pièces d'interface) : une copie exacte, sans rien décompresser
-                bool same = french.width == w.w && french.height == w.h && french.mipmapCount == 1 && french.graphicsFormat == sheet.graphicsFormat
-                    && (french.graphicsFormat == Plain || (w.w | w.h) % 4 == 0);
-                if (same)
+                if ((SystemInfo.copyTextureSupport & CopyTextureSupport.TextureToRT) == 0) throw new NotSupportedException("copie impossible");
+                GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
+                canvas = RenderTexture.GetTemporary(new RenderTextureDescriptor(w.w, w.h, Plain, 0));
+                Graphics.Blit(french, canvas);
+                t = new Texture2D(w.w, w.h, TextureFormat.RGBA32, small, false);
+                Color32[] bare = Seen[1] ? null : Read(canvas, t);
+                if (sheet.graphicsFormat != Plain)
                 {
-                    t = new Texture2D(w.w, w.h, french.format, false, false);
-                    t.Apply(false, true);
-                    Graphics.CopyTexture(french, t);
-                    Lay(w, sheet, t);
+                    words = RenderTexture.GetTemporary(new RenderTextureDescriptor(sheet.width, sheet.height, Plain, 0));
+                    Graphics.Blit(sheet, words);
                 }
-                // sinon (cartes fixes, qu'Unity étire à 512 × 1024 et réduit en vignettes) : sur une toile à la taille du dessin d'origine
-                else
-                {
-                    if ((can & CopyTextureSupport.RTToTexture) == 0 || (can & CopyTextureSupport.TextureToRT) == 0) throw new NotSupportedException("copie impossible");
-                    bool small = french.mipmapCount > 1;
-                    GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
-                    canvas = RenderTexture.GetTemporary(new RenderTextureDescriptor(w.w, w.h, Plain, 0) { useMipMap = small, autoGenerateMips = false });
-                    Graphics.Blit(french, canvas);
-                    if (sheet.graphicsFormat != Plain)
-                    {
-                        words = RenderTexture.GetTemporary(new RenderTextureDescriptor(sheet.width, sheet.height, Plain, 0));
-                        Graphics.Blit(sheet, words);
-                    }
-                    Lay(w, words != null ? (Texture)words : sheet, canvas);
-                    if (small) canvas.GenerateMips();
-                    t = new Texture2D(w.w, w.h, TextureFormat.RGBA32, small, false);
-                    t.Apply(false, true);
-                    for (int m = 0; m < t.mipmapCount; m++) Graphics.CopyTexture(canvas, 0, m, t, 0, m);
-                }
-                Glance(french, t, w, (w.b ? 1 : 0) + (same ? 0 : 2));
-                t.name = french.name;
-                t.filterMode = french.filterMode;
-                t.wrapMode = french.wrapMode;
-                t.anisoLevel = french.anisoLevel;
+                Lay(w, words != null ? (Texture)words : sheet, canvas);
+                Color32[] done = Read(canvas, t, bare != null);
+                if (bare != null) Compare(bare, done, w);
+                t.Apply(small, true);
                 return t;
             }
-            catch (Exception e)
-            {
-                Off = true; // toutes les images restent en français, plutôt qu'une carte noire
-                Debug.LogWarning("[LANGUES] mots peints arrêtés sur « " + french.name + " » : " + e.Message);
-                if (t != null) Object.Destroy(t);
-                return null;
-            }
+            catch { if (t != null) Object.Destroy(t); throw; }
             finally
             {
                 GL.sRGBWrite = srgb;
@@ -272,6 +307,46 @@ namespace Deck.UI
                 if (canvas != null) RenderTexture.ReleaseTemporary(canvas);
                 if (words != null) RenderTexture.ReleaseTemporary(words);
             }
+        }
+
+        private static Color32[] Read(RenderTexture from, Texture2D into, bool points = true)
+        {
+            RenderTexture.active = from;
+            into.ReadPixels(new Rect(0, 0, from.width, from.height), 0, 0, false);
+            RenderTexture.active = null;
+            return points ? into.GetPixels32() : null;
+        }
+
+        /// La première image refaite : la toile n'est pas unie (une copie ratée serait noire), les mots y sont, et rien n'a bougé autour d'eux.
+        private static void Compare(Color32[] bare, Color32[] done, Words w)
+        {
+            var mine = new bool[bare.Length];
+            foreach (Patch p in w.patches)
+                for (int j = 0; j < p.ny; j++)
+                    for (int i = 0; i < p.nx; i++)
+                        for (int y = 0; y < p.h; y++)
+                            for (int x = 0, at = (w.h - 1 - (p.dy + j * p.py + y)) * w.w + p.dx + i * p.px; x < p.w; x++) mine[at + x] = true;
+            int plain = 0, moved = 0, said = 0;
+            for (int i = 0; i < bare.Length; i++)
+            {
+                if (!Far(bare[i], bare[0], 24)) plain++;
+                if (!Far(bare[i], done[i], 24)) continue;
+                if (mine[i]) said++; else moved++;
+            }
+            if (plain == bare.Length || moved * 100 > bare.Length || said == 0)
+                throw new NotSupportedException(plain == bare.Length ? "toile vide, couleur " + bare[0] : said == 0 ? "les mots ne sont pas posés" : moved + " points ont bougé autour des mots");
+        }
+
+        private static bool Far(Color32 a, Color32 b, int gap) => Math.Abs(a.r - b.r) + Math.Abs(a.g - b.g) + Math.Abs(a.b - b.b) + Math.Abs(a.a - b.a) > gap;
+
+        /// Ce point de l'image (compté en haut à gauche) est sur un mot repeint, ou tout près.
+        private static bool Touches(Words w, int x, int y, int near)
+        {
+            foreach (Patch p in w.patches)
+                for (int j = 0; j < p.ny; j++)
+                    for (int i = 0; i < p.nx; i++)
+                        if (x >= p.dx + i * p.px - near && x < p.dx + i * p.px + p.w + near && y >= p.dy + j * p.py - near && y < p.dy + j * p.py + p.h + near) return true;
+            return false;
         }
 
         private static void Lay(Words w, Texture sheet, Texture to)
@@ -282,32 +357,19 @@ namespace Deck.UI
                         Graphics.CopyTexture(sheet, 0, 0, p.sx, sheet.height - p.sy - p.h, p.w, p.h, to, 0, 0, p.dx + i * p.px, to.height - p.dy - j * p.py - p.h);
         }
 
-        /// La première image de chaque sorte est relue en tout petit : hors de ses mots, elle doit ressembler à l'originale (une copie ratée serait noire).
-        private static void Glance(Texture2D french, Texture2D t, Words w, int kind)
-        {
-            int area = 0;
-            foreach (Patch p in w.patches) area += p.w * p.h * p.nx * p.ny;
-            if (Seen[kind] || area * 8 > w.w * w.h) return;
-            Seen[kind] = true;
-            Color32[] a = Tiny(french), b = Tiny(t);
-            int off = 0;
-            for (int i = 0; i < a.Length; i++)
-                if (Math.Abs(a[i].r - b[i].r) + Math.Abs(a[i].g - b[i].g) + Math.Abs(a[i].b - b[i].b) + Math.Abs(a[i].a - b[i].a) > 40) off++;
-            if (off * 3 > a.Length) throw new NotSupportedException("la copie ne ressemble pas à l'image");
-        }
+        private const int TinySide = 24;
 
         private static Color32[] Tiny(Texture t)
         {
-            const int n = 24;
-            RenderTexture rt = RenderTexture.GetTemporary(new RenderTextureDescriptor(n, n, Plain, 0));
+            RenderTexture rt = RenderTexture.GetTemporary(new RenderTextureDescriptor(TinySide, TinySide, Plain, 0)), active = RenderTexture.active;
+            var read = new Texture2D(TinySide, TinySide, TextureFormat.RGBA32, false);
+            bool srgb = GL.sRGBWrite;
             GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
             Graphics.Blit(t, rt);
-            RenderTexture.active = rt;
-            var read = new Texture2D(n, n, TextureFormat.RGBA32, false);
-            read.ReadPixels(new Rect(0, 0, n, n), 0, 0, false);
-            Color32[] c = read.GetPixels32();
+            GL.sRGBWrite = srgb;
+            Color32[] c = Read(rt, read);
             Object.Destroy(read);
-            RenderTexture.active = null;
+            RenderTexture.active = active;
             RenderTexture.ReleaseTemporary(rt);
             return c;
         }

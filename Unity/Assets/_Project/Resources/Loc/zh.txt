@@ -7720,6 +7720,7 @@ LES LANGUES	语言
 Les pancartes et les films sont traduits.	招牌和影片都已翻译。
 Les six traductions sont relues.	六种译文都已校订。
 Le verdict se lit avant de changer d'étage.	先看判决，再换楼层。
+On voit enfin les combats commencer.	终于能看到战斗的开场了。
 Cinq anges à la fois ne se gênent plus.	五名天使同时出现也不再互相遮挡。
 « Comment jouer » montre les quatre sabotages.	“玩法说明”列出了四种破坏手段。
 Bêta 14 · 24 décembre	测试版14 · 12月24日

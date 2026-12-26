@@ -39,20 +39,34 @@ namespace Deck.UI
         private const float Stay = 4f;
         private TextMeshProUGUI _word;
         private string _was;
-        private float _until;
+        private float _until, _size;
+
+        /// <summary>
+        /// Le mot tient dans sa boîte, à « most » au plus. Sa taille est posée ici : quand TextMeshPro la choisissait seul, « REJOINDRE LE DISCORD »
+        /// dépassait de vingt points sur le PC (26 décembre) et touchait la couture de la plaque. Sept pour cent de marge : il mesure un peu court.
+        /// </summary>
+        public static void Fit(TextMeshProUGUI word, float most)
+        {
+            word.enableAutoSizing = false;
+            word.fontSize = most;
+            float need = word.Measure(word.text).x * 1.07f, room = word.rectTransform.rect.width;
+            if (need > room && room > 0f) word.fontSize = Mathf.Max(12f, most * room / need);
+        }
 
         public static void Say(TextMeshProUGUI word, string said)
         {
             var d = word.GetComponent<DiscordWord>();
-            if (d == null) { d = word.gameObject.AddComponent<DiscordWord>(); d._word = word; d._was = word.text; }
+            if (d == null) { d = word.gameObject.AddComponent<DiscordWord>(); d._word = word; d._was = word.text; d._size = word.fontSize; }
             d._until = Time.unscaledTime + Stay;
             word.text = said;
+            if (!word.enableAutoSizing) Fit(word, d._size);
         }
 
         private void Update()
         {
             if (Time.unscaledTime < _until) return;
             _word.text = _was;
+            if (!_word.enableAutoSizing) _word.fontSize = _size;
             Destroy(this);
         }
     }

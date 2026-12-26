@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Deck.Authority;
 using UnityEngine;
 using UnityEngine.UI;
@@ -144,6 +145,59 @@ namespace Deck.UI
             _dying.Clear();
             foreach (Fx f in _fxList) if (f.life < 1000f) f.life = 0.01f; // (les familiers et les états animés restent) chaque effet finit à sa prochaine image, comme d'habitude (matières rendues)
         }
+        private int _fightStep = -1;
+        /// <summary>Pour le test : ce qui restait du combat d'avant quand un nouveau a commencé (cartes qui finissaient de tomber, coups en file).</summary>
+        public int DebugSweptCards, DebugSweptHits;
+
+        /// <summary>
+        /// Un combat commence : la table est nette. La file des coups d'avant peut durer vingt secondes, et les numéros des unités resservent d'un combat
+        /// à l'autre : un ange qui finissait de tomber restait debout sous le nouveau, sa règle et ses pastilles mêlées aux siennes (parties entières du
+        /// 26 décembre sur le PC : « FAIM » sous « LA ROUE TOURNE »), et ses derniers coups tombaient sur un ange neuf. Les cartes des héros sont refaites
+        /// aussi : un coup retiré de la file laissait leur vie en attente pour toujours.
+        /// </summary>
+        private void SweepLastFight()
+        {
+            DebugSweptCards += _dying.Count; DebugSweptHits += _timeline.Count(t => t.fight);
+            _timeline.RemoveAll(t => t.fight);
+            foreach (UnitW uw in _dying.Concat(_unitsById.Values)) if (uw != null && uw.root != null) DestroyNow(uw.root.gameObject);
+            _dying.Clear(); _unitsById.Clear();
+            _foeOrder.Clear(); _deathHit.Clear(); _popLifts.Clear(); _woundUntil.Clear(); _strikeOn.Clear(); _liveStrikes.Clear();
+            for (int i = _fxList.Count - 1; i >= 0; i--)
+            {
+                Fx f = _fxList[i];
+                if (f.life >= 1000f) continue; // les familiers : ils suivent la carte de leur héros
+                if (f.rt != null) DestroyNow(f.rt.gameObject);
+                if (f.rt2 != null) DestroyNow(f.rt2.gameObject);
+                DestroyAsset(f.mat); DestroyAsset(f.mat2);
+                _fxList.RemoveAt(i);
+            }
+            _relayoutAt = _finaleUntil = _dimFrom = _dimTo = -10f; _myCardNext = 0f;
+            _animEnd = _lastHitAt = _strikesUntil = _foeFree = Now;
+            Juice.DropLater(); Juice.ClearStamps(); Juice.ClearChains();
+        }
+
+        private float _messSince = -1f;
+        /// <summary>
+        /// Pour l'essai, à chaque image : ce qui traîne à l'écran depuis plus d'une demi-seconde et ne devrait pas (vide si tout est net) : un ange qui
+        /// tombe sous un ange vivant, la carte du pas, deux mots dans la bande du haut ; hors d'un combat, le bandeau d'un œil, le bilan du tour ou un tampon.
+        /// </summary>
+        public string DebugMess()
+        {
+            string mess = "";
+            if ((_v != null && _v.phase == "Combat" && !_v.over) || Now < _finaleUntil)
+            {
+                foreach (UnitW a in _dying)
+                    foreach (UnitW b in _unitsById.Values)
+                        if (a.monster && b.monster && a.root != null && b.root != null && Mathf.Abs(a.center.x - b.center.x) < Mathf.Min(a.w, b.w) * 0.4f) mess = "un ange qui tombe sous un autre (n° " + a.id + " et n° " + b.id + ")";
+                if (_stepLayer != null) mess = "la carte du pas par-dessus le combat";
+                else if (Juice.DebugBandItems > 1) mess = "deux mots à la fois dans la bande du haut (« " + Juice.DebugStamp + " »)";
+            }
+            else mess = _eyeStripRt != null ? "le bandeau d'un œil hors du combat" : Juice.DebugRibbonShown ? "le bilan du tour hors du combat" : Juice.DebugStampShown ? "un tampon hors du combat (« " + Juice.DebugStamp + " »)" : "";
+            if (mess == "") { _messSince = -1f; return ""; }
+            if (_messSince < 0f) _messSince = Now;
+            return Now - _messSince > 0.5f ? mess : "";
+        }
+
         /// <summary>Pour le test : anges tombés en plein combat (pas au dernier coup).</summary>
         public int DebugFellMidFight;
         /// <summary>Pour le test : un ange tombé avant le dernier coup de son lot (il n'attend pas les autres), et la dernière chute.</summary>

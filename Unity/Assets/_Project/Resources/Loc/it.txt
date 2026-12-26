@@ -7725,6 +7725,7 @@ LES LANGUES	LE LINGUE
 Les pancartes et les films sont traduits.	Cartelli e filmati sono tradotti.
 Les six traductions sont relues.	Le sei traduzioni sono state riviste.
 Le verdict se lit avant de changer d'étage.	Il verdetto si legge prima di cambiare piano.
+On voit enfin les combats commencer.	Ora si vedono iniziare i combattimenti.
 Cinq anges à la fois ne se gênent plus.	Cinque angeli insieme non si intralciano più.
 « Comment jouer » montre les quatre sabotages.	«Come si gioca» mostra i quattro sabotaggi.
 Bêta 14 · 24 décembre	Beta 14 · 24 dicembre

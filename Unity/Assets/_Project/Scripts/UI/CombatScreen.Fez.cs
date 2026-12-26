@@ -272,6 +272,9 @@ namespace Deck.UI
 
         private float _whisperAt = -10f;
 
+        /// <summary>Les bandes de papier du haut de l'écran, dans l'ordre : la première se lit, les autres attendent leur tour, cachées.</summary>
+        private readonly List<RectTransform> _paperStrips = new List<RectTransform>();
+
         /// <summary>Une réplique sur une seule bande tout en bas de l'écran (1500 × 56), comme le Lecteur hors combat.</summary>
         private void BottomStrip(string text, float seconds, string sound, ref RectTransform slot)
         {
@@ -397,12 +400,17 @@ namespace Deck.UI
             cg.blocksRaycasts = false;
             if (sound != null) Sfx.Play(sound, 0.7f);
             float start = Now, last = Now;
+            _paperStrips.Add(strip);
             _fezAnim.Add(now =>
             {
                 if (strip == null) return false;
-                // une page ouverte (menu, réglages, pioche, carte, Collection) : la bande passait par-dessus son titre ; elle s'efface et attend
-                if (_popupOpen || _colOpen) { cg.alpha = 0f; start += Mathf.Max(0f, now - last); last = now; return true; }
+                // une page ouverte (menu, réglages, pioche, carte, Collection) : la bande passait par-dessus son titre ; elle s'efface et attend.
+                // Pareil quand le bandeau d'un œil est là, ou une autre bande arrivée avant elle : une seule à la fois en haut de l'écran.
+                _paperStrips.RemoveAll(s => s == null);
+                if (_popupOpen || _colOpen || _eyeStripRt != null || _paperStrips[0] != strip) { cg.alpha = 0f; start += Mathf.Max(0f, now - last); last = now; return true; }
                 last = now;
+                // en combat, la phrase du Lecteur (« Quelqu'un vient de toucher à quelque chose. ») et les tampons ont la même place : ils attendent aussi
+                Narrator.Yield = true; Juice.TakeBand();
                 float k = now - start;
                 cg.alpha = k < 0.3f ? k / 0.3f : k > seconds - 0.5f ? Mathf.Clamp01(1f - (k - seconds + 0.5f) / 0.5f) : 1f;
                 if (k > seconds) { Destroy(strip.gameObject); return false; }

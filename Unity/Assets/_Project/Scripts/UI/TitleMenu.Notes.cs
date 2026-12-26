@@ -57,6 +57,7 @@ namespace Deck.UI
                     "Les six traductions sont relues.").Pic("scene_archives"),
                 new Section("CONFORT", "picto_etoile",
                     "Le verdict se lit avant de changer d'étage.",
+                    "On voit enfin les combats commencer.",
                     "Cinq anges à la fois ne se gênent plus.",
                     "« Comment jouer » montre les quatre sabotages.").Pic("scene_jugement")),
             new Release("beta-14", "14", "Bêta 14 · 24 décembre", "serpent",

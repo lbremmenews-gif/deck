@@ -18,6 +18,7 @@ namespace Deck.UI
         private RectTransform _inkOpenLayer, _inkOpenBlot;
         private CanvasGroup _inkOpenCg;
         private float _inkOpenAt = -10f;
+        private bool _inkOpenHeld;
         private const float InkOpenLife = 0.9f, InkOpenX = 960f, InkOpenY = 520f, InkOpenS0 = 700f, InkOpenS1 = 24000f;
         /// <summary>Débord des aplats autour du carré de la tache (assez pour couvrir l'écran depuis le plus petit carré, quel que soit l'angle).</summary>
         private const float InkOpenFar = 4000f;
@@ -49,7 +50,7 @@ namespace Deck.UI
                 InkOpenFill(uv, tex, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(-E, -o), new Vector2(o, o));  // à gauche
                 InkOpenFill(uv, tex, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-o, -o), new Vector2(E, o));  // à droite
             }
-            _inkOpenAt = Now;
+            _inkOpenAt = Now; _inkOpenHeld = false;
             DebugInkOpens++;
             _inkOpenLayer.gameObject.SetActive(true);
             TickInkOpen(Now);
@@ -69,8 +70,11 @@ namespace Deck.UI
             float t = now - _inkOpenAt;
             if (t >= InkOpenLife || t < 0f) { _inkOpenLayer.gameObject.SetActive(false); return; }
             _inkOpenLayer.SetAsLastSibling();
-            // l'encre tombe (0,05 s), la tache attend un souffle, puis s'ouvre en accélérant ; les derniers instants s'effacent
-            _inkOpenCg.alpha = Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((InkOpenLife - t) / 0.15f);
+            if (_omenLayer != null) _omenLayer.SetAsLastSibling(); // la gueule d'un sabotage s'ouvre sur l'encre, puis l'encre s'ouvre sur le combat
+            if (Juice.Held) _inkOpenHeld = true;
+            // l'encre tombe (0,05 s), la tache attend un souffle, puis s'ouvre en accélérant ; les derniers instants s'effacent. Sous l'entracte, elle
+            // est déjà tombée : la page de l'ange s'efface sur l'encre, pas sur le combat (elle le montrait un instant avant qu'il commence)
+            _inkOpenCg.alpha = (_inkOpenHeld ? 1f : Mathf.Clamp01(t / 0.05f)) * Mathf.Clamp01((InkOpenLife - t) / 0.15f);
             float u = Mathf.Clamp01((t - 0.14f) / (InkOpenLife - 0.14f));
             float s = InkOpenS0 * Mathf.Pow(InkOpenS1 / InkOpenS0, Mathf.Pow(u, 1.6f));
             Place(_inkOpenBlot, InkOpenX, InkOpenY, s, s);

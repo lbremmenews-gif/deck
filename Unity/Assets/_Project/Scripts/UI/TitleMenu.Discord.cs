@@ -31,10 +31,10 @@ namespace Deck.UI
             if (sign.sprite == null) sign.enabled = false;
             Local(sign.rectTransform, pic - w * 0.5f, -2f, logo, logo);
 
-            float left = pic + logo * 0.5f + (big ? 14f : 10f), right = w - (small ? 18f : big ? 40f : 30f), size = big ? 24f : 20f;
+            float left = pic + logo * 0.5f + (big ? 14f : 10f), right = w - (small ? 18f : big ? 44f : 30f), size = big ? 24f : 20f;
             TextMeshProUGUI t = Txt(b.rectTransform, small ? "DISCORD" : "REJOINDRE LE DISCORD", size, UiKit.Cream, true, TextAlignmentOptions.Center, 1);
             Local(t.rectTransform, (left + right - w) * 0.5f, -3f, right - left, h - 18f);
-            t.enableAutoSizing = true; t.fontSizeMin = 12f; t.fontSizeMax = size;
+            DiscordWord.Fit(t, size);
 
             Clickable(b, () => { Sfx.Play("clic"); DiscordLink.Open(t, small ? "OUVERT" : "REGARDE TON NAVIGATEUR"); });
             b.GetComponent<Button>().navigation = new Navigation { mode = Navigation.Mode.None }; // au retour dans le jeu, Entrée ne rouvre pas la page

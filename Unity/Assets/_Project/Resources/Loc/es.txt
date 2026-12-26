@@ -7727,6 +7727,7 @@ LES LANGUES	LOS IDIOMAS
 Les pancartes et les films sont traduits.	Los carteles y las películas están traducidos.
 Les six traductions sont relues.	Las seis traducciones están revisadas.
 Le verdict se lit avant de changer d'étage.	El veredicto se lee antes de cambiar de piso.
+On voit enfin les combats commencer.	Por fin se ve cómo empiezan los combates.
 Cinq anges à la fois ne se gênent plus.	Cinco ángeles a la vez ya no se estorban.
 « Comment jouer » montre les quatre sabotages.	«Cómo jugar» muestra los cuatro sabotajes.
 Bêta 14 · 24 décembre	Beta 14 · 24 de diciembre

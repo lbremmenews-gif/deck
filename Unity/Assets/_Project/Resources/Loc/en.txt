@@ -10782,6 +10782,7 @@ LES LANGUES	LANGUAGES
 Les pancartes et les films sont traduits.	Signs and films are translated.
 Les six traductions sont relues.	All six translations have been reviewed.
 Le verdict se lit avant de changer d'étage.	You read the verdict before changing floors.
+On voit enfin les combats commencer.	You finally see combats begin.
 Cinq anges à la fois ne se gênent plus.	Five angels at once no longer overlap.
 « Comment jouer » montre les quatre sabotages.	"How to play" shows all four sabotages.
 Bêta 14 · 24 décembre	Beta 14 · December 24

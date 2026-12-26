@@ -15,12 +15,12 @@ namespace Deck.UI
     public sealed class SoloTest : MonoBehaviour
     {
         public const string SoloClass = "hibou";
-        /// <summary>« -deck-class poisson » (ou chien…) : le héros de l'essai ; sinon le Hibou.</summary>
+        /// <summary>« -deck-class poisson » (ou chien…) : le héros de l'essai ; sinon le Hibou, ou le Rat sur la grande carte.</summary>
         public static string ClassFromArgs()
         {
             string[] a = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-class") return a[i + 1];
-            return SoloClass;
+            return GrandFromArgs() ? "rat" : SoloClass;
         }
         private readonly HashSet<string> _badges = new HashSet<string>();
         private int _combatNo = -1, _roundShot, _gobble, _fallShot, _gageShot, _bothShot, _seizeShot;
@@ -92,7 +92,8 @@ namespace Deck.UI
         /// </summary>
         private IEnumerator FilmWatch()
         {
-            int seen = FilmPlayer.Started;
+            // l'intro est déjà partie quand on arrive ici : sans la compter, elle jouait 90 s d'affilée et aucun autre film ne pouvait partir (PC, 26 décembre)
+            int seen = FilmPlayer.Playing ? FilmPlayer.Started - 1 : FilmPlayer.Started;
             Debug.Log("[SOLO] films : " + (FilmPlayer.Enabled ? "oui" : "non") + " ; dossier " + FilmPlayer.Folder + " ; intro de la table de base : " + FilmPlayer.Has(FilmNames.Intro(new[] { "serpent", "crapaud", "rat", "hibou" })));
             while (true)
             {
@@ -335,6 +336,7 @@ namespace Deck.UI
                 Debug.Log("[SOLO] guide : " + _guides.Count + " bulles capturées : " + string.Join(", ", _guides));
                 SalemGuide.DebugRestoreState(_guideSaved);
             }
+            Debug.Log("[SOLO] à l'écran : " + (_mess.Count == 0 ? "rien n'a traîné d'un combat à l'autre" : string.Join(", ", _mess.Select(m => m.Key + " ×" + m.Value))) + " ; au début des combats, " + (_c.Ui.Combat != null ? _c.Ui.Combat.DebugSweptCards + " carte(s) et " + _c.Ui.Combat.DebugSweptHits + " coup(s) du combat d'avant enlevés" : "?"));
             PlayerView end = _c.Authority.ViewFor(_c.Seat);
             if (paced) Debug.Log("[SOLO] au rythme du jeu : " + LocalGameController.DebugPacedSteps + " gestes de robots, " + _strikeChecks + " manches d'anges regardées, " + _strikeLate + " carte(s) de robot après un coup d'ange");
             if (_hostCards.Count > 0 || _veilShot) Debug.Log("[SOLO] combat final tenu : cartes d'hôte vues " + string.Join(", ", _hostCards) + " ; les Yeux posés par l'essai : " + (_veilShot ? "oui" : "non"));
@@ -360,7 +362,26 @@ namespace Deck.UI
         /// <summary>Guette les mots à chaque image, à côté de la boucle (qui attend parfois près d'une seconde, plus que la vie d'un mot).</summary>
         private IEnumerator WatchWords()
         {
-            while (true) { yield return WordShots(); yield return FoeShots(); yield return null; }
+            while (true) { Tidy(); yield return WordShots(); yield return FoeShots(); yield return null; }
+        }
+
+        private readonly Dictionary<string, int> _mess = new Dictionary<string, int>();
+        private bool _messNow;
+
+        /// <summary>À chaque image : rien ne traîne d'un combat à l'autre (CombatScreen.DebugMess). Chaque sorte de défaut s'écrit au journal et se photographie une fois.</summary>
+        private void Tidy()
+        {
+            CombatScreen cs = _c.Ui.Combat;
+            string mess = cs != null ? cs.DebugMess() : "";
+            bool was = _messNow;
+            _messNow = mess != "";
+            if (!_messNow || was) return;
+            string kind = mess.Split('(')[0].Trim();
+            _mess[kind] = _mess.TryGetValue(kind, out int n) ? n + 1 : 1;
+            if (n > 0) return;
+            _errors++;
+            Debug.Log("[SOLO] DÉFAUT : " + mess);
+            StartCoroutine(Shot("solo_defaut_" + _mess.Count + ".png"));
         }
 
         private int _fell;

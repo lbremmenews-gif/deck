@@ -2456,6 +2456,10 @@ namespace Deck.UI
             bool fight = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000); float opens = Time.realtimeSinceStartup; Check(fight && game.Run.ChairFights == game.LiveK.ChaineFights - 1, "les chaises suivent la table : au combat suivant, il en reste " + game.Run.ChairFights);
             if (fight)
             {
+                // l'entracte de l'ange aux yeux passe devant : l'horloge du combat attend dessous (avant le 26 décembre, les chaises et le tricycle s'y jouaient sans que personne ne les voie)
+                yield return new WaitForSecondsRealtime(2.2f); float still = Screen.DebugNow; bool veiled = _c.Ui.EntractePlaying; yield return new WaitForSecondsRealtime(0.4f);
+                Check(!veiled || (_c.Ui.EntractePlaying && Mathf.Abs(Screen.DebugNow - still) < 0.02f && Screen.DebugNow < Screen.DebugChairsAt), "sous l'entracte, les chaises attendent qu'on le voie (" + (veiled ? "horloge arrêtée, chaises dans " + (Screen.DebugChairsAt - Screen.DebugNow).ToString("0.0") + " s" : "pas d'entracte") + ")");
+                if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip(); opens = Time.realtimeSinceStartup;
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); int hits = Screen.DebugHeroHits, foes = View(me).flow.combat.foes.Count; while (Screen.DebugNow < Screen.DebugChairsAt - 0.1f && Time.realtimeSinceStartup - opens < 4f) yield return null;
                 yield return Shot("../mini-jeux/unity_chaises_1_avant.png", false); while (Screen.DebugNow < Screen.DebugChairsAt + 0.06f && Time.realtimeSinceStartup - opens < 6f) yield return null; yield return Shot("../mini-jeux/unity_chaises_2_impact.png", false);
                 yield return new WaitForSecondsRealtime(1f); yield return Shot("../mini-jeux/unity_chaises_3_apres.png", false);
@@ -5428,6 +5432,7 @@ namespace Deck.UI
                     foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                     Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     for (float w = 0f; (Screen.DebugAbductionOpen || _c.Ui.CinematicPlaying || Screen.TrophyOpen) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                    for (float w = 0f; Screen.DebugOmenOpen && w < 8f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f); // la gueule d'un sabotage retient le combat : aucune bulle dessous
                     Vector2 mine = Screen.DebugTrophyPillMine, other = Screen.DebugTrophyPillOther;
                     Check(mine.x > -900f && other.x > -900f, "lot TR : au combat suivant, ma pastille et celle d'un autre portent la couronne (" + mine + ", " + other + ")");
                     if (other.x > -900f)
@@ -5444,13 +5449,20 @@ namespace Deck.UI
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 for (float w = 0f; _c.Ui.CinematicPlaying && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
                 Check(View(poss).flow.seats.First(s => s.player == poss).relics.All(r => !r.trophy), "lot TR : le vaincu ne porte pas le trophée");
+                // la gueule d'un sabotage attend derrière : l'horloge du combat, celle du trophée, doit avancer quand même (26 décembre : les deux s'attendaient)
+                Screen.DebugOmen();
                 Screen.DebugTrophy(poss);
                 for (float w = 0f; Screen.TrophyOpen && Screen.DebugTrophyAge < 4.2f && w < 6f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                Check(Screen.TrophyOpen && Screen.DebugTrophyAge >= 4.2f, "lot TR : la scène avance même quand la gueule d'un sabotage attend derrière (" + Screen.DebugTrophyAge.ToString("0.0") + " s)");
                 Check(Screen.TrophyOpen && Screen.DebugTrophyLine.Contains("Gagné sur toi") && Screen.DebugTrophyLine.Contains("Toi, rien"), "lot TR : le vaincu lit qu'il n'a rien (« " + Screen.DebugTrophyLine + " »)");
                 yield return Shot(dir + "unity_trophee_6_vaincu.png", false);
                 yield return Click(new Vector2(960f, 1010f));
                 yield return new WaitForSecondsRealtime(1.0f);
                 Check(!Screen.TrophyOpen, "lot TR : un clic passe la scène");
+                for (float w = 0f; Screen.DebugOmenOpen && w < 8f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                float fightClock = Screen.DebugNow;
+                yield return new WaitForSecondsRealtime(0.3f);
+                Check(!Screen.DebugOmenOpen && Screen.DebugNow > fightClock, "lot TR : la gueule passe ensuite, puis le combat repart");
 
                 // 6) la Collection : les reliques des coffres en grille, le trophée à part tout en bas, avec la façon de le gagner
                 Screen.OpenCollection(7);
@@ -7556,8 +7568,10 @@ namespace Deck.UI
             if (e == null) { Debug.Log("[CLIC] DEBUT : pas d'entracte (pièces absentes)"); yield break; }
             yield return new WaitForSecondsRealtime(1f);
             yield return Click(new Vector2(960f, 300f));
+            float still = Screen.DebugNow;
             yield return new WaitForSecondsRealtime(0.3f);
             Check(_c.Ui.Entracte == e, "lot DEBUT : un clic bref ne passe pas l'entracte");
+            Check(_c.Ui.Entracte == e && Mathf.Abs(Screen.DebugNow - still) < 0.02f, "lot DEBUT : sous l'entracte, l'horloge du combat attend (" + (Screen.DebugNow - still).ToString("0.00") + " s)");
             float h0 = Time.realtimeSinceStartup; bool ringShot = false; float ringMid = -1f;
             SendMouse(new Vector2(960f, 300f), true, false);
             while (_c.Ui.Entracte == e && Time.realtimeSinceStartup - h0 < 3.4f)
@@ -7570,6 +7584,8 @@ namespace Deck.UI
             Check(_c.Ui.Entracte == null && held >= SkipHold.Seconds - 0.2f && held <= SkipHold.Seconds + 0.8f && ringMid > 0.35f && ringMid < 0.85f,
                 "lot DEBUT : clic tenu, l'entracte passe au bout de deux secondes (" + held.ToString("0.00") + " s, rond à mi-chemin " + ringMid.ToString("0.00") + ")");
             if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
+            yield return Frames(3); still = Screen.DebugNow; yield return new WaitForSecondsRealtime(0.4f);
+            Check(Screen.DebugNow - still > 0.2f, "lot DEBUT : l'entracte parti, l'horloge du combat repart (" + (Screen.DebugNow - still).ToString("0.00") + " s)");
         }
 
         private IEnumerator DebutFilms(int me, int seed, bool possessed)
@@ -8995,7 +9011,10 @@ namespace Deck.UI
                 while (!(Screen.DebugEyeFx == "mauvais_oeil" && Screen.DebugEyeFxTarget == target) && Time.realtimeSinceStartup - t0 < 5f) yield return null;
                 Check(Screen.DebugEyeFx == "mauvais_oeil" && Screen.DebugEyeFxTarget == target && Screen.DebugEyeStrip.StartsWith("L'ŒIL QUI FRAPPE"),
                     "lot YX : l'œil rouge s'ouvre sur la carte visée, avec son bandeau (« " + Screen.DebugEyeStrip + " »)");
+                // le bandeau tient la bande du haut : ni tampon ni bilan par-dessus (parties entières du 26 décembre sur le PC)
+                int ribbons = Juice.DebugRibbons; Juice.Stamp("ENCHAÎNEMENT ×5", UiKit.Ochre, 110f); Juice.Ribbon("La table inflige 47.");
                 yield return new WaitForSecondsRealtime(0.45f);
+                Check(Screen.DebugEyeStripUp && !Juice.DebugStampShown && !Juice.DebugRibbonShown && Juice.DebugRibbons == ribbons, "lot YX : rien ne s'écrit par-dessus le bandeau de l'œil (bandeau " + Screen.DebugEyeStripUp + ", tampon " + Juice.DebugStampShown + ", bilan " + Juice.DebugRibbonShown + ")");
                 yield return Shot(dir + "unity_yeux_09_oeil_qui_frappe.png", false);
                 yield return new WaitForSecondsRealtime(2.2f);
                 string states = StatesOf("héros", target);

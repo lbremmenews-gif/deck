@@ -464,6 +464,12 @@ namespace Deck.UI
             UpdateBanner();
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
+            if (combat)
+            {
+                int step = view.hasFlow && view.flow != null && view.flow.grid != null && view.flow.grid.on ? view.flow.grid.totalSteps : -1;
+                if (!seatChanged && (!_lastWasCombat || step != _fightStep)) SweepLastFight(); // un combat commence : rien de celui d'avant ne reste sur la table (CombatScreen.Deaths.cs)
+                _fightStep = step;
+            }
             Narrator.Bottom = view != null && !combat;
             Narrator.AtFair = Narrator.Bottom && view.hasFlow && view.flow != null && view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Fair && view.flow.fair.playing < 0;
             if (!combat && _fioleAim >= 0) { _fioleAim = -1; StopFioleArrow(); ShowFiolePrompt(null); }
@@ -2054,7 +2060,8 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ animations
 
-        private sealed class Timed { public float at; public Action act; }
+        /// <summary>Une action programmée ; fight : elle appartient au combat à l'écran, et s'en va avec lui (SweepLastFight).</summary>
+        private sealed class Timed { public float at; public Action act; public bool fight; }
         private readonly List<Timed> _timeline = new List<Timed>();
         private float _lastHitAt;
 
@@ -2068,7 +2075,7 @@ namespace Deck.UI
         }
         private readonly List<Fx> _fxList = new List<Fx>();
 
-        private void At(float t, Action a) => _timeline.Add(new Timed { at = t, act = a });
+        private void At(float t, Action a) => _timeline.Add(new Timed { at = t, act = a, fight = _inFinale || (_v != null && _v.phase == "Combat" && !_v.over) });
 
         /// <summary>
         /// Rejoue les événements reçus : carte jouée → action de la carte du héros + effet d'encre de sa classe, calé sur le coup ;
@@ -2735,7 +2742,7 @@ namespace Deck.UI
             if (_stage == null) return;
             if (_colOnly) { FitStage(); if (Application.isPlaying) EscapeKey(); TickCollection(Now); TickTips(Now); return; }
             TickCollection(Now);
-            Narrator.Covered = _popupOpen || _colOpen;
+            Narrator.Covered = _popupOpen || _colOpen || Juice.Held; // sous l'entracte aussi, la phrase du début du combat attend
             // Un coup du combat programmé pour plus tard (Juice.After) qui tombe quand l'écran montre la carte, un vote, ou la scène du pas :
             // ni secousse ni éclair (ils blanchissaient tout l'écran une fraction de seconde).
             {
@@ -2744,6 +2751,7 @@ namespace Deck.UI
                 bool shown = _v != null && ((_v.phase == "Combat" && !_v.over) || Now < _finaleUntil);
                 Juice.OffScreen = !shown || _stepLayer != null || Now < _finaleCalmUntil || DebugBoardOpen; // le tableau d'enquête couvre l'écran : rien ne tremble dessous ; // feuille posée après le dernier coup : plus de secousse ni d'éclair dessus
             }
+            if (NoticeOpen) Juice.TakeBand(); // une page à lire couvre tout : ni tampon (« ENCHAÎNEMENT ×5 ») ni bilan de tour sur son titre
             FitStage(); // après le réglage de Juice.OffScreen : la secousse d'un combat fini ne passe plus une image de trop
             if (!Application.isPlaying) Juice.Tick();
             float now = Now;
