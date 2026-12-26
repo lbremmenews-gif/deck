@@ -4152,6 +4152,7 @@ annulé	aufgehoben
 LIBRE	FREI
 Montré du doigt	Vom Finger gezeigt
 visé par la Main : couvrez-le	im Visier der Hand: deckt ihn
+La Main te vise	Die Hand zielt auf dich
 Tu es enfermé. Si tes alliés blessent la Main de {0}, tu pourras jouer ce tour-ci.	Du bist eingesperrt. Fügen deine Verbündeten der Hand {0} Schaden zu, kannst du in diesem Zug noch spielen.
 Tu es enfermé. Tes alliés peuvent te libérer en blessant la Main.	Du bist eingesperrt. Deine Verbündeten können dich befreien, indem sie die Hand verletzen.
 <b>ENFERMÉ</b>\n<size=76%>blessez la Main de {0}\n{1} tours au plus</size>	<b>EINGESPERRT</b>\n<size=76%>{0} Schaden an der Hand\nhöchstens {1} Züge</size>
@@ -5443,10 +5444,13 @@ Partie reprise. Tes amis la rejoignent avec le nouveau code (ou par Steam). Pour
 {0} est de retour.	{0} ist zurück.
 {0} (absent)	{0} (abwesend)
 {0} n'est pas là : le robot joue pour lui.	{0} ist nicht da: Der Roboter springt ein.
+{0} n'est pas là : un robot joue à sa place.	{0} ist nicht da: Der Roboter springt ein.
 {0} ne répond plus : le robot joue pour lui.	{0} antwortet nicht mehr: Der Roboter springt ein.
+{0} ne répond plus : un robot joue à sa place.	{0} antwortet nicht mehr: Der Roboter springt ein.
 {0} reprend la main.	{0} spielt wieder selbst.
 {0} a quitté la table. Remettez « prêt » pour jouer quand même.	{0} hat den Tisch verlassen. Klickt noch einmal auf „bereit“, um trotzdem zu spielen.
 {0} s'est déconnecté : un robot joue à sa place.	{0} hat die Verbindung verloren: Ein Roboter springt ein.
+Connexion perdue avec {0} : un robot joue à sa place.	Verbindung zu {0} verloren: Ein Roboter springt ein.
 {0} est déjà pris.	{0} ist schon vergeben.
 La partie sauvegardée ne peut pas reprendre : {0}. Nouvelle table.	Der Spielstand kann nicht fortgesetzt werden: {0}. Neuer Tisch.
 

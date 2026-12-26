@@ -47,6 +47,7 @@ namespace Deck.UI
             // revue PC 34 : la Main de Dieu en « inconnu » seule donnait 0 et rien ; un « ? » seul le dit
             bool show = me != null && me.root != null && hv != null && (total > 0 || unsure) && !v.endedTurn;
             _incomingMe = show ? me : null;
+            _incomingLift = hv != null && hv.shown ? HandSignH + 12f : 0f;   // la Main me vise : son étiquette tient le haut de ma carte
             if (!show) { if (_incomingT != null) { _incomingT.gameObject.SetActive(false); _incomingPaper.gameObject.SetActive(false); } return; }
             if (_incomingT == null)
             {
@@ -75,6 +76,7 @@ namespace Deck.UI
         }
 
         private UnitW _incomingMe;
+        private float _incomingLift;
 
         /// <summary>À chaque image : le texte suit le haut de ma carte, même quand elle monte en surbrillance (revue PC 34).</summary>
         private void TickIncoming()
@@ -83,8 +85,8 @@ namespace Deck.UI
             UnitW me = _incomingMe;
             float top = me.center.y - me.h * 0.5f;
             if (me.body != null) top = Mathf.Min(top, StageRectOf(me.body).yMin);
-            Place(_incomingT.rectTransform, me.center.x, top - 30f, 240f, 30f);
-            Place(_incomingPaper.rectTransform, me.center.x, top - 30f, _incomingT.preferredWidth + 22f, 30f);
+            Place(_incomingT.rectTransform, me.center.x, top - 30f - _incomingLift, 240f, 30f);
+            Place(_incomingPaper.rectTransform, me.center.x, top - 30f - _incomingLift, _incomingT.preferredWidth + 22f, 30f);
         }
     }
 }

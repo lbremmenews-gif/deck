@@ -272,6 +272,24 @@ namespace Deck.UI
 
         private float _whisperAt = -10f;
 
+        private RectTransform _newsRt;
+        /// <summary>Pour l'essai : le dernier mot de la table, et sa bande sur la scène (vide quand elle est partie ou qu'elle attend).</summary>
+        public string DebugNews = "";
+        public Rect DebugNewsRect => _newsRt != null && _newsRt.TryGetComponent(out CanvasGroup cg) && cg.alpha > 0.5f ? StageRectOf(_newsRt) : new Rect();
+
+        /// <summary>
+        /// Un mot de la table en ligne (« Marie ne répond plus : un robot joue à sa place. », « Action refusée. ») : une bande de papier, à la place du
+        /// Lecteur, puis il s'en va. Avant (revue PC du 26 décembre), il s'écrivait en petit sous les fiches des alliés, à moitié caché, et rien ne l'effaçait.
+        /// </summary>
+        private void TableNews(string text)
+        {
+            if (string.IsNullOrEmpty(text) || _topStage == null) return;
+            DebugNews = text;
+            float seconds = text.Length < 24 ? 2.6f : 5.5f;
+            if (Narrator.Bottom) { Narrator.Hide(); BottomStrip(text, seconds, null, ref _newsRt); }
+            else PaperStrip(text, 126f, true, seconds, null, ref _newsRt);
+        }
+
         /// <summary>Les bandes de papier du haut de l'écran, dans l'ordre : la première se lit, les autres attendent leur tour, cachées.</summary>
         private readonly List<RectTransform> _paperStrips = new List<RectTransform>();
 

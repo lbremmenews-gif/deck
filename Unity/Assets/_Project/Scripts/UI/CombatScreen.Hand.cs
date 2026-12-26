@@ -255,17 +255,33 @@ namespace Deck.UI
             Dashes(-w * 0.5f, -hh * 0.5f, -w * 0.5f, hh * 0.5f);
             Dashes(w * 0.5f, -hh * 0.5f, w * 0.5f, hh * 0.5f);
             Image tag = Img(box, "__aucun", "Étiquette"); tag.sprite = null; tag.color = UiKit.Cream; tag.raycastTarget = false;
-            // pas plus large que la carte : l'étiquette ne passe pas sur la carte voisine
-            Local(tag.rectTransform, 0, -hh * 0.5f - 32f, uw.w + 8f, 50f);
+            // pas plus large que la carte : l'étiquette ne passe pas sur la carte voisine. Sur la mienne, une seule ligne : « −25 PV » se pose au-dessus
+            // (CombatScreen.Incoming.cs) ; il s'écrivait en travers de « couvrez-le » (partie en ligne du 26 décembre), qui s'adresse aux autres.
+            Local(tag.rectTransform, 0, -hh * 0.5f - (uw.mine ? 7f + HandSignH * 0.5f : 32f), uw.w + 8f, uw.mine ? HandSignH : 50f);
             tag.rectTransform.localEulerAngles = new Vector3(0, 0, -1.5f);
             UiKit.InkOutline(tag.gameObject, 2f);
-            TextMeshProUGUI t = Txt(tag.rectTransform, "visé par la Main : couvrez-le", 15, UiKit.Red, true, TextAlignmentOptions.Center);
+            TextMeshProUGUI t = Txt(tag.rectTransform, uw.mine ? "La Main te vise" : "visé par la Main : couvrez-le", 15, UiKit.Red, true, TextAlignmentOptions.Center);
             UiKit.Stretch(t.rectTransform);
             // sur deux lignes : sur une seule, la phrase était minuscule et sortait du papier
             t.margin = new Vector4(8, 2, 8, 2);
-            t.textWrappingMode = TextWrappingModes.Normal; t.lineSpacing = -14f;
-            t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
+            t.textWrappingMode = uw.mine ? TextWrappingModes.NoWrap : TextWrappingModes.Normal; t.lineSpacing = -14f;
+            t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = uw.mine ? 19 : 17;
             t.raycastTarget = false;
+        }
+        private const float HandSignH = 32f;
+
+        /// <summary>Pour l'essai : la Main me montre du doigt ; rend l'étiquette de ma carte et le papier des coups attendus, sur la scène.</summary>
+        public Rect[] DebugHandAtMe(bool on)
+        {
+            foreach (F.HeroV h in _v.flow.combat.heroes)
+                if (_unitsById.TryGetValue(h.id, out UnitW uw) && uw.mine)
+                {
+                    h.shown = on;
+                    ShownMark(uw, h); UpdateIncoming(_v);
+                    Transform sign = on ? uw.root.Find("Montré du doigt/Étiquette") : null;
+                    return new[] { sign != null ? StageRectOf((RectTransform)sign) : new Rect(), _incomingT != null && _incomingT.gameObject.activeSelf ? StageRectOf(_incomingPaper.rectTransform) : new Rect() };
+                }
+            return new[] { new Rect(), new Rect() };
         }
     }
 }

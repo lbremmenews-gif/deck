@@ -422,7 +422,7 @@ namespace Deck.Net
                 // un ami absent de la partie reprise : le robot joue pour lui ; s'il revient, il reprend son siège
                 _botPlayers.Add(player);
                 LobbySeat ws = Lobby.SeatOf(client);
-                foreach (ulong other in _clientToPlayer.Keys.ToList()) NoticeTo(other, (ws != null ? GameName(ws) : "Un joueur") + " n'est pas là : le robot joue pour lui.");
+                foreach (ulong other in _clientToPlayer.Keys.ToList()) NoticeTo(other, (ws != null ? GameName(ws) : "Un joueur") + " n'est pas là : un robot joue à sa place.");
                 RunBots();
                 Changed?.Invoke();
                 return;
@@ -434,7 +434,7 @@ namespace Deck.Net
             {
                 if (!_autoPlayers.Add(player)) return;
                 NoticeTo(client, "L'hôte a confié ton siège au robot. Joue une carte ou fais un choix pour le reprendre.");
-                foreach (ulong other in _clientToPlayer.Keys.ToList()) if (other != client) NoticeTo(other, who + " ne répond plus : le robot joue pour lui.");
+                foreach (ulong other in _clientToPlayer.Keys.ToList()) if (other != client) NoticeTo(other, who + " ne répond plus : un robot joue à sa place.");
                 RunBots();
             }
             else if (_autoPlayers.Remove(player))
@@ -471,7 +471,7 @@ namespace Deck.Net
                 _botPlayers.Add(player);
                 _autoPlayers.Remove(player);
                 _clientToPlayer.Remove(id);
-                foreach (ulong other in _clientToPlayer.Keys) NoticeTo(other, s.label + " s'est déconnecté : un robot joue à sa place.");
+                foreach (ulong other in _clientToPlayer.Keys) NoticeTo(other, "Connexion perdue avec " + s.label + " : un robot joue à sa place.");
             }
             BroadcastLobby();
             RunBots();

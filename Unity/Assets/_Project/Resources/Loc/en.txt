@@ -4945,6 +4945,7 @@ ENFERMÉ	LOCKED UP
 LIBRE	FREE
 Montré du doigt	Pointed at
 visé par la Main : couvrez-le	targeted by the Hand: cover them
+La Main te vise	The Hand is aiming at you
 Tu es enfermé. Si tes alliés blessent la Main de {0}, tu pourras jouer ce tour-ci.	You are locked up. If your allies deal {0} damage to the Hand, you can play this turn.
 Tu es enfermé. Tes alliés peuvent te libérer en blessant la Main.	You are locked up. Your allies can free you by wounding the Hand.
 <b>ENFERMÉ</b>\n<size=76%>blessez la Main de {0}\n{1} tours au plus</size>	<b>LOCKED UP</b>\n<size=76%>deal the Hand {0} damage\n{1} turns at most</size>
@@ -6367,12 +6368,16 @@ Joueur {0} (hôte)	Player {0} (host)
 {0} (absent)	{0} (away)
 Joueur {0} (absent)	Player {0} (away)
 {0} n'est pas là : le robot joue pour lui.	{0} isn't here: the bot plays for them.
+{0} n'est pas là : un robot joue à sa place.	{0} isn't here: the bot plays for them.
 Un joueur n'est pas là : le robot joue pour lui.	A player isn't here: the bot plays for them.
+Un joueur n'est pas là : un robot joue à sa place.	A player isn't here: the bot plays for them.
 {0} ne répond plus : le robot joue pour lui.	{0} is not responding: the bot plays for them.
+{0} ne répond plus : un robot joue à sa place.	{0} is not responding: the bot plays for them.
 {0} reprend la main.	{0} takes over again.
 {0} a quitté la table. Remettez « prêt » pour jouer quand même.	{0} left the table. Click "ready" again to play anyway.
 {0} a quitté la table.	{0} left the table.
 {0} s'est déconnecté : un robot joue à sa place.	{0} disconnected: a bot plays in their place.
+Connexion perdue avec {0} : un robot joue à sa place.	Connection lost with {0}: a bot plays in their place.
 {0} est déjà pris.	{0} is already taken.
 Un joueur reprend la main.	A player takes over again.
 La partie sauvegardée ne peut pas reprendre : {0}. Nouvelle table.	The saved game can't resume: {0}. New table.

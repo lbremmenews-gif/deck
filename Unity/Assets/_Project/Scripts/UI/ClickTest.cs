@@ -7553,6 +7553,7 @@ namespace Deck.UI
             else if (loyalSeed >= 0) yield return BeauSafe("le début sans films", DebutSansFilms(me, loyalSeed));
             _c.Ui.SkipCinematic(); FilmPlayer.Stop();
             yield return BeauSafe("l'entracte et l'appui long", EntracteHold(me));
+            yield return BeauSafe("le mot de la table et la Main", TableNewsAndHand(me));
             _beau = null; _parkPointer = park; ArcanaAuthority.GrandMapMode = grand; _c.fullGame = full;
         }
 
@@ -7586,6 +7587,38 @@ namespace Deck.UI
             if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
             yield return Frames(3); still = Screen.DebugNow; yield return new WaitForSecondsRealtime(0.4f);
             Check(Screen.DebugNow - still > 0.2f, "lot DEBUT : l'entracte parti, l'horloge du combat repart (" + (Screen.DebugNow - still).ToString("0.00") + " s)");
+        }
+
+        /// <summary>
+        /// Un mot de la table en ligne (26 décembre) : sur sa bande de papier, en bas hors combat, sous la barre du haut en combat, loin des fiches des
+        /// alliés, puis il s'en va. Et la Main de Dieu qui me vise : son étiquette et le compte des coups, l'un au-dessus de l'autre.
+        /// </summary>
+        private IEnumerator TableNewsAndHand(int me)
+        {
+            yield return SayNews("Action refusée.", 1000f, 1080f, "hors combat", null);
+            if (!_c.AdvanceUntil(me, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0), 4000) || View(me).over) { Debug.Log("[CLIC] DEBUT : pas de combat pour le mot de la table"); yield break; }
+            Settle(); yield return Frames(3);
+            for (float w = 0f; (_c.Ui.CinematicPlaying || FilmPlayer.Playing || _c.Ui.Entracte != null || Screen.DebugOmenOpen) && w < 12f; w += 0.2f) { _c.Ui.SkipCinematic(); if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip(); yield return new WaitForSecondsRealtime(0.2f); }
+            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            yield return new WaitForSecondsRealtime(3f);
+            yield return SayNews("Marie ne répond plus : un robot joue à sa place.", 74f, 240f, "en combat", "debut_6_mot_de_la_table.jpg");
+            Rect[] hand = Screen.DebugHandAtMe(true);
+            yield return Frames(3);
+            hand = Screen.DebugHandAtMe(true);
+            Check(hand[0].width > 0f && hand[1].width > 0f && !hand[0].Overlaps(hand[1]), "lot DEBUT : « La Main te vise » et « " + Screen.DebugIncoming + " » ne se touchent pas (" + hand[0] + ", " + hand[1] + ")");
+            yield return Shot("debut_7_la_main_me_vise.jpg", false);
+            Screen.DebugHandAtMe(false);
+        }
+
+        private IEnumerator SayNews(string news, float top, float bottom, string where, string shot)
+        {
+            _c.Ui.SetStatus(news, true);
+            Rect r = new Rect();
+            for (float w = 0f; w < 8f && r.width <= 0f; w += 0.1f) { yield return new WaitForSecondsRealtime(0.1f); r = Screen.DebugNewsRect; }
+            Check(r.width > 0f && r.yMin >= top && r.yMax <= bottom && (top > 900f || r.xMin >= 412f), "lot DEBUT : " + where + ", « " + news + " » tient sur sa bande, loin des fiches des alliés (" + r + ")");
+            if (shot != null) { yield return new WaitForSecondsRealtime(0.3f); yield return Shot(shot, false); }
+            yield return new WaitForSecondsRealtime(news.Length < 24 ? 3f : 6f);
+            Check(Screen.DebugNewsRect.width <= 0f, "lot DEBUT : " + where + ", « " + news + " » s'en va seul");
         }
 
         private IEnumerator DebutFilms(int me, int seed, bool possessed)

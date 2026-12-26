@@ -4153,6 +4153,7 @@ annulé	отменён
 LIBRE	СВОБОДЕН
 Montré du doigt	Указан пальцем
 visé par la Main : couvrez-le	Рука метит в него: прикройте
+La Main te vise	Рука метит в тебя
 Tu es enfermé. Si tes alliés blessent la Main de {0}, tu pourras jouer ce tour-ci.	Ты взаперти. Если союзники нанесут Руке {0} урона, ты сможешь играть в этот ход.
 Tu es enfermé. Tes alliés peuvent te libérer en blessant la Main.	Ты взаперти. Союзники могут освободить тебя, ранив Руку.
 <b>ENFERMÉ</b>\n<size=76%>blessez la Main de {0}\n{1} tours au plus</size>	<b>ВЗАПЕРТИ</b>\n<size=76%>нанесите Руке {0} урона\nне дольше {1} [хода|ходов|ходов]</size>
@@ -5431,10 +5432,13 @@ Partie reprise. Tes amis la rejoignent avec le nouveau code (ou par Steam). Pour
 {0} est de retour.	{0} снова здесь.
 {0} (absent)	{0} (отсутствует)
 {0} n'est pas là : le robot joue pour lui.	{0} отсутствует: играет робот.
+{0} n'est pas là : un robot joue à sa place.	{0} отсутствует: играет робот.
 {0} ne répond plus : le robot joue pour lui.	{0} не отвечает: играет робот.
+{0} ne répond plus : un robot joue à sa place.	{0} не отвечает: играет робот.
 {0} reprend la main.	{0} снова играет сам.
 {0} a quitté la table. Remettez « prêt » pour jouer quand même.	{0} покидает стол. Нажмите «готов» ещё раз, чтобы всё равно играть.
 {0} s'est déconnecté : un robot joue à sa place.	{0} теряет связь: играет робот.
+Connexion perdue avec {0} : un robot joue à sa place.	Связь с {0} потеряна: играет робот.
 {0} est déjà pris.	{0}: уже занято.
 La partie sauvegardée ne peut pas reprendre : {0}. Nouvelle table.	Сохранённую партию не продолжить: {0}. Новый стол.
 

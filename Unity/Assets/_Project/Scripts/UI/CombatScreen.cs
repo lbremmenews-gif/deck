@@ -61,7 +61,6 @@ namespace Deck.UI
         private IReadOnlyList<EventLine> _log = Array.Empty<EventLine>();
         private GreyboxUI.SeatBarInfo _seats = new GreyboxUI.SeatBarInfo();
         private string _status = "";
-        private bool _statusError;
         private string _seatSignature = "";
         private string _phaseSignature = "", _phaseCore = "";
         public int DebugBoardKeptScene;
@@ -419,9 +418,8 @@ namespace Deck.UI
 
         public void SetStatus(string text, bool error)
         {
-            _status = (DebugBar || error) ? (text ?? "") : ""; // messages de travail : dans l'éditeur ou avec F1 ; les erreurs restent visibles
-            _statusError = error;
-            if (error) ReturnPending(); // demande refusée : la carte partie trop tôt revient dans la main
+            _status = DebugBar && !error ? (text ?? "") : ""; // messages de travail : dans l'éditeur ou avec F1
+            if (error) { ReturnPending(); TableNews(text); } // demande refusée : la carte partie trop tôt revient dans la main
             UpdateJournal();
         }
 
@@ -572,7 +570,7 @@ namespace Deck.UI
             if (!string.IsNullOrEmpty(_status))
             {
                 _journalT.text = _status;
-                _journalT.color = _statusError ? UiKit.Red : UiKit.Blue;
+                _journalT.color = UiKit.Blue;
                 return;
             }
             // Plus de journal d'actions a l'ecran (Interface v2) : seulement les messages de travail et les erreurs.
