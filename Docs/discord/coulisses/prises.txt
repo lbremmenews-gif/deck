@@ -1,0 +1,40 @@
+# nom|cadres (image:x/y/zoom)|fenêtres (images gardées, 60 par seconde de jeu)|langue|plan de la caméra et ses options
+sacre||600-720,1050-1122,1400-1482,3480-3660|en|Live --id sacre --robot 1 --sec 66
+machin||2130-2490|en|Live --id machin --robot 1 --sec 66
+garde||1760-2142|en|Live --id garde --robot 1 --sec 66
+cassette||600-790,1440-1660,2316-2380|en|Live --id cassette --robot 1 --sec 66
+chaine||230-330,690-780,1770-1850,2040-2130,2580-2670,2770-2899|en|Live --id chaine --robot 1 --sec 66
+chambre||1230-1560,2450-2588|en|Live --id chambre --robot 1 --sec 66
+borgne||1650-1890,2370-2620|en|Live --id borgne --robot 1 --sec 66
+champ||500-640,950-1020,2290-2400,3400-3528|en|Live --id champ --robot 1 --sec 66
+bug2000|||en|Hesite --id bug2000 --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+couronnement|||en|Hesite --id couronnement --cibles c1,c2,c3,c1 --tient 0.55 --avant 0.1
+pigeons|||en|Hesite --id pigeons --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+terre_plate|||en|Hesite --id terre_plate --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+lune|||en|Hesite --id lune --cibles c1,c3,c2,c1 --tient 0.55 --avant 0.1
+agents|||en|Hesite --id agents --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+karaoke|||en|Hesite --id karaoke --cibles c2,c1,c3,c2 --tient 0.55 --avant 0.1
+nibiru|||en|Hesite --id nibiru --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+epouvantail|0:960/520/1.1|18-290|en|Jeu --rencontre ch1_c --heros rat --propre --souris 1915/5 --main "babiole,babiole,final+" --energie 6 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 4 --joue "@6,anges" --apres 6
+gabriel|0:850/500/1.2|18-300|en|Jeu --rencontre ch1_boss --heros serpent --propre --souris 1915/5 --main "boa+,braise+,deluge+" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+amoureux|0:960/520/1.1|18-290|en|Jeu --rencontre ch3_elite --heros hibou --propre --souris 1915/5 --main "serres+,cierge_noir,aube" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+ophanim|0:960/520/1.1|18-300|en|Jeu --rencontre ch1_elite --heros crapaud --propre --souris 1915/5 --main "epee,bond+,gifle+" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+forge|0:930/560/1.8|0-330|en|Jeu --rencontre ch1_b --heros crapaud --propre --main "coup_d_enclume,fourneau+,coup_d_enclume+,fourneau+,epee_nenuphar,epee" --energie 12 --pv 140 --pause 0 --vite 0.5 --avant 0.1 --pas-carte 6 --joue "@6,coup_d_enclume:0,@45,fourneau+,@85,coup_d_enclume+:0,@125,fourneau+,@165,epee_nenuphar,@215,epee:0" --apres 2.5
+familiers|0:930/560/1.8|0-300|en|Jeu --rencontre ch6_a --heros serpent --propre --main "oeuf,au_pied,hydre,basilic" --energie 12 --pv 160 --pause 0 --vite 0.5 --avant 0.1 --pas-carte 6 --joue "@6,oeuf,@70,au_pied:0,@130,hydre,@200,basilic" --apres 2.5
+ombre|0:1000/540/1.6|0-280|en|Jeu --rencontre ch5_elite --heros hibou --propre --main "coup_de_bec,eclipse,ombre_portee+,serres+,aube" --energie 12 --pv 200,60 --pause 0 --vite 0.5 --avant 0.1 --pas-carte 6 --joue "@6,coup_de_bec:0,@50,eclipse:0,@110,ombre_portee+:0,@160,serres+:0,@210,aube" --apres 2
+passager||216-330,600-700,810-880,1000-1110|en|Live --id passager --robot 1 --sec 66
+mandela||100-250,330-400,430-600|en|Live --id mandela --muets 1 --sec 14
+radio||440-620,860-980,1700-1830|en|Live --id radio --robot 1 --sec 66
+etables||70-250,300-400,1620-1720,3540-3690|en|Live --id etables --robot 1 --sec 66
+foire||400-485|en|Stand --allee 0.05 --stands 5 --porte 0 --sec 9 --clics 1
+foire||440-525|en|Stand --allee 0.05 --stands 2 --porte 0 --sec 9 --clics 1
+foire||540-640|en|Stand --allee 0.05 --stands 14 --porte 0 --sec 9 --clics 1
+foire||380-465|en|Stand --allee 0.05 --stands 12 --porte 0 --sec 9 --clics 1
+foire||580-690|en|Stand --allee 0.05 --stands 11 --porte 0 --sec 9 --clics 1
+langues||40-85|en|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
+langues||40-85|fr|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
+langues||40-85|es|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
+langues||40-85|it|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
+langues||40-85|de|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
+langues||40-85|ru|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
+langues||40-85|zh|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5

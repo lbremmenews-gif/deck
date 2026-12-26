@@ -8,18 +8,25 @@
   python3 construire.py verifier         relit le vrai serveur et calcule ce que voit chaque sorte de membre
   python3 construire.py annoncer texte.md [image] [news|playtests|soirees]
                                          Salem publie ce texte dans #announcements ; avec un rôle, il réveille ceux qui l'ont choisi (seulement si Loïc l'a demandé)
+  python3 construire.py coulisse         Salem publie le prochain sneak-peek de la réserve (reserve.py) ; refuse si le dernier a moins de trois jours
+  python3 construire.py coulisse liste   ce qui est parti, ce qui vient et quand
+  python3 construire.py coulisse <nom>   celui-là, tout de suite ; s'il est déjà parti, son texte est remis d'après reserve.py
 
 Les images viennent de /mnt/project-files/discord/images (visuels.js) ; les numéros des salons, rôles et messages sont gardés dans etat.json, à côté.
 La clé de Salem n'est écrite nulle part : le nuage l'ajoute lui-même aux demandes envoyées à discord.com (secret réseau de l'environnement « Default »).
 """
 import base64, hashlib, io, json, mimetypes, os, re, sys, time
-import plan as P, textes as T
+from datetime import datetime, timedelta
+from urllib.parse import quote, unquote
+from zoneinfo import ZoneInfo
+import plan as P, reserve as R, textes as T
 
 SERVEUR, PROPRIETAIRE, DISCORD, API = '1586137540077813770', '1586135473359822889', '1008776202191634432', 'https://discord.com/api/v10'
 DOSSIER = os.environ.get('DISCORD_DOSSIER', '/mnt/project-files/discord')
 CAPTURES = os.environ.get('DISCORD_CAPTURES', '/mnt/project-files/steam/captures')
 IMAGES, GIFS, ETAT = os.path.join(DOSSIER, 'images'), os.path.join(DOSSIER, 'gifs'), os.path.join(DOSSIER, 'etat.json')
 BLOCS = 1 << 15   # un message « à blocs » (Components V2)
+PARIS = ZoneInfo('Europe/Paris')
 
 
 # ================================================================ parler à Discord, pour de vrai ou à blanc
@@ -78,6 +85,7 @@ class ABlanc:
         if route.endswith('/roles') and verbe == 'PATCH': assert any(x['id'] == '1' for x in corps); [{**self.roles, '1': self.salem}[x['id']].update(position=x['position']) for x in corps]; return []
         if route.endswith('/roles') and verbe == 'POST': assert 0 < len(c['name']) <= 100; i = self._id(); self.roles[i] = {**c, 'id': i, 'position': 1}; return self.roles[i]
         if '/pins/' in route: return {}
+        if '/reactions/' in route: e = unquote(route.split('/')[-2]); assert verbe == 'PUT' and (e.split(':')[-1] in {x['id'] for x in self.emojis} if ':' in e else not e.isascii()), e; return {}
         if '/messages' in route or route.endswith('/threads'):
             m = c.get('message', c); verifier_message(m, fichiers); i = self._id()
             if 'message' in c: assert 1 <= len(c['name']) <= 100 and len(c.get('applied_tags', [])) <= 5; self.fils += 1; self.salons[i] = dict(id=i, type=11, name=c['name'])
@@ -301,6 +309,15 @@ class Chantier:
         self.afficher('bugs', 'bugs', T.BUGS_TITRE, T.BUGS, 'translation'); self.afficher('idees', 'idees', T.IDEES_TITRE, T.IDEES, 'languages'); self.afficher('beta_avis', 'beta_avis', 'À lire d’abord · Read me first', T.BETA_AVIS, T.BETA_ETIQUETTES[2][0])
         print(f"messages : {len(self.e['messages'])}")
 
+    # -------------------------------------------------- un sneak-peek tous les trois jours
+    def partis(self):   # ceux de la réserve déjà publiés, et quand : l'heure d'un message se lit dans son numéro
+        return {k[8:]: datetime.fromtimestamp(((int(i) >> 22) + 1420070400000) / 1000, PARIS) for k, i in self.e['messages'].items() if k.startswith('reserve_')}
+
+    def coulisse(self, p):
+        i = self.poster('reserve_' + p['nom'], 'coulisses', simple(R.texte(p)), [(R.fichier(p), (GIFS, 'coulisses', p['nom'] + '.gif'), p['vu'])]); em = self.e['emojis']
+        for v in p.get('votes', ()): self.d('PUT', f"/channels/{self.e['salons']['coulisses']}/messages/{i}/reactions/{quote(v + ':' + em[v] if v in em else v)}/@me")
+        return i
+
     # -------------------------------------------------- l'arrivée d'un nouveau
     def questions(self):
         s, r, em, n = self.e['salons'], self.e['roles'], self.e['emojis'], [int(time.time() * 1000) << 12]
@@ -369,6 +386,39 @@ def annoncer(fichier, *reste):
     r = d('POST', f"/channels/{e['salons']['annonces']}/messages", m, joint or None); print(f"https://discord.com/channels/{SERVEUR}/{e['salons']['annonces']}/{r['id']}")
 
 
+def coulisse(quoi=None):
+    c = Chantier(Discord(), False); partis, maintenant, salon = c.partis(), datetime.now(PARIS), c.e['salons']['coulisses']; lien = lambda i: f'https://discord.com/channels/{SERVEUR}/{salon}/{i}'
+    dernier = max(partis.values(), default=None)
+    if quoi == 'liste':
+        for nom, quand in sorted(partis.items(), key=lambda x: x[1]): print('parti', f'{quand:%d/%m/%Y %H:%M}', nom, lien(c.e['messages']['reserve_' + nom]))
+        for jour, p in R.calendrier(partis, (dernier or maintenant).date()): print('prévu', f'{jour:%d/%m/%Y}', p['nom'])
+        return
+    if quoi: p = next((p for p in R.RESERVE if p['nom'] == quoi), None)
+    elif dernier and maintenant - dernier < timedelta(days=2.5): print(f'Rien à publier : le dernier est parti le {dernier:%d/%m à %H:%M}.'); return
+    else: p = R.suivant(partis, maintenant.date())
+    if not p: raise SystemExit(f'« {quoi} » n’est pas dans reserve.py' if quoi else 'La réserve est vide : filmer et écrire la suite (coulisses/, reserve.py).')
+    i = c.coulisse(p); c.garder()
+    # on relit le message chez Discord : le texte entier, l'image, et les votes
+    m = c.d('GET', f'/channels/{salon}/messages/{i}'); image, votes = m['attachments'], [r['emoji'] for r in m.get('reactions', []) if r['me']]
+    assert m['content'] == R.texte(p) and len(image) == 1 and image[0]['width'] and image[0]['content_type'] == 'image/gif' and len(votes) >= len(p.get('votes', ())), (m['content'], image, votes)
+    prevus = R.calendrier(c.partis(), maintenant.date())
+    print(f"{p['nom']} : {lien(i)}\nimage {image[0]['width']} x {image[0]['height']}, {image[0]['size'] / 1e6:.1f} Mo, {len(votes)} vote(s)")
+    print(f"il en reste {len(prevus)}" + (f", le prochain le {prevus[0][0]:%d/%m} ({prevus[0][1]['nom']}), le dernier le {prevus[-1][0]:%d/%m/%Y}" if prevus else ' : filmer et écrire la suite'))
+
+
+def essai_coulisses(c):   # à blanc : toute la réserve, jour après jour, avec les limites de Discord et les mots à ne pas dire
+    noms = [p['nom'] for p in R.RESERVE]; assert len(noms) == len(set(noms)), 'deux posts du même nom'
+    for p in R.RESERVE:
+        dit = R.INTERDITS.search(R.texte(p) + ' ' + p['vu']); assert not dit, (p['nom'], dit[0])
+        assert p['fr'].startswith('**') and '\'' not in R.texte(p) and len(p['vu']) <= 1024, p['nom']
+        i = c.coulisse(p); assert c.coulisse(p) == i, 'publié deux fois'
+    debut = datetime(2026, 12, 26).date(); prevus = R.calendrier({'sacre'}, debut); assert len(prevus) == len(noms) - 1, 'un post ne partirait jamais : ' + str(set(noms) - {p['nom'] for _, p in prevus})
+    for jour, p in prevus:
+        if 'jour' in p: assert p['jour'] == str(jour), (p['nom'], str(jour))
+    assert R.suivant(noms, debut) is None and R.suivant([n for n in noms if n != 'amoureux'], datetime(2027, 2, 20).date()) is None
+    print(f"sneak-peeks : {len(noms)} dans la réserve, le dernier le {prevus[-1][0]:%d/%m/%Y}")
+
+
 def tables():
     e, f = json.load(open(ETAT, encoding='utf8')), os.path.join(DOSSIER, 'tables-a-la-demande.json')
     salons = [dict(channel_id=e['salons']['creer_' + l], channel_name=T.COINS[l]['creer'], template=dict(name=T.COINS[l]['table'], status=None, limit=4, startAt=len(T.COINS[l]['tables']) + 1, above=True,
@@ -412,6 +462,7 @@ if __name__ == '__main__':
     quoi = sys.argv[1] if len(sys.argv) > 1 else 'essai'
     if quoi == 'verifier': verifier()
     elif quoi == 'annoncer': annoncer(*sys.argv[2:])
+    elif quoi == 'coulisse': coulisse(*sys.argv[2:3])
     elif quoi == 'tables': tables()
     elif quoi not in ('essai', 'construire'): raise SystemExit(__doc__)
     else:
@@ -426,4 +477,4 @@ if __name__ == '__main__':
             for s in c.d.salons.values():   # le bot des tables ne voit que les rubriques des langues et leurs salons vocaux
                 o = {x['id']: x for x in s.get('permission_overwrites', [])}; voit = int(o['2']['allow']) & P.VOIR if '2' in o else not int(o.get(SERVEUR, {}).get('deny', 0)) & P.VOIR
                 if s['type'] != 11: assert bool(voit) == (s['id'] in {c.e['salons'][x['cle']] for r in P.PLAN if r['cle'][5:] in T.LANGUES for x in (r, *r['salons']) if x.get('type', 4) in (P.VOCAL, P.CATEGORIE)}), s['name']
-            print(f'second passage : rien en double {avant}, {c.d.appels - appels} demandes')
+            print(f'second passage : rien en double {avant}, {c.d.appels - appels} demandes'); essai_coulisses(c)
