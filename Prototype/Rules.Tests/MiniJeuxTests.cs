@@ -211,17 +211,18 @@ namespace Deck.Rules.Tests
         public void D_abord_les_mini_jeux_que_la_table_n_a_pas_vus_puis_les_plus_anciens()
         {
             string[] ids = LiveGame.Ids.Where(i => System.Array.IndexOf(LiveGame.Drafts, i) < 0 && System.Array.IndexOf(LiveGame.Placed, i) < 0).ToArray();
+            bool tresor = true;   // une carte au trésor est déjà en route : celui du Borgne attend, et le suivant de la mémoire prend sa place
             string First(ulong seed, IEnumerable<string> recent)
             {
                 FlowOptions opt = FlowOptions.GrandMap(); opt.RecentEvents = recent.Select(i => "mini_" + i).ToList();
-                string first = ""; Whole(seed, opt, 4, g => { if (g.Phase == FlowPhase.Live && System.Array.IndexOf(LiveGame.Placed, g.LiveId) < 0) first = g.LiveId; return first.Length > 0; }); return first;
+                string first = ""; Whole(seed, opt, 4, g => { if (g.Phase == FlowPhase.Live && System.Array.IndexOf(LiveGame.Placed, g.LiveId) < 0) { first = g.LiveId; tresor = g.Grid.CanPlaceTresor; } return first.Length > 0; }); return first;
             }
             for (ulong s = 1; s <= 6; s++)
             {
                 // il en reste trois que la table n'a jamais vus : c'est l'un d'eux qui sort
                 string id = First(s, ids.Skip(3)); if (id.Length > 0) Assert.Contains(id, ids.Take(3));
                 // elle les a tous vus : un de ceux du début de la mémoire, les plus anciens
-                id = First(s, ids.Reverse()); if (id.Length > 0) Assert.Contains(id, ids.Reverse().Take(ArcanaGame.OldestEvents));
+                id = First(s, ids.Reverse()); if (id.Length > 0) Assert.Contains(id, ids.Reverse().Where(i => tresor || i != "borgne").Take(ArcanaGame.OldestEvents));
             }
         }
 
