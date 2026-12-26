@@ -1,5 +1,5 @@
 // Les couloirs de Pas Très Brillant, en vraie perspective, sans moteur 3D : l'écran est coupé en tranches debout (les murs) et couchées (le sol, le plafond).
-// Le même calcul est dans CombatScreen.LiveGames13.cs (LtCast, LtFloor…) : si l'un change, l'autre aussi. Sert au film (minijeuxfilm13.js) et aux images du rétroviseur (minijeuxkit.js).
+// Le même calcul est dans LiveCorridor.cs, dans Unity : si l'un change, l'autre aussi. Sert à l'affiche et aux images du rétroviseur (minijeuxkit.js).
 // Le repère d'un couloir : x en travers (-1 à 1), z dans sa longueur ; z = 0 au milieu du carrefour d'où il part, z = L au milieu du carrefour où il arrive. 2,3 de haut ; l'œil est à 0,62.
 (function () {
   const F = 960, HC = 0.62, TOP = 2.3, U = 512, MARGE = 1020, cl = (v, a, b) => Math.max(a, Math.min(b, v)), mod = (a, n) => ((a % n) + n) % n;

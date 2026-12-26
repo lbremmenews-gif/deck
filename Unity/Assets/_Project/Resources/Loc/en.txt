@@ -8624,9 +8624,9 @@ La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Half the cha
 RENDEZ LA TÉLÉCOMMANDE	GIVE BACK THE REMOTE
 Les fantômes ont gardé la télé, et presque tous vos meubles.	The ghosts kept the TV, and nearly all your furniture.
 Pas Très Brillant	Hardly Shining
-L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	The elevator has overflowed: flee the soup on a single tricycle. Everyone has one control, and they change paws at every turn. At the end, avoid the twins: only the one with the lamp sees them.
-Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Hold the mouse button to pull the handle in your paw. Click fast to pedal, and once to ring. Right-click one side of the screen: shout not to go there.
-Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	You always see the twins. Pull at the wrong moment, or shout the wrong side: nobody can see who holds what.
+Fuyez la soupe : chacun tient une commande du tricycle.	Flee the soup: each of you holds one of the tricycle's controls.
+Clique pour utiliser ta commande : elle change à chaque virage.	Click to use your control: it changes at every turn.
+Toi, tourne au mauvais moment, ou pédale mollement : on ne voit jamais qui tient quoi.	You: steer at the wrong moment, or pedal lazily. No one ever sees who holds what.
 Les anges passent un tour au prochain combat.	The angels skip a turn next combat.
 Aucun couloir passé	No corridor cleared
 {0} couloirs passés	{0} corridors cleared
@@ -8651,21 +8651,18 @@ Dans le décor	Into the furniture
 {0} chocs	{0} crashes
 {0} choc	{0} crash
 Le personnel de l'hôtel a tout noté.	The hotel staff wrote it all down.
-La voix la plus sûre d'elle	The most confident voice
-Une fois du mauvais côté.	Once, on the wrong side.
-{0} fois du mauvais côté.	{0} times, on the wrong side.
-PAS À GAUCHE !	DON'T GO LEFT!
-PAS À DROITE !	DON'T GO RIGHT!
-TU AS LA GAUCHE	YOU STEER LEFT
-TU AS LA DROITE	YOU STEER RIGHT
-TU AS LES PÉDALES	YOU PEDAL
-TU AS LA LAMPE	YOU HAVE THE LAMP
-TU ES DERRIÈRE	YOU'RE IN THE BACK
-Garde le clic : on tourne à gauche.	Hold the mouse button: we turn left.
-Garde le clic : on tourne à droite.	Hold the mouse button: we turn right.
+Le pire coup de guidon	The worst swerve
+Un choc, juste après son coup de guidon.	One crash, right after they steered.
+{0} chocs, juste après ses coups de guidon.	{0} crashes, right after they steered.
+POIGNÉE GAUCHE	LEFT HANDLE
+POIGNÉE DROITE	RIGHT HANDLE
+PÉDALE GAUCHE	LEFT PEDAL
+PÉDALE DROITE	RIGHT PEDAL
+LES PÉDALES	BOTH PEDALS
+Un clic : on passe à gauche.	One click: we move left.
+Un clic : on passe à droite.	One click: we move right.
 Clique vite : c'est toi le moteur.	Click fast: you're the engine.
-Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	You see the twins, the others don't. A click rings and wakes Salem.
-Tiens-toi bien, et crie ce que tu vois.	Hold on tight, and shout what you see.
+Clique dès qu'elle s'allume.	Click as soon as it lights up.
 DZING !	DING!
 MRAOU !	MROW!
 BADABOUM !	CRASH!

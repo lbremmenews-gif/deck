@@ -7453,9 +7453,9 @@ La moitié des chaînes remarche. Les fantômes gardent les bonnes.	一半的频
 RENDEZ LA TÉLÉCOMMANDE	把遥控器还来
 Les fantômes ont gardé la télé, et presque tous vos meubles.	幽灵留下了电视，还有你们几乎所有的家具。
 Pas Très Brillant	不太闪灵
-L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	电梯里的汤漫出来了：全桌挤一辆三轮车，快逃。每人管一个操作，每次转弯都会换爪子。走廊尽头要避开双胞胎：只有拿灯的人看得见她们。
-Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	按住左键，拉你握着的把手。快速点击就是蹬车，点一下就是按铃。在屏幕的一侧点右键：喊大家别走那边。
-Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	你一直看得见双胞胎。在错误的时刻拉一把，或者喊错方向：谁也看不出谁握着什么。
+Fuyez la soupe : chacun tient une commande du tricycle.	快逃离那锅汤：每人管三轮车的一个操作。
+Clique pour utiliser ta commande : elle change à chaque virage.	点击来操作你的部分：每次转弯都会换。
+Toi, tourne au mauvais moment, ou pédale mollement : on ne voit jamais qui tient quoi.	你呢，可以在错误的时候转弯，或者懒懒地蹬：谁也看不出谁在管什么。
 Les anges passent un tour au prochain combat.	下一场战斗，天使跳过一回合。
 Aucun couloir passé	一条走廊也没走完
 {0} couloirs passés	走完了{0}条走廊
@@ -7480,21 +7480,18 @@ Dans le décor	撞了家具
 {0} chocs	撞了{0}次
 {0} choc	撞了{0}次
 Le personnel de l'hôtel a tout noté.	酒店员工全都记下来了。
-La voix la plus sûre d'elle	最自信的嗓门
-Une fois du mauvais côté.	有一次喊错了边。
-{0} fois du mauvais côté.	有{0}次喊错了边。
-PAS À GAUCHE !	别走左边！
-PAS À DROITE !	别走右边！
-TU AS LA GAUCHE	你管左转
-TU AS LA DROITE	你管右转
-TU AS LES PÉDALES	你来蹬车
-TU AS LA LAMPE	你拿着灯
-TU ES DERRIÈRE	你坐后面
-Garde le clic : on tourne à gauche.	按住左键：车往左转。
-Garde le clic : on tourne à droite.	按住左键：车往右转。
+Le pire coup de guidon	最差的一次转弯
+Un choc, juste après son coup de guidon.	刚转完把手，就撞了一次。
+{0} chocs, juste après ses coups de guidon.	刚转完把手，就撞了{0}次。
+POIGNÉE GAUCHE	左把手
+POIGNÉE DROITE	右把手
+PÉDALE GAUCHE	左踏板
+PÉDALE DROITE	右踏板
+LES PÉDALES	两个踏板
+Un clic : on passe à gauche.	点一下：往左挪。
+Un clic : on passe à droite.	点一下：往右挪。
 Clique vite : c'est toi le moteur.	快速点击：你就是发动机。
-Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	你看得见双胞胎，别人看不见。点一下按铃，叫醒塞勒姆。
-Tiens-toi bien, et crie ce que tu vois.	抓紧了，看到什么就喊出来。
+Clique dès qu'elle s'allume.	一亮就点。
 DZING !	叮！
 MRAOU !	喵！
 BADABOUM !	轰隆！

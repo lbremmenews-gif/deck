@@ -162,9 +162,9 @@ namespace Deck.Rules.Flow
                 Hand = "Bouge ta patte doucement : les étincelles lui font peur.",
                 Whisper = "Toi, tu le vois partout. Arrive trop vite, comme par accident : il se sauvera." } },
             { "tricycle", new LiveText { Title = "Pas Très Brillant",
-                Rule = "L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.",
-                Hand = "Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.",
-                Whisper = "Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi." } },
+                Rule = "Fuyez la soupe : chacun tient une commande du tricycle.",
+                Hand = "Clique pour utiliser ta commande : elle change à chaque virage.",
+                Whisper = "Toi, tourne au mauvais moment, ou pédale mollement : on ne voit jamais qui tient quoi." } },
             { "borgne", new LiveText { Title = "Le Trésor du Borgne",
                 Rule = "Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.",
                 Hand = "Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.",
@@ -875,9 +875,9 @@ namespace Deck.Rules.Flow
             }
             if (dinners > 0) tiles.Add(PictureTile("mini_tricycle_jumelles", "Chez les jumelles", dinners + (dinners > 1 ? " dîners" : " dîner"), "Elles ont gardé vos serviettes."));
             if (bumps > 0) tiles.Add(PictureTile("mini_tricycle_chariot", "Dans le décor", bumps + (bumps > 1 ? " chocs" : " choc"), "Le personnel de l'hôtel a tout noté."));
-            // qui a crié le plus souvent le mauvais côté
-            int Lies(int s) => r.M >> (7 + 2 * s) & 3; int worst = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Lies).First();
-            if (Lies(worst) > 0) tiles.Add(PictureTile("mini_tricycle_lampe", "La voix la plus sûre d'elle", NameOf(worst), Lies(worst) == 1 ? "Une fois du mauvais côté." : Lies(worst) + " fois du mauvais côté."));
+            // qui tenait la poignée juste avant : une maladresse, ou pas
+            int Faults(int s) => r.M >> (7 + 2 * s) & 3; int worst = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Faults).First();
+            if (Faults(worst) > 0) tiles.Add(PictureTile("mini_tricycle_poignee", "Le pire coup de guidon", NameOf(worst), Faults(worst) == 1 ? "Un choc, juste après son coup de guidon." : Faults(worst) + " chocs, juste après ses coups de guidon."));
         }
 
         /// La croix est trouvée : la case du Trésor se marque sur la carte de tous, comme avec la Carte au trésor (TreasureMap). Rend faux s'il n'y a plus de place où la mettre.

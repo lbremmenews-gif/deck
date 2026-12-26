@@ -7526,9 +7526,9 @@ La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Die Hälfte 
 RENDEZ LA TÉLÉCOMMANDE	FERNBEDIENUNG HER
 Les fantômes ont gardé la télé, et presque tous vos meubles.	Die Geister haben den Fernseher behalten, und fast alle eure Möbel.
 Pas Très Brillant	Nicht Gerade Helle
-L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	Der Aufzug ist übergelaufen: Flieht vor der Suppe, alle auf einem Dreirad. Jeder hat einen Griff, und in jeder Kurve wechseln sie die Pfoten. Meidet am Ende die Zwillinge: Nur wer die Lampe hat, sieht sie.
-Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Halte die Maustaste gedrückt, um an deinem Griff zu ziehen. Klicke schnell, um zu treten, und einmal, um zu klingeln. Rechtsklick auf eine Seite des Bildschirms: rufen, dass ihr da nicht hinfahren sollt.
-Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	Du siehst die Zwillinge immer. Zieh im falschen Moment, oder ruf die falsche Seite: Niemand sieht, wer was hält.
+Fuyez la soupe : chacun tient une commande du tricycle.	Flieht vor der Suppe: Jeder bedient einen Teil des Dreirads.
+Clique pour utiliser ta commande : elle change à chaque virage.	Klicke, um deinen Teil zu bedienen: Er wechselt in jeder Kurve.
+Toi, tourne au mauvais moment, ou pédale mollement : on ne voit jamais qui tient quoi.	Lenk du im falschen Moment, oder tritt nur lahm: Man sieht nie, wer was bedient.
 Les anges passent un tour au prochain combat.	Die Engel setzen im nächsten Kampf einen Zug aus.
 Aucun couloir passé	Kein Flur geschafft
 {0} couloirs passés	{0} Flure geschafft
@@ -7553,21 +7553,18 @@ Dans le décor	Gegen die Möbel
 {0} chocs	{0} Zusammenstöße
 {0} choc	{0} Zusammenstoß
 Le personnel de l'hôtel a tout noté.	Das Hotelpersonal hat alles notiert.
-La voix la plus sûre d'elle	Die selbstsicherste Stimme
-Une fois du mauvais côté.	Einmal auf der falschen Seite.
-{0} fois du mauvais côté.	{0}-mal auf der falschen Seite.
-PAS À GAUCHE !	NICHT LINKS!
-PAS À DROITE !	NICHT RECHTS!
-TU AS LA GAUCHE	DU LENKST LINKS
-TU AS LA DROITE	DU LENKST RECHTS
-TU AS LES PÉDALES	DU TRITTST
-TU AS LA LAMPE	DU HAST DIE LAMPE
-TU ES DERRIÈRE	DU SITZT HINTEN
-Garde le clic : on tourne à gauche.	Maustaste halten: Wir fahren nach links.
-Garde le clic : on tourne à droite.	Maustaste halten: Wir fahren nach rechts.
+Le pire coup de guidon	Das schlimmste Lenkmanöver
+Un choc, juste après son coup de guidon.	Ein Zusammenstoß, direkt nach dem Lenken.
+{0} chocs, juste après ses coups de guidon.	{0} Zusammenstöße, direkt nach dem Lenken.
+POIGNÉE GAUCHE	LINKER GRIFF
+POIGNÉE DROITE	RECHTER GRIFF
+PÉDALE GAUCHE	LINKES PEDAL
+PÉDALE DROITE	RECHTES PEDAL
+LES PÉDALES	BEIDE PEDALE
+Un clic : on passe à gauche.	Ein Klick: Wir rücken nach links.
+Un clic : on passe à droite.	Ein Klick: Wir rücken nach rechts.
 Clique vite : c'est toi le moteur.	Klick schnell: Du bist der Motor.
-Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	Du siehst die Zwillinge, die anderen nicht. Ein Klick klingelt und weckt Salem.
-Tiens-toi bien, et crie ce que tu vois.	Halt dich fest, und ruf, was du siehst.
+Clique dès qu'elle s'allume.	Klick, sobald es aufleuchtet.
 DZING !	KLING!
 MRAOU !	MIAU!
 BADABOUM !	KRAWUMM!
