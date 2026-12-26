@@ -10895,6 +10895,21 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	red wax: for 
 À patte levée. En cas d'égalité, le sort décide.	By raised paw. On a tie, fate decides.
 VA AVEC	GOES WITH
 VA AVEC TON DECK	GOES WITH YOUR DECK
+Bêta 16 · 27 décembre	Beta 16 · December 27
+Les héros cachés se gagnent en morceaux.	Hidden heroes are won piece by piece.
+Deux événements de plus : des chats, et M.	Two more events: cats, and M.
+Chaque victoire rend un morceau de leur carte.	Each victory gives back a piece of their card.
+Cinq morceaux, et le héros est à toi.	Five pieces, and the hero is yours.
+Un héros déjà débloqué le reste.	A hero you already unlocked stays yours.
+Un jour, toutes les cartes seront des chats.	One day, every card will be a cat.
+Un chat retombe toujours sur ses pattes.	A cat always lands on its feet.
+Caresse une carte, elle ronronne.	Pet a card and it purrs.
+M a dit : bêlez ! Toute la table obéit.	M says: bleat! The whole table obeys.
+Certains ordres sont faux : un seul le voit.	Some orders are fake, and only one of you can tell.
+Un mouton prend ensuite un coup pour toi.	Afterwards, a sheep takes a hit for you.
+À la fin d'un combat, une chose à la fois.	When combat ends, one thing at a time.
+Les pages à lire ne se cachent plus.	Pages to read no longer hide each other.
+Rien ne trahit plus le nouveau possédé.	Nothing gives away the new Possessed anymore.
 Bêta 15 · 26 décembre	Beta 15 · December 26
 Un événement sur deux se joue.	Every other event is played out.
 Huit mini-jeux de plus, à toute la table.	Eight more mini-games for the whole table.

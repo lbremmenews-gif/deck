@@ -7837,6 +7837,21 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	cera rossa: p
 À patte levée. En cas d'égalité, le sort décide.	A zampa alzata. In caso di parità, decide la sorte.
 VA AVEC	VA CON
 VA AVEC TON DECK	VA CON IL TUO MAZZO
+Bêta 16 · 27 décembre	Beta 16 · 27 dicembre
+Les héros cachés se gagnent en morceaux.	Gli eroi nascosti si vincono a pezzi.
+Deux événements de plus : des chats, et M.	Due eventi in più: gatti, e M.
+Chaque victoire rend un morceau de leur carte.	Ogni vittoria restituisce un pezzo della loro carta.
+Cinq morceaux, et le héros est à toi.	Cinque pezzi, e l'eroe è tuo.
+Un héros déjà débloqué le reste.	Un eroe già sbloccato resta tuo.
+Un jour, toutes les cartes seront des chats.	Un giorno, tutte le carte saranno gatti.
+Un chat retombe toujours sur ses pattes.	Un gatto cade sempre in piedi.
+Caresse une carte, elle ronronne.	Accarezza una carta e farà le fusa.
+M a dit : bêlez ! Toute la table obéit.	M dice: belate! Tutto il tavolo obbedisce.
+Certains ordres sont faux : un seul le voit.	Certi ordini sono falsi e solo uno lo vede.
+Un mouton prend ensuite un coup pour toi.	Poi una pecora prende un colpo al posto tuo.
+À la fin d'un combat, une chose à la fois.	A fine combattimento, una cosa alla volta.
+Les pages à lire ne se cachent plus.	Le pagine da leggere non si coprono più.
+Rien ne trahit plus le nouveau possédé.	Niente tradisce più il nuovo posseduto.
 Bêta 15 · 26 décembre	Beta 15 · 26 dicembre
 Un événement sur deux se joue.	Un evento su due si gioca.
 Huit mini-jeux de plus, à toute la table.	Altri otto minigiochi, per tutto il tavolo.

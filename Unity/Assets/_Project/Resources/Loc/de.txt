@@ -7911,6 +7911,21 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	rotes Wachs: 
 À patte levée. En cas d'égalité, le sort décide.	Per Pfotenzeichen. Bei Gleichstand entscheidet das Los.
 VA AVEC	PASST ZU
 VA AVEC TON DECK	PASST ZU DEINEM DECK
+Bêta 16 · 27 décembre	Beta 16 · 27. Dezember
+Les héros cachés se gagnent en morceaux.	Verborgene Helden gewinnt man Stück für Stück.
+Deux événements de plus : des chats, et M.	Zwei neue Ereignisse: Katzen und M.
+Chaque victoire rend un morceau de leur carte.	Jeder Sieg bringt ein Stück ihrer Karte zurück.
+Cinq morceaux, et le héros est à toi.	Fünf Stücke, und der Held gehört dir.
+Un héros déjà débloqué le reste.	Ein schon freigeschalteter Held bleibt dir.
+Un jour, toutes les cartes seront des chats.	Eines Tages sind alle Karten Katzen.
+Un chat retombe toujours sur ses pattes.	Eine Katze landet immer auf den Pfoten.
+Caresse une carte, elle ronronne.	Streichle eine Karte, und sie schnurrt.
+M a dit : bêlez ! Toute la table obéit.	M sagt: Blökt! Der ganze Tisch gehorcht.
+Certains ordres sont faux : un seul le voit.	Manche Befehle sind gefälscht, und nur einer sieht es.
+Un mouton prend ensuite un coup pour toi.	Danach fängt ein Schaf einen Treffer für dich ab.
+À la fin d'un combat, une chose à la fois.	Nach dem Kampf eins nach dem anderen.
+Les pages à lire ne se cachent plus.	Seiten zum Lesen verdecken sich nicht mehr.
+Rien ne trahit plus le nouveau possédé.	Nichts verrät mehr den neuen Besessenen.
 Bêta 15 · 26 décembre	Beta 15 · 26. Dezember
 Un événement sur deux se joue.	Jedes zweite Ereignis ist ein Minispiel.
 Huit mini-jeux de plus, à toute la table.	Acht neue Minispiele für den ganzen Tisch.

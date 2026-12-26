@@ -7832,6 +7832,21 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	红蜡：整�
 À patte levée. En cas d'égalité, le sort décide.	举爪表决。平局由命运决定。
 VA AVEC	搭配
 VA AVEC TON DECK	与你的牌组搭配
+Bêta 16 · 27 décembre	测试版16 · 12月27日
+Les héros cachés se gagnent en morceaux.	隐藏英雄要一块一块赢回来。
+Deux événements de plus : des chats, et M.	新增两个事件：猫，还有M。
+Chaque victoire rend un morceau de leur carte.	每次胜利都能找回一块他们的卡牌碎片。
+Cinq morceaux, et le héros est à toi.	集齐五块碎片，英雄就归你了。
+Un héros déjà débloqué le reste.	已经解锁的英雄仍然归你。
+Un jour, toutes les cartes seront des chats.	总有一天，所有卡牌都会变成猫。
+Un chat retombe toujours sur ses pattes.	猫总是四脚着地。
+Caresse une carte, elle ronronne.	摸一摸卡牌，它会打呼噜。
+M a dit : bêlez ! Toute la table obéit.	M说：学羊叫！全桌照做。
+Certains ordres sont faux : un seul le voit.	有些命令是假的，只有一名玩家看得出来。
+Un mouton prend ensuite un coup pour toi.	之后，会有一只羊替你挨一下。
+À la fin d'un combat, une chose à la fois.	战斗结束时，一次只出现一件事。
+Les pages à lire ne se cachent plus.	要读的页面不再互相遮挡。
+Rien ne trahit plus le nouveau possédé.	再没有什么会暴露新的附身者。
 Bêta 15 · 26 décembre	测试版15 · 12月26日
 Un événement sur deux se joue.	每两个事件就有一个要动手玩。
 Huit mini-jeux de plus, à toute la table.	新增八个全桌一起玩的小游戏。

@@ -7868,6 +7868,21 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	красны�
 À patte levée. En cas d'égalité, le sort décide.	Поднятой лапой. При ничьей решает жребий.
 VA AVEC	СОЧЕТАЕТСЯ С
 VA AVEC TON DECK	СОЧЕТАЕТСЯ С ТВОЕЙ КОЛОДОЙ
+Bêta 16 · 27 décembre	Бета 16 · 27 декабря
+Les héros cachés se gagnent en morceaux.	Скрытых героев собирают по кусочкам.
+Deux événements de plus : des chats, et M.	Ещё два события: коты и М.
+Chaque victoire rend un morceau de leur carte.	Каждая победа возвращает обрывок их карты.
+Cinq morceaux, et le héros est à toi.	Пять обрывков, и герой твой.
+Un héros déjà débloqué le reste.	Уже открытый герой остаётся твоим.
+Un jour, toutes les cartes seront des chats.	Однажды все карты станут котами.
+Un chat retombe toujours sur ses pattes.	Кот всегда приземляется на лапы.
+Caresse une carte, elle ronronne.	Погладь карту, и она замурчит.
+M a dit : bêlez ! Toute la table obéit.	М говорит: блейте! Весь стол слушается.
+Certains ordres sont faux : un seul le voit.	Есть поддельные приказы, и видит это лишь один.
+Un mouton prend ensuite un coup pour toi.	А потом овца примет удар за тебя.
+À la fin d'un combat, une chose à la fois.	В конце боя всё по очереди.
+Les pages à lire ne se cachent plus.	Страницы больше не закрывают друг друга.
+Rien ne trahit plus le nouveau possédé.	Нового одержимого больше ничто не выдаёт.
 Bêta 15 · 26 décembre	Бета 15 · 26 декабря
 Un événement sur deux se joue.	Каждое второе событие — мини-игра.
 Huit mini-jeux de plus, à toute la table.	Ещё восемь мини-игр для всего стола.
