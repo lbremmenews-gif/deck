@@ -41,7 +41,7 @@ namespace Deck.Rules.Flow
         // l'enquête, il reste toujours deux suspects, et c'est la parole de l'un contre celle de l'autre. Les joueurs connaissent la règle
         // (Comment jouer, ouverture du tribunal), jamais le nom. FlowOptions.Doubt, sur la grande carte.
 
-        public const string FichesBurnt = "Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.";
+        public const string FichesBurnt = "Les pistes de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.";
         public const string DoubtLine = "Les vraies pistes laissent toujours deux suspects : le possédé et un innocent.";
         private int _publicInnocent = -1;           // le délivré du dernier tribunal : toute la table le sait hors de cause, il ne peut pas être le double
 

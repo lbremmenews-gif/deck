@@ -82,12 +82,12 @@ namespace Deck.Rules.Flow
         /// L'avis « Le pacte », le même pour tous : il ne nomme personne.
         public static readonly string[] PactLines =
         {
-            "Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.",
-            "Il a payé pour porter Melchisedec. L'ancien possédé est délivré.",
-            "Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.",
+            "Quelqu'un a signé le contrat du Diable : l'ancien possédé est délivré, un autre prend sa place.",
+            "Personne ne sait qui a signé, ni qui a été délivré.",
+            "Les vieilles pistes de la Taupe ne valent plus rien : on les brûle.",
         };
-        /// La ligne de l'avis quand la Porte de l'étage est partie ailleurs (sur la grande carte) ; la suivante dit ce que devient le Chef (ChiefAfterDoor).
-        public const string PactDoorLine = "La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.";
+        /// La ligne de l'avis quand la Porte de l'étage est partie ailleurs (sur la grande carte) ; elle dit ensuite ce que devient le Chef (ChiefAfterDoor).
+        public const string PactDoorLine = "La Porte de l'étage a changé de place.";
         /// Les Portes déplacées par un pacte (pour le Sim et les tests).
         public int DevilDoorMoves { get; private set; }
 
@@ -169,12 +169,12 @@ namespace Deck.Rules.Flow
                 _gFacts.Clear();            // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
                 Run.DoorMoveUsed = true;    // la Porte a eu son déplacement de l'étage : l'acheteur ne la bouge pas une deuxième fois
             }
-            Info("Le pacte", moved ? PactLines.Concat(new[] { PactDoorLine, DoorChiefLine }) : PactLines, "pacte");
+            Info("Le pacte", moved ? PactLines.Append(PactDoorLine + " " + DoorChiefLine) : PactLines, "pacte");
             _gPrivate = new string[N];
             if (_devilBuyer >= 0 && _devilBuyer < N) _gPrivate[_devilBuyer] = moved
-                ? "C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte."
+                ? "C'est toi qui as signé. Tu vois maintenant toute la carte, et où est la Porte."
                 : "C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.";
-            if (_devilSeller >= 0 && _devilSeller < N) _gPrivate[_devilSeller] = "C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : " + Devil.Share + " pièces.";
+            if (_devilSeller >= 0 && _devilSeller < N) _gPrivate[_devilSeller] = "C'est ta place qu'il a vendue. Te voilà libre, avec " + Devil.Share + " pièces pour ta part.";
             return true;
         }
 

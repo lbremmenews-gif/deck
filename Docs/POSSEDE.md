@@ -56,8 +56,8 @@ dans la game aussi » (comme après un pacte avec le Diable).
   table** qu'avant (0 à 2 pas de plus, `GrandMap.FleeDoor` ; 1 à 3 jusqu'au 24 décembre, quand elle ne bougeait qu'une fois par possédé).
 - C'est le seul coup qui bouge encore la Porte : le sabotage **« Fausser la Porte » n'existe plus** avec les yeux (`ArcanaGame.SabGone`). La Porte
   part aussi seule après un pacte avec le Diable ; ce déplacement compte pour celui de l'étage.
-- **Toute la table le voit, jamais qui** : avis « La Porte a changé de place » (« En un clin d'œil, la Porte de l'étage est partie loin
-  de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait. »). **Toutes les annonces tombent**, les faits de la Longue-Vue aussi,
+- **Toute la table le voit, jamais qui** : avis « La Porte a changé de place » (« Le possédé l'a envoyée loin de sa place.
+  Personne ne sait qui il est. »). **Toutes les annonces tombent**, les faits de la Longue-Vue aussi,
   et **le Chef de l'étage relit la boule** (depuis le Chef par étage du 13 décembre au soir, voir Docs/CHEF.md ; sans lui, on élisait un
   nouveau Chef). Le possédé lit en secret à combien de pas elle est partie.
 - La table sait s'il peut encore le faire (`FlowView.doorMoveLeft`), comme elle voit les yeux ouverts.

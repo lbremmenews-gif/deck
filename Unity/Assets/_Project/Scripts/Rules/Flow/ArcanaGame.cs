@@ -1712,7 +1712,7 @@ namespace Deck.Rules.Flow
                 c.rest.Add(EyesOn ? Run.RegainLine(Run.LastRegain) : "La Dîme monte.");
             }
             if (r.Abstentions > 0) c.rest.Add("Fiches blanches : " + r.Abstentions + ".");
-            foreach (string l in lines) if (l.StartsWith("Les fiches de la Taupe")) c.rest.Add("Les fiches de la Taupe ne valent plus rien : on les brûle.");
+            foreach (string l in lines) if (l == FichesBurnt) c.rest.Add("Les pistes de la Taupe ne valent plus rien : on les brûle.");
             return c;
         }
 

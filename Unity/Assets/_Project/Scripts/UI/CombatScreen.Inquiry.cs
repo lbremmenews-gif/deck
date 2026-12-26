@@ -514,7 +514,7 @@ namespace Deck.UI
         /// faisait la déduction à sa place (Loïc, 21 décembre : « ça je veux que ça disparaisse »).</summary>
         private string BoardSummary(F.FlowView f, int me)
             => f.board.Any(b => b.player != me && b.noted) ? ""
-                : f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.";
+                : f.fiches.Count == 0 ? "Pas encore de piste dans ton carnet." : "Compare tes pistes aux procès-verbaux, puis note ici qui tu écartes.";
 
         private static string Number(int n) => n == 2 ? "Deux" : n == 3 ? "Trois" : n == 4 ? "Quatre" : n.ToString();
 

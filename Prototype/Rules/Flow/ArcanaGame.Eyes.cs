@@ -230,9 +230,9 @@ namespace Deck.Rules.Flow
             Say("sabotage", "La Porte est partie à " + Pas(Grid.DoorDistance) + " d'ici. Toi seul sais où.", 1, p, "sabotage");
             Info("La Porte a changé de place", new[]
             {
-                "En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.",
-                "Toutes les annonces d'avant ne valent plus rien. " + DoorChiefLine,
-                LastFloor ? "Elle ne bougera plus." : "Il ne pourra plus le faire avant l'étage suivant."
+                "Le possédé l'a envoyée loin de sa place. Personne ne sait qui il est.",
+                "Les annonces d'avant ne valent plus rien. " + DoorChiefLine,
+                LastFloor ? "Le possédé ne pourra plus le faire." : "Le possédé ne pourra plus le faire avant l'étage suivant."
             }, "porte_deplacee");
             return true;
         }

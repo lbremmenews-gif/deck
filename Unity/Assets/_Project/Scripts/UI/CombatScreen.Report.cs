@@ -90,8 +90,11 @@ namespace Deck.UI
         {
             float one = t.Measure(text, 9999f, 0f).x;
             if (one <= max) return max;
-            float even = one / Mathf.Ceil(one / max) * 1.12f;
-            return even < max && t.Measure(text, even, 0f).y <= t.Measure(text, max, 0f).y + 1f ? even : max;
+            // la plus étroite qui ne demande pas une ligne de plus (un long mot allemand peut vouloir un peu plus large)
+            float tall = t.Measure(text, max, 0f).y + 1f;
+            for (float even = one / Mathf.Ceil(one / max) * 1.12f; even < max; even += max * 0.05f)
+                if (t.Measure(text, even, 0f).y <= tall) return even;
+            return max;
         }
 
         /// <summary>Les cartes des héros en rang, les voix posées au-dessus, le désigné soulevé et tamponné. Rend le bas de la rangée.</summary>
@@ -205,7 +208,8 @@ namespace Deck.UI
         private void ReportVerdict(string text, float cy)
         {
             TextMeshProUGUI tx = Txt(_noticeLayer, KeepTogether(text), 34, UiKit.Ink, true, TextAlignmentOptions.Center);
-            float w = Mathf.Clamp(tx.Measure(tx.text, 4000f, 0f).x + 140f, 620f, 1180f);   // un billet à la taille de sa phrase
+            // un billet à la taille de sa phrase ; trop longue pour une ligne, elle en fait deux égales
+            float one = tx.Measure(tx.text, 4000f, 0f).x, w = Mathf.Clamp(one <= 1110f ? one + 140f : EvenWidth(tx, tx.text, 1110f) + 70f, 620f, 1180f);
             RectTransform band = Ticket(_noticeLayer, "", "", "", 960f, cy, w, 92f, 0.4f, null);
             band.name = "Bande";
             tx.transform.SetAsLastSibling();

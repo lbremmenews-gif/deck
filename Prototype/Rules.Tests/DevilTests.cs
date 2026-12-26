@@ -148,7 +148,7 @@ namespace Deck.Rules.Tests
                 }
                 // une ligne de plus : la Porte de l'étage a changé de place (GrandMap.PactDoor)
                 Assert.Equal(1, g.DevilDoorMoves);
-                Assert.Equal(ArcanaGame.PactLines.Concat(new[] { ArcanaGame.PactDoorLine, ArcanaGame.ChiefAfterDoor(true) }), g.ViewFor(witness).grid.lines);
+                Assert.Equal(ArcanaGame.PactLines.Append(ArcanaGame.PactDoorLine + " " + ArcanaGame.ChiefAfterDoor(true)), g.ViewFor(witness).grid.lines);
                 Assert.False(g.ViewFor(witness).doorMoveLeft);   // la Porte a eu son déplacement de l'étage : l'acheteur ne la bouge pas encore (Loïc, 24 décembre)
                 // chacun dit « vu », et la table repart
                 for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
@@ -206,9 +206,9 @@ namespace Deck.Rules.Tests
                 Assert.Equal(-1, g.ViewFor(seller).grid.doorX);
                 Assert.Equal(-1, g.ViewFor(witness).grid.doorX);
                 // l'avis le dit à tous, sans nom ; l'acheteur lit en plus qu'il voit la nouvelle place
-                Assert.Contains(ArcanaGame.PactDoorLine, g.ViewFor(witness).grid.lines);
-                Assert.Contains("nouvelle place de la Porte", g.ViewFor(buyer).grid.privateLine);
-                Assert.DoesNotContain("nouvelle place", g.ViewFor(seller).grid.privateLine);
+                Assert.Contains(ArcanaGame.PactDoorLine + " " + ArcanaGame.ChiefAfterDoor(true), g.ViewFor(witness).grid.lines);
+                Assert.Contains("où est la Porte", g.ViewFor(buyer).grid.privateLine);
+                Assert.DoesNotContain("la Porte", g.ViewFor(seller).grid.privateLine);
 
                 // l'avis lu par tous : sans Chef encore élu (l'hôtel est ouvert d'office avant la première élection), on l'élit
                 for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));

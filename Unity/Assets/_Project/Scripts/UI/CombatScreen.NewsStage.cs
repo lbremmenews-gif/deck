@@ -107,11 +107,14 @@ namespace Deck.UI
             TextMeshProUGUI nm = Txt(band.rectTransform, head, 30, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
             Local(nm.rectTransform, 0f, 0f, CeSheetW - 60f, 48f); nm.enableAutoSizing = true; nm.fontSizeMin = 18; nm.fontSizeMax = 30;
 
-            TextMeshProUGUI t = Txt(sheet, string.Join("\n", g.lines), 27, UiKit.Ink, false, TextAlignmentOptions.Center);
-            t.textWrappingMode = TextWrappingModes.Normal;
-            t.paragraphSpacing = 26f; t.lineSpacing = 4f;
-            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 27;
-            Local(t.rectTransform, 0f, -CeSheetH * 0.5f + CeBand + 14f + CeTextH * 0.5f, CeSheetW - 96f, CeTextH);
+            SaidLines said = new SaidLines(SceneLines(g.lines), line =>
+            {
+                TextMeshProUGUI t = Txt(sheet, KeepTogether(line), 27, UiKit.Ink, false, TextAlignmentOptions.Center);
+                t.textWrappingMode = TextWrappingModes.Normal;
+                t.lineSpacing = 4f;
+                return t;
+            }).Fit(CeSheetW - 96f, CeTextH, 27f, 16f, 0.7f);
+            said.Lay(Local, 0f, -CeSheetH * 0.5f + CeBand + 14f + (CeTextH - said.Height) * 0.5f);
 
             float by = CeSheetY + CeSheetH * 0.5f - 58f;
             if (g.acked) { WaitLine(_phase, WaitFor(f), by, CeSheetX, CeSheetW - 80f); return; }

@@ -246,8 +246,9 @@ namespace Deck.UI
                 const float at = 76f;
                 if (_sceneStoryTop - TitleH < at + SalemGuide.StripH + 8f) { var lt = tip.At(_sceneColLeft - 660f, 72f, false); lt.w = 630f; return lt; }
                 // assez large pour une ligne, ou deux si la phrase est longue
-                float line = (tip.text ?? "").Length * 10.6f, w = 540f + (line <= 750f ? line : line * 0.56f);
-                var st = tip.At(_sceneColLeft + (ColW - w) * 0.5f, at, false);
+                float line = (tip.text ?? "").Length * 10.6f, w = 540f + (line <= 750f ? line : line * 0.56f), left = _sceneColLeft + (ColW - w) * 0.5f;
+                if (f.possessed) left = Mathf.Min(left, 1690f - w);   // à gauche de l'ONGLET SOMBRE (x 1704)
+                var st = tip.At(left, at, false);
                 st.w = w; st.strip = st.catIn = true;
                 return st;
             }

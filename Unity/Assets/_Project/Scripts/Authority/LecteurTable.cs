@@ -693,6 +693,11 @@ namespace Deck.Authority
                 new Line { id = "christ_cosmique_1", four = false, text = "Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde." },
                 new Line { id = "christ_cosmique_2", four = false, text = "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses." },
             } },
+            new Trigger { id = "christ_vexe", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "christ_vexe_1", four = false, text = "Personne n'a cru en lui. Même lui commence à douter." },
+                new Line { id = "christ_vexe_2", four = false, text = "Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris." },
+            } },
             new Trigger { id = "menace", priority = 3, chance = 70, lines = new[]
             {
                 new Line { id = "menace_1", four = false, text = "Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi." },

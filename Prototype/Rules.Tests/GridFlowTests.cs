@@ -262,7 +262,8 @@ namespace Deck.Rules.Tests
             Assert.DoesNotContain(g.ViewFor(0).grid.announces, a => a.by == -3);
             Assert.Contains(g.ViewFor(0).grid.announces, a => a.by == -2);
             // la table lit combien, jamais qui ; la lucarne ne parle qu'à ceux qui ont regardé
-            Assert.Contains(g.ViewFor(0).grid.lines, l => l.Contains("2 joueurs ont reçu ses mains") && l.Contains("2 joueurs ont regardé par la lucarne"));
+            Assert.Contains(g.ViewFor(0).grid.lines, l => l.Contains("2 joueurs ont reçu ses mains"));
+            Assert.Contains(g.ViewFor(0).grid.lines, l => l.Contains("2 joueurs ont regardé par la lucarne"));
             Assert.Contains(truth.ToString(), g.ViewFor(3).grid.privateLine);
             Assert.Equal("", g.ViewFor(0).grid.privateLine);
             Assert.DoesNotContain(g.ViewFor(1).grid.lines, l => l.Contains("lucarne, tu as vu"));

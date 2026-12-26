@@ -1638,18 +1638,18 @@ La Porte de l'étage est à {0} d'ici. C'est sûr, et c'est inscrit sur la carte
 Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscrit sur ta carte, pour toi seul.	Vedi il codice: la Porta del piano è a {0} da qui. È sicuro. È scritto sulla tua mappa, solo per te.
 
 # ArcanaGame.Devil.cs
-Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	Stanotte, al Carole Hotel, qualcuno ha spinto la porta 145 e firmato il contratto del Diavolo.
-Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	Ha pagato per portare Melchisedec. Il vecchio posseduto è liberato.
-Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	Nessuno sa chi ha firmato, né chi è stato liberato. Le vecchie schede della Talpa non valgono più nulla: si bruciano.
-La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	La Porta del piano ha cambiato posto: gli annunci di prima non valgono più nulla.
+Quelqu'un a signé le contrat du Diable : l'ancien possédé est délivré, un autre prend sa place.	Qualcuno ha firmato il contratto del Diavolo: il vecchio posseduto è libero, un altro prende il suo posto.
+Personne ne sait qui a signé, ni qui a été délivré.	Nessuno sa chi ha firmato, né chi è stato liberato.
+Les vieilles pistes de la Taupe ne valent plus rien : on les brûle.	Le vecchie piste della Talpa non valgono più nulla: si bruciano.
+La Porte de l'étage a changé de place.	La Porta del piano ha cambiato posto.
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	«Stasera no. La mia penna fuma ancora. Torna al prossimo passaggio.»
 Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	Firmi. Melchisedec entra in te. Lasciando l'hotel, il tavolo saprà che qualcuno ha firmato: mai chi.
 Le pacte	Il patto
-C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	Sei tu che hai firmato. Melchisedec è in te: vedi tutta la mappa, e il nuovo posto della Porta.
+C'est toi qui as signé. Tu vois maintenant toute la carte, et où est la Porte.	Sei tu che hai firmato. Ora vedi tutta la mappa, e dov'è la Porta.
 C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	Sei tu che hai firmato. Melchisedec è in te: servilo senza mostrarti.
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	«Affare fatto. Non riprendo niente, non rendo niente.»
 Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Pssst… Il Diavolo ha venduto il tuo posto: Melchisedec è uscito da te. Tieni il tuo mazzo, le tue reliquie e le tue fiale. La tua parte è di {0} monete.
-C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	È il tuo posto che ha venduto. Sei liberato, e la tua parte ti aspettava sotto la porta: {0} monete.
+C'est ta place qu'il a vendue. Te voilà libre, avec {0} pièces pour ta part.	È il tuo posto che ha venduto. Eccoti libero, con {0} monete per la tua parte.
 {0} : 1 place achetée au Diable, celle de {1}.	{0}: 1 posto comprato dal Diavolo, quello di {1}.
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}: {1} posti venduti dal Diavolo, l'ultimo a lui.
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	«Il tuo posto, l'ho venduto. Ecco la tua parte: {0} monete. Sei libero. Be', come loro.»
@@ -1658,8 +1658,8 @@ C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta p
 « Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	«Pssst… Vendo un posto: quello del posseduto. {0} monete. Firma, e Melchisedec abiterà in te. Nessuno lo saprà.»
 
 # ArcanaGame.Envelope.cs
-Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	Al Carole Hotel, delle buste sono scivolate sotto le porte. Le monete sono arrivate subito.
-Personne ne sait qui les a glissées. Un cadeau, un pot-de-vin, ou un piège : à vous de voir.	Nessuno sa chi le ha infilate. Un regalo, una bustarella o una trappola: a voi giudicare.
+Au Carole Hotel, des enveloppes ont glissé sous les portes.	Al Carole Hotel, delle buste sono scivolate sotto le porte.
+Personne ne sait de qui. Cadeau ou piège : à vous de voir.	Nessuno sa da chi. Regalo o trappola: a voi giudicare.
 Les enveloppes	Le buste
 Ton enveloppe glisse sous la porte {0}, chez {1} : {2} pièces, déjà dans sa bourse. Personne ne saura de qui.	La tua busta scivola sotto la porta {0}, da {1}: {2} monete, già nella sua borsa. Nessuno saprà da chi.
 Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans nom.	Una busta è appena scivolata sotto la tua porta: +{0} monete nella tua borsa, senza nome.
@@ -1815,7 +1815,7 @@ Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de com
 Champion du festival : {0}, {1} points. Il a pris les {2} pièces.	Campione del festival: {0}, {1} punti. Ha preso le {2} monete.
 
 # ArcanaGame.Inquiry.cs
-Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	Le schede della Talpa parlavano di lui. Non valgono più nulla: si bruciano.
+Les pistes de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	Le piste della Talpa parlavano di lui. Non valgono più nulla: si bruciano.
 Les vraies pistes laissent toujours deux suspects : le possédé et un innocent.	Le piste vere lasciano sempre due sospetti: il posseduto e un innocente.
 porté le plus de dégâts	fatto più danni
 donné le plus d'armure et de soins	dato più armatura e cure
@@ -1866,8 +1866,8 @@ Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	Un ang
 Un ange majeur	Un angelo maggiore
 Le possédé avait lâché ici un ange majeur.	Il posseduto aveva scatenato qui un angelo maggiore.
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	Un cannocchiale sul bordo della nuvola, un baule ai suoi piedi. Una scelta sola.
-Regarder : un fait vrai sur la Porte, dit à tous	Guardare: un fatto vero sulla Porta, detto a tutti
-Fouiller : une carte pour chacun, au choix	Frugare: una carta per ognuno, a scelta
+Regarder : un fait vrai sur la Porte, dit à tous.	Guardare: un fatto vero sulla Porta, detto a tutti.
+Fouiller : une carte pour chacun, au choix.	Frugare: una carta per ognuno, a scelta.
 Le Sacre	L'Incoronazione
 Le Bras droit	Il Braccio Destro
 La cloche sonne dans le vide. Rien ne bouge.	La campana suona a vuoto. Niente si muove.
@@ -1927,7 +1927,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	Un pane spezzato
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec non ha aperto nessun occhio su questo piano: il pane non gli rende nulla.
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	Il posseduto non aveva ancora sabotato nessuna casella: il pane non gli rende nulla.
 Tu regagnes {0} PV.	Recuperi {0} PV.
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	Ognuno sceglie per sé, in segreto. Se qualcuno crede in lui, giura al tavolo una distanza, vera una volta su due. Si saprà quanti hanno creduto, mai chi.
+Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. On saura combien ont cru, jamais qui.	Ognuno sceglie per sé, in segreto. Se ha almeno un credente, giura al tavolo la distanza della Porta: è vera una volta su due. Si saprà quanti hanno creduto, mai chi.
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	Il Paradiso ha {0} piani. Ognuno ha la sua Porta sorvegliata. In cima, Melchisedec.
 Étage {0} sur {1} : {2}.	Piano {0} di {1}: {2}.
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	Davanti alla Porta del piano: {0}. La Notte l'ha nutrito: +{1}% di PV.
@@ -1976,12 +1976,8 @@ Chacun des vainqueurs de {0} reçoit « {1} ». {2}	Ognuno dei vincitori di {0} 
 {0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	Il tavolo sconfigge {0}. La sua anima è libera: torna fra voi, col suo mazzo del primo giorno.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	La sua coda vi è rimasta in mano. Ogni vincitore ne tiene un pezzo: «{0}». {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Tutti credono in lui. Vi impone le mani: ognuno recupera {0} PV.
-{0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} hanno ricevuto le sue mani e recuperano {1} PV. {2} hanno guardato dal lucernario. Non dice chi.
-{0} ont reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	Hanno ricevuto le sue mani: {0}, e recuperano {1} PV. Ha guardato dal lucernario: {2}. Non dice chi.
-{0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	Ha ricevuto le sue mani: {0}, e recupera {1} PV. Ha guardato dal lucernario: {2}. Non dice chi.
-{0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	Ha ricevuto le sue mani: {0}, e recupera {1} PV. Hanno guardato dal lucernario: {2}. Non dice chi.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Giura che la Porta è a {0} da qui. Ha ragione una volta su due.
-Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	Dal lucernario, solo tu l'hai visto: la Porta è a {0} da qui. È sicuro.
+La Porte est à {0} d'ici. C'est sûr.	La Porta è a {0} da qui. È sicuro.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	La sfera è intorbidata: il prossimo Capo leggerà sbagliato di {0} passi.
 Il lui reste {0} yeux à ouvrir à cet étage.	Gli restano {0} occhi da aprire su questo piano.
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Gliene restano solo {0}. Solo un nuovo posseduto li ritroverebbe tutti.
@@ -2040,8 +2036,8 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	Perché pagare cos
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	«Siete già Capo. Chiudete la porta uscendo, fate entrare il popolo.»
 « Complet. La couronne est partie. Repassez à l'étage suivant. »	«Al completo. La corona è andata. Ripassate al prossimo piano.»
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	Sotto la tua porta: «Il vostro posto è stato venduto. La vostra buonuscita d'oro: {0} monete.»
-{0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0} ha pagato {1} monete a Napoleone, che gli ha posato il suo bicorno in testa: eccolo Capo a vita.
-Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	Niente più elezioni: leggerà la sfera fino alla fine della partita. {0} incassa {1} monete di buonuscita d'oro.
+{0} a payé {1} pièces à Napoléon pour porter son bicorne et être Chef à vie.	{0} ha pagato {1} monete a Napoleone per portare il suo bicorno ed essere Capo a vita.
+Il n'y aura plus d'élection. {0} touche {1} pièces de parachute doré.	Niente più elezioni. {0} incassa {1} monete di buonuscita d'oro.
 {0} a payé {1} pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	{0} ha pagato {1} monete a Napoleone: diventa Capo del piano, fino alla Porta.
 {0} perd sa couronne, et touche un parachute doré de {1} pièces.	{0} perde la corona, e incassa una buonuscita d'oro di {1} monete.
 « Votre place ? Vendue. Voici votre parachute doré : {0} pièces. »	«Il vostro posto? Venduto. Ecco la vostra buonuscita d'oro: {0} monete.»
@@ -2064,7 +2060,7 @@ Mais…	Ma…
 Il est encore là	È ancora qui
 Melchisedec est entré dans l'un de vous.	Melchisedec è entrato in uno di voi.
 La Taupe	La Talpa
-Fiches brûlées	Schede bruciate
+Pistes brûlées	Piste bruciate
 Elles parlaient de l'ancien possédé.	Parlavano del vecchio posseduto.
 Tout le monde	Tutti
 Ils se retrouvent. Les bouteilles sont vides.	Si ritrovano. Le bottiglie sono vuote.
@@ -2123,7 +2119,7 @@ Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Sei lib
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Liberazione. Il tavolo respira, si cura, e ognuno degli altri riceve una reliquia potente.
 Mais Melchisedec est entré dans une autre âme.	Ma Melchisedec è entrato in un'altra anima.
 Les fiches de la Taupe	Le schede della Talpa
-Les fiches de la Taupe ne valent plus rien : on les brûle.	Le schede della Talpa non valgono più nulla: si bruciano.
+Les pistes de la Taupe ne valent plus rien : on les brûle.	Le piste della Talpa non valgono più nulla: si bruciano.
 LA MAIN	LA MANO
 COMBAT	SCONTRO
 LE TRÔNE	IL TRONO
@@ -3116,6 +3112,7 @@ Avant {0}	Prima di {0}
 # CombatScreen.Christ.cs
 Debout sur son lit, il joue de la flûte de Pan pour des singes. Il propose de vous imposer les mains.	In piedi sul letto, suona il flauto di Pan per delle scimmie. Si offre di imporvi le mani.
 TOI SEUL, PAR LA LUCARNE	TU SOLO, DAL LUCERNARIO
+POUR TOI SEUL	SOLO PER TE
 CONTINUER	CONTINUA
 
 # CombatScreen.Clues.cs
@@ -3155,7 +3152,7 @@ clique : voir le procès-verbal	clicca: vedere il verbale
 La réponse de cette nuit se glissera ici.	La risposta di stanotte si infilerà qui.
 Dos	Dorso
 Le tableau d'enquête	La bacheca delle indagini
-Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Le tue schede, i verbali dei combattimenti e chi sospetta di chi. Clic destro su un giocatore per piantarci il tuo spillo.
+Tes pistes, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Le tue piste, i verbali dei combattimenti e chi sospetta di chi. Clic destro su un giocatore per piantarci il tuo spillo.
 Carte de {0}	Carta di {0}
 Nom de {0}	Nome di {0}
 le {0}	il {0}
@@ -4238,8 +4235,8 @@ Pas encore de combat gagné. Après chaque victoire, la feuille du combat se ran
 Précédent	Precedente
 Suivant	Seguente
 Chacun peut vérifier une piste dite à voix haute contre ces chiffres.	Ognuno può verificare una pista detta ad alta voce con queste cifre.
-Pas encore de fiche dans ton carnet.	Ancora nessuna scheda nel tuo taccuino.
-Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.	Confronta le tue schede con i verbali, poi annota qui chi escludi.
+Pas encore de piste dans ton carnet.	Ancora nessuna pista nel tuo taccuino.
+Compare tes pistes aux procès-verbaux, puis note ici qui tu écartes.	Confronta le tue piste con i verbali, poi annota qui chi escludi.
 Deux	Due
 Trois	Tre
 Quatre	Quattro
@@ -5298,6 +5295,8 @@ Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi :
 Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.	Non era quello che pensavate. Un altare, del pane ancora tiepido. Qualcuno, qui, lo sapeva.
 Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.	Un altare. Voi ci lasciate delle forze, e lui ne prende. Chiedetevi chi ha indicato questa direzione.
 Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.	Vi benedice da molto lontano, molto sicuro di sé. Giura una cifra. Ha ragione una volta su due, come tutti.
+Personne n'a cru en lui. Même lui commence à douter.	Nessuno ha creduto in lui. Persino lui comincia a dubitare.
+Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris.	Avete guardato tutti dietro di lui, dal lucernario. L'ha presa male.
 Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.	Eccolo. Capelli lunghi, sguardo cosmico. Sa dov'è la Porta. Sa anche molte altre cose false.
 Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.	Qualcuno ha appena toccato qualcosa. Non dirò chi. Non dirò cosa.
 Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.	Toh. C'è odore di bruciato. Non sono io, non ho mani.
@@ -5586,7 +5585,7 @@ Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut 
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Una prova: ci si vincono dei buoni per interrogare la Talpa sul posseduto. Leggi la regola.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	La Veglia: la Talpa risponde in segreto, nel tuo taccuino. Una pista può mentire.
 OUVRIR LE TABLEAU	APRI LA BACHECA
-Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	Il tribunale. Apri la tua bacheca d'indagine, lassù: le tue schede e i tuoi sospetti.
+Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes pistes et tes soupçons.	Il tribunale. Apri la tua bacheca d'indagine, lassù: le tue piste e i tuoi sospetti.
 Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	Il voto. Clicca la carta di chi credi posseduto, o la scheda bianca.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	Il Consiglio: si fa il bilancio, si elegge un Capo e si danno delle Briscole. Vota cliccando.
 Bulle de Salem	Fumetto di Salem
@@ -6045,10 +6044,10 @@ Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le v
 Personne	Nessuno
 AMÉLIORER UNE CARTE	MIGLIORA UNA CARTA
 {0} carte améliorée	{0} carta migliorata
-{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} giocatori hanno ricevuto le sue mani e recuperano {1} PV. {2} giocatori hanno guardato dal lucernario. Non dice chi.
-{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0} giocatori hanno ricevuto le sue mani e recuperano {1} PV. 1 giocatore ha guardato dal lucernario. Non dice chi.
-1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1 giocatore ha ricevuto le sue mani e recupera {0} PV. {1} giocatori hanno guardato dal lucernario. Non dice chi.
-1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 giocatore ha ricevuto le sue mani e recupera {0} PV. 1 giocatore ha guardato dal lucernario. Non dice chi.
+{0} joueurs ont reçu ses mains et regagnent {1} PV.	{0} giocatori hanno ricevuto le sue mani e recuperano {1} PV.
+1 joueur a reçu ses mains et regagne {0} PV.	1 giocatore ha ricevuto le sue mani e recupera {0} PV.
+{0} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} giocatori hanno guardato dal lucernario. Non dice chi.
+1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 giocatore ha guardato dal lucernario. Non dice chi.
 Clique deux cartes pour le Flair (il te reste {0} bons).	Clicca su due carte per il Fiuto (ti restano {0} buoni).
 Clique deux cartes pour le Flair (il te reste {0} bon).	Clicca su due carte per il Fiuto (ti resta {0} buono).
 Tu as annoncé	Hai annunciato
@@ -6483,8 +6482,9 @@ L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce
 {0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}: la casella {1} è sabotata. Nessuno sa quale, né da chi.
 Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	Sulla mappa, una volta per piano: la Porta va lontano dal suo posto, su una casella mai vista.
 La table le voit, sans savoir qui.	Il tavolo lo vede, senza sapere chi.
-En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	In un batter d'occhio, la Porta del piano è andata lontano dal suo posto: l'ha voluto il posseduto. Chi è? Nessuno lo sa.
-Elle ne bougera plus.	Non si muoverà più.
+Le possédé l'a envoyée loin de sa place. Personne ne sait qui il est.	Il posseduto l'ha mandata lontano dal suo posto. Nessuno sa chi sia.
+Le possédé ne pourra plus le faire.	Il posseduto non potrà più farlo.
+Le possédé ne pourra plus le faire avant l'étage suivant.	Il posseduto non potrà rifarlo prima del prossimo piano.
 Il ne pourra plus le faire avant l'étage suivant.	Non potrà più farlo prima del prossimo piano.
 Il ne pourra plus le faire.	Non potrà più farlo.
 Détourner la table	Deviare il tavolo

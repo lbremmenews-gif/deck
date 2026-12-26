@@ -62,7 +62,7 @@ namespace Deck.Rules.Flow
                 trophy == null ? null : RelicTile(trophy, "Pour chaque vainqueur"),
                 EyesOn && burst >= 0 ? PictureTile("oeil_perdu", "Melchisedec", "Un œil en moins", "Il n'aura pas " + ArcanaRun.EyeNames[burst] + " au combat final.") : null,
                 PictureTile("oeil_pret", "Mais…", "Il est encore là", "Melchisedec est entré dans l'un de vous."),
-                burnt ? PictureTile("fiche_mention", "La Taupe", "Fiches brûlées", "Elles parlaient de l'ancien possédé.") : null);
+                burnt ? PictureTile("fiche_mention", "La Taupe", "Pistes brûlées", "Elles parlaient de l'ancien possédé.") : null);
         }
 
         private static readonly string[] BackroomSprites = { "porte_neon", "porte_entrouverte", "porte_sortie" };

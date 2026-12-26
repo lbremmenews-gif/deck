@@ -1634,18 +1634,18 @@ La Porte de l'étage est à {0} d'ici. C'est sûr, et c'est inscrit sur la carte
 Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscrit sur ta carte, pour toi seul.	你看见了代码：本层的门距此{0}。这是确切的，已记在你的地图上，只有你知道。
 
 # ArcanaGame.Devil.cs
-Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	今晚在Carole Hotel，有人推开了145号房门，签下了魔鬼的契约。
-Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	他付钱请Melchisedec上身。原来的附身者得到解脱。
-Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	没人知道谁签了字，也没人知道谁得到解脱。鼹鼠的旧档案已毫无价值：全部烧掉。
-La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	本层的门换了位置：之前的报数全部作废。
+Quelqu'un a signé le contrat du Diable : l'ancien possédé est délivré, un autre prend sa place.	有人签下了魔鬼的契约：原来的附身者解脱了，另一个人取代了他。
+Personne ne sait qui a signé, ni qui a été délivré.	没人知道谁签了字，也没人知道谁解脱了。
+Les vieilles pistes de la Taupe ne valent plus rien : on les brûle.	鼹鼠的旧线索已毫无价值：全部烧掉。
+La Porte de l'étage a changé de place.	本层的门换了位置。
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	“今晚不行。我的笔还在冒烟。下次路过再来吧。”
 Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	你签了字。Melchisedec进入你的身体。离开酒店时，全桌会知道有人签了字，但不知道是谁。
 Le pacte	契约
-C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	签字的是你。Melchisedec在你体内：你能看到整张地图，以及门的新位置。
+C'est toi qui as signé. Tu vois maintenant toute la carte, et où est la Porte.	签字的是你。现在你能看到整张地图，以及门在哪里。
 C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	签字的是你。Melchisedec在你体内：侍奉他，别露出马脚。
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	“成交。概不退货，概不退款。”
 Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	嘘……魔鬼卖掉了你的位置：Melchisedec已离开你的身体。你保留牌组、遗物和药瓶。你的分成是{0}枚金币。
-C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	他卖掉的正是你的位置。你解脱了，分成已塞在你门下：{0}枚金币。
+C'est ta place qu'il a vendue. Te voilà libre, avec {0} pièces pour ta part.	他卖掉的正是你的位置。你自由了，分到{0}枚金币。
 {0} : 1 place achetée au Diable, celle de {1}.	{0}：从魔鬼那里买了1个位置，原属{1}。
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}：魔鬼共卖出{1}个位置，最后一个归他。
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	“你的位置，我卖掉了。这是你的分成：{0}枚金币。你自由了。嗯，和他们一样自由。”
@@ -1654,8 +1654,8 @@ C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta p
 « Pssst… Je vends une place : celle du possédé. {0} pièces. Signe, et Melchisedec t'habitera. Personne ne le saura. »	“嘘……我卖一个位置：附身者的位置。{0}枚金币。签字吧，Melchisedec就会住进你体内。没人会知道。”
 
 # ArcanaGame.Envelope.cs
-Au Carole Hotel, des enveloppes ont glissé sous les portes. Les pièces sont arrivées aussitôt.	在Carole Hotel，有信封从门缝下塞了进来。金币立刻到账。
-Personne ne sait qui les a glissées. Un cadeau, un pot-de-vin, ou un piège : à vous de voir.	没人知道是谁塞的。礼物、贿赂还是陷阱：你们自己判断。
+Au Carole Hotel, des enveloppes ont glissé sous les portes.	在Carole Hotel，有信封从门缝下塞了进来。
+Personne ne sait de qui. Cadeau ou piège : à vous de voir.	没人知道是谁给的。礼物还是陷阱：你们自己判断。
 Les enveloppes	信封
 Ton enveloppe glisse sous la porte {0}, chez {1} : {2} pièces, déjà dans sa bourse. Personne ne saura de qui.	你的信封滑进{0}号房门，{1}的房间：{2}枚金币已到账。没人会知道是谁给的。
 Une enveloppe vient de glisser sous ta porte : +{0} pièces dans ta bourse, sans nom.	一个信封刚从你门缝下滑进来：你的钱袋+{0}枚金币，没有署名。
@@ -1811,7 +1811,7 @@ Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de com
 Champion du festival : {0}, {1} points. Il a pris les {2} pièces.	庆典冠军：{0}，{1}分。他拿走了{2}枚金币。
 
 # ArcanaGame.Inquiry.cs
-Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	鼹鼠的档案说的就是他。它们已毫无价值：全部烧掉。
+Les pistes de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	鼹鼠的线索说的就是他。它们已毫无价值：全部烧掉。
 Les vraies pistes laissent toujours deux suspects : le possédé et un innocent.	真线索总会留下两名嫌疑人：附身者和一名无辜者。
 porté le plus de dégâts	造成伤害最多
 donné le plus d'armure et de soins	给出护甲和治疗最多
@@ -1862,8 +1862,8 @@ Un ange majeur attendait sur cette case : le possédé l'y avait lâché.	一位
 Un ange majeur	一位大天使
 Le possédé avait lâché ici un ange majeur.	附身者在这里放出了一位大天使。
 Une longue-vue au bord du nuage, une malle à ses pieds. Un seul choix.	云边一架望远镜，脚下一只箱子。只能选一个。
-Regarder : un fait vrai sur la Porte, dit à tous	观察：关于门的一条真相，告诉所有人
-Fouiller : une carte pour chacun, au choix	翻找：每人自选一张牌
+Regarder : un fait vrai sur la Porte, dit à tous.	观察：关于门的一条真相，告诉所有人。
+Fouiller : une carte pour chacun, au choix.	翻找：每人自选一张牌。
 Le Sacre	加冕
 Le Bras droit	左膀右臂
 La cloche sonne dans le vide. Rien ne bouge.	钟声在虚空中响起。什么都没动。
@@ -1923,7 +1923,7 @@ Un pain rompu, encore tiède. L'un de vous a déjà mangé ici.	一块掰开的�
 Melchisedec n'a ouvert aucun œil à cet étage : le pain ne lui rend rien.	Melchisedec本层还没睁开过眼睛：面包不会还给他什么。
 Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien.	附身者还没破坏过任何格子：面包不会还给他什么。
 Tu regagnes {0} PV.	你恢复{0}点生命。
-Chacun choisit pour soi, en secret. Celui qui croit jure une distance à la table, vraie une fois sur deux. On saura combien ont cru, jamais qui.	每人各自秘密选择。若有人相信，他会向全桌发誓一个距离，一半的几率为真。只公布有几人相信，不公布是谁。
+Chacun choisit pour soi, en secret. S'il a au moins un croyant, il jure à la table la distance de la Porte : elle est vraie une fois sur deux. On saura combien ont cru, jamais qui.	每人各自秘密选择。只要有一人相信，他就向全桌发誓说出门的距离：一半的几率为真。只公布有几人相信，不公布是谁。
 Le Paradis a {0} étages. Chacun a sa Porte gardée. Tout en haut, Melchisedec.	天堂有{0}层，每层都有一扇有人把守的门。最顶上是Melchisedec。
 Étage {0} sur {1} : {2}.	第{0}层，共{1}层：{2}。
 Devant la Porte de l'étage : {0}. La Nuit l'a nourri : +{1} % de PV.	本层的门前：{0}。黑夜喂养了他：生命+{1}%。
@@ -1971,12 +1971,8 @@ Chacun des vainqueurs de {0} reçoit « {1} ». {2}	击败{0}的每个人获得�
 {0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0}被击败了。他得到解脱：带着第一天的牌组回到你们中间。
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	他的尾巴留在了你们手里。每位胜者留下一截：“{0}”。{1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	所有人都相信他。他为你们按手祝福：每人恢复{0}点生命。
-{0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0}人接受了他的按手，恢复{1}点生命。{2}人从天窗往外看。他不说是谁。
-{0} ont reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0}人接受了他的按手，恢复{1}点生命。{2}人从天窗往外看。他不说是谁。
-{0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0}人接受了他的按手，恢复{1}点生命。{2}人从天窗往外看。他不说是谁。
-{0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0}人接受了他的按手，恢复{1}点生命。{2}人从天窗往外看。他不说是谁。
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	他发誓门距此{0}。他一半的时候是对的。
-Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	从天窗里，只有你看到了：门距此{0}。这是确切的。
+La Porte est à {0} d'ici. C'est sûr.	门距此{0}。这是确切的。
 La boule est troublée : le prochain Chef lira faux de {0} pas.	水晶球被搅浑了：下一位首领会读错{0}步。
 Il lui reste {0} yeux à ouvrir à cet étage.	他本层还剩{0}只眼睛可以睁开。
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	他只剩{0}个了。只有新的附身者才能全部找回。
@@ -2035,8 +2031,8 @@ Pourquoi payer si cher pour lire une boule ? À vous de voir.	为什么要花大
 « Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »	“您已经是首领了。出去时把门带上，您把平民放进来了。”
 « Complet. La couronne est partie. Repassez à l'étage suivant. »	“客满。王冠已经卖掉了。下一层再来吧。”
 Sous ta porte : « Votre place a été vendue. Votre parachute doré : {0} pièces. »	你的门缝下：“您的职位已售出。您的离职补偿金：{0}枚金币。”
-{0} a payé {1} pièces à Napoléon, qui lui a posé son bicorne sur la tête : le voilà Chef à vie.	{0}付给拿破仑{1}枚金币，戴上了他的双角帽：成为终身首领。
-Il n'y aura plus d'élection : il lira la boule jusqu'à la fin de la partie. {0} touche {1} pièces de parachute doré.	不再有选举：他将解读水晶球直到本局结束。{0}获得{1}枚金币的离职补偿金。
+{0} a payé {1} pièces à Napoléon pour porter son bicorne et être Chef à vie.	{0}付给拿破仑{1}枚金币，戴上他的双角帽，成为终身首领。
+Il n'y aura plus d'élection. {0} touche {1} pièces de parachute doré.	不再有选举。{0}获得{1}枚金币的离职补偿金。
 {0} a payé {1} pièces à Napoléon : il devient Chef de l'étage, jusqu'à la Porte.	{0}付给拿破仑{1}枚金币：成为本层首领，任期到门为止。
 {0} perd sa couronne, et touche un parachute doré de {1} pièces.	{0}失去王冠，获得{1}枚金币的离职补偿金。
 « Votre place ? Vendue. Voici votre parachute doré : {0} pièces. »	“您的职位？卖掉了。这是您的离职补偿金：{0}枚金币。”
@@ -2059,7 +2055,7 @@ Mais…	但是……
 Il est encore là	他还在
 Melchisedec est entré dans l'un de vous.	Melchisedec进入了你们中的一人。
 La Taupe	鼹鼠
-Fiches brûlées	档案已烧毁
+Pistes brûlées	线索已烧毁
 Elles parlaient de l'ancien possédé.	它们说的是上一任附身者。
 Tout le monde	所有人
 Ils se retrouvent. Les bouteilles sont vides.	他们相遇了。瓶子是空的。
@@ -2116,7 +2112,7 @@ Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	你解�
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	解脱。全桌松了口气，得到治疗，其他人各获得一件强力遗物。
 Mais Melchisedec est entré dans une autre âme.	但Melchisedec进入了另一个灵魂。
 Les fiches de la Taupe	鼹鼠的档案
-Les fiches de la Taupe ne valent plus rien : on les brûle.	鼹鼠的档案已毫无价值：全部烧掉。
+Les pistes de la Taupe ne valent plus rien : on les brûle.	鼹鼠的线索已毫无价值：全部烧掉。
 LA MAIN	神之手
 COMBAT	战斗
 LE TRÔNE	宝座
@@ -3109,6 +3105,7 @@ Avant {0}	{0}之前
 # CombatScreen.Christ.cs
 Debout sur son lit, il joue de la flûte de Pan pour des singes. Il propose de vous imposer les mains.	他站在床上，为几只猴子吹排箫。他提议为你们按手祝福。
 TOI SEUL, PAR LA LUCARNE	只有你，透过天窗
+POUR TOI SEUL	只给你看
 CONTINUER	继续
 
 # CombatScreen.Clues.cs
@@ -3148,7 +3145,7 @@ clique : voir le procès-verbal	点击：查看笔录
 La réponse de cette nuit se glissera ici.	今晚的答案会出现在这里。
 Dos	牌背
 Le tableau d'enquête	调查板
-Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	你的档案、战斗笔录，以及谁怀疑谁。右键点击一名玩家，插上你的图钉。
+Tes pistes, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	你的线索、战斗笔录，以及谁怀疑谁。右键点击一名玩家，插上你的图钉。
 Carte de {0}	{0}的卡
 Nom de {0}	{0}的名字
 le {0}	{0}
@@ -4231,8 +4228,8 @@ Pas encore de combat gagné. Après chaque victoire, la feuille du combat se ran
 Précédent	上一页
 Suivant	下一页
 Chacun peut vérifier une piste dite à voix haute contre ces chiffres.	每个人都可以用这些数字核对别人说出的线索。
-Pas encore de fiche dans ton carnet.	你的笔记里还没有档案。
-Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.	对照笔录阅读你的档案，然后在这里记下你排除了谁。
+Pas encore de piste dans ton carnet.	你的笔记里还没有线索。
+Compare tes pistes aux procès-verbaux, puis note ici qui tu écartes.	对照笔录查看你的线索，然后在这里记下你排除了谁。
 Deux	两人
 Trois	三人
 Quatre	四人
@@ -5290,6 +5287,8 @@ Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi :
 Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.	这不是你们以为的那样。一座祭坛，还温热的面包。这里有人早就知道。
 Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.	一座祭坛。你们在这里失去力量，而他得到力量。问问自己，是谁指的这个方向。
 Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.	他从很远的地方祝福你们，非常自信。他发誓说出一个数字。他有一半的时候是对的，跟所有人一样。
+Personne n'a cru en lui. Même lui commence à douter.	没人相信他。连他自己也开始怀疑了。
+Vous avez tous regardé derrière lui, par la lucarne. Il l'a mal pris.	你们都越过他，朝天窗外看。他很不高兴。
 Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.	他来了。长头发，宇宙般的眼神。他知道门在哪。他还知道许多其他错误的事。
 Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.	刚刚有人碰了什么东西。我不说是谁。我不说是什么。
 Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.	咦。有股焦味。不是我，我没有手。
@@ -5578,7 +5577,7 @@ Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut 
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	一场考验：可以赢得券，用来向鼹鼠打听附身者。读一下规则。
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	夜谈：鼹鼠会秘密地在你的笔记里回答。线索可能是假的。
 OUVRIR LE TABLEAU	打开调查板
-Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	审判。打开上方的调查板：你的档案和你的怀疑。
+Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes pistes et tes soupçons.	审判。打开上方的调查板：你的线索和你的怀疑。
 Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	投票。点击你认为被附身的人的牌，或空白选票。
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	议会：总结战况，选出首领，分发王牌。点击投票。
 Bulle de Salem	塞勒姆的气泡
@@ -6037,10 +6036,10 @@ Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le v
 Personne	没有人
 AMÉLIORER UNE CARTE	升级一张牌
 {0} carte améliorée	升级{0}张牌
-{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0}名玩家接受了他的按手，恢复{1}点生命。{2}名玩家从天窗往外看了。他不说是谁。
-{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0}名玩家接受了他的按手，恢复{1}点生命。1名玩家从天窗往外看了。他不说是谁。
-1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1名玩家接受了他的按手，恢复{0}点生命。{1}名玩家从天窗往外看了。他不说是谁。
-1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1名玩家接受了他的按手，恢复{0}点生命。1名玩家从天窗往外看了。他不说是谁。
+{0} joueurs ont reçu ses mains et regagnent {1} PV.	{0}名玩家接受了他的按手，恢复{1}点生命。
+1 joueur a reçu ses mains et regagne {0} PV.	1名玩家接受了他的按手，恢复{0}点生命。
+{0} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0}名玩家从天窗往外看了。他不说是谁。
+1 joueur a regardé par la lucarne. Il ne dit pas qui.	1名玩家从天窗往外看了。他不说是谁。
 Clique deux cartes pour le Flair (il te reste {0} bons).	点击两张卡使用嗅觉（还剩{0}张券）。
 Clique deux cartes pour le Flair (il te reste {0} bon).	点击两张卡使用嗅觉（还剩{0}张券）。
 Tu as annoncé	你报出了
@@ -6477,8 +6476,9 @@ L'Œil qui piège sur la case {0} : c'est par là que la table voudra passer. Ce
 {0} : la case {1} est sabotée. Personne ne sait laquelle, ni par qui.	{0}：{1}的格子被破坏了。没人知道是哪格，也不知道是谁干的。
 Sur la carte, une fois par étage : la Porte part loin de sa place, sur une case jamais vue.	在地图上，每层一次：门离开原位，移到远处一个没人见过的格子。
 La table le voit, sans savoir qui.	全桌都看得到，但不知道是谁。
-En un clin d'œil, la Porte de l'étage est partie loin de sa place : le possédé l'a voulu. Qui est-ce ? Personne ne le sait.	一眨眼，本层的门就离开原位去了远处：这是附身者的意思。他是谁？没人知道。
-Elle ne bougera plus.	它不会再动了。
+Le possédé l'a envoyée loin de sa place. Personne ne sait qui il est.	附身者把它送到了远离原位的地方。没人知道他是谁。
+Le possédé ne pourra plus le faire.	附身者不能再这么做了。
+Le possédé ne pourra plus le faire avant l'étage suivant.	到下一层之前，附身者不能再这么做了。
 Il ne pourra plus le faire avant l'étage suivant.	到下一层之前，他不能再这么做了。
 Il ne pourra plus le faire.	他不能再这么做了。
 Détourner la table	让全桌改道

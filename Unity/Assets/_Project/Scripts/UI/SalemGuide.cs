@@ -213,7 +213,7 @@ namespace Deck.UI
             new Tip { key = "veillee", x = 1180f, y = 70f, w = 720f, text = "La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir." },
             // le tribunal, avant tout le reste (demande de Loïc du 13 déc.) : Salem montre le tableau d'enquête (un trait d'encre vers son icône,
             // dans la barre du haut) et le bouton de la bulle l'ouvre. Même place que la bulle du vote, au-dessus des cartes.
-            new Tip { key = "tribunal_tableau", x = 540f, y = 70f, w = 860f, okLabel = "OUVRIR LE TABLEAU", text = "Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons." },
+            new Tip { key = "tribunal_tableau", x = 540f, y = 70f, w = 860f, okLabel = "OUVRIR LE TABLEAU", text = "Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes pistes et tes soupçons." },
             // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;
             // les cartes des héros (y 400 à 720), la fiche blanche et les fiches du bas (y 805) restent libres. Deux lignes : la bulle est large (x 540 à 1400, la pendule à x 1497).
             new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche." },
