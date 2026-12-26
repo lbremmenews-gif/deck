@@ -712,6 +712,8 @@ namespace Deck.UI
                 if (c.rt == null) continue;
                 int frame = Mathf.FloorToInt((r - c.bumpAt) * 12f);
                 float sc = frame == 0 ? 1.5f : frame == 1 ? 1.2f : frame == 2 ? 1.06f : 1f;
+                // les alliés sont à 200 px l'un de l'autre : un grand billet (« 37 dégâts ») sautait par-dessus celui du voisin
+                if (c.paper != null && c.area.width > 0f) sc = Mathf.Min(sc, Mathf.Max(1.06f, 196f / c.area.width));
                 c.rt.localScale = new Vector3(sc, sc, 1f);
                 c.away = Mathf.MoveTowards(c.away, Reading(c) ? 1f : 0f, Application.isPlaying ? Time.unscaledDeltaTime * 8f : 1f);
                 c.cg.alpha = ChainsHidden ? 0f : (1f - Mathf.Clamp01((r - c.touchedAt - 5f) / 0.5f)) * (1f - c.away);

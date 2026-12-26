@@ -95,6 +95,8 @@ namespace Deck.Rules.Tests
                 Assert.Equal(FlowPhase.Over, g.Phase);
                 Assert.NotEqual(RunOutcome.None, g.Run.Outcome);
                 Assert.True(g.Grid.Steps >= 1);
+                // « Étages franchis », sur la page de fin : les Portes passées (elle disait toujours 0 avant le 26 décembre)
+                Assert.Equal(g.Run.Outcome == RunOutcome.Table ? g.Grid.K.Floors : g.Grid.Floor, g.ViewFor(0).over.chaptersCleared);
                 if (g.Run.Outcome == RunOutcome.Table) { table++; Assert.True(sawFinal); }
                 if (sawFinal) final++;
             }

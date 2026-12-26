@@ -438,6 +438,7 @@ namespace Deck.UI
                     string state = IsHand(foe.foeId) ? HandState(foe.ruleState) : foe.ruleState;
                     // un état long passe sur sa propre ligne, au lieu de se couper à côté du nom
                     bool longState = !string.IsNullOrEmpty(state) && state.Length > 20;
+                    string title = line;
                     if (!string.IsNullOrEmpty(state)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#8c2414>" + state + "</color>"; // un rouge sombre : en petit, il pâlissait sur le papier (revue 47)
                     // la Main dit déjà qui elle montre : pas de « lié à » en plus
                     if (foe.bound >= 0 && foe.foeId != "main_dieu")
@@ -455,7 +456,6 @@ namespace Deck.UI
                     rl.textWrappingMode = TextWrappingModes.Normal;
                     InkHalo.Add(rl, 2f, UiKit.Cream);
                     bool alone = inLine == 1;
-                    int ruleLines = 1 + line.Count(ch => ch == '\n');
                     // Le texte reste dans la colonne de son ange (largeur de la carte + 16) : plus large, il passait sur la phrase du
                     // voisin (deux Reflets côte à côte, capture des bêta-testeurs du 9 décembre). Il passe à la ligne, et la hauteur suit.
                     // Revue PC 24 (Main de Dieu et ses anges, cartes serrées) : « DOIGTS·FAIM·NOTE TENUE » se touchaient ; seul, il garde
@@ -473,6 +473,13 @@ namespace Deck.UI
                             if (fits) break;
                         }
                     }
+                    // l'état ne tient pas à côté du nom : il prend sa propre ligne lui aussi (« THE FAVORITE Its / favorite: The Rat », 26 décembre)
+                    if (title.Length > 0 && !longState && !string.IsNullOrEmpty(state) && rl.Measure(line.Split('\n')[0]).x > boxW && rl.Measure(title).x <= boxW)
+                    {
+                        line = title + "\n" + line.Substring(title.Length + 2);
+                        rl.text = line;
+                    }
+                    int ruleLines = 1 + line.Count(ch => ch == '\n');
                     ruleH = Mathf.Max(ruleLines * rl.fontSize * 1.24f + 3f, rl.Measure(line, boxW, 0f).y + 3f);
                     float ruleBox = Mathf.Max(44f, ruleH);
                     // le haut du texte sous la barre (28 de haut, du bord h/2 + 16 au bord h/2 + 44)

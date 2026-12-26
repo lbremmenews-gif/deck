@@ -173,14 +173,15 @@ namespace Deck.UI
                 TipOnText(cell, s.name + (num && s.id != "mauvais_oeil" && s.id != "ombre" ? " " + s.amount : ""), s.text);
                 if (grown != null && grown.Contains(s.id))
                 {
-                    // la pastille qui arrive ou grossit saute (l'effet tient tant que la pastille existe : elle est refaite à chaque affichage)
+                    // la pastille qui arrive ou grossit saute (l'effet tient tant que la pastille existe : elle est refaite à chaque affichage). Elle part
+                    // de sa vraie taille : tant que l'horloge du combat attend (la gueule d'un sabotage), deux neuves restaient gonflées l'une sur l'autre
                     RectTransform crt = cell;
                     var fx = new Fx { rt = crt, t0 = Now, life = 1e6f };
                     fx.tick = (ff, k) =>
                     {
                         if (crt == null) return;
                         float u = Mathf.Clamp01(k / 0.3f);
-                        float sc2 = 1f + 0.5f * (1f - u) * (1f - u);
+                        float sc2 = 1f + 0.42f * Mathf.Sin(Mathf.PI * Mathf.Sqrt(u));
                         crt.localScale = new Vector3(sc2, sc2, 1f);
                     };
                     _fxList.Add(fx);
@@ -335,9 +336,10 @@ namespace Deck.UI
             {
                 if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
                 float t = uw.center.y + uw.h * 0.5f + 48f;
-                if (h.hasFamiliar && h.familiar != null && !string.IsNullOrEmpty(h.familiar.id))
+                if ((h.hasFamiliar && h.familiar != null && !string.IsNullOrEmpty(h.familiar.id)) || FamLabelsShown(h.id))
                 {
-                    // les étiquettes du familier (sa barre de vie et sa morsure) descendent jusque-là : voir FamiliarLabels et TickFamiliar
+                    // les étiquettes du familier (sa barre de vie et sa morsure) descendent jusque-là : voir FamiliarLabels et TickFamiliar. Mort dans
+                    // les règles, il se lit encore jusqu'au coup qui le tue : les pastilles s'écrivaient dessus (partie du 26 décembre sur le PC)
                     t = uw.center.y + uw.h * 0.5f + FamiliarSize(uw) * 0.117f + 72f;
                 }
                 rowY = Mathf.Max(rowY, t);

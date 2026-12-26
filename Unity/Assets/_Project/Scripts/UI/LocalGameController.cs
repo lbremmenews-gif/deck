@@ -216,7 +216,7 @@ namespace Deck.UI
             _ui.ReaderFrequencyChanged += f => { if (_authority?.Lecteur != null) _authority.Lecteur.Frequency = f; };
             Deck.Authority.GameJournal resume = GameLaunch.Resume;
             GameLaunch.Resume = null;
-            if (resume == null || !ResumeGame(resume)) NewGame(seed != 0 ? seed : SeedFromArgs() ?? System.Environment.TickCount);
+            if (resume == null || !ResumeGame(resume)) NewGame(SeedFromArgs() ?? (seed != 0 ? seed : System.Environment.TickCount)); // « -deck-seed » passe avant la graine de la scène
         }
 
         // ------------------------------------------------------------------ sauvegarde de la partie (GameSave, GameJournal)

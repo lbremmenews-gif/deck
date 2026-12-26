@@ -32,6 +32,8 @@ namespace Deck.UI
         public int DebugOmens;
         public string DebugOmenText = "", DebugOmenRest = "";
         public bool DebugOmenOpen => _omenLayer != null;
+        /// <summary>… et si on la voit (elle peut attendre, cachée, qu'une page soit lue).</summary>
+        public bool DebugOmenShown => _omenLayer != null && _omenLayer.GetComponent<CanvasGroup>().alpha > 0.05f;
 
         /// <summary>Appelé à chaque vue : si un sabotage vient d'être activé, le bandeau passe.</summary>
         private void DrawOmen(IReadOnlyList<EventLine> newLines)
@@ -143,8 +145,11 @@ namespace Deck.UI
             {
                 if (layer == null) return false;
                 float real = Time.realtimeSinceStartup;
-                // une page pleine (l'entracte de l'ange aux yeux, un film) passe devant : la gueule attend et se rouvre après, sauf si sa phrase a déjà été lue
-                if (InputBlocked)
+                // une page pleine (l'entracte de l'ange aux yeux, un film), la scène du pas ou la pancarte d'un étage passe devant : la gueule attend et se
+                // rouvre après, sauf si sa phrase a déjà été lue. (La case d'un sabotage se découvre en même temps qu'elle : elle s'ouvrait derrière la
+                // carte. Jamais quand c'est elle que le combat attend : la scène du pas avance à l'horloge du combat.) Une page à lire aussi, même au
+                // combat, car elle ne tient qu'à un clic : la gueule couvrait le verdict du tribunal (essai du 26 décembre sur le PC)
+                if (InputBlocked || PageToRead || (_stepLayer != null && !OmenHoldsFight))
                 {
                     last = real; cg.alpha = 0f;
                     t = t >= OmenRead ? OmenLife + OmenFade : 0f;

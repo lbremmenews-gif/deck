@@ -145,7 +145,15 @@ namespace Deck.UI
             _dying.Clear();
             foreach (Fx f in _fxList) if (f.life < 1000f) f.life = 0.01f; // (les familiers et les états animés restent) chaque effet finit à sa prochaine image, comme d'habitude (matières rendues)
         }
-        private int _fightStep = -1;
+        private string _fightKey = "";
+        /// <summary>Le combat à l'écran : sa case, son nom, et si c'est un duel. La Révélation prend la place d'un combat sans qu'on quitte la table : c'en est un autre.</summary>
+        private static string FightKey(PlayerView v)
+        {
+            Deck.Rules.Flow.FlowView f = v.hasFlow ? v.flow : null;
+            if (f == null) return "";
+            return (f.grid != null && f.grid.on ? f.grid.totalSteps : -1) + "/" + (f.combat != null ? f.combat.encounterId + (f.combat.duel ? "/duel" : "") + (f.combat.final ? "/final" : "") : "");
+        }
+
         /// <summary>Pour le test : ce qui restait du combat d'avant quand un nouveau a commencé (cartes qui finissaient de tomber, coups en file).</summary>
         public int DebugSweptCards, DebugSweptHits;
 
@@ -165,12 +173,14 @@ namespace Deck.UI
             for (int i = _fxList.Count - 1; i >= 0; i--)
             {
                 Fx f = _fxList[i];
-                if (f.life >= 1000f) continue; // les familiers : ils suivent la carte de leur héros
                 if (f.rt != null) DestroyNow(f.rt.gameObject);
                 if (f.rt2 != null) DestroyNow(f.rt2.gameObject);
                 DestroyAsset(f.mat); DestroyAsset(f.mat2);
                 _fxList.RemoveAt(i);
             }
+            // les familiers aussi : celui du combat d'avant restait sous le nouveau (deux bêtes, deux étiquettes), et celui du Serpent révélé sur la carte
+            // du Hibou (partie entière du 26 décembre sur le PC). UpdateFamiliars refait ceux qui sont là
+            UiKit.Clear(_pets); _familiars.Clear(); _famArrive.Clear();
             _relayoutAt = _finaleUntil = _dimFrom = _dimTo = -10f; _myCardNext = 0f;
             _animEnd = _lastHitAt = _strikesUntil = _foeFree = Now;
             Juice.DropLater(); Juice.ClearStamps(); Juice.ClearChains();
@@ -190,12 +200,39 @@ namespace Deck.UI
                     foreach (UnitW b in _unitsById.Values)
                         if (a.monster && b.monster && a.root != null && b.root != null && Mathf.Abs(a.center.x - b.center.x) < Mathf.Min(a.w, b.w) * 0.4f) mess = "un ange qui tombe sous un autre (n° " + a.id + " et n° " + b.id + ")";
                 if (_stepLayer != null) mess = "la carte du pas par-dessus le combat";
+                else if (PetsPiled()) mess = "deux familiers l'un sur l'autre";
+                else if (PetsOnStates()) mess = "les mots d'un familier sur les états de son héros";
                 else if (Juice.DebugBandItems > 1) mess = "deux mots à la fois dans la bande du haut (« " + Juice.DebugStamp + " »)";
             }
             else mess = _eyeStripRt != null ? "le bandeau d'un œil hors du combat" : Juice.DebugRibbonShown ? "le bilan du tour hors du combat" : Juice.DebugStampShown ? "un tampon hors du combat (« " + Juice.DebugStamp + " »)" : "";
+            if (mess == "" && FloorSignOpen && PageToRead) mess = "la pancarte de l'étage par-dessus une page à lire";
+            if (mess == "" && DebugOmenShown && PageToRead) mess = "la gueule d'un sabotage par-dessus une page à lire";
             if (mess == "") { _messSince = -1f; return ""; }
             if (_messSince < 0f) _messSince = Now;
             return Now - _messSince > 0.5f ? mess : "";
+        }
+
+        /// <summary>Deux familiers visibles au même endroit : celui d'un combat fini, resté sous le nouveau.</summary>
+        private bool PetsPiled()
+        {
+            for (int i = 1; i < _pets.childCount; i++)
+                for (int j = 0; j < i; j++)
+                {
+                    var a = (RectTransform)_pets.GetChild(i); var b = (RectTransform)_pets.GetChild(j);
+                    if (!a.gameObject.activeSelf || !b.gameObject.activeSelf || Vector2.Distance(a.anchoredPosition, b.anchoredPosition) > a.sizeDelta.x * 0.4f) continue;
+                    if (a.GetComponent<CanvasGroup>().alpha > 0.5f && b.GetComponent<CanvasGroup>().alpha > 0.5f) return true;
+                }
+            return false;
+        }
+
+        /// <summary>Les mots d'un familier (« Morsure 3 · Brûlure 1 ») écrits sur les pastilles de son héros.</summary>
+        private bool PetsOnStates()
+        {
+            foreach (FamW fw in _familiars.Values)
+                if (fw != null && fw.root != null && fw.labels != null && fw.labels.gameObject.activeSelf && fw.group.alpha > 0.5f
+                    && _unitsById.TryGetValue(fw.heroId, out UnitW uw) && uw.root != null && uw.status != null && uw.status.childCount > 0
+                    && -uw.root.anchoredPosition.y - uw.status.anchoredPosition.y < FamLabelsBottom(fw.heroId) - 2f) return true;
+            return false;
         }
 
         /// <summary>Pour le test : anges tombés en plein combat (pas au dernier coup).</summary>

@@ -321,8 +321,9 @@ namespace Deck.Rules.Tests
         public void Les_notices_du_zip_nomment_les_boutons_du_jeu()
         {
             string[] Buttons(string lang) => Regex.Matches(File.ReadAllText(Path.Combine(Root, "Docs/notices/" + lang + ".txt")), @"\[\[(.+?)\]\]").Select(m => m.Groups[1].Value).ToArray();
-            string[] french = Buttons(Loc.French), named = french.Where(b => b != "version").Distinct().ToArray();
+            string[] french = Buttons(Loc.French), named = french.Where(b => b != "version" && b != "bêta").Distinct().ToArray();
             Assert.Contains("version", french);
+            Assert.Contains("bêta", french);
             string code = string.Join("\n", Directory.GetFiles(Path.Combine(Root, "Unity/Assets/_Project/Scripts"), "*.cs", SearchOption.AllDirectories).Where(f => !f.EndsWith("Test.cs")).Select(File.ReadAllText));
             Assert.Empty(named.Where(b => !code.Contains("\"" + b + "\"")));
             foreach (string lang in Loc.Codes.Where(c => c != Loc.French))

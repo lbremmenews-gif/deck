@@ -1,5 +1,5 @@
 MELCHISEDEC
-Betaversion: [[version]]
+[[bêta]] (Version [[version]])
 
 Ein Kartenspiel für 4: Ihr steigt gemeinsam die Stockwerke des Paradieses hinauf, aber einer von euch ist besessen und arbeitet heimlich an eurem Untergang.
 

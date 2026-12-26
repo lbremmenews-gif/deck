@@ -10,5 +10,6 @@ Le dossier reçoit `LISEZ-MOI.txt` (français), `README.txt` (anglais) et `READM
 « Comment jouer » sont ajoutées à la fin de chaque notice, telles que le jeu les affiche : il n'y a plus de `COMMENT_JOUER.txt` à joindre.
 
 **Pour changer un texte** : le changer dans les sept fichiers. Le nom d'un bouton s'écrit `[[JOUER À PLUSIEURS]]`, en français, même dans
-les autres langues : le mot du jeu prend sa place. `[[version]]` devient la version écrite sur l'accueil. L'essai
+les autres langues : le mot du jeu prend sa place. `[[version]]` devient la version écrite sur l'accueil, `[[bêta]]` le titre
+de la dernière page des nouveautés (`TitleMenu.Notes.cs`). L'essai
 `Les_notices_du_zip_nomment_les_boutons_du_jeu` (LanguesTests) prévient quand un bouton a changé de nom.

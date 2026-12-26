@@ -464,9 +464,9 @@ namespace Deck.UI
             bool combat = view != null && view.phase == "Combat" && !view.over;
             if (combat)
             {
-                int step = view.hasFlow && view.flow != null && view.flow.grid != null && view.flow.grid.on ? view.flow.grid.totalSteps : -1;
-                if (!seatChanged && (!_lastWasCombat || step != _fightStep)) SweepLastFight(); // un combat commence : rien de celui d'avant ne reste sur la table (CombatScreen.Deaths.cs)
-                _fightStep = step;
+                string key = FightKey(view);
+                if (!seatChanged && (!_lastWasCombat || key != _fightKey)) SweepLastFight(); // un combat commence : rien de celui d'avant ne reste sur la table (CombatScreen.Deaths.cs)
+                _fightKey = key;
             }
             Narrator.Bottom = view != null && !combat;
             Narrator.AtFair = Narrator.Bottom && view.hasFlow && view.flow != null && view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Fair && view.flow.fair.playing < 0;
