@@ -2334,8 +2334,8 @@ coupe en deux sa Marque « {0} »	将自己的“{0}”印记减半
 La Brûlure ronge {0} : {1} ({2} parés).	灼烧啃噬{0}：{1}（格挡{2}）。
 La bulle au-dessus de {0} éclate : {1}.	{0}头上的泡泡爆裂：{1}。
 se protège ({0}) et se couvre de Piquants ({1})	防御（{0}）并长出尖刺（{1}）
-attaque {0} pour {1} et gagne {2} Force	攻击{0}造成{1}并获得{2}点力量
-attaque {0} pour {1}, le double s'il n'a pas d'Armure	攻击{0}造成{1}，若无护甲则翻倍
+attaque {0} pour {1} et gagne {2} Force	攻击{0}，造成{1}点伤害，并获得{2}点力量
+attaque {0} pour {1}, le double s'il n'a pas d'Armure	攻击{0}，造成{1}点伤害，若其没有护甲则翻倍
 va voler toute l'Armure de {0}	将偷走{0}的全部护甲
 va prendre un Gage de {0} sur {1}	将对{1}取得{0}层抵押
 va retirer {0} Armure à chaque héros	将移除每名英雄{0}点护甲
@@ -2345,7 +2345,7 @@ va devenir Glissant ({0})	将变得滑溜（{0}）
 va faire de {0} sa Proie (+{1} par coup)	将把{0}变成猎物（每击+{1}）
 ouvre l'Œil qui frappe sur {0} : ses coups lui font double dégâts ce tour	对{0}睁开打击之眼：本回合对其造成双倍伤害
 va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera {0} % de la vie perdue	将睁开唤醒之眼：他或身边受伤最重的天使恢复{0}%已损失的生命
-{0} va gagner {1} d'Armure et {2} Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend {3} à son auteur.	{0}将获得{1}点护甲和{2}层尖刺。直到其下回合，每次击中他的攻击都反弹{3}给攻击者。
+{0} va gagner {1} d'Armure et {2} Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend {3} à son auteur.	{0}将获得{1}点护甲和{2}层尖刺。直到其下回合，每次有攻击击中他，就对攻击者{3}。
 {0} va frapper {1} : {2}. L'Armure encaisse d'abord. Puis il gagne {3} de Force pour tout le combat.	{0}将攻击{1}：{2}。先由护甲承受。然后他在整场战斗获得{3}点力量。
 {0} va frapper {1} : {2}. Le coup est doublé si {3} n'a aucune Armure quand il tombe : même un peu d'Armure le ramène à {4}.	{0}将攻击{1}：{2}。落下时若{3}没有护甲则翻倍：哪怕一点护甲也能让它降回{4}。
 {0} va prendre toute l'Armure de {1} avant ses autres coups, et la garder.	{0}将在其他攻击之前夺走{1}的全部护甲，并据为己有。
@@ -4813,7 +4813,7 @@ Ses coups font {0} % de dégâts en moins. Le chiffre donne le nombre de tours.	
 Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	使用{0}次后，这张牌会自动升级，整局有效。计数器在图画的角上。
 {0} Mention du bazar de Salem, pour toute la partie.	{0}塞勒姆集市的印章，整局有效。
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	“锻造3”：巨剑在本场战斗中伤害+3。若你没有它，它会进入你的手牌。锻造上限为{0}：届时“胸甲”进入你的手牌。
-« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	“锻造3”：巨剑在本场战斗中伤害+3。若你没有它，它会进入你的手牌。锻造达到{0}时，他穿上胸甲。锻造上限为{1}。
+« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	“锻造3”：巨剑在本场战斗中伤害+3。若你没有它，它会进入你的手牌。锻造达到{0}时，蟾蜍穿上胸甲。锻造上限为{1}。
 L'épée du Crapaud coûte 2 énergie et fait {0} dégâts. Elle reste en main, et chaque Forge la renforce.	蟾蜍的剑花费2点能量，造成{0}点伤害。它留在手中，每次锻造都会强化它。
 Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	迷失在后室中。{0}场战斗内，每回合其第一张牌打出两次，受到的第一次天使攻击也是两次。
 Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +{0} %.	猫头鹰的形态：其卡牌的护甲和治疗变成伤害，并+{0}%。
@@ -5882,6 +5882,31 @@ FICHE DU HÉROS{0}	英雄档案{0}
 {0} (coûte 1 de moins)	{0}（费用-1）
 
 # Textes du 24 décembre
+La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	狗的猎物倒下了：他抽{0}张牌并获得{1}点能量。
+Lance « {0} » sur un ange	把“{0}”扔向一名天使
+ÉNERGIE	能量
+Suivant.	下一个。
+La Douane du Paradis. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.	天堂海关。凡不洁净的，不得进入。请擦干净爪子。每一只。
+Ton Armure tient ?	你的护甲挡得住？
+{0} allume un cierge rouge.	{0}点燃一支红蜡烛。
+{0} souffle un cierge rouge.	{0}吹灭一支红蜡烛。
+{0} allume un cierge blanc.	{0}点燃一支白蜡烛。
+{0} souffle un cierge blanc.	{0}吹灭一支白蜡烛。
+{0} allume un cierge noir.	{0}点燃一支黑蜡烛。
+{0} souffle un cierge noir.	{0}吹灭一支黑蜡烛。
+Tu montres le nord.	你指向北。
+Tu montres l'est.	你指向东。
+Tu montres le sud.	你指向南。
+Tu montres l'ouest.	你指向西。
+Il te manque 1 pièce	你还差1枚金币
+Il te restera 1 pièce.	你还会剩下1枚金币。
+Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	第{0}步  ·  黑夜在第{1}步降临  ·  {2}
+{0} devient Chef.	{0}成为首领。
+{0} devient Chef de l'étage.	{0}成为本层首领。
+Melchisedec rit : {0} se rouvre.	Melchisedec大笑：{0}重新睁开。
+Six heures. Personne n'est entré cette nuit.	六点了。今晚没人进来。
+Six heures. {0} intrusions cette nuit.	六点了。今晚有{0}次入侵。
+ La table, elle, croit voir : carole hotel.	而全桌以为看到的是：Carole Hotel。
 {0} est Chef.	{0}成为首领。
 {0} : {1} PV laissés aux anges.	{0}：被天使夺走{1}点生命。
 {0} : {1} dégâts en tout.	{0}：共造成{1}点伤害。
@@ -6118,7 +6143,7 @@ Déjà-vu : {0} est jouée deux fois.	既视感：{0}打出两次。
 Bis : {0} est jouée deux fois.	再来一次：{0}打出两次。
 {0} joue Prendre sur Soi sur {1}.	{0}对{1}打出一肩承担。
 {0} perd {1} PV (blessure).	{0}失去{1}点生命（伤口）。
-{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}：睁开{1}只眼，失去一只，在他之前有{2}次解救。
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}：{1}只眼睛睁开，失去一只，在他之前有{2}次解脱。
 CHOISIS UNE PORTE ET UNE SOMME	选择一扇门和金额
 L'anneau commande : la table part {0}. Encore {1}.	戒指下令：全桌{0}走。还剩{1}次。
 L'anneau commande : la table part {0}. L'anneau s'éteint.	戒指下令：全桌{0}走。戒指熄灭了。
@@ -6199,7 +6224,7 @@ Le jeu se lit en sept langues.	游戏现有七种语言。
 Étages franchis : {0}    ·    Délivrances : {1}    ·    Erreurs du tribunal : {2}	通过楼层：{0}    ·    解救：{1}    ·    审判失误：{2}
 Clique la carte\nà améliorer.	点击要升级的\n牌。
 Une seule, offerte par la Taupe.\nTu verras le résultat avant de valider.	只能一张，鼹鼠请客。\n确认前会先看到结果。
-Six heures. Une intrusion cette nuit.	六点了。今晚一次入侵。
+Six heures. Une intrusion cette nuit.	六点了。今晚有一次入侵。
 La Planche Ouija	通灵板
 La Statue	雕像
 La Garde de Nuit	守夜班
@@ -7490,7 +7515,7 @@ La soupe vous a portés le reste du chemin. Elle manque de sel.	剩下的路是�
 Les jumelles vous ont gardé une place. Dans le bol.	双胞胎给你们留了位子。在碗里。
 Sur la moquette, un tricycle ne fait aucun bruit : les anges passent leur premier tour.	三轮车在地毯上一点声音也没有：天使跳过第一回合。
 Surprise	措手不及
-{0} n'a rien entendu venir : ce tour, il ne fera rien.	{0}没听见你们到来：这回合他什么也不会做。
+{0} n'a rien entendu venir : ce tour, il ne fera rien.	{0}没听见你们到来：这回合它什么也不会做。
 n'a rien entendu venir : il ne fait rien ce tour	没听见你们到来：这回合什么也不做
 Le tricycle de l'hôtel	酒店的三轮车
 Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	下一场战斗，天使听不见你们到来：它们跳过第一回合。

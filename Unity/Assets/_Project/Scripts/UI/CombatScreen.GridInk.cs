@@ -122,7 +122,7 @@ namespace Deck.UI
                 }
             }
             if (route) { GridRouteHint(f, g, me, pick); return; }
-            TextMeshProUGUI hint = Txt(_phase, mine >= 0 ? "Tu montres le " + GridDirNames[mine].ToLowerInvariant() + ". Tu peux encore changer." : "Clique une branche de la rose, ou une case voisine sur la carte.", 16, CountGrey, false, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI hint = Txt(_phase, mine >= 0 ? "Tu montres " + GridDirThe[mine] + ". Tu peux encore changer." : "Clique une branche de la rose, ou une case voisine sur la carte.", 16, CountGrey, false, TextAlignmentOptions.TopLeft);
             hint.fontStyle = FontStyles.Italic;
             hint.textWrappingMode = TextWrappingModes.Normal;
             hint.enableAutoSizing = true; hint.fontSizeMin = 12; hint.fontSizeMax = 16;

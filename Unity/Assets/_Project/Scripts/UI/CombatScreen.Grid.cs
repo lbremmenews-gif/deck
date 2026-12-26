@@ -616,7 +616,7 @@ namespace Deck.UI
                 Place(ct.rectTransform, pos[d].x, pos[d].y + 52f, 240f, 24f);
                 GridSigns(f.seats.Where(s => s.player < g.votes.Count && g.votes[s.player] == dd), pos[d].x, pos[d].y + 80f, 26f);
             }
-            TextMeshProUGUI hint = Txt(_phase, mine >= 0 ? "Tu montres le " + GridDirNames[mine].ToLowerInvariant() + ".\nTu peux encore changer." : "Clique une direction,\nou une case voisine.", 16, CountGrey, false);
+            TextMeshProUGUI hint = Txt(_phase, mine >= 0 ? "Tu montres " + GridDirThe[mine] + ".\nTu peux encore changer." : "Clique une direction,\nou une case voisine.", 16, CountGrey, false);
             hint.fontStyle = FontStyles.Italic;
             Place(hint.rectTransform, 1415f, 494f, 236f, 44f);
         }

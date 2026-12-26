@@ -52,8 +52,8 @@ La Taupe regarde par-dessus l'épaule de {0} : sa main se joue à découvert jus
 {0} désigne {1} : ce tour, c'est lui qui encaisse tous les coups des anges.	{0} указывает: {1} в этот ход принимает все удары ангелов.
 {0} et {1} échangent leurs PV : {2} en a {3}, {4} en a {5}.	{0} и {1} меняются ОЗ: {2} — {3}, {4} — {5}.
 {0} ne s'arrête pas, mais il est Affaibli ({1}).	{0} не останавливается, но Ослаблен ({1}).
-{0} passe la main : {1} gagne {2} énergie au prochain tour.	{0} передаёт ход: {1} получит {2} энергии в следующий ход.
-{0} passe la main : {1} gagne {2} énergie.	{0} передаёт ход: {1} получает {2} энергии.
+{0} passe la main : {1} gagne {2} énergie au prochain tour.	{0} передаёт ход: {1} получит {2} [энергию|энергии|энергии] в следующий ход.
+{0} passe la main : {1} gagne {2} énergie.	{0} передаёт ход: {1} получает {2} [энергию|энергии|энергии].
 
 # ArcanaAuthority.cs
 Le Rat	Крыса
@@ -351,10 +351,10 @@ Tour {0}	Ход {0}
 {0} garde {1} Armure ({2} : la moitié reste).	{0} сохраняет {1} Брони ({2}: остаётся половина).
 {0} garde {1} Armure ({2} : tout reste).	{0} сохраняет {1} Брони ({2}: остаётся вся).
 {0} n'a qu'un bras : il n'a aucune énergie ce tour.	{0} остаётся с одной рукой: в этот ход энергии нет.
-{0} gagne {1} énergie (Chandelier : 2 cartes Veille gardées).	{0} получает {1} энергии (Канделябр: сохранено 2 карты с Бдением).
+{0} gagne {1} énergie (Chandelier : 2 cartes Veille gardées).	{0} получает {1} [энергию|энергии|энергии] (Канделябр: сохранено 2 карты с Бдением).
 {0} cache ses intentions.	{0} скрывает намерения.
 attaque le premier qui jouera une carte pour {0}	атакует первого, кто сыграет карту: {0}
-attaque {0} pour {1}	атакует: {0}, {1}
+attaque {0} pour {1}	атакует, цель: {0}, {1}
 attaque tout le monde pour {0}	атакует всех: {0}
 se protège ({0})	защищается ({0})
 va soigner les anges ({0})	вылечит ангелов ({0})
@@ -362,8 +362,8 @@ va encombrer la pioche de {0}	засорит стопку добора: {0}
 se renforce (+{0})	усиливается (+{0})
 va marquer {0} ({1} Stigmates)	заклеймит: {0} (Стигматов: {1})
 va marquer {0} ({1} Stigmate)	заклеймит: {0} (Стигмат: {1})
-va engourdir {0} ({1} énergie de moins)	вызовет онемение: {0} (на {1} энергии меньше)
-va engourdir toute la table ({0} énergie de moins chacun)	вызовет онемение у всего стола (у каждого на {0} энергии меньше)
+va engourdir {0} ({1} énergie de moins)	вызовет онемение: {0} (на {1} [энергию|энергии|энергии] меньше)
+va engourdir toute la table ({0} énergie de moins chacun)	вызовет онемение у всего стола (у каждого на {0} [энергию|энергии|энергии] меньше)
 {0} termine son tour.	{0} завершает ход.
 {0} reprend son tour.	{0} возобновляет ход.
 La Brûlure ronge {0} : {1}.	Ожог гложет: {0}, {1}.
@@ -430,8 +430,8 @@ Ce qui était écrit sur {0} change de ligne : ses Marques sautent sur {1}.	На
 {0} n'a pas de blessure de ce combat à refermer.	{0}: нет ран этого боя, которые можно закрыть.
 Le Sceau du Silence avale la Marque ({0}). Encore {1}.	Печать Молчания глотает Метку ({0}). Осталось: {1}.
 Les Marques de {0} sont effacées.	{0}: Метки стёрты.
-Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	Общий штурм: как только ангела пометят все стоящие герои, он теряет {0} % ОЗ (босс — {1} %), оглушён на ход, а каждый герой берёт {2} карту и получает {3} энергии. Потом его нужно метить снова.
-ASSAUT GÉNÉRAL sur {0} : {1} dégâts. Chaque héros pioche {2} carte et gagne {3} énergie.	ОБЩИЙ ШТУРМ: {0}, {1} урона. Каждый герой берёт {2} карту и получает {3} энергии.
+Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd {0} % de ses PV ({1} % pour un boss), il est sonné un tour, et chaque héros pioche {2} carte et gagne {3} énergie. Ensuite, il faut le marquer à nouveau.	Общий штурм: как только ангела пометят все стоящие герои, он теряет {0} % ОЗ (босс — {1} %), оглушён на ход, а каждый герой берёт {2} карту и получает {3} [энергию|энергии|энергии]. Потом его нужно метить снова.
+ASSAUT GÉNÉRAL sur {0} : {1} dégâts. Chaque héros pioche {2} carte et gagne {3} énergie.	ОБЩИЙ ШТУРМ: {0}, {1} урона. Каждый герой берёт {2} карту и получает {3} [энергию|энергии|энергии].
 
 # ArcanaComplots.cs
 Le juge regarde l'accusé longtemps, puis la salle. « Il n'y a personne à juger ici. » Il s'en va.	Судья долго смотрит на обвиняемого, потом на зал. «Здесь некого судить.» Уходит.
@@ -622,7 +622,7 @@ Bénédiction	Благословение
 Regard Perçant	Пронзительный взгляд
 Change de forme, puis {1} Armure. Pioche 1.	Смени облик, затем {1} Брони. Возьми 1.
 Pénombre	Полумрак
-Ton premier changement de forme de chaque tour te donne {p} énergie.	Первая смена облика за ход даёт тебе {p} энергии.
+Ton premier changement de forme de chaque tour te donne {p} énergie.	Первая смена облика за ход даёт тебе {p} [энергию|энергии|энергии].
 Office des Ténèbres	Служба Тьмы
 Nuit Blanche	Бессонная ночь
 Pendant tout le combat, en Ombre, ton Armure changée en dégâts frappe TOUS les anges.	Весь бой, в Тени, твоя Броня, ставшая уроном, бьёт ВСЕХ ангелов.
@@ -652,7 +652,7 @@ Veille. {0} dégâts. Coûte 1 de moins par tour passé dans ta main.	Бдени
 Veillée	Посиделки
 Au prochain tour, TOUS les joueurs piochent {0} cartes de plus.	В следующий ход ВСЕ игроки берут на {0} [карту|карты|карт] больше.
 Chandelier	Канделябр
-Au début de ton tour, si tu as gardé 2 cartes Veille ou plus, gagne {p} énergie.	В начале хода, если у тебя сохранено 2 карты с Бдением или больше, получи {p} энергии.
+Au début de ton tour, si tu as gardé 2 cartes Veille ou plus, gagne {p} énergie.	В начале хода, если у тебя сохранено 2 карты с Бдением или больше, получи {p} [энергию|энергии|энергии].
 Veillée aux Chandelles	Вечер при свечах
 À la fin de ton tour, inflige {p} dégâts à TOUS les anges par carte Veille en main.	В конце хода нанеси {p} урона ВСЕМ ангелам за каждую карту с Бдением в руке.
 Procession	Процессия
@@ -677,7 +677,7 @@ Pénitence	Покаяние
 Charité	Милосердие
 Chaque carte que tu joues sur un allié te donne {p} Armure.	Каждая карта, сыгранная на союзника, даёт тебе {p} Брони.
 Don	Дар
-Un allié gagne {0} énergie. Mue.	Союзник получает {0} энергии. Линька.
+Un allié gagne {0} énergie. Mue.	Союзник получает {0} [энергию|энергии|энергии]. Линька.
 Prendre sur Soi	Взять на себя
 Retire les Malédictions de la main d'un allié. {1} Armure, +5 par carte retirée.	Убери Проклятия из руки союзника. {1} Брони, +5 за каждую убранную карту.
 Denier du Culte	Церковная кружка
@@ -786,7 +786,7 @@ Chaque fois qu'une de tes cartes te fait perdre des PV, gagne {p} Force.	Каж�
 Dernier Souffle	Последний вздох
 {0} dégâts, +1 par 2 PV qui te manquent.	{0} урона, +1 за каждые 2 недостающих ОЗ.
 Fièvre	Лихорадка
-Au début de ton tour, si tu as la moitié de tes PV ou moins, gagne {p} énergie.	В начале хода, если у тебя половина ОЗ или меньше, получи {p} энергии.
+Au début de ton tour, si tu as la moitié de tes PV ou moins, gagne {p} énergie.	В начале хода, если у тебя половина ОЗ или меньше, получи {p} [энергию|энергии|энергии].
 Ouroboros	Уроборос
 Chaque carte que tu Mues inflige {p} dégâts à TOUS les anges.	Каждая слинявшая карта наносит {p} урона ВСЕМ ангелам.
 Bûcher des Vanités	Костёр тщеславия
@@ -840,13 +840,13 @@ Grands Habits	Большое облачение
 Dent de Lait	Молочный зуб
 {0} Stigmates dans la pioche d'un héros.	Стигматов в стопку добора героя: {0}.
 Prénom	Имя
-Un héros a {0} énergie de moins à son prochain tour.	У героя в следующий ход на {0} энергии меньше.
+Un héros a {0} énergie de moins à son prochain tour.	У героя в следующий ход на {0} [энергию|энергии|энергии] меньше.
 Trou de Mémoire	Провал в памяти
 Coupe en deux ta plus grosse Marque. Efface ton Affaibli.	Уменьши вдвое свою самую большую Метку. Сними Слабость.
 Le Vin	Вино
 Récupère {0} PV. Mue.	Восстанови {0} ОЗ. Линька.
 La Poignée de Main	Рукопожатие
-Chaque héros a {0} énergie de moins à son prochain tour. Mue.	У каждого героя в следующий ход на {0} энергии меньше. Линька.
+Chaque héros a {0} énergie de moins à son prochain tour. Mue.	У каждого героя в следующий ход на {0} [энергию|энергии|энергии] меньше. Линька.
 Il y avait une réponse à cette poignée de main. Ils la savaient tous. Vous, non.	На это рукопожатие был ответ. Его знали все. Кроме вас.
 Les Roues du Trône	Колёса Престола
 {0} dégâts à tous les héros, deux fois.	{0} урона всем героям, дважды.
@@ -1078,7 +1078,7 @@ La Chasse au Dahu	Охота на даху
 Chasseurs	Охотники
 Égalité. Le dahu passe entre les deux groupes, sans se presser. Personne ne reçoit rien.	Ничья. Даху неспешно проходит между двумя группами. Никто ничего не получает.
 Un chasseur parti à contresens dévale la pente	Охотник, пошедший не туда, катится по склону
-{0} chasseurs partis à contresens dévalent la pente	Охотников, пошедших не туда и скатившихся по склону: {0}
+{0} chasseurs partis à contresens dévalent la pente	Охотники, пошедшие не туда ({0}), катятся по склону
 Le guide jure que le dahu a les pattes plus courtes d'un côté : « Faut tous tourner dans le même sens. »	Проводник клянётся, что у даху с одной стороны лапы короче: «Надо всем идти в одну сторону.»
 Chacun choisit son sens en secret. Le sens le plus nombreux gagne son choix ; les autres perdent 6 PV. À deux contre deux, il ne se passe rien. On lira le compte, jamais qui.	Каждый тайно выбирает сторону. Большинство получает своё; остальные теряют 6 ОЗ. Двое на двое — ничего не происходит. Объявят счёт, но не имена.
 Par la gauche	Влево
@@ -1325,8 +1325,8 @@ Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la
 On ne tue pas ce qui a encore les yeux ouverts.	Нельзя убить то, у чего ещё открыты глаза.
 Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.	После хода героев старший ангел приходит сражаться на твоей стороне. Бесплатно, один раз.
 Le dernier piège. Vous étiez déjà dedans.	Последняя ловушка. Вы уже были в ней.
-Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec теряет глаз: в последнем бою у него не будет: {0}.
-Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec смеётся: {0} вернётся к нему в последнем бою.
+Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec теряет глаз: {0}. В последнем бою оно ему не поможет.
+Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec смеётся: {0}, вернётся к нему в последнем бою.
 {0} % de dégâts en plus	+{0} % урона
 {0} tourne les yeux vers {1}.	{0} обращает взор. Цель: {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Открывается Око, что бьёт. Цель: {0}. В этот ход удары ангелов по цели: {1}. Кто-то за этим столом этого хотел.
@@ -1520,7 +1520,7 @@ Ils avaient regardé : {0}. Un bon pour la Taupe.	Смотрели: {0}. Тал�
 Entre {0} et {1} : autant de miettes chez l'un que chez l'autre.	{0} и {1}: крошек поровну.
 Entre {0} et {1} : c'est {2} qui a laissé le plus de miettes.	{0} и {1}: больше крошек оставляет {2}.
 {0} ou {1} : l'un des deux sent le pain.	{0} или {1}: один из двоих пахнет хлебом.
-Ni {0} ni {1} ne sent le pain.	Ни {0}, ни {1} не пахнет хлебом.
+Ni {0} ni {1} ne sent le pain.	Ни {0}, ни {1} не пахнут хлебом.
 Au Tronc, {0} a glissé sa patte vide.	У Ящика {0} суёт пустую лапу.
 Au Tronc, {0} a glissé {1}.	У Ящика {0} кладёт {1}.
 
@@ -1549,7 +1549,7 @@ L'enquête	Расследование
 Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la Taupe glisse une piste à un seul joueur, vraie sauf si le possédé l'a échangée. Elle dit un fait, jamais un nom : à toi de trouver qui dans le procès-verbal. Note qui tu écartes, épingle ton soupçon. La nuit, une piste de plus : celle-là peut mentir, le possédé peut la falsifier.	После каждого боя протокол сообщает всем, кто что делал, а Крот даёт зацепку одному игроку. Она верна, если одержимый её не подменил. В ней факт, но не имя: найди виновника по протоколу. Отмечай, кого исключил, прикалывай подозрение. Ночью ещё одна зацепка: эта может лгать, одержимый может её подделать.
 Le Conseil, le tribunal et la fin	Совет, трибунал и финал
 Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisedec : la table gagne si elle le bat, lui si tous les héros tombent.	После каждого стража — Совет: выбирают Вожака, голосуют, кому Козыри, отмечают подозреваемого. Один трибунал в середине партии: стол голосует, кого освободить как одержимого. В последнем бою одержимый играет за Melchisedec: стол побеждает, если одолеет его; он — если падут все герои.
-Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	Ты берёшь {0} [карту|карты|карт] и получаешь {1} энергии. Все играют одновременно: говорите друг с другом, так рождаются комбо. Несыгранное уходит в сброс.
+Tu pioches {0} cartes et reçois {1} énergie. Tout le monde joue en même temps : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.	Ты берёшь {0} [карту|карты|карт] и получаешь {1} [энергию|энергии|энергии]. Все играют одновременно: говорите друг с другом, так рождаются комбо. Несыгранное уходит в сброс.
 Montez les {0} étages du Paradis : à chacun, trouvez la Porte et battez son gardien. Tout en haut, Melchisedec. Mais l'un de vous est possédé par lui, et travaille en secret à vous perdre.	Поднимитесь по этажам Рая (их {0}): на каждом найдите Дверь и победите её стража. На самом верху Melchisedec. Но один из вас одержим им и втайне готовит вашу гибель.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, le Chef choisit où aller, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Клетки скрыты, начинаем с середины. Видны лишь пройденные клетки и отели Carole. На каждом шаге Вожак выбирает путь, а ангелы крепнут: не мешкайте. Рисуй по карте фломастером.
 Les cases sont cachées et on part du milieu. On ne voit que les cases traversées et les Carole Hotels. À chaque pas, on vote une direction, et les anges se renforcent : ne traînez pas. Dessine dessus au feutre.	Клетки скрыты, начинаем с середины. Видны лишь пройденные клетки и отели Carole. На каждом шаге голосуют за направление, а ангелы крепнут: не мешкайте. Рисуй по карте фломастером.
@@ -1697,7 +1697,7 @@ En combat : un ange au choix regagne la moitié de la vie qu'il a perdue.	В б�
 En combat : un ange au choix regagne {0} % de la vie qu'il a perdue.	В бою: ангел по выбору восстанавливает {0} % потерянной жизни.
 Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisedec aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	Твои три глаза, каждый раз за этаж: Око, что бьёт, и Око, что пробуждает, в бою; Око, что ставит ловушки, на карте. Стол видит эффект, но не кто. Глаз, оставшийся закрытым у Двери, для этажа потерян. Если тебя разоблачат, у Melchisedec в последнем бою будет на глаз меньше; если осудят невиновного, он его вернёт. Один раз можно передвинуть Дверь.
 Tu portes Melchisedec. {0}	Ты носишь в себе Melchisedec. {0}
-{0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0} снова открывается: Melchisedec сможет использовать его ещё раз на этом этаже.
+{0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0}, снова открывается: Melchisedec сможет использовать его ещё раз на этом этаже.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Всё переходит к тебе, как к первому одержимому: три глаза, саботажи и Дверь, которую можно передвинуть.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	Всё переходит к тебе, как к первому одержимому: три глаза и Дверь, которую можно передвинуть.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	На карте, один раз: Дверь уходит далеко отсюда, на невиданную клетку. Объявления обесценены, и Вожак должен снова прочесть шар. Стол это видит, но не знает, кто это сделал.
@@ -1973,12 +1973,12 @@ Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	В
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Он клянётся, что до Двери отсюда {0}. Он прав через раз.
 Par la lucarne, toi seul l'as vu : la Porte est à {0} d'ici. C'est sûr.	В слуховое окно увидел только ты: до Двери отсюда {0}. Это точно.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	Шар помутнел: следующий Вожак ошибётся на {0} [шаг|шага|шагов].
-Il lui reste {0} yeux à ouvrir à cet étage.	На этом этаже ему осталось открыть глаз: {0}.
+Il lui reste {0} yeux à ouvrir à cet étage.	На этом этаже ему осталось открыть ещё {0} [глаз|глаза|глаз].
 Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Осталось всего {0}. Лишь новый одержимый вернул бы себе все.
 « {0} » ne sert qu'une fois par possédé : c'est fait.	«{0}» можно использовать один раз за одержимого: уже сделано.
 Un parchemin avec une croix rouge, à {0} d'ici. Elle est marquée sur la carte de tous.	Пергамент с красным крестом: отсюда {0}. Он отмечен на карте у всех.
 Là-bas, chacun gagnera {0} PV et une carte améliorée, et la table une relique.	Там каждый получит {0} ОЗ и улучшенную карту, а стол — реликвию.
-{0} se rouvre : tu peux t'en servir encore une fois à cet étage.	{0} снова открывается: ты можешь использовать его ещё раз на этом этаже.
+{0} se rouvre : tu peux t'en servir encore une fois à cet étage.	{0}, снова открывается: ты можешь использовать его ещё раз на этом этаже.
 Tu retrouves un sabotage : {0}.	Саботаж снова у тебя: {0}.
 Le possédé vient de retrouver un sabotage déjà usé. {0}	Одержимый только что вернул себе использованный саботаж. {0}
 
@@ -2167,8 +2167,8 @@ Le tribunal. Chacun glisse une fiche sous la porte : un nom, ou rien. {0}	Три
 La Taupe compte au toucher. {0}. Fiches blanches : {1}.	Крот считает на ощупь. {0}. Пустых бюллетеней: {1}.
 La Taupe compte au toucher. Aucun nom. Fiches blanches : {0}.	Крот считает на ощупь. Ни одного имени. Пустых бюллетеней: {0}.
 {0} portait Melchisedec : il est délivré. La table souffle et se soigne.	{0}: внутри сидел Melchisedec. Теперь душа свободна. Стол переводит дух и лечится.
-{0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} ничего не ел и получает Позор. {1}
-{0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} ничего не ел и получает Позор, и Десятина растёт.
+{0} n'avait rien mangé, et reçoit l'Opprobre. {1}	{0} остаётся без еды и получает Позор. {1}
+{0} n'avait rien mangé, et reçoit l'Opprobre, et la Dîme monte.	{0} остаётся без еды и получает Позор, и Десятина растёт.
 {0} tend « {1} » à {2}.	{0} протягивает «{1}». Получает: {2}.
 Mention « {0} »	Штамп «{0}»
 La Taupe te garde ta chambre : tu gagnes {0} PV, une fois par passage.	Крот держит для тебя номер: получаешь {0} ОЗ, раз за визит.
@@ -2234,7 +2234,7 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
 {0} dégât	{0} урона
 {0} va frapper {1}, qui a joué en premier ce tour : {2}. L'Armure encaisse d'abord.	{0} ударит того, кто сыграл первым в этот ход. Цель: {1}, {2}. Сначала удар держит Броня.
 {0} va frapper le premier héros qui joue une carte ce tour : {1}. L'Armure encaisse d'abord.	{0} ударит первого героя, сыгравшего карту в этот ход: {1}. Сначала удар держит Броня.
-{0} va frapper {1} : {2}. L'Armure encaisse d'abord.	{0} ударит. Цель: {1}, урон: {2}. Сначала принимает Броня.
+{0} va frapper {1} : {2}. L'Armure encaisse d'abord.	{0} ударит. Цель: {1}, {2}. Сначала удар держит Броня.
 {0} va frapper tous les héros : {1} chacun{2}. L'Armure encaisse d'abord.	{0} ударит всех героев: каждому {1}{2}. Сначала удар держит Броня.
 {0} va gagner {1} d'Armure : vos coups devront d'abord la casser.	{0} получит {1} Брони: сначала вашим ударам придётся её сломать.
 {0} va effacer toutes les Marques posées sur les anges, et il ne sera plus Affaibli ni Sapé.	{0} сотрёт все Метки с ангелов и больше не будет Ослаблен и Подорван.
@@ -2354,8 +2354,8 @@ coupe en deux sa Marque « {0} »	уменьшает вдвое свою Мет�
 La Brûlure ronge {0} : {1} ({2} parés).	Ожог гложет: {0}, {1} (отражено {2}).
 La bulle au-dessus de {0} éclate : {1}.	Пузырь лопается. {0}: {1}.
 se protège ({0}) et se couvre de Piquants ({1})	защищается ({0}) и покрывается Шипами ({1})
-attaque {0} pour {1} et gagne {2} Force	атакует ({0}) на {1} и получает {2} Силы
-attaque {0} pour {1}, le double s'il n'a pas d'Armure	атакует ({0}) на {1}, вдвое сильнее без Брони
+attaque {0} pour {1} et gagne {2} Force	атакует, цель: {0}, {1}, и получает {2} Силы
+attaque {0} pour {1}, le double s'il n'a pas d'Armure	атакует, цель: {0}, {1}, вдвое сильнее без Брони
 va voler toute l'Armure de {0}	украдёт всю Броню. Жертва: {0}
 va prendre un Gage de {0} sur {1}	возьмёт Залог {0}. Должник: {1}
 va retirer {0} Armure à chaque héros	снимет с каждого героя {0} Брони
@@ -2447,7 +2447,7 @@ La Pêche Miraculeuse	Чудесный улов
 Reprends en main toute ta défausse : ces cartes coûtent 0 ce tour. Mue.	Возьми в руку весь сброс: эти карты в этот ход стоят 0. Линька.
 Eau Trouble	Мутная вода
 Lâcher les Eaux	Спустить воду
-Gagne {0} énergie. Chaque allié perd 4 Armure.	Получи {0} энергии. Каждый союзник теряет 4 Брони.
+Gagne {0} énergie. Chaque allié perd 4 Armure.	Получи {0} [энергию|энергии|энергии]. Каждый союзник теряет 4 Брони.
 Le Bocal	Аквариум
 TOUS les héros deviennent Glissant {0}. Tu pioches 3 cartes de moins au prochain tour. Mue.	ВСЕ герои становятся Скользкими {0}. В следующий ход ты берёшь на 3 карты меньше. Линька.
 Coup de Patte	Удар лапой
@@ -2536,14 +2536,14 @@ Mets-toi devant tes alliés : celui qui les touche est mordu.	Заслони с�
 À chaque tour, à la première Attaque de chaque allié, il mord la cible ({0} dégâts, plus son Croc).	Каждый ход при первой Атаке каждого союзника он кусает цель ({0} урона плюс Клык).
  pour {0}	 для: {0}
 {0} souffle une bulle de {1} : elle éclatera au début de son prochain tour.	{0} пускает пузырь на {1}: он лопнет в начале его следующего хода.
-{0} devient Glissant ({1}) : le prochain coup d'ange passe à côté.	{0} становится Скользким ({1}): следующий удар ангела пройдёт мимо.
+{0} devient Glissant ({1}) : le prochain coup d'ange passe à côté.	{0} получает эффект «Скользкий» ({1}): следующий удар ангела пройдёт мимо.
 {0} glisse : le coup de {1} ({2}) passe à côté.	{0} ускользает: удар мимо. Бил {1} ({2}).
 {0} repêche {1} (0 énergie ce tour).	{0} вылавливает: {1} (0 энергии в этот ход).
 {0} repêche {1}.	{0} вылавливает: {1}.
 {0} : +{1} Croc (il mord pour {2}, son maximum).	{0}: +{1} Клык (кусает на {2}, это максимум).
 {0} : +{1} Croc (il mord pour {2}).	{0}: +{1} Клык (кусает на {2}).
 {0} devient la Proie de {1} : ses coups et ses morsures lui font +{2}.	{0} теперь Добыча. Охотник: {1}, его удары и укусы наносят +{2}.
-La Proie de {0} est tombée : il pioche {1} et gagne {2} énergie.	Добыча пала. {0} берёт карт: {1}, и получает {2} энергии.
+La Proie de {0} est tombée : il pioche {1} et gagne {2} énergie.	Добыча пала. {0} берёт карт: {1}, и получает {2} [энергию|энергии|энергии].
 
 # ArcanaPages.cs
 Le Registre	Реестр
@@ -2706,7 +2706,7 @@ Au début de chaque combat, gagne 8 Armure.	В начале каждого бо�
 L'Auriculaire Béni	Благословенный мизинец
 Au premier tour de chaque combat, pioche 2 cartes de plus.	В первый ход каждого боя возьми на 2 карты больше.
 La Plume Tombée	Упавшее перо
-Au premier tour de chaque combat, gagne 1 énergie.	В первый ход каждого боя получи 1 энергии.
+Au premier tour de chaque combat, gagne 1 énergie.	В первый ход каждого боя получи 1 энергию.
 La Fiole de Larmes	Флакон слёз
 Au Carole Hotel, récupère 12 PV de plus.	В Carole Hotel восстанови на 12 ОЗ больше.
 La Rotule du Portier	Коленная чашечка Привратника
@@ -2717,7 +2717,7 @@ Après chaque combat gagné, gagne 12 pièces de plus.	После каждого
 L'Œil de Verre	Стеклянный глаз
 Tes écrans de souvenirs proposent une carte de plus.	Экраны сувениров предлагают тебе на одну карту больше.
 Le Chapelet Sans Fin	Бесконечные чётки
-Tous les 3 tours, gagne 1 énergie.	Каждые 3 хода получи 1 энергии.
+Tous les 3 tours, gagne 1 énergie.	Каждые 3 хода получи 1 энергию.
 La Vertèbre de Secours	Запасной позвонок
 Au début de ton tour, si tu es à la moitié de tes PV ou moins, gagne 6 Armure.	В начале хода, если у тебя половина ОЗ или меньше, получи 6 Брони.
 Le Calice Ébréché	Щербатая чаша
@@ -2731,7 +2731,7 @@ L'Auréole Cabossée	Помятый нимб
 À chaque combat, la première carte que tu joues est jouée deux fois.	В каждом бою первая сыгранная тобой карта срабатывает дважды.
 Le Cœur en Bocal	Сердце в банке
 La Langue de Feu	Огненный язык
-Quand un ange tombe, chaque héros gagne 1 énergie.	Когда падает ангел, каждый герой получает 1 энергии.
+Quand un ange tombe, chaque héros gagne 1 énergie.	Когда падает ангел, каждый герой получает 1 энергию.
 La Pierre à Aiguiser	Точильный камень
 Au début de chaque combat, Forge 3 (L'Épée arrive dans ta main).	В начале каждого боя Кузница 3 (Меч приходит тебе в руку).
 La Coquille d'Œuf	Яичная скорлупа
@@ -2765,7 +2765,7 @@ Il ne se gagne que d'une façon : en battant le possédé quand il se révèle. 
 {0} gagne {1} Force ({2}).	{0} получает {1} Силы ({2}).
 La première carte de {0} sera jouée deux fois ({1}).	{0}: первая карта сыграет дважды ({1}).
 {0} de {1} sonne : une Malédiction se glisse dans la pioche de {2}.	{0} звонит. Владелец: {1}. Проклятие проскальзывает в чужую стопку добора: {2}.
-{0} gagne {1} énergie ({2}).	{0} получает {1} энергии ({2}).
+{0} gagne {1} énergie ({2}).	{0} получает {1} [энергию|энергии|энергии] ({2}).
 {0} de {1} coupe dans le mauvais pain : {2} perd {3} PV.	{0} режет не тот хлеб. Владелец: {1}. {2} теряет {3} ОЗ.
 
 # ArcanaResolve.cs
@@ -2819,7 +2819,7 @@ Coûte {0}, moins 1 par carte Muée par la table ce combat ({1} pour l'instant).
 {0} Mue.	{0} Линька.
 {0} dégâts à tous les anges	{0} урона всем ангелам
 {0} dégâts à l'ange le plus faible	{0} урона самому слабому ангелу
-coûte {0} énergie au lieu de {1}	стоит {0} энергии вместо {1}
+coûte {0} énergie au lieu de {1}	стоит {0} [энергию|энергии|энергии] вместо {1}
 {0} au lieu de {1}	{0} вместо {1}
 
 # ArcanaRun.cs
@@ -2828,15 +2828,15 @@ Melchisedec ouvre une dernière fois ses trois yeux : ils sont dans sa main dès
  et 	 и 
 Melchisedec n'a plus aucun œil.	У Melchisedec не осталось ни одного глаза.
 Un seul œil dans sa main, dès le premier tour.	Один глаз у него в руке, с первого хода.
-Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec в последний раз открывает единственный оставшийся глаз: {0}, он в руке с первого хода.
-Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec в последний раз открывает два оставшихся глаза: {0}, они в руке с первого хода.
+Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec в последний раз открывает единственный оставшийся глаз: {0}. Он в руке с первого хода.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec в последний раз открывает два оставшихся глаза: {0}. Они в руке с первого хода.
 Ses trois yeux dans sa main, dès le premier tour.	Все три глаза у него в руке, с первого хода.
 Deux yeux dans sa main, dès le premier tour.	Два глаза у него в руке, с первого хода.
 Règne de {0} combats sans être démasqué : +{1} % de PV.	Правление без разоблачения, боёв: {0}. +{1} % ОЗ.
 Règne de {0} combat sans être démasqué : +{1} % de PV.	Правление без разоблачения, боёв: {0}. +{1} % ОЗ.
 Pour toujours, jamais démasqué depuis le début : +{0} Force et la carte « {1} ».	Навсегда, ни разу не разоблачён с самого начала: +{0} Силы и карта «{1}».
 Dîme non dépensée ({0}) : +{1} % de PV.	Непотраченная Десятина ({0}): +{1} % ОЗ.
-Le Fez : les habits ont un chapeau, maintenant. La table l'a posé sur la tête du possédé : {0} cartes « {1} », {2} énergie de plus au premier tour et +{3} % de PV.	Феска: теперь у одежды есть шляпа. Стол надел её на голову одержимому: карт «{1}»: {0}, на {2} энергии больше в первый ход и +{3} % ОЗ.
+Le Fez : les habits ont un chapeau, maintenant. La table l'a posé sur la tête du possédé : {0} cartes « {1} », {2} énergie de plus au premier tour et +{3} % de PV.	Феска: теперь у одежды есть шляпа. Стол надел её на голову одержимому: карт «{1}»: {0}, на {2} [энергию|энергии|энергии] больше в первый ход и +{3} % ОЗ.
 Tu portes le Fez : +{0} énergie au premier tour et +{1} % de PV.	На тебе Феска: +{0} энергии в первый ход и +{1} % ОЗ.
 Le Fez : vous êtes venus coiffés. C'est poli. {0} le porte, et il est resté loyal : chaque héros a {1} énergie et {2} carte de plus au premier tour.	Феска: вы пришли в головном уборе. Как вежливо. {0} носит её и хранит верность: у каждого героя в первый ход +{1} энергии и +{2} карта.
 Les reliques de l'hôte rentrent au Paradis ({0}) : +{1} % de PV.	Реликвии носителя возвращаются в Рай ({0}): +{1} % ОЗ.
@@ -2887,7 +2887,7 @@ Chaque carte que joue {0} lui inflige {1} dégâts. S'il tombe, le couteau revie
 La prochaine Attaque d'un autre joueur que {0} sur lui est jouée deux fois.	Следующая Атака по нему сработает дважды, если бьёт не {0}.
 Chacun de ses coups fait {0} dégâts de moins.	Каждый его удар наносит на {0} урона меньше.
 Chacun de ses coups fait {0} dégât de moins.	Каждый его удар наносит на {0} урона меньше.
-La Proie de {0} : ses coups et ses morsures lui font +{1}, ceux de ses alliés +{2}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Добыча. Охотник: {0}. Его удары и укусы наносят +{1}, у союзников +{2}. Когда она падёт, он берёт 1 карту и получает 1 энергии.
+La Proie de {0} : ses coups et ses morsures lui font +{1}, ceux de ses alliés +{2}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Добыча. Охотник: {0}. Его удары и укусы наносят +{1}, у союзников +{2}. Когда она падёт, он берёт 1 карту и получает 1 энергию.
 La Proie de {0} : ses coups et ses morsures lui font +{1}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Добыча. Охотник: {0}. Его удары и укусы наносят +{1}. Когда она падает, он берёт 1 карту и получает 1 энергию.
 Chacun de ses coups fait +{0} dégâts.	Каждый его удар наносит +{0} урона.
 Chacun de ses coups fait +{0} dégât.	Каждый его удар наносит +{0} урона.
@@ -2898,7 +2898,7 @@ Il ne joue aucune carte et ne reçoit aucun coup, encore {0} tour si personne ne
 Bouchées avalées depuis le début de la partie ({0} au plus). Crochet et Le Boa frappent plus fort avec lui.	Куски, проглоченные с начала партии (не больше {0}). Ядовитый зуб и Удав бьют с ним сильнее.
 Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore {0} combats, celui-ci compris.	Каждый ход первая карта играет дважды, и первый удар ангела тоже. Ещё {0} [бой|боя|боёв], считая этот.
 Chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi. Encore {0} combat, celui-ci compris.	Каждый ход первая карта играет дважды, и первый удар ангела тоже. Ещё {0} бой, считая этот.
-Il aura {0} énergie de moins au prochain tour.	В следующий ход будет на {0} энергии меньше.
+Il aura {0} énergie de moins au prochain tour.	В следующий ход будет на {0} [энергию|энергии|энергии] меньше.
 Il piochera {0} cartes de moins au prochain tour.	В следующий ход возьмёт на {0} [карту|карты|карт] меньше.
 Il piochera {0} carte de moins au prochain tour.	В следующий ход возьмёт на {0} карту меньше.
 Chacune de ses attaques fait +{0} dégâts (dont {1} pour ce tour seulement) (dont {2} : le Ciel s'impatiente).	Каждая его атака наносит +{0} урона (из них {1} только в этот ход) (из них {2}: Небо теряет терпение).
@@ -2950,7 +2950,7 @@ Ce tour, le coup qui le ferait tomber va à {0}.	В этот ход смерте
 Ce tour, chacune de ses attaques pose {0} Brûlures.	В этот ход каждая его атака накладывает {0} [Ожог|Ожога|Ожогов].
 Ce tour, chacune de ses attaques pose {0} Brûlure.	В этот ход каждая его атака накладывает {0} Ожог.
 Ses {0} prochaines cartes sont jouées deux fois.	Следующих карт, которые сыграют дважды: {0}.
-Il aura {0} énergie de plus au prochain tour.	В следующий ход будет на {0} энергии больше.
+Il aura {0} énergie de plus au prochain tour.	В следующий ход будет на {0} [энергию|энергии|энергии] больше.
 Il piochera {0} cartes de plus au prochain tour.	В следующий ход возьмёт на {0} [карту|карты|карт] больше.
 Il piochera {0} carte de plus au prochain tour.	В следующий ход возьмёт на {0} карту больше.
 {0} Armure gardée du tour d'avant ({1}).	{0} Брони осталось с прошлого хода ({1}).
@@ -2964,7 +2964,7 @@ l'Annulaire	Безымянный палец
 l'Auriculaire	Мизинец
 L'Index se replie : {0} est libre.	Указательный палец сгибается: {0} на свободе.
 La prise cède : {0} est libre, et il peut jouer.	Хватка слабеет: {0} на свободе и может играть.
-Une corde manque : chaque héros a 1 énergie de moins.	Не хватает струны: у каждого героя на 1 энергии меньше.
+Une corde manque : chaque héros a 1 énergie de moins.	Не хватает струны: у каждого героя на 1 энергию меньше.
 Tous ses yeux sont fermés	Все глаза закрыты
 À l'envers : la moitié de chaque coup vous revient	Вниз головой: половина каждого удара возвращается вам
 À l'endroit : il prend moitié plus	Прямо: получает в полтора раза больше
@@ -3250,7 +3250,7 @@ face cachée	рубашкой вверх
 Ma direction	Моё направление
 À TOI :	ТВОЯ ОЧЕРЕДЬ:
 CLIQUE UNE DIRECTION	ВЫБЕРИ НАПРАВЛЕНИЕ
-TU MONTRES	ТЫ УКАЗЫВАЕШЬ
+TU MONTRES	ТЫ УКАЗЫВАЕШЬ НА
 Tu peux encore changer.	Ещё можно передумать.
 Tu peux aussi cliquer une case voisine, sur la carte.	Можно нажать и на соседнюю клетку карты.
 Personne n'a encore montré de direction.	Никто пока не указал направление.
@@ -3273,7 +3273,7 @@ Une fois par étage, pour toute la table : tu contestes le chiffre que le Chef v
 Une fois par étage, pour toute la table : tu contestes le chiffre que le Chef vient de donner. La boule s'affiche pour tous, et on lit ce qu'elle lui avait montré. S'il a menti, il perd sa place et on élit un autre Chef, sans lui. S'il a dit vrai, tu perds {0} PV. Possible après son annonce, sur cette case.	Раз за этаж на весь стол: ты оспариваешь число, которое только что назвал Вожак. Шар виден всем, и все читают, что он ему показал. Если Вожак солгал, он теряет место, и выбирают другого, без него. Если сказал правду, ты теряешь {0} ОЗ. Можно после его слов, на этой клетке.
 Tu contestes le chiffre du Chef, {0}.	Ты оспариваешь число Вожака: {0}.
 {0} conteste ton chiffre de Chef.	{0} оспаривает твоё число Вожака.
-{0} conteste le chiffre du Chef, {1}.	{0} оспаривает число Вожака: {1}.
+{0} conteste le chiffre du Chef, {1}.	{0} оспаривает число, которое назвал Вожак: {1}.
 {0} La boule s'affiche pour toute la table.	{0} Шар виден всему столу.
 {0} as annoncé	{0} твоё число
 {0} a annoncé	{0} называет
@@ -4590,7 +4590,7 @@ donnée aux autres	отдано другим
 Les points de vie qu'il a perdus pendant ce combat.	Сколько очков здоровья потеряно за этот бой.
 jouées	сыграно
 Le nombre de cartes qu'il a jouées pendant ce combat.	Сколько карт сыграно за этот бой.
-non dépensée	не потрачено
+non dépensée	не потрачена
 L'énergie qu'il lui restait à la fin de ses tours, sans l'avoir jouée.	Энергия, оставшаяся неиспользованной в конце его ходов.
 ATTENTE	ОЖИДАНИЕ
 A fait attendre	Заставил ждать
@@ -4854,7 +4854,7 @@ C'est la forme de départ du Hibou. Quand il y revient, chaque héros gagne {0} 
 Le prochain coup d'ange sur lui passe à côté. Avec « Glissant 2 », ce sont les deux prochains. Il reste d'un tour à l'autre ({0} au plus).	Следующий удар ангела по нему пройдёт мимо. «Скользкий 2»: два следующих. Сохраняется между ходами (не больше {0}).
 Le Chien mord pour {0} dégâts, +1 par Croc (Force et Marques comptent). Il mord tout seul la cible de la première Attaque de chaque allié.	Пёс кусает на {0} урона, +1 за каждый Клык (Сила и Метки учитываются). Он сам кусает цель первой Атаки каждого союзника.
 +1 dégât par Croc à chaque morsure du Chien, pour le combat, jusqu'à +{0}.	+1 урон за каждый Клык при каждом укусе Пса, на весь бой, до +{0}.
-L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} cartes et gagne {2} énergie.	Ангел, которого выслеживает Пёс. Удары и укусы Пса наносят ему +{0}. Когда добыча падает, Пёс берёт {1} [карту|карты|карт] и получает {2} энергии.
+L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} cartes et gagne {2} énergie.	Ангел, которого выслеживает Пёс. Удары и укусы Пса наносят ему +{0}. Когда добыча падает, Пёс берёт {1} [карту|карты|карт] и получает {2} [энергию|энергии|энергии].
 Ce sont trois pouvoirs du possédé, chacun utilisable une fois par étage. La table voit l'effet, jamais qui. S'il est démasqué, Melchisedec en aura un de moins au combat final.	Это три силы одержимого, каждая раз за этаж. Стол видит действие, но не знает кто. Если его разоблачат, в финальном бою у Melchisedec будет на одну меньше.
 En combat : ce tour-ci, les anges font à un héros double dégâts.	В бою: в этот ход ангелы наносят одному герою двойной урон.
 En combat : ce tour-ci, les anges font à un héros +{0} % de dégâts.	В бою: в этот ход ангелы наносят одному герою на {0} % больше урона.
@@ -5915,6 +5915,39 @@ FICHE DU HÉROS{0}	ДОСЬЕ ГЕРОЯ{0}
 {0} (coûte 1 de moins)	{0} (стоит на 1 меньше)
 
 # Textes du 24 décembre
+La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	Добыча Пса пала: он берёт {0} [карту|карты|карт] и получает {1} [энергию|энергии|энергии].
+Lance « {0} » sur un héros	Брось «{0}» в героя
+une carte	карту
+NOUVELLE FIOLE · RARE	НОВЫЙ ФЛАКОН · РЕДКИЙ
+ÉNERGIE	ЭНЕРГИЯ
+ENFERMÉ	ВЗАПЕРТИ
+Ton deck (D)	Твоя колода (D)
+Suivant.	Следующий.
+Ton Armure tient ?	Твоя Броня держит?
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui frappe et L'Œil qui réveille, dans sa main dès le premier tour.	Melchisedec в последний раз открывает два оставшихся глаза: Око, что бьёт, и Око, что пробуждает. Они в руке с первого хода.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui frappe et L'Œil qui piège, dans sa main dès le premier tour.	Melchisedec в последний раз открывает два оставшихся глаза: Око, что бьёт, и Око, что ставит ловушки. Они в руке с первого хода.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui réveille et L'Œil qui piège, dans sa main dès le premier tour.	Melchisedec в последний раз открывает два оставшихся глаза: Око, что пробуждает, и Око, что ставит ловушки. Они в руке с первого хода.
+{0} allume un cierge rouge.	{0} зажигает красную свечу.
+{0} souffle un cierge rouge.	{0} задувает красную свечу.
+{0} allume un cierge blanc.	{0} зажигает белую свечу.
+{0} souffle un cierge blanc.	{0} задувает белую свечу.
+{0} allume un cierge noir.	{0} зажигает чёрную свечу.
+{0} souffle un cierge noir.	{0} задувает чёрную свечу.
+Tu montres le nord.	Ты указываешь на север.
+Tu montres l'est.	Ты указываешь на восток.
+Tu montres le sud.	Ты указываешь на юг.
+Tu montres l'ouest.	Ты указываешь на запад.
+Il te manque 1 pièce	Тебе не хватает 1 монеты
+Il te restera 1 pièce.	У тебя останется 1 монета.
+Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Шаг {0}  ·  Ночь наступит на шаге {1}  ·  {2}
+{0} devient Chef.	{0} становится Вожаком.
+{0} devient Chef de l'étage.	{0} становится Вожаком этажа.
+Melchisedec rit : {0} se rouvre.	Melchisedec смеётся: {0}, снова открывается.
+La balance reste droite. Elle sonne comme une cloche : chacun récupère {0} PV et améliore une carte.	Весы стоят ровно. Они звенят, как колокол: каждый восстанавливает {0} ОЗ и улучшает карту.
+Elle penche à droite. Le plateau touche terre : chacun améliore une carte, pas plus.	Она кренится вправо. Чаша касается земли: каждый улучшает карту, не больше.
+Six heures. Personne n'est entré cette nuit.	Шесть часов. За ночь никто не вошёл.
+Six heures. {0} intrusions cette nuit.	Шесть часов. За ночь {0} [вторжение|вторжения|вторжений].
+ La table, elle, croit voir : carole hotel.	 А столу кажется, что здесь: Carole Hotel.
 PV PERDUS	ПОТЕРИ
 {0} est Chef.	{0} становится Вожаком.
 {0} : {1} PV laissés aux anges.	{0}: ангелы отняли {1} ОЗ.
@@ -6142,11 +6175,11 @@ Tu reçois {0}.	Ты получаешь: {0}.
 Va avec : {0}.	Сочетается с: {0}.
 {0} joue Prendre sur Soi sur {1}.	{0} играет «Взять на себя». Цель: {1}.
 {0} perd {1} PV (blessure).	{0} теряет {1} ОЗ (рана).
-{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: открытых глаз {1}, один потерян, избавлений до него: {2}.
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: открыто глаз: {1}, один потерян, избавлений до него: {2}.
 CHOISIS UNE PORTE ET UNE SOMME	ВЫБЕРИ ДВЕРЬ И СУММУ
 L'anneau commande : la table part {0}. Encore {1}.	Кольцо велит: стол идёт {0}. Осталось: {1}.
 L'anneau commande : la table part {0}. L'anneau s'éteint.	Кольцо велит: стол идёт {0}. Кольцо гаснет.
-La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	Добыча Пса пала: он берёт {0} и получает {1} энергии.
+La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	Добыча Пса пала: он берёт {0} и получает {1} [энергию|энергии|энергии].
 Payer	Заплатить
 Tu as 1 pièce	Монет: 1
 {0} reçoit {1} pièces.	{0} получает {1} [монету|монеты|монет].
@@ -6375,7 +6408,7 @@ CRÉER	СОЗДАТЬ
 DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display et LXGW WenKai (OFL 1.1)	DejaVu Serif (Bitstream Vera, DejaVu), Liberation Sans, Alegreya, Ruslan Display и LXGW WenKai (OFL 1.1)
 {0} : {1} anges achevés.	{0}: добито ангелов {1}.
 À patte levée. Si c'est le possédé, il est délivré, les autres reçoivent une relique et Melchisedec change d'hôte en secret. Un innocent ? Il est maudit, et Melchisedec retrouve un œil.	Голосование лапами. Если это одержимый, он освобождён, остальные получают реликвию, а Melchisedec тайно меняет хозяина. Невиновный? Он проклят, и Melchisedec возвращает себе глаз.
-L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	Ангел, которого выслеживает Пёс. Удары и укусы Пса наносят ему +{0}. Когда добыча падает, Пёс берёт {1} [карту|карты|карт] и получает {2} энергии.
+L'ange que traque le Chien. Les coups et morsures du Chien lui font +{0}. Quand elle tombe, il pioche {1} carte et gagne {2} énergie.	Ангел, которого выслеживает Пёс. Удары и укусы Пса наносят ему +{0}. Когда добыча падает, Пёс берёт {1} [карту|карты|карт] и получает {2} [энергию|энергии|энергии].
 Change de forme, puis {0} dégâts à l'ange désigné. Pioche {1}.	Смени облик, затем {0} урона намеченному ангелу. Возьми карт: {1}.
 pas depuis la prison	не из тюрьмы
 Bêta {0}	Бета {0}
@@ -6550,7 +6583,7 @@ Forme du Hibou : ses Attaques font {0} les dégâts. L'Armure et les soins de se
 Ange désigné	Намеченный ангел
 ange désigné	намеченный ангел
 L'Ombre du Hibou l'a choisi au hasard : la prochaine carte du Hibou tombera sur lui, puis un autre ange sera désigné.	Тень Совы выбрала его наугад: следующая карта Совы попадёт в него, затем будет намечен другой ангел.
-Tu pioches {0} cartes et reçois {1} énergie.	Ты берёшь {0} [карту|карты|карт] и получаешь {1} энергии.
+Tu pioches {0} cartes et reçois {1} énergie.	Ты берёшь {0} [карту|карты|карт] и получаешь {1} [энергию|энергии|энергии].
 Tout le monde joue en même temps.	Все играют одновременно.
 Parlez-vous : c'est là que naissent les combos.	Говорите друг с другом: так рождаются комбо.
 Ce que tu ne joues pas part à la défausse.	Что не сыграно, уходит в сброс.
@@ -7249,7 +7282,7 @@ Aucun cadenas ouvert	Ни один замок не открыт
 {0} : « {1} » sera toujours en main au début d'un combat.	{0}: «{1}» всегда будет в руке в начале боя.
 Marquée : en main au début de chaque combat.	Краплёная: в руке в начале каждого боя.
 {0} reçoit quand même son seau. Les plumes, ça tient chaud.	{0} всё равно получает своё ведро. Зато перья греют.
-La moitié des cadenas a sauté. La marionnette paie la serpillière : {0} pièces chacun.	Половина замков открыта. Марионетка платит за швабру: по {0} [монета|монеты|монет] каждому.
+La moitié des cadenas a sauté. La marionnette paie la serpillière : {0} pièces chacun.	Половина замков открыта. Марионетка платит за швабру: по {0} [монете|монеты|монет] каждому.
 Les autres seaux se sont renversés.	Остальные вёдра опрокинулись.
 C'est pour la serpillière.	Это на швабру.
 Les seaux se renversent. La colle s'arrache d'un coup : chacun perd {0} PV.	Вёдра опрокидываются. Клей отдирается одним рывком: каждый теряет {0} ОЗ.
@@ -7303,7 +7336,7 @@ Le Casse-Tête	Головоломка
 Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Дверь с ловушкой подмигивает тебе: крикни, какая. Каждый видит свою: та, о которой никто не сказал, и есть верная. Пройдите четыре комнаты и не верьте дверям, которые врут.
 Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Нажми на дверь, чтобы подойти к ней. Возьми свой ботинок и отпусти его на двери: ловушка сразу себя покажет. Правая кнопка на двери: крикнуть, что там ловушка.
 Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Ты знаешь верную дверь. Поставь на неё свой крест: все решат, что дверь тебе соврала.
-Le plan des alentours, et {0} pièces chacun.	План окрестностей и по {0} [монета|монеты|монет] каждому.
+Le plan des alentours, et {0} pièces chacun.	План окрестностей и по {0} [монете|монеты|монет] каждому.
 PIÈGE EN FACE !	ЛОВУШКА ПРЯМО!
 PIÈGE AU PLAFOND !	ЛОВУШКА НА ПОТОЛКЕ!
 PIÈGE À DROITE !	ЛОВУШКА СПРАВА!
@@ -7355,7 +7388,7 @@ DERRIÈRE TOI !	СЗАДИ!
 La Maîtresse	Учительница
 Au coin	В углу
 Elle n'aime pas du tout son profil.	Ей совсем не нравится свой профиль.
-Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	Плёнка обрывается на середине. Она забыла коробку со звёздочками: по {0} [монета|монеты|монет] каждому.
+Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : {0} pièces chacun.	Плёнка обрывается на середине. Она забыла коробку со звёздочками: по {0} [монете|монеты|монет] каждому.
 Le film	Плёнка
 {0} seconde filmée	Снята {0} секунда
 {0} secondes filmées	Снято секунд: {0}
@@ -7450,7 +7483,7 @@ CE N'ÉTAIT QU'UNE CHAISE !	ЭТО ПРОСТО СТУЛ!
 Tu as pris le jus : ta patte ne calme plus la neige.	Тебя ударило током: лапа пока не усмиряет снег.
 Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	Движется! Призрак или стул? Смотри внимательно.
 Il est là ! Clic droit pour crier « Ici ! », et suis-le.	Вот он! Правая кнопка, чтобы крикнуть «Сюда!», и веди за ним лапу.
-Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Канал {0} из {1}: их двое. Выберите одного!
+Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Канал {0} из {1}: их двое. Все на одного!
 Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Канал {0} из {1}: нужны {2} [лапа|лапы|лап] сразу.
 FIN DES PROGRAMMES	КОНЕЦ ПЕРЕДАЧ
 Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	Призраки ушли из эфира. А вот стулья идут за вами.
@@ -7590,17 +7623,17 @@ Change de forme, puis {0} dégâts à un ange. Pioche {1}.	Смени облик
 {0} dégâts à l'ange le plus faible, +{1} par carte retirée.	{0} урона самому слабому ангелу, +{1} за каждую убранную карту.
 {0} dégâts à un ange, +{1} par tour passé dans ta main.	{0} урона одному ангелу, +{1} за каждый ход в твоей руке.
 Elle ne se Mue plus.	Она больше не линяет.
-Au prochain tour, tu as {0} énergie de moins.	В следующем ходу у тебя на {0} энергии меньше.
+Au prochain tour, tu as {0} énergie de moins.	В следующем ходу у тебя на {0} [энергию|энергии|энергии] меньше.
 Mords la cible une fois par carte jouée par la table ce tour.	Укуси цель по разу за каждую карту, сыгранную столом в этот ход.
 Perds {0} PV.	Потеряй {0} ОЗ.
-Gagne {0} énergies.	Получи {0} энергии.
+Gagne {0} énergies.	Получи {0} [энергию|энергии|энергии].
 Ajoute une Bouchée à ta main.	Добавь в руку Кусок.
 Puis {0} Entaille sur la cible (1 par {1} Armure que tu as).	Затем {0} Порез на цель (1 за каждые {1} твоей Брони).
 Puis {0} Entailles sur la cible (1 par {1} Armure que tu as).	Затем {0} [Порез|Пореза|Порезов] на цель (1 за каждые {1} твоей Брони).
 Sans Proie, mords un ange au hasard.	Без Добычи укуси случайного ангела.
 {0} : +{1} {2} ({3}).	{0}: +{1} {2} ({3}).
 attaque tout le monde pour {0} x{1}	атакует всех: {0} x{1}
-attaque {0} pour {1} x{2}	атакует, цель: {0}: {1} x{2}
+attaque {0} pour {1} x{2}	атакует, цель: {0}, {1} x{2}
 {0} souffle une bulle de {1} d'air : elle éclatera au début de son prochain tour.	{0} пускает пузырь, воздуха: {1}. Он лопнет в начале следующего хода.
 {0} va frapper {1} : {2} dégâts, {3} fois. L'Armure encaisse d'abord.	{0} ударит. Цель: {1}, урон: {2}, ударов: {3}. Сначала принимает Броня.
 Les héros sans l'Œil de Nuit ne le voient pas.	Герои без Ночного глаза этого не видят.

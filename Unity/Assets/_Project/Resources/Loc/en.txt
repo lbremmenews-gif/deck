@@ -404,10 +404,10 @@ Le serpent verse une louche fumante dans la gueule de son familier, qui gonfle �
 # ArcanaCombat.cs
 Cette nuit, quelqu'un a ouvert la porte	Last night, someone opened the door
 Quelqu'un a payé la Dîme	Someone paid the Tithe
-va effacer toutes les Marques et son Affaibli	will erase all Marks and its Weakened
+va effacer toutes les Marques et son Affaibli	will erase all Marks and shake off Weakened
 va effacer les Marques	will erase the Marks
 va encombrer toutes les pioches	will clutter every draw pile
-va couper en deux sa plus grosse Marque et effacer son Affaibli	will halve its biggest Mark and erase its Weakened
+va couper en deux sa plus grosse Marque et effacer son Affaibli	will halve his biggest Mark and shake off Weakened
 va effacer la Marque la plus avancée	will erase the most advanced Mark
 prépare quelque chose	is preparing something
 C'est une copie : elle ne coûte rien.	It is a copy: it costs nothing.
@@ -2535,7 +2535,7 @@ La table : {0} dégâts en un seul tour.	The table: {0} damage in a single turn.
 {0} : {1} dégâts.	{0}: {1} damage.
 Plus gros coup : {0}, par {1}.	Biggest blow: {0}, by {1}.
 Plus long enchaînement : ×{0}, par {1}.	Longest chain: ×{0}, by {1}.
-Un souvenir te revient : « {0} ». {1}	A keepsake comes back to you: "{0}". {1}
+Un souvenir te revient : « {0} ». {1}	A memory comes back to you: "{0}". {1}
 Chacun ramasse {0} pièces.	Everyone picks up {0} coins.
 {0} trouve une fiole : « {1} ». {2}	{0} finds a vial: "{1}". {2}
 {0} trouve « {1} », ses poches sont pleines : elle va à {2}. {3}	{0} finds "{1}", but their pockets are full: it goes to {2}. {3}
@@ -2658,7 +2658,7 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
 {0} va frapper {1} : {2}. L'Armure encaisse d'abord.	{0} will strike {1}: {2}. Block absorbs it first.
 {0} va frapper tous les héros : {1} chacun{2}. L'Armure encaisse d'abord.	{0} will strike all heroes: {1} each{2}. Block absorbs it first.
 {0} va gagner {1} d'Armure : vos coups devront d'abord la casser.	{0} will gain {1} Block: your blows will have to break it first.
-{0} va effacer toutes les Marques posées sur les anges, et il ne sera plus Affaibli ni Sapé.	{0} will erase all Marks laid on the angels, and it will no longer be Weakened or Sapped.
+{0} va effacer toutes les Marques posées sur les anges, et il ne sera plus Affaibli ni Sapé.	{0} will erase all Marks laid on the angels, and he will no longer be Weakened or Sapped.
 {0} va effacer toutes les Marques posées sur les anges.	{0} will erase all the Marks on the angels.
 {0} va effacer la moitié des Marques posées sur les anges.	{0} will erase half of the Marks on the angels.
 {0} va effacer une partie des Marques posées sur les anges.	{0} will erase some of the Marks on the angels.
@@ -2676,7 +2676,7 @@ Le possédé a posé ce coup face cachée. Il tombera à la fin du tour, avec le
 {0} va mettre {1} Stigmate dans la pioche de {2} : une carte injouable qui fait perdre 2 PV si elle est en main en fin de tour.	{0} will put {1} Stigma into {2}'s draw pile: an unplayable card that costs 2 HP if it's in hand at end of turn.
 {0} va engourdir {1} : {2} énergie de moins au prochain tour.	{0} will numb {1}: {2} less energy next turn.
 {0} va engourdir toute la table : {1} énergie de moins pour chaque héros au prochain tour.	{0} will numb the whole table: {1} less energy for each hero next turn.
-{0} va perdre la moitié de sa plus grosse Marque, et il ne sera plus Affaibli ni Sapé.	{0} will lose half of its biggest Mark, and it will no longer be Weakened or Sapped.
+{0} va perdre la moitié de sa plus grosse Marque, et il ne sera plus Affaibli ni Sapé.	{0} will lose half of his biggest Mark, and he will no longer be Weakened or Sapped.
 {0} va effacer la moitié de la Marque la plus avancée posée sur lui.	{0} will erase half of the most advanced Mark on it.
 {0} dort. Il ne fera rien tant que personne ne le touche.	{0} is asleep. It will do nothing as long as no one touches it.
 {0} secoue ses doigts : son coup de ce tour est annulé.	{0} shakes its fingers: its blow this turn is canceled.
@@ -2704,7 +2704,7 @@ L'écho de {0}	The echo of {0}
 
 # ArcanaHost.cs
 Le Dos du Crapaud	The Toad's Back
-{0} Armure. Jusqu'à son prochain tour, chaque Attaque qui le touche rend {1} dégâts.	{0} Block. Until its next turn, each Attack that hits it returns {1} damage.
+{0} Armure. Jusqu'à son prochain tour, chaque Attaque qui le touche rend {1} dégâts.	{0} Block. Until his next turn, each Attack that hits him deals {1} damage back.
 Il l'a mis à l'envers. Les verrues sont dehors.	He put it on inside out. The warts are on the outside.
 L'Enclume du Crapaud	The Toad's Anvil
 {0} dégâts à un héros. +{1} Force pour tout le combat.	{0} damage to a hero. +{1} Strength for the whole combat.
@@ -2731,7 +2731,7 @@ La Bulle du Poisson	The Fish's Bubble
 Une bulle de {0} sur un héros : elle éclate à la fin de son prochain tour.	A bubble of {0} on a hero: it bursts at the end of their next turn.
 Elle monte. Elle a tout son temps.	It rises. It has all the time in the world.
 La Peau du Poisson	The Fish's Skin
-Glissant {0} : les {0} prochaines Attaques contre lui passent à côté.	Slippery {0}: the next {0} Attacks against it miss.
+Glissant {0} : les {0} prochaines Attaques contre lui passent à côté.	Slippery {0}: the next {0} Attacks against him miss.
 Les habits sont mouillés. On n'attrape rien.	The clothes are wet. There's nothing to grab hold of.
 Le Flair du Chien	The Dog's Nose
 Un héros devient la Proie : chaque coup lui fait +{0} dégâts.	A hero becomes the Prey: each blow deals +{0} damage to them.
@@ -2752,32 +2752,32 @@ Glissant	Slippery
 Proie	Prey
 Rapporte	Fetch
 Piquants	Spines
-La prochaine Attaque contre lui passe à côté.	The next Attack against it misses.
-{0} efface toutes les Marques, et il n'est plus Affaibli.	{0} erases all Marks, and it's no longer Weakened.
+La prochaine Attaque contre lui passe à côté.	The next Attack against him misses.
+{0} efface toutes les Marques, et il n'est plus Affaibli.	{0} erases all Marks, and is no longer Weakened.
 {0} efface toutes les Marques.	{0} erases all Marks.
-coupe en deux sa Marque « {0} » ({1} en moins)	halves its Mark "{0}" ({1} less)
-coupe en deux sa Marque « {0} »	halves its Mark "{0}"
+coupe en deux sa Marque « {0} » ({1} en moins)	halves his Mark "{0}" ({1} less)
+coupe en deux sa Marque « {0} »	halves his Mark "{0}"
 {0} n'avait rien à oublier.	{0} had nothing to forget.
-{0} rentre sous le dos du Crapaud : {1} Armure, et {2} Piquants jusqu'à son prochain tour.	{0} ducks under the Toad's back: {1} Block, and {2} Spines until its next turn.
+{0} rentre sous le dos du Crapaud : {1} Armure, et {2} Piquants jusqu'à son prochain tour.	{0} ducks under the Toad's back: {1} Block, and {2} Spines until his next turn.
 {0} bat le fer : +{1} Force pour tout le combat.	{0} strikes the iron: +{1} Strength for the whole combat.
 {0} fait les poches de {1} : {2} Armure changent de côté.	{0} picks {1}'s pockets: {2} Block changes sides.
 {0} fait les poches de {1} : elles étaient vides.	{0} picks {1}'s pockets: they were empty.
 {0} prend un Gage sur {1} : dès que ses PV descendent à {2}, il tombe.	{0} takes a Pledge on {1}: as soon as their HP drop to {2}, they fall.
 {0} ouvre les yeux du Hibou : chaque héros perd {1} Armure.	{0} opens the Owl's eyes: each hero loses {1} Block.
 {0} ouvre les yeux du Hibou : personne n'avait d'Armure.	{0} opens the Owl's eyes: no one had any Block.
-{0} passe la langue sur la table : {1} Brûlures sur chaque héros.	{0} runs its tongue over the table: {1} Burns on each hero.
+{0} passe la langue sur la table : {1} Brûlures sur chaque héros.	{0} runs his tongue over the table: {1} Burns on each hero.
 {0} souffle sur les braises : les Brûlures de chaque héros doublent.	{0} blows on the embers: each hero's Burns double.
 {0} souffle, mais rien ne brûle encore.	{0} blows, but nothing is burning yet.
 {0} souffle une bulle de {1} au-dessus de {2} : elle éclatera à la fin de son prochain tour.	{0} blows a bubble of {1} above {2}: it will burst at the end of their next turn.
-{0} devient Glissant : les {1} prochaines Attaques contre lui passeront à côté.	{0} becomes Slippery: the next {1} Attacks against it will miss.
-{0} a flairé {1} : c'est sa Proie. Chacun de ses coups lui fait +{2} dégâts.	{0} has sniffed out {1}: it is its Prey. Each of its blows deals them +{2} damage.
+{0} devient Glissant : les {1} prochaines Attaques contre lui passeront à côté.	{0} becomes Slippery: the next {1} Attacks against him will miss.
+{0} a flairé {1} : c'est sa Proie. Chacun de ses coups lui fait +{2} dégâts.	{0} has sniffed out {1}: they are his Prey. Each of his blows deals them +{2} damage.
 {0} lance la balle. Personne ne la rapporte : il n'y avait pas de carte avant elle.	{0} throws the ball. No one brings it back: there was no card before it.
 {0} lance la balle : « {1} » revient.	{0} throws the ball: "{1}" comes back.
-{0} se pique sur {1} : {2} ({3} parés).	{0} pricks itself on {1}: {2} ({3} blocked).
-{0} se pique sur {1} : {2}.	{0} pricks itself on {1}: {2}.
+{0} se pique sur {1} : {2} ({3} parés).	{0} is pricked by {1}: {2} ({3} blocked).
+{0} se pique sur {1} : {2}.	{0} is pricked by {1}: {2}.
 La Brûlure ronge {0} : {1} ({2} parés).	The Burn gnaws at {0}: {1} ({2} blocked).
 La bulle au-dessus de {0} éclate : {1}.	The bubble above {0} bursts: {1}.
-se protège ({0}) et se couvre de Piquants ({1})	shields itself ({0}) and covers itself in Spines ({1})
+se protège ({0}) et se couvre de Piquants ({1})	shields himself ({0}) and covers himself in Spines ({1})
 attaque {0} pour {1} et gagne {2} Force	attacks {0} for {1} and gains {2} Strength
 attaque {0} pour {1}, le double s'il n'a pas d'Armure	attacks {0} for {1}, double if they have no Block
 va voler toute l'Armure de {0}	will steal all of {0}'s Block
@@ -2786,32 +2786,32 @@ va retirer {0} Armure à chaque héros	will remove {0} Block from each hero
 va poser {0} Brûlures sur chaque héros	will lay {0} Burns on each hero
 va souffler une bulle de {0} sur {1}	will blow a bubble of {0} over {1}
 va devenir Glissant ({0})	will become Slippery ({0})
-va faire de {0} sa Proie (+{1} par coup)	will make {0} its Prey (+{1} per blow)
-ouvre l'Œil qui frappe sur {0} : ses coups lui font double dégâts ce tour	opens the Striking Eye on {0}: its blows deal them double damage this turn
-va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera {0} % de la vie perdue	will open the Waking Eye: it, or the most wounded angel at its side, will regain {0}% of the life lost
-{0} va gagner {1} d'Armure et {2} Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend {3} à son auteur.	{0} will gain {1} Block and {2} Spines. Until its next turn, each Attack that hits it returns {3} to its author.
-{0} va frapper {1} : {2}. L'Armure encaisse d'abord. Puis il gagne {3} de Force pour tout le combat.	{0} will strike {1}: {2}. Block absorbs it first. Then it gains {3} Strength for the whole combat.
+va faire de {0} sa Proie (+{1} par coup)	will make {0} his Prey (+{1} per blow)
+ouvre l'Œil qui frappe sur {0} : ses coups lui font double dégâts ce tour	opens the Striking Eye on {0}: his blows deal them double damage this turn
+va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera {0} % de la vie perdue	will open the Waking Eye: he, or the most wounded angel at his side, will regain {0}% of the life lost
+{0} va gagner {1} d'Armure et {2} Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend {3} à son auteur.	{0} will gain {1} Block and {2} Spines. Until his next turn, each Attack that hits him deals {3} back to the attacker.
+{0} va frapper {1} : {2}. L'Armure encaisse d'abord. Puis il gagne {3} de Force pour tout le combat.	{0} will strike {1}: {2}. Block absorbs it first. Then he gains {3} Strength for the whole combat.
 {0} va frapper {1} : {2}. Le coup est doublé si {3} n'a aucune Armure quand il tombe : même un peu d'Armure le ramène à {4}.	{0} will strike {1}: {2}. The blow is doubled if {3} has no Block when it lands: even a little Block brings it back to {4}.
-{0} va prendre toute l'Armure de {1} avant ses autres coups, et la garder.	{0} will take all of {1}'s Block before its other blows, and keep it.
+{0} va prendre toute l'Armure de {1} avant ses autres coups, et la garder.	{0} will take all of {1}'s Block before his other blows, and keep it.
 {0} va prendre un Gage de {1} sur {2} : dès que ses PV descendent à son Gage, il tombe. Les Gages s'ajoutent.	{0} will take a Pledge of {1} on {2}: as soon as their HP drop to their Pledge, they fall. Pledges add up.
 {0} va retirer {1} d'Armure à chaque héros, juste avant les coups posés après cette carte.	{0} will remove {1} Block from each hero, just before the blows laid after this card.
 {0} va poser {1} Brûlures sur chaque héros : en fin de tour, chaque Brûlure fait 1 dégât, puis elles baissent de 1.	{0} will lay {1} Burns on each hero: at end of turn, each Burn deals 1 damage, then they drop by 1.
 {0} va doubler les Brûlures de chaque héros.	{0} will double each hero's Burns.
 {0} va souffler une bulle de {1} au-dessus de {2} : elle éclatera sur lui à la fin de son prochain tour.	{0} will blow a bubble of {1} above {2}: it will burst on them at the end of their next turn.
-{0} va devenir Glissant : les {1} prochaines Attaques contre lui passeront à côté.	{0} will become Slippery: the next {1} Attacks against it will miss.
-{0} va faire de {1} sa Proie : chacun de ses coups lui fera +{2} dégâts, jusqu'à ce qu'il en choisisse une autre.	{0} will make {1} its Prey: each of its blows will deal them +{2} damage, until it picks another.
-{0} va rejouer la carte qu'il a posée juste avant celle-ci, sur la même cible.	{0} will replay the card it laid just before this one, on the same target.
-{0} a ouvert l'Œil qui frappe sur {1} : ce tour-ci, ses coups et ceux de ses anges lui font double dégâts.	{0} opened the Striking Eye on {1}: this turn, its blows and its angels' deal them double damage.
-{0} a ouvert l'Œil qui frappe sur {1} : ce tour-ci, ses coups et ceux de ses anges lui font {2} % de dégâts en plus.	{0} opened the Striking Eye on {1}: this turn, its blows and its angels' deal them {2}% more damage.
-{0} va ouvrir l'Œil qui réveille après votre tour : lui, ou son ange le plus blessé, regagnera {1} % de la vie perdue.	{0} will open the Waking Eye after your turn: it, or its most wounded angel, will regain {1}% of the life lost.
-Dès qu'il lui reste {0} PV ou moins, il est saisi : il tombe.	As soon as it has {0} HP or less, it is seized: it falls.
-À la fin de son tour, il prend {0} dégâts (l'Armure encaisse d'abord), puis la Brûlure baisse de 1.	At the end of its turn, it takes {0} damage (Block absorbs it first), then the Burn drops by 1.
-À la fin de son tour, il prend {0} dégât (l'Armure encaisse d'abord), puis la Brûlure baisse de 1.	At the end of its turn, it takes {0} damage (Block absorbs it first), then the Burn drops by 1.
+{0} va devenir Glissant : les {1} prochaines Attaques contre lui passeront à côté.	{0} will become Slippery: the next {1} Attacks against him will miss.
+{0} va faire de {1} sa Proie : chacun de ses coups lui fera +{2} dégâts, jusqu'à ce qu'il en choisisse une autre.	{0} will make {1} his Prey: each of his blows will deal them +{2} damage, until he picks another.
+{0} va rejouer la carte qu'il a posée juste avant celle-ci, sur la même cible.	{0} will replay the card he laid just before this one, on the same target.
+{0} a ouvert l'Œil qui frappe sur {1} : ce tour-ci, ses coups et ceux de ses anges lui font double dégâts.	{0} opened the Striking Eye on {1}: this turn, his blows and his angels' deal them double damage.
+{0} a ouvert l'Œil qui frappe sur {1} : ce tour-ci, ses coups et ceux de ses anges lui font {2} % de dégâts en plus.	{0} opened the Striking Eye on {1}: this turn, his blows and his angels' deal them {2}% more damage.
+{0} va ouvrir l'Œil qui réveille après votre tour : lui, ou son ange le plus blessé, regagnera {1} % de la vie perdue.	{0} will open the Waking Eye after your turn: he, or his most wounded angel, will regain {1}% of the life lost.
+Dès qu'il lui reste {0} PV ou moins, il est saisi : il tombe.	As soon as they have {0} HP or less, they are seized: they fall.
+À la fin de son tour, il prend {0} dégâts (l'Armure encaisse d'abord), puis la Brûlure baisse de 1.	At the end of their turn, they take {0} damage (Block absorbs it first), then the Burn drops by 1.
+À la fin de son tour, il prend {0} dégât (l'Armure encaisse d'abord), puis la Brûlure baisse de 1.	At the end of their turn, they take {0} damage (Block absorbs it first), then the Burn drops by 1.
 Une bulle de {0} flotte au-dessus de lui : elle éclatera sur lui à la fin de son tour. L'Armure encaisse d'abord.	A bubble of {0} floats above them: it will burst on them at the end of their turn. Block absorbs it first.
 Une bulle de {0} flotte au-dessus de lui : elle éclatera sur lui à la fin de son prochain tour. L'Armure encaisse d'abord.	A bubble of {0} floats above them: it will burst on them at the end of their next turn. Block absorbs it first.
 La Proie de {0} : chacun de ses coups lui fait +{1} dégâts.	{0}'s Prey: each of his blows deals them +{1} damage.
-Jusqu'à son prochain tour, chaque Attaque qui le touche rend {0} dégâts à son auteur. L'Armure encaisse d'abord.	Until its next turn, each Attack that hits it returns {0} damage to its author. Block absorbs it first.
-Les {0} prochaines Attaques contre lui passent à côté.	The next {0} Attacks against it miss.
+Jusqu'à son prochain tour, chaque Attaque qui le touche rend {0} dégâts à son auteur. L'Armure encaisse d'abord.	Until his next turn, each Attack that hits him deals {0} damage back to the attacker. Block absorbs it first.
+Les {0} prochaines Attaques contre lui passent à côté.	The next {0} Attacks against him miss.
 
 # ArcanaLinks.cs
 Va avec : {0}.	Goes with: {0}.
@@ -3423,8 +3423,8 @@ Melchisedec ouvre une dernière fois ses trois yeux : ils sont dans sa main dès
  et 	 and 
 Melchisedec n'a plus aucun œil.	Melchisedec has no eye left.
 Un seul œil dans sa main, dès le premier tour.	Only one eye in his hand, from the first turn.
-Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec opens one last time the only eye he has left: {0}, in his hand from the first turn.
-Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec opens one last time the two eyes he has left: {0}, in his hand from the first turn.
+Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec opens his one remaining eye one last time: {0}, in his hand from the first turn.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec opens his two remaining eyes one last time: {0}, in his hand from the first turn.
 Ses trois yeux dans sa main, dès le premier tour.	His three eyes in his hand, from the first turn.
 Deux yeux dans sa main, dès le premier tour.	Two eyes in his hand, from the first turn.
 Règne de {0} combats sans être démasqué : +{1} % de PV.	Reign of {0} combats without being unmasked: +{1}% HP.
@@ -3921,7 +3921,7 @@ face cachée	face down
 Ma direction	My direction
 À TOI :	YOUR TURN:
 CLIQUE UNE DIRECTION	CLICK A DIRECTION
-TU MONTRES	YOU POINT
+TU MONTRES	YOU POINT TO
 Tu peux encore changer.	You can still change.
 Tu peux aussi cliquer une case voisine, sur la carte.	You can also click a neighboring tile, on the map.
 Personne n'a encore montré de direction.	No one has picked a direction yet.
@@ -3946,7 +3946,7 @@ Une fois par étage, pour toute la table : tu contestes le chiffre que le Chef v
 Une fois par étage, pour toute la table : tu contestes le chiffre que le Chef vient de donner. La boule s'affiche pour tous, et on lit ce qu'elle lui avait montré. S'il a menti, il perd sa place et on élit un autre Chef, sans lui. S'il a dit vrai, tu perds {0} PV. Possible après son annonce, sur cette case.	Once per floor, for the whole table: you object to the number the Chief just gave. The ball is shown to all, and everyone reads what it showed them. If they lied, they lose their seat and another Chief is elected, without them. If they told the truth, you lose {0} HP. Possible after their announcement, on this tile.
 Tu contestes le chiffre du Chef, {0}.	You object to the Chief's number, {0}.
 {0} conteste ton chiffre de Chef.	{0} objects to your number as Chief.
-{0} conteste le chiffre du Chef, {1}.	{0} objects to the Chief's number, {1}.
+{0} conteste le chiffre du Chef, {1}.	{0} objects to the number given by the Chief, {1}.
 {0} La boule s'affiche pour toute la table.	{0} The ball is shown to the whole table.
 {0} as annoncé	{0} announced
 {0} a annoncé	{0} announced
@@ -4373,7 +4373,7 @@ IL GLISSE… (évidemment)	IT SLIPS… (obviously)
 RIEN. LA PINCE EST MOLLE.	NOTHING. THE CLAW IS LIMP.
 manche {0} / 5	round {0} / 5
 tour {0} / 5	round {0} / 5
-coup {0} / {1}	shot {0} / {1}
+coup {0} / {1}	swing {0} / {1}
 étages : {0}	floors: {0}
 {0} fléchettes	{0} darts
 {0} fléchette	{0} dart
@@ -4515,7 +4515,7 @@ Une fiole arrive · {0}	A vial arrives · {0}
 
 # CombatScreen.Flow.cs
 UN SOUVENIR TE REVIENT	A KEEPSAKE COMES BACK TO YOU
-Un souvenir te revient : 	A keepsake comes back to you: 
+Un souvenir te revient : 	A memory comes back to you: 
 Toi seul le sais.	Only you know it.
 COMPRIS	GOT IT
 Intention	Intent
@@ -5412,8 +5412,8 @@ Sort	Out
 Reste	Stays
 SORT	OUT
 RESTE	STAYS
-« {0} » entre dans ton jeu. Choisis les {1} cartes qui en sortent : dans ton jeu, ou dans le paquet.	"{0}" enters your deck. Choose the {1} cards that leave it: in your deck, or in the pack.
-« {0} » entre dans ton jeu. Choisis la carte qui en sort : dans ton jeu, ou dans le paquet.	"{0}" enters your deck. Choose the card that leaves it: in your deck, or in the pack.
+« {0} » entre dans ton jeu. Choisis les {1} cartes qui en sortent : dans ton jeu, ou dans le paquet.	"{0}" enters your deck. Choose the {1} cards that leave: from your deck, or from the pack.
+« {0} » entre dans ton jeu. Choisis la carte qui en sort : dans ton jeu, ou dans le paquet.	"{0}" enters your deck. Choose the card that leaves: from your deck, or from the pack.
 TON JEU · {0} CARTES	YOUR DECK · {0} CARDS
 TON JEU · {0} CARTE	YOUR DECK · {0} CARD
 Choisies : {0} / {1}	Chosen: {0} / {1}
@@ -5717,8 +5717,8 @@ Ses coups font {0} % de dégâts en moins. Le chiffre donne le nombre de tours.	
 Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	After {0} uses, the card upgrades itself for the game. The counter is in the corner of its picture.
 {0} Mention du bazar de Salem, pour toute la partie.	{0} Stamp from Salem's bazaar, for the whole game.
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand. The Forge does not go past {0}: "The Cuirass" then arrives in your hand.
-« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand. At Forge {0}, it puts on its cuirass. The Forge does not go past {1}.
-« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand. At Forge {0}, it puts on its cuirass.
+« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand. At Forge {0}, the Toad puts on their cuirass. The Forge does not go past {1}.
+« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand. At Forge {0}, the Toad puts on their cuirass.
 L'épée du Crapaud coûte 2 énergie et fait {0} dégâts. Elle reste en main, et chaque Forge la renforce.	The Toad's sword costs 2 energy and deals {0} damage. It stays in hand, and each Forge strengthens it.
 Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	Lost in the Backrooms. For {0} combats, each turn, their first card is played twice, and the first blow they take from an angel lands twice.
 Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +{0} %.	The Owl's form: the Block and heals of its cards become damage, at +{0}%.
@@ -6061,7 +6061,7 @@ Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en é
 Fin. On passe la gomme. Soufflez sur les pelures en sortant.	The end. We bring out the eraser. Blow away the crumbs on your way out.
 Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.	A vote. My favorite moment. Four beasts discovering they agree on nothing.
 Vous allez voter. Parlez-vous d'abord. Mentez-vous, plutôt. C'est plus honnête.	You're about to vote. Talk first. Lie to each other, rather. It's more honest.
-Ne jugez point. Votez quand même. Ce n'est pas de moi. C'est affiché partout.	Judge not. Vote anyway. It's not from me. It's posted everywhere.
+Ne jugez point. Votez quand même. Ce n'est pas de moi. C'est affiché partout.	Judge not. Vote anyway. Not my words. They're posted everywhere.
 Une décision collective. Qu'est-ce qui pourrait mal tourner. À part l'un de vous.	A collective decision. What could possibly go wrong. Apart from one of you.
 Écoutez bien qui plaide pour quoi. Vous ne retiendrez rien, mais ça vous occupera.	Listen closely to who argues for what. You won't remember any of it, but it'll keep you busy.
 On attend un bulletin. Un seul. Quelqu'un pèse le pour, le contre, et sa couverture.	We're waiting for a ballot. Just one. Someone is weighing the pros, the cons, and their cover.
@@ -6288,7 +6288,7 @@ Payé. Ils recomptent quand même. On ne sait jamais, avec vous.	Paid. They're c
 Vingt-cinq pièces par tête. La paix n'a jamais été aussi bon marché.	Twenty-five coins a head. Peace has never been so cheap.
 Quelqu'un s'est dévoué. Notez bien qui. Ça ressemble à de la bonté. Ça peut être autre chose.	Someone volunteered. Note who. It looks like kindness. It may be something else.
 Deux cartes mortes dans un jeu. Vu d'ici, on dirait presque un cadeau.	Two dead cards in a deck. From here, it almost looks like a gift.
-Ah. Enfin. Je commençais à trouver le temps long.	Ah. At last. I was beginning to find it long.
+Ah. Enfin. Je commençais à trouver le temps long.	Ah. At last. Time was beginning to drag.
 Regardez bien cette bête. Vous l'avez nourrie, soignée, suivie. Elle mangeait à l'autre table.	Take a good look at this beast. You fed it, healed it, followed it. It was eating at the other table.
 Le masque tombe. Dessous, il y a des cornes. Il y en a toujours.	The mask falls. Underneath, there are horns. There always are.
 Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisedec n'est pas parti. Il a changé de chaise.	Beaten. Delivered. Don't hug too soon: Melchisedec hasn't left. He changed chairs.
@@ -7094,10 +7094,34 @@ FICHE DU HÉROS{0}	HERO RECORD{0}
 {0} (coûte 1 de moins)	{0} (costs 1 less)
 
 # Textes du 24 décembre
+La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	The Dog's Prey has fallen: they draw {0} [card|cards] and gain {1} energy.
+Ton Armure tient ?	Your Block holds?
+<color=#a8321f>−{0} PV</color> ?	<color=#a8321f>−{0} HP</color>?
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui frappe et L'Œil qui réveille, dans sa main dès le premier tour.	Melchisedec opens his two remaining eyes one last time: the Striking Eye and the Waking Eye, in his hand from the first turn.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui frappe et L'Œil qui piège, dans sa main dès le premier tour.	Melchisedec opens his two remaining eyes one last time: the Striking Eye and the Snaring Eye, in his hand from the first turn.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui réveille et L'Œil qui piège, dans sa main dès le premier tour.	Melchisedec opens his two remaining eyes one last time: the Waking Eye and the Snaring Eye, in his hand from the first turn.
+{0} allume un cierge rouge.	{0} lights a red candle.
+{0} souffle un cierge rouge.	{0} blows out a red candle.
+{0} allume un cierge blanc.	{0} lights a white candle.
+{0} souffle un cierge blanc.	{0} blows out a white candle.
+{0} allume un cierge noir.	{0} lights a black candle.
+{0} souffle un cierge noir.	{0} blows out a black candle.
+Tu montres le nord.	You point to the north.
+Tu montres l'est.	You point to the east.
+Tu montres le sud.	You point to the south.
+Tu montres l'ouest.	You point to the west.
+Il te manque 1 pièce	You're short 1 coin
+Il te restera 1 pièce.	You'll have 1 coin left.
+Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Step {0}  ·  Night falls at step {1}  ·  {2}
+{0} devient Chef.	{0} becomes Chief.
+{0} devient Chef de l'étage.	{0} becomes Floor Chief.
+Six heures. Personne n'est entré cette nuit.	Six o'clock. Nobody got in tonight.
+Six heures. {0} intrusions cette nuit.	Six o'clock. {0} break-ins tonight.
+ La table, elle, croit voir : carole hotel.	 The table believes it sees: the Carole Hotel.
 {0} est Chef.	{0} is Chief.
 {0} : {1} PV laissés aux anges.	{0}: {1} HP lost to the angels.
 {0} : {1} dégâts en tout.	{0}: {1} damage in all.
-Un souvenir te revient	A keepsake comes back to you
+Un souvenir te revient	A memory comes back to you
 {0} souffle une bulle de {1} sur tous les anges : elle éclatera au début de son prochain tour.	{0} blows a bubble of {1} over all the angels: it will burst at the start of {0}'s next turn.
 {0} pièces pour chacun.	{0} coins each.
 Deux fois : {0} pièces pour chacun.	Twice: {0} coins each.
@@ -7187,10 +7211,10 @@ Ses {0} cartes entrent dans ton deck, une carte de base en sort.	Its {0} cards e
 Une seule fois, tu combats la table seul, avec ton propre deck et {0} PV.	One time only: you fight the table alone, with your own deck and {0} HP.
 Si tu perds, tu reviens avec ton jeu du premier jour, chacun de tes vainqueurs gagne « {0} » ({1}, jusqu'à la fin), et Melchisedec entre dans l'un de vous.	If you lose, you come back with your first-day deck, each of your victors gains "{0}" ({1}, until the end), and Melchisedec enters one of you.
 attaque le premier qui jouera une carte pour {0} x{1}	attacks the first to play a card for {0} x{1}
-{0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} halves its Mark "{1}" ({2} less).
-{0} coupe en deux sa Marque « {1} ».	{0} halves its Mark "{1}".
-{0} coupe en deux sa Marque « {1} » ({2} en moins), et n'est plus Affaibli.	{0} halves its Mark "{1}" ({2} less), and is no longer Weakened.
-{0} coupe en deux sa Marque « {1} », et n'est plus Affaibli.	{0} halves its Mark "{1}", and is no longer Weakened.
+{0} coupe en deux sa Marque « {1} » ({2} en moins).	{0} halves his Mark "{1}" ({2} less).
+{0} coupe en deux sa Marque « {1} ».	{0} halves his Mark "{1}".
+{0} coupe en deux sa Marque « {1} » ({2} en moins), et n'est plus Affaibli.	{0} halves his Mark "{1}" ({2} less), and is no longer Weakened.
+{0} coupe en deux sa Marque « {1} », et n'est plus Affaibli.	{0} halves his Mark "{1}", and is no longer Weakened.
 {0} n'est plus Affaibli.	{0} is no longer Weakened.
 En Ombre : {0} dégâts à l'ange désigné.	In Shadow: {0} damage to the shadowed angel.
 En Ombre : {0} dégâts à tous les anges.	In Shadow: {0} damage to all angels.
@@ -7296,8 +7320,8 @@ Tu reçois {0}.	You receive {0}.
 {0} joue Prendre sur Soi sur {1}.	{0} plays Take It Upon Yourself on {1}.
 {0} perd {1} PV (blessure).	{0} loses {1} HP (wound).
 {0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} eyes open, one lost, {2} deliverance before them.
-L'anneau commande : la table part {0}. Encore {1}.	The ring commands: the table goes {0}. {1} left.
-L'anneau commande : la table part {0}. L'anneau s'éteint.	The ring commands: the table goes {0}. The ring goes out.
+L'anneau commande : la table part {0}. Encore {1}.	The ring commands: the table heads {0}. {1} left.
+L'anneau commande : la table part {0}. L'anneau s'éteint.	The ring commands: the table heads {0}. The ring goes out.
 La Proie du Chien est tombée : il pioche {0} et gagne {1} énergie.	The Dog's Prey has fallen: they draw {0} and gain {1} energy.
 Payer	Pay
 Tu as 1 pièce	You have 1 coin
@@ -7593,18 +7617,18 @@ détourner la table	divert the table
 table détournée	diverted table
 Sur la carte, une fois par étage : choisis une direction. Au prochain déplacement, la table y va, quel que soit le vote. Elle le verra à ce moment-là, sans savoir qui.	On the map, once per floor: choose a direction. On the next move, the table goes there, whatever the vote. It will see it then, without knowing who.
 La table a été détournée	The table was diverted
-Au prochain déplacement, la table partira {0}, quel que soit le vote. Vote comme si de rien n'était.	On the next move, the table will go {0}, whatever the vote. Vote as if nothing were wrong.
-La table partait déjà {0} : ton détour n'est pas dépensé.	The table was already going {0}: your detour isn't spent.
+Au prochain déplacement, la table partira {0}, quel que soit le vote. Vote comme si de rien n'était.	On the next move, the table will head {0}, whatever the vote. Vote as if nothing were wrong.
+La table partait déjà {0} : ton détour n'est pas dépensé.	The table was already heading {0}: your detour isn't spent.
 Ton détour a marché.	Your detour worked.
 Tu pourras recommencer à l'étage suivant.	You can do it again on the next floor.
-La table partait {0}. Elle se retrouve {1}.	The table was going {0}. It ends up going {1}.
+La table partait {0}. Elle se retrouve {1}.	The table was heading {0}. It ends up going {1}.
 La table est à un pas de la Porte. Déplace-la maintenant : tout ce qu'ils savent ne vaudra plus rien.	The table is one step from the Door. Move it now: everything they know will be worthless.
 La table n'est plus qu'à 2 pas de la Porte. C'est le moment de la déplacer : tu ne le feras qu'une fois à cet étage.	The table is only 2 steps from the Door. Now is the time to move it: you'll do it only once on this floor.
-C'est décidé : la table partira {0}. Vote comme si de rien n'était.	It's decided: the table will go {0}. Vote as if nothing were wrong.
+C'est décidé : la table partira {0}. Vote comme si de rien n'était.	It's decided: the table will head {0}. Vote as if nothing were wrong.
 La table est à {0} de la Porte. Détourne-la vers {1} : elle ira, quel que soit le vote.	The table is {0} from the Door. Divert it toward {1}: it will go, whatever the vote.
 Tu n'hérites pas des restes : trois yeux, tes sabotages, tout est à toi, comme au premier.	You don't inherit leftovers: three eyes, your sabotages, it's all yours, like the first.
-L'anneau commande : la table part {0}.	The ring commands: the table goes {0}.
-{0} tranche : la table part {1}.	{0} decides: the table goes {1}.
+L'anneau commande : la table part {0}.	The ring commands: the table heads {0}.
+{0} tranche : la table part {1}.	{0} decides: the table heads {1}.
 {0} tranche : {1}.	{0} decides: {1}.
 Une fois par étage, le possédé envoie la Porte loin, sur une case jamais vue. Les annonces ne valent plus rien et le Chef relit la boule.	Once per floor, the Possessed sends the Door far away, to a never-seen tile. The announcements are then worth nothing and the Chief reads the ball again.
 Une fois par étage, le possédé choisit en secret où ira la table au prochain déplacement, quel que soit le vote. Elle le voit en partant, sans savoir qui.	Once per floor, the Possessed secretly chooses where the table will go on the next move, whatever the vote. It sees it on leaving, without knowing who.
@@ -9117,7 +9141,7 @@ L'écho de 	The echo of
  et gagne 	 and gains 
  rentre sous le dos du Crapaud : 	 ducks under the Toad's back: 
  Armure, et 	 Block, and 
- Piquants jusqu'à son prochain tour.	 Spines until its next turn.
+ Piquants jusqu'à son prochain tour.	 Spines until his next turn.
  bat le fer : +	 strikes the iron: +
  Force pour tout le combat.	 Strength for the whole combat.
  fait les poches de 	 picks the pockets of 
@@ -9128,7 +9152,7 @@ L'écho de 	The echo of
 , il tombe.	, they fall.
  ouvre les yeux du Hibou : chaque héros perd 	 opens the Owl's eyes: each hero loses 
  ouvre les yeux du Hibou : personne n'avait d'Armure.	 opens the Owl's eyes: no one had any Block.
- passe la langue sur la table : 	 runs its tongue over the table: 
+ passe la langue sur la table : 	 runs his tongue over the table: 
  Brûlures sur chaque héros.	 Burns on each hero.
  souffle sur les braises : les Brûlures de chaque héros doublent.	 blows on the embers: each hero's Burns double.
  souffle, mais rien ne brûle encore.	 blows, but nothing is burning yet.
@@ -9136,16 +9160,16 @@ L'écho de 	The echo of
  au-dessus de 	 above 
  : elle éclatera à la fin de son prochain tour.	: it will burst at the end of their next turn.
  devient Glissant : les 	 becomes Slippery: the next 
- prochaines Attaques contre lui passeront à côté.	 Attacks against it will miss.
+ prochaines Attaques contre lui passeront à côté.	 Attacks against him will miss.
  a flairé 	 has sniffed out 
- : c'est sa Proie. Chacun de ses coups lui fait +	: it is its Prey. Each of its blows deals them +
+ : c'est sa Proie. Chacun de ses coups lui fait +	: they are his Prey. Each of his blows deals them +
  lance la balle. Personne ne la rapporte : il n'y avait pas de carte avant elle.	 throws the ball. No one brings it back: there was no card before it.
  lance la balle : « 	 throws the ball: "
  » revient.	" comes back.
- se pique sur 	 pricks itself on 
+ se pique sur 	 is pricked by 
 La bulle au-dessus de 	The bubble above 
  éclate : 	 bursts: 
-) et se couvre de Piquants (	) and covers itself in Spines (
+) et se couvre de Piquants (	) and covers himself in Spines (
 , le double s'il n'a pas d'Armure	, double if they have no Block
 va voler toute l'Armure de 	will steal all the Block of 
 va prendre un Gage de 	will take a Pledge on 
@@ -9156,14 +9180,14 @@ va poser 	will lay
 va souffler une bulle de 	will blow a bubble of 
 va devenir Glissant (	will become Slippery (
 va faire de 	will make 
- sa Proie (+	 its Prey (+
+ sa Proie (+	 his Prey (+
  par coup)	 per blow)
 ouvre l'Œil qui frappe sur 	opens the Striking Eye on 
- : ses coups lui font double dégâts ce tour	: its blows deal them double damage this turn
-va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera 	will open the Waking Eye: it, or the most wounded angel at its side, will regain 
+ : ses coups lui font double dégâts ce tour	: his blows deal them double damage this turn
+va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera 	will open the Waking Eye: he, or the most wounded angel at his side, will regain 
  % de la vie perdue	% of the life lost
  d'Armure et 	 Block and 
- Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend 	 Spines. Until its next turn, each Attack that hits it returns 
+ Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend 	 Spines. Until his next turn, each Attack that hits him deals back 
  à son auteur.	 to its author.
 . L'Armure encaisse d'abord. Puis il gagne 	. Block absorbs it first. Then it gains 
  de Force pour tout le combat.	 Strength for the whole combat.
@@ -9181,15 +9205,15 @@ va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, 
  : elle éclatera sur lui à la fin de son prochain tour.	: it will burst on them at the end of their next turn.
  va devenir Glissant : les 	 will become Slippery: the next 
  va faire de 	 will make 
- sa Proie : chacun de ses coups lui fera +	 its Prey: each of its blows will deal them +
+ sa Proie : chacun de ses coups lui fera +	 his Prey: each of his blows will deal them +
  dégâts, jusqu'à ce qu'il en choisisse une autre.	 damage, until it picks another.
- va rejouer la carte qu'il a posée juste avant celle-ci, sur la même cible.	 will replay the card it laid just before this one, on the same target.
+ va rejouer la carte qu'il a posée juste avant celle-ci, sur la même cible.	 will replay the card he laid just before this one, on the same target.
  a ouvert l'Œil qui frappe sur 	 opened the Striking Eye on 
- : ce tour-ci, ses coups et ceux de ses anges lui font 	: this turn, its blows and its angels' deal them 
- va ouvrir l'Œil qui réveille après votre tour : lui, ou son ange le plus blessé, regagnera 	 will open the Waking Eye after your turn: it, or its most wounded angel, will regain 
+ : ce tour-ci, ses coups et ceux de ses anges lui font 	: this turn, his blows and his angels' deal them 
+ va ouvrir l'Œil qui réveille après votre tour : lui, ou son ange le plus blessé, regagnera 	 will open the Waking Eye after your turn: he, or his most wounded angel, will regain 
  % de la vie perdue.	% of the life lost.
 Dès qu'il lui reste 	As soon as it has 
- PV ou moins, il est saisi : il tombe.	 HP or less, it is seized: it falls.
+ PV ou moins, il est saisi : il tombe.	 HP or less, they are seized: they fall.
 À la fin de son tour, il prend 	At the end of its turn, it takes 
  (l'Armure encaisse d'abord), puis la Brûlure baisse de 1.	 (Block absorbs it first), then the Burn drops by 1.
 Une bulle de 	A bubble of 
@@ -9197,9 +9221,9 @@ Une bulle de 	A bubble of
 prochain tour	next turn
 La Proie de 	The Prey of 
  : chacun de ses coups lui fait +	: each of his blows deals them +
-Jusqu'à son prochain tour, chaque Attaque qui le touche rend 	Until its next turn, each Attack that hits it returns 
+Jusqu'à son prochain tour, chaque Attaque qui le touche rend 	Until his next turn, each Attack that hits him deals back 
  dégâts à son auteur. L'Armure encaisse d'abord.	 damage to its author. Block absorbs it first.
- prochaines Attaques contre lui passent à côté.	 next Attacks against it miss.
+ prochaines Attaques contre lui passent à côté.	 next Attacks against him miss.
 Va avec : 	Goes with: 
  : elle éclatera au début de son prochain tour.	: it will burst at the start of their next turn.
  devient Glissant (	 becomes Slippery (
@@ -9770,7 +9794,7 @@ La table : 	The table:
 Plus gros coup : 	Biggest blow: 
 , par 	, by 
 Plus long enchaînement : ×	Longest chain: ×
-Un souvenir te revient : « 	A keepsake comes back to you: "
+Un souvenir te revient : « 	A memory comes back to you: "
 Chacun ramasse 	Everyone picks up 
  trouve une fiole : « 	 finds a vial: "
  », ses poches sont pleines : elle va à 	", their pockets are full: it goes to 
@@ -9813,7 +9837,7 @@ Au bout d'une ficelle rouge : « 	On the end of a red string: "
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main.	"Forge 3": The Sword gains 3 damage for the combat. If you don't have it, it arrives in your hand.
  : « La Cuirasse » arrive alors dans sa main.	: "The Cuirass" then arrives in their hand.
  À Forge 	 At Forge 
-, il met sa cuirasse.	, it puts on its cuirass.
+, il met sa cuirasse.	, the Toad puts on their cuirass.
  dégâts. Elle reste en main, et chaque Forge la renforce.	 damage. It stays in hand, and each Forge strengthens it.
 Perdu dans les Backrooms. Pendant 	Lost in the Backrooms. For 
 Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +	The Owl's form: the Block and heals of its cards become damage, at +
@@ -9956,7 +9980,7 @@ S'il a menti, il perd sa place et on élit un autre Chef, sans lui. S'il a dit v
  Possible après son annonce, sur cette case.	 Possible after their announcement, on this tile.
 Tu contestes le chiffre du Chef, 	You object to the Chief's number, 
  conteste ton chiffre de Chef.	 objects to your number as Chief.
- conteste le chiffre du Chef, 	 objects to the Chief's number, 
+ conteste le chiffre du Chef, 	 objects to the number given by the Chief, 
  La boule s'affiche pour toute la table.	 The ball is shown to the whole table.
  as annoncé	 announced
  a annoncé	 announced
@@ -10362,16 +10386,16 @@ Melchisedec perd un œil : il n'aura pas 	Melchisedec loses an eye: he won't hav
  boit 	 drinks 
  fois	 times
  chacun	 each
- va effacer toutes les Marques posées sur les anges, et il ne sera plus Affaibli ni Sapé.	 will erase all Marks laid on the angels, and it will no longer be Weakened or Sapped.
+ va effacer toutes les Marques posées sur les anges, et il ne sera plus Affaibli ni Sapé.	 will erase all Marks laid on the angels, and he will no longer be Weakened or Sapped.
  Membre	 Limb
  : une carte injouable qui fait perdre 2 PV si elle est en main en fin de tour.	: an unplayable card that costs 2 HP if it's in hand at end of turn.
- va perdre la moitié de sa plus grosse Marque, et il ne sera plus Affaibli ni Sapé.	 will lose half of its biggest Mark, and it will no longer be Weakened or Sapped.
+ va perdre la moitié de sa plus grosse Marque, et il ne sera plus Affaibli ni Sapé.	 will lose half of his biggest Mark, and he will no longer be Weakened or Sapped.
  dans la pioche d'un héros : il faut l'éteindre, sinon toute la table brûle.	 in a hero's draw pile: it must be put out, or the whole table burns.
  le blesse pleinement (les autres, à moitié).	 hurts it fully (the others, by half).
  frappera 	 will hit 
  efface toutes les Marques	 erases all Marks
-, et il n'est plus Affaibli.	, and it's no longer Weakened.
-coupe en deux sa Marque « 	halves its Mark "
+, et il n'est plus Affaibli.	, and he's no longer Weakened.
+coupe en deux sa Marque « 	halves his Mark "
  en moins)	 less)
 n'avait rien à oublier.	had nothing to forget.
 n'est plus Affaibli	is no longer Weakened

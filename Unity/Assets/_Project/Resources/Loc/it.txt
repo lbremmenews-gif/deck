@@ -320,10 +320,10 @@ Coûte X. Ton familier gagne {0} PV, puis mord X fois. Sans familier, invoque un
 # ArcanaCombat.cs
 Cette nuit, quelqu'un a ouvert la porte	Stanotte qualcuno ha aperto la porta
 Quelqu'un a payé la Dîme	Qualcuno ha pagato la Decima
-va effacer toutes les Marques et son Affaibli	cancellerà tutti i Marchi e il suo Indebolito
+va effacer toutes les Marques et son Affaibli	cancellerà tutti i Marchi e non sarà più Indebolito
 va effacer les Marques	cancellerà i Marchi
 va encombrer toutes les pioches	intaserà tutti i mazzi di pesca
-va couper en deux sa plus grosse Marque et effacer son Affaibli	dimezzerà il suo Marchio più grande e cancellerà il suo Indebolito
+va couper en deux sa plus grosse Marque et effacer son Affaibli	dimezzerà il suo Marchio più grande e non sarà più Indebolito
 va effacer la Marque la plus avancée	cancellerà il Marchio più avanzato
 prépare quelque chose	prepara qualcosa
 C'est une copie : elle ne coûte rien.	È una copia: non costa nulla.
@@ -1746,7 +1746,7 @@ Tape les diablotins, mais pas la Taupe.	Colpisci i diavoletti, ma non la Talpa.
 Regarde bien qui passe dans le noir. À la sortie, le Diable t'interroge.	Guarda bene chi passa nel buio. All'uscita, il Diavolo ti interroga.
 Bouge. Tes reflets te suivent. Un seul n'est pas toi : clique-le.	Muoviti. I tuoi riflessi ti seguono. Uno solo non sei tu: cliccalo.
 Descends l'hameçon. Clique quand une âme mord, mais pas sur la main.	Cala l'amo. Clicca quando un'anima abbocca, ma non sulla mano.
-Tu as 6 balles. Fais tomber les têtes d'anges. Tout doit tomber.	Hai 6 palle. Butta giù le teste d'angelo. Deve cadere tutto.
+Tu as 6 balles. Fais tomber les têtes d'anges. Tout doit tomber.	Hai 6 palline. Butta giù le teste d'angelo. Deve cadere tutto.
 La dent d'or est sous un gobelet. Suis-le des yeux.	Il dente d'oro è sotto un bicchiere. Seguilo con gli occhi.
 Clique pour arrêter la roue sur la case d'or.	Clicca per fermare la ruota sulla casella d'oro.
 Frappe quand l'aiguille est dans le rouge. Fais sonner la cloche.	Colpisci quando la lancetta è nel rosso. Fai suonare la campana.
@@ -3253,7 +3253,7 @@ Une fois par étage, pour toute la table : tu contestes le chiffre que le Chef v
 Une fois par étage, pour toute la table : tu contestes le chiffre que le Chef vient de donner. La boule s'affiche pour tous, et on lit ce qu'elle lui avait montré. S'il a menti, il perd sa place et on élit un autre Chef, sans lui. S'il a dit vrai, tu perds {0} PV. Possible après son annonce, sur cette case.	Una volta per piano, per tutto il tavolo: contesti la cifra che il Capo ha appena dato. La sfera si mostra a tutti e si legge ciò che gli aveva mostrato. Se ha mentito, perde il posto e si elegge un altro Capo, senza di lui. Se ha detto il vero, perdi {0} PV. Possibile dopo il suo annuncio, su questa casella.
 Tu contestes le chiffre du Chef, {0}.	Contesti la cifra del Capo, {0}.
 {0} conteste ton chiffre de Chef.	{0} contesta la tua cifra di Capo.
-{0} conteste le chiffre du Chef, {1}.	{0} contesta la cifra del Capo, {1}.
+{0} conteste le chiffre du Chef, {1}.	{0} contesta la cifra data dal Capo, {1}.
 {0} La boule s'affiche pour toute la table.	{0} La sfera si mostra a tutto il tavolo.
 {0} as annoncé	{0} hai annunciato
 {0} a annoncé	{0} ha annunciato
@@ -4535,8 +4535,8 @@ SORTIR CES CARTES	TOGLIERE QUESTE CARTE
 LAISSER LE JEU CHOISIR	LASCIAR SCEGLIERE AL GIOCO
 Sort	Esce
 RESTE	RESTA
-« {0} » entre dans ton jeu. Choisis les {1} cartes qui en sortent : dans ton jeu, ou dans le paquet.	«{0}» entra nel tuo mazzo. Scegli le {1} carte che ne escono: nel tuo mazzo, o nel pacchetto.
-« {0} » entre dans ton jeu. Choisis la carte qui en sort : dans ton jeu, ou dans le paquet.	«{0}» entra nel tuo mazzo. Scegli la carta che ne esce: nel tuo mazzo, o nel pacchetto.
+« {0} » entre dans ton jeu. Choisis les {1} cartes qui en sortent : dans ton jeu, ou dans le paquet.	«{0}» entra nel tuo mazzo. Scegli le {1} carte che escono: dal tuo mazzo o dal pacchetto.
+« {0} » entre dans ton jeu. Choisis la carte qui en sort : dans ton jeu, ou dans le paquet.	«{0}» entra nel tuo mazzo. Scegli la carta che esce: dal tuo mazzo o dal pacchetto.
 TON JEU · {0} CARTES	IL TUO MAZZO · {0} CARTE
 TON JEU · {0} CARTE	IL TUO MAZZO · {0} CARTA
 Choisies : {0} / {1}	Scelte: {0} / {1}
@@ -4820,7 +4820,7 @@ Ses coups font {0} % de dégâts en moins. Le chiffre donne le nombre de tours.	
 Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	Dopo {0} utilizzi, la carta si migliora da sola per la partita. Il contatore è nell'angolo della sua immagine.
 {0} Mention du bazar de Salem, pour toute la partie.	{0} Timbro del bazar di Salem, per tutta la partita.
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	«Forgia 3»: La Spada ottiene 3 danni per il combattimento. Se non l'hai, arriva nella tua mano. La Forgia non supera {0}: a quel punto «La Corazza» arriva nella tua mano.
-« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	«Forgia 3»: La Spada ottiene 3 danni per il combattimento. Se non l'hai, arriva nella tua mano. A Forgia {0}, indossa la corazza. La Forgia non supera {1}.
+« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	«Forgia 3»: La Spada ottiene 3 danni per il combattimento. Se non l'hai, arriva nella tua mano. A Forgia {0}, il Rospo indossa la corazza. La Forgia non supera {1}.
 L'épée du Crapaud coûte 2 énergie et fait {0} dégâts. Elle reste en main, et chaque Forge la renforce.	La spada del Rospo costa 2 energia e fa {0} danni. Resta in mano, e ogni Forgia la rafforza.
 Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	Disperso nelle Backrooms. Per {0} combattimenti, a ogni turno, la sua prima carta viene giocata due volte, e anche il primo colpo d'angelo ricevuto.
 Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +{0} %.	Forma del Gufo: l'Armatura e le cure delle sue carte diventano danni, a +{0}%.
@@ -5890,6 +5890,32 @@ FICHE DU HÉROS{0}	SCHEDA DELL'EROE{0}
 {0} (coûte 1 de moins)	{0} (costa 1 in meno)
 
 # Textes du 24 décembre
+La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	La Preda del Cane è caduta: pesca {0} [carta|carte] e ottiene {1} energia.
+LE COMBAT	IL COMBATTIMENTO
+Suivant.	Il prossimo.
+Ton Armure tient ?	La tua Armatura regge?
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui frappe et L'Œil qui réveille, dans sa main dès le premier tour.	Melchisedec apre un'ultima volta i due occhi che gli restano: l'Occhio che colpisce e l'Occhio che risveglia, nella sua mano fin dal primo turno.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui frappe et L'Œil qui piège, dans sa main dès le premier tour.	Melchisedec apre un'ultima volta i due occhi che gli restano: l'Occhio che colpisce e l'Occhio che intrappola, nella sua mano fin dal primo turno.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui réveille et L'Œil qui piège, dans sa main dès le premier tour.	Melchisedec apre un'ultima volta i due occhi che gli restano: l'Occhio che risveglia e l'Occhio che intrappola, nella sua mano fin dal primo turno.
+{0} allume un cierge rouge.	{0} accende un cero rosso.
+{0} souffle un cierge rouge.	{0} spegne un cero rosso.
+{0} allume un cierge blanc.	{0} accende un cero bianco.
+{0} souffle un cierge blanc.	{0} spegne un cero bianco.
+{0} allume un cierge noir.	{0} accende un cero nero.
+{0} souffle un cierge noir.	{0} spegne un cero nero.
+Tu montres le nord.	Indichi nord.
+Tu montres l'est.	Indichi est.
+Tu montres le sud.	Indichi sud.
+Tu montres l'ouest.	Indichi ovest.
+Il te manque 1 pièce	Ti manca 1 moneta
+Il te restera 1 pièce.	Ti resterà 1 moneta.
+Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Passo {0}  ·  la Notte scende al passo {1}  ·  {2}
+{0} devient Chef.	{0} diventa Capo.
+{0} devient Chef de l'étage.	{0} diventa Capo del piano.
+Melchisedec rit : {0} se rouvre.	Melchisedec ride: {0} si riapre.
+Six heures. Personne n'est entré cette nuit.	Le sei. Nessuno è entrato stanotte.
+Six heures. {0} intrusions cette nuit.	Le sei. {0} intrusioni stanotte.
+ La table, elle, croit voir : carole hotel.	 Il tavolo, invece, crede di vedere: il Carole Hotel.
 {0} est Chef.	{0} è il Capo.
 {0} : {1} PV laissés aux anges.	{0}: {1} PV persi per mano degli angeli.
 {0} : {1} dégâts en tout.	{0}: {1} danni in tutto.
@@ -6123,7 +6149,7 @@ Va avec : {0}.	Va con: {0}.
 {0} tombe.	{0} cade.
 {0} joue Prendre sur Soi sur {1}.	{0} gioca Prendere su di Sé su {1}.
 {0} perd {1} PV (blessure).	{0} perde {1} PV (ferita).
-{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} occhi aperti, uno perso, {2} liberazione prima.
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} occhi aperti, uno perso, {2} liberazione prima di lui.
 CHOISIS UNE PORTE ET UNE SOMME	SCEGLI UNA PORTA E UNA SOMMA
 L'anneau commande : la table part {0}. Encore {1}.	L'anello comanda: il tavolo va {0}. Ancora {1}.
 L'anneau commande : la table part {0}. L'anneau s'éteint.	L'anello comanda: il tavolo va {0}. L'anello si spegne.
@@ -7662,7 +7688,7 @@ Tu peux encore jouer	Puoi ancora giocare
 Énergie : {0}. Cartes jouables : {1}.	Energia: {0}. Carte giocabili: {1}.
 Quand toute la table a fini, les anges jouent.	Quando tutto il tavolo ha finito, giocano gli angeli.
 ACCUEIL	HOME
-Ta partie est gardée : tu la reprendras à l'accueil.	La tua partita è salva: la riprenderai dalla home.
+Ta partie est gardée : tu la reprendras à l'accueil.	La tua partita è salva: la riprenderai dal menu principale.
 SÛR ? CLIQUE ENCORE	SICURO? CLICCA ANCORA
 SABOTAGE	SABOTAGGIO
 TROP DE PAS	TROPPI PASSI

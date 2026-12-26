@@ -1321,8 +1321,8 @@ Après le tour des héros, ton ange le plus blessé, ou toi, regagne {0} % de la
 On ne tue pas ce qui a encore les yeux ouverts.	Man tötet nichts, was noch die Augen offen hat.
 Après le tour des héros, un ange majeur vient se battre à tes côtés. C'est gratuit, une seule fois.	Nach dem Zug der Helden kommt ein höherer Engel und kämpft an deiner Seite. Kostenlos, nur einmal.
 Le dernier piège. Vous étiez déjà dedans.	Die letzte Falle. Ihr wart schon drin.
-Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec verliert ein Auge: {0} fehlt ihm im Endkampf.
-Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec lacht: {0} kehrt zum Endkampf zu ihm zurück.
+Melchisedec perd un œil : il n'aura pas {0} au combat final.	Melchisedec verliert ein Auge: {0}, fehlt ihm im Endkampf.
+Melchisedec rit : {0} lui revient pour le combat final.	Melchisedec lacht: {0}, kehrt zum Endkampf zu ihm zurück.
 {0} % de dégâts en plus	{0} % mehr Schaden
 {0} tourne les yeux vers {1}.	{0} richtet die Augen auf {1}.
 L'Œil qui frappe s'ouvre sur {0} : ce tour-ci, les anges lui font {1}. Quelqu'un, à cette table, l'a voulu.	Das Auge, das schlägt, öffnet sich über {0}. Schläge der Engel in diesem Zug: {1}. Jemand an diesem Tisch hat es gewollt.
@@ -1693,7 +1693,7 @@ En combat : un ange au choix regagne la moitié de la vie qu'il a perdue.	Im Kam
 En combat : un ange au choix regagne {0} % de la vie qu'il a perdue.	Im Kampf: Ein Engel deiner Wahl erhält {0} % seiner verlorenen LP zurück.
 Tes trois yeux, chacun une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, l'Œil qui piège sur la carte. La table voit l'effet, jamais qui. Un œil resté fermé à la Porte est perdu pour l'étage. Si tu es démasqué, Melchisedec aura un œil de moins au combat final ; si un innocent est condamné, il le retrouve. Une fois, tu peux déplacer la Porte.	Deine drei Augen, jedes einmal pro Stockwerk: das Auge, das schlägt, und das Auge, das weckt, im Kampf; das Auge, das Fallen stellt, auf der Karte. Der Tisch sieht die Wirkung, nie wer. Ein Auge, das bis zur Tür geschlossen blieb, ist für das Stockwerk verloren. Wirst du entlarvt, hat Melchisedec im Endkampf ein Auge weniger; wird ein Unschuldiger verurteilt, erhält er es zurück. Einmal kannst du die Tür versetzen.
 Tu portes Melchisedec. {0}	Du trägst Melchisedec in dir. {0}
-{0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0} öffnet sich wieder: Melchisedec kann es auf diesem Stockwerk noch einmal nutzen.
+{0} se rouvre : Melchisedec pourra s'en servir encore une fois à cet étage.	{0}, öffnet sich wieder: Melchisedec kann es auf diesem Stockwerk noch einmal nutzen.
 Tout te revient, comme au premier possédé : tes trois yeux, tes sabotages, la Porte à déplacer.	Alles fällt dir zu, wie dem ersten Besessenen: deine drei Augen, deine Sabotagen, die Tür zum Versetzen.
 Tout te revient, comme au premier possédé : tes trois yeux, la Porte à déplacer.	Alles fällt dir zu, wie dem ersten Besessenen: deine drei Augen, die Tür zum Versetzen.
 Sur la carte, une seule fois : la Porte part loin d'ici, sur une case jamais vue. Les annonces ne valent plus rien, et le Chef doit relire la boule. La table le voit, sans savoir qui.	Auf der Karte, nur einmal: Die Tür zieht weit fort, auf ein nie gesehenes Feld. Die Ansagen gelten nicht mehr, und der Anführer muss die Kugel neu lesen. Der Tisch sieht es, ohne zu wissen, wer es war.
@@ -1973,7 +1973,7 @@ Il ne lui en reste que {0}. Seul un nouveau possédé les retrouverait tous.	Ihm
 « {0} » ne sert qu'une fois par possédé : c'est fait.	„{0}“ geht nur einmal pro Besessenem: schon geschehen.
 Un parchemin avec une croix rouge, à {0} d'ici. Elle est marquée sur la carte de tous.	Ein Pergament mit rotem Kreuz. Entfernung: {0}. Es ist auf allen Karten markiert.
 Là-bas, chacun gagnera {0} PV et une carte améliorée, et la table une relique.	Dort erhält jeder {0} LP und eine verbesserte Karte, und der Tisch ein Relikt.
-{0} se rouvre : tu peux t'en servir encore une fois à cet étage.	{0} öffnet sich wieder: Du kannst es auf diesem Stockwerk noch einmal nutzen.
+{0} se rouvre : tu peux t'en servir encore une fois à cet étage.	{0}, öffnet sich wieder: Du kannst es auf diesem Stockwerk noch einmal nutzen.
 Tu retrouves un sabotage : {0}.	Du erhältst eine Sabotage zurück: {0}.
 Le possédé vient de retrouver un sabotage déjà usé. {0}	Der Besessene hat gerade eine verbrauchte Sabotage zurückerhalten. {0}
 
@@ -2064,7 +2064,7 @@ Fumée blanche : {0} reste Chef.	Weißer Rauch: {0} bleibt Anführer.
 # ArcanaGame.Tranche.cs
 Je conteste !	Einspruch!
 {0} conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.	{0} ruft: „Einspruch!“ Die Kristallkugel zeigt sich dem ganzen Tisch.
-La boule montrait à {0} : la Porte à {1}. L'annonce du Chef : {2}.	Die Kugel zeigte {0}: Tür in {1}. Ansage des Anführers: {2}.
+La boule montrait à {0} : la Porte à {1}. L'annonce du Chef : {2}.	Die Kugel zeigte {0}: noch {1} bis zur Tür. Ansage des Anführers: {2}.
 Menteur : {0} perd la place de Chef. On élit un autre Chef pour l'étage, et ce ne sera pas {1}.	Lügner: {0} verliert den Posten. Ein anderer Anführer wird gewählt, und es wird nicht {1} sein.
 {0} avait dit vrai. {1} perd {2} PV. Il ne reste plus de « Je conteste ! » à cet étage.	{0} hatte die Wahrheit gesagt. {1} verliert {2} LP. Auf diesem Stockwerk gibt es kein „Einspruch!“ mehr.
 
@@ -2358,7 +2358,7 @@ va faire de {0} sa Proie (+{1} par coup)	macht {0} zur Beute (+{1} pro Schlag)
 ouvre l'Œil qui frappe sur {0} : ses coups lui font double dégâts ce tour	öffnet das Auge, das schlägt, über {0}: doppelter Schaden in diesem Zug
 va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera {0} % de la vie perdue	öffnet das Auge, das weckt: Er oder der am schwersten verletzte Engel an seiner Seite erhält {0} % des verlorenen Lebens zurück
 {0} va gagner {1} d'Armure et {2} Piquants. Jusqu'à son prochain tour, chaque Attaque qui le touche rend {3} à son auteur.	{0} erhält {1} Rüstung und {2} Stacheln. Bis zum nächsten Zug gibt jeder Treffer {3} an den Angreifer zurück.
-{0} va frapper {1} : {2}. L'Armure encaisse d'abord. Puis il gagne {3} de Force pour tout le combat.	{0} schlägt {1}: {2}. Die Rüstung fängt es zuerst ab. Danach gibt es {3} Stärke für den ganzen Kampf.
+{0} va frapper {1} : {2}. L'Armure encaisse d'abord. Puis il gagne {3} de Force pour tout le combat.	{0} schlägt {1}: {2}. Die Rüstung fängt es zuerst ab. Danach erhält er {3} Stärke für den ganzen Kampf.
 {0} va frapper {1} : {2}. Le coup est doublé si {3} n'a aucune Armure quand il tombe : même un peu d'Armure le ramène à {4}.	{0} schlägt {1}: {2}. Der Schlag verdoppelt sich, wenn {3} dabei keine Rüstung hat: Schon etwas Rüstung senkt ihn auf {4}.
 {0} va prendre toute l'Armure de {1} avant ses autres coups, et la garder.	{0} nimmt {1} vor den anderen Schlägen die ganze Rüstung ab und behält sie.
 {0} va prendre un Gage de {1} sur {2} : dès que ses PV descendent à son Gage, il tombe. Les Gages s'ajoutent.	{0} nimmt ein Pfand von {1} auf {2}: Sinken die LP auf das Pfand, ist es vorbei. Pfänder summieren sich.
@@ -2818,8 +2818,8 @@ Melchisedec ouvre une dernière fois ses trois yeux : ils sont dans sa main dès
  et 	 und 
 Melchisedec n'a plus aucun œil.	Melchisedec hat kein einziges Auge mehr.
 Un seul œil dans sa main, dès le premier tour.	Ein einziges Auge auf seiner Hand, ab dem ersten Zug.
-Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec öffnet ein letztes Mal das einzige Auge, das ihm bleibt: {0}, ab dem ersten Zug auf seiner Hand.
-Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec öffnet ein letztes Mal die zwei Augen, die ihm bleiben: {0}, ab dem ersten Zug auf seiner Hand.
+Melchisedec ouvre une dernière fois le seul œil qui lui reste : {0}, dans sa main dès le premier tour.	Melchisedec öffnet ein letztes Mal das einzige Auge, das ihm bleibt: {0}. Es ist ab dem ersten Zug auf seiner Hand.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : {0}, dans sa main dès le premier tour.	Melchisedec öffnet ein letztes Mal die zwei Augen, die ihm bleiben: {0}. Sie sind ab dem ersten Zug auf seiner Hand.
 Ses trois yeux dans sa main, dès le premier tour.	Seine drei Augen auf seiner Hand, ab dem ersten Zug.
 Deux yeux dans sa main, dès le premier tour.	Zwei Augen auf seiner Hand, ab dem ersten Zug.
 Règne de {0} combats sans être démasqué : +{1} % de PV.	Herrschaft über {0} Kämpfe, ohne entlarvt zu werden: +{1} % LP.
@@ -3240,7 +3240,7 @@ face cachée	verdeckt
 Ma direction	Meine Richtung
 À TOI :	DU BIST DRAN:
 CLIQUE UNE DIRECTION	KLICKE EINE RICHTUNG AN
-TU MONTRES	DU ZEIGST
+TU MONTRES	DU ZEIGST NACH
 Tu peux encore changer.	Du kannst es noch ändern.
 Tu peux aussi cliquer une case voisine, sur la carte.	Du kannst auch ein Nachbarfeld auf der Karte anklicken.
 Personne n'a encore montré de direction.	Noch hat niemand eine Richtung gezeigt.
@@ -3263,7 +3263,7 @@ Une fois par étage, pour toute la table : tu contestes le chiffre que le Chef v
 Une fois par étage, pour toute la table : tu contestes le chiffre que le Chef vient de donner. La boule s'affiche pour tous, et on lit ce qu'elle lui avait montré. S'il a menti, il perd sa place et on élit un autre Chef, sans lui. S'il a dit vrai, tu perds {0} PV. Possible après son annonce, sur cette case.	Einmal pro Stockwerk für den ganzen Tisch: Du fechtest die Zahl an, die der Anführer eben genannt hat. Die Kugel zeigt sich allen, und man liest, was sie ihm gezeigt hatte. Hat er gelogen, verliert er seinen Platz und ein anderer Anführer wird gewählt, ohne ihn. Hat er die Wahrheit gesagt, verlierst du {0} LP. Möglich nach seiner Ansage, auf diesem Feld.
 Tu contestes le chiffre du Chef, {0}.	Du fechtest die Zahl des Anführers an: {0}.
 {0} conteste ton chiffre de Chef.	{0} ficht deine Zahl als Anführer an.
-{0} conteste le chiffre du Chef, {1}.	{0} ficht die Zahl des Anführers an: {1}.
+{0} conteste le chiffre du Chef, {1}.	{0} ficht die Zahl an, die der Anführer genannt hat: {1}.
 {0} La boule s'affiche pour toute la table.	{0} Die Kugel zeigt sich dem ganzen Tisch.
 {0} as annoncé	{0} hast angesagt
 {0} a annoncé	{0} hat angesagt
@@ -4852,7 +4852,7 @@ Ses coups font {0} % de dégâts en moins. Le chiffre donne le nombre de tours.	
 Après {0} utilisations, la carte s'améliore toute seule pour la partie. Le compteur est dans le coin de son image.	Nach {0} Einsätzen verbessert sich die Karte von selbst für das ganze Spiel. Der Zähler steht in der Ecke ihres Bildes.
 {0} Mention du bazar de Salem, pour toute la partie.	{0} Stempel aus Salems Basar, für das ganze Spiel.
 « Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. La Forge ne dépasse pas {0} : « La Cuirasse » arrive alors dans sa main.	„Schmiede 3“: Das Schwert erhält 3 Schaden für den Kampf. Hast du es nicht, kommt es auf deine Hand. Die Schmiede geht nicht über {0}: Dann kommt „Der Harnisch“ auf die Hand.
-« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	„Schmiede 3“: Das Schwert erhält 3 Schaden für den Kampf. Hast du es nicht, kommt es auf deine Hand. Bei Schmiede {0} legt er seinen Harnisch an. Die Schmiede geht nicht über {1}.
+« Forge 3 » : L'Épée gagne 3 dégâts pour le combat. Si tu ne l'as pas, elle arrive dans ta main. À Forge {0}, il met sa cuirasse. La Forge ne dépasse pas {1}.	„Schmiede 3“: Das Schwert erhält 3 Schaden für den Kampf. Hast du es nicht, kommt es auf deine Hand. Bei Schmiede {0} legt die Kröte ihren Harnisch an. Die Schmiede geht nicht über {1}.
 L'épée du Crapaud coûte 2 énergie et fait {0} dégâts. Elle reste en main, et chaque Forge la renforce.	Das Schwert der Kröte kostet 2 Energie und verursacht {0} Schaden. Es bleibt auf der Hand, und jede Schmiede verstärkt es.
 Perdu dans les Backrooms. Pendant {0} combats, à chaque tour, sa première carte est jouée deux fois, et le premier coup d'ange reçu aussi.	In den Backrooms verirrt. {0} Kämpfe lang wird in jedem Zug die erste Karte zweimal gespielt, und der erste Engelsschlag trifft auch zweimal.
 Forme du Hibou : l'Armure et les soins de ses cartes deviennent des dégâts, à +{0} %.	Form der Eule: Rüstung und Heilung ihrer Karten werden zu Schaden, mit +{0} %.
@@ -5774,7 +5774,7 @@ Les Conclaves se voient de toute la table.	Konklaven sieht der ganze Tisch.
 Le Diable de la 145 attend à chaque étage du Carole Hotel.	Der Teufel aus der 145 wartet auf jedem Stockwerk im Carole Hotel.
 Les textes des événements sont plus courts.	Die Texte der Ereignisse sind kürzer.
 Les héros débloqués rejoignent la rangée du menu.	Freigeschaltete Helden stehen mit in der Menüreihe.
-Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.	Behoben: unlesbare Kartenkosten, falsches Leben oben, Energie bei 0/3.
+Corrigé : coût des cartes illisible, vie du haut fausse, énergie à 0/3.	Behoben: unlesbare Kartenkosten, falsche LP-Anzeige oben, Energie bei 0/3.
 Un tribunal à la fin de chaque étage.	Ein Tribunal am Ende jedes Stockwerks.
 Et des anges plus durs : la table doit se battre.	Und härtere Engel: Der Tisch muss kämpfen.
 Il suit les trois yeux de Melchisedec.	Er folgt den drei Augen Melchisedecs.
@@ -5939,6 +5939,35 @@ FICHE DU HÉROS{0}	HELDENAKTE{0}
 {0} (coûte 1 de moins)	{0} (kostet 1 weniger)
 
 # Textes du 24 décembre
+La Proie de Le Chien est tombée : il pioche {0} et gagne {1} énergie.	Die Beute des Hundes ist gefallen: Er zieht {0} [Karte|Karten] und erhält {1} Energie.
+Lance « {0} » sur un héros	Wirf „{0}“ auf einen Helden
+Suivant.	Der Nächste.
+Ton Armure tient ?	Deine Rüstung hält?
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui frappe et L'Œil qui réveille, dans sa main dès le premier tour.	Melchisedec öffnet ein letztes Mal die zwei Augen, die ihm bleiben: das Auge, das schlägt, und das Auge, das weckt. Sie sind ab dem ersten Zug auf seiner Hand.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui frappe et L'Œil qui piège, dans sa main dès le premier tour.	Melchisedec öffnet ein letztes Mal die zwei Augen, die ihm bleiben: das Auge, das schlägt, und das Auge, das Fallen stellt. Sie sind ab dem ersten Zug auf seiner Hand.
+Melchisedec ouvre une dernière fois les deux yeux qui lui restent : L'Œil qui réveille et L'Œil qui piège, dans sa main dès le premier tour.	Melchisedec öffnet ein letztes Mal die zwei Augen, die ihm bleiben: das Auge, das weckt, und das Auge, das Fallen stellt. Sie sind ab dem ersten Zug auf seiner Hand.
+La Proie de Le Chien : ses coups et ses morsures lui font +{0}, ceux de ses alliés +{1}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Die Beute des Hundes: Seine Schläge und Bisse verursachen an ihr +{0}, die seiner Verbündeten +{1}. Fällt sie, zieht er 1 Karte und erhält 1 Energie.
+La Proie de Le Chien : ses coups et ses morsures lui font +{0}. Quand elle tombe, il pioche 1 carte et gagne 1 énergie.	Die Beute des Hundes: Seine Schläge und Bisse verursachen an ihr +{0}. Fällt sie, zieht er 1 Karte und erhält 1 Energie.
+{0} allume un cierge rouge.	{0} zündet eine rote Kerze an.
+{0} souffle un cierge rouge.	{0} bläst eine rote Kerze aus.
+{0} allume un cierge blanc.	{0} zündet eine weiße Kerze an.
+{0} souffle un cierge blanc.	{0} bläst eine weiße Kerze aus.
+{0} allume un cierge noir.	{0} zündet eine schwarze Kerze an.
+{0} souffle un cierge noir.	{0} bläst eine schwarze Kerze aus.
+Tu montres le nord.	Du zeigst nach Norden.
+Tu montres l'est.	Du zeigst nach Osten.
+Tu montres le sud.	Du zeigst nach Süden.
+Tu montres l'ouest.	Du zeigst nach Westen.
+Il te manque 1 pièce	Dir fehlt 1 Münze
+Il te restera 1 pièce.	Dir bleibt 1 Münze.
+Pas {0}  ·  la Nuit tombe au pas {1}  ·  {2}	Schritt {0}  ·  die Nacht bricht bei Schritt {1} herein  ·  {2}
+{0} devient Chef.	{0} wird Anführer.
+{0} devient Chef de l'étage.	{0} wird Anführer des Stockwerks.
+Melchisedec rit : {0} se rouvre.	Melchisedec lacht: {0}, öffnet sich wieder.
+L'esprit n'a dit que {0} lettre sur {1}. Il laisse {2} pièces à chacun.	Der Geist sagte nur {0} Buchstaben von {1}. Er lässt jedem {2} Münzen da.
+Six heures. Personne n'est entré cette nuit.	Sechs Uhr. Heute Nacht kam niemand herein.
+Six heures. {0} intrusions cette nuit.	Sechs Uhr. {0} Einbrüche heute Nacht.
+ La table, elle, croit voir : carole hotel.	 Der Tisch dagegen glaubt zu sehen: Carole Hotel.
 SE RÉVÉLER	ENTHÜLLUNG
 PV PERDUS	VERLUST
 EST	OST
@@ -6187,7 +6216,7 @@ Va avec : {0}.	Passt zu: {0}.
 {0} tombe.	{0} fällt.
 {0} joue Prendre sur Soi sur {1}.	{0} spielt „Auf sich nehmen“. Ziel: {1}.
 {0} perd {1} PV (blessure).	{0} verliert {1} LP (Wunde).
-{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} Augen offen, eines verloren, {2} Erlösung davor.
+{0} : {1} yeux ouverts, un perdu, {2} délivrance avant lui.	{0}: {1} Augen offen, eines verloren, {2} Erlösung vor ihm.
 CHOISIS UNE PORTE ET UNE SOMME	WÄHLE EINE TÜR UND EINEN BETRAG
 L'anneau commande : la table part {0}. Encore {1}.	Der Ring befiehlt: Der Tisch geht {0}. Noch {1}.
 L'anneau commande : la table part {0}. L'anneau s'éteint.	Der Ring befiehlt: Der Tisch geht {0}. Der Ring erlischt.

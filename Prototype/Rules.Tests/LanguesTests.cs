@@ -256,6 +256,17 @@ namespace Deck.Rules.Tests
         [InlineData("zh", "Le Serpent : 112 PV laissés aux anges.", "蛇：被天使夺走112点生命。")]
         [InlineData("zh", "La Sonde montre la main du Poisson : Plongeon, Frétiller+.", "鱼的手牌：")]
         [InlineData("zh", "Le Reflet du Poisson frappe Le Crapaud : 1 (2 parés).", "鱼的倒影攻击蟾蜍：1（格挡2）。")]
+        [InlineData("de", "Le Rat allume un cierge rouge.", "Ratte zündet eine rote Kerze an.")]
+        [InlineData("ru", "Le Crapaud souffle un cierge noir.", "Жаба задувает чёрную свечу.")]
+        [InlineData("it", "Tu montres l'est. Tu peux encore changer.", "Indichi est.")]
+        [InlineData("ru", "Tu montres l'ouest. Tu peux encore changer.", "Ты указываешь на запад.")]
+        [InlineData("es", "Il te manque 1 pièce", "Te falta 1 moneda")]
+        [InlineData("en", "Melchisedec coupe en deux sa Marque « Dard » (3 en moins).", "halves his Mark")]
+        [InlineData("ru", "Un allié gagne 1 énergie. Mue.", "получает 1 энергию.")]
+        [InlineData("ru", "Un allié gagne 2 énergie. Mue.", "получает 2 энергии.")]
+        [InlineData("ru", "Les autres améliorent une carte.", "Остальные улучшают карту.")]
+        [InlineData("de", "La Proie de Le Chien est tombée : il pioche 1 et gagne 1 énergie.", "Er zieht 1 Karte und erhält 1 Energie.")]
+        [InlineData("en", "Ton Armure tient ?", "Your Block holds?")]
         public void Les_phrases_composees_se_traduisent(string lang, string fr, string part)
         {
             Loc.Load(File.ReadAllText(FileOf(lang)), lang);
@@ -271,8 +282,6 @@ namespace Deck.Rules.Tests
             Assert.Equal("Kröte", Loc.TryT("Le Crapaud"));
         }
 
-        /// Loïc, 25 décembre : « On garde le nom du jeu partout ». Le boss s'écrit comme le titre, en français et dans les six langues.
-        /// Les commentaires, les noms de fichiers et la diction de la voix (« Melkisédek ») ne comptent pas : le joueur ne les lit pas.
         /// La table n'a ces mots qu'en capitales, l'écran ne les crie pas : l'allemand garde la majuscule des noms, pas celle de tout le mot.
         [Theory]
         [InlineData("de", "Français", "Français")]
@@ -282,6 +291,8 @@ namespace Deck.Rules.Tests
         [InlineData("de", "LE PUITS", "DER BRUNNEN")]
         public void Un_mot_qui_n_est_pas_crie_ne_se_crie_pas(string lang, string fr, string to) => In(lang, () => Assert.Equal(to, Loc.T(fr)));
 
+        /// Loïc, 25 décembre : « On garde le nom du jeu partout ». Le boss s'écrit comme le titre, en français et dans les six langues.
+        /// Les commentaires, les noms de fichiers et la diction de la voix (« Melkisédek ») ne comptent pas : le joueur ne les lit pas.
         [Fact]
         public void Le_boss_porte_le_nom_du_jeu_partout()
         {
