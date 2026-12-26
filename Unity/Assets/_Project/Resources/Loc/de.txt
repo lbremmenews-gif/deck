@@ -7213,45 +7213,52 @@ TOI, TU VOIS	DU SIEHST ES
 ENGAGÉ !	EINGERASTET!
 RATÉ !	FALSCH!
 Le Machin	Das Dings
-Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Ihr seht alle denselben Gegenstand im Eis, nur die Kopie nicht: Sie weiß es nicht. Beschreibt ihn, ohne ihn zu nennen. Stecht dann das Blut, das nicht einverstanden ist.
-Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Klicke eine Zeile auf dem Blatt an: Alle hören sie, zweimal pro Ding. Klicke eine Blutschale an, um sie zu beschuldigen, auch deine eigene.
-Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Du weißt, wer die Kopie ist. Lass ein anderes Blut stechen. Aber wird sie gefunden, fällt jede Lüge auf.
+L'un de vous voit un autre objet que les autres : trouvez qui.	Einer von euch sieht etwas anderes: Findet heraus, wer.
+Clique une phrase vraie pour ton objet. Puis clique le sang de celui qui voit autre chose.	Klick einen Satz an, der zu deinem Ding passt. Klick dann das Blut von dem an, der etwas anderes sieht.
+Toi, tu sais qui c'est. Fais piquer quelqu'un d'autre. Mais à la fin, une phrase fausse se voit.	Du weißt, wer es ist. Lass jemand anderen stechen. Aber am Ende fällt ein falscher Satz auf.
 Une carte de départ de chacun devient une carte rare.	Eine Startkarte von jedem wird zu einer seltenen Karte.
-Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Die Kopien sind im Glas. Sie ahmen weiter nach: Eine Startkarte von jedem wird selten.
+Les machins sont en bocal. Ils imitent encore : une carte de départ de chacun devient rare.	Die Dinger sind im Glas. Sie ahmen weiter nach: Eine Startkarte von jedem wird selten.
 En bocal	Im Glas
 EN BOCAL	IM GLAS
 EN BOCAL : {0} SUR {1}	IM GLAS: {0} VON {1}
-Aucune copie trouvée	Keine Kopie gefunden
-{0} copies trouvées	{0} Kopien gefunden
-{0} copie trouvée	{0} Kopie gefunden
-Elles font semblant d'être des cornichons.	Sie tun so, als wären sie Essiggurken.
+Aucun machin trouvé	Kein Dings gefunden
+{0} machins trouvés	{0} Dinger gefunden
+{0} machin trouvé	{0} Dings gefunden
+Ils font semblant d'être des cornichons.	Sie tun so, als wären sie Essiggurken.
 {0} : « {1} » devient « {2} ».	{0}: Aus „{1}“ wird „{2}“.
 Avant, c'était « {0} ».	Vorher war es „{0}“.
-Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Nur eine Kopie ist im Glas. Sie gibt jedem {0} Münzen zurück: Sie hatte sie verschluckt.
+Un seul machin est en bocal. Il rend {0} pièces à chacun : il les avait avalées.	Nur ein Dings ist im Glas. Es gibt jedem {0} Münzen zurück: Es hatte sie verschluckt.
 Les autres courent encore dans la station.	Die anderen laufen noch durch die Station.
-La copie les avait avalées.	Die Kopie hatte sie verschluckt.
-Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Keine Kopie ist im Glas. Nachts beißt jemand: Jeder verliert {0} LP.
+Le machin les avait avalées.	Das Dings hatte sie verschluckt.
+Aucun machin n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Kein Dings ist im Glas. Nachts beißt jemand: Jeder verliert {0} LP.
+A visé à côté	Falsch gezielt
+{0} fois sur un sang normal.	{0}-mal bei normalem Blut.
+A dit faux	Sagte was Falsches
+Une phrase fausse, vue par tous.	Ein falscher Satz, alle haben es gesehen.
+{0} phrases fausses, vues par tous.	{0} falsche Sätze, alle haben es gesehen.
 Le bocal est vide. Ou bien il imite un bocal vide.	Das Glas ist leer. Oder es ahmt ein leeres Glas nach.
 La nuit, quelqu'un mord.	Nachts beißt jemand.
 TU VOIS : {0}	DU SIEHST: {0}
-LES AUTRES	DIE ANDEREN
-LA COPIE	DIE KOPIE
-LA COPIE : {0}	DIE KOPIE: {0}
+LES AUTRES VOYAIENT	DIE ANDEREN SAHEN
+TOI, TU VOYAIS	DU SAHST
+{0} VOYAIT	{0} SAH
+LES AUTRES VOIENT	DIE ANDEREN SEHEN
+{0} VOIT	{0} SIEHT
+Ne dis pas son nom !	Sag nicht, was es ist!
 TOI, TU SAIS	DU WEISST ES
-ON PIQUE !	JETZT WIRD GESTOCHEN!
-ENCORE 2 À DIRE	NOCH 2 ZU SAGEN
-ENCORE 1 À DIRE	NOCH 1 ZU SAGEN
-TU AS TOUT DIT	ALLES GESAGT
+CLIQUE UNE PHRASE VRAIE	KLICK EINEN WAHREN SATZ AN
+ON ATTEND LES AUTRES	WARTEN AUF DIE ANDEREN
+QUI VOIT AUTRE CHOSE ?	WER SIEHT ETWAS ANDERES?
+Clique son sang.	Klick das Blut an.
+Tu peux changer d'avis.	Du kannst noch wechseln.
+C'est peut-être toi !	Vielleicht bist du es!
 PERSONNE ?	NIEMAND?
-ÇA BOUGE !	ES BEWEGT SICH!
-SANG NORMAL !	NORMALES BLUT!
-C'EST {0} !	ES IST {0}!
-C'EST MOI !	ICH BIN'S!
+TROUVÉ !	GEFUNDEN!
 IL EN RESTE	ES SIND NOCH WELCHE DA
 LUMIÈRES ÉTEINTES	LICHT AUS
 La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	Der Sturm legt sich. Draußen winkt euch ein Schneemann zu. Niemand hat ihn gebaut.
-Une copie est en bocal. Les autres reprennent du thé avec vous.	Eine Kopie ist im Glas. Die anderen trinken noch einen Tee mit euch.
-Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Keine Kopie ist im Glas. Und jemand atmet direkt hinter euch.
+Un machin est en bocal. Un autre reprend du thé avec vous.	Ein Dings ist im Glas. Ein anderes trinkt noch einen Tee mit euch.
+Aucun machin n'est en bocal. Et quelqu'un respire juste derrière vous.	Kein Dings ist im Glas. Und jemand atmet direkt hinter euch.
 UN BEIGNET	EIN DONUT
 UN PNEU	EIN REIFEN
 UN SAUCISSON	EINE SALAMI
@@ -7328,7 +7335,6 @@ LES MINI-JEUX	DIE MINISPIELE
 La Chambre Rouge : ici, on parle à l'envers.	Der Rote Raum: Hier spricht man rückwärts.
 Aux Frontières du Champ : photographiez-la vite.	Die Akte Muh: Fotografiert es, schnell.
 La Porte des Étables : des signes à décrire.	Das Stallentor: Zeichen zum Beschreiben.
-Le Machin : l'un de vous est une copie.	Das Dings: Jemand von euch ist eine Kopie.
 Quatre mini-jeux de plus, à toute la table.	Vier neue Minispiele für den ganzen Tisch.
 Seau	Im Eimer
 Trouvez les clés avant que les seaux se renversent.	Findet die Schlüssel, bevor die Eimer umkippen.
@@ -7483,7 +7489,6 @@ C'EST DANS LA BOÎTE	ALLES IM KASTEN
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Sie hat sich im Film gesehen. Sie ging ganz von selbst in die Ecke.
 PLUS DE BANDE	BAND ZU ENDE
 Toute la classe est punie. Et sans rature.	Strafarbeit für die ganze Klasse. Und nichts durchstreichen.
-{0} EN BOCAL !	{0} IM GLAS!
 LE RAT	RATTE
 LE SERPENT	SCHLANGE
 LE RAT, {0}	RATTE, {0}

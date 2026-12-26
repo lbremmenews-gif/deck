@@ -7146,45 +7146,52 @@ TOI, TU VOIS	TU LO VEDI
 ENGAGÉ !	AGGANCIATO!
 RATÉ !	SBAGLIATO!
 Le Machin	Il Coso
-Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Vedete tutti lo stesso oggetto nel ghiaccio, tranne la copia: lei non lo sa. Descrivetelo senza nominarlo. Poi pungete il sangue che non è d'accordo.
-Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Clicca una riga della scheda: la dici a tutti, due volte per oggetto. Clicca un piattino di sangue per accusarlo, anche il tuo.
-Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Tu sai chi è la copia. Fai pungere qualcun altro. Ma se la trovano, una bugia si vede.
+L'un de vous voit un autre objet que les autres : trouvez qui.	Uno di voi vede un oggetto diverso: scoprite chi.
+Clique une phrase vraie pour ton objet. Puis clique le sang de celui qui voit autre chose.	Clicca una frase vera per il tuo oggetto. Poi clicca il sangue di chi vede un'altra cosa.
+Toi, tu sais qui c'est. Fais piquer quelqu'un d'autre. Mais à la fin, une phrase fausse se voit.	Tu sai chi è. Fai pungere qualcun altro. Ma alla fine una frase falsa si vede.
 Une carte de départ de chacun devient une carte rare.	Una carta iniziale di ognuno diventa una carta rara.
-Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Le copie sono in barattolo. Imitano ancora: una carta iniziale di ognuno diventa rara.
+Les machins sont en bocal. Ils imitent encore : une carte de départ de chacun devient rare.	I cosi sono in barattolo. Imitano ancora: una carta iniziale di ognuno diventa rara.
 En bocal	In barattolo
 EN BOCAL	IN BARATTOLO
 EN BOCAL : {0} SUR {1}	IN BARATTOLO: {0} SU {1}
-Aucune copie trouvée	Nessuna copia trovata
-{0} copies trouvées	{0} copie trovate
-{0} copie trouvée	{0} copia trovata
-Elles font semblant d'être des cornichons.	Fanno finta di essere cetriolini.
+Aucun machin trouvé	Nessun coso trovato
+{0} machins trouvés	{0} cosi trovati
+{0} machin trouvé	{0} coso trovato
+Ils font semblant d'être des cornichons.	Fanno finta di essere cetriolini.
 {0} : « {1} » devient « {2} ».	{0}: «{1}» diventa «{2}».
 Avant, c'était « {0} ».	Prima era «{0}».
-Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Una sola copia è in barattolo. Rende {0} monete a testa: le aveva inghiottite.
+Un seul machin est en bocal. Il rend {0} pièces à chacun : il les avait avalées.	Un solo coso è in barattolo. Rende {0} monete a testa: le aveva inghiottite.
 Les autres courent encore dans la station.	Le altre corrono ancora per la stazione.
-La copie les avait avalées.	La copia le aveva inghiottite.
-Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Nessuna copia è in barattolo. Di notte qualcuno morde: ognuno perde {0} PV.
+Le machin les avait avalées.	Il coso le aveva inghiottite.
+Aucun machin n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	Nessun coso è in barattolo. Di notte qualcuno morde: ognuno perde {0} PV.
+A visé à côté	Ha mirato male
+{0} fois sur un sang normal.	{0} volte su un sangue normale.
+A dit faux	Ha detto il falso
+Une phrase fausse, vue par tous.	Una frase falsa, vista da tutti.
+{0} phrases fausses, vues par tous.	{0} frasi false, viste da tutti.
 Le bocal est vide. Ou bien il imite un bocal vide.	Il barattolo è vuoto. O imita un barattolo vuoto.
 La nuit, quelqu'un mord.	Di notte, qualcuno morde.
 TU VOIS : {0}	TU VEDI: {0}
-LES AUTRES	GLI ALTRI
-LA COPIE	LA COPIA
-LA COPIE : {0}	LA COPIA: {0}
+LES AUTRES VOYAIENT	GLI ALTRI VEDEVANO
+TOI, TU VOYAIS	TU VEDEVI
+{0} VOYAIT	{0} VEDEVA
+LES AUTRES VOIENT	GLI ALTRI VEDONO
+{0} VOIT	{0} VEDE
+Ne dis pas son nom !	Non dire il suo nome!
 TOI, TU SAIS	TU LO SAI
-ON PIQUE !	SI PUNGE!
-ENCORE 2 À DIRE	ANCORA 2 DA DIRE
-ENCORE 1 À DIRE	ANCORA 1 DA DIRE
-TU AS TOUT DIT	HAI DETTO TUTTO
+CLIQUE UNE PHRASE VRAIE	CLICCA UNA FRASE VERA
+ON ATTEND LES AUTRES	SI ASPETTANO GLI ALTRI
+QUI VOIT AUTRE CHOSE ?	CHI VEDE UN'ALTRA COSA?
+Clique son sang.	Clicca il suo sangue.
+Tu peux changer d'avis.	Puoi cambiare idea.
+C'est peut-être toi !	Forse sei tu!
 PERSONNE ?	NESSUNO?
-ÇA BOUGE !	SI MUOVE!
-SANG NORMAL !	SANGUE NORMALE!
-C'EST {0} !	È {0}!
-C'EST MOI !	SONO IO!
+TROUVÉ !	TROVATO!
 IL EN RESTE	NE RESTANO
 LUMIÈRES ÉTEINTES	LUCI SPENTE
 La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	La tempesta si ferma. Fuori, un pupazzo di neve vi saluta. Nessuno l'ha fatto.
-Une copie est en bocal. Les autres reprennent du thé avec vous.	Una copia è in barattolo. Le altre bevono un altro tè con voi.
-Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	Nessuna copia è in barattolo. E qualcuno respira proprio dietro di voi.
+Un machin est en bocal. Un autre reprend du thé avec vous.	Un coso è in barattolo. Un altro beve un altro tè con voi.
+Aucun machin n'est en bocal. Et quelqu'un respire juste derrière vous.	Nessun coso è in barattolo. E qualcuno respira proprio dietro di voi.
 UN BEIGNET	UNA CIAMBELLA
 UN PNEU	UNO PNEUMATICO
 UN SAUCISSON	UN SALAME
@@ -7261,7 +7268,6 @@ LES MINI-JEUX	I MINIGIOCHI
 La Chambre Rouge : ici, on parle à l'envers.	La Stanza Rossa: qui si parla al contrario.
 Aux Frontières du Champ : photographiez-la vite.	I Fieno-Files: fotografatela, presto.
 La Porte des Étables : des signes à décrire.	La Porta delle Stalle: segni da descrivere.
-Le Machin : l'un de vous est une copie.	Il Coso: uno di voi è una copia.
 Quatre mini-jeux de plus, à toute la table.	Altri quattro minigiochi, per tutto il tavolo.
 Seau	L'Enigma del Secchio
 Trouvez les clés avant que les seaux se renversent.	Trovate le chiavi prima che i secchi si rovescino.
@@ -7416,7 +7422,6 @@ C'EST DANS LA BOÎTE	BUONA LA PRIMA
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Si è vista nel filmato. È andata nell'angolo da sola.
 PLUS DE BANDE	NASTRO FINITO
 Toute la classe est punie. Et sans rature.	Tutta la classe è in castigo. E senza cancellature.
-{0} EN BOCAL !	{0} IN BARATTOLO!
 LE RAT	IL RATTO
 LE SERPENT	IL SERPENTE
 LE RAT, {0}	IL RATTO, {0}

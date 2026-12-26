@@ -34,7 +34,7 @@ namespace Deck.Rules.Flow
         public int ChampWin = 40, ChampGold = 25, ChampHurt = 6;
         // La Porte des Étables : toute l'adresse, une carte de la soucoupe chacun ; un peu plus de la moitié, des pièces ; sinon la porte est fermée de l'autre côté.
         public int EtablesGold = 25, EtablesHurt = 6;
-        // Le Machin : deux copies trouvées, une carte de départ de chacun se change en carte rare ; une seule, des pièces ; aucune, elle mord tout le monde.
+        // Le Machin : trouvé deux fois, une carte de départ de chacun se change en carte rare ; une seule fois, des pièces ; jamais, il mord tout le monde.
         public int MachinGold = 25, MachinHurt = 6;
         // Seau : tout le monde libre, ou tous sauf un, chacun accroche sa meilleure carte à sa main (Marquée) ; la moitié des cadenas, des pièces ; sinon la colle s'arrache.
         public int SeauGold = 25, SeauHurt = 6;
@@ -138,9 +138,9 @@ namespace Deck.Rules.Flow
                 Hand = "Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.",
                 Whisper = "Toi, tu vois toujours la tablette. Dessine de travers, ou clique le signe qui lui ressemble." } },
             { "machin", new LiveText { Title = "Le Machin",
-                Rule = "Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.",
-                Hand = "Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.",
-                Whisper = "Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit." } },
+                Rule = "L'un de vous voit un autre objet que les autres : trouvez qui.",
+                Hand = "Clique une phrase vraie pour ton objet. Puis clique le sang de celui qui voit autre chose.",
+                Whisper = "Toi, tu sais qui c'est. Fais piquer quelqu'un d'autre. Mais à la fin, une phrase fausse se voit." } },
             { "seau", new LiveText { Title = "Seau",
                 Rule = "Trouvez les clés avant que les seaux se renversent.",
                 Hand = "Clique un objet pour le jeter, une clé pour libérer un ami.",
@@ -652,11 +652,11 @@ namespace Deck.Rules.Flow
 
         private void MachinEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            string found = r.N == 0 ? "Aucune copie trouvée" : r.N + (r.N > 1 ? " copies trouvées" : " copie trouvée");
+            string found = r.N == 0 ? "Aucun machin trouvé" : r.N + (r.N > 1 ? " machins trouvés" : " machin trouvé");
             if (r.Level == 2)
             {
-                lines.Add("Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.");
-                tiles.Add(PictureTile("mini_machin_bocal_plein", "En bocal", found, "Elles font semblant d'être des cornichons."));
+                lines.Add("Les machins sont en bocal. Ils imitent encore : une carte de départ de chacun devient rare.");
+                tiles.Add(PictureTile("mini_machin_bocal_plein", "En bocal", found, "Ils font semblant d'être des cornichons."));
                 for (int i = 0; i < N; i++)
                 {
                     ArcanaCard d = FairCard(i, Rarity.Rare); if (d == null) continue;
@@ -669,17 +669,28 @@ namespace Deck.Rules.Flow
             else if (r.Level == 1)
             {
                 LivePay(LiveK.MachinGold);
-                lines.Add("Une seule copie est en bocal. Elle rend " + LiveK.MachinGold + " pièces à chacun : elle les avait avalées.");
+                lines.Add("Un seul machin est en bocal. Il rend " + LiveK.MachinGold + " pièces à chacun : il les avait avalées.");
                 tiles.Add(PictureTile("mini_machin_bocal_plein", "En bocal", found, "Les autres courent encore dans la station."));
-                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.MachinGold + " pièces", "La copie les avait avalées."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.MachinGold + " pièces", "Le machin les avait avalées."));
+                MachinBlame(r, tiles);
             }
             else
             {
                 LiveHurt(LiveK.MachinHurt);
-                lines.Add("Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd " + LiveK.MachinHurt + " PV.");
+                lines.Add("Aucun machin n'est en bocal. La nuit, quelqu'un mord : chacun perd " + LiveK.MachinHurt + " PV.");
                 tiles.Add(PictureTile("mini_machin_bocal", "En bocal", found, "Le bocal est vide. Ou bien il imite un bocal vide."));
                 tiles.Add(PictureTile("mini_machin_sang", "Pour chacun", "-" + LiveK.MachinHurt + " PV", "La nuit, quelqu'un mord."));
+                MachinBlame(r, tiles);
             }
+        }
+
+        /// Quand il en reste : qui a montré le plus souvent un sang normal, et qui a choisi une phrase fausse. Une étourderie, ou pas.
+        private void MachinBlame(LiveResult r, List<TileV> tiles)
+        {
+            int Wrong(int s) => r.M >> (2 * s) & 3; int False(int s) => r.M >> (8 + 2 * s) & 3; int[] all = Enumerable.Range(0, Math.Min(4, N)).ToArray();
+            int off = all.OrderByDescending(Wrong).First(), lie = all.OrderByDescending(False).First();
+            if (Wrong(off) > 1) tiles.Add(PictureTile("mini_machin_pique", "A visé à côté", NameOf(off), Wrong(off) + " fois sur un sang normal."));
+            if (False(lie) > 0) tiles.Add(PictureTile("mini_machin_faux", "A dit faux", NameOf(lie), False(lie) == 1 ? "Une phrase fausse, vue par tous." : False(lie) + " phrases fausses, vues par tous."));
         }
 
         private void SeauEnd(LiveResult r, List<string> lines, List<TileV> tiles)

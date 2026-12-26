@@ -129,7 +129,7 @@ namespace Deck.UI
             else if (a.id == "chambre") ChambreTeaser(world, f);
             else if (a.id == "champ") ChampTeaser(world);
             else if (a.id == "etables") EtTeaser(world, f);
-            else if (a.id == "machin") MaTeaser(world);
+            else if (a.id == "machin") MaTeaser(world, f);
             else if (a.id == "seau") SeTeaser(world, f);
             else if (a.id == "passager") PaTeaser(world, f);
             else if (a.id == "cube") CuTeaser(world, f);
@@ -399,7 +399,7 @@ namespace Deck.UI
             else if (v.id == "machin")
             {
                 big = l == 2 ? "EN BOCAL" : l == 1 ? "IL EN RESTE" : "LUMIÈRES ÉTEINTES";
-                small = l == 2 ? "La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait." : l == 1 ? "Une copie est en bocal. Les autres reprennent du thé avec vous." : "Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.";
+                small = l == 2 ? "La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait." : l == 1 ? "Un machin est en bocal. Un autre reprend du thé avec vous." : "Aucun machin n'est en bocal. Et quelqu'un respire juste derrière vous.";
             }
             else if (v.id == "seau")
             {

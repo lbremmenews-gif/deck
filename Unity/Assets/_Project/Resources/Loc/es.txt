@@ -7148,45 +7148,52 @@ TOI, TU VOIS	TÚ LO VES
 ENGAGÉ !	¡FIJADO!
 RATÉ !	¡MAL!
 Le Machin	La Cosita
-Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	Todos veis el mismo objeto en el hielo, menos la copia: ella no lo sabe. Describidlo sin nombrarlo. Luego pinchad la sangre que no está de acuerdo.
-Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Haz clic en una línea de la ficha: se lo dices a todos, dos veces por objeto. Haz clic en un platillo de sangre para acusarlo, aunque sea el tuyo.
-Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	Tú sabes quién es la copia. Haz que pinchen otra sangre. Pero si la encuentran, una mentira se nota.
+L'un de vous voit un autre objet que les autres : trouvez qui.	Uno de vosotros ve un objeto distinto: descubrid quién.
+Clique une phrase vraie pour ton objet. Puis clique le sang de celui qui voit autre chose.	Haz clic en una frase que sea verdad para tu objeto. Luego, en la sangre de quien ve otra cosa.
+Toi, tu sais qui c'est. Fais piquer quelqu'un d'autre. Mais à la fin, une phrase fausse se voit.	Tú sabes quién es. Haz que pinchen a otro. Pero al final, una frase falsa se ve.
 Une carte de départ de chacun devient une carte rare.	Una carta inicial de cada uno se convierte en una carta rara.
-Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	Las copias están en tarros. Siguen imitando: una carta inicial de cada uno se vuelve rara.
+Les machins sont en bocal. Ils imitent encore : une carte de départ de chacun devient rare.	Las cositas están en tarros. Siguen imitando: una carta inicial de cada uno se vuelve rara.
 En bocal	En un tarro
 EN BOCAL	EN UN TARRO
 EN BOCAL : {0} SUR {1}	EN TARROS: {0} DE {1}
-Aucune copie trouvée	Ninguna copia encontrada
-{0} copies trouvées	{0} copias encontradas
-{0} copie trouvée	{0} copia encontrada
-Elles font semblant d'être des cornichons.	Se hacen pasar por pepinillos.
+Aucun machin trouvé	Ninguna cosita encontrada
+{0} machins trouvés	{0} cositas encontradas
+{0} machin trouvé	{0} cosita encontrada
+Ils font semblant d'être des cornichons.	Se hacen pasar por pepinillos.
 {0} : « {1} » devient « {2} ».	{0}: «{1}» se convierte en «{2}».
 Avant, c'était « {0} ».	Antes era «{0}».
-Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Solo hay una copia en un tarro. Le devuelve {0} monedas a cada uno: se las había tragado.
+Un seul machin est en bocal. Il rend {0} pièces à chacun : il les avait avalées.	Solo hay una cosita en un tarro. Le devuelve {0} monedas a cada uno: se las había tragado.
 Les autres courent encore dans la station.	Las demás siguen sueltas por la estación.
-La copie les avait avalées.	La copia se las había tragado.
-Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	No hay ninguna copia en un tarro. De noche, alguien muerde: cada uno pierde {0} PV.
+Le machin les avait avalées.	La cosita se las había tragado.
+Aucun machin n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	No hay ninguna cosita en un tarro. De noche, alguien muerde: cada uno pierde {0} PV.
+A visé à côté	Apuntó mal
+{0} fois sur un sang normal.	{0} veces en una sangre normal.
+A dit faux	Dijo algo falso
+Une phrase fausse, vue par tous.	Una frase falsa, vista por todos.
+{0} phrases fausses, vues par tous.	{0} frases falsas, vistas por todos.
 Le bocal est vide. Ou bien il imite un bocal vide.	El tarro está vacío. O imita a un tarro vacío.
 La nuit, quelqu'un mord.	De noche, alguien muerde.
 TU VOIS : {0}	TÚ VES: {0}
-LES AUTRES	LOS DEMÁS
-LA COPIE	LA COPIA
-LA COPIE : {0}	LA COPIA: {0}
+LES AUTRES VOYAIENT	LOS DEMÁS VEÍAN
+TOI, TU VOYAIS	TÚ VEÍAS
+{0} VOYAIT	{0} VEÍA
+LES AUTRES VOIENT	LOS DEMÁS VEN
+{0} VOIT	{0} VE
+Ne dis pas son nom !	¡No digas su nombre!
 TOI, TU SAIS	TÚ LO SABES
-ON PIQUE !	¡A PINCHAR!
-ENCORE 2 À DIRE	TE QUEDAN 2
-ENCORE 1 À DIRE	TE QUEDA 1
-TU AS TOUT DIT	YA LO HAS DICHO TODO
+CLIQUE UNE PHRASE VRAIE	ELIGE UNA FRASE VERDADERA
+ON ATTEND LES AUTRES	ESPERANDO A LOS DEMÁS
+QUI VOIT AUTRE CHOSE ?	¿QUIÉN VE OTRA COSA?
+Clique son sang.	Haz clic en su sangre.
+Tu peux changer d'avis.	Puedes cambiar de opinión.
+C'est peut-être toi !	¡A lo mejor eres tú!
 PERSONNE ?	¿NADIE?
-ÇA BOUGE !	¡SE MUEVE!
-SANG NORMAL !	¡SANGRE NORMAL!
-C'EST {0} !	¡ES {0}!
-C'EST MOI !	¡SOY YO!
+TROUVÉ !	¡ENCONTRADO!
 IL EN RESTE	QUEDAN MÁS
 LUMIÈRES ÉTEINTES	SE FUE LA LUZ
 La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	La tormenta amaina. Fuera, un muñeco de nieve os saluda. Nadie lo ha hecho.
-Une copie est en bocal. Les autres reprennent du thé avec vous.	Una copia está en un tarro. Las demás se toman otro té con vosotros.
-Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	No hay ninguna copia en un tarro. Y alguien respira justo detrás de vosotros.
+Un machin est en bocal. Un autre reprend du thé avec vous.	Una cosita está en un tarro. Otra se toma otro té con vosotros.
+Aucun machin n'est en bocal. Et quelqu'un respire juste derrière vous.	No hay ninguna cosita en un tarro. Y alguien respira justo detrás de vosotros.
 UN BEIGNET	UN DÓNUT
 UN PNEU	UN NEUMÁTICO
 UN SAUCISSON	UN SALCHICHÓN
@@ -7263,7 +7270,6 @@ LES MINI-JEUX	LOS MINIJUEGOS
 La Chambre Rouge : ici, on parle à l'envers.	La Habitación Roja: aquí se habla al revés.
 Aux Frontières du Champ : photographiez-la vite.	Expediente Heno: fotografiadla, rápido.
 La Porte des Étables : des signes à décrire.	La Puerta de los Establos: signos que describir.
-Le Machin : l'un de vous est une copie.	La Cosita: uno de vosotros es una copia.
 Quatre mini-jeux de plus, à toute la table.	Cuatro minijuegos más, para toda la mesa.
 Seau	El Juego del Cubo
 Trouvez les clés avant que les seaux se renversent.	Encontrad las llaves antes de que se vuelquen los cubos.
@@ -7418,7 +7424,6 @@ C'EST DANS LA BOÎTE	TOMA BUENA
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	Se ha visto en la película. Se ha ido ella sola al rincón.
 PLUS DE BANDE	SIN CINTA
 Toute la classe est punie. Et sans rature.	Toda la clase está castigada. Y sin tachones.
-{0} EN BOCAL !	¡{0} EN TARROS!
 LE RAT	LA RATA
 LE SERPENT	LA SERPIENTE
 LE RAT, {0}	LA RATA, {0}

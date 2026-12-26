@@ -8313,45 +8313,52 @@ TOI, TU VOIS	YOU CAN SEE
 ENGAGÉ !	LOCKED!
 RATÉ !	WRONG!
 Le Machin	The Thingy
-Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.	You all see the same object in the ice, except the copy: it doesn't know it. Describe it without naming it. Then prick the blood that disagrees.
-Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.	Click a line on the form to say it to everyone, twice per object. Click a dish of blood to accuse it, even your own.
-Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit.	You know who the copy is. Get someone else pricked. But if the copy is found, a lie will show.
+L'un de vous voit un autre objet que les autres : trouvez qui.	One of you sees a different object: find out who.
+Clique une phrase vraie pour ton objet. Puis clique le sang de celui qui voit autre chose.	Click a sentence that is true for your object. Then click the blood of whoever sees something else.
+Toi, tu sais qui c'est. Fais piquer quelqu'un d'autre. Mais à la fin, une phrase fausse se voit.	You know who it is. Get someone else pricked. But in the end, a false sentence shows.
 Une carte de départ de chacun devient une carte rare.	One starting card of each player becomes a rare card.
-Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.	The copies are in jars. They're still imitating: one starting card of each player becomes rare.
+Les machins sont en bocal. Ils imitent encore : une carte de départ de chacun devient rare.	The thingies are in jars. They're still imitating: one starting card of each player becomes rare.
 En bocal	In a jar
 EN BOCAL	IN A JAR
 EN BOCAL : {0} SUR {1}	IN JARS: {0} OF {1}
-Aucune copie trouvée	No copy found
-{0} copies trouvées	{0} copies found
-{0} copie trouvée	{0} copy found
-Elles font semblant d'être des cornichons.	They're pretending to be pickles.
+Aucun machin trouvé	No thingy found
+{0} machins trouvés	{0} thingies found
+{0} machin trouvé	{0} thingy found
+Ils font semblant d'être des cornichons.	They're pretending to be pickles.
 {0} : « {1} » devient « {2} ».	{0}: "{1}" becomes "{2}".
 Avant, c'était « {0} ».	It used to be "{0}".
-Une seule copie est en bocal. Elle rend {0} pièces à chacun : elle les avait avalées.	Only one copy is in a jar. It gives {0} coins back to each of you: it had swallowed them.
+Un seul machin est en bocal. Il rend {0} pièces à chacun : il les avait avalées.	Only one thingy is in a jar. It gives {0} coins back to each of you: it had swallowed them.
 Les autres courent encore dans la station.	The others are still running around the station.
-La copie les avait avalées.	The copy had swallowed them.
-Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	No copy is in a jar. At night, someone bites: each of you loses {0} HP.
+Le machin les avait avalées.	The thingy had swallowed them.
+Aucun machin n'est en bocal. La nuit, quelqu'un mord : chacun perd {0} PV.	No thingy is in a jar. At night, someone bites: each of you loses {0} HP.
+A visé à côté	Aimed wrong
+{0} fois sur un sang normal.	{0} times on normal blood.
+A dit faux	Said something false
+Une phrase fausse, vue par tous.	One false sentence, seen by all.
+{0} phrases fausses, vues par tous.	{0} false sentences, seen by all.
 Le bocal est vide. Ou bien il imite un bocal vide.	The jar is empty. Or it's imitating an empty jar.
 La nuit, quelqu'un mord.	At night, someone bites.
 TU VOIS : {0}	YOU SEE: {0}
-LES AUTRES	THE OTHERS
-LA COPIE	THE COPY
-LA COPIE : {0}	THE COPY: {0}
+LES AUTRES VOYAIENT	THE OTHERS SAW
+TOI, TU VOYAIS	YOU SAW
+{0} VOYAIT	{0} SAW
+LES AUTRES VOIENT	THE OTHERS SEE
+{0} VOIT	{0} SEES
+Ne dis pas son nom !	Don't say its name!
 TOI, TU SAIS	YOU KNOW
-ON PIQUE !	BLOOD TEST!
-ENCORE 2 À DIRE	2 LEFT TO SAY
-ENCORE 1 À DIRE	1 LEFT TO SAY
-TU AS TOUT DIT	YOU'VE SAID IT ALL
+CLIQUE UNE PHRASE VRAIE	CLICK A TRUE SENTENCE
+ON ATTEND LES AUTRES	WAITING FOR THE OTHERS
+QUI VOIT AUTRE CHOSE ?	WHO SEES SOMETHING ELSE?
+Clique son sang.	Click their blood.
+Tu peux changer d'avis.	You can change your mind.
+C'est peut-être toi !	It might be you!
 PERSONNE ?	NOBODY?
-ÇA BOUGE !	IT'S MOVING!
-SANG NORMAL !	NORMAL BLOOD!
-C'EST {0} !	IT'S {0}!
-C'EST MOI !	IT'S ME!
+TROUVÉ !	FOUND IT!
 IL EN RESTE	SOME ARE LEFT
 LUMIÈRES ÉTEINTES	LIGHTS OUT
 La tempête s'arrête. Dehors, un bonhomme de neige vous fait signe. Personne ne l'a fait.	The storm stops. Outside, a snowman is waving at you. Nobody made it.
-Une copie est en bocal. Les autres reprennent du thé avec vous.	One copy is in a jar. The others are having more tea with you.
-Aucune copie n'est en bocal. Et quelqu'un respire juste derrière vous.	No copy is in a jar. And someone is breathing right behind you.
+Un machin est en bocal. Un autre reprend du thé avec vous.	One thingy is in a jar. Another one is having more tea with you.
+Aucun machin n'est en bocal. Et quelqu'un respire juste derrière vous.	No thingy is in a jar. And someone is breathing right behind you.
 UN BEIGNET	A DOUGHNUT
 UN PNEU	A TIRE
 UN SAUCISSON	A SALAMI
@@ -8428,7 +8435,6 @@ LES MINI-JEUX	THE MINI-GAMES
 La Chambre Rouge : ici, on parle à l'envers.	The Red Room: in here, they speak backwards.
 Aux Frontières du Champ : photographiez-la vite.	The Hay-Files: get it on film, quick.
 La Porte des Étables : des signes à décrire.	The Stablegate: odd signs to describe.
-Le Machin : l'un de vous est une copie.	The Thingy: one of you is a copy.
 Quatre mini-jeux de plus, à toute la table.	Four more mini-games for the whole table.
 Seau	Seesaw
 Trouvez les clés avant que les seaux se renversent.	Find the keys before the buckets tip over.
@@ -8580,7 +8586,6 @@ C'EST DANS LA BOÎTE	IT'S IN THE CAN
 Elle s'est vue dans le film. Elle est allée au coin toute seule.	She saw herself in the film. She went to the corner all by herself.
 PLUS DE BANDE	OUT OF TAPE
 Toute la classe est punie. Et sans rature.	The whole class is punished. And no crossing out.
-{0} EN BOCAL !	{0} IN JARS!
 LE RAT	THE RAT
 LE SERPENT	THE SNAKE
 LE RAT, {0}	THE RAT, {0}

@@ -1783,7 +1783,7 @@ namespace Deck.UI
             art.AddRange(new[] { "grange", "silo", "cabane", "meule", "vache_0", "puits", "epouvantails", "vache_1", "camion", "vache_2", "forme_1", "forme_2", "forme_3", "forme_4", "photo_0", "photo_1", "photo_2", "photo_3", "photo_4", "photo_5", "pince", "traces", "viseur", "appareil", "temoin", "rayon" }.Select(n => "mini_champ_" + n)); art.Add("mini_lueur");
             art.AddRange(new[] { "cadre", "anneau", "eau", "onde", "socle", "chevron_0", "chevron_1", "machoire_0", "machoire_1", "case", "tablette", "tablette_dos", "vague", "etable", "lessive", "joint", "hublot", "iris", "iris_1", "iris_2", "bosse", "dessin", "loupe" }.Select(n => "mini_etables_" + n)); art.AddRange(Enumerable.Range(0, 41).Select(i => "mini_etables_signe_" + i));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_etables_bosse_" + h); art.Add("lien_rond_" + h); }
-            art.AddRange(new[] { "fenetre", "bonhomme", "bloc", "glace", "cube", "cube_glace", "pince", "chaine", "etiquette", "coupelle", "coupelle_vide", "aiguille", "vapeur", "sang_0", "sang_1", "sang", "yeux_0", "yeux_1", "yeux_2", "bocal", "bocal_plein", "fiche", "coche", "papier" }.Select(n => "mini_machin_" + n)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveMachin.Things.Length).Select(i => "mini_machin_objet_" + i));
+            art.AddRange(new[] { "fenetre", "bonhomme", "bloc", "glace", "cube", "cube_glace", "pince", "chaine", "etiquette", "coupelle", "coupelle_vide", "aiguille", "vapeur", "sang_0", "sang_1", "sang", "yeux_0", "yeux_1", "yeux_2", "bocal", "bocal_plein", "fiche", "coche", "papier", "papier_dos", "pique", "faux" }.Select(n => "mini_machin_" + n)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveMachin.Things.Length).Select(i => "mini_machin_objet_" + i));
             art.AddRange(new[] { "anse", "bord", "cadenas_0", "cadenas_1", "chaine", "coulee", "noeud", "petit_0", "petit_1", "plume_0", "plume_1", "plume_2", "porte_0", "porte_1", "robinet", "sac", "dentier", "seau_0", "seau_1", "verrou", "marionnette_0", "marionnette_1", "marionnette_2", "marionnette_3" }.Select(n => "mini_seau_" + n));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_seau_heros_" + h); art.Add("mini_seau_plumes_" + h); }
             art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Junk).Select(i => "mini_seau_objet_" + i)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveSeau.Shapes).SelectMany(i => new[] { "mini_seau_forme_" + i, "mini_seau_cle_" + i }));
@@ -2090,31 +2090,35 @@ namespace Deck.UI
                 }
                 else if (id == "machin")
                 {
-                    // deux clics sur la fiche : je dis deux lignes vraies pour ce que je vois ; un clic sur une coupelle : j'accuse ce sang ; l'aiguille répond
-                    bool spoke = false, blamed = false, needle = false, jumped = false, calm = false; int turn = -1, marks = 0;
-                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 72f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveMachin ice && !ice.Over;)
+                    // un clic sur une phrase vraie de la fiche, elle part face cachée ; quand toutes se retournent, un clic sur un sang ; l'aiguille répond, et on voit les deux objets.
+                    // Au deuxième bloc je mens : ma phrase est estampillée « FAUX ! ». Au premier, je montre un mauvais sang : le bon sort la tête de sa coupelle
+                    bool spoke = false, turned = false, blamed = false, needle = false, jumped = false, calm = false, stamped = false; int said = -1, voted = -1, marks = 0;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 95f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveMachin ice && !ice.Over;)
                     {
                         var m = Screen.DebugLiveView.machin;
-                        if (m.phase == 1 && m.target >= 0 && !needle && m.u > 0.45f) { needle = true; yield return Shot("../mini-jeux/unity_machin_aiguille.png", false); continue; }
-                        if (m.phase == 2 && m.marks.Length > marks)
+                        if (m.phase == 2 && m.target >= 0 && !needle && m.u > 0.45f) { needle = true; yield return Shot("../mini-jeux/unity_machin_aiguille.png", false); continue; }
+                        if (m.phase == 3 && m.marks.Length > marks)
                         {
-                            marks = m.marks.Length; bool hit = m.hit; if (hit ? jumped : calm) continue;
-                            if (hit) jumped = true; else calm = true; yield return new WaitForSecondsRealtime(hit ? 0.7f : 0.4f); yield return Shot(hit ? "../mini-jeux/unity_machin_bondit.png" : "../mini-jeux/unity_machin_normal.png", false);
-                            if (hit) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../mini-jeux/unity_machin_compare.png", false); }
+                            marks = m.marks.Length; bool hit = m.hit, lied = m.said.Count > me && m.said[me] >= 0 && !Deck.Rules.Flow.LiveMachin.True(m.facts[m.said[me]], ice.Sees(me)); Check(m.copy == ice.Copy && m.other == (ice.Sees(me) ^ 1), "le sang a répondu : tout le monde voit les deux objets, et qui voyait l'autre");
+                            if (hit ? !jumped : !calm) { if (hit) jumped = true; else calm = true; yield return new WaitForSecondsRealtime(hit ? 0.6f : 0.35f); yield return Shot(hit ? "../mini-jeux/unity_machin_bondit.png" : "../mini-jeux/unity_machin_rate.png", false); yield return new WaitForSecondsRealtime(hit ? 0.8f : 1.4f); yield return Shot(hit ? "../mini-jeux/unity_machin_compare.png" : "../mini-jeux/unity_machin_rit.png", false); }
+                            if (lied && !stamped) { stamped = true; while (Screen.DebugLiveView != null && Screen.DebugLiveView.machin.phase == 3 && Screen.DebugLiveView.machin.u < 0.55f) yield return null; yield return Shot("../mini-jeux/unity_machin_faux.png", false); }
                             continue;
                         }
-                        if (ice.Phase != 0 || ice.Round == turn || m.phase != 0 || m.round != ice.Round || m.facts.Count == 0) { yield return null; continue; }
-                        turn = ice.Round; int see = ice.Sees(me); yield return new WaitForSecondsRealtime(3f); if (!spoke) yield return Shot("../mini-jeux/unity_machin_bloc.png", false);
-                        foreach (int row in Enumerable.Range(0, 6).Where(i => Deck.Rules.Flow.LiveMachin.True(ice.Form[i], see)).Take(2))
+                        if (m.phase == 0 && ice.Phase == 0 && m.round == ice.Round && said != ice.Round && m.facts.Count > 0)
                         {
-                            yield return Click(Screen.DebugMachinLine(row)); yield return new WaitForSecondsRealtime(0.3f); if (spoke || Screen.DebugLiveView == null) continue; spoke = true;
-                            Check(Screen.DebugLiveView.machin.said.Contains(me * 10 + row) && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LiveMachin.Facts[ice.Form[row]]), "un clic sur une ligne de la fiche : je le dis à toute la table"); yield return Shot("../mini-jeux/unity_machin_dit.png", false);
+                            said = ice.Round; int see = ice.Sees(me); yield return new WaitForSecondsRealtime(2.2f); if (!spoke) yield return Shot("../mini-jeux/unity_machin_bloc.png", false); if (ice.Phase != 0) continue;
+                            int row = Enumerable.Range(0, Deck.Rules.Flow.LiveMachin.Lines).First(i => Deck.Rules.Flow.LiveMachin.True(ice.Form[i], see) != (said == 1)); yield return Click(Screen.DebugMachinLine(row)); yield return new WaitForSecondsRealtime(0.3f); if (spoke || Screen.DebugLiveView == null) continue; spoke = true;
+                            m = Screen.DebugLiveView.machin; Check(m.said[me] == row && Enumerable.Range(0, m.said.Count).All(q => q == me || m.said[q] < 0 || m.phase > 0), "un clic sur une phrase : elle est choisie, et celles des autres restent cachées"); yield return Shot("../mini-jeux/unity_machin_dit.png", false); continue;
                         }
-                        yield return new WaitForSecondsRealtime(2f); if (ice.Phase != 0 || Screen.DebugLiveView == null) continue; int who = ice.Copy;
-                        yield return Click(Screen.DebugMachinDish(who)); yield return new WaitForSecondsRealtime(0.3f); if (blamed || Screen.DebugLiveView == null) continue; blamed = true;
-                        Check(me < Screen.DebugLiveView.machin.votes.Count && Screen.DebugLiveView.machin.votes[me] == who, "un clic sur une coupelle : j'accuse ce sang, et mon médaillon s'y pose"); yield return Shot("../mini-jeux/unity_machin_accuse.png", false);
+                        if (m.phase == 1 && ice.Phase == 1 && voted != ice.Round)
+                        {
+                            voted = ice.Round; yield return new WaitForSecondsRealtime(1.3f); if (!turned) { turned = true; Check(Screen.DebugLiveView != null && Screen.DebugLiveView.machin.said.Any(q => q >= 0), "toutes les phrases se retournent ensemble"); yield return Shot("../mini-jeux/unity_machin_retourne.png", false); }
+                            int who = voted == 0 ? (ice.Copy + 1) % ice.N : ice.Copy; yield return Click(Screen.DebugMachinDish(who)); yield return new WaitForSecondsRealtime(0.3f); if (blamed || Screen.DebugLiveView == null) continue; blamed = true;
+                            Check(me < Screen.DebugLiveView.machin.votes.Count && Screen.DebugLiveView.machin.votes[me] == who, "un clic sur une coupelle : je montre ce sang, et mon médaillon s'y pose"); yield return Shot("../mini-jeux/unity_machin_accuse.png", false); continue;
+                        }
+                        yield return null;
                     }
-                    Check(spoke && blamed && marks > 0, "j'ai parlé, puis accusé : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.machin.found : 0) + " copies trouvées (aiguille vue : " + needle + ", sang qui bondit vu : " + jumped + ", sang normal vu : " + calm + ")");
+                    Check(spoke && blamed && marks > 0, "j'ai parlé, puis montré un sang : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.machin.found : 0) + " trouvés (aiguille vue : " + needle + ", sang qui bondit vu : " + jumped + ", raté vu : " + calm + ", phrase fausse estampillée : " + stamped + ")");
                 }
                 else if (id == "seau")
                 {

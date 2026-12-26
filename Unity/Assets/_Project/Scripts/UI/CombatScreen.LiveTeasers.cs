@@ -20,7 +20,7 @@ namespace Deck.UI
         {
             Image back = ToyPiece(parent, "consigne_rond", x - w * 0.72f, y - w * 0.72f, w * 1.44f, w * 1.44f); if (back != null) back.color = UiKit.Cream;
             var all = new Dictionary<char, Image>(); foreach (char c in "GTNM") { all[c] = ToyPiece(parent, "souris_" + char.ToLowerInvariant(c), x - w * 0.47f, y - w * 0.5f, w * 0.94f, w); LiveShow(all[c], 0f); }
-            char now = ' ';
+            char now = ' '; LiveShow(back, 0f);
             return c => { if (c == now) return; now = c; foreach (KeyValuePair<char, Image> i in all) LiveShow(i.Value, i.Key == c ? 1f : 0f); LiveShow(back, c == ' ' ? 0f : 1f); };
         }
 
