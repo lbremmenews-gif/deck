@@ -18,6 +18,14 @@ Les vidéos finies sont dans `/mnt/project-files/reseaux/videos/<en|fr>/` ; les 
 
 La caméra se compile avec `DEPOT=<dépôt du jeu> ./compile.sh` dans `Docs/outils/camera-du-nuage` (17 s). Sans `DEPOT`, elle ne trouve pas les règles du jeu.
 
+Les vidéos de jeu pur ont besoin de trois plans de plus : copier `camera/Plans.Reseaux.cs` à côté des autres plans de la caméra avant de compiler, puis filmer avec `CAMERA=<dossier de cette caméra> ./filme.sh …`. Ne jamais recompiler pendant qu'elle filme.
+
+| Plan | Ce qu'il joue |
+|---|---|
+| `Couloir` | le mini-jeu de la statue : qui regarde, quand chacun cligne, à quelle distance elle est (film 31) |
+| `Salon` | le mini-jeu du salon : ce qui change dans le noir, ce que chacun dit et vote (film 32) |
+| `Tour` | un combat contre un gardien, coup par coup : la main, l'énergie, les points de vie, la souris, la révélation du possédé (film 33) |
+
 ## Les fichiers
 
 - `films/NN-nom.js` : un fichier par vidéo. `V.films.<nom> = { images, dessine(c, f, langue), sons(), musique(), voix(), jeu() }`.
@@ -31,7 +39,10 @@ La caméra se compile avec `DEPOT=<dépôt du jeu> ./compile.sh` dans `Docs/outi
 ./filme.sh en s_vote                      # une prise en grand (30 à 100 s) ; ESSAI=20 pour une planche en 8 s
 python3 voix.py 23-sabotage fr            # coupe les voix, écrit les temps
 LANGUE=fr BROUILLON=1 node atelier.js planche sabotage 48 12 170     # planche de contrôle dans /tmp/videos
-./video.sh sabotage fr                    # rend, mixe, encode (4 min) ; SAUTE_IMAGES=1 pour refaire seulement le son
+./video.sh sabotage fr                    # rend, mixe, encode (4 min) ; SON=1 pour refaire seulement le son
+node atelier.js manque salon              # les images du jeu dont le film a besoin et qui ne sont pas filmées
+AJOUT=112-118 ./filme.sh fr p_salon       # filme seulement ces images-là, en plus
+python3 controle.py video.mp4             # format, niveau, images manquantes, noirs, arrêts sur image, éclairs
 DE=108 A=155 ./video.sh sabotage fr       # ne refait que ces images-là
 ```
 
@@ -48,6 +59,10 @@ Options utiles de la caméra pour ces mises en scène : `--forge 9999`, `--pv 30
 ## Les voix
 
 Higgsfield, modèle `elevenlabs_v4`, un dialogue entier par génération (environ 5 crédits par short) : Hibou « John », Crapaud « Sterling », Rat « Miles », Serpent « Vesper ». Les cris sont souvent incompréhensibles : vérifier par reconnaissance de la parole, et changer de mot plutôt que d'insister (« Fuyez ! » est devenu « On se tire ! »).
+
+## Contrôler
+
+`video.sh` s'arrête si une image du jeu manque : sans ça, elle sort en violet dans la vidéo. `controle.py` se passe sur le fichier fini. Il doit dire -14 LUFS, -1,6 dBTP, aucune image manquante, et jamais plus de trois éclairs par seconde.
 
 ## Ce qu'il ne faut pas faire
 

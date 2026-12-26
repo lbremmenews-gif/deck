@@ -32,11 +32,11 @@
       // manche 2
       dit(L('ROUND 2', 'MANCHE 2'), t.r2 + 2, t.n2, 1150, 124); m(L('WHAT CHANGED?', 'QU’EST-CE QUI A CHANGÉ ?'), t.c2 + 4, t.a2, 1210, L(124, 100)); m(L('*THE CAT’S PAW.*', '*LA PATTE DU CHAT.*'), t.a2 + 12, t.r3, 1560, 120);
       // manche 3
-      dit(L('LAST ROUND', 'DERNIÈRE MANCHE'), t.r3 + 2, t.n3, 1130, 118, { fond: C.RED, col: C.CREAM }); m(L('WHAT CHANGED?', 'QU’EST-CE QUI A CHANGÉ ?'), t.c3 + 4, t.c3 + 44, 1080, L(124, 100)); m(L('*THE FISH!*', '*LE POISSON !*'), t.c3 + 46, t.c3 + 84, 1080, 160); m(L('THE SNAKE SAW IT TOO.', 'LE SERPENT L’A VU AUSSI.'), t.c3 + 86, t.a3, 1080, 108);
+      dit(L('LAST ROUND', 'DERNIÈRE MANCHE'), t.r3 + 2, t.n3, 1130, 118, { fond: C.RED, col: C.CREAM }); m(L('WHAT CHANGED?', 'QU’EST-CE QUI A CHANGÉ ?'), t.c3 + 4, t.c3 + 44, 1080, L(124, 100)); m(L('*THE FISH!*', '*LE POISSON !*'), t.c3 + 46, t.c3 + 84, 960, 160); m(L('THE SNAKE SAW IT TOO.', 'LE SERPENT L’A VU AUSSI.'), t.c3 + 86, t.a3, 980, 108); // au-dessus des deux cartes qui votent
       for (const [a, b] of [[t.c1, t.a1], [t.c2, t.a2], [t.c3, t.a3 - 6]]) if (f >= a + 6 && f < b - 4) { const u = 1 - seg(f, a + 6, b - 4), s = Math.max(1, Math.ceil(u * 3)); V.minuteur(c, 540, 1420, 78, u, s); }
       m(L('_NOPE._', '_RATÉ._'), t.a3 + 6, t.menti, 930, 230); m(L('THE GAME *LIED* TO YOU.', 'LE JEU T’A *MENTI.*'), t.menti + 10, t.serpent, 930, L(112, 124));
       m(L('SO WHY DID THE *SNAKE*', 'ALORS POURQUOI LE *SERPENT*'), t.serpent + 4, t.menteur, 260, L(112, 100)); m(L('SEE IT TOO?', 'L’A VU AUSSI ?'), t.serpent + 30, t.menteur, 400, 124); m(L('_LIAR._', '_MENTEUR._'), t.menteur + 4, t.carton, 420, L(260, 210));
-      if (f >= t.carton) { c.fillStyle = 'rgba(13,11,16,' + 0.62 * E.out4(seg(f, t.carton, t.carton + 9)) + ')'; c.fillRect(0, 0, 1080, 1920); V.carton(c, f, t.carton, 800); }
+      if (f >= t.carton) { c.fillStyle = 'rgba(13,11,16,' + 0.5 * E.out4(seg(f, t.carton, t.carton + 9)) + ')'; c.fillRect(0, 0, 1080, 1920); V.carton(c, f, t.carton, 330); }
       V.grain(c, 0.28); V.noirPlein(c, seg(f, N - 8, N - 1));
     },
     sons: () => { const s = []; const sn = (f, nom, g, pano, demi, d, o) => s.push([Math.round(f), nom, g || 0, pano || 0, demi || 0, d || 0, o || {}]);

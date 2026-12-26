@@ -49,4 +49,34 @@ public static partial class Plans
         }
         Film.Tourne = false;
     }
+    /// <summary>« Un seul tour » : un même combat raconté en plusieurs prises, vu chaque fois par un autre joueur ; les PV du gardien se suivent d'une prise à l'autre.
+    /// --rencontre, --heros, --possede, --main « a,b+ », --energie, --forge, --ombre 1, --pouvoirs « ZeroTwice=1 » ; --pv et --pvmax : ce qui reste à l'ange, et le total de sa barre ; --yeux : ceux que Gabriel garde ouverts ; --vies : les PV des quatre ; --frappe : le coup qu'il prépare, sur tout le monde ; --vise 1 : il est déjà « visé » par le siège du Crapaud (dégâts doublés pour ses alliés).
+    /// --joue : « @n » attend l'image n ; « carte », « carte+:0 » ou « carte:0:0.4 » joue une carte (cible, vitesse) ; « autres » ; « va/x/y/s » promène la souris ; « survole/carte/s » la pose sur une carte ; « bouton/s » la mène au bouton rouge du possédé ; « clic » ; « suit/3.4 » : la caméra suit la souris ;
+    /// « table » : les trois autres finissent leur tour ; « main/a/b+ » change la main (celle du révélé pendant le duel). Écrit dans le journal chaque changement de PV, avec son image.</summary>
+    public static IEnumerator Tour()
+    {
+        R.Reglages(); yield return Table(Film.O("rencontre", "ch1_boss"), Film.O("heros", "rat"), null, Film.N("attente", 3.2f), (int)Film.N("possede", -1), (int)Film.N("pas-carte", 6)); R.C.botsForOtherSeats = false; LocalGameController.BotPace = 9999;
+        HeroUnit h = R.Je; R.Main(R.Moi, (int)Film.N("energie", 9), Film.O("main", "epee").Split(',')); h.Forge = (int)Film.N("forge", h.Forge); if (Film.O("ombre") != null) h.Shadow = Film.O("ombre") == "1";
+        foreach (string q in (Film.O("pouvoirs") ?? "").Split(',').Where(x => x.Length > 0)) h.Powers[(PassiveKind)Enum.Parse(typeof(PassiveKind), q.Split('=')[0])] = int.Parse(q.Split('=')[1]);
+        h.Fioles.Clear(); FoeUnit ange = R.K.Foes[0]; ange.SummonsDone = 99; ange.MaxHp = (int)Film.N("pvmax", 400); ange.Hp = (int)Film.N("pv", ange.MaxHp); if (Film.O("frappe") != null) { ange.Intent = new Move { Op = MoveOp.AttackAll, Amount = (int)Film.N("frappe", 40) }; ange.IntentTarget = -1; } if (Film.O("entailles") != null) ange.Marks[(int)Suit.Epee] = (int)Film.N("entailles", 0);
+        if (Film.O("yeux") != null) ange.Counter = (int)Film.N("yeux", 0); if (Film.O("vies") != null) { var vs = Film.O("vies").Split(',').Select(int.Parse).ToArray(); for (int i = 0; i < R.K.Heroes.Count && i < vs.Length; i++) R.K.Heroes[i].Hp = vs[i]; }
+        if (Film.O("vise") != null) { HeroUnit crapaud = R.K.Heroes.First(x => x.Class.Id == "crapaud"); ange.ExposedBy = crapaud.Id; }
+        Console.WriteLine("sièges : " + string.Join(", ", R.K.Heroes.Select(x => x.Id + " " + x.Class.Id + (x.Possessed ? " (possédé)" : ""))) + " ; ange " + ange.Def.Id + " " + ange.Hp + "/" + ange.MaxHp);
+        R.Rafraichis(); yield return Tranquille(0.9f); Cadrage(); int vu = ange.Hp; string traces = ""; float suit = 0f, large = Film.Souris.x; Film.Tourne = true;
+        Moteur.EachFrame.Add(() => { if (FilmPlayer.Playing) { FilmPlayer.Stop(); R.C.Ui.SkipCinematic(); } if (!Film.Tourne) return; if (suit > 0f) { large += (Film.Souris.x - large) * 0.14f; Cadre.Coupe(large, 540, suit); } else large = Film.Souris.x; int q = R.G.Duel != null ? R.G.Duel.Rogue.Hp : ange.Hp; string w = string.Join("/", ange.Marks) + ", yeux " + ange.Counter + ", énergie " + R.Je.Energy; if (q != vu || w != traces) { vu = q; traces = w; Console.WriteLine("pv " + q + " à l'image " + Film.Index + " (marques " + w + ")"); } });
+        foreach (string pas in (Film.O("joue") ?? "").Split(',').Where(x => x.Length > 0))
+        {
+            string[] m = pas.Split('/');
+            if (pas[0] == '@') { int but = int.Parse(pas.Substring(1)); if (Film.Index > but) Console.WriteLine("! en retard de " + (Film.Index - but) + " images sur " + pas); while (Film.Index < but) { SansBandeau(); yield return null; } }
+            else if (pas == "autres") R.C.StepOthers(R.Moi); else if (pas == "clic") { Console.WriteLine("clic à l'image " + Film.Index); yield return Film.Clic(); }
+            else if (pas == "table") { foreach (int q in R.C.Authority.Players) if (q != R.Moi) R.Finit(q); }
+            else if (m[0] == "suit") suit = float.Parse(m[1]); // la caméra suit la souris (grossissement ; 0 : elle s'arrête)
+            else if (m[0] == "va") yield return Film.Va(float.Parse(m[1]), float.Parse(m[2]), float.Parse(m[3]));
+            else if (m[0] == "survole") { Vector2 p = R.E.DebugHandPosNow(R.Place(m[1])); Console.WriteLine("carte " + m[1] + " en " + p.x.ToString("0") + "," + p.y.ToString("0")); yield return Film.Va(p.x, p.y, float.Parse(m[2])); }
+            else if (m[0] == "bouton") { Vector2 p = R.E.DebugTargetStage("reveal"); Console.WriteLine("bouton « " + R.E.DebugRevealLabel + " » en " + p.x.ToString("0") + "," + p.y.ToString("0")); yield return Film.Va(p.x, p.y, float.Parse(m[1])); }
+            else if (m[0] == "main") { HeroUnit x = R.G.Duel != null && R.G.Run.Possessed == R.Moi ? R.G.Duel.Rogue : R.Je; x.Hand.Clear(); foreach (string id in m.Skip(1)) x.Hand.Add(R.Carte(id.TrimEnd('+'), id.EndsWith("+"))); R.Rafraichis(); }
+            else { string[] c = pas.Split(':'); Console.WriteLine("joue " + c[0] + " à l'image " + Film.Index); yield return Joue(c[0], c.Length > 1 ? int.Parse(c[1]) : -1, c.Length > 2 ? float.Parse(c[2]) : Film.N("vite", 0.5f)); }
+        }
+        yield return Tranquille(Film.N("apres", 1f)); Film.Tourne = false; Console.WriteLine("fin à l'image " + Film.Index + " : ange " + ange.Hp + "/" + ange.MaxHp + (R.G.Duel != null ? ", révélé " + R.G.Duel.Rogue.Hp + "/" + R.G.Duel.Rogue.MaxHp : ""));
+    }
 }
