@@ -121,6 +121,8 @@ namespace Deck.UI
             TextMeshProUGUI tt = Txt(holder, title, 28, ink, true, TextAlignmentOptions.TopLeft);
             tt.enableAutoSizing = true; tt.fontSizeMin = 16; tt.fontSizeMax = 28;
             float titleH = string.IsNullOrEmpty(text) && string.IsNullOrEmpty(sub) ? h - 28f : 38f;
+            // un titre long s'écrit plus petit : le texte remonte d'autant, sinon sa dernière ligne passait sur la petite ligne du bas (en allemand)
+            if (titleH == 38f && !string.IsNullOrEmpty(title)) titleH = Mathf.Clamp(38f * (w - 44f) / Mathf.Max(1f, tt.Measure(title).x * 1.05f), 26f, 38f);
             Local(tt.rectTransform, 0, y + titleH * 0.5f, w - 44f, titleH);
             if (string.IsNullOrEmpty(text) && string.IsNullOrEmpty(sub)) tt.alignment = TextAlignmentOptions.Center;
             y += titleH + 2f;
