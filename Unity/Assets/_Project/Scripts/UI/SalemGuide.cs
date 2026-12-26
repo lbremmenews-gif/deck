@@ -114,7 +114,8 @@ namespace Deck.UI
             var ok = bubble != null ? bubble.Find("Compris") as RectTransform : null;
             TMP_Text t = off != null ? off.GetComponentInChildren<TMP_Text>() : null;
             if (t == null || ok == null) return 999f;
-            float room = off.sizeDelta.x, w = t.textWrappingMode == TextWrappingModes.NoWrap ? t.Measure(t.text).x : t.Measure(t.text, room - t.margin.x - t.margin.z, 0f).x;
+            float room = off.sizeDelta.x, sides = t.margin.x + t.margin.z;   // TextMeshPro ajoute les marges à ce qu'il mesure
+            float w = (t.textWrappingMode == TextWrappingModes.NoWrap ? t.Measure(t.text).x : t.Measure(t.text, room - sides, 0f).x) - sides;
             float right = t.alignment == TextAlignmentOptions.Center ? (room + w) * 0.5f : t.margin.x + w;
             return ok.anchoredPosition.x - off.anchoredPosition.x - right;
         }

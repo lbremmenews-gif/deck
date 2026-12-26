@@ -5767,7 +5767,7 @@ Melchisedec, lui, ne change pas.	Melchisedec bleibt, wie er ist.
 Le héros qui se révèle a plus de 1000 PV.	Wer sich offenbart, hat über 1000 LP.
 La vie du haut suit celle des cartes.	Das Leben oben folgt dem auf den Karten.
 Le révélé voit toujours ses fioles.	Der Enthüllte sieht seine Phiolen immer.
-Étage 2 : la Fête foraine du Diable, cinq jeux.	Stockwerk 2: Jahrmarkt des Teufels, fünf Spiele.
+Étage 2 : la Fête foraine du Diable, cinq jeux.	Stock 2: Jahrmarkt des Teufels, fünf Spiele.
 Deux fois plus de mystères, complots d'abord.	Doppelt so viele Geheimnisse, Verschwörungen zuerst.
 Napoléon vend la place de Chef à vie (bicorne).	Napoleon verkauft den Platz auf Lebenszeit (Zweispitz).
 Un Conclave par étage, aucun après Napoléon.	Ein Konklave pro Stockwerk, keines nach Napoleon.
