@@ -572,8 +572,8 @@ namespace Deck.UI
         {
             RectTransform rt = UiKit.Rect("Planche", parent);
             Place(rt, cx, cy, w, h);
-            var ri = rt.gameObject.AddComponent<RawImage>();
-            ri.texture = sheet; ri.raycastTarget = false; ri.enabled = false;
+            var ri = rt.gameObject.AddComponent<StrikeCell>();
+            ri.texture = sheet; ri.raycastTarget = false; ri.enabled = false; ri.soft = StrikeCell.FromSky;
             _colAnims.Add(now =>
             {
                 if (rt == null) return false;

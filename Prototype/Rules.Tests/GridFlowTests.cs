@@ -486,18 +486,28 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Trois_etages_un_sous_boss_devant_chaque_Porte_et_des_cartes_de_plus_en_plus_petites()
         {
+            // ce que le Lecteur dit devant chacun : jamais Melchisedec, qui attend tout en haut
+            var voice = new Dictionary<string, string> { { "Gabriel", "gardien_echelle" }, { "La Lune", "gardien_firmament" }, { "Le Vivant", "gardien_jardin" }, { "Le Séraphin", "gardien_mer" }, { "La Justice", "gardien_cite" }, { "La Main de Dieu", "main_s_abat" } };
             int reachedTop = 0;
             for (ulong seed = 71; seed <= 78; seed++)
             {
                 ArcanaGame g = NewGame(seed, null, 4, true, softBlows: true);   // coups d'avant le 19 décembre : les robots montent jusqu'en haut
+                var guards = new Dictionary<int, string>();
                 Assert.Equal(7, g.ViewFor(0).grid.n);
                 Assert.Equal(3, g.ViewFor(0).grid.floors);
                 var names = new List<string>(); int lastFloor = -1; bool bossDoor = false;
                 Play(g, seed, null, x =>
                 {
                     if (x.Grid.Floor != lastFloor) { lastFloor = x.Grid.Floor; GridV v = x.ViewFor(0).grid; names.Add(v.floorName); Assert.Equal((new[] { 7, 6, 6 }[lastFloor], new[] { 7, 6, 5 }[lastFloor]), (v.n, v.rows)); Assert.Equal(v.n * v.rows, v.cases.Count); }
-                    if (x.Phase == FlowPhase.Combat && !x.Final && x.Combat != null && x.Combat.Encounter != null && x.Combat.Encounter.Boss && x.Grid.Pos.Kind == CaseKind.Porte) bossDoor = true;
+                    if (x.Phase == FlowPhase.Combat && !x.Final && x.Combat != null && x.Combat.Encounter != null && x.Combat.Encounter.Boss && x.Grid.Pos.Kind == CaseKind.Porte)
+                    {
+                        bossDoor = true;
+                        if (guards.ContainsKey(x.Grid.Floor)) return;
+                        string who = guards[x.Grid.Floor] = x.Combat.Encounter.Name;
+                        Assert.Equal(voice[who], x.Drain().Last(e => e.kind == "voix_off" && voice.ContainsValue(e.key)).key);
+                    }
                 });
+                Assert.Equal(guards.Count, guards.Values.Distinct().Count());   // jamais deux fois le même dans une partie
                 Assert.Equal(names.Count, names.Distinct().Count());   // chaque étage a son nom
                 if (g.Grid.Floor >= 1) Assert.True(bossDoor || g.Grid.Floor >= 1);
                 if (g.Grid.Floor == 2) { reachedTop++; Assert.Equal(6, g.Grid.K.N); Assert.Equal(30, g.Grid.Cases.Length); Assert.Equal("Salem", names.Last()); }

@@ -360,11 +360,12 @@ namespace Deck.UI
             Texture2D sheet = StrikeSheet(name);
             if (sheet == null || !_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             RectTransform rt = UiKit.Rect("Coup " + name, _fx);
-            var ri = rt.gameObject.AddComponent<RawImage>();
+            var ri = rt.gameObject.AddComponent<StrikeCell>();
             ri.texture = sheet; ri.raycastTarget = false;
-            ri.uvRect = new Rect(0, 0, 0, 0);
             float k = uw.w / 250f;
             Place(rt, uw.center.x, uw.center.y - 70f * k, 640f * k, 800f * k);
+            // sur ma carte, plus grande, l'image monte jusqu'à la barre du haut : le bras et la corde en descendent, net
+            ri.soft = uw.center.y - 470f * k < 90f ? new Vector4(StrikeCell.FromSky.x, 0f, StrikeCell.FromSky.z, StrikeCell.FromSky.w) : StrikeCell.FromSky;
             var fx = new Fx { rt = rt, t0 = t0, life = StrikeLife + 0.05f };
             if (_strikeOn.TryGetValue(targetId, out Fx prev) && prev.rt != null && prev.t0 < t0) prev.life = Mathf.Min(prev.life, t0 - prev.t0);
             _strikeOn[targetId] = fx;

@@ -204,7 +204,8 @@ namespace Deck.Rules.Flow
             _gThemes = new List<int>();
             for (int f = 0; f < k.Floors - 1; f++) _gThemes.Add(themes[f % themes.Count]);
             _gThemes.Add(6);
-            List<string> bosses = Cat.Encounters.Values.Where(e => e.Boss && e.Foes.Count > 0 && e.Id != "final" && e.Id != "diable" && e.Id != "_carte").Select(e => e.Id).ToList();
+            // Les gardiens des cinq premiers ciels, puis la Main : jamais Melchisedec (il attend tout en haut), ni un gardien du prototype, qui ferait double emploi.
+            List<string> bosses = Cat.Encounters.Values.Where(e => e.Boss && e.Foes.Count > 0 && e.Chapter >= 1 && e.Chapter <= 5 && e.Id != "_carte").Select(e => e.Id).ToList();
             string hand = FlowContent.HandEncounter(Cat, 3, true);
             if (!string.IsNullOrEmpty(hand) && Cat.Encounters.ContainsKey(hand) && !bosses.Contains(hand)) bosses.Add(hand);
             Rng.Shuffle(bosses);
@@ -268,6 +269,10 @@ namespace Deck.Rules.Flow
             GridResume();
         }
 
+        /// Ce que le Lecteur dit devant un gardien. Il nomme celui qui est là : un sous-boss tiré au hasard ne vient pas forcément du ciel de l'étage.
+        private static string GuardianVoice(Encounter e) => e.Foes.Contains("main_dieu") ? "main_s_abat"
+            : e.Chapter >= 1 && e.Chapter <= 5 ? "gardien_" + FlowContent.Chapters[e.Chapter - 1].Id : "gardien";
+
         /// Le sous-boss qui garde la Porte de cet étage. La Nuit : il vient à la table, plus fort.
         private void GridDoorFight(bool night)
         {
@@ -284,7 +289,7 @@ namespace Deck.Rules.Flow
             if (night)
                 foreach (FoeUnit u in Combat.Foes) { u.MaxHp = u.MaxHp * (100 + Grid.K.BossHpNight) / 100; u.Hp = u.MaxHp; }
             Say("porte", "Devant la Porte de l'étage : " + src.Name + "." + (night ? " La Nuit l'a nourri : +" + Grid.K.BossHpNight + " % de PV." : ""), 0, -1, "porte_gardee");
-            Narrate("gardien_" + Chapter.Id);
+            Narrate(GuardianVoice(src));
             _gDoorWon = true;   // lu au retour sur la carte (si la table perd, la partie est finie)
             _fights++;
             ApplyWatch();
@@ -693,7 +698,7 @@ namespace Deck.Rules.Flow
             Final = false; Duel = null;
             if (Run.Objective != null && Run.Possessed >= 0)
                 Say("objectif", "Ton objectif secret : " + Run.Objective.Name + ". " + Run.Objective.Text, 1, Run.Possessed);
-            Narrate(c.Kind == CaseKind.Gardien ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : Run.Fights == 1 ? "premier_combat" : "combat_debut");
+            Narrate(src.Boss ? GuardianVoice(src) : kind == NodeKind.Elite ? "combat_elite" : Run.Fights == 1 ? "premier_combat" : "combat_debut");
             _fights++;
             ApplyWatch();
             Pump();

@@ -3,6 +3,7 @@
 #   ./joueur.sh vraie                                               le Rat, la grande carte, jusqu'au bout
 #   ./joueur.sh vraie_de --heros serpent --graine 12 --langue de --croise 1      en allemand, en cherchant les textes qui se touchent (Croise.cs)
 #   --max 120 : s'arrête là (secondes de jeu) ; --photos 1.2 : le pas des photos ; --finales 3 et --pages 4 : la fin des combats et les pages à lire, cinq images par seconde
+#   --coups 10 : les coups des héros et des anges image par image, pendant les dix premières secondes de coups
 #   --souvenir 1, --prison 1, --revelation 1 (gagnée par la table) ou 2, --evenements fez,cene,longue_vue,sacre : ce qu'on veut voir arrive tôt dans la partie
 #   --tribunal 1 : au premier tribunal (vers 300 s) la table désigne le possédé ; 2 : elle me désigne, ou un innocent si c'est moi le possédé
 # Journal : $CLIC/<nom>.log ; photos : $CLIC/<nom>. Rend 0 si la partie va au bout, sans échec ni erreur.
