@@ -43,7 +43,7 @@
   const visage = { crapaud: [0, 0.2, 0.17], hibou: [0, 0.16, 0.18], rat: [-0.12, 0.2, 0.17], serpent: [-0.1, 0.16, 0.19] };
   // o : qui, nom, texte (une ou deux lignes), likes, y, brut, b (bouche), pose, fin, fond
   V.comm = (c, f, f0, o) => {
-    if (f < f0 || o.fin !== undefined && f >= o.fin + 6) return; const y = o.y || 330, e = E.out4(seg(f, f0, f0 + 8)), s = o.fin === undefined ? 0 : E.in2(seg(f, o.fin, o.fin + 6)), [sx, sy] = TR.sec(f - f0 - 5, 9, 10, 5), T = Array.isArray(o.texte) ? o.texte : [o.texte], h = 216 + 66 * (T.length - 1), w = 920;
+    if (f < f0 || o.fin !== undefined && f >= o.fin + 6) return; const y = o.y || 330, e = E.out4(seg(f, f0, f0 + 8)), s = o.fin === undefined ? 0 : E.in2(seg(f, o.fin, o.fin + 6)), [sx, sy] = TR.sec(f - f0 - 5, 9, 10, 5), T = Array.isArray(o.texte) ? o.texte : [o.texte], pas = o.pas || 66, sup = T.length > 1 ? ((o.ta || 58) - 58) * 0.75 : 0, h = 216 + pas * (T.length - 1) + sup, w = 920;
     c.save(); c.translate(540 + sx, y + sy - 700 * (1 - e) - 700 * s); c.rotate(o.brut ? 0 : lerp(0.09, o.rot === undefined ? -0.018 : o.rot, e)); const av = -w / 2 + 122;
     if (o.brut) {
       c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 34; c.shadowOffsetY = 12; c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 34); c.fill(); c.restore();
@@ -52,7 +52,7 @@
       V.papier(c, w, h, o.fond || C.CREAM, 5, { trait: 11, dec: 13 }); c.save(); c.beginPath(); c.arc(av, 0, 86, 0, TAU); c.fillStyle = (TR.COUL[o.qui] || [C.GREEN, C.GREEN])[1]; c.fill(); c.clip(); const q = visage[o.qui]; V.tete(c, o.qui, av + q[0] * 172, q[1] * 172, q[2], f, o.b || 0, Object.assign({ sourire: 0 }, o.pose)); c.restore(); c.beginPath(); c.arc(av, 0, 86, 0, TAU); c.strokeStyle = INK; c.lineWidth = 10; c.stroke();
     }
     const X = av + 112, y0 = -h / 2, fin = o.brut ? DOUX : 'MelTexte'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = o.brut ? '#77777f' : 'rgba(21,19,26,.62)'; c.font = '34px "' + fin + '"'; c.fillText('@' + o.nom, X, y0 + 54);
-    let ta = o.ta || (T.length > 1 ? 58 : 76); c.font = ta + 'px "' + (o.brut ? 'Inter ExtraBold' : 'MelTexte') + '"'; const lm = w / 2 - X - 34, W = Math.max(...T.map(l => c.measureText(l).width)); if (W > lm) { ta *= lm / W; c.font = ta + 'px "' + (o.brut ? 'Inter ExtraBold' : 'MelTexte') + '"'; } c.fillStyle = o.brut ? '#111114' : INK; T.forEach((l, i) => c.fillText(l, X, y0 + (T.length > 1 ? 118 : 104 + ta * 0.26) + i * 66));
+    let ta = o.ta || (T.length > 1 ? 58 : 76); c.font = ta + 'px "' + (o.brut ? 'Inter ExtraBold' : 'MelTexte') + '"'; const lm = w / 2 - X - 34, W = Math.max(...T.map(l => c.measureText(l).width)); if (W > lm) { ta *= lm / W; c.font = ta + 'px "' + (o.brut ? 'Inter ExtraBold' : 'MelTexte') + '"'; } c.fillStyle = o.brut ? '#111114' : INK; T.forEach((l, i) => c.fillText(l, X, y0 + (T.length > 1 ? 118 + sup : 104 + ta * 0.26) + i * pas));
     c.fillStyle = o.brut ? '#77777f' : C.RED; coeur(c, X + 16, h / 2 - 36, 17); c.fill(); if (!o.brut) { c.strokeStyle = INK; c.lineWidth = 5; c.stroke(); } c.fillStyle = o.brut ? '#77777f' : 'rgba(21,19,26,.62)'; c.font = '32px "' + fin + '"'; c.fillText(o.likes || '', X + 46, h / 2 - 25); c.restore();
   };
 

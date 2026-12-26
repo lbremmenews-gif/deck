@@ -35,8 +35,9 @@ g_seraphin|1080x1920|0:1430/545/3.4|48-92|Jeu --rencontre ch4_boss --heros crapa
 # ---- 23. on sabote mon jeu (23-sabotage). s_chats* et s_tetes* se filment avec le jeu trafiqué : ./truque.sh puis JEU=$HOME/film/jeux/chats/ (ou hibou/)
 s_boss|1080x1920|0:1506/545/3.4|18-96|Jeu --rencontre ch1_boss --heros hibou --propre --souris 1915/5 --main serres+,serres+,benediction,coup_de_bec,aube --energie 9 --pv 300000,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,serres+:0,@50,serres+:0,@70,autres" --apres 0.8
 s_vote|2250x1920|0:1030/545/1.536,440:860/545/1.536|28-110,262-326,450-520|Proces --heros hibou --accuse 0
-s_vote2|2250x1920|0:1030/545/1.536,440:1000/545/1.536|262-320,450-500|Proces --heros hibou --accuse 1
+s_vote2|2250x1920|0:1165/545/1.95|262-320|Proces --heros hibou --accuse 1
 s_chats|2250x1920|0:975/545/1.536|346-412|Paquets
 s_chats_jeu|1080x1920|0:960/545/3.4|14-76|Jeu --rencontre ch1_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+,gifle,langue,fourneau --energie 9 --pv 400,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@14,epee:0,@34,gifle:0,@54,langue:0" --apres 0.8
 s_tetes_jeu|1080x1920|0:290/545/3.4,50:1506/545/3.4|18-49,52-96|Jeu --rencontre ch1_boss --heros hibou --propre --souris 1915/5 --main serres+,benediction,sermon,coup_de_bec,aube --energie 9 --pv 400,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,autres,@52,serres+:0,@70,anges" --apres 0.8
 s_tetes_proces|2250x1920|0:1030/545/1.536|118-164|Proces --heros hibou
+s_non2|2250x1920|0:1000/545/1.536|522-590|Proces --heros hibou --accuse 1 --retour 3 --possede 3

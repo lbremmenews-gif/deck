@@ -21,5 +21,5 @@ traitre|s2|27.89|28.94|hibou|1.0|2||27.89 IS THE|28.26 _TRAITOR._
 pitie|s2|29.28|32.02|hibou|1.0|4||29.28 PLEASE NOT THE TOAD|30.24 PLEASE NOT THE TOAD|31.06 *PLEASE NOT THE TOAD*
 ohnon|s2|32.55|33.46|hibou|1.0|3||32.55 OH NO.
 cours|s2|33.76|34.40|hibou|1.0|0||33.76 _RUN!!_
-bouclier|s2|34.67|36.24|crapaud|0.96|0|demon|34.67 CAN I HAVE|35.14 A *SHIELD*|35.62 NOW?
+bouclier|s2|34.67|36.24|crapaud|0.96|3|demon|34.67 CAN I HAVE|35.14 A *SHIELD*|35.62 NOW?
 non|s2|36.70|37.66|hibou|1.0|0||36.70 _NO!!_
