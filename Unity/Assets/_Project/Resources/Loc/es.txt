@@ -7404,9 +7404,9 @@ Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle 
 {0} : « {1} » fait 3 de plus, pour toujours.	{0}: «{1}» hace 3 más, para siempre.
 Lourde : +3 dégâts ou Armure.	Pesada: +3 de daño o Armadura.
 La Chaîne Fantôme	El Canal Fantasma
-Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	Cada canal tiene su fantasma: solo lo ves si se mueve, muy cerca de tu pata. ¿Lo tienes? Grita: hacen falta casi todas las patas encima. Pulsad a la vez: una pata sola lo espanta.
-Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Mueve el ratón para pasar la pata por el cristal. Haz clic en el fantasma, a la vez que los demás. Clic derecho: gritar «¡Aquí!», donde está tu pata.
-Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	Tú los ves por todas partes, incluso quietos. Pulsa demasiado pronto, o grita lejos de ellos: en la nieve, todos se equivocan.
+Un fantôme se cache dans la neige : posez toutes vos pattes dessus.	Un fantasma se esconde en la nieve: poned todas vuestras patas encima.
+Bouge ta patte doucement : les étincelles lui font peur.	Mueve la pata despacio: las chispas lo asustan.
+Toi, tu le vois partout. Arrive trop vite, comme par accident : il se sauvera.	Tú lo ves en todas partes. Llega demasiado rápido, como sin querer: huirá.
 Une chaise sur chaque ange, pendant {0} combats.	Una silla sobre cada ángel, durante {0} combates.
 Aucune chaîne libérée	Ningún canal liberado
 {0} chaînes libérées	{0} canales liberados
@@ -7424,14 +7424,11 @@ Elles étaient dans le canapé.	Estaban en el sofá.
 Les fantômes gardent la télé, et la télécommande. Chacun perd {0} PV à la chercher.	Los fantasmas se quedan con la tele, y con el mando. Cada uno pierde {0} PV buscándolo.
 Ils regardent la neige. Ils adorent.	Están viendo la nieve. Les encanta.
 Elle était sous un meuble. Vous aussi.	Estaba debajo de un mueble. Vosotros también.
-Tombées de la télé	Caídas de la tele
 {0} chaises	{0} sillas
 {0} chaise	{0} silla
-Elles se sont empilées toutes seules.	Se han apilado ellas solas.
-Elle est montée sur la table toute seule.	Se ha subido ella sola a la mesa.
-La patte la plus pressée	La pata con más prisa
-Une fois trop tôt.	Demasiado pronto, una vez.
-{0} fois trop tôt.	Demasiado pronto, {0} veces.
+La patte électrique	La pata eléctrica
+Un fantôme en tremble encore.	Un fantasma sigue temblando.
+{0} fantômes en tremblent encore.	{0} fantasmas siguen temblando.
 Les chaises vous ont suivis : une par ange. Elles reviendront {0} fois.	Las sillas os han seguido: una por ángel. Volverán {0} veces más.
 Les chaises vous ont suivis : une par ange. Elles reviendront une fois.	Las sillas os han seguido: una por ángel. Volverán una vez más.
 Les chaises vous ont suivis : une par ange. C'était la dernière fois.	Las sillas os han seguido: una por ángel. Era la última vez.
@@ -7439,21 +7436,22 @@ Une chaise tombe sur {0} : {1}.	Una silla cae sobre {0}: {1}.
 Les chaises de la télé	Las sillas de la tele
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore {1} combats.	Al empezar un combate, una silla cae sobre cada ángel: {0} de daño. Quedan {1} combates.
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore un combat.	Al empezar un combate, una silla cae sobre cada ángel: {0} de daño. Queda un combate.
-ICI !	¡AQUÍ!
 Météo : il neige partout, même dans la télé.	El tiempo: nieva en todas partes, hasta en la tele.
 C'est prêt : la soupe vous regarde.	Ya está lista: la sopa os mira.
 Quatre chaises en bois, dont une possédée.	Cuatro sillas de madera, una de ellas poseída.
 La course d'escargots, en direct, troisième jour.	La carrera de caracoles, en directo, tercer día.
 Avis de recherche : on ne sait plus qui.	Se busca: ya no sabemos a quién.
 Fin des programmes.	Fin de la emisión.
-IL MANQUAIT UNE PATTE !	¡FALTABA UNA PATA!
-TROP TÔT !	¡DEMASIADO PRONTO!
-CE N'ÉTAIT QU'UNE CHAISE !	¡ERA SOLO UNA SILLA!
-Tu as pris le jus : ta patte ne calme plus la neige.	Te ha dado calambre: tu pata ya no calma la nieve.
-Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	¡Algo se mueve! ¿Un fantasma, o una silla? Fíjate bien.
-Il est là ! Clic droit pour crier « Ici ! », et suis-le.	¡Está ahí! Clic derecho para gritar «¡Aquí!», y síguelo.
-Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Canal {0} de {1}: son dos. ¡Elegid el mismo!
-Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Canal {0} de {1}: hacen falta {2} patas a la vez.
+TROP VITE !	¡DEMASIADO RÁPIDO!
+{0} LUI A FAIT PEUR !	¡{0} LO HA ASUSTADO!
+Aïe ! Ta patte a pris le jus.	¡Ay! Tu pata se ha llevado un calambre.
+Doucement ! Ta patte fait des étincelles.	¡Despacio! Tu pata echa chispas.
+Ça le chatouille : ne le lâchez pas !	Le hace cosquillas: ¡no lo soltéis!
+Il est là ! Pose ta patte dessus, doucement.	¡Ahí está! Pon la pata encima, despacio.
+Ils sont deux : choisissez le même !	Son dos: ¡elegid el mismo!
+Où est-il ? Il n'apparaît que sous ta patte.	¿Dónde está? Solo aparece bajo tu pata.
+Tu le tiens ! Suis-le, les autres arrivent.	¡Lo tienes! Síguelo, los demás ya llegan.
+Il est pris ! Ne lui faites pas peur.	¡Ya es nuestro! No lo asustéis.
 FIN DES PROGRAMMES	FIN DE LA EMISIÓN
 Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	Los fantasmas devuelven la conexión. Las sillas, en cambio, os siguen.
 UNE PAGE DE PUBLICITÉ	UNA PAUSA PUBLICITARIA

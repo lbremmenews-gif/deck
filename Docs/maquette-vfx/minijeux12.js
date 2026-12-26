@@ -90,7 +90,7 @@
     P.matiere(c, { pigment: 0.32, grain: 0.48 }); L.vignette(c, 0.42, 940, 520, 700, 1300);
   }
 
-  // ================================================================== LA NEIGE : des petits traits couchés, par rangées de cinq. Rien d'autre : c'est là que le fantôme se cache
+  // ================================================================== LA NEIGE : des petits traits couchés, par rangées de cinq
   function neige(c) {
     const r = K.rnd(11050), T = ['#1f2638', '#2c3650', '#46536f', '#6d7e99', '#98aac0', '#c6d4e0']; for (let y = 0; y < VH; y += 5) { let x = -r() * 14; while (x < VW) { const w = 6 + Math.floor(r() * r() * 26), k = Math.floor(Math.pow(r(), 1.25) * T.length); c.fillStyle = T[k]; c.fillRect(Math.round(x), y, w + 1, 5); x += w; } }
     alpha(c, 0.3, () => { c.fillStyle = '#10141f'; for (let y = 4; y < VH; y += 5) c.fillRect(0, y, VW, 1); });
@@ -111,25 +111,25 @@
   // ================================================================== LES FANTÔMES : un ange sous un drap, sept trous pour les yeux. Dans une feuille de 200 x 236, son milieu à (100, 114)
   const DRAP = lisse([[100, 16], [140, 24], [164, 52], [171, 92], [190, 104], [186, 126], [172, 126], [176, 168], [184, 208], [166, 200], [150, 212], [132, 199], [116, 212], [100, 200], [84, 212], [68, 199], [50, 212], [34, 200], [16, 208], [24, 168], [28, 126], [14, 126], [10, 104], [29, 92], [36, 52], [60, 24]], 5);
   const TROUS = [[74, 76, 14, 17], [126, 76, 14, 17], [100, 48, 9, 9], [52, 112, 8, 9], [148, 112, 8, 9], [84, 122, 9, 8], [118, 126, 8, 8]];
-  const SIEGE = [[42, 20], [60, 14], [140, 14], [158, 20], [156, 120], [176, 132], [176, 152], [168, 154], [176, 216], [156, 216], [148, 158], [52, 158], [44, 216], [24, 216], [32, 154], [24, 152], [24, 132], [44, 120]];
-  const JOURS = [[[66, 34], [134, 34], [134, 52], [66, 52]], [[66, 70], [134, 70], [134, 88], [66, 88]]];
-  // la silhouette, pleine : c'est elle qui découpe la neige. k : 0 le drap et ses trous, 1 une chaise à barreaux
-  function forme(c, k) {
-    c.fillStyle = '#ffffff'; c.beginPath(); const trace = p => { p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); };
-    trace(k ? SIEGE : DRAP); if (k) JOURS.forEach(trace); else TROUS.forEach(t => trace(rond(t[0], t[1], t[2], t[3], 20))); c.fill('evenodd');
-  }
-  // le même, au trait : ce que voit le possédé
-  function contour(c, r, k) {
-    const traits = k ? [SIEGE].concat(JOURS) : [DRAP].concat(TROUS.map(t => rond(t[0], t[1], t[2], t[3], 20))); [[INK, 9], ['#ff5a3c', 4.6]].forEach(q => traits.forEach(p => K.line(c, r, ferme(p), q[1], q[0], 0.3)));
+  // au trait : ce que voit le possédé, à travers la neige
+  function contour(c, r) {
+    const traits = [DRAP].concat(TROUS.map(t => rond(t[0], t[1], t[2], t[3], 20))); [[INK, 9], ['#ff5a3c', 4.6]].forEach(q => traits.forEach(p => K.line(c, r, ferme(p), q[1], q[0], 0.3)));
   }
   const IRIS = ['#c7412f', '#2f55a4', '#d9a531', '#5d8a5a', '#8a5aa0', '#c7412f', '#2f55a4'];
-  // le drap attrapé : à fleurs, deux sandales dépassent. k : 0 il ne s'y attendait pas, 1 il rit et il file
+  // la prise qui se referme autour de lui : un gros anneau blanc, dans une feuille de 360 x 360
+  function prise(c, r) { K.line(c, r, ferme(rond(180, 180, 160, 160, 72)), 25, INK, 0.5); K.line(c, r, ferme(rond(180, 180, 160, 160, 72)), 14, '#ffffff', 0.5); }
+  // son drap à fleurs, deux sandales dépassent. k : 0 il se croyait bien caché, 1 il rit, ça chatouille, 2 il a peur
   function drap(c, r, k) {
     [[72, 1], [126, -1]].forEach((q, i) => { K.line(c, r, [[q[0], 196], [q[0] + (k ? (i ? 14 : -14) : 0), 214]], 15, INK, 0.4); K.line(c, r, [[q[0], 196], [q[0] + (k ? (i ? 14 : -14) : 0), 214]], 8, '#f0c49a', 0.4); at(c, q[0] + (k ? (i ? 18 : -18) : 0), 219, 1, () => { K.shape(c, r, lisse([[-20, 0], [-4, -7], [18, -5], [23, 5], [0, 9], [-20, 8]]), '#9a5a34', 5); K.line(c, r, [[-3, -8], [4, 5]], 5, OCRE, 0.3); }); });
     P.forme(c, r, DRAP, '#fbf3dd', '#d6d6e2', 7); dedans(c, DRAP, () => {
       alpha(c, 0.9, () => [[54, 48], [96, 100], [146, 58], [70, 152], [128, 160], [160, 138], [40, 182], [104, 184], [112, 26], [160, 186], [36, 140]].forEach((q, i) => { for (let j = 0; j < 5; j++) K.blob(c, r, ...pol(q[0], q[1], 5.4, j * TAU / 5), 3.6, 3.6, i % 2 ? '#e0705a' : '#6d93d4', 0); K.blob(c, r, q[0], q[1], 3, 3, OCRE, 0); }));
       alpha(c, 0.55, () => { [[38, 104, 48, 160, 40, 204], [66, 146, 72, 178, 68, 204], [100, 150, 98, 178, 101, 204], [134, 148, 130, 180, 134, 204], [164, 100, 154, 160, 160, 204]].forEach(q => K.line(c, r, fil([[q[0], q[1]], [q[2], q[3]], [q[4], q[5]]]), 4.5, '#8d8ea8', 1)); });
     }); K.shape(c, r, DRAP, null, 7);
+    // la peur : de grands yeux, une pupille comme une tête d'épingle, la bouche ouverte jusqu'en bas
+    if (k === 2) {
+      TROUS.forEach((t, i) => { const q = i < 2 ? 1.36 : 1.2, x = t[0] + (i < 2 ? (i ? 3 : -3) : 0), y = t[1] - (i < 2 ? 3 : 0); K.blob(c, r, x, y, t[2] * q + 3, t[3] * q + 3, INK, 0); K.blob(c, r, x, y, t[2] * q - 1, t[3] * q - 1, '#fffaf0', 0); K.blob(c, r, x, y, t[2] * 0.34, t[2] * 0.34, IRIS[i], 0); K.blob(c, r, x, y, t[2] * 0.16, t[2] * 0.16, INK, 0); });
+      K.shape(c, r, lisse([[101, 138], [120, 148], [123, 172], [112, 194], [101, 198], [90, 194], [79, 172], [82, 148]], 4), '#3a2230', 5); K.blob(c, r, 101, 186, 11, 7, '#c7412f', 0); return;
+    }
     TROUS.forEach((t, i) => { K.blob(c, r, t[0], t[1], t[2] + 2, t[3] + 2, INK, 0); if (k && i < 2) { K.line(c, r, arc(t[0], t[1] + 5, 10, 11, PI * 1.12, PI * 1.88, 8), 5, CREAM, 0.3); return; } K.blob(c, r, t[0], t[1], t[2] - 1.5, t[3] - 1.5, '#fffaf0', 0); K.blob(c, r, t[0], t[1] + (k ? 2 : 0), t[2] * 0.6, t[2] * 0.6, IRIS[i], 0); K.blob(c, r, t[0], t[1] + (k ? 2 : 0), t[2] * 0.3, t[2] * 0.3, INK, 0); });
     if (k) { K.shape(c, r, lisse([[78, 142], [100, 148], [124, 142], [118, 164], [100, 172], [84, 164]]), '#3a2230', 5); K.line(c, r, [[88, 150], [114, 150]], 5, '#fffaf0', 0.3); } else K.blob(c, r, 101, 152, 8, 10, '#3a2230', 4);
   }
@@ -144,7 +144,7 @@
     [[124, 48, 14], [92, 46, 10], [110, 74, 9], [136, 78, 7], [84, 76, 7]].forEach((q, i) => P.oeil(c, r, q[0], q[1], q[2], IRIS[i], 1.05, { lw: 3.4, dx: -0.25 })); K.blob(c, r, 128, 92, 6, 8, '#3a2230', 3); at(c, 96, 6, 1, () => { K.line(c, r, ferme(rond(0, 0, 26, 8, 24)), 9, INK, 0.3); K.line(c, r, ferme(rond(0, 0, 26, 8, 24)), 4.4, OCRE, 0.3); }, -0.3); c.restore();
   }
 
-  // ================================================================== LES CHAISES : de la cuisine, et elles ont leur petit caractère. Dans une feuille de 200 x 280
+  // ================================================================== LES CHAISES : de la cuisine, elles s'empilent toutes seules sur la table. Dans une feuille de 200 x 280
   function chaise(c, r) {
     const bois = (p, a, b) => P.forme(c, r, p, a || '#e0a463', b || '#a9683c', 6); bois([[150, 156], [164, 152], [178, 232], [166, 234]], '#a9683c', '#7c4a30'); bois([[52, 156], [66, 152], [52, 232], [40, 232]], '#a9683c', '#7c4a30');
     bois(lisse([[46, 22], [58, 14], [66, 24], [62, 152], [46, 152]], 3)); bois(lisse([[134, 24], [142, 14], [154, 22], [154, 152], [138, 152]], 3)); bois(lisse([[58, 34], [100, 24], [142, 34], [140, 60], [100, 52], [60, 60]], 4), '#e9b474', '#c07d4a'); bois([[62, 82], [138, 82], [138, 98], [62, 98]]); bois([[62, 116], [138, 116], [138, 130], [62, 130]]);
@@ -236,5 +236,5 @@
     alpha(c, 0.13, () => { c.fillStyle = '#0b1020'; for (let y = 0; y < 700; y += 5) c.fillRect(0, y, 1100, 2); }); P.matiere(c, { pigment: 0.26, grain: 0.42 });
   }
 
-  Object.assign(window.minijeux, { CHAINE: { VX, VY, VW, VH, POUPEE }, salonChaine: salon, neigeChaine: neige, cadreChaine: cadre, calmeChaine: calme, anneauChaine: anneau, formeChaine: forme, contourChaine: contour, drapChaine: drap, fuyardChaine: fuyard, chaiseChaine: chaise, boutonChaine: bouton, moletteChaine: molette, poupeeChaine: poupee, pupilleChaine: pupille, traceChaine: trace, jusChaine: jus, mainChaine: main, telecommandeChaine: telecommande, lingeChaine: linge, imageChaine: image, grainChaine: grain });
+  Object.assign(window.minijeux, { CHAINE: { VX, VY, VW, VH, POUPEE }, salonChaine: salon, neigeChaine: neige, cadreChaine: cadre, calmeChaine: calme, anneauChaine: anneau, contourChaine: contour, priseChaine: prise, drapChaine: drap, fuyardChaine: fuyard, chaiseChaine: chaise, boutonChaine: bouton, moletteChaine: molette, poupeeChaine: poupee, pupilleChaine: pupille, traceChaine: trace, jusChaine: jus, mainChaine: main, telecommandeChaine: telecommande, lingeChaine: linge, imageChaine: image, grainChaine: grain });
 })();

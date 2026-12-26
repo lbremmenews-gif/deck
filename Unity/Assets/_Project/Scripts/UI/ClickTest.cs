@@ -1750,7 +1750,7 @@ namespace Deck.UI
             "mini_passager_oeuf", "mini_passager_pas", "mini_passager_miaou", "mini_passager_crache", "mini_passager_attrape", "mini_passager_glisse", "mini_passager_ronron", "mini_passager_colle", "mini_passager_decolle", "mini_passager_conduit", "mini_passager_sas", "mini_passager_alarme", "mini_passager_depart",
             "mini_cube_porte", "mini_cube_roule", "mini_cube_oeil", "mini_cube_croix", "mini_cube_froid", "mini_cube_presse", "mini_cube_grille", "mini_cube_salle", "mini_cube_tour", "mini_cube_dehors",
             "mini_bois_crac", "mini_bois_lance", "mini_bois_attrape", "mini_bois_tourne", "mini_bois_tournis", "mini_bois_bouh", "mini_bois_personne", "mini_bois_fuit", "mini_bois_regle", "mini_bois_coin", "mini_bois_rembobine", "mini_bois_derriere", "mini_bois_rec", "mini_bois_stop", "mini_bois_doigts", "mini_bois_craie", "mini_bois_tombe", "mini_bois_neige", "mini_bois_renifle",
-            "mini_chaine_pop", "mini_chaine_bouton", "mini_chaine_clac", "mini_chaine_image_0", "mini_chaine_image_1", "mini_chaine_image_2", "mini_chaine_image_3", "mini_chaine_image_4", "mini_chaine_image_5", "mini_chaine_chaise", "mini_chaine_pieds", "mini_chaine_rire", "mini_chaine_chaise_sort", "mini_chaine_jus", "mini_chaine_touche", "mini_chaine_patte", "mini_chaine_ici", "mini_chaine_souffle", "mini_chaine_main", "mini_chaine_eteint", "mini_chaine_sautille", "mini_chaine_avale",
+            "mini_chaine_pop", "mini_chaine_bouton", "mini_chaine_clac", "mini_chaine_image_0", "mini_chaine_image_1", "mini_chaine_image_2", "mini_chaine_image_3", "mini_chaine_image_4", "mini_chaine_image_5", "mini_chaine_chaise", "mini_chaine_pieds", "mini_chaine_rire", "mini_chaine_peur", "mini_chaine_jus", "mini_chaine_frotte", "mini_chaine_touche", "mini_chaine_souffle", "mini_chaine_main", "mini_chaine_eteint", "mini_chaine_sautille", "mini_chaine_avale",
             "mini_tricycle_tapis", "mini_tricycle_parquet", "mini_tricycle_pedale", "mini_tricycle_sonnette", "mini_tricycle_change", "mini_tricycle_virage", "mini_tricycle_frotte", "mini_tricycle_boum", "mini_tricycle_cloche", "mini_tricycle_salem", "mini_tricycle_mur", "mini_tricycle_jumelles", "mini_tricycle_couverts", "mini_tricycle_soupe", "mini_tricycle_ascenseur", "mini_tricycle_flot", "mini_tricycle_sortie", "mini_tricycle_vent", "mini_tricycle_gele", "mini_tricycle_deroule",
             "mini_borgne_accord_0", "mini_borgne_accord_1", "mini_borgne_accord_2", "mini_borgne_accord_3", "mini_borgne_accord_4", "mini_borgne_accord_5", "mini_borgne_accord_6", "mini_borgne_accord_7", "mini_borgne_accord_8", "mini_borgne_faux", "mini_borgne_dalle", "mini_borgne_toc", "mini_borgne_papier", "mini_borgne_vole", "mini_borgne_meule", "mini_borgne_porte", "mini_borgne_pancarte", "mini_borgne_montre", "mini_borgne_maree", "mini_borgne_plouf",
             "mini_sacre_saut", "mini_sacre_pose", "mini_sacre_passe", "mini_sacre_chute", "mini_sacre_flute", "mini_sacre_deux", "mini_sacre_ruban", "mini_sacre_sauve", "mini_sacre_vide", "mini_sacre_dodo", "mini_sacre_souffle", "mini_sacre_fin", "mini_sacre_couronne", "mini_sacre_ours",
@@ -1791,7 +1791,7 @@ namespace Deck.UI
             art.AddRange(new[] { "porte_0", "porte_1", "porte_2", "trappe_0", "trappe_1", "trappe_2", "oeil_0", "oeil_1", "oeil_2", "oeil_3", "piege_0", "piege_1", "piege_2", "forme_0", "forme_1", "case_0", "case_1", "jouet_0", "jouet_1", "botte", "miettes", "croix", "planches", "plaque", "plan" }.Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "morceaux_" + h)).Select(n => "mini_cube_" + n));
             art.AddRange(new[] { "arbre_0", "arbre_1", "arbre_2", "feu_0", "feu_1", "feu_2", "pierres", "sac", "sac_dos", "bonnet", "maitresse_0", "maitresse_1", "maitresse_2", "maitresse_3", "maitresse_4", "maitresse_5" }.SelectMany(n => new[] { "mini_bois_" + n, "mini_bois_" + n + "_n" }));   // le bois, puis le même vu à la caméra
             art.AddRange(new[] { "bobine", "cadre", "camera_0", "cassette", "champignon", "compteur", "crac", "doigts", "fumee_0", "fumee_1", "lampe", "punie", "regle", "tournis_0", "tournis_1" }.Select(n => "mini_bois_" + n));
-            art.AddRange(new[] { "cadre", "calme", "anneau", "pupille", "forme_0", "forme_1", "contour_0", "contour_1", "drap_0", "drap_1", "fuyard_0", "fuyard_1", "bouton_0", "bouton_1", "jus_0", "jus_1", "chaise", "molette", "poupee", "trace", "main", "telecommande", "linge" }.Select(n => "mini_chaine_" + n));
+            art.AddRange(new[] { "cadre", "calme", "anneau", "pupille", "contour", "prise", "drap_0", "drap_1", "drap_2", "fuyard_0", "fuyard_1", "bouton_0", "bouton_1", "jus_0", "jus_1", "chaise", "molette", "poupee", "trace", "main", "telecommande", "linge" }.Select(n => "mini_chaine_" + n));
             art.AddRange(new[] { "battant_0", "battant_1", "chariot", "plateau", "salem_0", "salem_1", "soeurs_0", "soeurs_1", "table_0", "table_1", "vague_0", "vague_1", "giclee_0", "giclee_1", "giclee_2", "guidon", "lueur", "pedale", "pancarte_0", "pancarte_1", "pancarte_2", "pancarte_3", "pancarte_4", "retro", "bandeau", "ico_ascenseur", "ico_sortie", "ico_tricycle", "ico_soupe", "radeau",
                 "tricycle", "moquette", "bol", "lampe", "jumelles", "cadre", "roue_0", "roue_1", "patin", "rouleau" }.Concat(Enumerable.Range(0, 10).Select(i => "reflet_" + i)).Select(n => "mini_tricycle_" + n));
             art.AddRange(new[] { "chemin_0", "chemin_1", "bateau", "croix", "meule", "planche", "pilier", "eau", "perroquet_0", "perroquet_1", "iris", "souffle", "etiquette", "pancarte" }.Concat(Enumerable.Range(0, 2 * Deck.Rules.Flow.LiveBorgne.Pictures).Select(i => "dessin_" + i)).Concat(Enumerable.Range(0, 4).SelectMany(i => new[] { "morceau_" + i, "blague_" + i })).Concat(Enumerable.Range(0, 3).SelectMany(i => new[] { "dos_" + i, "dent_" + i, "dalle_" + i })).Select(n => "mini_borgne_" + n));
@@ -2242,49 +2242,33 @@ namespace Deck.UI
                 }
                 else if (id == "chaine")
                 {
-                    // ma patte rejoint le fantôme : je le vois tant qu'il bouge, plus du tout quand il s'arrête ; un clic tout seul le fait fuir ; puis je crie « Ici ! », et j'appuie avec les autres ; plus loin, une chaise tombe, et ils sont deux
-                    const int press = Deck.Rules.Flow.LiveChaine.Press; bool seen = false, still = false, alone = false, cried = false, pulled = false, aired = false, chair = false, twin = false; int tries = 0; float near = 0f, again = 0f, last = Time.realtimeSinceStartup;
-                    yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_chaine_jeu.png", false);
+                    // ma patte arrive doucement à côté du fantôme : je le vois dans mon rond ; je le touche, et toute la table le voit ; je frotte trop vite, il a peur et je prends le jus ;
+                    // ensuite je le suis, les robots arrivent, et on le tire de la télé ; vers la fin, ils sont deux
+                    bool seen = false, mineOn = false, afraid = false, together = false, pulled = false, aired = false, twin = false; Vector2 hand = new Vector2(845f, 700f); float near = 0f; SendMouse(hand, false, false);
+                    yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_chaine_jeu.png", false); float last = Time.realtimeSinceStartup;
                     for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 66f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && game.LiveNow is Deck.Rules.Flow.LiveChaine tv;)
                     {
-                        var c = Screen.DebugLiveView.chaine; float now = Time.realtimeSinceStartup, dt = now - last; last = now; int seats = c.px.Count; if (me >= seats) { yield return null; continue; }
+                        var c = Screen.DebugLiveView.chaine; float now = Time.realtimeSinceStartup, dt = Mathf.Min(0.25f, now - last); last = now; if (me >= c.px.Count) { yield return null; continue; }
                         if (tv.Showing) { near = 0f; if (!aired) { aired = true; yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_chaine_emission.png", false); } yield return null; continue; }
-                        var all = tv.Things; var mind = new Vector2(c.px[me], c.py[me]); var prey = all.Where(t => t.kind % 10 == Deck.Rules.Flow.LiveChaine.Ghost).OrderBy(t => Vector2.Distance(mind, new Vector2(t.x, t.y))).FirstOrDefault(); if (prey == null) { yield return null; continue; }
-                        var at = new Vector2(prey.x, prey.y); bool moves = prey.kind < 10; SendMouse(at + (seen && still ? Vector2.zero : new Vector2(64f, 62f)), false, false);   // d'abord à côté de lui, pour la photo : la patte le cacherait
-                        near = Vector2.Distance(mind, at) < 110f ? near + dt : 0f; if (tv.Shocked(me) || near < 0.3f) { yield return null; continue; }
-                        if (moves && !seen) { seen = true; Check(c.things.Any(q => q.kind == Deck.Rules.Flow.LiveChaine.Ghost), "tout près de ma patte la neige se calme, et le fantôme qui bouge s'y voit"); yield return Shot("../mini-jeux/unity_chaine_fantome.png", false); continue; }
-                        if (!moves && seen && !still) { still = true; yield return new WaitForSecondsRealtime(0.25f); yield return Shot("../mini-jeux/unity_chaine_arrete.png", false); continue; }   // arrêté : on ne doit plus rien voir
-                        if (!seen || !still) { yield return null; continue; }
-                        int[] with = Enumerable.Range(0, seats).Where(s => s != me && !tv.Shocked(s) && Mathf.Abs(c.px[s] - at.x) < 76f && Mathf.Abs(c.py[s] - at.y) < 90f).ToArray();
-                        if (!alone && with.Length == 0 && !tv.Held)
+                        var prey = tv.Things.OrderByDescending(t => t.hands.Count(h => h != me)).ThenBy(t => Vector2.Distance(hand, new Vector2(t.x, t.y))).FirstOrDefault(); if (prey == null) { yield return null; continue; }
+                        var at = new Vector2(prey.x, prey.y); float side = prey.x > 845f ? -1f : 1f; Vector2 aim = at + (seen ? new Vector2(34f * side, 60f) : new Vector2(128f * side, 40f)); float away = Vector2.Distance(hand, aim);
+                        hand = Vector2.MoveTowards(hand, aim, (away > 240f ? 850f : 420f) * dt); SendMouse(hand, false, false); near = away < 24f ? near + dt : 0f; if (tv.Shocked(me) || near < 0.25f) { yield return null; continue; }
+                        if (!seen) { seen = true; Check(c.ghosts.Any(g => g.id == prey.id) || Screen.DebugLiveView.chaine.ghosts.Count > 0, "tout près de ma patte la neige se calme, et le fantôme s'y voit"); yield return Shot("../mini-jeux/unity_chaine_fantome.png", false); continue; }
+                        var held = c.ghosts.FirstOrDefault(g => g.id == prey.id); if (held == null || !held.hands.Contains(me)) { yield return null; continue; }
+                        if (!mineOn) { mineOn = true; Check(true, "ma patte le touche : toute la table le voit"); yield return Shot("../mini-jeux/unity_chaine_tenu.png", false); continue; }
+                        if (!afraid && pulled)
                         {
-                            alone = true; int fled = c.fled, had = c.caught; yield return Click(at); yield return Shot("../mini-jeux/unity_chaine_tenu.png", false);
-                            for (float w = 0f; w < 1f && Screen.DebugLiveView != null && Screen.DebugLiveView.chaine.fled == fled && Screen.DebugLiveView.chaine.caught == had; w += Time.unscaledDeltaTime) yield return null; if (Screen.DebugLiveView == null || Screen.DebugLiveView.chaine.caught > had) continue;
-                            Check(Screen.DebugLiveView.chaine.fled > fled && Screen.DebugLiveView.chaine.first == me, "ma patte toute seule : il se sauve en riant, et je prends le jus"); yield return new WaitForSecondsRealtime(0.15f); yield return Shot("../mini-jeux/unity_chaine_jus.png", false); continue;
+                            afraid = true; int fled = c.fled, had = c.caught; for (float w = 0f; w < 0.7f && Screen.DebugLiveView != null && Screen.DebugLiveView.chaine.fled == fled && Screen.DebugLiveView.chaine.caught == had; w += Time.unscaledDeltaTime) { side = -side; hand = at + new Vector2(95f * side, 0f); SendMouse(at + new Vector2(260f * side, 0f), false, false); yield return null; SendMouse(hand, false, false); yield return null; }
+                            if (Screen.DebugLiveView == null || Screen.DebugLiveView.chaine.caught > had) { afraid = false; continue; }
+                            Check(Screen.DebugLiveView.chaine.fled > fled, "une patte qui frotte trop vite : il a peur, et il se sauve"); yield return Shot("../mini-jeux/unity_chaine_peur.png", false); yield return new WaitForSecondsRealtime(0.3f); Check(tv.ScaresOf(me) > 0, "et c'est ma patte qui a pris le jus"); yield return Shot("../mini-jeux/unity_chaine_jus.png", false); near = 0f; last = Time.realtimeSinceStartup; continue;
                         }
-                        var seat_ = all.FirstOrDefault(t => t.kind % 10 == Deck.Rules.Flow.LiveChaine.Chair);
-                        if (seat_ != null && !chair && pulled && !tv.Held)
-                        {
-                            chair = true; int popped = c.popped; yield return Click(new Vector2(seat_.x, seat_.y)); yield return new WaitForSecondsRealtime(0.3f); if (Screen.DebugLiveView == null) break;
-                            Check(Screen.DebugLiveView.chaine.popped > popped, "un clic sur une chaise : elle tombe de la télé"); yield return Shot("../mini-jeux/unity_chaine_chaise.png", false); continue;
-                        }
-                        if (tv.Freed >= 4 && !twin && all.Count(t => t.kind == Deck.Rules.Flow.LiveChaine.Ghost) > 1) { twin = true; yield return Shot("../mini-jeux/unity_chaine_deux.png", false); continue; }
-                        if (tv.Held || with.Length >= c.need - 1)
-                        {
-                            // on y est : j'appuie, et les robots suivent ; au troisième raté, je leur prends la patte, pour voir la suite
-                            int caught = c.caught; tries++; yield return Click(at); if (tries > 2 && game.LiveNow is Deck.Rules.Flow.LiveChaine tv2 && tv2.Held) foreach (int s in Enumerable.Range(0, seats).Where(s => s != me)) { var g = tv2.Things.OrderBy(t => Vector2.Distance(at, new Vector2(t.x, t.y))).FirstOrDefault(); if (g != null) tv2.Input(s, new Deck.Rules.Flow.LiveInput(g.x, g.y, false, press)); }
-                            for (float w = 0f; w < 0.7f && Screen.DebugLiveView != null && Screen.DebugLiveView.chaine.caught == caught; w += Time.unscaledDeltaTime) yield return null; if (Screen.DebugLiveView == null) break;
-                            if (Screen.DebugLiveView.chaine.caught > caught && !pulled) { pulled = true; Check(Screen.DebugLiveView.chaine.freed > 0, "presque toutes les pattes dessus : on le tire de la télé, et la chaîne revient"); yield return Shot("../mini-jeux/unity_chaine_attrape.png", false); } continue;
-                        }
-                        if (now - again > 3.4f)
-                        {
-                            again = now; yield return Click(at, true); yield return new WaitForSecondsRealtime(0.25f); if (cried || Screen.DebugLiveView == null) continue;
-                            cried = Screen.DebugLiveView.chaine.calls.Any(q => q.seat == me) && Screen.DebugLiveView.barks.Any(q => q.seat == me && q.text == "ICI !"); Check(cried, "clic droit : je crie « Ici ! », là où est ma patte"); yield return Shot("../mini-jeux/unity_chaine_ici.png", false);
-                        }
-                        yield return null;
+                        if (c.ghosts.Count(g => g.hands.Count > 0) > 1 && !twin) { twin = true; yield return Shot("../mini-jeux/unity_chaine_deux.png", false); continue; }
+                        if (held.hands.Count >= c.need && !together) { together = true; yield return Shot("../mini-jeux/unity_chaine_ensemble.png", false); continue; }
+                        if (c.caught > 0 && !pulled) pulled = true;
+                        yield return null; if (Screen.DebugLiveView != null && Screen.DebugLiveView.chaine.caught > c.caught && !pulled) { pulled = true; yield return Shot("../mini-jeux/unity_chaine_attrape.png", false); }
                     }
-                    SendMouse(new Vector2(960f, 40f), false, false);
-                    Check(seen && still && alone && cried && pulled, "j'ai vu le fantôme bouger puis disparaître, je l'ai fait fuir, crié « Ici ! », et on l'a tiré de la télé (chaînes : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.chaine.freed : 0) + ", essais à plusieurs : " + tries + ", chaise tombée : " + chair + ", deux fantômes : " + twin + ")");
+                    SendMouse(new Vector2(960f, 40f), false, false); int freed = Screen.DebugLiveView != null ? Screen.DebugLiveView.chaine.freed : 0;
+                    Check(seen && mineOn && freed > 0, "j'ai trouvé le fantôme, et à plusieurs pattes on l'a tiré de la télé (chaînes : " + freed + ", ensemble : " + together + ", peur : " + afraid + ", deux fantômes touchés : " + twin + ")");
                 }
                 else if (id == "tricycle")
                 {

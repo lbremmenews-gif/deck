@@ -7396,9 +7396,9 @@ Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle 
 {0} : « {1} » fait 3 de plus, pour toujours.	{0}：“{1}”数值+3，永远有效。
 Lourde : +3 dégâts ou Armure.	沉重：伤害或护甲+3。
 La Chaîne Fantôme	幽灵频道
-Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	每个频道都有一个幽灵：它移动的时候，紧挨着你的爪子才看得见。找到了？快喊：几乎所有爪子都要按上去。大家同时按：只有一只爪子会把它吓跑。
-Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	移动鼠标，让爪子在屏幕上滑动。和大家同时点击幽灵。右键：在你爪子的位置喊“这里！”。
-Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	你到处都看得见它们，不动的时候也一样。提前按下，或者在远处乱喊：在雪花里，谁都会弄错。
+Un fantôme se cache dans la neige : posez toutes vos pattes dessus.	雪里藏着一个幽灵：把所有爪子都放上去。
+Bouge ta patte doucement : les étincelles lui font peur.	慢慢移动你的爪子：火花会吓到它。
+Toi, tu le vois partout. Arrive trop vite, comme par accident : il se sauvera.	你到处都看得见它。装作不小心，冲得太快：它就会逃走。
 Une chaise sur chaque ange, pendant {0} combats.	{0}场战斗，每个天使头上掉一把椅子。
 Aucune chaîne libérée	一个频道也没夺回
 {0} chaînes libérées	夺回了{0}个频道
@@ -7416,14 +7416,11 @@ Elles étaient dans le canapé.	原来在沙发里。
 Les fantômes gardent la télé, et la télécommande. Chacun perd {0} PV à la chercher.	幽灵霸占了电视，还有遥控器。每人因为找遥控器失去{0}点生命。
 Ils regardent la neige. Ils adorent.	它们在看雪花。看得很高兴。
 Elle était sous un meuble. Vous aussi.	它在柜子下面。你们也是。
-Tombées de la télé	从电视里掉出来的
 {0} chaises	{0}把椅子
 {0} chaise	{0}把椅子
-Elles se sont empilées toutes seules.	它们自己堆了起来。
-Elle est montée sur la table toute seule.	它自己爬上了桌子。
-La patte la plus pressée	最心急的爪子
-Une fois trop tôt.	按早了一次。
-{0} fois trop tôt.	按早了{0}次。
+La patte électrique	电爪子
+Un fantôme en tremble encore.	还有一只幽灵在发抖。
+{0} fantômes en tremblent encore.	还有{0}只幽灵在发抖。
 Les chaises vous ont suivis : une par ange. Elles reviendront {0} fois.	椅子跟来了：每个天使一把。它们还会再来{0}次。
 Les chaises vous ont suivis : une par ange. Elles reviendront une fois.	椅子跟来了：每个天使一把。它们还会再来一次。
 Les chaises vous ont suivis : une par ange. C'était la dernière fois.	椅子跟来了：每个天使一把。这是最后一次了。
@@ -7431,21 +7428,22 @@ Une chaise tombe sur {0} : {1}.	一把椅子砸中{0}：{1}。
 Les chaises de la télé	电视里的椅子
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore {1} combats.	战斗开始时，每个天使头上都掉一把椅子：{0}点伤害。还剩{1}场战斗。
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore un combat.	战斗开始时，每个天使头上都掉一把椅子：{0}点伤害。还剩一场战斗。
-ICI !	这里！
 Météo : il neige partout, même dans la télé.	天气预报：到处下雪，连电视里也在下。
 C'est prêt : la soupe vous regarde.	做好了：汤正看着你们。
 Quatre chaises en bois, dont une possédée.	四把木头椅子，其中一把被附身了。
 La course d'escargots, en direct, troisième jour.	蜗牛赛跑，现场直播，第三天。
 Avis de recherche : on ne sait plus qui.	寻找失踪者：忘了是谁。
 Fin des programmes.	节目到此结束。
-IL MANQUAIT UNE PATTE !	还差一只爪子！
-TROP TÔT !	太早了！
-CE N'ÉTAIT QU'UNE CHAISE !	只是一把椅子！
-Tu as pris le jus : ta patte ne calme plus la neige.	你触电了：你的爪子暂时压不住雪花。
-Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	有东西在动！是幽灵，还是椅子？看清楚。
-Il est là ! Clic droit pour crier « Ici ! », et suis-le.	它在这里！右键喊“这里！”，然后跟住它。
-Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	第{0}个频道，共{1}个：有两个幽灵。选同一个！
-Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	第{0}个频道，共{1}个：要{2}只爪子一起按。
+TROP VITE !	太快了！
+{0} LUI A FAIT PEUR !	{0}把它吓跑了！
+Aïe ! Ta patte a pris le jus.	哎哟！你的爪子触电了。
+Doucement ! Ta patte fait des étincelles.	慢一点！你的爪子在冒火花。
+Ça le chatouille : ne le lâchez pas !	它怕痒：别松手！
+Il est là ! Pose ta patte dessus, doucement.	它在那儿！轻轻把爪子放上去。
+Ils sont deux : choisissez le même !	有两只：选同一只！
+Où est-il ? Il n'apparaît que sous ta patte.	它在哪儿？它只在你的爪子下面现身。
+Tu le tiens ! Suis-le, les autres arrivent.	你抓住它了！跟着它，其他人马上到。
+Il est pris ! Ne lui faites pas peur.	抓住它了！别吓着它。
 FIN DES PROGRAMMES	节目到此结束
 Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	幽灵把频道还给了你们。椅子却跟着你们走了。
 UNE PAGE DE PUBLICITÉ	广告时间

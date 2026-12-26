@@ -7469,9 +7469,9 @@ Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle 
 {0} : « {1} » fait 3 de plus, pour toujours.	{0}: „{1}“ macht 3 mehr, für immer.
 Lourde : +3 dégâts ou Armure.	Schwer: +3 Schaden oder Rüstung.
 La Chaîne Fantôme	Der Geisterkanal
-Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.	Jeder Kanal hat einen Geist: sichtbar nur, wenn er sich bewegt, nah an deiner Pfote. Gefunden? Ruf: Fast alle Pfoten müssen drauf. Drückt gleichzeitig: Eine Pfote allein verjagt ihn.
-Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.	Bewege die Maus, um mit der Pfote über die Scheibe zu streichen. Klicke den Geist an, gleichzeitig mit den anderen. Rechtsklick: „Hier!“ rufen, wo deine Pfote ist.
-Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe.	Du siehst sie überall, auch wenn sie stillstehen. Drück zu früh, oder ruf weit weg von ihnen: Im Schnee irrt sich jeder.
+Un fantôme se cache dans la neige : posez toutes vos pattes dessus.	Ein Geist versteckt sich im Schnee: Legt alle eure Pfoten auf ihn.
+Bouge ta patte doucement : les étincelles lui font peur.	Beweg deine Pfote langsam: Funken machen ihm Angst.
+Toi, tu le vois partout. Arrive trop vite, comme par accident : il se sauvera.	Du siehst ihn überall. Komm zu schnell angerauscht, wie aus Versehen: Er wird fliehen.
 Une chaise sur chaque ange, pendant {0} combats.	Ein Stuhl auf jeden Engel, {0} Kämpfe lang.
 Aucune chaîne libérée	Kein Kanal befreit
 {0} chaînes libérées	{0} Kanäle befreit
@@ -7489,14 +7489,11 @@ Elles étaient dans le canapé.	Sie lagen im Sofa.
 Les fantômes gardent la télé, et la télécommande. Chacun perd {0} PV à la chercher.	Die Geister behalten den Fernseher und die Fernbedienung. Jeder verliert {0} LP beim Suchen.
 Ils regardent la neige. Ils adorent.	Sie schauen Schnee. Sie lieben es.
 Elle était sous un meuble. Vous aussi.	Sie lag unter einem Schrank. Ihr auch.
-Tombées de la télé	Aus dem Fernseher gefallen
 {0} chaises	{0} Stühle
 {0} chaise	{0} Stuhl
-Elles se sont empilées toutes seules.	Sie haben sich selbst gestapelt.
-Elle est montée sur la table toute seule.	Er ist ganz allein auf den Tisch geklettert.
-La patte la plus pressée	Die eiligste Pfote
-Une fois trop tôt.	Einmal zu früh.
-{0} fois trop tôt.	{0} Mal zu früh.
+La patte électrique	Die elektrische Pfote
+Un fantôme en tremble encore.	Ein Geist zittert immer noch.
+{0} fantômes en tremblent encore.	{0} Geister zittern immer noch.
 Les chaises vous ont suivis : une par ange. Elles reviendront {0} fois.	Die Stühle sind euch gefolgt: einer pro Engel. Sie kommen noch {0} Mal.
 Les chaises vous ont suivis : une par ange. Elles reviendront une fois.	Die Stühle sind euch gefolgt: einer pro Engel. Sie kommen noch einmal.
 Les chaises vous ont suivis : une par ange. C'était la dernière fois.	Die Stühle sind euch gefolgt: einer pro Engel. Das war das letzte Mal.
@@ -7504,21 +7501,22 @@ Une chaise tombe sur {0} : {1}.	{0} bekommt einen Stuhl auf den Kopf: {1}.
 Les chaises de la télé	Die Stühle aus dem Fernseher
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore {1} combats.	Zu Beginn eines Kampfes fällt ein Stuhl auf jeden Engel: {0} Schaden. Noch {1} Kämpfe.
 Au début d'un combat, une chaise tombe sur chaque ange : {0} dégâts. Encore un combat.	Zu Beginn eines Kampfes fällt ein Stuhl auf jeden Engel: {0} Schaden. Noch ein Kampf.
-ICI !	HIER!
 Météo : il neige partout, même dans la télé.	Wetter: Es schneit überall, sogar im Fernseher.
 C'est prêt : la soupe vous regarde.	Fertig: Die Suppe schaut euch an.
 Quatre chaises en bois, dont une possédée.	Vier Holzstühle, einer davon besessen.
 La course d'escargots, en direct, troisième jour.	Das Schneckenrennen, live, dritter Tag.
 Avis de recherche : on ne sait plus qui.	Vermisst: Wir wissen nicht mehr, wer.
 Fin des programmes.	Sendeschluss.
-IL MANQUAIT UNE PATTE !	EINE PFOTE ZU WENIG!
-TROP TÔT !	ZU FRÜH!
-CE N'ÉTAIT QU'UNE CHAISE !	NUR EIN STUHL!
-Tu as pris le jus : ta patte ne calme plus la neige.	Du hast einen Schlag bekommen: Deine Pfote beruhigt den Schnee nicht mehr.
-Ça bouge ! Un fantôme, ou une chaise ? Regarde bien.	Da bewegt sich was! Ein Geist oder ein Stuhl? Schau genau hin.
-Il est là ! Clic droit pour crier « Ici ! », et suis-le.	Da ist er! Rechtsklick, um „Hier!“ zu rufen, und folge ihm.
-Chaîne {0} sur {1} : ils sont deux. Choisissez le même !	Kanal {0} von {1}: Es sind zwei. Nehmt denselben!
-Chaîne {0} sur {1} : il faut {2} pattes dessus, ensemble.	Kanal {0} von {1}: {2} Pfoten drauf, gleichzeitig.
+TROP VITE !	ZU SCHNELL!
+{0} LUI A FAIT PEUR !	{0} HAT IHN ERSCHRECKT!
+Aïe ! Ta patte a pris le jus.	Autsch! Deine Pfote hat einen Schlag bekommen.
+Doucement ! Ta patte fait des étincelles.	Langsam! Deine Pfote sprüht Funken.
+Ça le chatouille : ne le lâchez pas !	Das kitzelt ihn: Lasst ihn nicht los!
+Il est là ! Pose ta patte dessus, doucement.	Da ist er! Leg deine Pfote auf ihn, ganz langsam.
+Ils sont deux : choisissez le même !	Es sind zwei: Wählt denselben!
+Où est-il ? Il n'apparaît que sous ta patte.	Wo ist er? Er zeigt sich nur unter deiner Pfote.
+Tu le tiens ! Suis-le, les autres arrivent.	Du hast ihn! Bleib dran, die anderen kommen.
+Il est pris ! Ne lui faites pas peur.	Er ist gefangen! Erschreckt ihn nicht.
 FIN DES PROGRAMMES	SENDESCHLUSS
 Les fantômes ont rendu l'antenne. Les chaises, elles, vous suivent.	Die Geister haben sich verabschiedet. Die Stühle aber folgen euch.
 UNE PAGE DE PUBLICITÉ	WERBEPAUSE

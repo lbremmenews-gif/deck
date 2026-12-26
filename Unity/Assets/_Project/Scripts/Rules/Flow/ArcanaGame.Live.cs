@@ -158,9 +158,9 @@ namespace Deck.Rules.Flow
                 Hand = "Tu as la caméra ? Garde la Maîtresse dans le cadre. On crie ton nom ? Elle est derrière toi : clique !",
                 Whisper = "Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne." } },
             { "chaine", new LiveText { Title = "La Chaîne Fantôme",
-                Rule = "Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.",
-                Hand = "Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.",
-                Whisper = "Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe." } },
+                Rule = "Un fantôme se cache dans la neige : posez toutes vos pattes dessus.",
+                Hand = "Bouge ta patte doucement : les étincelles lui font peur.",
+                Whisper = "Toi, tu le vois partout. Arrive trop vite, comme par accident : il se sauvera." } },
             { "tricycle", new LiveText { Title = "Pas Très Brillant",
                 Rule = "L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.",
                 Hand = "Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.",
@@ -820,7 +820,7 @@ namespace Deck.Rules.Flow
 
         private void ChaineEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            string freed = r.N == 0 ? "Aucune chaîne libérée" : r.N + (r.N > 1 ? " chaînes libérées" : " chaîne libérée"); int chairs = r.M >> 12;
+            string freed = r.N == 0 ? "Aucune chaîne libérée" : r.N + (r.N > 1 ? " chaînes libérées" : " chaîne libérée");
             if (r.Level == 2)
             {
                 Run.ChairFights = LiveK.ChaineFights; Run.ChairHit = LiveK.ChaineHit;
@@ -843,10 +843,9 @@ namespace Deck.Rules.Flow
                 tiles.Add(PictureTile("mini_chaine_linge", "La télé", freed, "Ils regardent la neige. Ils adorent."));
                 tiles.Add(PictureTile("mini_chaine_telecommande", "Pour chacun", "-" + LiveK.ChaineHurt + " PV", "Elle était sous un meuble. Vous aussi."));
             }
-            if (chairs > 0 && r.Level < 2) tiles.Add(PictureTile("mini_chaine_chaise", "Tombées de la télé", chairs + (chairs > 1 ? " chaises" : " chaise"), chairs > 1 ? "Elles se sont empilées toutes seules." : "Elle est montée sur la table toute seule."));
-            // la patte la plus pressée : qui a appuyé le premier, avant que les autres soient là
-            int Early(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, N).OrderByDescending(Early).First();
-            if (Early(worst) > 0) tiles.Add(PictureTile("mini_chaine_jus_0", "La patte la plus pressée", NameOf(worst), Early(worst) == 1 ? "Une fois trop tôt." : Early(worst) + " fois trop tôt."));
+            // la patte électrique : qui a fait peur au plus de fantômes
+            int Zaps(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, N).OrderByDescending(Zaps).First();
+            if (Zaps(worst) > 0) tiles.Add(PictureTile("mini_chaine_jus_0", "La patte électrique", NameOf(worst), Zaps(worst) == 1 ? "Un fantôme en tremble encore." : Zaps(worst) + " fantômes en tremblent encore."));
         }
 
         private void TricycleEnd(LiveResult r, List<string> lines, List<TileV> tiles)
