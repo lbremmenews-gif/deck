@@ -277,7 +277,7 @@ namespace Deck.Rules.Arcana
                     foreach (EvFx fx in ev.Options[b].Effects) ApplyEvent(fx, o);
                 }
                 o.Designated = -1;
-                o.Lines.Add(string.Join(" ", Enumerable.Range(0, ev.Options.Count).Select(k => "« " + ev.Options[k].Label + " » : " + o.Counts[k] + ".")));
+                o.Lines.Add(string.Join(" ", Enumerable.Range(0, ev.Options.Count).Select(k => Quoted(ev.Options[k].Label) + " : " + o.Counts[k] + ".")));
                 return o;
             }
             else if (ev.Tiers.Count > 0)

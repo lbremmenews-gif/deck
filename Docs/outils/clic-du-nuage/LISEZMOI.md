@@ -55,6 +55,9 @@ carte par seconde. Une partie entière prend de 5 à 15 minutes, un cœur et 1 G
 - Pour voir vite ce qui ne vient que tard ou rarement : `--evenements fez,cene` (ces événements d'abord ; un mini-jeu comme `manon`, la `boite` des chats,
   `longue_vue` et `sacre` aussi), `--souvenir 1` (un souvenir interdit et une fiole à la première fin de combat), `--prison 1` (la table m'enferme au premier
   mystère), `--revelation 1` (le possédé se révèle au premier combat et la table gagne ; `2` : il garde ses PV).
+- Le haut du jeu : `--fort 1` (la table se soigne à chaque tour, les anges arrivent blessés, et Melchisedec n'a presque plus rien à son quatrième tour : la
+  partie va jusqu'à la page de fin, en un quart d'heure) ; `2` : pareil, mais la table joue seule le combat final. `--evenements finale --fort 1` : le combat
+  final tout de suite, puis la page de fin, en trois minutes. Avec `--graine 212 --heros crapaud`, je suis le possédé.
 - `--tribunal 1` : au premier tribunal, vers 300 secondes, la table désigne le possédé, et la suite est prise image par image ; `2` : elle me désigne, ou un innocent
   si c'est moi le possédé.
 - « ÉCHEC » : un écran où plus rien ne bouge, une page qui ne se ferme pas, un reste d'un combat à l'autre. À la fin, le temps passé dans chaque genre d'écran.

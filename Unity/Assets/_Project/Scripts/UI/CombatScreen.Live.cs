@@ -312,6 +312,7 @@ namespace Deck.UI
             TextMeshProUGUI big = FairTxt(band.transform, "", 160, 14, 1600, 128, 96, UiKit.Cream);
             TextMeshProUGUI small = LiveFit(FairTxt(band.transform, "", 260, 142, 1400, 76, 30, UiKit.Cream, false), 20f);
             LiveFit(big, 48f, true);
+            string hand = LbTwoLines(small, a.hand, 1400f);
             float overAt = -1f;
             _mapAnim.Add((now, st) =>
             {
@@ -323,7 +324,7 @@ namespace Deck.UI
                 if (count)
                 {
                     int n = Mathf.Clamp(Mathf.CeilToInt(-_liveT), 1, 3);
-                    big.text = n.ToString(); small.text = a.hand;
+                    big.text = n.ToString(); if (small.text != hand) LocText.PutShown(small, hand);
                     if (n != _liveCount) { _liveCount = n; Sfx.Play("tictac", 0.6f, 0.8f); }
                     float u = 1f - (n + _liveT); big.transform.localScale = Vector3.one * (1f + 0.25f * Mathf.Clamp01(u));
                 }

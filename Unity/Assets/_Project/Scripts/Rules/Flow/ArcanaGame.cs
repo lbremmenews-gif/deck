@@ -1297,7 +1297,7 @@ namespace Deck.Rules.Flow
                 else
                 {
                     var parts = new List<string>();
-                    for (int i = 0; i < r.Tally.Length && i < _ev.Options.Count; i++) parts.Add(r.Tally[i] + " pour « " + _ev.Options[i].Label + " »");
+                    for (int i = 0; i < r.Tally.Length && i < _ev.Options.Count; i++) parts.Add(r.Tally[i] + " pour " + ArcanaRun.Quoted(_ev.Options[i].Label));
                     _evLines.Add("Dans l'urne : " + string.Join(", ", parts) + ".");
                 }
                 foreach (string s in o.Lines)

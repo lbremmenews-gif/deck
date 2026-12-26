@@ -226,8 +226,8 @@ namespace Deck.UI
 
         private void SyncSecretTab(F.FlowView f)
         {
-            // il se retire pendant qu'un mini-jeu se joue : l'horloge et les conseils ont besoin du coin, et sa page couvrirait le jeu
-            bool on = f != null && f.secret != null && f.secret.active && !LivePlaying(f);
+            // il se retire pendant un mini-jeu : la feuille de la consigne, puis l'horloge et les conseils ont besoin du coin, et sa page couvrirait le jeu
+            bool on = f != null && f.secret != null && f.secret.active && (F.FlowPhase)f.phase != F.FlowPhase.Live;
             if (!on)
             {
                 if (_secretTab != null) { DestroyNow(_secretTab.gameObject); _secretTab = null; }
@@ -626,16 +626,16 @@ namespace Deck.UI
                 // droite, tout la couvrait à son tour : la bande du Lecteur, « L'ŒIL QUI RÉVEILLE », la bulle de Salem ; on n'en lisait plus
                 // que « voient ce que tu as annoncé » (captures du 12 et du 26 décembre). Ici, elle reste en vue tout le combat.
                 string capText = c.announcing ? holds + " Pose tes cartes sur les Restes, puis « J'ai parlé »." : "Les Restes jouent. Ils voient ce que tu as annoncé.";
-                RectTransform capBox = PaperPanel(_finalRt, 270f, 118f, 480f, 68f);
+                RectTransform capBox = PaperPanel(_finalRt, 225f, 118f, 390f, 68f);
                 capBox.name = "Consigne de Melchisedec";
                 capBox.GetComponent<Image>().raycastTarget = false;
                 TextMeshProUGUI cap = Txt(capBox, capText, 20, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 cap.fontStyle = FontStyles.Italic;
                 cap.raycastTarget = false;
                 cap.textWrappingMode = TextWrappingModes.Normal;
-                float capH = cap.Measure(capText, 440f, 0f).y + 8f;
-                Place(capBox, 270f, 84f + (capH + 20f) * 0.5f, 480f, capH + 20f);   // x 30 à 510 : les annonces commencent à x 530
-                Local(cap.rectTransform, 0, 0, 440f, capH);
+                float capH = cap.Measure(capText, 350f, 0f).y + 4f;
+                Place(capBox, 225f, 82f + (capH + 18f) * 0.5f, 390f, capH + 18f);   // x 30 à 420 : une annonce de deux lignes commence à x 430
+                Local(cap.rectTransform, 0, 0, 350f, capH);
                 cap.enableAutoSizing = true; cap.fontSizeMin = 14; cap.fontSizeMax = 20;
             }
             else if (c.announcing)
