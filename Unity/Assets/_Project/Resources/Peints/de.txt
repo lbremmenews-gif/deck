@@ -244,7 +244,7 @@ Ui/foire_carte_5	b	140 215	880 1044 68 12 36 176
 Ui/foire_porte_ascenseur	b	340 540	1648 996 156 16 92 44	1404 1044 100 8 120 452
 Ui/foire_porte_ballons	b	340 540	800 980 260 16 40 44	192 1044 124 12 108 116
 Ui/foire_porte_bonneteau	b	340 540	236 940 228 20 56 40	992 996 176 16 80 112	0 1044 192 12 72 492
-Ui/foire_porte_bougies	b	340 540	204 996 204 16 68 44	1224 876 236 28 52 156
+Ui/foire_porte_bougies	b	340 540	204 996 204 16 68 44	900 876 236 28 52 156
 Ui/foire_porte_cartes	b	340 540	1296 980 216 16 60 44	1740 1044 28 8 100 236
 Ui/foire_porte_chamboule	b	340 540	1764 916 256 20 40 40	1596 1028 200 12 68 120
 Ui/foire_porte_cornes	b	340 540	1500 916 264 20 36 40	1128 1028 236 12 52 116
@@ -261,7 +261,7 @@ Ui/foire_porte_roue	b	340 540	268 980 268 16 36 44
 Ui/foire_porte_tape	b	340 540	0 980 268 16 36 44	1364 1028 232 12 52 128
 Ui/foire_porte_tir	b	340 540	1724 980 208 16 64 44
 Ui/foire_porte_train	b	340 540	464 940 224 20 56 40
-Ui/manchot_corps	b	900 900	932 876 292 28 300 264	676 960 132 20 304 324	1460 876 176 28 236 636
+Ui/manchot_corps	b	900 900	608 876 292 28 300 264	676 960 132 20 304 324	1136 876 176 28 236 636
 Ui/manchot_petit	b	234 262	1504 1044 88 8 80 76
 Ui/mini_chambre_double_chien	b	360 540	532 1012 120 16 120 312
 Ui/mini_chambre_double_crapaud	b	360 540	540 960 136 20 112 312
@@ -302,7 +302,7 @@ Ui/ombre_objectif_dos	b	300 460	1392 960 104 20 96 332	0 916 212 24 40 384
 Ui/ombre_objectif_indemne	b	300 460	1116 940 212 20 40 384
 Ui/ombre_objectif_lenteur	b	300 460	904 940 212 20 40 384
 Ui/ombre_objectif_saignee	b	300 460	424 916 204 24 44 380
-Ui/ombre_objectif_silence	b	300 460	1848 876 64 28 64 304	212 916 212 24 40 380
+Ui/ombre_objectif_silence	b	300 460	1524 876 64 28 64 304	212 916 212 24 40 380
 Ui/porte_sortie	b	260 700	956 916 132 24 40 52
 Ui/scene_agartha_bouton_parking	b	440 240	628 916 196 24 192 104
 Ui/scene_archives_tiroir	b	470 200	1236 1044 48 12 80 64	1184 1044 52 12 256 64	840 1028 72 16 156 68	808 1044 72 12 336 72
@@ -313,12 +313,12 @@ Ui/scene_dahu_gauche	b	310 92	688 940 216 20 64 36
 Ui/scene_dome_pot	b	280 260	404 1012 128 16 64 172
 Ui/scene_finlande_caisse	b	290 200	424 1044 100 12 100 12
 Ui/scene_gamelle_distributeur	b	220 590	316 876 116 32 52 16
-Ui/scene_gamelle_gamelle	b	400 250	1636 876 144 28 124 172
+Ui/scene_gamelle_gamelle	b	400 250	1312 876 144 28 124 172
 Ui/scene_ile_carnet	b	330 200	1012 1044 60 12 208 28	620 1044 96 12 40 32
-Ui/scene_illuminati_neon	b	360 70	608 876 324 28 16 20
+Ui/scene_illuminati_neon	b	380 374	1588 876 324 24 24 172
 Ui/scene_illuminati_sortie	b	300 290	272 1012 132 16 84 72
-Ui/scene_laverie_neon_allume	b	400 120	832 816 384 40 12 32
-Ui/scene_laverie_neon_eteint	b	400 120	1216 816 384 40 12 32
+Ui/scene_laverie_neon_allume	b	440 184	832 816 384 40 32 68
+Ui/scene_laverie_neon_eteint	b	440 184	1216 816 384 40 32 68
 Ui/scene_page_blanche_gomme	b	180 110	1288 960 104 20 36 44
 Ui/scene_pari_ticket	b	190 90	184 876 132 32 28 32
 Ui/scene_pigeons_graines	b	280 160	1176 960 112 20 68 68
@@ -326,7 +326,7 @@ Ui/scene_secret_cite_porte	b	302 850	0 876 184 40 56 308
 Ui/scene_secret_mer_bouee	b	220 380	824 916 132 24 36 276
 Ui/scene_secret_salem_sortie	b	196 620	1088 916 128 24 32 28
 Ui/scene_terre_plate_petition_plate	b	300 220	1780 1012 100 16 100 120
-Ui/scene_terre_plate_petition_ronde	b	260 210	1780 876 68 28 64 72
+Ui/scene_terre_plate_petition_ronde	b	260 210	1456 876 68 28 64 72
 Ui/scene_trainees_avion	b	300 140	1592 1044 84 8 148 68
 Ui/scene_trainees_bidon	b	200 200	1348 1012 112 16 44 96
 Ui/suite_a_vendre	b	500 680	416 816 300 56 100 76

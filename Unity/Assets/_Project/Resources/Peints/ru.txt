@@ -321,10 +321,10 @@ Ui/scene_finlande_caisse	b	290 200	1740 1024 100 12 100 12
 Ui/scene_gamelle_distributeur	b	220 590	132 876 116 32 52 16
 Ui/scene_gamelle_gamelle	b	400 250	728 876 172 28 112 172
 Ui/scene_ile_carnet	b	330 200	1620 1024 120 12 180 28	1840 1024 92 12 44 32
-Ui/scene_illuminati_neon	b	360 70	1380 828 316 36 20 16
+Ui/scene_illuminati_neon	b	380 374	1380 828 316 36 32 164
 Ui/scene_illuminati_sortie	b	300 290	1876 992 132 16 84 72
-Ui/scene_laverie_neon_allume	b	400 120	116 828 380 40 12 32
-Ui/scene_laverie_neon_eteint	b	400 120	496 828 380 40 12 32
+Ui/scene_laverie_neon_allume	b	440 184	496 828 380 40 32 68
+Ui/scene_laverie_neon_eteint	b	440 184	116 828 380 40 32 68
 Ui/scene_page_blanche_gomme	b	180 110	204 972 92 20 44 44
 Ui/scene_pari_ticket	b	190 90	0 876 132 32 28 32
 Ui/scene_pigeons_graines	b	280 160	1800 952 112 20 68 68
