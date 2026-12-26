@@ -54,7 +54,8 @@ carte par seconde. Une partie entière prend de 5 à 15 minutes, un cœur et 1 G
   `--coupsde corde,main` : ces planches-là seulement (noms de `Resources/Strikes` et `Hits`).
 - Pour voir vite ce qui ne vient que tard ou rarement : `--evenements fez,cene` (ces événements d'abord ; un mini-jeu comme `manon`, la `boite` des chats,
   `longue_vue`, `sacre` et `peage` aussi, et toute case de la carte : `case:nuee`, `case:bras`, `case:christ`, `case:coffre`… les noms de CaseKind ;
-  les pages à lire : `avis:porte`, `avis:enveloppes`, `avis:coup`, `avis:pacte`, `avis:pain`, `avis:carte`, `avis:gardien`, `avis:nuit`), `--souvenir 1` (un
+  les pages à lire : `avis:porte`, `avis:enveloppes`, `avis:coup`, `avis:pacte`, `avis:pain`, `avis:carte`, `avis:gardien`, `avis:nuit` ;
+  les feuilles de consigne des mini-jeux, l'une après l'autre, sans y jouer : `consigne:radio` ou `consigne:toutes`), `--souvenir 1` (un
   souvenir interdit et une fiole à la première fin de combat), `--prison 1` (la table m'enferme au premier mystère), `--revelation 1` (le possédé se révèle au premier combat et la table gagne ; `2` : il garde ses PV).
 - Le haut du jeu : `--fort 1` (la table se soigne à chaque tour, les anges arrivent blessés, et Melchisedec n'a presque plus rien à son quatrième tour : la
   partie va jusqu'à la page de fin, en un quart d'heure) ; `2` : pareil, mais la table joue seule le combat final. `--evenements finale --fort 1` : le combat

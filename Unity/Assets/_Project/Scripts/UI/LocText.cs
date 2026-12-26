@@ -227,31 +227,36 @@ namespace Deck.UI
     }
 
     /// <summary>
-    /// Les coupures de ligne du français : jamais un « ? », un « : » ou un « » » seul au début d'une ligne, ni un tout petit dernier mot
-    /// seul sur la dernière. Chaque espace concernée devient insécable, à l'affichage seulement ; le texte garde sa longueur.
+    /// Les coupures de ligne : dans toutes les langues, un nombre reste avec son mot (« 5 / Schritte ») ; en français, jamais un « ? », un « : » ou
+    /// un « » » seul au début d'une ligne, ni un tout petit dernier mot seul sur la dernière. Chaque espace concernée devient insécable, à l'affichage
+    /// seulement ; le texte garde sa longueur.
     /// </summary>
     public static class Typo
     {
         private const char Hard = '\u00A0';
-        private const int LongText = 40, TinyWord = 6;   // sous 40 lettres, une étiquette peut se couper où elle veut
+        private const int LongText = 40, TinyWord = 6, CountedWord = 9;   // sous 40 lettres, une étiquette peut se couper où elle veut
 
         public static string Keep(string s)
         {
-            if (string.IsNullOrEmpty(s) || !Loc.IsFrench || s.IndexOf(' ') < 0) return s;
+            if (string.IsNullOrEmpty(s) || s.IndexOf(' ') < 0 || (!Loc.IsFrench && s.Length <= LongText)) return s;
             char[] c = null;
             for (int i = 1; i < s.Length - 1; i++)
             {
                 if (s[i] != ' ') continue;
                 char before = s[i - 1], after = s[i + 1];
-                bool hold = after == '?' || after == '!' || after == ':' || after == ';' || after == '»' || after == '%' || before == '«'
-                            || (after == 'P' && char.IsDigit(before) && i + 2 < s.Length && s[i + 2] == 'V');   // « 12 PV »
-                if (hold) (c ??= s.ToCharArray())[i] = Hard;
+                bool hold = Loc.IsFrench && (after == '?' || after == '!' || after == ':' || after == ';' || after == '»' || after == '%' || before == '«'
+                            || (after == 'P' && char.IsDigit(before) && i + 2 < s.Length && s[i + 2] == 'V')   // « 12 PV »
+                            || (before == 'V' && i > 1 && string.CompareOrdinal(s, i - 2, "PV max", 0, 6) == 0));
+                if (hold || (s.Length > LongText && char.IsDigit(before) && char.IsLetter(after) && WordAt(s, i + 1) <= CountedWord)) (c ??= s.ToCharArray())[i] = Hard;
             }
             int last = s.LastIndexOf(' ');
-            if (s.Length > LongText && last > 0 && s.Length - last - 1 <= TinyWord && s.IndexOf('>', last) < 0 && s.IndexOf('\n', last) < 0)
+            if (Loc.IsFrench && s.Length > LongText && last > 0 && s.Length - last - 1 <= TinyWord && s.IndexOf('>', last) < 0 && s.IndexOf('\n', last) < 0)
                 (c ??= s.ToCharArray())[last] = Hard;
             return c == null ? s : new string(c);
         }
+
+        /// Les lettres du mot qui commence là.
+        private static int WordAt(string s, int from) { int i = from; while (i < s.Length && char.IsLetter(s[i])) i++; return i - from; }
     }
 
     /// <summary>La place que prendra un texte français une fois affiché dans la langue choisie (à la place de GetPreferredValues).</summary>

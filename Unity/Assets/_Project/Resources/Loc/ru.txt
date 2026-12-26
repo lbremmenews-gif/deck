@@ -2124,7 +2124,6 @@ Mais Melchisedec ne part pas. Il est entré dans une autre âme.	Но Melchisede
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Ты освобождён. Ты помнишь всё, что он делал твоими лапами.
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Избавление. Стол переводит дух и лечится, а каждый из остальных получает могучую реликвию.
 Mais Melchisedec est entré dans une autre âme.	Но Melchisedec вошёл в другую душу.
-Les fiches de la Taupe	Досье Крота
 Les pistes de la Taupe ne valent plus rien : on les brûle.	Зацепки Крота больше ничего не стоят: их сжигают.
 Melchisedec tombe. Le Paradis se referme comme un livre.	Melchisedec падает. Рай закрывается, как книга.
 LA MAIN	РУКА
@@ -7166,7 +7165,7 @@ L'œil le moins sûr	Самый ненадёжный глаз
 {0} DESSINE	РИСУЕТ {0}
 LE RAT A LA TABLETTE	ТАБЛИЧКА: КРЫСА
 LE SERPENT A LA TABLETTE	ТАБЛИЧКА: ЗМЕЯ
-Garde le clic, dans l'eau.	Удерживай кнопку, на воде.
+Garde le clic,\ndans l'eau.	Удерживай кнопку,\nна воде.
 Clique le même signe.	Нажми на такой же знак.
 TOI, TU VOIS	А ТЫ ВИДИШЬ
 ENGAGÉ !	ЕСТЬ!

@@ -2119,7 +2119,6 @@ Mais Melchisedec ne part pas. Il est entré dans une autre âme.	Pero Melchisede
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Quedas liberado. Recuerdas todo lo que hizo con tus patas.
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Liberación. La mesa respira, se cura, y cada uno de los demás recibe una reliquia poderosa.
 Mais Melchisedec est entré dans une autre âme.	Pero Melchisedec ha entrado en otra alma.
-Les fiches de la Taupe	Las fichas del Topo
 Les pistes de la Taupe ne valent plus rien : on les brûle.	Las pistas del Topo ya no valen nada: se queman.
 LA MAIN	LA MANO
 COMBAT	COMBATE
@@ -7142,7 +7141,7 @@ L'œil le moins sûr	El ojo menos fiable
 {0} DESSINE	DIBUJA {0}
 LE RAT A LA TABLETTE	LA RATA TIENE LA TABLILLA
 LE SERPENT A LA TABLETTE	LA SERPIENTE TIENE LA TABLILLA
-Garde le clic, dans l'eau.	Mantén el clic, en el agua.
+Garde le clic,\ndans l'eau.	Mantén el clic,\nen el agua.
 Clique le même signe.	Haz clic en el mismo signo.
 TOI, TU VOIS	TÚ LO VES
 ENGAGÉ !	¡FIJADO!

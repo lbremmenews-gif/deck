@@ -86,14 +86,18 @@ namespace Deck.UI
         /// La largeur qui donne des lignes égales à un texte centré trop long pour une seule : dans toute la largeur, un ou deux mots restaient tout seuls
         /// en dessous (« … se trompe une fois / sur 4.) »). Jamais une ligne de plus.
         /// </summary>
-        private static float EvenWidth(TextMeshProUGUI t, string text, float max)
+        private static float EvenWidth(TextMeshProUGUI t, string text, float max) { LocBoot.Ensure(); return EvenShown(t, Typo.Keep(Deck.Rules.Loc.T(text)), max); }
+
+        /// <summary>Pareil pour une phrase déjà traduite.</summary>
+        private static float EvenShown(TextMeshProUGUI t, string shown, float max)
         {
-            float one = t.Measure(text, 9999f, 0f).x;
-            if (one <= max) return max;
-            // la plus étroite qui ne demande pas une ligne de plus (un long mot allemand peut vouloir un peu plus large)
-            float tall = t.Measure(text, max, 0f).y + 1f;
-            for (float even = one / Mathf.Ceil(one / max) * 1.12f; even < max; even += max * 0.05f)
-                if (t.Measure(text, even, 0f).y <= tall) return even;
+            Vector2 one = t.GetPreferredValues(shown, 9999f, 0f);
+            if (one.x <= max) return max;
+            // la plus étroite qui ne demande pas une ligne de plus, et qui ne coupe pas le mot le plus long
+            float tall = t.GetPreferredValues(shown, max, 0f).y + 1f, lines = Mathf.Max(2f, Mathf.Round(tall / Mathf.Max(1f, one.y)));
+            string longest = shown.Split(' ', '\n').OrderByDescending(w => w.Length).First();
+            for (float even = Mathf.Max(one.x / lines, t.GetPreferredValues(longest, 9999f, 0f).x) + 6f; even < max; even += max * 0.04f)
+                if (t.GetPreferredValues(shown, even, 0f).y <= tall) return even;
             return max;
         }
 

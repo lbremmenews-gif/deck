@@ -2111,7 +2111,6 @@ Mais Melchisedec ne part pas. Il est entré dans une autre âme.	但Melchisedec�
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	你解脱了。你记得他用你的爪子做过的一切。
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	解脱。全桌松了口气，得到治疗，其他人各获得一件强力遗物。
 Mais Melchisedec est entré dans une autre âme.	但Melchisedec进入了另一个灵魂。
-Les fiches de la Taupe	鼹鼠的档案
 Les pistes de la Taupe ne valent plus rien : on les brûle.	鼹鼠的线索已毫无价值：全部烧掉。
 LA MAIN	神之手
 COMBAT	战斗
@@ -7134,7 +7133,7 @@ L'œil le moins sûr	最靠不住的眼睛
 {0} DESSINE	{0}在画
 LE RAT A LA TABLETTE	石板在老鼠手里
 LE SERPENT A LA TABLETTE	石板在蛇手里
-Garde le clic, dans l'eau.	在水里按住左键。
+Garde le clic,\ndans l'eau.	在水里按住左键。
 Clique le même signe.	点一样的符号。
 TOI, TU VOIS	你看得见
 ENGAGÉ !	锁定！

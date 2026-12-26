@@ -2118,7 +2118,6 @@ Mais Melchisedec ne part pas. Il est entré dans une autre âme.	Ma Melchisedec 
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Sei liberato. Ricordi tutto ciò che ha fatto con le tue zampe.
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Liberazione. Il tavolo respira, si cura, e ognuno degli altri riceve una reliquia potente.
 Mais Melchisedec est entré dans une autre âme.	Ma Melchisedec è entrato in un'altra anima.
-Les fiches de la Taupe	Le schede della Talpa
 Les pistes de la Taupe ne valent plus rien : on les brûle.	Le piste della Talpa non valgono più nulla: si bruciano.
 LA MAIN	LA MANO
 COMBAT	SCONTRO
@@ -7140,7 +7139,7 @@ L'œil le moins sûr	L'occhio meno affidabile
 {0} DESSINE	DISEGNA {0}
 LE RAT A LA TABLETTE	IL RATTO HA LA TAVOLETTA
 LE SERPENT A LA TABLETTE	IL SERPENTE HA LA TAVOLETTA
-Garde le clic, dans l'eau.	Tieni premuto il clic, nell'acqua.
+Garde le clic,\ndans l'eau.	Tieni premuto il clic,\nnell'acqua.
 Clique le même signe.	Clicca lo stesso segno.
 TOI, TU VOIS	TU LO VEDI
 ENGAGÉ !	AGGANCIATO!

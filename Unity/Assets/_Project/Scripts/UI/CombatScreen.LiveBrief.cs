@@ -54,7 +54,10 @@ namespace Deck.UI
         {
             if (!LbGames.TryGetValue(a.id, out var look)) look = ("", 0x2b4f8f, false);
             List<string> hands = LbCut(a.hand); if (LbCut(a.rule).Count > 1) { LiveBriefSteps(a); return; }
-            float hand = hands.Count > 1 ? LbHand : LbHand + 26f, cry = look.cry ? LbCry : 0f, h = LbBand + LbGoal + hands.Count * hand + LbPrize + cry + LbFoot, x = LbX, y = LbTop(a, h);
+            TextMeshProUGUI prize = LbPrizeText(a.prize, out float high);
+            float hand = hands.Count > 1 ? LbHand : LbHand + 26f, cry = look.cry ? LbCry : 0f, h = LbBand + LbGoal + hands.Count * hand + high + cry + LbFoot;
+            float room = LiveStripY - 66f - (string.IsNullOrEmpty(a.whisper) ? 0f : LbWhisper); if (h > room) { hand -= (h - room) / hands.Count; h = room; }   // un lot sur deux lignes chez le possédé : les gestes se serrent un peu
+            float x = LbX, y = LbTop(a, h);
             Color hue = UiKit.Hex(look.hue);
 
             FairBox(_phase, x + 10, y + 14, LbW, h, new Color(0f, 0f, 0f, 0.4f), "Ombre du papier");
@@ -63,18 +66,37 @@ namespace Deck.UI
             TextMeshProUGUI title = FairTxt(_phase, a.title, x + 34, y + 16, LbW - 68, LbBand - 32, 56, UiKit.Cream); Gothic(title, a.title); LiveFit(title, 30f, true);
             y += LbBand;
 
-            LiveFit(FairTxt(_phase, a.rule, x + 44, y + 14, LbW - 88, LbGoal - 28, 44, UiKit.Ink), 25f); y += LbGoal;
+            LbPut(FairTxt(_phase, "", x + 44, y + 14, LbW - 88, LbGoal - 28, 44, UiKit.Ink), Deck.Rules.Loc.T(a.rule), x + 44, y + 14, LbW - 88, LbGoal - 28, 25f); y += LbGoal;
             FairBox(_phase, x + 34, y - 2f, LbW - 68, 3, UiKit.Ink, "Trait");
             for (int i = 0; i < hands.Count; i++, y += hand)
             {
                 Image mouse = Img(_phase, "souris_" + (i < look.mice.Length ? char.ToLowerInvariant(look.mice[i]) : 'g'), "Souris"); mouse.raycastTarget = false; if (mouse.sprite == null) mouse.enabled = false;
                 PlaceTL(mouse.rectTransform, x + 36, y + hand * 0.5f - 60f, 113, 120);
-                TextMeshProUGUI t = FairTxt(_phase, "", x + 168, y + 6, LbW - 168 - 34, hand - 12f, 32, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft); LocText.PutShown(t, hands[i].Trim()); LiveFit(t, 20f);   // LbCut l'a déjà traduite
+                LbPut(FairTxt(_phase, "", x + 168, y + 6, LbW - 168 - 34, hand - 12f, 32, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft), hands[i], x + 168, y + 6, LbW - 168 - 34, hand - 12f, 20f);   // LbCut l'a déjà traduite
             }
-            LiveBriefFoot(a, x, y, look.cry);
+            LiveBriefFoot(a, x, y, look.cry, prize, high);
         }
 
         private const float LbGoal = 184f, LbHand = 124f, LbCry = 40f;
+
+        /// <summary>Une phrase déjà traduite, à la plus grande taille qui tient, en lignes égales (« trouvent. » restait tout seul en dessous) ; un mot à trait d'union ne se coupe pas (« ramenez- / le »).</summary>
+        private static void LbPut(TextMeshProUGUI t, string shown, float x, float y, float w, float h, float least)
+        {
+            shown = System.Text.RegularExpressions.Regex.Replace(Typo.Keep((shown ?? "").Trim()), @"\p{L}+(?:-\p{L}+)+", "<nobr>$0</nobr>");
+            while (t.fontSize > least && t.GetPreferredValues(shown, w, 0f).y > h) t.fontSize -= 1f;
+            LocText.PutShown(t, shown);
+            float even = EvenShown(t, shown, w);
+            PlaceTL(t.rectTransform, t.alignment == TextAlignmentOptions.MidlineLeft ? x : x + (w - even) * 0.5f, y, even, h);
+        }
+
+        // Le lot tenait sur une seule ligne, parfois si petit qu'on ne le lisait plus (« Pendant 3 combats, un mouton prend ton premier coup. ») : deux lignes quand il est long.
+        private const float LbPrizeSize = 28f, LbPrizeLeast = 24f, LbPrizeMore = 32f;
+        private TextMeshProUGUI LbPrizeText(string prize, out float high)
+        {
+            TextMeshProUGUI t = FairTxt(_phase, prize, 0, 0, LbW - 88, 40, LbPrizeSize, UiKit.Ink);
+            high = t.Measure(prize, 9999f, 0f).x * LbPrizeLeast / LbPrizeSize > LbW - 96f ? LbPrize + LbPrizeMore : LbPrize;
+            return t;
+        }
 
         // Chez le possédé, le souffle tient sous la feuille, à sa largeur. Il était posé en bas à gauche, sur le jeu qui se montre tout seul : à la Radio, il
         // cachait le gros bouton et les pattes (partie du 26 décembre).
@@ -83,13 +105,15 @@ namespace Deck.UI
         private static float LbTop(F.LiveInfoV a, float h) => 66f + (LiveStripY - 66f - h - (LbWhispers(a, h) ? LbWhisper : 0f)) * 0.5f;
 
         /// <summary>Le bas de la feuille : ce qu'on gagne, le cri de ceux qui n'ont pas de micro, et PRÊT.</summary>
-        private void LiveBriefFoot(F.LiveInfoV a, float x, float y, bool cry)
+        private void LiveBriefFoot(F.LiveInfoV a, float x, float y, bool cry, TextMeshProUGUI prize, float high)
         {
-            Image plate = FairBox(_phase, x + 34, y + 10, LbW - 68, LbPrize - 20f, UiKit.Hex(0xf0c04a), "Récompense");
+            Image plate = FairBox(_phase, x + 34, y + 10, LbW - 68, high - 20f, UiKit.Hex(0xf0c04a), "Récompense");
             UiKit.InkOutline(plate.gameObject, 4f);
             FairTxt(_phase, "SI VOUS RÉUSSISSEZ", x + 44, y + 16, LbW - 88, 28, 19, UiKit.Hex(0x8f2a1c));
-            LiveFit(FairTxt(_phase, a.prize, x + 44, y + 44, LbW - 88, 40, 28, UiKit.Ink), 16f, true);
-            y += LbPrize;
+            prize.transform.SetAsLastSibling();   // écrit avant la feuille, pour connaître sa hauteur
+            if (high > LbPrize) LbPut(prize, Deck.Rules.Loc.T(a.prize), x + 44, y + 44, LbW - 88, high - 60f, 18f);
+            else { PlaceTL(prize.rectTransform, x + 44, y + 44, LbW - 88, 40); LiveFit(prize, 16f, true); }
+            y += high;
             if (cry)
             {
                 Image mouse = Img(_phase, "souris_d", "Clic droit"); mouse.raycastTarget = false; if (mouse.sprite == null) mouse.enabled = false; PlaceTL(mouse.rectTransform, x + 128, y + 1f, 36, 38);
@@ -119,7 +143,8 @@ namespace Deck.UI
             if (!LbGames.TryGetValue(a.id, out var look)) look = ("", 0x2b4f8f, false); const float LbHand = 74f;
             List<string> steps = LbCut(a.rule), hands = LbCut(a.hand);
             float step = LbStep * 3f / Mathf.Max(3, steps.Count);   // une phrase de plus dans une langue : les lignes se serrent, la feuille ne grandit pas
-            float h = LbBand + LbPad + 3f * LbStep + LbGap + hands.Count * LbHand + LbPrize + LbFoot;
+            TextMeshProUGUI prize = LbPrizeText(a.prize, out float high);
+            float h = LbBand + LbPad + 3f * LbStep + LbGap + hands.Count * LbHand + high + LbFoot;
             float x = LbX, y = LbTop(a, h);
             Color hue = UiKit.Hex(look.hue);
 
@@ -152,14 +177,12 @@ namespace Deck.UI
                 LbLine(hands[i], x, y, LbHand, 25f);
             }
 
-            LiveBriefFoot(a, x, y, false);
+            LiveBriefFoot(a, x, y, false, prize, high);
         }
 
         private void LbLine(string s, float x, float y, float h, float size)
         {
-            TextMeshProUGUI t = FairTxt(_phase, "", x + 116, y + 2, LbW - 116 - 34, h - 4f, size, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            LocText.PutShown(t, s.Trim()); // LbCut l'a déjà traduite
-            LiveFit(t, 17f);
+            LbPut(FairTxt(_phase, "", x + 116, y + 2, LbW - 116 - 34, h - 4f, size, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft), s, x + 116, y + 2, LbW - 116 - 34, h - 4f, 17f); // LbCut l'a déjà traduite
         }
 
         /// <summary>À l'écran du possédé seulement : le souffle de Melchisédech, sur un papier noir à part.</summary>
@@ -171,7 +194,7 @@ namespace Deck.UI
             if (eye.sprite == null) eye.enabled = false;
             PlaceTL(eye.rectTransform, x + 22, y + (h - eyeW) * 0.5f, eyeW, eyeW);
             TextMeshProUGUI low = FairTxt(_phase, "« " + text + " »", x + 44 + eyeW, y + 8, w - 66 - eyeW, h - 16f, size, UiKit.Hex(0xf3b09c), false, TextAlignmentOptions.MidlineLeft);
-            low.fontStyle = FontStyles.Italic; LiveFit(low, 17f);
+            low.fontStyle = FontStyles.Italic; LbPut(low, Deck.Rules.Loc.T("« " + text + " »"), x + 44 + eyeW, y + 8, w - 66 - eyeW, h - 16f, 17f);
         }
     }
 }

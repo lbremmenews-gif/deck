@@ -253,7 +253,7 @@ namespace Deck.UI
                 {
                     F.SeatV h = seats.FirstOrDefault(s => s.player == holds); if (h != null && who != null) { Sprite s = FSp(Face(h)); if (s != null && who.sprite != s) who.sprite = s; }
                     string n = h != null ? h.name : ""; LiveText(whoT, missed ? "C'ÉTAIT CELUI-LÀ" : mineNow ? "À TOI DE DESSINER" : Caps(n) + " DESSINE"); whoT.color = mineNow || missed ? LiveRed : UiKit.Ink;
-                    LiveText(whoS, missed ? mineNow ? "Compare avec ton dessin." : "Compare avec son dessin." : mineNow ? "Garde le clic, dans l'eau." : "Clique le même signe.");
+                    LiveText(whoS, missed ? mineNow ? "Compare avec ton dessin." : "Compare avec son dessin." : mineNow ? "Garde le clic,\ndans l'eau." : "Clique le même signe.");
                     left.rectTransform.sizeDelta = new Vector2(294f * a.turnLeft, 14f); left.color = a.turnLeft < 0.3f ? EtHot : UiKit.Ochre;
                 }
 

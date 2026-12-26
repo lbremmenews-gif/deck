@@ -165,7 +165,7 @@ public static class UnJoueur
 
     // se demandent aussi comme un événement : un mini-jeu (manon, radio…), la boîte des chats, et deux lieux de la carte où la table prend la carte à choisir,
     // la malle de la Longue-Vue et la couronne du Sacre (pour un autre que moi)
-    private static string _lieu = ""; private static float _robotsA = -1f;
+    private static string _lieu = ""; private static float _robotsA = -1f; private static bool _consigne; private static readonly Queue<string> _feuilles = new Queue<string>();
     private static bool Lieu(string id)
     {
         ArcanaGame g = C.Authority.Game;
@@ -177,6 +177,11 @@ public static class UnJoueur
         {
             MapCase c = g.Grid.Pos; c.Kind = (CaseKind)Enum.Parse(typeof(CaseKind), id.Substring(5), true); c.Done = false; c.Seen = true;
             Regle("EnterCase").Invoke(g, new object[] { c }); return true;
+        }
+        if (id.StartsWith("consigne:"))   // la feuille d'un mini-jeu seulement, puis celle d'après : consigne:radio, ou consigne:toutes
+        {
+            string[] jeux = id == "consigne:toutes" ? LiveGame.Ids.ToArray() : new[] { id.Substring(9) }; _consigne = true;
+            foreach (string j in jeux.Skip(1)) _feuilles.Enqueue(j); Regle("StartLive").Invoke(g, new object[] { jeux[0] }); return true;
         }
         if (id.StartsWith("avis:")) { Dit("l'avis s'ouvre : " + Avis(g, id.Substring(5), Regle)); return true; }
         if (id != "sacre" && LiveGame.Ids.Contains(id)) { Regle("StartLive").Invoke(g, new object[] { id }); return true; }
@@ -289,6 +294,12 @@ public static class UnJoueur
     private static IEnumerator MiniJeu()
     {
         LiveInfoV l = Vue.flow.live; _bouge = Heure;
+        if (_consigne)
+        {
+            for (int k = 0; k < 130; k++) yield return null;   // le temps de deux photos
+            string suivante = _feuilles.Count > 0 ? _feuilles.Dequeue() : _forces.Count > 0 && _forces.Peek().StartsWith("consigne:") ? _forces.Dequeue().Substring(9) : ""; if (suivante == "") { _consigne = false; yield break; }
+            typeof(ArcanaGame).GetMethod("StartLive", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(C.Authority.Game, new object[] { suivante }); C.SelectSeat(C.Seat); yield break;
+        }
         if (l.stage == 0)
         {
             for (int k = 0; k < 150; k++) yield return null;   // il lit la consigne

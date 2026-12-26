@@ -2121,7 +2121,6 @@ Mais Melchisedec ne part pas. Il est entré dans une autre âme.	Doch Melchisede
 Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Du bist befreit. Du erinnerst dich an alles, was er mit deinen Pfoten getan hat.
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Erlösung. Der Tisch atmet auf und wird geheilt, und jeder andere erhält ein mächtiges Relikt.
 Mais Melchisedec est entré dans une autre âme.	Doch Melchisedec ist in eine andere Seele gefahren.
-Les fiches de la Taupe	Die Akten des Maulwurfs
 Les pistes de la Taupe ne valent plus rien : on les brûle.	Die Spuren des Maulwurfs sind wertlos: Sie werden verbrannt.
 LA MAIN	DIE HAND
 COMBAT	KAMPF
@@ -7207,7 +7206,7 @@ L'œil le moins sûr	Das unsicherste Auge
 {0} DESSINE	{0} MALT
 LE RAT A LA TABLETTE	RATTE HAT DIE TAFEL
 LE SERPENT A LA TABLETTE	SCHLANGE HAT DIE TAFEL
-Garde le clic, dans l'eau.	Maustaste halten, im Wasser.
+Garde le clic,\ndans l'eau.	Maustaste halten,\nim Wasser.
 Clique le même signe.	Klick dasselbe Zeichen an.
 TOI, TU VOIS	DU SIEHST ES
 ENGAGÉ !	EINGERASTET!

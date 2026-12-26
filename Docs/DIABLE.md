@@ -67,6 +67,7 @@ en place (75 parties chacune : à prendre avec prudence), 48 % contre 49 % sur l
   - L'avis « Le pacte » se lit dans la chambre du Diable : lieu `lieu_pacte` (`CombatScreen.MapScenes.cs`), écrit à la main dans
     `Resources/Scenes/scene_lieu_pacte.json` (décor `diable_chambre_avis` : la chambre, un parchemin pendu au mur au-dessus du lutrin où
     s'écrit le compte rendu ; le contrat signé au mur à gauche, l'ampoule qui se balance). Le Conseil relit le même avis dans ce lieu.
+    Quatre phrases courtes pour tous ; ce que seul l'acheteur ou l'ancien possédé doit lire tient sur sa feuille à lui, « POUR TOI SEUL ».
   - Films : `GreyboxUI.Films.cs` (`PactFilm`) : `film_pacte_signe` (privée, cible = l'acheteur) → `pacte_signe_<classe>` ; `film_pacte`
     (publique) → `pacte_<tablée>` ; la cinématique de la possession de l'acheteur attend la fin de son film. Noms : `FilmNames.Pacte`,
     `FilmNames.PacteSigne` (`FilmPlayer.cs`).
