@@ -9,7 +9,9 @@ from datetime import date
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(ICI))
 import construire as C, reserve as R
 
-AFFICHE = dict(sacre=.12, passager=.12, epouvantail=.64, garde=.1, porte=.64, chambre=.14, familiers=.64, radio=.14, foire=.38, cassette=.14, amoureux=.64, chaine=.38, gabriel=.38, pacte=.38, borgne=.2, machin=.64, ophanim=.1, etables=.14, champ=.12)
+AFFICHE = dict(sacre=.12, passager=.12, epouvantail=.64, garde=.1, porte=.64, chambre=.14, familiers=.64, radio=.14, foire=.38, cassette=.14, amoureux=.64, chaine=.38, gabriel=.38, pacte=.38, borgne=.2, machin=.64, ophanim=.1, etables=.14, champ=.12,
+               train=.9, zone51=.5, marteau=.84, guichetier=.2, combo_rat=.57, pape=.63, bonneteau=.42, raccrocheur=.56, gueule=.4, tablee=.44, seau=.86, glaces=.27, vivant=.28, tricycle=.45, grandhuit=.28, chariot=.88, reflet=.28, pince=.7,
+               main=.54, seraphin=.28, combo_serpent=.68, roue=.72, justice=.3, jackpot=.7, blanc=.28, bois=.64, pendu=.5, cube=.92, hall=.02, chevre=.1, pleine_lune=.27)
 MOIS = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split()
 SEMAINE = 'lundi mardi mercredi jeudi vendredi samedi dimanche'.split()
 
@@ -42,6 +44,7 @@ def main(sortie):
     for jour, p in posts:
         fr, en = morceaux(p['fr']), morceaux(p['en'])
         if len(p['fr'].split('\n')) > 1 and not p.get('votes') or p['nom'] == 'mandela': fr['notes'] = [l.replace('||', '') for l in fr['lignes'][1:]]; fr['lignes'] = fr['lignes'][:1]   # en français tout part en petit, les dernières lignes comme les autres
+        fr['notes'] += [l.replace('||', '') for l in fr['lignes'] if '||' in l]; fr['lignes'] = [l for l in fr['lignes'] if '||' not in l]
         donnees.append(dict(nom=p['nom'], jour=str(jour), dit=f"{SEMAINE[jour.weekday()]} {'1er' if jour.day == 1 else jour.day} {MOIS[jour.month - 1]}", mois=f"{MOIS[jour.month - 1].capitalize()} {jour.year}", pour=p.get('pour'),
                             fr=fr, en=en, votes=p.get('votes', ()), vu=p['vu'], lien=f"https://discord.com/channels/{C.SERVEUR}/{e['salons']['coulisses']}/{e['messages']['reserve_' + p['nom']]}" if p['nom'] in partis else None))
     modele = open(os.path.join(ICI, 'page.html'), encoding='utf8').read()

@@ -38,3 +38,53 @@ langues||40-85|it|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
 langues||40-85|de|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
 langues||40-85|ru|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
 langues||40-85|zh|Evt --propre --id finlande --seul 1 --avant 2 --fin 0.5
+zone51||120-310,650-850,1330-1430,2560-2800|en|Live --id zone51 --robot 1 --sec 66
+pape||870-930,1190-1340,1420-1510,1900-1960,2140-2230,2390-2490|en|Live --id pape --robot 1 --sec 66
+seau||712-760,1190-1300,1420-1480,2130-2200,2840-3010|en|Live --id seau --robot 1 --sec 66
+cube||130-260,400-500,930-1010,1290-1350,1970-2080,3460-3600|en|Live --id cube --robot 1 --sec 66
+bois||270-420,700-800,2240-2340,2420-2640,3560-3740|en|Live --id bois --robot 1 --sec 66
+tricycle||150-260,1120-1220,1370-1470,2140-2230,3030-3190|en|Live --id tricycle --robot 1 --sec 66
+mur_glace|||en|Hesite --id mur_glace --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+chapeau_alu|||en|Hesite --id chapeau_alu --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+illuminati|||en|Hesite --id illuminati --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+pyramides|||en|Hesite --id pyramides --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+photomaton|||en|Hesite --id photomaton --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+pari|||en|Hesite --id pari --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+trainees|||en|Hesite --id trainees --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+atlantide|||en|Hesite --id atlantide --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+agartha|||en|Hesite --id agartha --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+archives|||en|Hesite --id archives --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+dome|||en|Hesite --id dome --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+offrande|||en|Hesite --id offrande --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+dahu|||en|Hesite --id dahu --cibles 0,1,0,1 --tient 0.55 --avant 0.1
+triangle|||en|Hesite --id triangle --cibles 0,2,1,0 --tient 0.55 --avant 0.1
+page_blanche|||en|Hesite --id page_blanche --cibles 0,1,2,0 --tient 0.55 --avant 0.1
+phalene|||en|Hesite --id phalene --cibles c3,c2,c1,c3 --tient 0.55 --avant 0.1
+templiers|||en|Hesite --id templiers --cibles c1,c3,c2,c1 --tient 0.55 --avant 0.1
+laverie|||en|Hesite --id laverie --cibles c2,c1,c3,c2 --tient 0.55 --avant 0.1
+pole|||en|Hesite --id pole --cibles c1,c2,c3,c1 --tient 0.55 --avant 0.1
+train||190-283,328-421,466-559,604-697,742-835,872-1020|en|Forain --id train --question 1 --tirage 5 --avant 1 --tient 2.5
+glaces||180-360|en|Forain --id glaces --tirage 3 --sec 7 --boucle 3
+bonneteau||45-385|en|Forain --id bonneteau --manche 1 --tirage 4 --tient 2.2
+grandhuit||75-590|en|Forain --id grandhuit --baffe 4 --tirage 2 --sec 10
+pince||80-400,480-830|en|Forain --id pince --vise "1100,900" --glisse 1 --tient 1
+marteau||14-330|en|Forain --id marteau --forces "0.35,0.62,1" --tient 1.3
+roue||60-215,280-480|en|Forain --id roue --cases "4,0" --tirage 3 --tient 1.6
+pendu|0:960/520/1.1|85-220|en|Jeu --rencontre ch2_elite --heros hibou --propre --souris 1915/5 --main "coup_de_bec,eclipse,serres+" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+pleine_lune|0:960/520/1.1|18-290|en|Jeu --rencontre ch2_boss --heros serpent --propre --souris 1915/5 --main "boa+,braise+,deluge+" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+vivant|0:960/520/1.1|85-370|en|Jeu --rencontre ch3_boss --heros crapaud --propre --souris 1915/5 --main "epee,bond+,gifle+" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+seraphin|0:960/520/1.1|18-330|en|Jeu --rencontre ch4_boss --heros hibou --propre --souris 1915/5 --main "serres+,cierge_noir,aube" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+guichetier|0:960/520/1.1|18-330|en|Jeu --rencontre ch5_a --heros rat --propre --souris 1915/5 --main "babiole,babiole,final+" --energie 6 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+raccrocheur|0:960/520/1.1|18-330|en|Jeu --rencontre ch3_b --heros serpent --propre --souris 1915/5 --main "boa+,braise+,deluge+" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+reflet|0:960/520/1.1|18-330|en|Jeu --rencontre ch4_a --heros crapaud --propre --souris 1915/5 --main "epee,bond+,gifle+" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+tablee|0:960/520/1.1|18-330|en|Jeu --rencontre ch6_elite --heros serpent --propre --souris 1915/5 --main "boa+,braise+,deluge+" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+blanc|0:960/520/1.1|18-330|en|Jeu --rencontre ch6_b --heros hibou --propre --souris 1915/5 --main "serres+,cierge_noir,aube" --energie 9 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges" --apres 6
+justice|0:960/520/1.1|235-450|en|Jeu --rencontre ch5_boss --heros rat --propre --souris 1915/5 --main "babiole,babiole,final+" --energie 6 --vies 70,70,70,70 --pause 0 --vite 0.6 --avant 0.1 --pas-carte 6 --joue "@6,anges,@200,anges" --apres 6
+main|0:960/520/1.1|18-260|en|Jeu --rencontre ch4_main --heros crapaud --propre --souris 1915/5 --main epee,bond,gifle --joue "@6,anges" --apres 7
+combo_rat|0:960/520/1.1|0-265|en|Jeu --rencontre ch1_b --heros rat --propre --pouvoirs "BabioleAoe=1" --main "babiole,babiole,trois_gobelets+,petard+,final+" --pv 120,56,120 --energie 6 --pause 0 --vite 0.5 --avant 0.1 --pas-carte 6 --joue "@10,babiole:1,@35,babiole:0,@60,trois_gobelets+:1,@95,petard+:1,@135,final+:1" --apres 2
+combo_serpent|0:960/520/1.1|0-265|en|Jeu --rencontre ch6_a --heros serpent --propre --main "boa+,deluge+,braise+" --pv 100 --energie 9 --pause 0 --vite 0.5 --avant 0.1 --pas-carte 6 --joue "@6,braise+:1,@50,boa+:1,@100,deluge+:1" --apres 2.5
+chariot||0-560|en|Chariot
+gueule||0-215|en|Gueule
+hall||0-600|en|Bazar
+jackpot||0-400|en|Manchot
+chevre|0:950/800/1.9|0-300|en|Foire --stands 0,3,8,15
