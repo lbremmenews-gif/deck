@@ -308,6 +308,7 @@ namespace Deck.Rules.Tests
             Assert.True(g.BallTimeout());                   // 15 s sans clic : l'hôte appelle BallTimeout
             Assert.Equal(FlowPhase.Election, g.Phase);      // on élit un autre Chef, sans lui
             Assert.Equal(2, g.ViewFor(0).grid.outgoing);
+            Assert.True(g.ViewFor(0).grid.outgoingMute);    // l'écran le dit : « ne vote pas »
             Assert.Null(g.BallWaitKey);
             Assert.Contains(g.Drain(), e => e.vis == 0 && e.text.Contains("n'a pas touché la boule à temps"));
             Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.Elect, 1)));   // il ne vote pas cette fois

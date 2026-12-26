@@ -295,7 +295,7 @@ namespace Deck.UI
             sb.Append(g.floor).Append('/').Append(g.n).Append('x').Append(g.rows).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append(g.announceWaiting ? 'a' : '-').Append(g.conclave ? 'C' : '-').Append('|');
             sb.Append(g.x).Append(',').Append(g.y).Append('|').Append(g.steps).Append('|').Append(g.chief).Append('|').Append(g.since).Append('|').Append(g.doorMoves)
               .Append('|').Append(g.lantern).Append('|').Append(g.placeId).Append('|').Append(g.title).Append('|').Append(g.acked).Append('|').Append(g.dime).Append(g.fog)
-              .Append('|').Append(g.outgoing).Append('|').Append(g.lostArm).Append('|').Append(g.doorX).Append(',').Append(g.doorY).Append('|');
+              .Append('|').Append(g.outgoing).Append(g.outgoingMute ? "m" : "").Append('|').Append(g.lostArm).Append('|').Append(g.doorX).Append(',').Append(g.doorY).Append('|');
             foreach (int x in g.votes) sb.Append(x).Append(',');
             sb.Append('|');
             foreach (int d in g.dirs) sb.Append(d);

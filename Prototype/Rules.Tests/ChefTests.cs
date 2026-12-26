@@ -125,6 +125,9 @@ namespace Deck.Rules.Tests
                 Assert.False(g.ViewFor(0).grid.conclave);
                 Assert.NotEqual(FlowPhase.MapInfo, g.Phase);       // la règle n'est dite qu'une fois
                 Assert.Contains(g.Drain(), e => e.kind == "election" && e.text.StartsWith("Nouvel étage"));
+                // il ne peut pas être réélu, mais il vote (l'écran disait « ne vote pas » pendant que toute la table l'attendait)
+                Assert.False(g.ViewFor(0).grid.outgoingMute);
+                Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.Elect, 1)));
             }
             Assert.True(reached >= 2, "Seulement " + reached + " parties arrivées au 2e étage.");
         }
@@ -197,6 +200,7 @@ namespace Deck.Rules.Tests
             GridV v = g.ViewFor(0).grid;
             Assert.True(v.conclave);
             Assert.Equal(-1, v.outgoing);                         // le Chef en place est rééligible
+            Assert.False(v.outgoingMute);
             Assert.Contains(g.Drain(), e => e.kind == "conclave" && e.text.Contains("J3"));
             Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.Elect, 2)));   // pas pour soi
             Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Elect, 2)));    // le garder

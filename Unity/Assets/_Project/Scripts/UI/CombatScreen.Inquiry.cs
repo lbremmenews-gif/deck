@@ -408,7 +408,7 @@ namespace Deck.UI
             InkStroke(_popup, 150, 857, 930, 2.5f, 0f);
             var fiches = f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
             if (fiches.Count == 0)
-                Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste à l'un de vous. Une fois par étage, le possédé peut l'échanger contre une fausse.", "", 470, 955, 600, 120, -0.6f, null);
+                Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste à l'un de vous. Une fois par étage, le possédé peut l'échanger contre une fausse.", "", 530, 955, 720, 120, -0.6f, null, verses: true);
             if (_carnetPage >= fiches.Count) _carnetPage = Mathf.Max(0, (fiches.Count - 1) / 3 * 3);
             for (int i = _carnetPage; i < fiches.Count && i < _carnetPage + 3; i++)
             {

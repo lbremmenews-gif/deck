@@ -4589,6 +4589,9 @@ namespace Deck.UI
                             Vector2 left = Screen.DebugGridPoint(0f, 0f), right = Screen.DebugGridPoint(g2.n, r2);
                             Check(Mathf.Abs((left.x + right.x) * 0.5f - (80f + CombatScreen.DebugGridSide * 0.5f)) < 1f, "le plateau du deuxième étage est centré dans sa page (de x " + left.x.ToString("0") + " à x " + right.x.ToString("0") + ")");
                         }
+                        // le Chef de l'étage d'avant n'est pas rééligible, mais il vote : sa note ne dit plus « ne vote pas » (26 décembre)
+                        if (View(me).flow.phase == Elec && View(me).flow.grid.outgoing >= 0)
+                            Check(Screen.DebugElectNote == "Chef sortant" && !Screen.DebugElectHint.StartsWith("Trop lent"), "à l'élection du deuxième étage, le Chef d'avant est « " + Screen.DebugElectNote + " » : il vote comme les autres (« " + Screen.DebugElectHint + " »)");
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot("../grande-carte/unity_etage_2.png");
                     }
@@ -4675,6 +4678,7 @@ namespace Deck.UI
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                         Check(Screen.DebugElectCards.Count == ge.seats.Count && Screen.DebugTargetStage("grid:elect" + chief).x < -900f,
                             "l'élection du Chef trop lent : les cartes des héros, le Chef sortant ne se clique pas");
+                        Check(Screen.DebugElectNote == "Chef sortant · ne vote pas", "… et sa note dit qu'il ne vote pas cette fois (« " + Screen.DebugElectNote + " »)");
                         yield return Shot("../grande-carte/unity_chef_trop_lent_election.png");
                     }
                     _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != Elec, 200);
