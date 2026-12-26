@@ -215,11 +215,11 @@ namespace Deck.UI
                 int prevSeat = _lastPhaseSeat;
                 _lastPhase = view != null ? view.phase : null;
                 _lastPhaseSeat = s0;
-                if (Application.isPlaying && view != null && !view.over && view.phase == "Combat" && prevPhase != null && prevPhase != "Combat"
-                    && prevSeat == s0 && !CinematicPlaying && _entracte == null && !FilmPlayer.Playing)
+                if (Application.isPlaying && view != null && !view.over && view.phase == "Combat" && prevPhase != null && prevPhase != "Combat" && prevSeat == s0)
                 {
-                    if (!PlayFusionFilm(view)) PlayEntracte(view); // combat final : le film de la fusion remplace l'entracte (GreyboxUI.Films.cs)
-                    if (FightCovered) { Juice.Hold(); _combat.DropStep(); } // dès cette image : l'écran vient de lancer l'ouverture du combat
+                    if (!CinematicPlaying && _entracte == null && !FilmPlayer.Playing && !PlayFusionFilm(view)) PlayEntracte(view); // combat final : le film de la fusion remplace l'entracte (GreyboxUI.Films.cs)
+                    if (FightCovered) Juice.Hold(); // dès cette image : l'écran vient de lancer l'ouverture du combat
+                    _combat.DropStep();             // même sans entracte (un film passait déjà) : la carte du pas restait par-dessus le combat
                 }
                 _lastLogSeat = s0;
                 _lastLogCount = _log.Count;

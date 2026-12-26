@@ -3387,6 +3387,21 @@ namespace Deck.UI
             while (Screen.DebugFamiliarBites <= bites0 && Time.realtimeSinceStartup - w0 < 12f) { Settle(); yield return new WaitForSecondsRealtime(0.1f); }
             Check(Screen.DebugFamiliarBites > bites0, "lot Q : à la fin du tour du Serpent, son familier mord pour de vrai (" + (Screen.DebugFamiliarBites - bites0) + " morsure(s) animée(s), "
                 + (Screen.DebugFamiliarBiteLines - lines0) + " dans les règles, dernier effet « " + Screen.DebugFamiliarFx + " »)");
+            // le combat suivant commence : la bête du combat d'avant ne reste pas dessous, avec ses mots (partie entière du 26 décembre sur le PC)
+            var kq = _c.Authority.Game.Combat;
+            if (kq != null && !kq.Over && snake < kq.Heroes.Count && kq.Heroes[snake].Alive) kq.Summon(kq.Heroes[snake], "couleuvre");
+            _c.SelectSeat(snake); Settle(); yield return new WaitForSecondsRealtime(1.2f);
+            int beasts0 = Screen.DebugFamiliarsSeen;
+            string before = View(snake).flow?.combat?.encounterId ?? "";
+            if (beasts0 > 0 && _c.AdvanceUntil(snake, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.encounterId != before, 6000))
+            {
+                yield return null; yield return null;
+                int owed = View(snake).flow.combat.heroes.Count(h => h.hasFamiliar);
+                Check(Screen.DebugFamiliarsSeen == owed, "lot Q : au combat suivant (« " + View(snake).flow.combat.encounterName + " »), plus de familier du combat d'avant (" + Screen.DebugFamiliarsSeen + " à l'écran, "
+                    + owed + " dans les règles, " + beasts0 + " avant)");
+                yield return Shot("../familiers/unity_combat_suivant.png");
+            }
+            else Check(false, "lot Q : un combat suivant après celui du familier (" + beasts0 + " à l'écran avant)");
             _c.fullGame = full;
             _c.SelectSeat(me);
         }
@@ -6915,10 +6930,9 @@ namespace Deck.UI
         private static readonly string[] BeauEvents = { "guichet", "offrande", "serrure", "balance", "fez", "reptiliens", "terre_plate", "illuminati",
             "agartha", "archives", "couronnement", "backrooms", "jugement" };
 
-        private static string BeauDirFromArgs()
+        private static string BeauDirFromArgs(string sub = "avant")
         {
             string[] a = System.Environment.GetCommandLineArgs();
-            string sub = "avant";
             for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-beau-dossier") sub = a[i + 1];
             if (Path.IsPathRooted(sub)) return sub;
             // le jeu exporté : Build/Melchisedec_Data ; l'éditeur : Unity/Assets. Deux crans au-dessus, c'est le dépôt.
@@ -7530,7 +7544,7 @@ namespace Deck.UI
 
         private IEnumerator LotDebut(int me)
         {
-            _beau = BeauDirFromArgs();
+            _beau = BeauDirFromArgs(Path.GetFullPath(Path.Combine(_dir, "..", "debut")));   // à côté des autres images de l'essai : ArtDirection/beau/avant garde celles du 12 décembre
             Directory.CreateDirectory(_beau);
             bool full = _c.fullGame, grand = ArcanaAuthority.GrandMapMode, park = _parkPointer;
             _parkPointer = true; ArcanaAuthority.GrandMapMode = true; _c.fullGame = true;

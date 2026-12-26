@@ -59,8 +59,10 @@ namespace Deck.UI
                 if (climbed && (F.FlowPhase)f.phase == F.FlowPhase.Tribunal && _passageFloor != g.floor && GridStepScene && !v.over) { _passageFloor = g.floor; PassageFilm(f, g); }
                 if (!GridPhaseOf((F.FlowPhase)f.phase)) return;   // un combat, un coffre, le Conseil : la pancarte attendra la carte
                 // au tout début de la partie, « Les pistes de la Taupe » et « Le Chef de l'étage » s'ouvrent avant tout : la pancarte couvrait la première
-                // (parties entières du 26 décembre sur le PC). On les lit d'abord, puis l'étage s'annonce, avant l'élection de son Chef
-                if (!climbed && (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && GridStepScene && !v.over) return;
+                // (parties entières du 26 décembre sur le PC), puis plus haut « La Porte a bougé ». On les lit d'abord, puis l'étage s'annonce.
+                // Le film du passage, lui, passe tout de suite : il prend tout l'écran, et la page est là quand il finit
+                bool page = (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && GridStepScene && !v.over;
+                if (page && (!climbed || _passageFloor == g.floor)) return;
                 // une page est ouverte (le verdict du tribunal, juste avant de monter) : le film ou la pancarte la couvraient (vu en filmant le jeu,
                 // 25 décembre). On la lit d'abord ; l'étage s'annonce quand on la referme
                 if (!_floorGo && GridStepScene && !v.over && (NoticeOpen || NoticeWanted(v, f)))
@@ -69,13 +71,14 @@ namespace Deck.UI
                     FloorAfterNotice();
                     return;
                 }
+                // on vient de monter : le film du passage (la page du Livre se tourne) ; sans film, la pancarte
+                bool film = climbed && _passageFloor != g.floor && GridStepScene && !v.over && PassageFilm(f, g);
+                _passageFloor = g.floor;
+                if (page && !film) return;   // la pancarte attend la carte
                 _stepLastFloor = g.floor;
                 _stepLastSteps = g.steps; _stepLastPos = pos;
                 _stepSeen.Clear();
                 foreach (F.GridCaseV c in g.cases) if (c.kind != 0) _stepSeen.Add(c.x + c.y * n);
-                // on vient de monter : le film du passage (la page du Livre se tourne) ; sans film, la pancarte
-                bool film = climbed && _passageFloor != g.floor && GridStepScene && !v.over && PassageFilm(f, g);
-                _passageFloor = g.floor;
                 if (GridStepScene && !v.over && !film) GridFloorShow(g);
                 return;
             }
@@ -111,6 +114,11 @@ namespace Deck.UI
             });
         }
 
+        /// <summary>Une page à lire est ouverte (un compte rendu, un lieu de la carte) : la pancarte de l'étage ne se pose pas dessus.</summary>
+        private bool PageToRead => NoticeOpen || (Flow != null && (F.FlowPhase)Flow.phase == F.FlowPhase.MapInfo);
+        private bool FloorSignOpen => _stepLayer != null && _stepLayer.name == FloorSignName;
+        private const string FloorSignName = "Nouvel étage";
+
         /// <summary>Pour le test : nombre de pancartes d'étage montrées, et ce que disait la dernière.</summary>
         public int DebugGridFloorScenes;
         public string DebugGridFloorLine = "";
@@ -137,7 +145,7 @@ namespace Deck.UI
         {
             if (_topStage == null) return;
             if (_stepLayer != null) Destroy(_stepLayer.gameObject);
-            RectTransform layer = UiKit.Rect("Nouvel étage", _topStage);
+            RectTransform layer = UiKit.Rect(FloorSignName, _topStage);
             layer.anchorMin = layer.anchorMax = new Vector2(0f, 1f);
             layer.pivot = new Vector2(0f, 1f);
             layer.sizeDelta = new Vector2(StageW, StageH);
@@ -190,6 +198,7 @@ namespace Deck.UI
             _fezAnim.Add(now =>
             {
                 if (layer == null) return false;
+                if (PageToRead && now - start < FloorLife) start = now - FloorLife;   // une page s'ouvre pendant qu'elle est là : elle lui laisse la place
                 float t = now - start;
                 if (t >= FloorLife + StepFade)
                 {

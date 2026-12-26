@@ -50,7 +50,7 @@ namespace Deck.UI
             public float biteFree = -10f, hurtAt = -10f, leaveAt = -10f, goingAt = -10f;
             public float fallAt = -1f;                 // son héros est tombé (carte couchée) depuis : il s'efface avec elle
             public int frame = -1;
-            public bool leaving, going, dying, swallowed;
+            public bool leaving, going, dying, swallowed, mute; // mute : son héros n'est plus là, ses mots non plus
         }
 
         private readonly Dictionary<int, FamW> _familiars = new Dictionary<int, FamW>();
@@ -80,6 +80,16 @@ namespace Deck.UI
         /// <summary>Pour le test : les morsures de familier écrites par les règles dans le journal de ce siège (animées ou non).</summary>
         public int DebugFamiliarBiteLines { get { int n = 0; foreach (EventLine l in _log) if (l.vfx == "familier_mord") n++; return n; } }
         public string DebugFamiliarSheet => FirstFamiliar()?.sheet != null ? FirstFamiliar().sheet.name : "";
+        /// <summary>Pour le test : les familiers qu'on voit, partants compris (celui d'un combat fini n'a rien à faire dans le suivant).</summary>
+        public int DebugFamiliarsSeen
+        {
+            get
+            {
+                int n = 0;
+                foreach (Transform t in _pets) if (t.gameObject.activeSelf && t.GetComponent<CanvasGroup>().alpha > 0.05f) n++;
+                return n;
+            }
+        }
         private FamW FirstFamiliar() => _familiars.Values.FirstOrDefault(w => w.root != null && !w.leaving);
 
         /// <summary>Pour le test et les captures : chaque familier à l'écran joue ce geste tout de suite (arrive, mord, touche, nourri, mort, fioriture).</summary>
@@ -123,11 +133,12 @@ namespace Deck.UI
                         bool arrives = _famArrive.TryGetValue(h.id, out float show);
                         if (!arrives) show = Now;
                         _famArrive.Remove(h.id);
-                        if (fw != null && fw.root != null && !fw.leaving)
+                        if (fw != null && fw.root != null && !fw.dying && !fw.swallowed)
                         {
+                            // remplacé : il s'efface quand le nouveau sort, même si le coup qui l'a tué est encore en file (les deux restaient l'un sur
+                            // l'autre). Mort ou ravalé avant : son effet le fait partir
+                            fw.leaveAt = fw.leaving ? Mathf.Min(fw.leaveAt, show) : show;
                             fw.leaving = true;
-                            // mort ou ravalé : son effet le fera partir (filet s'il ne vient pas) ; remplacé : il s'efface quand le nouveau sort
-                            fw.leaveAt = fw.going ? Mathf.Max(Now, fw.goingAt) + 2f : show;
                         }
                         fw = MakeFamiliar(h, uw, show, arrives);
                         _familiars[h.id] = fw;
@@ -145,7 +156,7 @@ namespace Deck.UI
                 // parti avec un effet prévu (mort, ravalé) : l'effet le fera partir ; sinon (fin de combat) il s'efface, sauf si l'effet arrive entre-temps
                 fw.leaveAt = fw.going ? Mathf.Max(Now, fw.goingAt) + 2f : Now + 2.5f;
                 // son héros n'est plus là (combat fini, révélation) : ses mots partent tout de suite, ils s'écrivaient sur « UNE OMBRE » (24 décembre)
-                if (!fw.going && fw.labels != null) fw.labels.gameObject.SetActive(false);
+                if (!fw.going) fw.mute = true;
             }
             foreach (int k in _famArrive.Keys.ToList()) if (_famArrive[k] < Now - 5f) _famArrive.Remove(k);
         }
@@ -308,7 +319,7 @@ namespace Deck.UI
             fw.frame = frame;
             fw.img.color = tint;
             // ses étiquettes (PV, Morsure) partent dès qu'il meurt, s'efface ou est ravalé
-            if (fw.labels != null) fw.labels.gameObject.SetActive(!fw.leaving || now < fw.leaveAt);
+            if (fw.labels != null) fw.labels.gameObject.SetActive(!fw.mute && (!fw.leaving || now < fw.leaveAt));
             fw.group.alpha = alpha;
             fw.group.blocksRaycasts = alpha > 0.5f;
         }
@@ -366,8 +377,8 @@ namespace Deck.UI
                             cur.shownHp = Mathf.Max(0, cur.shownHp - amount);
                             if (cur.root != null && !cur.leaving && cur.last != null) FamiliarLabels(cur, cur.last);
                         }
-                        FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
-                        if (fw == null) return;
+                        FamW fw = cur != null ? cur : CurrentFamiliar(owner);
+                        if (fw == null || fw.root == null) return; // déjà remplacé : le coup n'est pas pour le nouveau
                         if (!fw.dying && !fw.swallowed) { PlayFam(fw, "touche"); DebugFamiliarHurts++; }
                         fw.hurtAt = Now;
                         FamNumber(FamPos(fw), "-" + amount, UiKit.Red);
@@ -380,8 +391,8 @@ namespace Deck.UI
                     At(at, () =>
                     {
                         DebugFamiliarFx = v;
-                        FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
-                        if (fw == null || fw.dying || fw.swallowed) return;
+                        FamW fw = cur != null ? cur : CurrentFamiliar(owner);
+                        if (fw == null || fw.root == null || fw.dying || fw.swallowed) return;
                         fw.leaving = true; fw.leaveAt = Now; fw.showAt = Mathf.Min(fw.showAt, Now);
                         if (v == "familier_tombe") { fw.dying = true; PlayFam(fw, "mort"); Sfx.Play("heros_tombe", 0.5f, 1.4f); }
                         else { fw.swallowed = true; PlayFam(fw, "touche"); Sfx.Play("bonus", 0.6f, 0.8f); }

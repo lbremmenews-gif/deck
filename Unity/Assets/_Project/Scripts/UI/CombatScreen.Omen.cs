@@ -143,8 +143,10 @@ namespace Deck.UI
             {
                 if (layer == null) return false;
                 float real = Time.realtimeSinceStartup;
-                // une page pleine (l'entracte de l'ange aux yeux, un film) passe devant : la gueule attend et se rouvre après, sauf si sa phrase a déjà été lue
-                if (InputBlocked)
+                // une page pleine (l'entracte de l'ange aux yeux, un film), la scène du pas ou la pancarte d'un étage passe devant : la gueule attend et se
+                // rouvre après, sauf si sa phrase a déjà été lue. (La case d'un sabotage se découvre en même temps qu'elle : elle s'ouvrait derrière la
+                // carte. Jamais quand c'est elle que le combat attend : la scène du pas avance à l'horloge du combat.)
+                if (InputBlocked || (_stepLayer != null && !OmenHoldsFight))
                 {
                     last = real; cg.alpha = 0f;
                     t = t >= OmenRead ? OmenLife + OmenFade : 0f;

@@ -52,8 +52,10 @@ namespace Deck.UI
                         var r = new RectInt(x, y, 64, 64);
                         if (!words.Any(w => w.to.Overlaps(r))) moved = Mathf.Max(moved, Gap(Peek(shown, r, of, 64, 64), Peek(french, r, of, 64, 64)));
                     }
-                // une carte fixe se montre aussi en tout petit : ses vignettes doivent avoir suivi
-                float small = shown.mipmapCount > 1 ? Gap(Peek(shown, new RectInt(0, 0, of.x, of.y), of, 32, 50), Peek(french, new RectInt(0, 0, of.x, of.y), of, 32, 50)) : 0f;
+                // une carte fixe se montre aussi en tout petit : ses vignettes doivent avoir suivi. Comparée à elle-même réduite par le calcul, pas à
+                // l'image française : celle-ci se réduit parfois par une autre vignette (PC du 26 décembre : 20 d'écart pour une image juste)
+                var full = new RectInt(0, 0, of.x, of.y);
+                float small = shown.mipmapCount > 1 ? Gap(Peek(shown, full, of, 32, 50), Shrink(Peek(shown, full, of, of.x, of.y), of, 32, 50)) : 0f;
                 Check(shown != french && shown.name == french.name && shown.mipmapCount > 1 == french.mipmapCount > 1 && wrong < 2f && changed > 2f && moved < 2f && small < 16f,
                     "lot MP : « " + name + " » porte ses mots en « " + lang + " » (" + shown.format + ", écart au mot voulu " + wrong.ToString("0.0") + ", au français " + changed.ToString("0.0")
                     + ", ailleurs " + moved.ToString("0.0") + ", en petit " + small.ToString("0.0") + ")");
@@ -146,6 +148,21 @@ namespace Deck.UI
             RenderTexture.active = was;
             RenderTexture.ReleaseTemporary(rt);
             return c;
+        }
+
+        /// <summary>Une image réduite par le calcul : chaque point est la moyenne de sa case.</summary>
+        private static Color32[] Shrink(Color32[] big, Vector2Int of, int w, int h)
+        {
+            var small = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int x0 = x * of.x / w, x1 = (x + 1) * of.x / w, y0 = y * of.y / h, y1 = (y + 1) * of.y / h, n = (x1 - x0) * (y1 - y0);
+                    int r = 0, g = 0, b = 0, a = 0;
+                    for (int j = y0; j < y1; j++) for (int i = x0; i < x1; i++) { Color32 c = big[j * of.x + i]; r += c.r; g += c.g; b += c.b; a += c.a; }
+                    small[y * w + x] = new Color32((byte)(r / n), (byte)(g / n), (byte)(b / n), (byte)(a / n));
+                }
+            return small;
         }
 
         /// <summary>L'écart moyen entre deux morceaux, sur 255 (un point invisible des deux côtés compte pour zéro).</summary>

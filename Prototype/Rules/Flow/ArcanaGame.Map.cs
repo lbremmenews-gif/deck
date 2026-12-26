@@ -231,6 +231,8 @@ namespace Deck.Rules.Flow
         public static readonly string[] FloorNames = { "L'Échelle", "Le Firmament", "Le Jardin", "La Mer de Verre", "La Douane du Paradis", "Salem" };
         public int Floor => Grid != null ? Grid.Floor : 0;
         private bool LastFloor => Grid != null && Grid.Floor >= Grid.K.Floors - 1;
+        /// Les Portes passées, pour la page de fin : l'étage où l'on est, compté depuis zéro ; tous, si la table bat Melchisedec (il garde la dernière).
+        private int FloorsCleared(bool won) => !GridOn || Grid == null ? ChapterOrder : won ? Grid.K.Floors : Grid.Floor;
         private string FloorName => FloorNames[Math.Max(0, Math.Min(5, (Grid != null ? Grid.Theme : 1) - 1))];
 
         private void OpenFloor(int floor, int stepsBefore, int bossBonus, int chief, int elections)
