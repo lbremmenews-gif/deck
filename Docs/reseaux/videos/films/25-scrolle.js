@@ -2,12 +2,12 @@
 // Qui pousse ? Tout le monde a les mains en l'air, et elle bouge encore. C'est toi : on te voit dans ton lit, le pouce sur l'écran. Procès du pouce, coupable, peine : un chat. On ne bouge pas quand un chat dort sur soi. La wishlist se clique avec l'autre pouce.
 // À la fin le chat s'en va, le pouce repart, et la vidéo d'après est celle-ci : elle boucle. Aucune voix neuve (voix/25-scrolle.<langue>.txt).
 (function () {
-  const V = window.V, TR = window.TR, CN = window.CN, C = CN.col, E = CN.E, D = TR.D, H = TR.H, L = V.L, INK = C.INK, G = CN.G, AC = CN.A, { clamp, lerp, seg, kf, hash, TAU, mixc } = CN;
+  const V = window.V, TR = window.TR, CN = window.CN, C = CN.col, E = CN.E, D = TR.D, H = TR.H, L = V.L, INK = C.INK, AC = CN.A, { clamp, lerp, seg, kf, hash, TAU, mixc } = CN;
   const S = V.suite('25-scrolle', [['@titre', 0, { d: 40 }], ['stop', 0], ['@remet', 0, { d: 24 }], ['ouf', 0], ['@pousse', 4, { d: 28 }], ['non', 0], ['dur', 4], ['@claque', 0, { d: 26 }], ['@clou', 0, { d: 104 }], ['mieux', 0], ['@craque', 10, { d: 76 }], ['@direct', 0, { d: 62 }], ['pote', 0], ['@rose', 2, { d: 66 }], ['@rentre', 0, { d: 24 }],
     ['exact', 4], ['quoi', 2], ['bouge', 4], ['@calme', 0, { d: 78 }], ['elle', 0], ['@regard', 2, { d: 34 }], ['@lit', 0, { d: 44 }], ['toi', 0], ['@camera', 12, { d: 26 }], ['vu', 0], ['@juge', 12, { d: 30 }], ['cour', 0], ['coupable', 8], ['@peine', 6, { d: 34 }], ['chat', 0], ['@tombe', 4, { d: 46 }], ['oh', 0], ['@bloque', 0, { d: 84 }], ['@voeu', 0]]);
   const t = S.t, fin = S.fin;
   const A = V.appel(t.voeu, [['wish', 12, { clic: 1 }], ['@hesite', 0, { d: 30 }], ['attends', 0], ['@tape', 14, { d: 58 }], ['salem', 0], ['@leve', 0, { d: 40 }], ['ohnon', 0], ['@boucle', 0, { d: 30 }]], { voix: '25-scrolle', clic: q => q.t.tape + 10, reste: 0 }), N = A.N, a = A.t;
-  const acteur = (c, fn) => { const q = G.ctx; G.ctx = c; G.u = 1; G.lwk = 1; G.boil = 0; fn(); G.ctx = q; }, mt = (s, x, y, ta, o) => TR.lettres(s, x, y, ta, Object.assign({ police: 'MelTexte', trait: 0, col: INK }, o));
+  const acteur = V.acteur, mt = (s, x, y, ta, o) => TR.lettres(s, x, y, ta, Object.assign({ police: 'MelTexte', trait: 0, col: INK }, o));
 
   // ================================================================ le défilement : de combien la vidéo est montée, en pixels
   const SOL = 1886, GAP = 14, SAUTE = t.direct - 14;

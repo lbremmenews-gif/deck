@@ -1,0 +1,12 @@
+# 26. « Les anges notent mon jeu ». Aucune voix neuve : des répliques reprises aux autres vidéos.
+rude|s1|3.79|4.44|hibou|1.05|0||3.79 _RUDE._
+roue|s5|38.28|39.78|rat|1.1|-1.4||38.28 IT’S A|38.90 _WHEEL!!_
+fair|s9|13.32|13.83|hibou|1.0|0||13.32 …FAIR.
+vois|s4|36.24|37.02|hibou|1.0|0||36.24 SEE?
+salem|s10|10.90|11.48|hibou|1.0|0||10.90 SALEM.
+r1|s13|43.33|43.86|hibou|1.0|0||43.33 RAT?
+r2|s13|45.44|46.03|hibou|1.0|0||45.44 RAT.
+r3|s13|46.37|47.51|hibou|1.0|-0.2||46.37 *RAT!*
+amis|s12|29.59|30.89|rat|1.0|-1.6||29.59 I NEED|29.90 *NEW FRIENDS.*
+wish|s12|27.32|29.09|rat|1.04|-0.4||27.32 WISHLIST IT|28.12 ON STEAM.
+aime|s5|47.84|49.12|rat|1.1|0||47.84 I DON’T|48.32 LIKE THAT.

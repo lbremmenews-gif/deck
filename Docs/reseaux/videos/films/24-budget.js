@@ -7,7 +7,7 @@
     ['@noir', 0, { d: 78 }], ['boum', 0], ['@huis', 16, { d: 96 }], ['@pisc', 0, { d: 44 }], ['r1', 0], ['@regard', 0, { d: 42 }], ['pizza', 0], ['r2', 18], ['@drap', 4, { d: 22 }], ['anniv', 0], ['r3', 18], ['@vrai', 4, { d: 112 }], ['@carton', 0]]);
   const t = S.t, fin = S.fin;
   const A = V.appel(t.carton, [['wish', 14, { clic: 1 }], ['@piege', 6, { d: 91 }], ['pasmoi', 0]], { voix: '24-budget', bt: t.carton + 9, reste: 22 }), N = A.N, PIEGE = A.t.piege, CLAC = PIEGE + 84;
-  const acteur = (c, fn) => { const q = G.ctx; G.ctx = c; G.u = 1; G.lwk = 1; G.boil = 0; fn(); G.ctx = q; }, rat = (c, x, y, u, o) => acteur(c, () => AC.rat(x, y, u, o));
+  const acteur = V.acteur, rat = (c, x, y, u, o) => acteur(c, () => AC.rat(x, y, u, o));
   // une image gardée : dessinée une fois, reprise ensuite
   const GARDE = {}, garde = (nom, w, h, fn) => { if (!GARDE[nom]) { const o = GARDE[nom] = CN.canvas(w, h), q = G.ctx; fn(o.getContext('2d')); G.ctx = q; } return GARDE[nom]; };
   // une silhouette d'une seule couleur, floue si on veut : la lumière derrière quelqu'un
@@ -19,13 +19,7 @@
   // la place de chaque signe d'un montant ; les chiffres portent leur rang
   const place = (d, ta) => { let x = 0, k = 0; const R = [...FMT(d)].map(ch => { const w = ch === ' ' ? ta * 0.2 : TR.larg(ch, ta, { police: 'MelTexte' }) * 0.98, r = { ch, x: x + w / 2, i: /\d/.test(ch) ? k++ : -1 }; x += w; return r; }); R.forEach(r => { r.x -= x / 2; }); return { R, w: x }; };
   const VOLS = [[t.v1, '100000000', '10000', 20], [t.v2, '10000', '100', 15], [t.v3, '100', '10', 13], [t.v4, '10', '1', 11], [t.v5, '1', '0', 17]], PY = 214, TA = d => d.length > 6 ? 122 : d.length > 3 ? 146 : 168;
-  // la patte du Rat : la manche jaune, la collerette, la main rose. (x, y) : la paume ; ferme : 0 à 1 ; elle vient de o.de
-  const patte = (c, x, y, ferme, o) => {
-    o = o || {}; const [x0, y0] = o.de || [1300, y + 190], a = Math.atan2(y - y0 - (o.coude || 60), x - x0), px = x - Math.cos(a) * 96, py = y - Math.sin(a) * 96, k = o.k || 1; c.save(); c.lineCap = 'butt'; [[INK, 118], [C.YELLOW, 90]].forEach(([col, w]) => { c.strokeStyle = col; c.lineWidth = w * k; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + px) / 2, (y0 + py) / 2 + (o.coude || 60), px, py); c.stroke(); });
-    c.translate(x, y); c.rotate(a); c.scale(k, k); [[-52, C.RED], [-18, C.CREAM], [18, C.BLUE], [52, C.CREAM]].forEach(([Y, col]) => { H.forme(c, [[-128, Y - 22, 1], [-128, Y + 22, 1], [-62, Y * 1.25, 1]], col, 9); c.beginPath(); c.arc(-58, Y * 1.25, 9, 0, TAU); c.fillStyle = C.YELLOW; c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); });
-    c.lineCap = 'round'; const doigts = [[-44, -0.3], [0, 0], [44, 0.3]].map(([Y, d]) => { const l = lerp(96, 40, ferme), q = d * (1 - 1.5 * ferme); return [26, Y * 0.72, 26 + l * Math.cos(q), Y * lerp(0.9, 0.8, ferme) + l * Math.sin(q), q]; }); doigts.push([-26, 40, lerp(26, 44, ferme), lerp(104, 74, ferme), lerp(0.9, 0, ferme)]);
-    doigts.forEach(q => { c.save(); c.translate(q[2], q[3]); c.rotate(q[4]); H.forme(c, [[8, -13, 1], [42, 0, 1], [8, 13, 1]], C.CREAM, 7); c.restore(); }); [[INK, 60], [C.FLESH, 40]].forEach(([col, w], b) => { c.strokeStyle = col; c.lineWidth = w; doigts.forEach(q => { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); }); c.beginPath(); c.ellipse(-14, 0, 52 + (b ? 0 : 10), 54 + (b ? 0 : 10), 0, 0, TAU); c.fillStyle = col; c.fill(); }); c.strokeStyle = 'rgba(120,60,40,.5)'; c.lineWidth = 6; c.beginPath(); c.arc(-20, 6, 26, 0.4, 2.2); c.stroke(); c.restore();
-  };
+  const patte = V.patteRat;
   // où est la patte pendant un vol : elle entre, hésite, ferme les doigts, repart avec les zéros
   const main = (F, v, cible) => { const [f0, , , g] = v, e = F - f0, u = E.io3(seg(e, 0, g - 3)), w = E.in2(seg(e, g + 3, g + 19)); return { x: lerp(lerp(1330, cible, u), 1420, w), y: lerp(PY + 96, PY + 26, u) - 34 * Math.sin(Math.PI * seg(e, g - 1, g + 5)) + 70 * w, ferme: seg(e, g - 3, g + 1), vu: e >= 0 && e < g + 20, pris: e >= g }; };
   const TAGS = [[t.haut + 142, t.v1 + 14, L('$90 million of it: explosions', 'dont 90 millions d’explosions')], [t.carton1 + 10, t.v2 + 10, L('the angel is recycled', 'l’ange est recyclable')], [t.diapo + 12, t.v3 + 8, L('my cousin is good with computers', 'mon cousin s’y connaît en ordis')], [t.stylo + 8, t.v4 + 6, L('$8 of it: the pen', 'dont 8 € de stylo')], [t.patate + 8, t.v5 + 10, L('a pound', 'le kilo')], [t.huis + 14, t.pisc + 14, L('they’re repossessing the black', 'ils reprennent le noir')], [t.vrai, t.carton, L('no zeros were harmed', 'aucun zéro n’a été maltraité')]];
