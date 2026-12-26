@@ -44,7 +44,15 @@ namespace Deck.UI
 
             float y = 190f;
             bool designate = n.choices.Count == 0 && (n.votes.Count > 0 || n.tally.Count > 0 || n.focus >= 0);
-            if (designate) y = ReportHeroes(f, n, seat);
+            // ce que comptent les chiffres au-dessus des cartes (« Pains reçus », « Dénonciations reçues »)
+            bool counts = designate && !string.IsNullOrEmpty(n.sub);
+            if (counts)
+            {
+                TextMeshProUGUI ct = Txt(_noticeLayer, n.sub, 26, UiKit.Cream, false, TextAlignmentOptions.Center);
+                ct.raycastTarget = false;
+                Place(ct.rectTransform, 960, 162f, 900, 36);
+            }
+            if (designate) y = ReportHeroes(f, n, seat, counts ? 44f : 0f);
             else if (n.choices.Count > 0) y = ReportChoices(f, n);
             string verdict = n.verdict ?? "";
             List<string> rest = (n.rest ?? new List<string>()).Where(s => !string.IsNullOrEmpty(s)).ToList();
@@ -59,10 +67,10 @@ namespace Deck.UI
                 lt.textWrappingMode = TextWrappingModes.Normal;
                 // une longue ligne (tout ce que le portique a trouvé dans les poches d'un héros) prend la hauteur qu'il lui faut : dans
                 // une boîte de deux lignes, elle rapetissait jusqu'à 17 au-dessus d'une demi-page vide (26 décembre)
-                float tall = Mathf.Clamp(lt.Measure(l, 1240f, 0f).y + 8f, 58f, Mathf.Max(58f, 985f - y));
+                float wide = EvenWidth(lt, l, 1240f), tall = Mathf.Clamp(lt.Measure(l, wide, 0f).y + 8f, 58f, Mathf.Max(58f, 985f - y));
                 lt.enableAutoSizing = true; lt.fontSizeMin = 15; lt.fontSizeMax = 25;
                 lt.raycastTarget = false;
-                Place(lt.rectTransform, 960, y + 5f + tall * 0.5f, 1240, tall);
+                Place(lt.rectTransform, 960, y + 5f + tall * 0.5f, wide, tall);
                 y += tall + 12f; shown++;
             }
             // un compte rendu court ne reste pas ramassé en haut de l'écran : tout descend vers le milieu (Loïc, 21 décembre)
@@ -74,18 +82,30 @@ namespace Deck.UI
             return true;
         }
 
+        /// <summary>
+        /// La largeur qui donne des lignes égales à un texte centré trop long pour une seule : dans toute la largeur, un ou deux mots restaient tout seuls
+        /// en dessous (« … se trompe une fois / sur 4.) »). Jamais une ligne de plus.
+        /// </summary>
+        private static float EvenWidth(TextMeshProUGUI t, string text, float max)
+        {
+            float one = t.Measure(text, 9999f, 0f).x;
+            if (one <= max) return max;
+            float even = one / Mathf.Ceil(one / max) * 1.12f;
+            return even < max && t.Measure(text, even, 0f).y <= t.Measure(text, max, 0f).y + 1f ? even : max;
+        }
+
         /// <summary>Les cartes des héros en rang, les voix posées au-dessus, le désigné soulevé et tamponné. Rend le bas de la rangée.</summary>
-        private float ReportHeroes(F.FlowView f, F.NoticeV n, int me)
+        private float ReportHeroes(F.FlowView f, F.NoticeV n, int me, float lower = 0f)
         {
             int count = f.seats.Count;
             float step = Mathf.Min(300f, 1300f / Mathf.Max(1, count));
-            float bottom = ReportCardY + ReportCardH * 0.5f * ReportFocusK;
+            float bottom = ReportCardY + lower + ReportCardH * 0.5f * ReportFocusK;
             for (int i = 0; i < count; i++)
             {
                 F.SeatV s = f.seats[i];
                 bool focus = s.player == n.focus;
                 float cx = 960f + (i - (count - 1) * 0.5f) * step;
-                float k = focus ? ReportFocusK : 1f, cy = ReportCardY - (focus ? 12f : 0f);
+                float k = focus ? ReportFocusK : 1f, cy = ReportCardY + lower - (focus ? 12f : 0f);
                 if (focus)
                 {
                     // une lueur derrière le désigné

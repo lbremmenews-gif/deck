@@ -1856,8 +1856,8 @@
     },
     {
      "id": "vote_egalite_2",
-     "texte": "Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.",
-     "diction": "Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.",
+     "texte": "Égalité. Il va falloir trancher. J'aime bien ce mot.",
+     "diction": "Égalité. Il va falloir trancher. J'aime bien ce mot.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -1884,8 +1884,8 @@
     },
     {
      "id": "vote_egalite_6",
-     "texte": "Égalité parfaite. On tire au sort. Comme pour le reste.",
-     "diction": "Égalité parfaite. On tire au sort. Comme pour le reste.",
+     "texte": "Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.",
+     "diction": "Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.",
      "malaise": false,
      "table_de_quatre": false
     }

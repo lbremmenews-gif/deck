@@ -1057,14 +1057,14 @@ Un siège vide : demi-tour à mi-chemin. Chacun améliore quand même une carte.
 Le ferry reste à quai	Il traghetto resta in banchina
 Le ferry reste à quai. « Vous voyez bien. » La passerelle cède : chacun perd 4 PV.	Il traghetto resta in banchina. «Lo vedete.» La passerella cede: ognuno perde 4 PV.
 Le Bug de l'An 2000	Il Baco del Millennio
-Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un homme en treillis attend.	Un bunker di scatolette. Il computer beige segna 31/12/1999, 23:59. Un uomo in mimetica aspetta.
+Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un treillis vide attend.	Un bunker di scatolette. Il computer beige segna 31/12/1999, 23:59. Una mimetica vuota aspetta.
 Vote secret. Le possédé peut glisser un bulletin de plus : il compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	Voto segreto. Il posseduto può infilare una scheda in più: conta come «Lasciar suonare mezzanotte», e tutti perdono 6 PV.
 Laisser sonner minuit	Lasciar suonare mezzanotte
 Chacun choisit un souvenir d'élite et perd 4 PV.	Ognuno sceglie un souvenir da élite e perde 4 PV.
-Minuit. Un fusible saute. Déçu, l'homme vous laisse ses belles conserves.	Mezzanotte. Salta un fusibile. Deluso, l'uomo vi lascia le sue belle scatolette.
+Minuit. Un fusible saute. Déçu, le treillis vous laisse ses belles conserves.	Mezzanotte. Salta un fusibile. Delusa, la mimetica vi lascia le sue belle scatolette.
 Débrancher	Staccare la spina
 Chacun gagne 25 pièces.	Ognuno ottiene 25 monete.
-Écran noir. L'homme vous rachète la prise, très cher, au cas où.	Schermo nero. L'uomo vi ricompra la spina, carissima, non si sa mai.
+Écran noir. Le treillis vous rachète la prise, très cher, au cas où.	Schermo nero. La mimetica vi ricompra la spina, carissima, non si sa mai.
 Avancer l'horloge	Spostare avanti l'orologio
 Ton vote compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	Il tuo voto conta come «Lasciar suonare mezzanotte», e tutti perdono 6 PV.
 L'écran affiche 1900. Les conserves ont pris un siècle d'un coup.	Lo schermo segna 1900. Le scatolette hanno preso un secolo in un colpo.
@@ -1082,7 +1082,7 @@ Par la droite	A destra
 S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.	Se vince, ogni cacciatore di questo lato ottiene 8 PV e 20 monete.
 Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.	Il dahu si arrende da solo. Ha della tisana, e vi ricompra il sacco.
 La Pilule	La Pillola
-Un monsieur à lunettes noires ouvre les deux mains : « Rien de tout ceci n'est réel. Sauf la facture. »	Un signore con gli occhiali neri apre le due mani: «Niente di tutto questo è reale. Tranne il conto.»
+Des lunettes noires sans visage, deux mains ouvertes : « Rien de tout ceci n'est réel. Sauf la facture. »	Occhiali neri senza volto, due mani aperte: «Niente di tutto questo è reale. Tranne il conto.»
 La pilule rouge	La pillola rossa
 Tu vois le code : la vraie distance de la Porte, pour toi seul. Mais tu perds 5 PV.	Vedi il codice: la vera distanza dalla Porta, solo per te. Ma perdi 5 PV.
 La pilule bleue	La pillola blu
@@ -1101,9 +1101,9 @@ Agartha	Agartha
 Le Roi d'Agartha vous reçoit en peignoir, des cartes à la main.	Il Re di Agartha vi riceve in accappatoio, carte alla mano.
 Parking	Parcheggio
 Un parking, niveau −1. Dans le noir, chacun perd 6 PV contre un pilier.	Un parcheggio, livello −1. Al buio, ognuno perde 6 PV contro un pilastro.
-Le bouton « AGARTHA »	Il pulsante «AGARTHA»
+Le bouton AGARTHA	Il pulsante AGARTHA
 La table appuie ici.	Il tavolo preme qui.
-Le bouton « PARKING »	Il pulsante «PARCHEGGIO»
+Le bouton PARKING	Il pulsante PARCHEGGIO
 Le Trou du Pôle	Il Buco del Polo
 Un trou rond dans la banquise, un panneau de l'office du tourisme. Une corde, un seul piquet.	Un buco rotondo nella banchisa, un cartello dell'ufficio turistico. Una corda, un solo picchetto.
 Désignez qui tient la corde. S'il tient, chacun reçoit une relique. S'il lâche (exprès s'il est possédé, ou par malchance), les autres perdent 10 PV.	Designate chi tiene la corda. Se tiene, ognuno riceve una reliquia. Se molla (apposta se è posseduto, o per sfortuna), gli altri perdono 10 PV.
@@ -1112,10 +1112,11 @@ S'il tient, chacun reçoit une relique. S'il lâche, les autres perdent 10 PV.	S
 Il tient bon. Au fond, un coffre et une brochure.	Tiene duro. In fondo, un forziere e un opuscolo.
 Lâcher	Mollare
 Les autres tombent.	Gli altri cadono.
-La corde file. Le fond est moins creux qu'annoncé : chacun perd 10 PV.	La corda scappa. Il fondo è meno profondo del previsto: ognuno perde 10 PV.
+La corde file. Le fond est moins creux qu'annoncé : les autres perdent 10 PV.	La corda scappa. Il fondo è meno profondo del previsto: gli altri perdono 10 PV.
 L'Île Privée	L'Isola Privata
 Une île, trop de caméras, un carnet de noms noircis. Une enveloppe chacun : « Pour votre discrétion. »	Un'isola, troppe telecamere, un taccuino di nomi anneriti. Una busta a testa: «Per la vostra discrezione.»
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et la Dîme monte de 1.	In segreto. Se nessuno prende la busta, ognuno riceve una pista vera e migliora una carta. Se la prende uno solo, resta la carta. Altrimenti è tutto perso, e la Decima sale di 1.
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et la Dîme monte de 1.	In segreto. Una sola busta presa: ognuno migliora comunque una carta. Da due in su, nessuno riceve nulla, e la Decima sale di 1.
+Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte.	Se nessuno prende una busta, ognuno riceve una pista vera e migliora una carta.
 Publier le carnet	Pubblicare il taccuino
 Prendre l'enveloppe	Prendere la busta
 Tu gagnes 30 pièces. Chaque enveloppe prise baisse le gain de la table.	Ottieni 30 monete. Ogni busta presa abbassa il guadagno del tavolo.
@@ -1182,7 +1183,7 @@ Tu retires deux cartes de base.	Togli due carte base.
 Mettre des lunettes noires	Mettersi gli occhiali neri
 Le Chantier des Pyramides	Il Cantiere delle Piramidi
 Une pyramide presque finie, des grues en soucoupe. « Il manque la pointe. Trois volontaires ? »	Una piramide quasi finita, gru a forma di disco volante. «Manca la punta. Tre volontari?»
-En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	In segreto. Se ci sono 3 portatori (2 se siete in tre), ognuno riceve un souvenir da boss, portatore o no. Altrimenti, nessuno ha niente. Si saprà quanti, mai chi.
+En secret. S'il y a {0} porteurs, chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	In segreto. Se ci sono {0} portatori, ognuno riceve un souvenir da boss, portatore o no. Altrimenti, nessuno ha niente. Si saprà quanti, mai chi.
 La pointe est posée. Le contremaître vous paie en souvenirs.	La punta è posata. Il capocantiere vi paga in souvenir.
 Ça s'écroule	Crolla tutto
 La pointe roule jusqu'en bas. « On la finira dans quatre mille ans. »	La punta rotola fino in fondo. «La finiremo tra quattromila anni.»
@@ -1254,6 +1255,8 @@ Le guichet a transmis. Si c'était le possédé, sa bourse perd 1 Dîme ; si c'�
 C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	Hanno denunciato te: la tua borsa perde 1 Decima.
 Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	Hanno denunciato un innocente: la tua borsa guadagna 1 Decima.
 Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.	Nessuno è stato denunciato due volte. Non succede nulla, lo sportello chiude.
+Personne n'a été dénoncé deux fois.	Nessuno è stato denunciato due volte.
+Il ne se passe rien, le guichet ferme.	Non succede nulla, lo sportello chiude.
 Personne ne manque. Derrière vous, la porte n'est plus là.	Non manca nessuno. Dietro di voi, la porta non c'è più.
 Il remonte sans une égratignure. Le Trou ne mord jamais ce qui lui appartient… ou il n'avait pas faim.	Risale senza un graffio. Il Buco non morde mai ciò che gli appartiene… oppure non aveva fame.
 le bout de sa queue	la punta della coda
@@ -1268,12 +1271,19 @@ sa jambe gauche	la gamba sinistra
 sa jambe droite	la gamba destra
 {0} enveloppes sont restées dans les poches.	{0} buste sono rimaste nelle tasche.
 Dénonciations reçues : {0}.	Denunce ricevute: {0}.
+Dénonciations reçues	Denunce ricevute
 {0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{1} denunce contro {0}: una Maledizione (Stigma) entra nel suo mazzo.
+{0} a été dénoncé {1} fois.	{1} denunce contro {0}.
 {0} C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	{0} Hanno denunciato te: la tua borsa perde 1 Decima.
 {0} Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	{0} Hanno denunciato un innocente: la tua borsa guadagna 1 Decima.
 Pains reçus : {0}.	Pani ricevuti: {0}.
+Pains reçus	Pani ricevuti
 {0} a mordu dans un pain empoisonné : {1} PV de moins. Quelqu'un le lui a tendu en souriant.	{0} ha morso un pane avvelenato: {1} PV in meno. Qualcuno gliel'ha porto sorridendo.
+{0} a mordu dans un pain empoisonné : {1} PV de moins.	{0} ha morso un pane avvelenato: {1} PV in meno.
+Quelqu'un le lui a tendu en souriant.	Qualcuno gliel'ha porto sorridendo.
 Tous les pains étaient bons : chacun regagne {0} PV par pain reçu.	Tutti i pani erano buoni: ognuno recupera {0} PV per pane ricevuto.
+Tous les pains étaient bons.	Tutti i pani erano buoni.
+Chacun regagne {0} PV par pain reçu.	Ognuno recupera {0} PV per pane ricevuto.
 {0} (louche)	{0} (losco)
 {0} et {1}	{0} e {1}
 « {0} » : {1} se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne gagne de PV.	«{0}»: {1} si ritrovano. Le bottiglie d'acqua di mandorle sono lì, stappate, vuote. Nessuno ottiene PV.
@@ -1406,9 +1416,13 @@ Fiole inutilisable.	Fiala inutilizzabile.
 Cartes améliorées	Carte migliorate
 Après le combat	Dopo il combattimento
 Voici ce que tu as amélioré. Les autres ne le voient pas.	Ecco cosa hai migliorato. Gli altri non lo vedono.
+Voici ce que tu as retiré et amélioré. Les autres ne le voient pas.	Ecco cosa hai tolto e migliorato. Gli altri non lo vedono.
+Voici ce que tu as retiré. Les autres ne le voient pas.	Ecco cosa hai tolto. Gli altri non lo vedono.
 À force de servir, ces cartes se sont améliorées toutes seules.	A forza di servire, queste carte sono migliorate da sole.
 Voici ce que chacun a amélioré pendant la nuit.	Ecco cosa ognuno ha migliorato durante la notte.
 Voici les cartes améliorées.	Ecco le carte migliorate.
+Voici les cartes retirées et améliorées.	Ecco le carte tolte e migliorate.
+Voici les cartes retirées.	Ecco le carte tolte.
 Le jeu de {0} ne change pas.	Il mazzo di {0} non cambia.
 {0} laisse une carte de départ dans la nuée : {1}.	{0} lascia una carta iniziale nella nuvola: {1}.
 {0} améliore une carte : {1}.	{0} migliora una carta: {1}.
@@ -2623,7 +2637,7 @@ Quelqu'un a grimacé.	Qualcuno ha fatto una smorfia.
 Sourire	Sorridere
 Si tout le monde sourit, chacun améliore deux cartes et gagne 10 PV.	Se tutti sorridono, ognuno migliora due carte e ottiene 10 PV.
 Grimacer	Fare una smorfia
-Tu reprends ta mise et gagnes 30 pièces. Chaque grimace gâche la photo de tous.	Riprendi la tua puntata e ottieni 30 monete. Ogni smorfia rovina la foto di tutti.
+Tu gagnes 30 pièces. Chaque grimace gâche la photo de tous.	Ottieni 30 monete. Ogni smorfia rovina la foto di tutti.
 Chacun améliore deux cartes et gagne 10 PV.	Ognuno migliora due carte e ottiene 10 PV.
 La photo est réussie. Sur la bande, on compte un visage de trop.	La foto è riuscita. Sulla striscia si conta un volto di troppo.
 Une grimace	Una smorfia
@@ -2648,7 +2662,7 @@ Dans le noir, la phalène se pose sur tout le monde : chacun perd 6 PV.	Al buio,
 La lanterne s'éteint. Des ailes, partout.	La lanterna si spegne. Ali, dappertutto.
 Le Cercle dans les Blés	Il Cerchio nel Grano
 Un cercle parfait, tracé dans le blé cette nuit. Au centre, des places à vos tailles.	Un cerchio perfetto, tracciato nel grano stanotte. Al centro, posti della vostra misura.
-Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins 3 au centre (2 à trois joueurs), chacun reçoit une relique.	Ognuno sceglie in segreto se entrare o no. Entrare costa 5 PV. Se siete almeno 3 al centro (2 in tre giocatori), ognuno riceve una reliquia.
+Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins {0} au centre, chacun reçoit une relique.	Ognuno sceglie in segreto se entrare o no. Entrare costa 5 PV. Se siete almeno {0} al centro, ognuno riceve una reliquia.
 {0} au centre, sur {1} qu'il fallait.	{0} al centro, su {1} che ne servivano.
 Entrer dans le cercle	Entrare nel cerchio
 Tu perds 5 PV. Si trois entrent, chacun reçoit une relique.	Perdi 5 PV. Se entrano in tre, ognuno riceve una reliquia.
@@ -3035,7 +3049,6 @@ abat le poing sur toute la table : {0}	abbatte il pugno su tutto il tavolo: {0}
 l'Index pique {0} : {1}	l'Indice punge {0}: {1}
 
 # ArcanaVote.cs
-Égalité. La Balance penche du côté du possédé.	Parità. La Bilancia pende dalla parte del posseduto.
 Égalité. Le sort décide.	Parità. Decide la sorte.
 Vote à patte levée : joueur {0} choisit {1}.	Voto a zampa alzata: il giocatore {0} sceglie {1}.
 Décompte : {0}. Choix retenu : {1}.	Spoglio: {0}. Scelta approvata: {1}.
@@ -3092,6 +3105,7 @@ Bagage {0} carte {1}	Bagaglio {0} carta {1}
 # CombatScreen.Changes.cs
 Son jeu ne change pas.	Il suo mazzo non cambia.
 Laissée dans la nuée.	Lasciata nella nuvola.
+Retirée.	Tolta.
 Une carte morte.	Una carta morta.
 Nouvelle carte.	Nuova carta.
 Améliorée.	Migliorata.
@@ -5138,11 +5152,11 @@ Ce n'est qu'un vote. Vous en raterez d'autres.	È solo un voto. Ne sbaglierete a
 Je peux voter à votre place. Non. Je ne peux pas. J'aurais mieux voté, c'est tout.	Posso votare al posto vostro. No. Non posso. Avrei votato meglio, tutto qui.
 Le temps passe. Celui qui hésite a l'air coupable. Celui qui n'hésite pas aussi. Bon courage.	Il tempo passa. Chi esita sembra colpevole. Chi non esita pure. In bocca al lupo.
 Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	Due contro due. Un tavolo spaccato in due. Qui è quasi una tradizione.
-Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.	Parità. Deciderà la sorte. Decide meglio di voi. Lei non ha opinioni.
+Égalité. Il va falloir trancher. J'aime bien ce mot.	Parità. Bisognerà darci un taglio. Mi piace questa parola.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Due a favore, due contro. E in uno dei due campi, qualcuno sorride. Non dico quale. Io non so sorridere.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	Non siete d'accordo su niente. È la prima cosa che fate insieme.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Metà e metà. Avevate una possibilità su due di intendervi, e l'avete presa al contrario.
-Égalité parfaite. On tire au sort. Comme pour le reste.	Parità perfetta. Si tira a sorte. Come per il resto.
+Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	Parità perfetta. Avete torto in tanti quanti avete ragione.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	Non siete d'accordo. Prendo nota. Prendo sempre nota. Sarà un bel fascicolo per il tribunale.
 Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.	Pareri diversi. Da voi si chiama dibattito. Da noi si chiama indizio.
 Le vote est passé. Pas à l'unanimité. Quelqu'un, ici, voulait autre chose. Il s'en souviendra. Vous aussi, j'espère.	Il voto è passato. Non all'unanimità. Qualcuno, qui, voleva altro. Se ne ricorderà. Anche voi, spero.
@@ -5549,7 +5563,7 @@ Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ON
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	Puoi rivelarti, una sola volta: due clic sul pulsante rosso. Combatti il tavolo da solo. Vinci, e vinci tutto.
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	Per 1 Decima, trucca una Briscola in segreto: chi la giocherà farà male a tutto il tavolo. Una volta per Consiglio.
 Si la table te désigne, gâche la récompense pour 1 Dîme : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	Se il tavolo ti designa, rovina la ricompensa per 1 Decima: il tuo pulsante scuro, prima della fine del voto. Non ogni volta.
-Si la table te désigne, gâche la récompense : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	Se il tavolo ti designa, rovina la ricompensa: il tuo pulsante scuro, prima della fine del voto. Non ogni volta.
+Le bouton sombre, en bas, n'est que pour toi : un sale coup. Clique-le avant la fin du vote. Pas à chaque fois.	Il pulsante scuro in basso è solo per te: un brutto tiro. Cliccalo prima della fine del voto. Non ogni volta.
 Toi seul vois toute la carte, Porte comprise. Ne le dis jamais.	Solo tu vedi tutta la mappa, Porta compresa. Non dirlo mai.
 On élit un Chef : lui seul verra autour et lira la boule. Clique quelqu'un que tu crois honnête.	Si elegge un Capo: solo lui vedrà intorno e leggerà la sfera. Clicca qualcuno che credi onesto.
 Te voilà Chef. Clique la boule : elle dit à combien de pas est la Porte. Puis annonce un chiffre. Le vrai, de préférence.	Eccoti Capo. Clicca la sfera: dice a quanti passi è la Porta. Poi annuncia una cifra. Quella vera, di preferenza.
@@ -7689,7 +7703,7 @@ Toi seul le vois.	Solo tu lo vedi.
 {0} pains	{0} pani
 Efface toutes les Marques des anges.	Cancella tutti i Marchi degli angeli.
 Si je retrouve quelqu'un, j'ai tout bu avant	Se ritrovo qualcuno, prima avrò bevuto tutto
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	In segreto. Se nessuno prende una busta, ognuno riceve una pista vera e migliora una carta. Se uno solo la prende, si tiene la carta. Altrimenti, tutto è perso, e un occhio di Melchisedec si riapre.
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et un œil de Melchisedec se rouvre.	In segreto. Una sola busta presa: ognuno migliora comunque una carta. Da due in su, nessuno riceve nulla, e un occhio di Melchisedec si riapre.
 au est	a est
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0} soffia una bolla di {1} su {2}: scoppierà all'inizio del suo prossimo turno.
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisedec retrouve un œil.	Il posseduto è liberato e gli altri ricevono una reliquia. Un innocente riceve l'Obbrobrio, e Melchisedec ritrova un occhio.
@@ -7779,6 +7793,7 @@ Ce que le possédé peut encore faire	Cosa può ancora fare il posseduto
 Sabotages	Sabotaggi
 cire rouge : pour toute la partie  ·  violette : à chaque étage	cera rossa: per tutta la partita  ·  viola: a ogni piano
 À patte levée. En cas d'égalité, le sort décide.	A zampa alzata. In caso di parità, decide la sorte.
+À patte levée. À égalité, le Chef tranche.	A zampa alzata. In caso di parità, decide il Capo.
 VA AVEC	VA CON
 VA AVEC TON DECK	VA CON IL TUO MAZZO
 Bêta 16 · 27 décembre	Beta 16 · 27 dicembre

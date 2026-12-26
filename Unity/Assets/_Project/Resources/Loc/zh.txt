@@ -1054,14 +1054,14 @@ Un siège vide : demi-tour à mi-chemin. Chacun améliore quand même une carte.
 Le ferry reste à quai	渡轮没有离岸
 Le ferry reste à quai. « Vous voyez bien. » La passerelle cède : chacun perd 4 PV.	渡轮没有离岸。“看吧。”舷梯塌了：每人失去4点生命。
 Le Bug de l'An 2000	千年虫
-Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un homme en treillis attend.	堆满罐头的地堡。米色电脑显示1999/12/31 23:59。一个穿迷彩服的人在等。
+Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un treillis vide attend.	堆满罐头的地堡。米色电脑显示1999/12/31 23:59。一套空空的迷彩服在等。
 Vote secret. Le possédé peut glisser un bulletin de plus : il compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	秘密投票。附身者可多塞一张票：算作“等午夜敲响”，且所有人失去6点生命。
 Laisser sonner minuit	等午夜敲响
 Chacun choisit un souvenir d'élite et perd 4 PV.	每人选择一件精英纪念品并失去4点生命。
-Minuit. Un fusible saute. Déçu, l'homme vous laisse ses belles conserves.	午夜。保险丝跳了。那人很失望，把上好的罐头留给了你们。
+Minuit. Un fusible saute. Déçu, le treillis vous laisse ses belles conserves.	午夜。保险丝跳了。迷彩服很失望，把上好的罐头留给了你们。
 Débrancher	拔插头
 Chacun gagne 25 pièces.	每人获得25枚金币。
-Écran noir. L'homme vous rachète la prise, très cher, au cas où.	屏幕黑了。那人花大价钱买回插头，以防万一。
+Écran noir. Le treillis vous rachète la prise, très cher, au cas où.	屏幕黑了。迷彩服花大价钱买回插头，以防万一。
 Avancer l'horloge	把时钟拨快
 Ton vote compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	你的票算作“等午夜敲响”，且所有人失去6点生命。
 L'écran affiche 1900. Les conserves ont pris un siècle d'un coup.	屏幕显示1900年。罐头一下子老了一个世纪。
@@ -1079,7 +1079,7 @@ Par la droite	往右绕
 S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.	若获胜，这一边的每位猎人获得8点生命和20枚金币。
 Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.	达乌兽自己投降了。它带了花草茶，还把袋子买了回去。
 La Pilule	药丸
-Un monsieur à lunettes noires ouvre les deux mains : « Rien de tout ceci n'est réel. Sauf la facture. »	一位戴墨镜的先生摊开双手：“这一切都不是真的。除了账单。”
+Des lunettes noires sans visage, deux mains ouvertes : « Rien de tout ceci n'est réel. Sauf la facture. »	一副没有面孔的墨镜，两只摊开的手：“这一切都不是真的。除了账单。”
 La pilule rouge	红色药丸
 Tu vois le code : la vraie distance de la Porte, pour toi seul. Mais tu perds 5 PV.	你看见了代码：门的真实距离，只有你知道。但你失去5点生命。
 La pilule bleue	蓝色药丸
@@ -1098,9 +1098,9 @@ Agartha	阿加尔塔
 Le Roi d'Agartha vous reçoit en peignoir, des cartes à la main.	阿加尔塔之王穿着浴袍接见你们，手里拿着牌。
 Parking	停车场
 Un parking, niveau −1. Dans le noir, chacun perd 6 PV contre un pilier.	地下停车场，−1层。黑暗中，每人撞上柱子，失去6点生命。
-Le bouton « AGARTHA »	“阿加尔塔”按钮
+Le bouton AGARTHA	阿加尔塔按钮
 La table appuie ici.	全桌按这里。
-Le bouton « PARKING »	“停车场”按钮
+Le bouton PARKING	停车场按钮
 Le Trou du Pôle	极地之洞
 Un trou rond dans la banquise, un panneau de l'office du tourisme. Une corde, un seul piquet.	浮冰上一个圆洞，旁边是旅游局的牌子。一根绳子，只有一根桩。
 Désignez qui tient la corde. S'il tient, chacun reçoit une relique. S'il lâche (exprès s'il est possédé, ou par malchance), les autres perdent 10 PV.	选出拉绳的人。拉得住，每人获得一件遗物。若松手（附身者可故意，或纯属倒霉），其他人失去10点生命。
@@ -1109,10 +1109,11 @@ S'il tient, chacun reçoit une relique. S'il lâche, les autres perdent 10 PV.	�
 Il tient bon. Au fond, un coffre et une brochure.	他拉住了。洞底有一只宝箱和一本小册子。
 Lâcher	松手
 Les autres tombent.	其他人掉下去。
-La corde file. Le fond est moins creux qu'annoncé : chacun perd 10 PV.	绳子滑走了。洞没有宣传的那么深：每人失去10点生命。
+La corde file. Le fond est moins creux qu'annoncé : les autres perdent 10 PV.	绳子滑走了。洞没有宣传的那么深：其他人失去10点生命。
 L'Île Privée	私人岛屿
 Une île, trop de caméras, un carnet de noms noircis. Une enveloppe chacun : « Pour votre discrétion. »	一座岛，摄像头太多，一本名字被涂黑的册子。每人一个信封：“感谢您的谨慎。”
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et la Dîme monte de 1.	秘密进行。若无人拿信封，每人获得一条真线索并升级一张牌。若只有一人拿，仍可升级一张牌。否则全部落空，什一税上升1。
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et la Dîme monte de 1.	秘密进行。只有一人拿信封：每人仍可升级一张牌。两人以上：谁都一无所获，什一税上升1。
+Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte.	若无人拿信封，每人得到一条真线索并升级一张牌。
 Publier le carnet	公开册子
 Prendre l'enveloppe	拿走信封
 Tu gagnes 30 pièces. Chaque enveloppe prise baisse le gain de la table.	你获得30枚金币。每拿走一个信封，全桌的收益就降低。
@@ -1179,7 +1180,7 @@ Tu retires deux cartes de base.	你移除两张基础牌。
 Mettre des lunettes noires	戴上墨镜
 Le Chantier des Pyramides	金字塔工地
 Une pyramide presque finie, des grues en soucoupe. « Il manque la pointe. Trois volontaires ? »	一座快完工的金字塔，飞碟形的吊车。“还差塔尖。三位志愿者？”
-En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	秘密进行。若有3名搬运者（三人局为2名），每人获得一件头目纪念品，不论是否搬运。否则谁也没有。只公布人数，不公布是谁。
+En secret. S'il y a {0} porteurs, chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	秘密进行。若有{0}名搬运者，每人获得一件头目纪念品，不论是否搬运。否则谁也没有。只公布人数，不公布是谁。
 La pointe est posée. Le contremaître vous paie en souvenirs.	塔尖装上了。工头用纪念品付工钱。
 Ça s'écroule	塌了
 La pointe roule jusqu'en bas. « On la finira dans quatre mille ans. »	塔尖一路滚到底。“四千年后再完工吧。”
@@ -1251,6 +1252,8 @@ Le guichet a transmis. Si c'était le possédé, sa bourse perd 1 Dîme ; si c'�
 C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	他们举报的正是你：你的钱袋失去1点什一税。
 Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	他们举报了无辜者：你的钱袋获得1点什一税。
 Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.	没有人被举报两次。无事发生，窗口关闭。
+Personne n'a été dénoncé deux fois.	没有人被举报两次。
+Il ne se passe rien, le guichet ferme.	无事发生，窗口关闭。
 Personne ne manque. Derrière vous, la porte n'est plus là.	一个都没少。你们身后，那扇门已经不在了。
 Il remonte sans une égratignure. Le Trou ne mord jamais ce qui lui appartient… ou il n'avait pas faim.	他毫发无伤地爬了上来。洞从不咬属于自己的东西……或者它只是不饿。
 le bout de sa queue	尾巴尖
@@ -1265,12 +1268,19 @@ sa jambe gauche	左腿
 sa jambe droite	右腿
 {0} enveloppes sont restées dans les poches.	{0}个信封留在了口袋里。
 Dénonciations reçues : {0}.	收到的举报：{0}。
+Dénonciations reçues	收到的举报
 {0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{0}被举报{1}次：一张诅咒（圣痕）进入其牌组。
+{0} a été dénoncé {1} fois.	{0}被举报{1}次。
 {0} C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	{0}他们举报的正是你：你的钱袋失去1点什一税。
 {0} Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	{0}他们举报了无辜者：你的钱袋获得1点什一税。
 Pains reçus : {0}.	收到的面包：{0}。
+Pains reçus	收到的面包
 {0} a mordu dans un pain empoisonné : {1} PV de moins. Quelqu'un le lui a tendu en souriant.	{0}咬了一口毒面包：失去{1}点生命。有人微笑着递给了他。
+{0} a mordu dans un pain empoisonné : {1} PV de moins.	{0}咬了一口毒面包：失去{1}点生命。
+Quelqu'un le lui a tendu en souriant.	有人微笑着递给了他。
 Tous les pains étaient bons : chacun regagne {0} PV par pain reçu.	所有面包都没问题：每收到一块面包，恢复{0}点生命。
+Tous les pains étaient bons.	所有面包都没问题。
+Chacun regagne {0} PV par pain reçu.	每收到一块面包，恢复{0}点生命。
 {0} (louche)	{0}（可疑）
 {0} et {1}	{0}和{1}
 « {0} » : {1} se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne gagne de PV.	“{0}”：{1}相遇了。杏仁水的瓶子就在那里，开着，空的。没有人获得生命。
@@ -1403,9 +1413,13 @@ Fiole inutilisable.	药瓶无法使用。
 Cartes améliorées	已升级的牌
 Après le combat	战斗之后
 Voici ce que tu as amélioré. Les autres ne le voient pas.	这是你升级的牌。其他人看不到。
+Voici ce que tu as retiré et amélioré. Les autres ne le voient pas.	这是你移除和升级的牌。其他人看不到。
+Voici ce que tu as retiré. Les autres ne le voient pas.	这是你移除的牌。其他人看不到。
 À force de servir, ces cartes se sont améliorées toutes seules.	这些牌用得多了，自己升级了。
 Voici ce que chacun a amélioré pendant la nuit.	这是每人在夜里升级的牌。
 Voici les cartes améliorées.	这些是升级后的牌。
+Voici les cartes retirées et améliorées.	这些是移除和升级的牌。
+Voici les cartes retirées.	这些是移除的牌。
 Le jeu de {0} ne change pas.	{0}的牌组没有变化。
 {0} laisse une carte de départ dans la nuée : {1}.	{0}把一张初始牌留在云里：{1}。
 {0} améliore une carte : {1}.	{0}升级了一张牌：{1}。
@@ -2616,7 +2630,7 @@ Quelqu'un a grimacé.	有人做了鬼脸。
 Sourire	微笑
 Si tout le monde sourit, chacun améliore deux cartes et gagne 10 PV.	若所有人都微笑，每人升级两张牌并获得10点生命。
 Grimacer	做鬼脸
-Tu reprends ta mise et gagnes 30 pièces. Chaque grimace gâche la photo de tous.	你收回赌注并获得30枚金币。每个鬼脸都会毁掉大家的照片。
+Tu gagnes 30 pièces. Chaque grimace gâche la photo de tous.	你获得30枚金币。每个鬼脸都会毁掉大家的照片。
 Chacun améliore deux cartes et gagne 10 PV.	每人升级两张牌并获得10点生命。
 La photo est réussie. Sur la bande, on compte un visage de trop.	照片拍得很好。相片上多出了一张脸。
 Une grimace	一个鬼脸
@@ -2641,7 +2655,7 @@ Dans le noir, la phalène se pose sur tout le monde : chacun perd 6 PV.	黑暗�
 La lanterne s'éteint. Des ailes, partout.	灯灭了。到处都是翅膀。
 Le Cercle dans les Blés	麦田圈
 Un cercle parfait, tracé dans le blé cette nuit. Au centre, des places à vos tailles.	昨夜麦田里画出的一个完美圆圈。中央留着合你们身材的位置。
-Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins 3 au centre (2 à trois joueurs), chacun reçoit une relique.	每人秘密决定是否进入。进入需失去5点生命。若中央至少有3人（三人局为2人），每人获得一件遗物。
+Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins {0} au centre, chacun reçoit une relique.	每人秘密决定是否进入。进入需失去5点生命。若中央至少有{0}人，每人获得一件遗物。
 {0} au centre, sur {1} qu'il fallait.	中央有{0}人，需要{1}人。
 Entrer dans le cercle	走进圆圈
 Tu perds 5 PV. Si trois entrent, chacun reçoit une relique.	你失去5点生命。若有三人进入，每人获得一件遗物。
@@ -3028,7 +3042,6 @@ abat le poing sur toute la table : {0}	一拳砸向全桌：{0}
 l'Index pique {0} : {1}	食指戳{0}：{1}
 
 # ArcanaVote.cs
-Égalité. La Balance penche du côté du possédé.	平局。天平倒向附身者一边。
 Égalité. Le sort décide.	平局。由命运决定。
 Vote à patte levée : joueur {0} choisit {1}.	举爪表决：玩家{0}选择{1}。
 Décompte : {0}. Choix retenu : {1}.	计票：{0}。结果：{1}。
@@ -3085,6 +3098,7 @@ Bagage {0} carte {1}	行李{0} 卡牌{1}
 # CombatScreen.Changes.cs
 Son jeu ne change pas.	牌组没有变化。
 Laissée dans la nuée.	留在云里了。
+Retirée.	已移除。
 Une carte morte.	一张死牌。
 Nouvelle carte.	新卡牌。
 Améliorée.	已升级。
@@ -5130,11 +5144,11 @@ Ce n'est qu'un vote. Vous en raterez d'autres.	不过是一次投票。以后还
 Je peux voter à votre place. Non. Je ne peux pas. J'aurais mieux voté, c'est tout.	我可以替你们投。不。我不能。只是我会投得更好，仅此而已。
 Le temps passe. Celui qui hésite a l'air coupable. Celui qui n'hésite pas aussi. Bon courage.	时间在流逝。犹豫的人看起来有罪。不犹豫的人也一样。加油吧。
 Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	二对二。一张劈成两半的桌子。在这里，几乎是传统了。
-Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.	平票。由命运决定。它决定得比你们好。它没有意见。
+Égalité. Il va falloir trancher. J'aime bien ce mot.	平票。得做个了断。我很喜欢这个词。
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	两票赞成，两票反对。其中一边，有人在微笑。我不说是哪边。我不会微笑。
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	你们在任何事上都意见不合。这是你们一起做的第一件事。
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	一半对一半。你们有二分之一的机会达成一致，结果拿反了。
-Égalité parfaite. On tire au sort. Comme pour le reste.	完美平票。抽签决定。跟别的事一样。
+Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	完美平票。错的和对的一样多。
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	你们意见不一。我记下了。我总是记下的。审判时会有一份漂亮的卷宗。
 Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.	意见不同。在你们那儿，这叫辩论。在我们这儿，这叫线索。
 Le vote est passé. Pas à l'unanimité. Quelqu'un, ici, voulait autre chose. Il s'en souviendra. Vous aussi, j'espère.	投票通过了。不是全票。这里有人想要别的结果。他会记得的。希望你们也是。
@@ -5541,7 +5555,7 @@ Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ON
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	你可以现身，仅此一次：点击红色按钮两下。你独自对抗全桌。赢了，就赢得一切。
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	花1点什一税，秘密地给一张王牌设陷阱：打出它的人会伤害全桌。每次议会一次。
 Si la table te désigne, gâche la récompense pour 1 Dîme : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	如果全桌指定你，花1点什一税毁掉奖励：在投票结束前点你的暗色按钮。别每次都这么做。
-Si la table te désigne, gâche la récompense : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	如果全桌指定你，就毁掉奖励：在投票结束前点你的暗色按钮。别每次都这么做。
+Le bouton sombre, en bas, n'est que pour toi : un sale coup. Clique-le avant la fin du vote. Pas à chaque fois.	下面的暗色按钮只属于你：一个阴招。在投票结束前点它。别每次都这么做。
 Toi seul vois toute la carte, Porte comprise. Ne le dis jamais.	只有你看得见整张地图，包括门。千万别说出来。
 On élit un Chef : lui seul verra autour et lira la boule. Clique quelqu'un que tu crois honnête.	现在选首领：只有他看得见周围，并能看水晶球。点击一个你认为诚实的人。
 Te voilà Chef. Clique la boule : elle dit à combien de pas est la Porte. Puis annonce un chiffre. Le vrai, de préférence.	你成了首领。点击水晶球：它会告诉你离门还有多少步。然后报一个数。最好是真的。
@@ -7683,7 +7697,7 @@ Toi seul le vois.	只有你看得见。
 {0} pains	{0}个面包
 Efface toutes les Marques des anges.	清除天使身上的所有印记。
 Si je retrouve quelqu'un, j'ai tout bu avant	如果我找到谁，我会先把它全喝光
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	秘密进行。若无人拿信封，每人得到一条真线索并升级一张牌。若只有一人拿，则保留那张牌。否则全部作废，Melchisedec的一只眼睛重新睁开。
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et un œil de Melchisedec se rouvre.	秘密进行。只有一人拿信封：每人仍可升级一张牌。两人以上：谁都一无所获，Melchisedec的一只眼睛重新睁开。
 au est	在东方
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0}向{2}吹出一个{1}点的泡泡：它会在其下回合开始时爆裂。
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisedec retrouve un œil.	附身者获得解脱，其他人各得一件遗物。若是无辜者，则得到耻辱，Melchisedec找回一只眼睛。
@@ -7774,6 +7788,7 @@ Ce que le possédé peut encore faire	附身者还能做什么
 Sabotages	破坏行动
 cire rouge : pour toute la partie  ·  violette : à chaque étage	红蜡：整局有效  ·  紫蜡：每层一次
 À patte levée. En cas d'égalité, le sort décide.	举爪表决。平局由命运决定。
+À patte levée. À égalité, le Chef tranche.	举爪表决。平票时由首领决定。
 VA AVEC	搭配
 VA AVEC TON DECK	与你的牌组搭配
 Bêta 16 · 27 décembre	测试版16 · 12月27日

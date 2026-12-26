@@ -526,11 +526,11 @@ Chaque déclencheur est une clé du jeu ; chaque réplique a son fichier `<clé>
 *Résultat d'un vote : égalité, deux contre deux.*
 
 - `vote_egalite_1` ④ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.
-- `vote_egalite_2` Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.
+- `vote_egalite_2` Égalité. Il va falloir trancher. J'aime bien ce mot.
 - `vote_egalite_3` ④ Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.
 - `vote_egalite_4` Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.
 - `vote_egalite_5` Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.
-- `vote_egalite_6` Égalité parfaite. On tire au sort. Comme pour le reste.
+- `vote_egalite_6` Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.
 
 **`vote_desaccord`** · priorité 2 · chance 100 %  
 *Résultat d'un vote : les joueurs n'ont pas tous voté pareil (hors égalité). Répliques valables quel que soit le décompte.*

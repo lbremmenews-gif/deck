@@ -65,11 +65,19 @@ namespace Deck.Rules.Flow
         /// Les cartes des jeux qui ne sont pas encore améliorées, telles qu'on les a vues au dernier passage.
         private readonly HashSet<CardInst> _plain = new HashSet<CardInst>();
         private readonly List<UpNotice> _upWaiting = new List<UpNotice>(), _upNotices = new List<UpNotice>();
+        /// Les cartes de base qu'un événement vient de retirer (La Laverie, Le Trou de Serrure, Les Agents en Noir) : elles se montrent avec les
+        /// améliorations (26 décembre : la carte partait sans que personne sache laquelle).
+        private readonly List<DeckChangeV> _gone = new List<DeckChangeV>();
         private int _upId;
 
         private void WatchDecks()
         {
             foreach (HeroLoadout l in Run.Party) foreach (CardInst c in l.Deck) if (!c.Up) _plain.Add(c);
+        }
+
+        private void NoteGone(EventOutcome o)
+        {
+            foreach (KeyValuePair<int, CardInst> d in o.Dropped) _gone.Add(new DeckChangeV { player = d.Key, gone = true, card = CardOf(d.Value, 0) });
         }
 
         private UpSource UpgradeSource()
@@ -92,7 +100,7 @@ namespace Deck.Rules.Flow
         private void NoteUpgrades(UpSource from)
         {
             if (!Started) return;
-            if (Phase == FlowPhase.Over) { _upWaiting.Clear(); return; }
+            if (Phase == FlowPhase.Over) { _upWaiting.Clear(); _gone.Clear(); return; }
             // en combat, à l'hôtel et au bagage, tout se montre d'un coup à la sortie
             if (Phase == from.Phase && (Phase == FlowPhase.Combat || Phase == FlowPhase.Hotel || Phase == FlowPhase.Bag)) return;
             var found = new List<DeckChangeV>();
@@ -110,12 +118,17 @@ namespace Deck.Rules.Flow
                     found.Add(new DeckChangeV { player = i, card = before });
                 }
             }
+            bool up = found.Count > 0, cut = _gone.Count > 0;
+            found.InsertRange(0, _gone.OrderBy(d => d.player));
+            _gone.Clear();
             if (found.Count > 0)
             {
                 // un vote secret où tout le monde a gagné la même chose ne trahit personne ; sinon chacun ne voit que ses cartes
                 bool own = from.Hidden && (from.Personal || Enumerable.Range(0, N).Select(i => found.Count(c => c.player == i)).Distinct().Count() > 1);
                 bool worn = from.Phase == FlowPhase.Combat && found.All(c => c.card.breakIn > 0 && c.card.uses >= c.card.breakIn);
-                string sub = own ? "Voici ce que tu as amélioré. Les autres ne le voient pas."
+                string sub = cut && own ? up ? "Voici ce que tu as retiré et amélioré. Les autres ne le voient pas." : "Voici ce que tu as retiré. Les autres ne le voient pas."
+                    : cut ? up ? "Voici les cartes retirées et améliorées." : "Voici les cartes retirées."
+                    : own ? "Voici ce que tu as amélioré. Les autres ne le voient pas."
                     : worn ? "À force de servir, ces cartes se sont améliorées toutes seules."
                     : from.Phase == FlowPhase.Hotel ? "Voici ce que chacun a amélioré pendant la nuit."
                     : "Voici les cartes améliorées.";

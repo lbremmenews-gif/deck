@@ -184,7 +184,7 @@ namespace Deck.Rules.Arcana
             o.Counts = new[] { carry.Count, Party.Count - carry.Count };
             foreach (int i in carry) { o.Designated = i; foreach (EvFx fx in ev.Options[0].Effects) ApplyEvent(fx, o); }
             o.Designated = -1;
-            int need = Math.Min(Party.Count, Math.Max(1, ev.ThresholdNeed - (Party.Count < 4 ? 1 : 0)));
+            int need = ev.NeedOf(Party.Count);
             o.Lines.Add(ev.ThresholdLine != null ? string.Format(ev.ThresholdLine, carry.Count, need)
                 : carry.Count + (carry.Count > 1 ? " pierres portées" : " pierre portée") + " sur " + need + " qu'il fallait.");
             VoteOption res = carry.Count >= need ? ev.Success : ev.Failure;

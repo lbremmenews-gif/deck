@@ -33,7 +33,7 @@ namespace Deck.Rules.Arcana
         /// Le possédé glisse un bulletin de plus dans l'urne (votes secrets seulement). La table voit
         /// un bulletin de trop, sans savoir de qui.
         public bool ExtraBallot;
-        /// « La Balance » : en cas d'égalité, le côté du possédé l'emporte.
+        /// En cas d'égalité, le côté du possédé l'emporte, et la table lit « Le sort décide » : personne ne doit le savoir. Le Chef passe avant.
         public bool PossessedBreaksTies;
         /// Le Chef élu au Conseil (-1 : personne). À un vote à patte levée, en cas d'égalité, c'est son vote qui l'emporte.
         public int TieBreaker = -1;
@@ -88,13 +88,14 @@ namespace Deck.Rules.Arcana
                 List<int> best = Enumerable.Range(0, Options).Where(i => r.Tally[i] == max).ToList();
                 r.Tie = best.Count > 1;
                 if (!r.Tie) r.Winner = best[0];
-                else if (PossessedBreaksTies && _ballots.TryGetValue(Possessed, out int side) && best.Contains(side))
-                {
-                    r.Winner = side; r.BrokenByPossessed = true;
-                }
+                // le Chef d'abord : la règle est dite à toute la table, un vote à patte levée qui la contredit dénoncerait le possédé
                 else if (!IsSecret && TieBreaker >= 0 && _ballots.TryGetValue(TieBreaker, out int chief) && best.Contains(chief))
                 {
                     r.Winner = chief; r.BrokenByChief = true;
+                }
+                else if (PossessedBreaksTies && _ballots.TryGetValue(Possessed, out int side) && best.Contains(side))
+                {
+                    r.Winner = side; r.BrokenByPossessed = true;
                 }
                 else r.Winner = best[rng.Next(best.Count)];
             }
@@ -107,7 +108,7 @@ namespace Deck.Rules.Arcana
             if (IsSecret && r.BallotCount > Voters.Count)
                 r.Events.Add(new ArcanaEvent { Kind = AEvent.Voice, Text = "Il y a " + r.BallotCount + " bulletins pour " + Voters.Count + " votants." });
             if (r.Tie)
-                r.Events.Add(new ArcanaEvent { Kind = AEvent.Voice, Text = r.BrokenByPossessed ? "Égalité. La Balance penche du côté du possédé." : r.BrokenByChief ? "Égalité. Le Chef tranche." : "Égalité. Le sort décide." });
+                r.Events.Add(new ArcanaEvent { Kind = AEvent.Voice, Text = r.BrokenByChief ? "Égalité. Le Chef tranche." : "Égalité. Le sort décide." });   // jamais « du côté du possédé » : les votes sont publics, on lirait son camp
             return r;
         }
     }

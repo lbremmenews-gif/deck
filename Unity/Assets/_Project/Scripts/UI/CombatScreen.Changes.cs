@@ -30,6 +30,8 @@ namespace Deck.UI
         /// <summary>Tests : le titre du message « cartes améliorées » ouvert, vide sinon.</summary>
         public string DebugUpgradeTitle => _noticeShownId >= UpgradeIds ? _upgradeTitle : "";
         private string _upgradeTitle = "";
+        /// <summary>Sous une carte qui a quitté un jeu : où elle est restée.</summary>
+        private string _changeGone = "Retirée.";
         /// <summary>Tests : un avis ou un message est ouvert ; DebugReadNotice le lit, lui seul, comme un clic sur « suite ».</summary>
         public bool DebugNoticeOpen => _noticeShownId >= 0 && NoticeOpen;
         public void DebugReadNotice()
@@ -80,6 +82,7 @@ namespace Deck.UI
             bool two = cols.Any(c => c.Count > 1);
 
             string place = MapScenes.TryGetValue(n.title ?? "", out string id) ? id : n.place ?? "";
+            _changeGone = n.title == "La nuée" ? "Laissée dans la nuée." : "Retirée.";
             NoticeStage(n.title);
             DebugNoticeSceneId = place;
             NoticeRibbon(n.title, two ? 78f : 150f);
@@ -135,7 +138,7 @@ namespace Deck.UI
             {
                 RectTransform left = ChangeFace(c.card, false, cx, cy, cw);
                 left.gameObject.AddComponent<CanvasGroup>().alpha = 0.6f;
-                ChangeWord("Laissée dans la nuée.", cx, gy, gw, gainH, ink, UiKit.Ink);
+                ChangeWord(_changeGone, cx, gy, gw, gainH, ink, UiKit.Ink);
                 return;
             }
             if (c.gained)

@@ -1063,14 +1063,14 @@ Un siège vide : demi-tour à mi-chemin. Chacun améliore quand même une carte.
 Le ferry reste à quai	Паром остаётся у причала
 Le ferry reste à quai. « Vous voyez bien. » La passerelle cède : chacun perd 4 PV.	Паром остаётся у причала. «Вот видите.» Трап проваливается: каждый теряет 4 ОЗ.
 Le Bug de l'An 2000	Ошибка 2000 года
-Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un homme en treillis attend.	Бункер с консервами. Бежевый компьютер показывает 31.12.1999, 23:59. Ждёт человек в камуфляже.
+Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un treillis vide attend.	Бункер с консервами. Бежевый компьютер показывает 31.12.1999, 23:59. Ждёт пустой камуфляж.
 Vote secret. Le possédé peut glisser un bulletin de plus : il compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	Тайное голосование. Одержимый может подбросить лишний бюллетень: он считается как «Дождаться полуночи», и все теряют 6 ОЗ.
 Laisser sonner minuit	Дождаться полуночи
 Chacun choisit un souvenir d'élite et perd 4 PV.	Каждый выбирает элитный сувенир и теряет 4 ОЗ.
-Minuit. Un fusible saute. Déçu, l'homme vous laisse ses belles conserves.	Полночь. Вылетает предохранитель. Разочарованный человек отдаёт вам свои лучшие консервы.
+Minuit. Un fusible saute. Déçu, le treillis vous laisse ses belles conserves.	Полночь. Вылетает предохранитель. Разочарованный камуфляж отдаёт вам свои лучшие консервы.
 Débrancher	Выдернуть вилку
 Chacun gagne 25 pièces.	Каждый получает 25 монет.
-Écran noir. L'homme vous rachète la prise, très cher, au cas où.	Чёрный экран. Человек выкупает у вас вилку, очень дорого, на всякий случай.
+Écran noir. Le treillis vous rachète la prise, très cher, au cas où.	Чёрный экран. Камуфляж выкупает у вас вилку, очень дорого, на всякий случай.
 Avancer l'horloge	Перевести часы вперёд
 Ton vote compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	Твой голос считается как «Дождаться полуночи», и все теряют 6 ОЗ.
 L'écran affiche 1900. Les conserves ont pris un siècle d'un coup.	На экране 1900 год. Консервы разом постарели на век.
@@ -1088,7 +1088,7 @@ Par la droite	Вправо
 S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.	Если победит, каждый охотник этой стороны получает 8 ОЗ и 20 монет.
 Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.	Даху сдаётся сам. У него есть травяной чай, и он выкупает у вас мешок.
 La Pilule	Таблетка
-Un monsieur à lunettes noires ouvre les deux mains : « Rien de tout ceci n'est réel. Sauf la facture. »	Господин в тёмных очках раскрывает ладони: «Всё это нереально. Кроме счёта.»
+Des lunettes noires sans visage, deux mains ouvertes : « Rien de tout ceci n'est réel. Sauf la facture. »	Тёмные очки без лица, две раскрытые ладони: «Всё это нереально. Кроме счёта.»
 La pilule rouge	Красная таблетка
 Tu vois le code : la vraie distance de la Porte, pour toi seul. Mais tu perds 5 PV.	Ты видишь код: верное расстояние до Двери, только для тебя. Но теряешь 5 ОЗ.
 La pilule bleue	Синяя таблетка
@@ -1107,9 +1107,9 @@ Agartha	Агарта
 Le Roi d'Agartha vous reçoit en peignoir, des cartes à la main.	Король Агарты принимает вас в халате, с картами в руке.
 Parking	Парковка
 Un parking, niveau −1. Dans le noir, chacun perd 6 PV contre un pilier.	Парковка, уровень −1. В темноте каждый теряет 6 ОЗ о столб.
-Le bouton « AGARTHA »	Кнопка «АГАРТА»
+Le bouton AGARTHA	Кнопка АГАРТА
 La table appuie ici.	Стол жмёт сюда.
-Le bouton « PARKING »	Кнопка «ПАРКОВКА»
+Le bouton PARKING	Кнопка ПАРКОВКА
 Le Trou du Pôle	Дыра на полюсе
 Un trou rond dans la banquise, un panneau de l'office du tourisme. Une corde, un seul piquet.	Круглая дыра во льдах, табличка от туристического бюро. Верёвка и всего один колышек.
 Désignez qui tient la corde. S'il tient, chacun reçoit une relique. S'il lâche (exprès s'il est possédé, ou par malchance), les autres perdent 10 PV.	Выберите, кто держит верёвку. Удержит — каждый получит реликвию. Отпустит (нарочно, если одержим, или по невезению) — остальные потеряют 10 ОЗ.
@@ -1118,10 +1118,11 @@ S'il tient, chacun reçoit une relique. S'il lâche, les autres perdent 10 PV.	�
 Il tient bon. Au fond, un coffre et une brochure.	Он держит крепко. На дне сундук и брошюра.
 Lâcher	Отпустить
 Les autres tombent.	Остальные падают.
-La corde file. Le fond est moins creux qu'annoncé : chacun perd 10 PV.	Верёвка ускользает. Дно ближе, чем обещали: каждый теряет 10 ОЗ.
+La corde file. Le fond est moins creux qu'annoncé : les autres perdent 10 PV.	Верёвка ускользает. Дно ближе, чем обещали: остальные теряют 10 ОЗ.
 L'Île Privée	Частный остров
 Une île, trop de caméras, un carnet de noms noircis. Une enveloppe chacun : « Pour votre discrétion. »	Остров, слишком много камер, блокнот с вымаранными именами. Каждому конверт: «За ваше молчание.»
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et la Dîme monte de 1.	Тайно. Если никто не возьмёт конверт, каждый получает верную зацепку и улучшает карту. Если возьмёт один, остаётся улучшение карты. Иначе всё потеряно, и Десятина растёт на 1.
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et la Dîme monte de 1.	Тайно. Взят один конверт: каждый всё равно улучшит карту. Если два и больше, никто не получит ничего, и Десятина вырастет на 1.
+Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte.	Если никто не возьмёт конверт, каждый получит верную зацепку и улучшит карту.
 Publier le carnet	Опубликовать блокнот
 Prendre l'enveloppe	Взять конверт
 Tu gagnes 30 pièces. Chaque enveloppe prise baisse le gain de la table.	Ты получаешь 30 монет. Каждый взятый конверт снижает выигрыш стола.
@@ -1188,7 +1189,7 @@ Tu retires deux cartes de base.	Ты убираешь две базовые ка
 Mettre des lunettes noires	Надеть тёмные очки
 Le Chantier des Pyramides	Стройка пирамид
 Une pyramide presque finie, des grues en soucoupe. « Il manque la pointe. Trois volontaires ? »	Почти готовая пирамида, краны-тарелки. «Не хватает верхушки. Три добровольца?»
-En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	Тайно. Если носильщиков 3 (2, если вас трое), каждый получает сувенир босса, носил или нет. Иначе никто ничего. Узнают сколько, но не кто.
+En secret. S'il y a {0} porteurs, chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	Тайно. Если носильщиков {0}, каждый получает сувенир босса, носил или нет. Иначе никто ничего. Узнают сколько, но не кто.
 La pointe est posée. Le contremaître vous paie en souvenirs.	Верхушка на месте. Прораб платит вам сувенирами.
 Ça s'écroule	Всё рушится
 La pointe roule jusqu'en bas. « On la finira dans quatre mille ans. »	Верхушка катится до самого низа. «Доделаем через четыре тысячи лет.»
@@ -1260,6 +1261,8 @@ Le guichet a transmis. Si c'était le possédé, sa bourse perd 1 Dîme ; si c'�
 C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	Донесли на тебя: твой кошель теряет 1 Десятину.
 Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	Донесли на невиновного: твой кошель получает 1 Десятину.
 Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.	Ни на кого не донесли дважды. Ничего не происходит, окошко закрывается.
+Personne n'a été dénoncé deux fois.	Ни на кого не донесли дважды.
+Il ne se passe rien, le guichet ferme.	Ничего не происходит, окошко закрывается.
 Personne ne manque. Derrière vous, la porte n'est plus là.	Все на месте. Двери за вами больше нет.
 Il remonte sans une égratignure. Le Trou ne mord jamais ce qui lui appartient… ou il n'avait pas faim.	Он поднимается без единой царапины. Дыра никогда не кусает то, что ей принадлежит… или не была голодна.
 le bout de sa queue	кончик хвоста
@@ -1274,12 +1277,19 @@ sa jambe gauche	левая нога
 sa jambe droite	правая нога
 {0} enveloppes sont restées dans les poches.	Конвертов осталось в карманах: {0}.
 Dénonciations reçues : {0}.	Получено доносов: {0}.
+Dénonciations reçues	Получено доносов
 {0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{0}: доносов {1}. Проклятие (Стигмат) попадает в колоду.
+{0} a été dénoncé {1} fois.	{0}: доносов {1}.
 {0} C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	{0} Донесли на тебя: твой кошель теряет 1 Десятину.
 {0} Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	{0} Донесли на невиновного: твой кошель получает 1 Десятину.
 Pains reçus : {0}.	Получено хлеба: {0}.
+Pains reçus	Получено хлеба
 {0} a mordu dans un pain empoisonné : {1} PV de moins. Quelqu'un le lui a tendu en souriant.	{0} кусает отравленный хлеб: минус {1} ОЗ. Кто-то протянул его с улыбкой.
+{0} a mordu dans un pain empoisonné : {1} PV de moins.	{0} кусает отравленный хлеб: минус {1} ОЗ.
+Quelqu'un le lui a tendu en souriant.	Кто-то протянул его с улыбкой.
 Tous les pains étaient bons : chacun regagne {0} PV par pain reçu.	Весь хлеб был хорош: каждый восстанавливает {0} ОЗ за каждый полученный кусок.
+Tous les pains étaient bons.	Весь хлеб был хорош.
+Chacun regagne {0} PV par pain reçu.	Каждый восстанавливает {0} ОЗ за каждый полученный кусок.
 {0} (louche)	{0} (подозрительно)
 {0} et {1}	{0} и {1}
 « {0} » : {1} se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne gagne de PV.	«{0}»: {1} встречаются. Бутылки миндальной воды на месте, открытые, пустые. Никто не получает ОЗ.
@@ -1412,9 +1422,13 @@ Fiole inutilisable.	Флакон нельзя использовать.
 Cartes améliorées	Улучшенные карты
 Après le combat	После боя
 Voici ce que tu as amélioré. Les autres ne le voient pas.	Вот что ты улучшил. Остальные этого не видят.
+Voici ce que tu as retiré et amélioré. Les autres ne le voient pas.	Вот что ты убрал и улучшил. Остальные этого не видят.
+Voici ce que tu as retiré. Les autres ne le voient pas.	Вот что ты убрал. Остальные этого не видят.
 À force de servir, ces cartes se sont améliorées toutes seules.	От частой игры эти карты улучшились сами.
 Voici ce que chacun a amélioré pendant la nuit.	Вот что каждый улучшил за ночь.
 Voici les cartes améliorées.	Вот улучшенные карты.
+Voici les cartes retirées et améliorées.	Вот убранные и улучшенные карты.
+Voici les cartes retirées.	Вот убранные карты.
 Le jeu de {0} ne change pas.	{0}: колода не меняется.
 {0} laisse une carte de départ dans la nuée : {1}.	{0} оставляет в облаке начальную карту: {1}.
 {0} améliore une carte : {1}.	{0} улучшает карту: {1}.
@@ -2637,7 +2651,7 @@ Quelqu'un a grimacé.	Кто-то скорчил рожу.
 Sourire	Улыбнуться
 Si tout le monde sourit, chacun améliore deux cartes et gagne 10 PV.	Если все улыбнутся, каждый улучшает две карты и получает 10 ОЗ.
 Grimacer	Скорчить рожу
-Tu reprends ta mise et gagnes 30 pièces. Chaque grimace gâche la photo de tous.	Ты забираешь ставку и получаешь 30 монет. Каждая рожа портит снимок всем.
+Tu gagnes 30 pièces. Chaque grimace gâche la photo de tous.	Ты получаешь 30 монет. Каждая рожа портит снимок всем.
 Chacun améliore deux cartes et gagne 10 PV.	Каждый улучшает две карты и получает 10 ОЗ.
 La photo est réussie. Sur la bande, on compte un visage de trop.	Снимок удался. На ленте одно лицо лишнее.
 Une grimace	Одна рожа
@@ -2662,7 +2676,7 @@ Dans le noir, la phalène se pose sur tout le monde : chacun perd 6 PV.	В те�
 La lanterne s'éteint. Des ailes, partout.	Фонарь гаснет. Крылья, повсюду.
 Le Cercle dans les Blés	Круг на поле
 Un cercle parfait, tracé dans le blé cette nuit. Au centre, des places à vos tailles.	Идеальный круг, начерченный в пшенице этой ночью. В центре места по вашим размерам.
-Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins 3 au centre (2 à trois joueurs), chacun reçoit une relique.	Каждый тайно решает, входить или нет. Вход стоит 5 ОЗ. Если в центре вас хотя бы 3 (2 при трёх игроках), каждый получает реликвию.
+Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins {0} au centre, chacun reçoit une relique.	Каждый тайно решает, входить или нет. Вход стоит 5 ОЗ. Если в центре вас хотя бы {0}, каждый получает реликвию.
 {0} au centre, sur {1} qu'il fallait.	В центре: {0}, а нужно было {1}.
 Entrer dans le cercle	Войти в круг
 Tu perds 5 PV. Si trois entrent, chacun reçoit une relique.	Ты теряешь 5 ОЗ. Если войдут трое, каждый получит реликвию.
@@ -3054,7 +3068,6 @@ abat le poing sur toute la table : {0}	обрушивает кулак на ве
 l'Index pique {0} : {1}	Указательный палец тычет: {0}, {1}
 
 # ArcanaVote.cs
-Égalité. La Balance penche du côté du possédé.	Ничья. Весы склоняются на сторону одержимого.
 Égalité. Le sort décide.	Ничья. Решает жребий.
 Vote à patte levée : joueur {0} choisit {1}.	Голосование поднятой лапой: игрок {0} выбирает {1}.
 Décompte : {0}. Choix retenu : {1}.	Подсчёт: {0}. Решено: {1}.
@@ -3111,6 +3124,7 @@ Bagage {0} carte {1}	Багаж {0} карта {1}
 # CombatScreen.Changes.cs
 Son jeu ne change pas.	Колода не меняется.
 Laissée dans la nuée.	Осталась в облаке.
+Retirée.	Убрана.
 Une carte morte.	Мёртвая карта.
 Nouvelle carte.	Новая карта.
 Améliorée.	Улучшена.
@@ -5163,11 +5177,11 @@ Ce n'est qu'un vote. Vous en raterez d'autres.	Это всего лишь гол
 Je peux voter à votre place. Non. Je ne peux pas. J'aurais mieux voté, c'est tout.	Могу проголосовать за вас. Нет. Не могу. Просто я бы проголосовал лучше.
 Le temps passe. Celui qui hésite a l'air coupable. Celui qui n'hésite pas aussi. Bon courage.	Время идёт. Кто медлит, выглядит виновным. Кто не медлит, тоже. Крепитесь.
 Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	Двое против двоих. Стол расколот пополам. Здесь это почти традиция.
-Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.	Поровну. Решит жребий. Он решает лучше вас. У него нет мнения.
+Égalité. Il va falloir trancher. J'aime bien ce mot.	Поровну. Придётся рубить узел. Люблю это слово.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Двое за, двое против. И в одном из лагерей кто-то улыбается. Не скажу, в каком. Я не умею улыбаться.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	Вы ни в чём не согласны. Это первое, что вы сделали вместе.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Половина на половину. Был один шанс из двух договориться, и вы взяли его не с той стороны.
-Égalité parfaite. On tire au sort. Comme pour le reste.	Идеальное равенство. Бросаем жребий. Как и во всём остальном.
+Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	Идеальное равенство. Неправых среди вас столько же, сколько правых.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	Вы не согласны. Записываю. Я всегда записываю. Выйдет славное дело для трибунала.
 Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.	Разные мнения. У вас это зовётся спором. У нас это зовётся уликой.
 Le vote est passé. Pas à l'unanimité. Quelqu'un, ici, voulait autre chose. Il s'en souviendra. Vous aussi, j'espère.	Решение принято. Не единогласно. Кто-то здесь хотел другого. Он это запомнит. Вы, надеюсь, тоже.
@@ -5574,7 +5588,7 @@ Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ON
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	Ты можешь раскрыться, только раз: два клика по красной кнопке. Бьёшься со столом в одиночку. Победишь, и всё твоё.
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	За 1 Десятину тайно поставь ловушку в Козырь: кто его сыграет, навредит всему столу. Раз за Совет.
 Si la table te désigne, gâche la récompense pour 1 Dîme : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	Если стол выберет тебя, испорти награду за 1 Десятину: твоя тёмная кнопка, до конца голосования. Не каждый раз.
-Si la table te désigne, gâche la récompense : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	Если стол выберет тебя, испорти награду: твоя тёмная кнопка, до конца голосования. Не каждый раз.
+Le bouton sombre, en bas, n'est que pour toi : un sale coup. Clique-le avant la fin du vote. Pas à chaque fois.	Тёмная кнопка внизу только для тебя: это подлость. Нажми её до конца голосования. Не каждый раз.
 Toi seul vois toute la carte, Porte comprise. Ne le dis jamais.	Только ты видишь всю карту, вместе с Дверью. Никогда об этом не говори.
 On élit un Chef : lui seul verra autour et lira la boule. Clique quelqu'un que tu crois honnête.	Выбираем Вожака: только он увидит клетки вокруг и прочтёт шар. Нажми на того, кого считаешь честным.
 Te voilà Chef. Clique la boule : elle dit à combien de pas est la Porte. Puis annonce un chiffre. Le vrai, de préférence.	Теперь ты Вожак. Нажми на шар: он скажет, сколько шагов до Двери. Потом назови число. Желательно верное.
@@ -7715,7 +7729,7 @@ Toi seul le vois.	Это видишь только ты.
 {0} pains	{0} [хлеб|хлеба|хлебов]
 Efface toutes les Marques des anges.	Стирает все Метки ангелов.
 Si je retrouve quelqu'un, j'ai tout bu avant	Если кого-то найду, к тому времени всё выпью
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	Тайно. Если никто не возьмёт конверт, каждый получит верную зацепку и улучшит карту. Если возьмёт только один, карта остаётся. Иначе всё потеряно, и глаз Melchisedec снова откроется.
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et un œil de Melchisedec se rouvre.	Тайно. Взят один конверт: каждый всё равно улучшит карту. Если два и больше, никто не получит ничего, и глаз Melchisedec снова откроется.
 au est	на востоке
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0} пускает пузырь ({1}). Цель: {2}. Он лопнет в начале следующего хода.
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisedec retrouve un œil.	Одержимый избавлен, остальные получают реликвию. Невиновный получает Позор, а Melchisedec возвращает себе глаз.
@@ -7810,6 +7824,7 @@ Ce que le possédé peut encore faire	Что ещё может одержимы�
 Sabotages	Саботажи
 cire rouge : pour toute la partie  ·  violette : à chaque étage	красный воск: на всю игру  ·  фиолетовый: на каждом этаже
 À patte levée. En cas d'égalité, le sort décide.	Поднятой лапой. При ничьей решает жребий.
+À patte levée. À égalité, le Chef tranche.	Поднятой лапой. При равенстве решает Вожак.
 VA AVEC	СОЧЕТАЕТСЯ С
 VA AVEC TON DECK	СОЧЕТАЕТСЯ С ТВОЕЙ КОЛОДОЙ
 Bêta 16 · 27 décembre	Бета 16 · 27 декабря

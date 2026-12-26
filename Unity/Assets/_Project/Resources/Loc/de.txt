@@ -1059,14 +1059,14 @@ Un siège vide : demi-tour à mi-chemin. Chacun améliore quand même une carte.
 Le ferry reste à quai	Die Fähre bleibt am Kai
 Le ferry reste à quai. « Vous voyez bien. » La passerelle cède : chacun perd 4 PV.	Die Fähre bleibt am Kai. „Seht ihr.“ Der Steg bricht: Jeder verliert 4 LP.
 Le Bug de l'An 2000	Der Jahr-2000-Fehler
-Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un homme en treillis attend.	Ein Bunker voller Konserven. Der beige Computer zeigt 31.12.1999, 23:59. Ein Mann in Tarnkleidung wartet.
+Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un treillis vide attend.	Ein Bunker voller Konserven. Der beige Computer zeigt 31.12.1999, 23:59. Eine leere Tarnuniform wartet.
 Vote secret. Le possédé peut glisser un bulletin de plus : il compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	Geheime Wahl. Der Besessene kann einen Zettel mehr einwerfen: Er zählt als „Mitternacht schlagen lassen“, und alle verlieren 6 LP.
 Laisser sonner minuit	Mitternacht schlagen lassen
 Chacun choisit un souvenir d'élite et perd 4 PV.	Jeder wählt ein Elite-Andenken und verliert 4 LP.
-Minuit. Un fusible saute. Déçu, l'homme vous laisse ses belles conserves.	Mitternacht. Eine Sicherung springt. Enttäuscht überlässt euch der Mann seine schönen Konserven.
+Minuit. Un fusible saute. Déçu, le treillis vous laisse ses belles conserves.	Mitternacht. Eine Sicherung springt. Enttäuscht überlässt euch die Uniform ihre schönen Konserven.
 Débrancher	Stecker ziehen
 Chacun gagne 25 pièces.	Jeder erhält 25 Münzen.
-Écran noir. L'homme vous rachète la prise, très cher, au cas où.	Schwarzer Bildschirm. Der Mann kauft euch den Stecker ab, sehr teuer, für alle Fälle.
+Écran noir. Le treillis vous rachète la prise, très cher, au cas où.	Schwarzer Bildschirm. Die Uniform kauft euch den Stecker ab, sehr teuer, für alle Fälle.
 Avancer l'horloge	Die Uhr vorstellen
 Ton vote compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.	Deine Stimme zählt als „Mitternacht schlagen lassen“, und alle verlieren 6 LP.
 L'écran affiche 1900. Les conserves ont pris un siècle d'un coup.	Der Bildschirm zeigt 1900. Die Konserven sind auf einen Schlag ein Jahrhundert gealtert.
@@ -1084,7 +1084,7 @@ Par la droite	Rechtsherum
 S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.	Gewinnt sie, erhält jeder Jäger auf dieser Seite 8 LP und 20 Münzen.
 Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.	Der Wolpertinger ergibt sich von selbst. Er hat Kräutertee dabei und kauft euch den Sack ab.
 La Pilule	Die Pille
-Un monsieur à lunettes noires ouvre les deux mains : « Rien de tout ceci n'est réel. Sauf la facture. »	Ein Herr mit Sonnenbrille öffnet beide Hände: „Nichts davon ist echt. Außer der Rechnung.“
+Des lunettes noires sans visage, deux mains ouvertes : « Rien de tout ceci n'est réel. Sauf la facture. »	Eine Sonnenbrille ohne Gesicht, zwei offene Hände: „Nichts davon ist echt. Außer der Rechnung.“
 La pilule rouge	Die rote Pille
 Tu vois le code : la vraie distance de la Porte, pour toi seul. Mais tu perds 5 PV.	Du siehst den Code: die wahre Entfernung zur Tür, nur für dich. Aber du verlierst 5 LP.
 La pilule bleue	Die blaue Pille
@@ -1103,9 +1103,9 @@ Agartha	Agartha
 Le Roi d'Agartha vous reçoit en peignoir, des cartes à la main.	Der König von Agartha empfängt euch im Bademantel, Karten in der Hand.
 Parking	Parkhaus
 Un parking, niveau −1. Dans le noir, chacun perd 6 PV contre un pilier.	Ein Parkhaus, Ebene −1. Im Dunkeln verliert jeder an einem Pfeiler 6 LP.
-Le bouton « AGARTHA »	Der Knopf „AGARTHA“
+Le bouton AGARTHA	Der Knopf AGARTHA
 La table appuie ici.	Der Tisch drückt hier.
-Le bouton « PARKING »	Der Knopf „PARKHAUS“
+Le bouton PARKING	Der Knopf PARKHAUS
 Le Trou du Pôle	Das Polloch
 Un trou rond dans la banquise, un panneau de l'office du tourisme. Une corde, un seul piquet.	Ein rundes Loch im Packeis, ein Schild vom Fremdenverkehrsamt. Ein Seil, nur ein Pflock.
 Désignez qui tient la corde. S'il tient, chacun reçoit une relique. S'il lâche (exprès s'il est possédé, ou par malchance), les autres perdent 10 PV.	Bestimmt, wer das Seil hält. Hält er, erhält jeder ein Relikt. Lässt er los (absichtlich als Besessener oder aus Pech), verlieren die anderen 10 LP.
@@ -1114,10 +1114,11 @@ S'il tient, chacun reçoit une relique. S'il lâche, les autres perdent 10 PV.	H
 Il tient bon. Au fond, un coffre et une brochure.	Er hält fest. Unten eine Truhe und eine Broschüre.
 Lâcher	Loslassen
 Les autres tombent.	Die anderen fallen.
-La corde file. Le fond est moins creux qu'annoncé : chacun perd 10 PV.	Das Seil rauscht davon. Der Boden ist flacher als angekündigt: Jeder verliert 10 LP.
+La corde file. Le fond est moins creux qu'annoncé : les autres perdent 10 PV.	Das Seil rauscht davon. Der Boden ist flacher als angekündigt: Die anderen verlieren 10 LP.
 L'Île Privée	Die Privatinsel
 Une île, trop de caméras, un carnet de noms noircis. Une enveloppe chacun : « Pour votre discrétion. »	Eine Insel, zu viele Kameras, ein Notizbuch voller geschwärzter Namen. Für jeden ein Umschlag: „Für eure Diskretion.“
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et la Dîme monte de 1.	Geheim. Nimmt niemand einen Umschlag, erhält jeder eine wahre Spur und verbessert eine Karte. Nimmt nur einer, bleibt die Karte. Sonst ist alles verloren, und der Zehnt steigt um 1.
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et la Dîme monte de 1.	Geheim. Nur ein Umschlag genommen: Jeder verbessert trotzdem eine Karte. Ab zwei bekommt niemand etwas, und der Zehnt steigt um 1.
+Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte.	Nimmt niemand einen Umschlag, erhält jeder eine wahre Spur und verbessert eine Karte.
 Publier le carnet	Das Notizbuch veröffentlichen
 Prendre l'enveloppe	Den Umschlag nehmen
 Tu gagnes 30 pièces. Chaque enveloppe prise baisse le gain de la table.	Du erhältst 30 Münzen. Jeder genommene Umschlag senkt den Gewinn des Tisches.
@@ -1184,7 +1185,7 @@ Tu retires deux cartes de base.	Du entfernst zwei Grundkarten.
 Mettre des lunettes noires	Sonnenbrille aufsetzen
 Le Chantier des Pyramides	Die Pyramidenbaustelle
 Une pyramide presque finie, des grues en soucoupe. « Il manque la pointe. Trois volontaires ? »	Eine fast fertige Pyramide, Kräne in Untertassenform. „Die Spitze fehlt. Drei Freiwillige?“
-En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	Geheim. Gibt es 3 Träger (2, wenn ihr zu dritt seid), erhält jeder ein Boss-Andenken, ob Träger oder nicht. Sonst bekommt niemand etwas. Man erfährt, wie viele, nie wer.
+En secret. S'il y a {0} porteurs, chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.	Geheim. Gibt es {0} Träger, erhält jeder ein Boss-Andenken, ob Träger oder nicht. Sonst bekommt niemand etwas. Man erfährt, wie viele, nie wer.
 La pointe est posée. Le contremaître vous paie en souvenirs.	Die Spitze sitzt. Der Vorarbeiter zahlt in Andenken.
 Ça s'écroule	Alles stürzt ein
 La pointe roule jusqu'en bas. « On la finira dans quatre mille ans. »	Die Spitze rollt bis ganz nach unten. „Machen wir in viertausend Jahren fertig.“
@@ -1256,6 +1257,8 @@ Le guichet a transmis. Si c'était le possédé, sa bourse perd 1 Dîme ; si c'�
 C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	Sie haben dich angezeigt: Dein Beutel verliert 1 Zehnt.
 Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	Sie haben einen Unschuldigen angezeigt: Dein Beutel erhält 1 Zehnt.
 Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.	Niemand wurde zweimal angezeigt. Nichts passiert, der Schalter schließt.
+Personne n'a été dénoncé deux fois.	Niemand wurde zweimal angezeigt.
+Il ne se passe rien, le guichet ferme.	Nichts passiert, der Schalter schließt.
 Personne ne manque. Derrière vous, la porte n'est plus là.	Niemand fehlt. Hinter euch ist die Tür nicht mehr da.
 Il remonte sans une égratignure. Le Trou ne mord jamais ce qui lui appartient… ou il n'avait pas faim.	Er kommt ohne Kratzer herauf. Das Loch beißt nie, was ihm gehört… oder es hatte keinen Hunger.
 le bout de sa queue	die Schwanzspitze
@@ -1270,12 +1273,19 @@ sa jambe gauche	das linke Bein
 sa jambe droite	das rechte Bein
 {0} enveloppes sont restées dans les poches.	{0} Umschläge blieben in den Taschen.
 Dénonciations reçues : {0}.	Eingegangene Anzeigen: {0}.
+Dénonciations reçues	Eingegangene Anzeigen
 {0} a été dénoncé {1} fois : une Malédiction (Stigmate) entre dans son deck.	{0} wurde {1}-mal angezeigt: Ein Fluch (Stigma) kommt ins Deck.
+{0} a été dénoncé {1} fois.	{0} wurde {1}-mal angezeigt.
 {0} C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme.	{0} Sie haben dich angezeigt: Dein Beutel verliert 1 Zehnt.
 {0} Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.	{0} Sie haben einen Unschuldigen angezeigt: Dein Beutel erhält 1 Zehnt.
 Pains reçus : {0}.	Erhaltene Brote: {0}.
+Pains reçus	Erhaltene Brote
 {0} a mordu dans un pain empoisonné : {1} PV de moins. Quelqu'un le lui a tendu en souriant.	{0} hat in ein vergiftetes Brot gebissen: {1} LP weniger. Jemand hat es lächelnd gereicht.
+{0} a mordu dans un pain empoisonné : {1} PV de moins.	{0} hat in ein vergiftetes Brot gebissen: {1} LP weniger.
+Quelqu'un le lui a tendu en souriant.	Jemand hat es lächelnd gereicht.
 Tous les pains étaient bons : chacun regagne {0} PV par pain reçu.	Alle Brote waren gut: Jeder erhält pro erhaltenem Brot {0} LP zurück.
+Tous les pains étaient bons.	Alle Brote waren gut.
+Chacun regagne {0} PV par pain reçu.	Jeder erhält pro erhaltenem Brot {0} LP zurück.
 {0} (louche)	{0} (verdächtig)
 {0} et {1}	{0} und {1}
 « {0} » : {1} se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne gagne de PV.	„{0}“: {1} treffen sich. Die Flaschen mit Mandelwasser stehen da, entkorkt, leer. Niemand erhält LP.
@@ -1408,9 +1418,13 @@ Fiole inutilisable.	Phiole nicht nutzbar.
 Cartes améliorées	Verbesserte Karten
 Après le combat	Nach dem Kampf
 Voici ce que tu as amélioré. Les autres ne le voient pas.	Das hast du verbessert. Die anderen sehen es nicht.
+Voici ce que tu as retiré et amélioré. Les autres ne le voient pas.	Das hast du entfernt und verbessert. Die anderen sehen es nicht.
+Voici ce que tu as retiré. Les autres ne le voient pas.	Das hast du entfernt. Die anderen sehen es nicht.
 À force de servir, ces cartes se sont améliorées toutes seules.	Vom vielen Gebrauch haben sich diese Karten von selbst verbessert.
 Voici ce que chacun a amélioré pendant la nuit.	Das hat jeder in der Nacht verbessert.
 Voici les cartes améliorées.	Hier sind die verbesserten Karten.
+Voici les cartes retirées et améliorées.	Hier sind die entfernten und verbesserten Karten.
+Voici les cartes retirées.	Hier sind die entfernten Karten.
 Le jeu de {0} ne change pas.	Das Deck von {0} bleibt unverändert.
 {0} laisse une carte de départ dans la nuée : {1}.	{0} lässt eine Startkarte in der Wolke zurück: {1}.
 {0} améliore une carte : {1}.	{0} verbessert eine Karte: {1}.
@@ -2628,7 +2642,7 @@ Quelqu'un a grimacé.	Jemand hat eine Grimasse geschnitten.
 Sourire	Lächeln
 Si tout le monde sourit, chacun améliore deux cartes et gagne 10 PV.	Wenn alle lächeln, verbessert jeder zwei Karten und erhält 10 LP.
 Grimacer	Grimasse schneiden
-Tu reprends ta mise et gagnes 30 pièces. Chaque grimace gâche la photo de tous.	Du nimmst deinen Einsatz zurück und erhältst 30 Münzen. Jede Grimasse verdirbt allen das Foto.
+Tu gagnes 30 pièces. Chaque grimace gâche la photo de tous.	Du erhältst 30 Münzen. Jede Grimasse verdirbt allen das Foto.
 Chacun améliore deux cartes et gagne 10 PV.	Jeder verbessert zwei Karten und erhält 10 LP.
 La photo est réussie. Sur la bande, on compte un visage de trop.	Das Foto ist gelungen. Auf dem Streifen zählt man ein Gesicht zu viel.
 Une grimace	Eine Grimasse
@@ -2653,7 +2667,7 @@ Dans le noir, la phalène se pose sur tout le monde : chacun perd 6 PV.	Im Dunke
 La lanterne s'éteint. Des ailes, partout.	Die Laterne erlischt. Flügel, überall.
 Le Cercle dans les Blés	Der Kornkreis
 Un cercle parfait, tracé dans le blé cette nuit. Au centre, des places à vos tailles.	Ein perfekter Kreis, heute Nacht ins Korn gezogen. In der Mitte Plätze in eurer Größe.
-Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins 3 au centre (2 à trois joueurs), chacun reçoit une relique.	Jeder entscheidet heimlich, ob er eintritt. Eintreten kostet 5 LP. Seid ihr mindestens 3 in der Mitte (2 bei drei Spielern), erhält jeder ein Relikt.
+Chacun choisit en secret d'entrer ou non. Entrer coûte 5 PV. Si vous êtes au moins {0} au centre, chacun reçoit une relique.	Jeder entscheidet heimlich, ob er eintritt. Eintreten kostet 5 LP. Seid ihr mindestens {0} in der Mitte, erhält jeder ein Relikt.
 {0} au centre, sur {1} qu'il fallait.	{0} in der Mitte, nötig waren {1}.
 Entrer dans le cercle	Den Kreis betreten
 Tu perds 5 PV. Si trois entrent, chacun reçoit une relique.	Du verlierst 5 LP. Treten drei ein, erhält jeder ein Relikt.
@@ -3045,7 +3059,6 @@ abat le poing sur toute la table : {0}	lässt die Faust auf den ganzen Tisch kra
 l'Index pique {0} : {1}	der Zeigefinger sticht {0}: {1}
 
 # ArcanaVote.cs
-Égalité. La Balance penche du côté du possédé.	Gleichstand. Die Waage neigt sich zur Seite des Besessenen.
 Égalité. Le sort décide.	Gleichstand. Das Los entscheidet.
 Vote à patte levée : joueur {0} choisit {1}.	Abstimmung mit erhobener Pfote: Spieler {0} wählt {1}.
 Décompte : {0}. Choix retenu : {1}.	Auszählung: {0}. Gewählt: {1}.
@@ -3102,6 +3115,7 @@ Bagage {0} carte {1}	Gepäck {0} Karte {1}
 # CombatScreen.Changes.cs
 Son jeu ne change pas.	Dieses Deck bleibt gleich.
 Laissée dans la nuée.	In der Wolke gelassen.
+Retirée.	Entfernt.
 Une carte morte.	Eine tote Karte.
 Nouvelle carte.	Neue Karte.
 Améliorée.	Verbessert.
@@ -5171,11 +5185,11 @@ Ce n'est qu'un vote. Vous en raterez d'autres.	Es ist nur eine Abstimmung. Ihr w
 Je peux voter à votre place. Non. Je ne peux pas. J'aurais mieux voté, c'est tout.	Ich kann für euch abstimmen. Nein. Kann ich nicht. Ich hätte nur besser gewählt, das ist alles.
 Le temps passe. Celui qui hésite a l'air coupable. Celui qui n'hésite pas aussi. Bon courage.	Die Zeit vergeht. Wer zögert, wirkt schuldig. Wer nicht zögert, auch. Nur Mut.
 Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	Zwei gegen zwei. Ein gespaltener Tisch. Das hat hier fast schon Tradition.
-Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.	Gleichstand. Das Los wird entscheiden. Es entscheidet besser als ihr. Es hat keine Meinung.
+Égalité. Il va falloir trancher. J'aime bien ce mot.	Gleichstand. Da hilft nur ein Schnitt. Ich mag dieses Wort.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Zwei dafür, zwei dagegen. Und in einem der beiden Lager lächelt jemand. Ich sage nicht, in welchem. Ich kann nicht lächeln.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	Ihr seid euch in nichts einig. Das ist das Erste, was ihr gemeinsam macht.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Halb und halb. Eure Chance, euch zu einigen, stand eins zu eins, und ihr habt sie falsch herum genutzt.
-Égalité parfaite. On tire au sort. Comme pour le reste.	Perfekter Gleichstand. Es wird gelost. Wie alles andere auch.
+Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	Perfekter Gleichstand. Ebenso viele von euch irren sich, wie recht haben.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	Ihr seid euch nicht einig. Ich notiere es. Ich notiere immer. Das gibt eine hübsche Akte für das Tribunal.
 Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.	Verschiedene Meinungen. Bei euch heißt das Debatte. Bei uns heißt das Hinweis.
 Le vote est passé. Pas à l'unanimité. Quelqu'un, ici, voulait autre chose. Il s'en souviendra. Vous aussi, j'espère.	Der Beschluss steht. Nicht einstimmig. Jemand hier wollte etwas anderes. Er wird sich daran erinnern. Ihr hoffentlich auch.
@@ -5590,7 +5604,7 @@ Ton objectif secret : {objectif}. Réussi, ta Dîme monte de 1. Rappel dans l'ON
 Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table seul. Gagne, et tu gagnes tout.	Du kannst dich offenbaren, ein einziges Mal: zwei Klicks auf den roten Knopf. Du kämpfst allein gegen den Tisch. Gewinne, und du gewinnst alles.
 Pour 1 Dîme, piège un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil.	Für 1 Zehnt präparierst du heimlich einen Trumpf: Wer ihn spielt, schadet dem ganzen Tisch. Einmal pro Rat.
 Si la table te désigne, gâche la récompense pour 1 Dîme : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	Bestimmt der Tisch dich, verdirb die Belohnung für 1 Zehnt: dein dunkler Knopf, vor dem Ende der Abstimmung. Nicht jedes Mal.
-Si la table te désigne, gâche la récompense : ton bouton sombre, avant la fin du vote. Pas à chaque fois.	Bestimmt der Tisch dich, verdirb die Belohnung: dein dunkler Knopf, vor dem Ende der Abstimmung. Nicht jedes Mal.
+Le bouton sombre, en bas, n'est que pour toi : un sale coup. Clique-le avant la fin du vote. Pas à chaque fois.	Der dunkle Knopf unten ist nur für dich: ein fieser Streich. Klicke ihn vor dem Ende der Abstimmung. Nicht jedes Mal.
 Toi seul vois toute la carte, Porte comprise. Ne le dis jamais.	Nur du siehst die ganze Karte, samt der Tür. Sag es niemals.
 On élit un Chef : lui seul verra autour et lira la boule. Clique quelqu'un que tu crois honnête.	Ein Anführer wird gewählt: Nur er sieht die Umgebung und liest die Kugel. Klick auf jemanden, den du für ehrlich hältst.
 Te voilà Chef. Clique la boule : elle dit à combien de pas est la Porte. Puis annonce un chiffre. Le vrai, de préférence.	Jetzt bist du Anführer. Klick auf die Kugel: Sie sagt, wie viele Schritte es bis zur Tür sind. Dann nenne eine Zahl. Am besten die wahre.
@@ -7756,7 +7770,7 @@ Toi seul le vois.	Nur du siehst es.
 {0} pains	{0} Brote
 Efface toutes les Marques des anges.	Lösche alle Male der Engel.
 Si je retrouve quelqu'un, j'ai tout bu avant	Wenn ich jemanden wiederfinde, habe ich vorher alles ausgetrunken
-En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et un œil de Melchisedec se rouvre.	Geheim. Nimmt niemand einen Umschlag, erhält jeder eine wahre Spur und verbessert eine Karte. Nimmt nur einer einen, bleibt die Karte. Sonst ist alles verloren, und ein Auge Melchisedecs öffnet sich wieder.
+En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et un œil de Melchisedec se rouvre.	Geheim. Nur ein Umschlag genommen: Jeder verbessert trotzdem eine Karte. Ab zwei bekommt niemand etwas, und ein Auge Melchisedecs öffnet sich wieder.
 au est	im Osten
 {0} souffle une bulle de {1} sur {2} : elle éclatera au début de son prochain tour.	{0} pustet eine Blase mit {1}. Ziel: {2}. Sie platzt zu Beginn des nächsten eigenen Zuges.
 Le possédé est délivré et les autres reçoivent une relique. Un innocent reçoit l'Opprobre, et Melchisedec retrouve un œil.	Der Besessene wird erlöst, und die anderen erhalten ein Relikt. Ein Unschuldiger erhält die Schande, und Melchisedec bekommt ein Auge zurück.
@@ -7853,6 +7867,7 @@ Ce que le possédé peut encore faire	Was der Besessene noch kann
 Sabotages	Sabotagen
 cire rouge : pour toute la partie  ·  violette : à chaque étage	rotes Wachs: fürs ganze Spiel  ·  violett: einmal pro Stockwerk
 À patte levée. En cas d'égalité, le sort décide.	Per Pfotenzeichen. Bei Gleichstand entscheidet das Los.
+À patte levée. À égalité, le Chef tranche.	Per Pfotenzeichen. Bei Gleichstand entscheidet der Anführer.
 VA AVEC	PASST ZU
 VA AVEC TON DECK	PASST ZU DEINEM DECK
 Bêta 16 · 27 décembre	Beta 16 · 27. Dezember

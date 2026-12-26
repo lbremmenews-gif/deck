@@ -1168,7 +1168,7 @@ namespace Deck.Rules.Flow
             }
             if (_evVote != null) _evVote.TieBreaker = Chief;   // le Chef élu au Conseil tranche les égalités des votes à patte levée
             Say("evenement", _ev.Name + ". " + _ev.Text);
-            if (!string.IsNullOrEmpty(_ev.Rules)) Say("regle", _ev.Rules);
+            if (!string.IsNullOrEmpty(_ev.Rules)) Say("regle", _ev.RulesFor(N));
             if (_ev.Id == AbductionId) Narrate("enlevement");
             else if (_ev.Vocal) Narrate("vote_ouvert");
         }
@@ -1264,12 +1264,14 @@ namespace Deck.Rules.Flow
                 {
                     EventOutcome bread = Run.ResolveBread(_ev, names, _cenePoison && Run.Possessed >= 0);
                     _evLines.AddRange(bread.Lines);
+                    _evCard = NamingCard(bread); _evMark = _evLines.Count;
                     Narrate(bread.Designated >= 0 ? "cene_poison" : "cene_bonne");
                     FinishEvent(-1);
                     return true;
                 }
                 EventOutcome o = Run.ResolveNaming(_ev, names);
                 _evLines.AddRange(o.Lines);
+                _evCard = NamingCard(o); _evMark = _evLines.Count;
                 if (o.Named.Count == 0) Narrate("vote_desaccord");
                 FinishEvent(-1);
                 return true;
@@ -1280,6 +1282,7 @@ namespace Deck.Rules.Flow
             {
                 EventOutcome o = Run.ResolveEvent(_ev, _evVote);
                 VoteResult r = o.Vote;
+                NoteGone(o);
                 if (_ev.Judgement) JudgementAftermath(o);
                 // une ligne pour le seul désigné (Le Fez) : elle dépend de son camp, personne d'autre ne la reçoit
                 if (o.Whisper != null && o.WhisperTo >= 0) Say("souffle", o.Whisper, 1, o.WhisperTo, _ev.Id);
@@ -1414,7 +1417,7 @@ namespace Deck.Rules.Flow
             if (pub) for (int i = 0; i < N; i++) c.votes.Add(_evBallot[i] >= 0 ? _evBallot[i] : -1);
             else for (int i = 0; i < r.Tally.Length && i < _ev.Options.Count; i++) c.tally.Add(r.Tally[i]);
             if (designate) c.focus = o.Designated >= 0 ? o.Designated : r.Winner;
-            else { foreach (VoteOption op in _ev.Options) c.choices.Add(op.Label); c.winner = r.Winner; }
+            else { foreach (VoteOption op in _ev.Options) c.choices.Add(op.Label); c.winner = ShownWinner(o, r); }
             c.stamp = o.Stamp ?? ""; c.verdict = o.Verdict ?? "";
             foreach (KeyValuePair<int, string> kv in o.JudgeRelics)
                 if (Cat.Relics.TryGetValue(kv.Value, out Relic rel)) c.gifts.Add(new GiftV { player = kv.Key, kind = "relique", id = rel.Id, name = rel.Name, text = rel.Text });
@@ -1424,6 +1427,33 @@ namespace Deck.Rules.Flow
             c.gifts.Sort((a, b) => a.player.CompareTo(b.player));
             if (o.Short != null) c.rest.AddRange(o.Short);
             else foreach (string s in o.Lines) if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) c.rest.Add(s);
+            return c;
+        }
+
+        /// <summary>
+        /// L'option mise en avant dans le compte rendu : celle qui l'emporte. Là où chacun décide pour soi (L'Offrande, La Gamelle, Le Cercle),
+        /// aucune ne gagne : à deux contre deux, une option tirée au sort s'allumait en or pour rien. Elle ne s'allume que si tous l'ont prise,
+        /// ou si le compte y est.
+        /// </summary>
+        private int ShownWinner(EventOutcome o, VoteResult r)
+        {
+            if (_ev.Threshold && !o.Spoiled) return 0;
+            if (_ev.Tiers.Count > 0 || _ev.Chicken || _ev.Threshold) return r.Tally.Count(t => t > 0) == 1 ? Array.FindIndex(r.Tally, t => t > 0) : -1;
+            return o.Winner;
+        }
+
+        /// <summary>
+        /// Le Guichet et La Cène en images : les cartes des héros, le compte de chacun au-dessus, et celui à qui il arrive quelque chose soulevé
+        /// (c'était une liste : « Dénonciations reçues : le Rat 0, le Crapaud 0, le Hibou 1… »).
+        /// </summary>
+        private NoticeV NamingCard(EventOutcome o)
+        {
+            var c = new NoticeV { sub = _ev.Bread ? "Pains reçus" : "Dénonciations reçues" };
+            c.tally.AddRange(o.Counts);
+            c.focus = _ev.Bread ? o.Designated : o.Named.Count == 1 ? o.Named[0] : -1;
+            if (Cat.Cards.TryGetValue("stigmate", out ArcanaCard curse))
+                foreach (int i in o.Named) c.gifts.Add(new GiftV { player = i, kind = "carte", id = curse.Id, name = curse.Name, text = "Une Malédiction dans son deck." });
+            c.rest.AddRange(o.Short);
             return c;
         }
 
@@ -2059,6 +2089,7 @@ namespace Deck.Rules.Flow
                 NoticeV c = _noticeCard, n = v.notice;
                 n.votes = new List<int>(c.votes); n.choices = new List<string>(c.choices); n.tally = new List<int>(c.tally);
                 n.focus = c.focus; n.winner = c.winner; n.stamp = c.stamp; n.verdict = c.verdict; n.rest = new List<string>(c.rest);
+                if (c.sub.Length > 0) n.sub = c.sub;
                 n.gifts = c.gifts.Select(g => new GiftV { player = g.player, kind = g.kind, id = g.id, name = g.name, text = g.text }).ToList();
             }
 
@@ -2411,7 +2442,7 @@ namespace Deck.Rules.Flow
                 e.canExtra = !_extraCast; e.extraCast = _extraCast;
                 e.extraLabel = _ev.Extra.Label + " : " + _ev.Extra.Text;
             }
-            e.rules = _ev.Rules ?? ""; e.beforeCombat = _ev.BeforeCombat;
+            e.rules = _ev.RulesFor(N) ?? ""; e.beforeCombat = _ev.BeforeCombat;
             if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors || _ev.Ordeal || _ev.ColdBlood ? _ev.Spoiled.Label : ""; }
             // La Cène : le bouton du possédé pour empoisonner son pain (pas de vote ouvert : c'est un tour de noms, comme le Guichet)
             if (seat == Run.Possessed && _ev.Bread && _evStage == 0) { e.canSpoil = true; e.spoil = _cenePoison; e.spoilLabel = _ev.Spoiled.Label; }

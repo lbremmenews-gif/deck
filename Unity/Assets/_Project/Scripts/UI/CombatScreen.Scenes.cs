@@ -244,6 +244,16 @@ namespace Deck.UI
             return Mathf.Max(1, Mathf.RoundToInt(all / one));
         }
 
+        /// <summary>La largeur qui donne des lignes égales à un texte centré (EvenWidth), à sa taille normale. Trop long pour sa place, il garde toute la largeur.</summary>
+        private static float EvenText(TextMeshProUGUI t, string s, float size, float w, float h)
+        {
+            if (string.IsNullOrEmpty(s)) return w;
+            t.enableAutoSizing = false; t.fontSize = size;
+            float even = t.Measure(s, w, 0f).y > h + 8f ? w : EvenWidth(t, s, w);
+            t.enableAutoSizing = true;
+            return even;
+        }
+
         /// <summary>Un papier de la colonne, posé par son milieu et son haut ; son image déborde de l'ombre.</summary>
         private Image Paper(Transform parent, string sprite, string name, float cx, float top, float w, float h, Color plain)
         {
@@ -272,7 +282,7 @@ namespace Deck.UI
 
             // le récit, glissé sous le ruban du titre
             if (story.Length > 0) Paper(papers, "scene_billet_recit_" + storyLines, "Récit", cx, at.story - 20f, ColW - 60f, storyH + 20f, plain);
-            Place(st.rectTransform, cx, at.story + storyH * 0.5f - 6f, ColW - 110f, storyH - 12f); // l'écriture des cartes tombe 7 px sous son milieu : la 2e ligne touchait le cadre (24 décembre)
+            Place(st.rectTransform, cx, at.story + storyH * 0.5f - 6f, EvenText(st, story, 23f, ColW - 110f, storyH - 12f), storyH - 12f); // l'écriture des cartes tombe 7 px sous son milieu : la 2e ligne touchait le cadre (24 décembre)
             st.transform.SetAsLastSibling();
             Image rib = Img(papers, "ruban_titre", "Ruban");
             rib.raycastTarget = false; rib.color = UiKit.Hex(0xe8573f);
@@ -299,7 +309,7 @@ namespace Deck.UI
 
             // la règle, comment on vote, les bulletins
             Paper(papers, "scene_billet_regle_" + ruleLines, "Règle", cx, at.rule, ColW, ruleH, plain);
-            Place(ru.rectTransform, cx, at.rule + 12f + (ruleH - 58f) * 0.5f, ColW - 56f, Mathf.Max(20f, ruleH - 50f));
+            Place(ru.rectTransform, cx, at.rule + 12f + (ruleH - 58f) * 0.5f, EvenText(ru, rule, 23f, ColW - 56f, ruleH - 50f), Mathf.Max(20f, ruleH - 50f));
             ru.transform.SetAsLastSibling();
             string foot = voted ? (_sceneRevote ? "C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté." : "C'est noté. On attend les autres.")
                 : open ? "À patte levée : tout le monde verra ton choix."
@@ -346,8 +356,9 @@ namespace Deck.UI
             Local(tl.rectTransform, tx, alone ? 0f : (low ? 32f : 33f) - h * 0.5f, tw, 46f);
             if (!alone)
             {
-                TextMeshProUGUI te = SceneText(holder, KeepTogether(char.ToUpperInvariant(effect[0]) + effect.Substring(1)), 23f, 14f, soft, false, true);
-                Local(te.rectTransform, tx, (low ? 71f : 89f) - h * 0.5f, tw, low ? 38f : 66f); // un peu au-dessus du milieu : l'écriture des cartes tombe bas, la 2e ligne frôlait le cadre (24 décembre)
+                string says = KeepTogether(char.ToUpperInvariant(effect[0]) + effect.Substring(1));
+                TextMeshProUGUI te = SceneText(holder, says, 23f, 14f, soft, false, true);
+                Local(te.rectTransform, tx, (low ? 71f : 89f) - h * 0.5f, EvenText(te, says, 23f, tw, low ? 38f : 66f), low ? 38f : 66f); // un peu au-dessus du milieu : l'écriture des cartes tombe bas, la 2e ligne frôlait le cadre (24 décembre)
             }
             if (open && !c.extra) ChoiceVoices(f, e, idx, holder, ColW * 0.5f - 34f, -h * 0.5f + 2f, 44f, false);
             if (c.mine) ChoiceStamp(holder, ColW * 0.5f - 96f, h * 0.5f + 2f, 168f);

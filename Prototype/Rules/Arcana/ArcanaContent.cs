@@ -827,12 +827,12 @@ namespace Deck.Rules.Arcana
             finlande.Tiers.Add(Opt("Le ferry reste à quai", "", "Le ferry reste à quai. « Vous voyez bien. » La passerelle cède : chacun perd 4 PV.", Ev(EvOp.LoseHpAll, 4)));
             c.Add(finlande);
             c.Add(new VoteEvent { Id = "bug2000", Name = "Le Bug de l'An 2000", Mode = VoteMode.Secret, ExtraCountsAs = 0, Vocal = true, DiscussSeconds = 30,
-                Text = "Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un homme en treillis attend.",
+                Text = "Un bunker de conserves. L'ordinateur beige affiche 31/12/1999, 23:59. Un treillis vide attend.",
                 Rules = "Vote secret. Le possédé peut glisser un bulletin de plus : il compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.",
                 Why = "Un bulletin de trop dans l'urne, et la table ne sait pas de qui. Minuit paie gros, mais c'est là que le possédé frappe.",
                 Options = {
-                    Opt("Laisser sonner minuit", "Chacun choisit un souvenir d'élite et perd 4 PV.", "Minuit. Un fusible saute. Déçu, l'homme vous laisse ses belles conserves.", Ev(EvOp.CardsAll, 1), Ev(EvOp.LoseHpAll, 4)),
-                    Opt("Débrancher", "Chacun gagne 25 pièces.", "Écran noir. L'homme vous rachète la prise, très cher, au cas où.", Ev(EvOp.GoldAll, 25)) },
+                    Opt("Laisser sonner minuit", "Chacun choisit un souvenir d'élite et perd 4 PV.", "Minuit. Un fusible saute. Déçu, le treillis vous laisse ses belles conserves.", Ev(EvOp.CardsAll, 1), Ev(EvOp.LoseHpAll, 4)),
+                    Opt("Débrancher", "Chacun gagne 25 pièces.", "Écran noir. Le treillis vous rachète la prise, très cher, au cas où.", Ev(EvOp.GoldAll, 25)) },
                 Extra = Opt("Avancer l'horloge", "Ton vote compte comme « Laisser sonner minuit », et tout le monde perd 6 PV.", "L'écran affiche 1900. Les conserves ont pris un siècle d'un coup.", Ev(EvOp.LoseHpAll, 6)) });
             c.Add(new VoteEvent { Id = "dahu", Name = "La Chasse au Dahu", Mode = VoteMode.Secret, Majority = true, Vocal = true, DiscussSeconds = 45,
                 MajorityLines = new[] { "Chasseurs", "Égalité. Le dahu passe entre les deux groupes, sans se presser. Personne ne reçoit rien.",
@@ -844,7 +844,7 @@ namespace Deck.Rules.Arcana
                     Opt("Par la gauche", "S'il l'emporte, chaque chasseur de ce côté améliore deux cartes.", "Pris à revers, le dahu tombe dans le sac. Il connaît de très bons coups.", Ev(EvOp.UpgradeOne, 2)),
                     Opt("Par la droite", "S'il l'emporte, chaque chasseur de ce côté gagne 8 PV et 20 pièces.", "Le dahu se rend de lui-même. Il a de la tisane, et il vous rachète le sac.", Ev(EvOp.HealOne, 8), Ev(EvOp.GoldOne, 20)) } });
             c.Add(new VoteEvent { Id = "pilule", Name = "La Pilule", Mode = VoteMode.Secret, Personal = true, Vocal = true, DiscussSeconds = 30,
-                Text = "Un monsieur à lunettes noires ouvre les deux mains : « Rien de tout ceci n'est réel. Sauf la facture. »",
+                Text = "Des lunettes noires sans visage, deux mains ouvertes : « Rien de tout ceci n'est réel. Sauf la facture. »",
                 Rules = "Chacun choisit pour soi, en secret. On saura combien, jamais qui.",
                 Why = "Savoir ou dormir, chacun pour soi. Celui qui a pris la rouge connaît la vraie distance de la Porte, mais doit encore convaincre ; le possédé peut prétendre l'avoir prise.",
                 Options = {
@@ -864,17 +864,17 @@ namespace Deck.Rules.Arcana
                 Success = Opt("Agartha", "", "Le Roi d'Agartha vous reçoit en peignoir, des cartes à la main.", Ev(EvOp.CardsAll, 1), Ev(EvOp.HealAll, 8)),
                 Failure = Opt("Parking", "", "Un parking, niveau −1. Dans le noir, chacun perd 6 PV contre un pilier.", Ev(EvOp.LoseHpAll, 6)),
                 Options = {
-                    Opt("Le bouton « AGARTHA »", "La table appuie ici.", ""),
-                    Opt("Le bouton « PARKING »", "La table appuie ici.", "") } });
+                    Opt("Le bouton AGARTHA", "La table appuie ici.", ""),
+                    Opt("Le bouton PARKING", "La table appuie ici.", "") } });
             c.Add(new VoteEvent { Id = "pole", Name = "Le Trou du Pôle", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, MishapPercent = 15,
                 Text = "Un trou rond dans la banquise, un panneau de l'office du tourisme. Une corde, un seul piquet.",
                 Rules = "Désignez qui tient la corde. S'il tient, chacun reçoit une relique. S'il lâche (exprès s'il est possédé, ou par malchance), les autres perdent 10 PV.",
                 Why = "La confiance : la plus grosse récompense dans la patte d'un seul. Lâcher coûte de la Dîme au possédé, et un honnête lâche une fois sur sept.",
                 Options = { Opt("Désigner qui tient la corde", "S'il tient, chacun reçoit une relique. S'il lâche, les autres perdent 10 PV.", "Il tient bon. Au fond, un coffre et une brochure.", Ev(EvOp.Chest)) },
-                Spoiled = Opt("Lâcher", "Les autres tombent.", "La corde file. Le fond est moins creux qu'annoncé : chacun perd 10 PV.", Ev(EvOp.LoseHpOthers, 10)) });
+                Spoiled = Opt("Lâcher", "Les autres tombent.", "La corde file. Le fond est moins creux qu'annoncé : les autres perdent 10 PV.", Ev(EvOp.LoseHpOthers, 10)) });
             var ile = new VoteEvent { Id = "ile", Name = "L'Île Privée", Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 45, KeepGold = 30,
                 Text = "Une île, trop de caméras, un carnet de noms noircis. Une enveloppe chacun : « Pour votre discrétion. »",
-                Rules = "En secret. Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte. Si un seul en prend, on garde la carte. Sinon, tout est perdu, et la Dîme monte de 1.",
+                Rules = "En secret. Une seule enveloppe prise : chacun améliore quand même une carte. Dès deux, personne n'a rien, et la Dîme monte de 1.",
                 Why = "L'Offrande, version puissants : chaque enveloppe gardée fait baisser ce que reçoit la table. Un loyal gourmand peut la prendre aussi, ce n'est pas une preuve.",
                 Options = {
                     Opt("Publier le carnet", "Si personne ne prend d'enveloppe, chacun reçoit une piste vraie et améliore une carte.", ""),
@@ -934,7 +934,7 @@ namespace Deck.Rules.Arcana
                     Opt("Mettre des lunettes noires", "Tu gagnes 30 pièces.", "", Ev(EvOp.GoldOne, 30)) } });
             c.Add(new VoteEvent { Id = "pyramides", Name = "Le Chantier des Pyramides", Mode = VoteMode.Secret, Threshold = true, ThresholdNeed = 3, Vocal = true, DiscussSeconds = 45,
                 Text = "Une pyramide presque finie, des grues en soucoupe. « Il manque la pointe. Trois volontaires ? »",
-                Rules = "En secret. S'il y a 3 porteurs (2 si vous êtes trois), chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.",
+                Rules = "En secret. S'il y a {0} porteurs, chacun reçoit un souvenir de boss, porteur ou non. Sinon, personne n'a rien. On saura combien, jamais qui.",
                 Why = "Le bien commun : il faut que trois paient pour que tous gagnent. Celui qui regarde profite des autres, ou fait tout rater ; le compte ne dit pas qui.",
                 Success = Opt("La pointe est posée", "", "La pointe est posée. Le contremaître vous paie en souvenirs.", Ev(EvOp.CardsAll, 2)),
                 Failure = Opt("Ça s'écroule", "", "La pointe roule jusqu'en bas. « On la finira dans quatre mille ans. »"),

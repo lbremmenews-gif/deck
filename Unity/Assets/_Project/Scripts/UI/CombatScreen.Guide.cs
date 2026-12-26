@@ -257,6 +257,13 @@ namespace Deck.UI
             // Une bulle étroite, sur la petite carte de l'événement à gauche (décor, x 107 à 417, y 318 à 802), avec un texte à elle.
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && f.evt != null && f.evt.stage == 0 && (f.evt.mode == 2 || f.evt.mode == 5) && tip.key == "evenement")
                 return new SalemGuide.Tip { key = tip.key, x = 8f, y = 330f, w = 505f, text = "Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas." };
+            // au même endroit, le mot au possédé : au bas de l'écran, la bulle cachait le bouton sombre dont elle parle (26 décembre)
+            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && f.evt != null && f.evt.stage == 0 && (f.evt.mode == 2 || f.evt.mode == 5) && tip.key.StartsWith("possede_gacher"))
+            {
+                var dark = tip.At(8f, 330f, false);
+                dark.w = 505f;
+                return dark;
+            }
             if (f == null || !f.possessed || f.grid == null || f.grid.coups.Count == 0) return tip;
             var ph = (F.FlowPhase)f.phase;
             if (ph != F.FlowPhase.Election && ph != F.FlowPhase.Lantern && ph != F.FlowPhase.GrandMap) return tip;
