@@ -605,7 +605,7 @@ namespace Deck.UI
                     paper.rectTransform.anchorMin = paper.rectTransform.anchorMax = paper.rectTransform.pivot = new Vector2(0.5f, 1f);
                 }
                 TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
-                t.alignment = TextAlignmentOptions.Top;
+                t.alignment = paper != null ? TextAlignmentOptions.Center : TextAlignmentOptions.Top;
                 t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
                 if (paper == null) InkHalo.Add(t, 2.5f, UiKit.Cream);
                 c = new ChainW { rt = rt, paper = paper, text = t, cg = cg };
@@ -660,9 +660,14 @@ namespace Deck.UI
                 try { if (k > 0f && c.text.font != null) w = c.text.Measure(c.text.text).x; } catch (System.Exception) { }   // (police pas prête chez un invité)
                 if (w > 142f) { c.text.fontSize = size = Mathf.Max(16f, size * 142f / w); w = 142f; }   // le billet ne touche pas celui du voisin
                 c.paper.enabled = w > 0f;
+                // le billet serre ce qu'il porte et le texte est au milieu : « 24 dégâts » seul était collé en haut, un vide dessous (images de la bêta 15)
+                float ink = c.n >= 2 ? (c.damage > 0 ? 1.52f : 0.8f) : 0.48f;
                 c.paper.rectTransform.anchoredPosition = new Vector2(0f, -0.08f * size + 4f);
-                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 40f, 72f), size * (k - 0.08f) + 20f);
+                c.paper.rectTransform.sizeDelta = new Vector2(Mathf.Max(w + 40f, 72f), size * ink + 20f);
                 Vector2 billet = c.paper.rectTransform.sizeDelta;
+                RectTransform words = c.text.rectTransform;
+                words.anchorMin = words.anchorMax = words.pivot = new Vector2(0.5f, 1f);
+                words.anchoredPosition = c.paper.rectTransform.anchoredPosition; words.sizeDelta = new Vector2(Mathf.Max(170f, billet.x), billet.y);
                 c.area = new Rect(x - billet.x * 0.5f, top, billet.x, billet.y);
             }
             if (k > 0f) { DebugChainBottom = Mathf.Max(DebugChainBottom, top + size * k); DebugChainMinSize = Mathf.Min(DebugChainMinSize, size); }
