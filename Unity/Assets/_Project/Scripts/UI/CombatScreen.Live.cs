@@ -128,7 +128,7 @@ namespace Deck.UI
             else if (a.id == "pape") PapeTeaser(world);
             else if (a.id == "chambre") ChambreTeaser(world, f);
             else if (a.id == "champ") ChampTeaser(world);
-            else if (a.id == "etables") EtTeaser(world);
+            else if (a.id == "etables") EtTeaser(world, f);
             else if (a.id == "machin") MaTeaser(world);
             else if (a.id == "seau") SeTeaser(world, f);
             else if (a.id == "passager") PaTeaser(world, f);

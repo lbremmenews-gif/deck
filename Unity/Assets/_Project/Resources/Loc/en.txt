@@ -8263,9 +8263,9 @@ Le possédé n'est pas celui qui a {0}.	The Possessed is not the one who {0}.
 Le possédé est l'un des deux qui ont {0}.	The Possessed is one of the two who {0}.
 La Porte des Étables	The Stablegate
 PORTE DES ÉT··LES	THE STA···GATE
-Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Only one of you has the tablet: describe the sign, or draw it in the water. The others look for it on the ring and push it to the top. Get the whole address, and the gate opens.
-Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	With the tablet, hold the mouse button to draw. Without it, hold the mouse button on a sign to push it. Right-click: shout "No!" with the tablet, "Say it again!" without it.
-Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	You always see the tablet. Describe a different sign, or push the one that looks like it.
+L'un de vous dessine le signe, les autres le trouvent.	One of you draws the sign, the others find it.
+Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.	If you have the tablet: hold the mouse button and draw in the water. If not, click the same sign on the ring.
+Toi, tu vois toujours la tablette. Dessine de travers, ou clique le signe qui lui ressemble.	You always see the tablet. Draw it wrong, or click the sign that looks like it.
 Une carte venue d'ailleurs, chacun.	A card from elsewhere, for each of you.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	The gate opens. On the other side there is a stable, with a saucer parked inside.
 De l'autre côté	On the other side
@@ -8284,7 +8284,6 @@ La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	The gate wa
 La porte était fermée de l'autre côté.	The gate was shut on the other side.
 Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
 NON !	NO!
-RÉPÈTE !	SAY IT AGAIN!
 MAUVAISE ADRESSE	WRONG ADDRESS
 PORTE FERMÉE	GATE SHUT
 Vous sortez par une machine à laver. Tout est propre.	You come out of a washing machine. Everything is clean.
@@ -8298,12 +8297,21 @@ Dessine ici	Draw here
 C'ÉTAIT	IT WAS
 PRÊT DU MUSÉE	MUSEUM LOAN
 À rendre avant 1923	Return by 1923
-À TOI LA TABLETTE	YOU HAVE THE TABLET
-{0} A LA TABLETTE	{0} HAS THE TABLET
+À TOI DE DESSINER	YOUR TURN TO DRAW
+{0} dessine…	{0} is drawing…
+C'ÉTAIT CELUI-LÀ	IT WAS THIS ONE
+Compare avec ton dessin.	Compare it with your drawing.
+Compare avec son dessin.	Compare it with the drawing.
+Le pire dessin	The worst drawing
+Un signe raté avec sa tablette.	One sign missed with their tablet.
+{0} signes ratés avec sa tablette.	{0} signs missed with their tablet.
+L'œil le moins sûr	The least reliable eye
+{0} fois sur le mauvais signe.	{0} times on the wrong sign.
+{0} DESSINE	{0} IS DRAWING
 LE RAT A LA TABLETTE	THE RAT HAS THE TABLET
 LE SERPENT A LA TABLETTE	THE SNAKE HAS THE TABLET
-Décris-le, ou dessine-le dans l'eau.	Describe it, or draw it in the water.
-Écoute, et tourne l'anneau.	Listen, and turn the ring.
+Garde le clic, dans l'eau.	Hold the mouse button, in the water.
+Clique le même signe.	Click the same sign.
 TOI, TU VOIS	YOU CAN SEE
 ENGAGÉ !	LOCKED!
 RATÉ !	WRONG!

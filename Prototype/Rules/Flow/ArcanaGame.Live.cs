@@ -134,9 +134,9 @@ namespace Deck.Rules.Flow
                 Hand = "Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.",
                 Whisper = "Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule." } },
             { "etables", new LiveText { Title = "La Porte des Étables",
-                Rule = "Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.",
-                Hand = "Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.",
-                Whisper = "Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble." } },
+                Rule = "L'un de vous dessine le signe, les autres le trouvent.",
+                Hand = "Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.",
+                Whisper = "Toi, tu vois toujours la tablette. Dessine de travers, ou clique le signe qui lui ressemble." } },
             { "machin", new LiveText { Title = "Le Machin",
                 Rule = "Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.",
                 Hand = "Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.",
@@ -629,6 +629,7 @@ namespace Deck.Rules.Flow
                 lines.Add("L'adresse était presque bonne. Vous sortez par une machine à laver, avec " + LiveK.EtablesGold + " pièces chacun.");
                 tiles.Add(PictureTile("mini_etables_hublot", "De l'autre côté", "La buanderie", good + ". Vous sortez par une machine à laver."));
                 tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.EtablesGold + " pièces", "Elles tournaient avec les chaussettes."));
+                EtablesBlame(r, tiles);
             }
             else
             {
@@ -636,7 +637,17 @@ namespace Deck.Rules.Flow
                 lines.Add("La porte était fermée de l'autre côté. Bong. Chacun perd " + LiveK.EtablesHurt + " PV.");
                 tiles.Add(PictureTile("mini_etables_iris", "L'adresse", good, "La porte était fermée de l'autre côté."));
                 tiles.Add(PictureTile("mini_etables_bosse", "Pour chacun", "-" + LiveK.EtablesHurt + " PV", "Bong. Bong. Bong. Bong."));
+                EtablesBlame(r, tiles);
             }
+        }
+
+        /// Quand la porte ne s'est pas ouverte : qui dessinait les signes ratés, et qui cliquait le plus souvent à côté. Une maladresse, ou pas.
+        private void EtablesBlame(LiveResult r, List<TileV> tiles)
+        {
+            int Bad(int s) => r.M >> (2 * s) & 3; int Off(int s) => r.M >> (8 + 3 * s) & 7; int[] all = Enumerable.Range(0, Math.Min(4, N)).ToArray();
+            int pen = all.OrderByDescending(Bad).First(), eye = all.OrderByDescending(Off).First();
+            if (Bad(pen) > 0) tiles.Add(PictureTile("mini_etables_dessin", "Le pire dessin", NameOf(pen), Bad(pen) == 1 ? "Un signe raté avec sa tablette." : Bad(pen) + " signes ratés avec sa tablette."));
+            if (Off(eye) > 1) tiles.Add(PictureTile("mini_etables_loupe", "L'œil le moins sûr", NameOf(eye), Off(eye) + " fois sur le mauvais signe."));
         }
 
         private void MachinEnd(LiveResult r, List<string> lines, List<TileV> tiles)

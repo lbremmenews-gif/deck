@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -8,8 +9,8 @@ using F = Deck.Rules.Flow;
 namespace Deck.UI
 {
     /// <summary>
-    /// Les mini-jeux du lot 6 : La Porte des Étables. Seul celui qui a la tablette (et le possédé) reçoit le signe à trouver ; les autres ne le voient jamais.
-    /// Les mesures sont celles de Docs/maquette-vfx/minijeux6.js (les images) et minijeuxfilm6.js (l'aperçu en film).
+    /// Les mini-jeux du lot 6 : La Porte des Étables. Seul celui qui a la tablette (et le possédé) reçoit le signe à trouver ; les autres ne le voient qu'après une
+    /// erreur. Les mesures sont celles de Docs/maquette-vfx/minijeux6.js (les images).
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -19,7 +20,7 @@ namespace Deck.UI
         private const int EtHome = 40;                                                                                       // le signe d'ici : il finit l'adresse
         private static readonly float[] EtLights = { -120f, -80f, -40f, 40f, 80f, 120f };
         private static readonly Vector2[] EtDents = { new Vector2(-92f, -84f), new Vector2(98f, -52f), new Vector2(-70f, 92f), new Vector2(92f, 96f) };
-        private static readonly Color EtUsed = new Color(0.353f, 0.251f, 0.118f, 0.45f), EtHot = UiKit.Hex(0xf0624a), EtClay = UiKit.Hex(0x4a3218);
+        private static readonly Color EtUsed = new Color(0.353f, 0.251f, 0.118f, 0.45f), EtHot = UiKit.Hex(0xf0624a), EtClay = UiKit.Hex(0x4a3218), EtGlow = new Color(0.56f, 0.816f, 0.878f, 0.22f), EtLine = UiKit.Hex(0xfff6d8);
 
         /// <summary>La porte : l'eau, ce qu'on y voit (inside), le cadre, l'anneau et ses douze signes, les chevrons, la mâchoire du haut.</summary>
         private sealed class EtGate
@@ -67,7 +68,7 @@ namespace Deck.UI
             {
                 Vector2 p = EtAt(F.LiveEtables.Step30 * i, EtSign) - new Vector2(EtCx - 412f, EtCy - 412f);
                 g.halo[i] = ToyPiece(g.ring, "mini_rond", p.x - 67f, p.y - 67f, 134, 134); LiveShow(g.halo[i], 0f);
-                g.sign[i] = ToyPiece(g.ring, "mini_etables_signe_0", p.x - 55f, p.y - 55f, 110, 110); if (g.sign[i] != null) LiveTurn(g.sign[i], F.LiveEtables.Step30 * i);
+                g.sign[i] = ToyPiece(g.ring, "mini_etables_signe_0", p.x - 55f, p.y - 55f, 110, 110);
             }
             for (int i = 0; i < EtLights.Length; i++) { Vector2 p = EtAt(EtLights[i], EtLight); g.light[i] = ToyPiece(world, "mini_etables_chevron_0", p.x - 55f, p.y - 48f, 110, 96); if (g.light[i] != null) LiveTurn(g.light[i], EtLights[i]); }
             g.gaugeInk = LiveInk(world, "Jauge, bord", 17f, UiKit.Ink); g.gauge = LiveInk(world, "Jauge", 9f, EtHot);
@@ -85,7 +86,7 @@ namespace Deck.UI
                 if (g.ripple[i] == null) continue; float u = i < 3 ? Mathf.Repeat(now * 0.21f + i / 3f, 1f) : (now - waveAt) / 0.9f;
                 LiveShow(g.ripple[i], u <= 0f || u >= 1f ? 0f : (i < 3 ? 0.5f : 1f) * (1f - u)); g.ripple[i].transform.localScale = Vector3.one * (0.12f + 0.86f * Mathf.Clamp01(u));
             }
-            LiveTurn(g.ring, angle);
+            LiveTurn(g.ring, angle); foreach (Image i in g.sign) if (i != null) LiveTurn(i, -angle);   // la pierre tourne, les signes restent droits : on les reconnaît partout
             bool on = jaw > 0.01f; if (g.gauge.enabled != on) g.gauge.enabled = g.gaugeInk.enabled = on;
             if (on) { g.gaugeInk.Clear().Arc(EtCx, EtCy - EtSign, 68f, 0f, 360f * jaw).Done(); g.gauge.Clear().Arc(EtCx, EtCy - EtSign, 68f, 0f, 360f * jaw).Done(); }
             float y = 74f + 18f * EtSmooth(jaw) + (open ? 14f : 0f) + 8f; if (g.open != null) LivePut(g.open, EtCx, y); if (g.shut != null) LivePut(g.shut, EtCx, y); LiveShow(g.shut, open ? 1f : jaw);
@@ -93,13 +94,37 @@ namespace Deck.UI
 
         private void EtSigns(EtGate g, List<int> ring) { for (int i = 0; i < g.sign.Length && i < ring.Count; i++) { Sprite s = EtGlyph(ring[i]); if (g.sign[i] != null) { if (s != null) g.sign[i].sprite = s; g.sign[i].color = UiKit.Ink; } } }
 
-        /// <summary>À la consigne : l'anneau tourne tout seul, et la tablette attend sur le chariot à bagages.</summary>
-        private void EtTeaser(RectTransform world)
+        /// <summary>À la consigne : l'un dessine le signe de la tablette dans l'eau, les trois autres le cliquent sur l'anneau, qui tourne tout seul et l'engage.</summary>
+        private void EtTeaser(RectTransform world, F.FlowView f)
         {
-            EtGate g = EtMake(world); EtSigns(g, new List<int> { 0, 17, 5, 30, 8, 36, 13, 22, 2, 33, 26, 38 });
-            Image slab = ToyPiece(world, "mini_etables_tablette", 61, 366, 330, 400);
-            if (slab != null) { LiveTurn(slab, -2f); Image it = ToyPiece(slab.transform, "mini_etables_signe_5", 53, 70, 224, 224); if (it != null) it.color = EtClay; }
-            _mapAnim.Add((now, st) => { if (world != null) EtPose(g, now, now * 9f, 0f, false, -10f); });
+            List<string> heroes = f.seats.OrderBy(q => _v != null && q.player == _v.playerId ? -1 : q.player).Select(q => Deck.Authority.ArcanaAuthority.ToArcana(q.classId)).ToList(); while (heroes.Count < 4) heroes.Add("hibou");   // moi, et trois amis
+            const int Sign = 8, Slot = 8; const float Loop = 8.6f, From = 0.7f, To = 3.4f, Tap = 4.3f, Shut = 6.2f, Clac = 6.75f;
+            EtGate g = EtMake(world); EtSigns(g, new List<int> { 0, 17, 5, 30, 2, 36, 13, 22, Sign, 33, 10, 38 }); Sprite lightOff = FSp("mini_etables_chevron_0"), lightOn = FSp("mini_etables_chevron_1");
+            Image slab = ToyPiece(world, "mini_etables_tablette", 61, 366, 330, 400); if (slab != null) { LiveTurn(slab, -2f); Image it = ToyPiece(slab.transform, "mini_etables_signe_" + Sign, 53, 70, 224, 224); if (it != null) it.color = EtClay; }
+            ToyPiece(world, "lien_rond_" + heroes[0], 318, 322, 112, 112);   // celui qui dessine
+            LiveStroke glow = LiveInk(g.inside, "Lueur du dessin", 26f, EtGlow), line = LiveInk(g.inside, "Dessin", 12f, EtLine);
+            var token = new Image[3]; for (int i = 0; i < 3; i++) token[i] = ToyPiece(world, "lien_rond_" + heroes[i + 1], 0, 0, 84, 84);
+            // le trait, de point en point, et le chemin parcouru jusqu'à chacun ; plume levée, on va plus vite
+            var path = new List<Vector3>(); foreach (float[] k in F.LiveSigns.Strokes(Sign)) for (int i = 0; i < k.Length; i += 2) path.Add(new Vector3(EtCx + (k[i] - 50f) * 3.4f, EtCy + (k[i + 1] - 50f) * 3.4f, i == 0 ? 1f : 0f));
+            var far = new float[path.Count]; for (int i = 1; i < path.Count; i++) far[i] = far[i - 1] + Vector2.Distance(path[i - 1], path[i]) * (path[i].z > 0f ? 0.35f : 1f);
+            RectTransform hand = CuPoint("Souris", world); Action<char> mouse = LbMouse(hand, 0f, 0f); Image dark = FairBox(world, -40, -40, StageW + 80, StageH + 80, UiKit.Ink, "Noir");
+            _mapAnim.Add((now, st) =>
+            {
+                if (world == null) return; float t = Mathf.Repeat(now - _liveAt, Loop), angle = 120f * EtSmooth((t - Tap - 0.35f) / (Shut - Tap - 0.35f)), d = far[far.Length - 1] * Mathf.Clamp01((t - From) / (To - From)), wet = 1f - Mathf.Clamp01((t - Clac) / 0.6f); Vector2 pen = path[0];
+                EtPose(g, now, angle, t < Clac ? Mathf.Clamp01((t - Shut) / (Clac - Shut)) : 0f, t >= Clac, t >= Clac ? now - (t - Clac) : -10f);
+                glow.Clear(); line.Clear();
+                if (t > From && wet > 0f) for (int i = 0; i < path.Count; i++)
+                {
+                    bool whole = far[i] <= d; Vector2 q = whole || i == 0 ? (Vector2)path[i] : Vector2.Lerp(path[i - 1], path[i], (d - far[i - 1]) / Mathf.Max(0.01f, far[i] - far[i - 1])); pen = q;
+                    if (whole || path[i].z == 0f) { glow.Dot(q.x, q.y, path[i].z > 0f, wet); line.Dot(q.x, q.y, path[i].z > 0f, wet); } if (!whole) break;
+                }
+                glow.Done(); line.Done(); bool tapped = t >= Tap;
+                for (int i = 0; i < 3; i++) { if (token[i] == null) continue; float u = t - Tap - 0.3f * i; CuShow(token[i], u > 0f); if (u <= 0f) continue; Vector2 q = EtAt(angle + F.LiveEtables.Step30 * Slot + (i - 1) * 21f, EtToken - 8f); LivePut(token[i], q.x, q.y); token[i].transform.localScale = Vector3.one * SeBounce(u / 0.22f); }
+                LiveShow(g.halo[Slot], tapped ? 1f : 0f); if (g.halo[Slot] != null) g.halo[Slot].color = UiKit.Ochre; if (g.sign[Slot] != null) g.sign[Slot].transform.localScale = Vector3.one * (t >= Clac ? 1.1f + 0.5f * Mathf.Exp(-5f * (t - Clac)) : tapped ? 1.1f : 1f);
+                if (g.light[0] != null) { g.light[0].sprite = t >= Clac ? lightOn : lightOff; g.light[0].transform.localScale = Vector3.one * (t >= Clac ? 1f + 0.4f * Mathf.Exp(-5f * (t - Clac)) : 1f); }
+                Vector2 spot = EtAt(F.LiveEtables.Step30 * Slot, EtSign) + new Vector2(-84f, 78f), near = pen + new Vector2(96f, 84f); float go = EtSmooth((t - To - 0.15f) / 0.6f); Vector2 m = t < From ? (Vector2)path[0] + new Vector2(96f, 84f) : Vector2.Lerp(near, spot, go); LivePut(hand, m.x, m.y);
+                mouse(t > From && t < To ? 'T' : t > Tap - 0.08f && t < Tap + 0.5f ? 'G' : t < Tap + 0.9f ? 'N' : ' '); LiveShow(dark, Mathf.Max(1f - Mathf.Clamp01(t / 0.2f), Mathf.Clamp01((t - Loop + 0.25f) / 0.22f)));
+            });
         }
 
         private void EtBuild(RectTransform world, RectTransform top, F.FlowView f)
@@ -111,10 +136,9 @@ namespace Deck.UI
             var alarm = new Image[2]; for (int i = 0; i < 2; i++) { alarm[i] = ToyPiece(world, "mini_lueur", (i == 0 ? 452 : 1468) - 300, 112 - 300, 600, 600); if (alarm[i] != null) { alarm[i].color = new Color(1f, 0.34f, 0.23f, 0f); alarm[i].enabled = false; } }
             EtGate g = EtMake(world);
 
-            // ---- dans l'eau : le dessin, le vrai signe après une erreur, puis la fin
-            LiveStroke glow = LiveInk(g.inside, "Lueur du dessin", 26f, new Color(0.56f, 0.816f, 0.878f, 0.22f)), line = LiveInk(g.inside, "Dessin", 12f, UiKit.Hex(0xfff6d8));
-            TextMeshProUGUI here = LiveFit(FairTxt(g.inside, "Dessine ici", EtCx - 150f, EtCy - 30f, 300, 60, 34, UiKit.Cream, false), 16f, true), was = LiveFit(FairTxt(g.inside, "C'ÉTAIT", EtCx - 160f, 356, 320, 60, 40, UiKit.Cream), 18f, true); here.enabled = was.enabled = false;
-            Image truth = ToyPiece(g.inside, "mini_etables_signe_0", EtCx - 118f, 548 - 118, 236, 236); if (truth != null) { truth.color = UiKit.Ochre; truth.enabled = false; }
+            // ---- dans l'eau : le dessin, puis la fin
+            LiveStroke glow = LiveInk(g.inside, "Lueur du dessin", 26f, EtGlow), line = LiveInk(g.inside, "Dessin", 12f, EtLine);
+            TextMeshProUGUI here = LiveFit(FairTxt(g.inside, "", EtCx - 190f, EtCy - 40f, 380, 80, 38, UiKit.Cream, false), 18f, true); here.enabled = false;
             Image Inside(string n) { Image im = ToyPiece(g.inside, n, EtCx - 270f, EtCy - 270f, 540, 540); if (im != null) im.enabled = false; return im; }
             Image stable = Inside("mini_etables_etable"), stir = Inside("mini_etables_onde"), wash = Inside("mini_etables_lessive"), rim = Inside("mini_etables_joint"), iris = Inside("mini_etables_iris_2");
             Sprite lightOff = FSp("mini_etables_chevron_0"), lightOn = FSp("mini_etables_chevron_1");
@@ -126,13 +150,13 @@ namespace Deck.UI
                 jump[s] = ToyPiece(g.inside, Face(seats[s]), 0, 0, 96, 96); if (dent[s] != null) dent[s].enabled = false; if (jump[s] != null) jump[s].enabled = false;
             }
 
-            // ---- par-dessus la porte : ceux qui s'y cognent, la vague, le jeton de chacun sous le signe qu'il pousse, et la croix du « NON ! »
+            // ---- par-dessus la porte : ceux qui s'y cognent, la vague, le jeton de chacun sous le signe qu'il a cliqué, et la croix sur un signe faux
             for (int s = 0; s < seats.Count; s++) { bump[s] = ToyPiece(world, Face(seats[s]), 0, 0, 96, 96); if (bump[s] != null) bump[s].enabled = false; }
             Image wave = ToyPiece(world, "mini_etables_vague", EtCx - 450f, EtCy - 450f, 900, 900); if (wave != null) wave.enabled = false;
-            for (int s = 0; s < seats.Count; s++) { token[s] = ToyPiece(world, Face(seats[s]), 0, 0, 62, 62); if (token[s] != null) token[s].enabled = false; }
+            for (int s = 0; s < seats.Count; s++) { token[s] = ToyPiece(world, Face(seats[s]), 0, 0, 72, 72); if (token[s] != null) token[s].enabled = false; }
             RectTransform cross = UiKit.Rect("Croix", world); PlaceTL(cross, 0, 0, 84, 84);
             foreach ((float w, Color c) in new[] { (17f, UiKit.Ink), (10f, EtHot) }) LiveInk(cross, "Trait", w, c, 84, 84).Dot(0, 0, true).Dot(84, 84, false).Dot(84, 0, true).Dot(0, 84, false).Done();
-            CanvasGroup crossFade = cross.gameObject.AddComponent<CanvasGroup>(); cross.gameObject.SetActive(false);
+            cross.gameObject.SetActive(false);
 
             // ---- la tablette, sur le chariot : devant pour celui qui l'a (et le possédé), le dos pour les autres
             RectTransform slab = UiKit.Rect("Tablette", world); PlaceTL(slab, 61, 366, 330, 400);
@@ -147,21 +171,22 @@ namespace Deck.UI
 
             // ---- l'ardoise : une case par signe, et la dernière pour le signe d'ici
             TextMeshProUGUI head = FairTxt(world, "L'ADRESSE", 1560, 240, 290, 54, 40, UiKit.Cream); Gothic(head, "L'ADRESSE"); LiveFit(head, 18f, true);
-            var box = new Image[7]; var glyph = new Image[7]; for (int i = 0; i < 7; i++) { box[i] = ToyPiece(world, "mini_etables_case", 0, 0, 108, 108); glyph[i] = ToyPiece(world, "mini_etables_signe_0", 0, 0, 92, 92); if (box[i] != null) box[i].enabled = false; if (glyph[i] != null) glyph[i].enabled = false; }
-            Vector2 Spot(int i, int need) => i >= need ? new Vector2(1705f, need > 4 ? 712f : 646f) : new Vector2(i % 2 == 1 ? 1768f : 1642f, (need > 4 ? 344f : 366f) + (need > 4 ? 122f : 130f) * (i / 2));
+            var box = new Image[6]; var glyph = new Image[6]; for (int i = 0; i < 6; i++) { box[i] = ToyPiece(world, "mini_etables_case", 0, 0, 108, 108); glyph[i] = ToyPiece(world, "mini_etables_signe_0", 0, 0, 92, 92); if (box[i] != null) box[i].enabled = false; if (glyph[i] != null) glyph[i].enabled = false; }
+            Vector2 Spot(int i, int need) => i == 4 && need == 4 ? new Vector2(1705f, 646f) : new Vector2(i % 2 == 1 ? 1768f : 1642f, (need > 4 ? 358f : 366f) + 130f * (i / 2));
             Image fly = ToyPiece(world, "mini_etables_signe_0", 0, 0, 100, 100); if (fly != null) fly.enabled = false;
             LiveTimer(top, 1790, 122);
 
             bool first = true, pen = false, alarmed = false; int turn = -1, teller = -1, tellerOld = -1, sign = -1, signOld = -1, hits = 0; float tabAt = -10f, stampAt = -10f, flyAt = -10f, waveAt = -10f, turnAt = -10f, overAt = -1f, jawOld = 0f;
             var lightAt = new float[EtLights.Length]; for (int i = 0; i < lightAt.Length; i++) lightAt[i] = -10f;
+            var told0 = new int[seats.Count]; var votedAt = new float[seats.Count]; for (int i = 0; i < told0.Length; i++) { told0[i] = -1; votedAt[i] = -10f; }
             var ink = new List<Vector4>();   // mon dessin : x, y, son heure, 1 si la plume vient de se poser. Il paraît tout de suite, sans attendre l'hôte.
             _mapAnim.Add((now, st) =>
             {
                 if (_lv == null || slab == null) return;
-                F.EtablesV a = _lv.etables; bool over = _lv.over, play = !over && _liveT >= 0f, won = over && _lv.level == 2, me = a.teller >= 0 && a.teller == mine; int alert = a.need - (a.need > 4 ? 3 : 2);
+                F.EtablesV a = _lv.etables; bool over = _lv.over, play = !over && _liveT >= 0f, won = over && _lv.level == 2, me = a.teller >= 0 && a.teller == mine, missed = !over && a.rest > 0f && a.stamp > 0 && a.stampKind != 1; int alert = a.need - 2;
                 if (first && a.ring.Count == Slots) { first = false; EtSigns(g, a.ring); }
                 if (over && overAt < 0f) overAt = now;
-                float w = over ? now - overAt : -1f, angle = Mathf.LerpAngle(_lvOld.etables.angle, a.angle, _lvK); int lit = won ? EtLights.Length : a.need > 4 ? a.good : a.good + 2;
+                float w = over ? now - overAt : -1f, angle = Mathf.LerpAngle(_lvOld.etables.angle, a.angle, _lvK); int lit = won ? EtLights.Length : a.good + EtLights.Length - a.need;
                 // la tablette change de main
                 if (a.teller >= 0 && a.turn != turn) { if (turn >= 0 || _liveT >= 0f) { tabAt = now; Sfx.Play("mini_etables_tablette", 0.7f, 1f, 0.12f); } tellerOld = teller; signOld = sign; teller = a.teller; sign = a.sign; turn = a.turn; }
                 // un signe s'engage : juste, faux, ou trop tard
@@ -173,21 +198,21 @@ namespace Deck.UI
                         flyAt = waveAt = now; if (lit > 0 && lit <= lightAt.Length) lightAt[lit - 1] = now + 0.05f; LiveShake(9f);
                         Sfx.Play("mini_etables_clac", 0.95f); Sfx.Play("mini_chambre_juste", 0.7f, 0.9f + 0.05f * a.good, 0.1f); if (!over) LivePop(EtCx, 330f, "ENGAGÉ !", UiKit.Ochre);
                     }
-                    else { bool late = a.stampKind == 2; Sfx.Play(late ? "mini_etables_tard" : "mini_etables_rate", 0.85f); LiveShake(late ? 6f : 15f); LivePop(EtCx, 330f, late ? "TROP TARD !" : "RATÉ !", EtHot); }
+                    else { bool late = a.stampKind == 2; Sfx.Play(late ? "mini_etables_tard" : "mini_etables_rate", 0.85f); LiveShake(late ? 6f : 15f); LivePop(EtCx, 330f, late ? "TROP TARD !" : "RATÉ !", EtHot); if (sign < 0) { tabAt = now; tellerOld = teller; signOld = sign; sign = a.stampTrue; } }   // la tablette se retourne : toute la table voit le signe, à côté du dessin
                 }
                 bool near = a.good >= alert; if (near && !alarmed && !over) Sfx.Play("mini_etables_alarme", 0.5f, 1f, 0.5f); alarmed = near;
                 for (int i = 0; i < 2; i++) LiveShow(alarm[i], (near && !over) || won ? 0.62f * (0.5f + 0.5f * Mathf.Sin(now * 7f + i * Mathf.PI)) : 0f);
                 if (play && Mathf.Abs(a.speed) > 14f && now - turnAt > 0.36f) { turnAt = now; Sfx.Play("mini_etables_tourne", Mathf.Clamp(Mathf.Abs(a.speed) / 60f, 0.2f, 0.8f), 0.85f + Mathf.Abs(a.speed) / 300f); }
                 if (play && a.jaw > 0.02f && jawOld <= 0.02f) Sfx.Play("mini_etables_machoire", 0.6f); jawOld = a.jaw;
 
-                // l'anneau : le signe sous la souris grossit, celui qu'on pousse a un rond, celui qui est déjà engagé s'efface
+                // l'anneau : le signe sous la souris grossit, celui qu'on a cliqué a un rond, celui qui est déjà engagé s'efface ; après une erreur, le bon signe bat et le faux est barré
                 EtPose(g, now, angle, over ? 0f : Mathf.Lerp(_lvOld.etables.jaw, a.jaw, _lvK), won && w > 0.25f, waveAt);
-                float mx = _fairMx - EtCx, my = _fairMy - EtCy, far = Mathf.Sqrt(mx * mx + my * my); int under = play && far > 256f && far < 414f ? Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(mx, -my) * Mathf.Rad2Deg - angle, 360f) / Step) % Slots : -1;
+                float mx = _fairMx - EtCx, my = _fairMy - EtCy, far = Mathf.Sqrt(mx * mx + my * my); int right = missed ? a.ring.IndexOf(a.stampTrue) : -1, wrong = missed && a.stampSign >= 0 ? a.ring.IndexOf(a.stampSign) : -1, under = play && !me && a.rest <= 0f && far > 256f && far < 414f ? Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(mx, -my) * Mathf.Rad2Deg - angle, 360f) / Step) % Slots : -1;
                 for (int i = 0; i < Slots && i < a.ring.Count; i++)
                 {
-                    bool used = a.address.Contains(a.ring[i]), my1 = mine >= 0 && mine < a.hands.Count && a.hands[mine] == i, some = !over && a.hands.Contains(i);
-                    if (g.sign[i] != null) { g.sign[i].color = used ? EtUsed : UiKit.Ink; g.sign[i].transform.localScale = Vector3.one * (my1 ? 1.07f : i == under && !used ? 1.13f : 1f); }
-                    if (g.halo[i] != null) { g.halo[i].color = my1 ? UiKit.Ochre : UiKit.Cream; LiveShow(g.halo[i], some ? my1 ? 1f : 0.6f : 0f); }
+                    bool used = a.address.Contains(a.ring[i]), my1 = mine >= 0 && mine < a.hands.Count && a.hands[mine] == i, some = !over && a.hands.Contains(i), best = i == right;
+                    if (g.sign[i] != null) { g.sign[i].color = used ? EtUsed : UiKit.Ink; g.sign[i].transform.localScale = Vector3.one * (best ? 1.18f + 0.1f * Mathf.Sin(now * 10f) : i == under && !used ? 1.16f : my1 || i == a.want ? 1.08f : 1f); }
+                    if (g.halo[i] != null) { g.halo[i].color = best || my1 && !missed ? UiKit.Ochre : UiKit.Cream; LiveShow(g.halo[i], best ? 1f : some && !missed ? my1 ? 1f : 0.7f : 0f); }
                 }
                 for (int i = 0; i < g.light.Length; i++)
                 {
@@ -200,36 +225,35 @@ namespace Deck.UI
                 if (draw)
                 {
                     ink.RemoveAll(p => now - p.z > F.LiveEtables.InkLife); bool wet = _fairHeld && far <= F.LiveEtables.Water; if (!wet) pen = false;
-                    else { bool close = pen && ink.Count > 0 && Vector2.Distance(ink[ink.Count - 1], new Vector2(_fairMx, _fairMy)) < 11f; if (!close && ink.Count < 150) ink.Add(new Vector4(_fairMx, _fairMy, now, pen ? 0f : 1f)); pen = true; }
+                    else { bool close = pen && ink.Count > 0 && Vector2.Distance(ink[ink.Count - 1], new Vector2(_fairMx, _fairMy)) < F.LiveEtables.InkGap; if (!close) ink.Add(new Vector4(_fairMx, _fairMy, now, pen ? 0f : 1f)); pen = true; }
                     foreach (Vector4 p in ink) { float o = Mathf.Clamp01((F.LiveEtables.InkLife - now + p.z) / 1.1f); glow.Dot(p.x, p.y, p.w > 0f, o); line.Dot(p.x, p.y, p.w > 0f, o); }
                 }
-                else { ink.Clear(); pen = false; if (!over && !me) for (int i = 0; i + 2 < a.ink.Count; i += 3) { float o = Mathf.Clamp01((F.LiveEtables.InkLife * 10f - a.ink[i + 2]) / 11f), x = Mathf.Abs(a.ink[i]); glow.Dot(x, a.ink[i + 1], a.ink[i] < 0, o); line.Dot(x, a.ink[i + 1], a.ink[i] < 0, o); } }
+                else { if (!missed) ink.Clear(); pen = false; if (missed && ink.Count > 0) foreach (Vector4 p in ink) { glow.Dot(p.x, p.y, p.w > 0f, 1f); line.Dot(p.x, p.y, p.w > 0f, 1f); } else if (!over && !me) for (int i = 0; i + 2 < a.ink.Count; i += 3) { float o = missed ? 1f : Mathf.Clamp01((F.LiveEtables.InkLife * 10f - a.ink[i + 2]) / 11f), x = Mathf.Abs(a.ink[i]); glow.Dot(x, a.ink[i + 1], a.ink[i] < 0, o); line.Dot(x, a.ink[i + 1], a.ink[i] < 0, o); } }
                 glow.Done(); line.Done();
-                here.enabled = draw && ink.Count == 0; if (here.enabled) here.alpha = 0.55f + 0.25f * Mathf.Sin(now * 4f);
-                bool shame = !over && a.rest > 0f && a.stamp > 0 && a.stampKind != 1 && a.stampTrue >= 0; float su = Mathf.Clamp01((now - stampAt) / 0.2f); was.enabled = shame; if (shame) was.alpha = su;
-                if (truth != null) { if (shame && !truth.enabled) { Sprite s = EtGlyph(a.stampTrue); if (s != null) truth.sprite = s; } LiveShow(truth, shame ? Mathf.Max(0.01f, su) : 0f); truth.transform.localScale = Vector3.one * (1.25f - 0.25f * su); }
+                bool dry = play && a.teller >= 0 && a.rest <= 0f && (me ? ink.Count == 0 : a.ink.Count == 0); here.enabled = dry; if (dry) { LiveText(here, me ? "Dessine ici" : (seats.FirstOrDefault(s => s.player == a.teller)?.name ?? "") + " dessine…"); here.alpha = 0.6f + 0.25f * Mathf.Sin(now * 4f); }
 
-                // qui pousse quoi : son médaillon au bord de l'eau, sous le signe
+                // qui a cliqué quoi : son médaillon au bord de l'eau, sous le signe
                 for (int s = 0; s < token.Length; s++)
                 {
-                    if (token[s] == null) continue; int p = seats[s].player, slot = !over && p < a.hands.Count ? a.hands[p] : -1; if (token[s].enabled != slot >= 0) token[s].enabled = slot >= 0; if (slot < 0) continue;
+                    if (token[s] == null) continue; int p = seats[s].player, slot = !over && p < a.hands.Count ? a.hands[p] : -1; if (slot != told0[s]) { told0[s] = slot; votedAt[s] = now; if (slot >= 0 && play) Sfx.Play("toc", p == mine ? 0.7f : 0.45f, p == mine ? 1f : 0.85f + 0.06f * s); } if (token[s].enabled != slot >= 0) token[s].enabled = slot >= 0; if (slot < 0) continue;
                     int all = 0, before = 0; for (int k = 0; k < a.hands.Count; k++) if (a.hands[k] == slot) { if (k < p) before++; all++; }
-                    Vector2 q = EtAt(angle + Step * slot + (before - (all - 1) * 0.5f) * 15.5f, EtToken); LivePut(token[s], q.x, q.y);
+                    Vector2 q = EtAt(angle + Step * slot + (before - (all - 1) * 0.5f) * 18f, EtToken); LivePut(token[s], q.x, q.y); token[s].transform.localScale = Vector3.one * SeBounce((now - votedAt[s]) / 0.22f);
                 }
-                bool no = a.cross >= 0 && !over; if (cross.gameObject.activeSelf != no) cross.gameObject.SetActive(no);
-                if (no) { Vector2 q = EtAt(angle + Step * a.cross, EtSign); LivePut(cross, q.x, q.y); cross.localScale = Vector3.one * (1.6f - 0.6f * Mathf.Clamp01(a.crossU / 0.1f)); crossFade.alpha = Mathf.Min(1f, (1f - a.crossU) * 4f); }
+                bool no = wrong >= 0 && wrong != right; if (cross.gameObject.activeSelf != no) cross.gameObject.SetActive(no);
+                if (no) { Vector2 q = EtAt(angle + Step * wrong, EtSign); LivePut(cross, q.x, q.y); cross.localScale = Vector3.one * (1.6f - 0.6f * Mathf.Clamp01((now - stampAt) / 0.18f)); }
 
-                // la tablette se retourne en changeant de main
+                // la tablette se retourne en changeant de main, et après une erreur
                 float tu = Mathf.Clamp01((now - tabAt) / 0.42f), wide = Mathf.Max(0.03f, Mathf.Abs(Mathf.Cos(tu * Mathf.PI))); int holds = tu < 0.5f ? tellerOld : teller, seen = tu < 0.5f ? signOld : sign; bool face = seen >= 0;
                 LivePut(slab, 226f, 566f - 40f * Mathf.Sin(tu * Mathf.PI)); LiveTurn(slab, (-0.035f + 0.012f * Mathf.Sin(now * 1.3f)) * Mathf.Rad2Deg); slab.localScale = new Vector3(wide, 1f, 1f);
                 if (front != null) front.enabled = face; if (back != null) back.enabled = !face; if (label.gameObject.activeSelf == face) label.gameObject.SetActive(!face);
                 if (carved != null) { carved.enabled = face; if (face) { Sprite s = EtGlyph(seen); if (s != null && carved.sprite != s) carved.sprite = s; } }
-                bool on = a.teller >= 0 && holds >= 0 && !over, mineNow = holds == mine; if (card.gameObject.activeSelf != on) { card.gameObject.SetActive(on); leftB.gameObject.SetActive(on); }
-                bool spy = on && face && !mineNow; if (told.gameObject.activeSelf != spy) told.gameObject.SetActive(spy);
+                bool on = (a.teller >= 0 || missed) && holds >= 0 && !over, mineNow = holds == mine; if (card.gameObject.activeSelf != on) card.gameObject.SetActive(on); if (leftB.gameObject.activeSelf != (on && !missed)) leftB.gameObject.SetActive(on && !missed);
+                bool spy = on && face && !mineNow && !missed; if (told.gameObject.activeSelf != spy) told.gameObject.SetActive(spy);
                 if (on)
                 {
                     F.SeatV h = seats.FirstOrDefault(s => s.player == holds); if (h != null && who != null) { Sprite s = FSp(Face(h)); if (s != null && who.sprite != s) who.sprite = s; }
-                    LiveText(whoT, mineNow ? "À TOI LA TABLETTE" : Caps(h != null ? h.name : "") + " A LA TABLETTE"); whoT.color = mineNow ? LiveRed : UiKit.Ink; LiveText(whoS, mineNow ? "Décris-le, ou dessine-le dans l'eau." : "Écoute, et tourne l'anneau.");
+                    string n = h != null ? h.name : ""; LiveText(whoT, missed ? "C'ÉTAIT CELUI-LÀ" : mineNow ? "À TOI DE DESSINER" : Caps(n) + " DESSINE"); whoT.color = mineNow || missed ? LiveRed : UiKit.Ink;
+                    LiveText(whoS, missed ? mineNow ? "Compare avec ton dessin." : "Compare avec son dessin." : mineNow ? "Garde le clic, dans l'eau." : "Clique le même signe.");
                     left.rectTransform.sizeDelta = new Vector2(294f * a.turnLeft, 14f); left.color = a.turnLeft < 0.3f ? EtHot : UiKit.Ochre;
                 }
 
@@ -271,11 +295,8 @@ namespace Deck.UI
                     }
                 }
 
-                // la souris : la tablette dessine et dit « Non ! » ; les autres poussent, ou font répéter
-                if (!play || a.rest > 0f) return; bool free = under >= 0 && under < a.ring.Count && !a.address.Contains(a.ring[under]);
-                if (me) { if (_liveRight && under >= 0) _liveAct = F.LiveEtables.Shout + 1 + under; else if (_fairClick && under >= 0) Sfx.Play("toc", 0.4f); }
-                else if (_liveRight) _liveAct = F.LiveEtables.Shout;
-                else if (_fairClick && under >= 0) { if (free) _liveAct = under; else Sfx.Play("toc", 0.4f); }
+                // la souris : la tablette dessine ; les autres cliquent un signe
+                if (under >= 0 && _fairClick) { if (under < a.ring.Count && !a.address.Contains(a.ring[under])) _liveAct = under; else Sfx.Play("toc", 0.3f, 0.7f); }
             });
         }
     }

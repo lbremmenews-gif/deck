@@ -208,5 +208,20 @@
     P.forme(c, r, [[18, 22], [282, 16], [286, 282], [14, 286]], '#aab4cc', '#69739a', 8); [[34, 38], [266, 34], [268, 266], [32, 268]].forEach(q => K.blob(c, r, q[0], q[1], 7, 7, '#39425c', 3)); [['rat', 26, 26, 0.66, -0.1], ['crapaud', 150, 44, 0.62, 0.14], ['hibou', 40, 148, 0.62, 0.08], ['serpent', 148, 150, 0.68, -0.08]].forEach(q => at(c, q[1], q[2], q[3], () => bosse(c, r, q[0]), q[4]));
   }
 
-  Object.assign(window.minijeux, { PORTE, etables, socle, cadre, chevron, machoire, anneau, eau, onde, signe, caseCraie, tablette, vague, etable, lessive, joint, irisPorte, bosse, tole });
+  // deux vignettes de compte rendu (300 x 300) : un signe raté dans l'eau, et une loupe qui louche
+  function pireDessin(c, r) {
+    K.blob(c, r, 150, 156, 134, 118, '#3d6ea6', 8); alpha(c, 0.55, () => { [[112, 97], [86, 74]].forEach(q => K.line(c, r, arc(150, 156, q[0], q[1], 0, TAU, 40), 4, '#9fd2e4', 1.4)); });
+    const T = '#fff6d8', trait = (p, w) => { K.line(c, r, p, w + 9, 'rgba(143,208,224,0.35)', 1.4); K.line(c, r, p, w, T, 2.2); };
+    const spire = []; for (let i = 0; i <= 34; i++) { const g = i / 34, a = -0.6 + g * TAU * 2.1; spire.push([168 + Math.cos(a) * (6 + 46 * g) * (1 + 0.16 * Math.sin(a * 3)), 132 + Math.sin(a) * (6 + 40 * g) * (1 - 0.12 * Math.cos(a * 2))]); }
+    trait(spire, 9); trait([[70, 196], [104, 184], [150, 200], [204, 186], [236, 198]], 9); [[96, 188, 84, 226], [138, 198, 146, 232], [188, 192, 176, 226]].forEach(q => trait([[q[0], q[1]], [q[2], q[3]]], 8));
+    trait([[74, 194], [62, 156], [44, 138]], 8); trait([[66, 162], [84, 134]], 8); K.blob(c, r, 40, 132, 9, 9, T, 0); K.blob(c, r, 88, 128, 13, 12, T, 0); trait([[214, 92], [236, 72], [226, 100], [250, 88]], 6); P.matiere(c, { atop: true, pigment: 0.3, grain: 0.4 });
+  }
+  function loupe(c, r) {
+    c.save(); c.translate(128, 122); c.rotate(-0.72); K.shape(c, r, [[-17, 96], [17, 96], [23, 206], [-23, 206]], '#8a4a2c', 8); K.shape(c, r, [[-14, 84], [14, 84], [14, 108], [-14, 108]], LAITON, 7); c.restore();
+    K.blob(c, r, 128, 122, 102, 102, LAITON, 8); K.blob(c, r, 128, 122, 80, 80, '#eef6f2', 7); const oeil = arc(128, 122, 66, 42, Math.PI, TAU, 14).concat(arc(128, 122, 66, 40, 0, Math.PI, 14)); K.shape(c, r, oeil, '#fffaf0', 6);
+    K.blob(c, r, 128, 122, 32, 32, '#3f6fb8', 6); [[-1, -1, 1, 1], [-1, 1, 1, -1]].forEach(q => { K.line(c, r, [[128 + q[0] * 15, 122 + q[1] * 15], [128 + q[2] * 15, 122 + q[3] * 15]], 11, INK, 0.6); }); [[-46, -40], [0, -56], [46, -40]].forEach(q => K.line(c, r, [[128 + q[0] * 0.86, 122 + q[1] * 0.84], [128 + q[0] * 1.14, 122 + q[1] * 1.14]], 7, INK, 0.6));
+    alpha(c, 0.5, () => K.line(c, r, arc(128, 122, 68, 68, Math.PI * 1.08, Math.PI * 1.42, 10), 8, '#ffffff', 0.4)); P.matiere(c, { atop: true, pigment: 0.3, grain: 0.4 });
+  }
+
+  Object.assign(window.minijeux, { PORTE, pireDessin, loupe, etables, socle, cadre, chevron, machoire, anneau, eau, onde, signe, caseCraie, tablette, vague, etable, lessive, joint, irisPorte, bosse, tole });
 })();

@@ -7163,9 +7163,9 @@ Le possédé n'est pas celui qui a {0}.	Der Besessene ist nicht der, der {0} hat
 Le possédé est l'un des deux qui ont {0}.	Der Besessene ist einer der beiden, die {0} haben.
 La Porte des Étables	Das Stallentor
 PORTE DES ÉT··LES	ST···ENTOR
-Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.	Nur einer hat die Tafel: Er beschreibt das Zeichen oder malt es ins Wasser. Die anderen suchen es auf dem Ring und schieben es nach oben. Steht die ganze Adresse, geht das Tor auf.
-Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.	Mit der Tafel: Halte die Maustaste gedrückt, um zu malen. Ohne sie: Halte die Maustaste auf einem Zeichen gedrückt, um es zu schieben. Rechtsklick: „Nein!“ mit der Tafel, „Noch mal!“ ohne sie.
-Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble.	Du siehst die Tafel immer. Beschreib ein anderes Zeichen, oder schieb das, das ihm ähnelt.
+L'un de vous dessine le signe, les autres le trouvent.	Einer von euch malt das Zeichen, die anderen finden es.
+Tu as la tablette : garde le clic, et dessine dans l'eau. Sinon, clique le même signe sur l'anneau.	Du hast die Tafel: Halte die Maustaste und mal ins Wasser. Sonst klick dasselbe Zeichen auf dem Ring an.
+Toi, tu vois toujours la tablette. Dessine de travers, ou clique le signe qui lui ressemble.	Du siehst die Tafel immer. Mal es schief, oder klick das Zeichen an, das ihm ähnelt.
 Une carte venue d'ailleurs, chacun.	Für jeden eine Karte von anderswo.
 La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.	Das Tor geht auf. Auf der anderen Seite ist ein Stall, und darin parkt eine Untertasse.
 De l'autre côté	Auf der anderen Seite
@@ -7184,7 +7184,6 @@ La porte était fermée de l'autre côté. Bong. Chacun perd {0} PV.	Das Tor war
 La porte était fermée de l'autre côté.	Das Tor war auf der anderen Seite zu.
 Bong. Bong. Bong. Bong.	Bong. Bong. Bong. Bong.
 NON !	NEIN!
-RÉPÈTE !	NOCH MAL!
 MAUVAISE ADRESSE	FALSCHE ADRESSE
 PORTE FERMÉE	TOR ZU
 Vous sortez par une machine à laver. Tout est propre.	Ihr kommt aus einer Waschmaschine. Alles ist sauber.
@@ -7198,12 +7197,21 @@ Dessine ici	Mal hier
 C'ÉTAIT	ES WAR
 PRÊT DU MUSÉE	MUSEUMSLEIHGABE
 À rendre avant 1923	Zurück bis 1923
-À TOI LA TABLETTE	DU HAST DIE TAFEL
-{0} A LA TABLETTE	{0} HAT DIE TAFEL
+À TOI DE DESSINER	DU MALST
+{0} dessine…	{0} malt…
+C'ÉTAIT CELUI-LÀ	ES WAR DIESES
+Compare avec ton dessin.	Vergleich es mit deiner Zeichnung.
+Compare avec son dessin.	Vergleich es mit der Zeichnung.
+Le pire dessin	Die schlimmste Zeichnung
+Un signe raté avec sa tablette.	Ein Zeichen verfehlt, mit der Tafel in der Pfote.
+{0} signes ratés avec sa tablette.	{0} Zeichen verfehlt, mit der Tafel in der Pfote.
+L'œil le moins sûr	Das unsicherste Auge
+{0} fois sur le mauvais signe.	{0}-mal beim falschen Zeichen.
+{0} DESSINE	{0} MALT
 LE RAT A LA TABLETTE	RATTE HAT DIE TAFEL
 LE SERPENT A LA TABLETTE	SCHLANGE HAT DIE TAFEL
-Décris-le, ou dessine-le dans l'eau.	Beschreib es, oder mal es ins Wasser.
-Écoute, et tourne l'anneau.	Hör zu, und dreh den Ring.
+Garde le clic, dans l'eau.	Maustaste halten, im Wasser.
+Clique le même signe.	Klick dasselbe Zeichen an.
 TOI, TU VOIS	DU SIEHST ES
 ENGAGÉ !	EINGERASTET!
 RATÉ !	FALSCH!
