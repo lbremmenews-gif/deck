@@ -238,8 +238,9 @@ namespace Deck.Rules.Arcana
         public int IncomingFor(HeroUnit h)
         {
             // Ce qui le vise, plus ce qui vise ceux devant qui il s'est mis ; rien s'il est lui-même couvert.
-            bool sees = h.Has(PassiveKind.RevealIntents), sheep = h.Sheep;   // « MAnon » : le premier coup est pour son mouton
+            bool sees = h.Has(PassiveKind.RevealIntents);
             int total = 0;
+            bool sheep = h.Sheep;   // « MAnon » : le premier coup est pour son mouton
             foreach (HeroUnit x in AliveHeroes) if (Guardian(x) == h) total += RawIncoming(x, sees, ref sheep);
             if (h.EvilEyeRound == Round) total = total * (100 + B.EvilEyePercent) / 100;   // l'Œil qui frappe
             return total;
