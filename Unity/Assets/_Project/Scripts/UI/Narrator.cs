@@ -211,13 +211,25 @@ namespace Deck.UI
         }
         private static float _coveredUntil;
 
+        /// <summary>Le nouvel étage attend qu'on referme la page du verdict (CombatScreen.GridStep.cs) : sa réplique attend avec lui, cachée,
+        /// et reprend son temps quand il s'annonce. Tenu à vrai à chaque image ; il retombe seul 0,3 s après.</summary>
+        public static bool FloorWaits
+        {
+            get => Time.realtimeSinceStartup < _floorUntil;
+            set => _floorUntil = value ? Time.realtimeSinceStartup + 0.3f : 0f;
+        }
+        private static float _floorUntil;
+
+        /// <summary>Pour les essais : la bande se voit vraiment (elle n'est ni finie, ni cachée le temps d'une page).</summary>
+        public static bool DebugVisible => Showing && _group != null && _group.alpha > 0.01f;
+
         private void Update()
         {
             if (_group == null) return;
             PlaceBox();
             float now = Time.realtimeSinceStartup;
             if (Quiet) { _hideAt = Mathf.Min(_hideAt, now); _group.alpha = 0f; return; }
-            if ((Yield || Covered) && !Bottom)
+            if (((Yield || Covered) && !Bottom) || (FloorWaits && LastKey.StartsWith("chapitre_", System.StringComparison.Ordinal)))
             {
                 if (_yieldLast >= 0f && now < _hideAt) _hideAt += now - _yieldLast;
                 _yieldLast = now;

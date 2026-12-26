@@ -22,6 +22,7 @@ namespace Deck.UI
         private RectTransform _stepLayer;
         private int _stepLastPos = -1, _stepLastSteps = -1, _stepLastFloor = -1;
         private int _passageFloor = -1;   // l'étage dont le film du passage est déjà parti (ou a manqué) : il ne part qu'une fois par étage
+        private bool _floorWaits, _floorGo;   // le nouvel étage attend qu'on referme la page ouverte (le verdict du tribunal) ; elle vient de l'être
         private readonly HashSet<int> _stepSeen = new HashSet<int>();
 
         /// <summary>Pour le test : nombre de pas montrés, la ligne écrite, le nombre de cases retournées, et si la scène est à l'écran.</summary>
@@ -47,6 +48,14 @@ namespace Deck.UI
                 // (la pancarte, elle, attend toujours la carte : après le procès, elle redit où l'on est)
                 if (climbed && (F.FlowPhase)f.phase == F.FlowPhase.Tribunal && _passageFloor != g.floor && GridStepScene && !v.over) { _passageFloor = g.floor; PassageFilm(f, g); }
                 if (!GridPhaseOf((F.FlowPhase)f.phase)) return;   // un combat, un coffre, le Conseil : la pancarte attendra la carte
+                // une page est ouverte (le verdict du tribunal, juste avant de monter) : le film ou la pancarte la couvraient (vu en filmant le jeu,
+                // 25 décembre). On la lit d'abord ; l'étage s'annonce quand on la referme
+                if (!_floorGo && GridStepScene && !v.over && (NoticeOpen || NoticeWanted(v, f)))
+                {
+                    if (FilmPlayer.Playing) _passageFloor = g.floor;   // un film passe déjà (la Délivrance) : après le verdict, la pancarte suffit
+                    FloorAfterNotice();
+                    return;
+                }
                 _stepLastFloor = g.floor;
                 _stepLastSteps = g.steps; _stepLastPos = pos;
                 _stepSeen.Clear();
@@ -70,6 +79,23 @@ namespace Deck.UI
             _stepLastSteps = g.steps; _stepLastPos = pos;
             _stepSeen.Clear();
             foreach (F.GridCaseV c in g.cases) if (c.kind != 0) _stepSeen.Add(c.x + c.y * n);
+        }
+
+        /// <summary>Le nouvel étage s'annonce (son film, ou sa pancarte) dès que la page ouverte est refermée.</summary>
+        private void FloorAfterNotice()
+        {
+            if (_floorWaits) return;
+            _floorWaits = Narrator.FloorWaits = true;
+            _fezAnim.Add(now =>
+            {
+                if (NoticeOpen || FilmPlayer.Playing) return Narrator.FloorWaits = true;   // la réplique du nouvel étage attend aussi
+                _floorWaits = Narrator.FloorWaits = false;
+                F.FlowView f = Flow;
+                if (_v == null || f == null) return false;
+                _floorGo = true;
+                try { DrawGridStep(_v, f); } finally { _floorGo = false; }
+                return false;
+            });
         }
 
         /// <summary>Pour le test : nombre de pancartes d'étage montrées, et ce que disait la dernière.</summary>

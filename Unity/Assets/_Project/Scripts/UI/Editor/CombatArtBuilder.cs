@@ -39,6 +39,9 @@ namespace Deck.UI.Editor
             string path = assetPath.Replace((char)92, '/');
             if (!path.Contains("/_Project/Art/Decors/") && !path.Contains("/_Project/Resources/Decors/")) return;
             var ti = (TextureImporter)assetImporter;
+            // une image collée en perspective (sol, murs et plafond du couloir du tricycle) se répète et garde ses tailles réduites :
+            // son .meta le demande (filtre trilinéaire). Cette règle la remettait à plat à l'import (vu sur le PC, 26 décembre)
+            if (!ti.importSettingsMissing && ti.filterMode == FilterMode.Trilinear) return;
             ti.textureType = TextureImporterType.Default;
             ti.mipmapEnabled = false;
             ti.filterMode = FilterMode.Bilinear;

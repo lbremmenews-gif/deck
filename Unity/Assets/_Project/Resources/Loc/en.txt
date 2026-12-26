@@ -10768,6 +10768,22 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	red wax: for 
 À patte levée. En cas d'égalité, le sort décide.	By raised paw. On a tie, fate decides.
 VA AVEC	GOES WITH
 VA AVEC TON DECK	GOES WITH YOUR DECK
+Bêta 15 · 26 décembre	Beta 15 · December 26
+Un événement sur deux se joue.	Every other event is played out.
+Huit mini-jeux de plus, à toute la table.	Eight more mini-games for the whole table.
+On pédale, on danse, on cherche un trésor.	You pedal, you dance, you hunt for treasure.
+Chacun voit autre chose : il faut se parler.	Everyone sees something different: talk it out.
+Plusieurs cachent un secret à trouver.	Several hide a secret to find.
+EN LIGNE	ONLINE
+REJOUER ne fige plus les mini-jeux.	PLAY AGAIN no longer freezes the mini-games.
+Les mini-jeux bougent sans à-coups.	Mini-games move smoothly.
+Un bouton mène au Discord du jeu.	A button leads to the game's Discord.
+LES LANGUES	LANGUAGES
+Les pancartes et les films sont traduits.	Signs and films are translated.
+Les six traductions sont relues.	All six translations have been reviewed.
+Le verdict se lit avant de changer d'étage.	You read the verdict before changing floors.
+Cinq anges à la fois ne se gênent plus.	Five angels at once no longer overlap.
+« Comment jouer » montre les quatre sabotages.	"How to play" shows all four sabotages.
 Bêta 14 · 24 décembre	Beta 14 · December 24
 Le Livre reprend des couleurs.	The Book gets its colors back.
 Lieux, cartes et menus sont redessinés.	Places, cards and menus are redrawn.

@@ -682,15 +682,25 @@ namespace Deck.UI
             DebugNoticeSceneId = ""; // l'avis refermé ne laisse pas son lieu aux essais
         }
 
+        /// <summary>Un avis attend encore d'être lu à ce siège.</summary>
+        private bool NoticeUnread(PlayerView v, F.FlowView f)
+            => f.notice != null && f.notice.id > (_noticeSeen.TryGetValue(v.playerId, out int s) ? s : 0) && f.notice.lines != null;
+
+        /// <summary>… et il aura sa page à l'écran.</summary>
+        private bool NoticeWanted(PlayerView v, F.FlowView f)
+        {
+            if (!NoticeUnread(v, f)) return false;
+            // de retour en plein mini-jeu après une coupure : le dernier avis est une vieille nouvelle, et il couvrirait le jeu
+            if (LivePlaying(f)) return false;
+            // Sur la grande carte, un lieu à lire écrit déjà ce texte en grand à droite du plateau (avec son bouton CONTINUER) : pas de second panneau par-dessus.
+            return !((F.FlowPhase)f.phase == F.FlowPhase.MapInfo && f.grid != null && f.grid.on && f.notice.title == f.grid.title);
+        }
+
         private void DrawNotice(PlayerView v, F.FlowView f)
         {
             int seat = v.playerId;
-            int seen = _noticeSeen.TryGetValue(seat, out int s0) ? s0 : 0;
-            bool want = f.notice != null && f.notice.id > seen && f.notice.lines != null;
-            // de retour en plein mini-jeu après une coupure : le dernier avis est une vieille nouvelle, et il couvrirait le jeu
-            if (want && LivePlaying(f)) { _noticeSeen[seat] = f.notice.id; want = false; }
-            // Sur la grande carte, un lieu à lire écrit déjà ce texte en grand à droite du plateau (avec son bouton CONTINUER) : pas de second panneau par-dessus.
-            if (want && (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && f.grid != null && f.grid.on && f.notice.title == f.grid.title) { _noticeSeen[seat] = f.notice.id; want = false; }
+            bool want = NoticeWanted(v, f);
+            if (!want && NoticeUnread(v, f)) _noticeSeen[seat] = f.notice.id;   // il n'aura pas de page : il compte comme lu
             if (!want)
             {
                 // un message « cartes améliorées » reste ouvert jusqu'à son clic (CombatScreen.Changes.cs)

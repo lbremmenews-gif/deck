@@ -42,6 +42,23 @@ namespace Deck.UI
         /// Pictos qui vont bien : picto_epee, picto_oeil, picto_boule, picto_etoile, picto_main, picto_couronne, picto_coeur, picto_crane.</summary>
         public static readonly Release[] All =
         {
+            new Release("beta-15", "15", "Bêta 15 · 26 décembre", "rat",
+                "Un événement sur deux se joue.", "Huit mini-jeux de plus, à toute la table.",
+                new Section("LES MINI-JEUX", "picto_main",
+                    "On pédale, on danse, on cherche un trésor.",
+                    "Chacun voit autre chose : il faut se parler.",
+                    "Plusieurs cachent un secret à trouver.").Pic("mini_tricycle_hall"),
+                new Section("EN LIGNE", "picto_boule",
+                    "REJOUER ne fige plus les mini-jeux.",
+                    "Les mini-jeux bougent sans à-coups.",
+                    "Un bouton mène au Discord du jeu.").Pic("mini_radio"),
+                new Section("LES LANGUES", "picto_oeil",
+                    "Les pancartes et les films sont traduits.",
+                    "Les six traductions sont relues.").Pic("scene_archives"),
+                new Section("CONFORT", "picto_etoile",
+                    "Le verdict se lit avant de changer d'étage.",
+                    "Cinq anges à la fois ne se gênent plus.",
+                    "« Comment jouer » montre les quatre sabotages.").Pic("scene_jugement")),
             new Release("beta-14", "14", "Bêta 14 · 24 décembre", "serpent",
                 "Le Livre reprend des couleurs.", "Lieux, cartes et menus sont redessinés.",
                 new Section("LES CARTES", "picto_main",

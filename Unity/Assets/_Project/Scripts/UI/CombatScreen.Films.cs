@@ -63,6 +63,7 @@ namespace Deck.UI
         /// nouvel étage. Il finit sur le numéro et le nom de l'étage ; si on le passe avant, la pancarte de l'étage les redonne.
         /// Faux sans film (fichier absent, films coupés, un autre film à l'écran) : la pancarte passe comme avant.
         /// À l'arrivée au dernier étage, il part devant le tribunal (DrawGridStep) : la table monte, puis on juge ; la pancarte passe après le procès.
+        /// Quand le procès se tient avant de monter (la règle d'aujourd'hui), il attend que chacun ait refermé la page du verdict (FloorAfterNotice).
         /// </summary>
         private bool PassageFilm(F.FlowView f, F.GridV g)
         {
@@ -74,7 +75,7 @@ namespace Deck.UI
                 {
                     F.FlowView now = Flow;
                     bool seen = Time.unscaledTime - start >= PassageSeen;
-                    if (!seen && _v != null && !_v.over && now != null && now.grid != null && now.grid.on && now.grid.floor == floor && GridPhaseOf((F.FlowPhase)now.phase)) GridFloorShow(now.grid);
+                    if (!seen && _v != null && !_v.over && now != null && now.grid != null && now.grid.on && now.grid.floor == floor && GridPhaseOf((F.FlowPhase)now.phase) && !NoticeOpen) GridFloorShow(now.grid);
                     Redraw();
                 })) return false;
             DebugPassageFilm = name; DebugPassageFilms++;

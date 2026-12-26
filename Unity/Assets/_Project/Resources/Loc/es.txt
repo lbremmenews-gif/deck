@@ -7713,6 +7713,22 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	cera roja: pa
 À patte levée. En cas d'égalité, le sort décide.	A pata alzada. En caso de empate, decide la suerte.
 VA AVEC	COMBINA CON
 VA AVEC TON DECK	COMBINA CON TU MAZO
+Bêta 15 · 26 décembre	Beta 15 · 26 de diciembre
+Un événement sur deux se joue.	Uno de cada dos eventos se juega.
+Huit mini-jeux de plus, à toute la table.	Ocho minijuegos más, para toda la mesa.
+On pédale, on danse, on cherche un trésor.	Se pedalea, se baila, se busca un tesoro.
+Chacun voit autre chose : il faut se parler.	Cada uno ve algo distinto: hay que hablar.
+Plusieurs cachent un secret à trouver.	Varios esconden un secreto por descubrir.
+EN LIGNE	EN LÍNEA
+REJOUER ne fige plus les mini-jeux.	VOLVER A JUGAR ya no congela los minijuegos.
+Les mini-jeux bougent sans à-coups.	Los minijuegos se mueven sin tirones.
+Un bouton mène au Discord du jeu.	Un botón lleva al Discord del juego.
+LES LANGUES	LOS IDIOMAS
+Les pancartes et les films sont traduits.	Los carteles y las películas están traducidos.
+Les six traductions sont relues.	Las seis traducciones están revisadas.
+Le verdict se lit avant de changer d'étage.	El veredicto se lee antes de cambiar de piso.
+Cinq anges à la fois ne se gênent plus.	Cinco ángeles a la vez ya no se estorban.
+« Comment jouer » montre les quatre sabotages.	«Cómo jugar» muestra los cuatro sabotajes.
 Bêta 14 · 24 décembre	Beta 14 · 24 de diciembre
 Le Livre reprend des couleurs.	El Libro recupera sus colores.
 Lieux, cartes et menus sont redessinés.	Lugares, cartas y menús, redibujados.

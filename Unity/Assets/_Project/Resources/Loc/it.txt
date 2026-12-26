@@ -7711,6 +7711,22 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	cera rossa: p
 À patte levée. En cas d'égalité, le sort décide.	A zampa alzata. In caso di parità, decide la sorte.
 VA AVEC	VA CON
 VA AVEC TON DECK	VA CON IL TUO MAZZO
+Bêta 15 · 26 décembre	Beta 15 · 26 dicembre
+Un événement sur deux se joue.	Un evento su due si gioca.
+Huit mini-jeux de plus, à toute la table.	Altri otto minigiochi, per tutto il tavolo.
+On pédale, on danse, on cherche un trésor.	Si pedala, si balla, si cerca un tesoro.
+Chacun voit autre chose : il faut se parler.	Ognuno vede qualcosa di diverso: parlatevi.
+Plusieurs cachent un secret à trouver.	Diversi nascondono un segreto da scoprire.
+EN LIGNE	ONLINE
+REJOUER ne fige plus les mini-jeux.	RIGIOCARE non blocca più i minigiochi.
+Les mini-jeux bougent sans à-coups.	I minigiochi si muovono senza scatti.
+Un bouton mène au Discord du jeu.	Un pulsante porta al Discord del gioco.
+LES LANGUES	LE LINGUE
+Les pancartes et les films sont traduits.	Cartelli e filmati sono tradotti.
+Les six traductions sont relues.	Le sei traduzioni sono state riviste.
+Le verdict se lit avant de changer d'étage.	Il verdetto si legge prima di cambiare piano.
+Cinq anges à la fois ne se gênent plus.	Cinque angeli insieme non si intralciano più.
+« Comment jouer » montre les quatre sabotages.	«Come si gioca» mostra i quattro sabotaggi.
 Bêta 14 · 24 décembre	Beta 14 · 24 dicembre
 Le Livre reprend des couleurs.	Il Libro riprende colore.
 Lieux, cartes et menus sont redessinés.	Luoghi, carte e menu ridisegnati.

@@ -7785,6 +7785,22 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	rotes Wachs: 
 À patte levée. En cas d'égalité, le sort décide.	Per Pfotenzeichen. Bei Gleichstand entscheidet das Los.
 VA AVEC	PASST ZU
 VA AVEC TON DECK	PASST ZU DEINEM DECK
+Bêta 15 · 26 décembre	Beta 15 · 26. Dezember
+Un événement sur deux se joue.	Jedes zweite Ereignis ist ein Minispiel.
+Huit mini-jeux de plus, à toute la table.	Acht neue Minispiele für den ganzen Tisch.
+On pédale, on danse, on cherche un trésor.	Ihr strampelt, tanzt und sucht einen Schatz.
+Chacun voit autre chose : il faut se parler.	Jeder sieht etwas anderes: Redet miteinander.
+Plusieurs cachent un secret à trouver.	Einige verbergen ein Geheimnis.
+EN LIGNE	ONLINE
+REJOUER ne fige plus les mini-jeux.	NOCHMAL friert die Minispiele nicht mehr ein.
+Les mini-jeux bougent sans à-coups.	Die Minispiele laufen ohne Ruckeln.
+Un bouton mène au Discord du jeu.	Ein Knopf führt zum Discord des Spiels.
+LES LANGUES	DIE SPRACHEN
+Les pancartes et les films sont traduits.	Schilder und Filme sind übersetzt.
+Les six traductions sont relues.	Alle sechs Übersetzungen sind überarbeitet.
+Le verdict se lit avant de changer d'étage.	Das Urteil steht vor dem nächsten Stockwerk.
+Cinq anges à la fois ne se gênent plus.	Fünf Engel auf einmal stören sich nicht mehr.
+« Comment jouer » montre les quatre sabotages.	„Spielanleitung“ zeigt die vier Sabotagen.
 Bêta 14 · 24 décembre	Beta 14 · 24. Dezember
 Le Livre reprend des couleurs.	Das Buch bekommt wieder Farbe.
 Lieux, cartes et menus sont redessinés.	Orte, Karten und Menüs sind neu gezeichnet.

@@ -4452,6 +4452,34 @@ namespace Deck.UI
                 _c.SelectSeat(me);
             }
             else Debug.Log("[CLIC] lot V : pas de phase de marche pour le possédé (fin " + _c.Over + ", phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase) + ")");
+            // 6 bis. le tribunal de la fin de l'étage : sa page se lit d'abord, ni la pancarte ni le film du nouvel étage ne la couvrent (25 décembre)
+            {
+                const int Trib = (int)Deck.Rules.Flow.FlowPhase.Tribunal;
+                bool judged = false;
+                for (int seed = 31; seed < 43 && !judged; seed++)
+                {
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    if (!_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Trib && v.flow.grid.on && v.flow.grid.floor == 0 && v.flow.tribunal.myVote == -2, 60000)) continue;
+                    judged = true;
+                    _c.SelectSeat(me);
+                    Settle(); yield return new WaitForSecondsRealtime(0.6f); Settle(); yield return null;
+                    int scenes = Screen.DebugGridFloorScenes, films = Screen.DebugPassageFilms;
+                    // la table condamne un innocent (pas de film de la Délivrance) ; mon vote tombe en dernier
+                    int blamed = _c.Authority.Players.First(p => !View(p).isTraitor);
+                    VoteAll(me, Deck.Rules.Flow.IntentKind.Accuse, p => p == blamed ? _c.Authority.Players.First(q => q != p) : blamed);
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    Check(Screen.DebugNoticeOpen && View(me).flow.grid.floor == 1 && !Screen.DebugGridStepOpen && Screen.DebugGridFloorScenes == scenes && Screen.DebugPassageFilms == films,
+                        "le verdict se lit avant l'annonce du nouvel étage (page ouverte : " + Screen.DebugNoticeOpen + ", étage " + (View(me).flow.grid.floor + 1) + ", pancarte à l'écran : " + Screen.DebugGridStepOpen + ")");
+                    Check(!Narrator.LastKey.StartsWith("chapitre_", System.StringComparison.Ordinal) || !Narrator.DebugVisible, "la réplique du nouvel étage attend aussi (« " + Narrator.LastSubtitle + " »)");
+                    yield return Shot("../grande-carte/unity_etage_2_verdict.png", false);
+                    Screen.DebugReadNotice(); yield return new WaitForSecondsRealtime(0.6f);
+                    Check(Screen.DebugGridFloorScenes == scenes + 1 || Screen.DebugPassageFilms == films + 1, "la page du verdict refermée, le deuxième étage s'annonce (« " + Screen.DebugGridFloorLine + " », film « " + Screen.DebugPassageFilm + " »)");
+                    yield return Shot("../grande-carte/unity_etage_2_apres_verdict.png", false);
+                    for (float w = 0f; (Screen.DebugGridStepOpen || FilmPlayer.Playing) && w < 4f; w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); yield return new WaitForSecondsRealtime(0.2f); }
+                }
+                if (!judged) Debug.Log("[CLIC] lot V : aucune partie de robots n'arrive au tribunal du premier étage (fin " + _c.Over + ")");
+            }
             // 7. l'étage suivant, puis le dernier étage (réduits les 22 et 24 décembre : 6 sur 6, puis 6 colonnes sur 5 lignes) : des parties de robots jusqu'à y arriver
             {
                 bool second = false, final = false;

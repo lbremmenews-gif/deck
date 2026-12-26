@@ -7742,6 +7742,22 @@ cire rouge : pour toute la partie  ·  violette : à chaque étage	красны�
 À patte levée. En cas d'égalité, le sort décide.	Поднятой лапой. При ничьей решает жребий.
 VA AVEC	СОЧЕТАЕТСЯ С
 VA AVEC TON DECK	СОЧЕТАЕТСЯ С ТВОЕЙ КОЛОДОЙ
+Bêta 15 · 26 décembre	Бета 15 · 26 декабря
+Un événement sur deux se joue.	Каждое второе событие — мини-игра.
+Huit mini-jeux de plus, à toute la table.	Ещё восемь мини-игр для всего стола.
+On pédale, on danse, on cherche un trésor.	Крутим педали, танцуем, ищем клад.
+Chacun voit autre chose : il faut se parler.	Каждый видит своё: придётся говорить.
+Plusieurs cachent un secret à trouver.	В некоторых спрятан секрет.
+EN LIGNE	ОНЛАЙН
+REJOUER ne fige plus les mini-jeux.	«СЫГРАТЬ СНОВА» больше не вешает мини-игры.
+Les mini-jeux bougent sans à-coups.	Мини-игры идут плавно, без рывков.
+Un bouton mène au Discord du jeu.	Кнопка ведёт в Discord игры.
+LES LANGUES	ЯЗЫКИ
+Les pancartes et les films sont traduits.	Вывески и ролики переведены.
+Les six traductions sont relues.	Все шесть переводов вычитаны.
+Le verdict se lit avant de changer d'étage.	Приговор читают до перехода на другой этаж.
+Cinq anges à la fois ne se gênent plus.	Пять ангелов сразу больше не мешают друг другу.
+« Comment jouer » montre les quatre sabotages.	«Как играть» показывает четыре саботажа.
 Bêta 14 · 24 décembre	Бета 14 · 24 декабря
 Le Livre reprend des couleurs.	К Книге возвращаются краски.
 Lieux, cartes et menus sont redessinés.	Места, карты и меню перерисованы.
