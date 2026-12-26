@@ -40,7 +40,7 @@ namespace Deck.Rules.Flow
         public int SeauGold = 25, SeauHurt = 6;
         // Le Passager en Trop : Salem dans la navette, il s'endort sur la meilleure carte de chacun (Veilleuse) ; attrapé, puis perdu, des pièces ; jamais attrapé, des PV.
         public int PassagerGold = 25, PassagerHurt = 6;
-        // Le Casse-Tête : quatre salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; deux, des pièces ; sinon des PV.
+        // Le Casse-Tête : trois salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; deux, des pièces ; sinon des PV.
         public int CubeSight = 2, CubeWin = 40, CubeGold = 25, CubeHurt = 6;
         // Au Coin du Bois : assez de film, la Maîtresse note une carte de chacun, et elle a la main lourde (mention « Lourde » : +3) ; la moitié, des pièces ; sinon des lignes à copier.
         public int BoisGold = 25, BoisHurt = 6;
@@ -150,9 +150,9 @@ namespace Deck.Rules.Flow
                 Hand = "Clique où tu veux aller.",
                 Whisper = "La chose ne te serrera jamais, toi. Fais semblant de courir, et laisse filer Salem." } },
             { "cube", new LiveText { Title = "Le Casse-Tête",
-                Rule = "Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.",
-                Hand = "Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.",
-                Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti." } },
+                Rule = "Trouvez ensemble la seule porte qui n'est pas piégée.",
+                Hand = "Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.",
+                Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu." } },
             { "bois", new LiveText { Title = "Au Coin du Bois",
                 Rule = "Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.",
                 Hand = "Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.",

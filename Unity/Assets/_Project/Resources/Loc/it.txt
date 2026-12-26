@@ -7316,15 +7316,10 @@ Tu tiens Salem : à la navette, vite !	Hai Salem: alla navetta, presto!
 Un ami tient Salem : attire la chose ailleurs !	Un amico ha Salem: attira la cosa altrove!
 Salem file ? Arrivez des deux côtés à la fois !	Salem scappa? Arrivate dai due lati insieme!
 Le Casse-Tête	Il Rompicapo
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Una porta con una trappola ti fa l'occhiolino: grida quale. Ognuno vede la sua: quella che nessuno nomina è quella giusta. Superate quattro stanze, e attenti alle porte che mentono.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Clicca una porta per andarci. Prendi il tuo stivale e lascialo su una porta: se c'è una trappola, si vede subito. Clic destro su una porta: gridare che ha una trappola.
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Tu conosci la porta giusta. Mettici la tua croce: crederanno che una porta ti abbia mentito.
+Trouvez ensemble la seule porte qui n'est pas piégée.	Trovate insieme l'unica porta senza trappola.
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	Una porta ti guarda? È una trappola: cliccala. Poi clicca la porta senza croce: è l'uscita.
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	Tu conosci la porta giusta. Mettici la tua croce: dirai che hai visto male.
 Le plan des alentours, et {0} pièces chacun.	La mappa dei dintorni, e {0} monete a testa.
-PIÈGE EN FACE !	TRAPPOLA DI FRONTE!
-PIÈGE AU PLAFOND !	TRAPPOLA SUL SOFFITTO!
-PIÈGE À DROITE !	TRAPPOLA A DESTRA!
-PIÈGE AU SOL !	TRAPPOLA SUL PAVIMENTO!
-PIÈGE À GAUCHE !	TRAPPOLA A SINISTRA!
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Uscite dalla scatola, e la mappa era stampata sotto. Ognuno trova anche {0} monete.
 {0} cases autour de vous se retournent pour toute la table.	{0} caselle intorno a voi si girano per tutto il tavolo.
 Une case autour de vous se retourne pour toute la table.	Una casella intorno a voi si gira per tutto il tavolo.
@@ -7345,18 +7340,15 @@ Elle se lasse et vous recrache.	Si annoia e vi sputa fuori.
 Elles sont un peu carrées.	Sono un po' quadrate.
 Quelqu'un la remélange.	Qualcuno la rimescola.
 Et une botte dans la figure.	E uno stivale in faccia.
-Rien n'a bougé : c'est la bonne porte !	Non si è mosso niente: è la porta giusta!
 La porte dorée est la bonne. Dis le contraire !	La porta dorata è quella giusta. Di' il contrario!
-Une porte te fait de l'œil. Crie-la aux autres !	Una porta ti fa l'occhiolino. Gridalo agli altri!
-Écoute bien : quelle porte personne ne nomme ?	Ascolta bene: quale porta non nomina nessuno?
+Une porte te regarde ? C'est un piège : clique-la !	Una porta ti guarda? È una trappola: cliccala!
+Ta croix est posée. Tu peux encore la déplacer.	La tua croce è messa. Puoi ancora spostarla.
+Par où sortir ? Clique la porte sans croix !	Da dove si esce? Clicca la porta senza croce!
 Tu as choisi. Tu peux encore changer.	Hai scelto. Puoi ancora cambiare.
 ÇA S'OUVRE : {0}	SI APRE: {0}
-TA BOTTE	IL TUO STIVALE
-PLUS DE BOTTE	NIENTE STIVALE
+VITE : {0}	PRESTO: {0}
 ON PASSE !	SI PASSA!
 REMÉLANGÉS !	RIMESCOLATI!
-PIÈGE !	TRAPPOLA!
-RIEN NE BOUGE !	NON SI MUOVE NIENTE!
 VOUS ÊTES SORTIS	SIETE FUORI
 PRESQUE DEHORS	QUASI FUORI
 ON VOUS REMÉLANGE	VI RIMESCOLANO

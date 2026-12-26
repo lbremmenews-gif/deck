@@ -8482,15 +8482,10 @@ Tu tiens Salem : à la navette, vite !	You've got Salem: to the shuttle, quick!
 Un ami tient Salem : attire la chose ailleurs !	A friend has Salem: lure the thing away!
 Salem file ? Arrivez des deux côtés à la fois !	Salem runs away? Come from both sides at once!
 Le Casse-Tête	The Brain Teaser
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	A trapped door is winking at you: shout which one. Everyone sees their own: the one nobody mentions is the right door. Get through four rooms, and beware of doors that lie.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Click a door to go to it. Grab your boot and drop it on a door: a trap shows itself at once. Right-click a door: shout that it is trapped.
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	You know the right door. Put your cross on it: they will think a door lied to you.
+Trouvez ensemble la seule porte qui n'est pas piégée.	Together, find the only door that isn't trapped.
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	Is a door looking at you? It's a trap: click it. Then click the door with no cross: that's the way out.
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	You know the right door. Put your cross on it: you can say you didn't see well.
 Le plan des alentours, et {0} pièces chacun.	A map of the area, and {0} coins each.
-PIÈGE EN FACE !	TRAP STRAIGHT AHEAD!
-PIÈGE AU PLAFOND !	TRAP ON THE CEILING!
-PIÈGE À DROITE !	TRAP ON THE RIGHT!
-PIÈGE AU SOL !	TRAP ON THE FLOOR!
-PIÈGE À GAUCHE !	TRAP ON THE LEFT!
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	You get out of the box, and the map was printed underneath. Everyone also finds {0} coins.
 {0} cases autour de vous se retournent pour toute la table.	{0} tiles around you flip over for the whole table.
 Une case autour de vous se retourne pour toute la table.	One tile next to you flips over for the whole table.
@@ -8511,18 +8506,15 @@ Elle se lasse et vous recrache.	It gets bored and spits you out.
 Elles sont un peu carrées.	They are slightly square.
 Quelqu'un la remélange.	Someone is scrambling it again.
 Et une botte dans la figure.	And a boot in the face.
-Rien n'a bougé : c'est la bonne porte !	Nothing moved: this is the right door!
 La porte dorée est la bonne. Dis le contraire !	The golden door is the right one. Say the opposite!
-Une porte te fait de l'œil. Crie-la aux autres !	A door is winking at you. Shout it to the others!
-Écoute bien : quelle porte personne ne nomme ?	Listen closely: which door does nobody mention?
+Une porte te regarde ? C'est un piège : clique-la !	Is a door looking at you? It's a trap: click it!
+Ta croix est posée. Tu peux encore la déplacer.	Your cross is on. You can still move it.
+Par où sortir ? Clique la porte sans croix !	Which way out? Click the door with no cross!
 Tu as choisi. Tu peux encore changer.	You have chosen. You can still change.
 ÇA S'OUVRE : {0}	OPENING: {0}
-TA BOTTE	YOUR BOOT
-PLUS DE BOTTE	NO BOOT LEFT
+VITE : {0}	QUICK: {0}
 ON PASSE !	WE'RE THROUGH!
 REMÉLANGÉS !	SCRAMBLED!
-PIÈGE !	TRAP!
-RIEN NE BOUGE !	NOTHING MOVES!
 VOUS ÊTES SORTIS	YOU ARE OUT
 PRESQUE DEHORS	ALMOST OUT
 ON VOUS REMÉLANGE	SCRAMBLED AGAIN

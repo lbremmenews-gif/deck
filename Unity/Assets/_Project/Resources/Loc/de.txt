@@ -7383,15 +7383,10 @@ Tu tiens Salem : à la navette, vite !	Du hast Salem: Schnell zum Shuttle!
 Un ami tient Salem : attire la chose ailleurs !	Ein Freund hat Salem: Lock das Ding woandershin!
 Salem file ? Arrivez des deux côtés à la fois !	Salem haut ab? Kommt von beiden Seiten zugleich!
 Le Casse-Tête	Die Kopfnuss
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	Eine Tür mit einer Falle zwinkert dir zu: Ruf, welche. Jeder sieht seine eigene: Die Tür, die niemand nennt, ist die richtige. Schafft vier Räume, und traut keiner Tür, die lügt.
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	Klicke eine Tür an, um hinzugehen. Nimm deinen Stiefel und lass ihn auf einer Tür los: Eine Falle zeigt sich sofort. Rechtsklick auf eine Tür: rufen, dass sie eine Falle hat.
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	Du kennst die richtige Tür. Setz dein Kreuz darauf: Alle werden glauben, eine Tür hat dich belogen.
+Trouvez ensemble la seule porte qui n'est pas piégée.	Findet gemeinsam die einzige Tür ohne Falle.
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	Schaut dich eine Tür an? Das ist eine Falle: Klick sie an. Klicke dann die Tür ohne Kreuz an: Das ist der Ausgang.
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	Du kennst die richtige Tür. Setz dein Kreuz darauf: Sag dann, du hast dich verguckt.
 Le plan des alentours, et {0} pièces chacun.	Der Plan der Umgebung, und je {0} Münzen.
-PIÈGE EN FACE !	FALLE GERADEAUS!
-PIÈGE AU PLAFOND !	FALLE AN DER DECKE!
-PIÈGE À DROITE !	FALLE RECHTS!
-PIÈGE AU SOL !	FALLE AM BODEN!
-PIÈGE À GAUCHE !	FALLE LINKS!
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	Ihr kommt aus der Schachtel, und der Plan war unten aufgedruckt. Jeder findet außerdem {0} Münzen.
 {0} cases autour de vous se retournent pour toute la table.	{0} Felder um euch herum drehen sich für den ganzen Tisch um.
 Une case autour de vous se retourne pour toute la table.	Ein Feld neben euch dreht sich für den ganzen Tisch um.
@@ -7412,18 +7407,15 @@ Elle se lasse et vous recrache.	Sie langweilt sich und spuckt euch aus.
 Elles sont un peu carrées.	Sie sind leicht eckig.
 Quelqu'un la remélange.	Jemand verdreht sie wieder.
 Et une botte dans la figure.	Und ein Stiefel ins Gesicht.
-Rien n'a bougé : c'est la bonne porte !	Nichts hat sich gerührt: Das ist die richtige Tür!
 La porte dorée est la bonne. Dis le contraire !	Die goldene Tür ist die richtige. Sag das Gegenteil!
-Une porte te fait de l'œil. Crie-la aux autres !	Eine Tür zwinkert dir zu. Ruf es den anderen zu!
-Écoute bien : quelle porte personne ne nomme ?	Hör gut zu: Welche Tür nennt niemand?
+Une porte te regarde ? C'est un piège : clique-la !	Schaut dich eine Tür an? Das ist eine Falle: Klick sie an!
+Ta croix est posée. Tu peux encore la déplacer.	Dein Kreuz sitzt. Du kannst es noch versetzen.
+Par où sortir ? Clique la porte sans croix !	Wo geht es raus? Klick die Tür ohne Kreuz an!
 Tu as choisi. Tu peux encore changer.	Du hast gewählt. Du kannst noch wechseln.
 ÇA S'OUVRE : {0}	ES ÖFFNET: {0}
-TA BOTTE	DEIN STIEFEL
-PLUS DE BOTTE	KEIN STIEFEL
+VITE : {0}	SCHNELL: {0}
 ON PASSE !	WIR SIND DURCH!
 REMÉLANGÉS !	DURCHGEMISCHT!
-PIÈGE !	FALLE!
-RIEN NE BOUGE !	NICHTS RÜHRT SICH!
 VOUS ÊTES SORTIS	IHR SEID DRAUSSEN
 PRESQUE DEHORS	FAST DRAUSSEN
 ON VOUS REMÉLANGE	IHR WERDET NEU GEMISCHT

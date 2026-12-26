@@ -7310,15 +7310,10 @@ Tu tiens Salem : à la navette, vite !	你抱着塞勒姆：快去飞船！
 Un ami tient Salem : attire la chose ailleurs !	朋友抱着塞勒姆：把那东西引到别处去！
 Salem file ? Arrivez des deux côtés à la fois !	塞勒姆跑了？从两边一起包抄！
 Le Casse-Tête	烧脑盒子
-Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.	一扇有陷阱的门在对你眨眼：喊出是哪一扇。每人只看得见自己的那扇：没人提到的门才是对的。通过四个房间，小心会说谎的门。
-Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.	点击一扇门，走到它前面。拿起你的靴子，在一扇门上松开：有陷阱会立刻现形。右键点击一扇门：喊出它有陷阱。
-Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti.	你知道哪扇门是对的。把你的叉放在上面：大家会以为是门骗了你。
+Trouvez ensemble la seule porte qui n'est pas piégée.	一起找出唯一没有陷阱的门。
+Une porte te regarde ? C'est un piège : clique-la. Puis clique la porte sans croix : c'est la sortie.	有扇门在看你？那是陷阱：点它。然后点没有叉的门：那就是出口。
+Toi, tu connais la bonne porte. Mets ta croix dessus : tu diras que tu as mal vu.	你知道哪扇门是对的。把你的叉放在上面：就说你看错了。
 Le plan des alentours, et {0} pièces chacun.	一张周围的地图，每人{0}枚金币。
-PIÈGE EN FACE !	正前方有陷阱！
-PIÈGE AU PLAFOND !	天花板有陷阱！
-PIÈGE À DROITE !	右边有陷阱！
-PIÈGE AU SOL !	地上有陷阱！
-PIÈGE À GAUCHE !	左边有陷阱！
 Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi {0} pièces.	你们走出盒子，原来地图就印在盒底。每人还捡到{0}枚金币。
 {0} cases autour de vous se retournent pour toute la table.	你们周围有{0}个格子为全桌翻开。
 Une case autour de vous se retourne pour toute la table.	你们周围有一个格子为全桌翻开。
@@ -7339,18 +7334,15 @@ Elle se lasse et vous recrache.	它玩腻了，把你们吐了出来。
 Elles sont un peu carrées.	它们有点方。
 Quelqu'un la remélange.	它又被打乱了。
 Et une botte dans la figure.	脸上还挨了一靴子。
-Rien n'a bougé : c'est la bonne porte !	什么都没动：就是这扇门！
 La porte dorée est la bonne. Dis le contraire !	金色的门才是对的。反着说！
-Une porte te fait de l'œil. Crie-la aux autres !	一扇门在对你眨眼。快喊给大家听！
-Écoute bien : quelle porte personne ne nomme ?	仔细听：哪扇门没人提到？
+Une porte te regarde ? C'est un piège : clique-la !	有扇门在看你？那是陷阱：快点它！
+Ta croix est posée. Tu peux encore la déplacer.	你的叉已经打上了。还可以换一扇门。
+Par où sortir ? Clique la porte sans croix !	从哪里出去？点那扇没有叉的门！
 Tu as choisi. Tu peux encore changer.	你已经选好了。还可以改。
 ÇA S'OUVRE : {0}	开门：{0}
-TA BOTTE	你的靴子
-PLUS DE BOTTE	没有靴子了
+VITE : {0}	快点：{0}
 ON PASSE !	通过！
 REMÉLANGÉS !	打乱了！
-PIÈGE !	陷阱！
-RIEN NE BOUGE !	什么都没动！
 VOUS ÊTES SORTIS	你们出来了
 PRESQUE DEHORS	差一点就出来了
 ON VOUS REMÉLANGE	你们又被打乱了

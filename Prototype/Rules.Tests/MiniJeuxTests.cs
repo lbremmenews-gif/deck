@@ -58,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "garde", "radio", "pape", "chambre", "champ", "etables", "machin", "cube", "bois", "chaine", "tricycle", "borgne", "manon" };
+        private static readonly string[] TooLong = { "garde", "radio", "pape", "chambre", "champ", "etables", "machin", "bois", "chaine", "tricycle", "borgne", "manon" };
 
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
@@ -1049,89 +1049,61 @@ namespace Deck.Rules.Tests
         // ------------------------------------------------------------------ Le Casse-Tête
 
         /// Une salle où l'on cherche : les portes sont là, les yeux s'ouvrent.
-        private static LiveCube Box(int seats, int possessed, ulong seed) { var g = (LiveCube)LiveGame.Make("cube", seats, possessed, seed); Search(g); return g; }
-        private static void Search(LiveCube g) { while (!g.Over && g.Phase != 1) g.Step(1f / 30f); }
-        private static void Do(LiveCube g, int seat, int what, int door) { g.Input(seat, new LiveInput(960f, 540f, false, what + door)); g.Step(1f / 30f); g.Input(seat, new LiveInput(960f, 540f)); }
-        /// Chacun va à sa porte, puis tout s'ouvre.
-        private static void Choose(LiveCube g, System.Func<int, int> door) { for (int s = 0; s < g.N; s++) Do(g, s, LiveCube.Go, door(s)); while (!g.Over && g.Phase == 1) g.Step(1f / 30f); }
-        private static bool Prime(int n) => n > 1 && Enumerable.Range(2, n - 2).TakeWhile(k => k * k <= n).All(k => n % k != 0);
+        private static LiveCube Box(int seats, int possessed, ulong seed) { var g = (LiveCube)LiveGame.Make("cube", seats, possessed, seed); Until(g, 1); return g; }
+        private static void Until(LiveCube g, int phase) { while (!g.Over && g.Phase != phase) g.Step(1f / 30f); }
+        private static void Door(LiveCube g, int seat, int door) { g.Input(seat, new LiveInput(960f, 540f, false, LiveCube.Click + door)); g.Input(seat, new LiveInput(960f, 540f)); }
+        /// Chacun met sa croix, puis choisit sa sortie ; on s'arrête quand les portes s'ouvrent.
+        private static void Room(LiveCube g, System.Func<int, int> cross, System.Func<int, int> exit) { Until(g, 1); for (int s = 0; s < g.N; s++) Door(g, s, cross(s)); Until(g, 2); for (int s = 0; s < g.N; s++) if (exit(s) >= 0) Door(g, s, exit(s)); Until(g, 3); }
+        private static bool Prime(int n) { for (int k = 2; k * k <= n; k++) if (n % k == 0) return false; return n > 1; }
 
         [Theory]
         [InlineData(3)]
         [InlineData(4)]
-        public void Cube_chacun_ne_voit_que_son_piege_et_la_porte_dont_personne_ne_parle_est_la_bonne(int seats)
+        public void Cube_un_piege_ne_regarde_que_son_joueur_et_la_porte_qui_ne_regarde_personne_est_la_bonne(int seats)
         {
-            for (ulong seed = 1; seed <= 40; seed++)
+            for (ulong seed = 1; seed <= 12; seed++)
             {
-                int bad = (int)(seed % (ulong)seats); LiveCube g = Box(seats, bad, seed); CubeV[] v = Enumerable.Range(0, seats).Select(s => g.ViewFor(s).cube).ToArray();
-                Assert.Equal(-1, g.Fooled); Assert.Equal(seats, v.Select(x => x.wink).Distinct().Count()); Assert.DoesNotContain(v, x => x.wink == g.Safe || x.wink == g.Seal || x.shifty);
-                List<int> quiet = Enumerable.Range(0, LiveCube.Doors).Where(d => d != g.Seal && v.All(x => x.wink != d)).ToList(); Assert.Equal(g.Safe, quiet.Single());   // personne n'en parle : c'est elle
-                for (int s = 0; s < seats; s++) Assert.Equal(s == bad ? g.Safe : -1, v[s].safe);   // le possédé la connaît, personne d'autre
-                Assert.Equal(seats == 3, g.Seal >= 0); if (g.Seal >= 0) { Do(g, 0, LiveCube.Go, g.Seal); Do(g, 0, LiveCube.Boot, g.Seal); Do(g, 0, LiveCube.Cry, g.Seal); CubeV c = g.ViewFor(0).cube; Assert.Equal(-1, c.picks[0]); Assert.Equal(1, c.boots[0]); Assert.Empty(c.marks); }   // clouée : on ne peut rien y faire
-                for (int d = 0; d < LiveCube.Doors; d++) Assert.Equal(d != g.Safe, Prime(g.Plate(d)));   // le secret : un nombre premier sous chaque piège
-            }
-        }
-
-        [Fact]
-        public void Cube_la_bonne_porte_ment_parfois_a_un_joueur_jamais_au_possede_ni_dans_la_premiere_salle()
-        {
-            int lies = 0;
-            for (ulong seed = 1; seed <= 40; seed++)
-            {
-                LiveCube g = Box(4, 2, seed); int here = 0;
-                while (!g.Over)
+                int bad = (int)(seed % (ulong)seats); LiveCube g = Box(seats, bad, seed); var saw = new HashSet<int>[seats]; for (int s = 0; s < seats; s++) saw[s] = new HashSet<int>();
+                for (int k = 0; k < 3; k++)
                 {
-                    int who = g.Fooled; if (g.Room == 0) Assert.Equal(-1, who); Assert.NotEqual(2, who);
-                    if (who >= 0) { here++; CubeV v = g.ViewFor(who).cube; Assert.True(v.shifty); Assert.Equal(g.Safe, v.wink); Assert.Equal(-1, v.safe); for (int s = 0; s < 4; s++) if (s != who) Assert.False(g.ViewFor(s).cube.shifty); }
-                    Choose(g, s => g.Safe); Search(g);
+                    int others = 0; foreach (HashSet<int> h in saw) h.Clear(); while (g.Phase == 1) { for (int s = 0; s < seats; s++) { CubeV v = g.ViewFor(s).cube; for (int d = 0; d < LiveCube.Doors; d++) if (v.looks[d] == 1) saw[s].Add(d); else if (v.looks[d] > 1) others++; } g.Step(1f / 30f); }
+                    for (int s = 0; s < seats; s++) Assert.Equal(g.TrapOf(s), saw[s].Single()); Assert.Equal(seats, saw.Select(h => h.Single()).Distinct().Count()); Assert.Equal(k == 0, others == 0);   // dans la première salle, aucun autre œil ne s'ouvre
+                    Assert.DoesNotContain(g.Safe, saw.Select(h => h.Single())); Assert.Equal(seats == 3, g.Seal >= 0); Assert.Equal(g.Safe, g.ViewFor(bad).cube.safe); Assert.Equal(-1, g.ViewFor((bad + 1) % seats).cube.safe);   // le possédé la connaît
+                    for (int d = 0; d < LiveCube.Doors; d++) Assert.Equal(d != g.Safe, Prime(g.Plate(d)));   // le secret : un nombre premier sous chaque piège
+                    Until(g, 3); Until(g, 1);
                 }
-                Assert.InRange(here, 1, 2); lies += here;
             }
-            Assert.True(lies >= 40);
         }
 
         [Fact]
-        public void Cube_a_partir_de_la_troisieme_salle_elle_roule_et_le_cri_dit_la_porte_comme_on_la_voit()
+        public void Cube_la_porte_la_plus_choisie_s_ouvre_et_un_piege_rend_toute_la_table_en_cube()
         {
-            Assert.Equal(new[] { 0, 2, 3, 4, 1 }, Enumerable.Range(0, 5).Select(d => LiveCube.Spot(d, 1))); Assert.Equal(new[] { 0, 4, 1, 2, 3 }, Enumerable.Range(0, 5).Select(d => LiveCube.Spot(d, -1))); Assert.Equal(new[] { 0, 3, 4, 1, 2 }, Enumerable.Range(0, 5).Select(d => LiveCube.Spot(d, 2)));
-            var turns = new HashSet<int>();
-            for (ulong seed = 1; seed <= 20; seed++)
+            LiveCube g = Box(4, -1, 3); Room(g, g.TrapOf, s => s == 0 ? g.TrapOf(0) : g.Safe); CubeV v = g.ViewFor(0).cube;   // trois contre un : la bonne
+            Assert.True(v.good); Assert.Equal((g.Safe, 1, -1), (v.exit, v.passed, v.form)); for (int s = 0; s < 4; s++) Assert.Equal(g.TrapOf(s), v.crosses[s]); Assert.Equal(-1, v.traps[g.Safe]); Assert.Equal(g.KindOf(g.TrapOf(1)), v.traps[g.TrapOf(1)]);
+            Until(g, 1); Assert.Equal(1, g.Room); int trap = g.TrapOf(2); Room(g, s => s == 3 ? g.Safe : g.TrapOf(s), s => s == 0 ? g.Safe : trap); v = g.ViewFor(1).cube; Assert.False(v.good); Assert.Equal((trap, 1, g.KindOf(trap)), (v.exit, v.passed, v.form));
+            Assert.Equal(g.Safe, v.crosses[3]); Assert.Equal(g.Safe, v.safe);   // les portes sont ouvertes : la croix du menteur est sur la bonne
+            Until(g, 1); Door(g, 0, g.TrapOf(0)); Until(g, 2); Door(g, 0, g.TrapOf(0)); g.Step(0.2f); for (int s = 1; s < 3; s++) Door(g, s, g.Safe); g.Step(0.2f); Door(g, 3, g.TrapOf(0)); Until(g, 3); Assert.Equal(g.TrapOf(0), g.ViewFor(0).cube.exit);   // deux contre deux : celle qu'on a choisie d'abord
+            Until(g, 1); Room(g, g.TrapOf, _ => -1); v = g.ViewFor(0).cube; Assert.Equal((-1, false, 1), (v.exit, v.good, v.form));   // personne ne choisit : les murs se referment
+        }
+
+        [Fact]
+        public void Cube_tout_le_monde_a_clique_la_suite_n_attend_pas()
+        {
+            LiveCube g = Box(4, -1, 5); float at = g.T; for (int s = 0; s < 4; s++) Door(g, s, g.TrapOf(s)); Until(g, 2); Assert.InRange(g.T - at, 0f, LiveCube.Grace + 0.1f); at = g.T; for (int s = 0; s < 3; s++) Door(g, s, g.Safe); Until(g, 3); Assert.InRange(g.T - at, LiveCube.Late - 0.1f, LiveCube.Late + 0.1f);   // il n'en manque qu'un : deux secondes
+            Until(g, 1); at = g.T; Until(g, 2); Assert.InRange(g.T - at, LiveCube.Look - 0.1f, LiveCube.Look + 0.1f);
+            g = Box(3, -1, 5); int seal = g.Seal; Door(g, 0, seal); Assert.Equal(-1, g.ViewFor(0).cube.crosses[0]);   // clouée : on n'y touche pas
+        }
+
+        [Theory]
+        [InlineData(3, 2)]
+        [InlineData(2, 1)]
+        [InlineData(1, 0)]
+        public void Cube_trois_salles_et_l_on_sort_deux_et_la_boite_se_lasse(int rooms, int level)
+        {
+            foreach (int seats in new[] { 3, 4 })
             {
-                LiveCube g = Box(4, -1, seed); for (int k = 0; k < 2; k++) { Run(g, 5f); Assert.Equal(0, g.Turned); Choose(g, s => g.Safe); Search(g); }
-                Assert.Equal(2, g.Room); Assert.Equal(0, g.Turned); bool warned = false; while (g.Turned == 0 && g.Phase == 1) { warned |= g.ViewFor(1).cube.soon; g.Step(1f / 30f); }
-                Assert.True(warned); Assert.NotEqual(0, g.Turned); turns.Add(g.Turned); int door = g.WinkOf(1); Do(g, 1, LiveCube.Cry, door); LiveV v = g.ViewFor(0);
-                Assert.Equal(LiveCube.Cries[LiveCube.Spot(door, g.Turned)], v.barks.Single(b => b.seat == 1).text); Assert.Equal(door, v.cube.marks.Single(m => m.seat == 1).door); Assert.Equal(g.Turned, v.cube.turn);
-            }
-            Assert.Equal(new[] { -1, 1, 2 }, turns.OrderBy(t => t));
-        }
-
-        [Fact]
-        public void Cube_la_salle_se_passe_a_tous_sauf_un_et_un_piege_rend_en_cube()
-        {
-            LiveCube g = Box(4, -1, 3); int bad = g.WinkOf(3); Choose(g, s => s == 3 ? bad : g.Safe); CubeV v = g.ViewFor(0).cube;
-            Assert.Equal(2, v.phase); Assert.True(v.good); Assert.Equal(3, v.right); Assert.Equal(1, v.passed); Assert.Equal(g.Safe, v.safe); Assert.Equal(new[] { -1, -1, -1, g.KindOf(bad) }, v.forms); Assert.Equal(new[] { 0, 0, 0, 1 }, v.hits);
-            Search(g); Assert.Equal(1, g.Room); bad = g.WinkOf(0); Choose(g, s => s < 2 ? bad : g.Safe); v = g.ViewFor(0).cube; Assert.False(v.good); Assert.Equal(1, v.passed); Assert.Equal(2, v.right); Assert.Equal(-1, v.forms[3]);   // sorti par la bonne porte, il n'est plus un cube
-            Search(g); Assert.Equal(2, g.Room); float from = g.T; while (!g.Over && g.Phase == 1) g.Step(1f / 30f); v = g.ViewFor(0).cube; Assert.InRange(g.T - from, LiveCube.Talk - 0.1f, LiveCube.Talk + 1f); Assert.Equal(new[] { 1, 1, 1, 1 }, v.forms);   // personne n'a choisi : les murs se referment, tout le monde est un dé
-        }
-
-        [Fact]
-        public void Cube_la_botte_montre_un_piege_ou_prouve_la_bonne_porte()
-        {
-            LiveCube g = Box(4, -1, 4); int trap = g.WinkOf(2); Do(g, 0, LiveCube.Go, trap); Do(g, 1, LiveCube.Boot, trap); Assert.Equal(1, g.ViewFor(3).cube.flights.Single().seat); Run(g, LiveCube.Fly + 0.1f);
-            CubeV v = g.ViewFor(3).cube; Assert.Equal(g.KindOf(trap), v.sprung[trap]); Assert.Equal(-1, v.picks[0]); Assert.Equal(new[] { 1, 0, 1, 1 }, v.boots); Assert.False(v.proved); Assert.Equal(-1, v.safe);   // tout le monde voit le piège, et celui qui était devant s'écarte
-            Do(g, 1, LiveCube.Boot, g.Safe); Assert.Empty(g.ViewFor(3).cube.flights);   // une seule fois
-            Do(g, 2, LiveCube.Boot, g.Safe); Run(g, LiveCube.Fly + 0.1f); v = g.ViewFor(3).cube; Assert.True(v.proved); Assert.Equal(g.Safe, v.safe); Assert.Equal(new[] { 1, 0, 0, 1 }, v.boots);
-            Choose(g, s => g.Safe); Search(g); Assert.Equal(new[] { 1, 0, 1, 1 }, g.ViewFor(3).cube.boots);   // celle qui a passé la bonne porte attend de l'autre côté
-        }
-
-        [Fact]
-        public void Cube_quatre_salles_et_l_on_sort_deux_et_la_boite_se_lasse()
-        {
-            foreach (int seats in new[] { 3, 4 }) foreach (int rooms in new[] { 0, 1, 2, 3, 4 })
-            {
-                LiveCube g = Box(seats, -1, 7); for (int k = 0; k < rooms; k++) { Choose(g, s => g.Safe); Search(g); }
-                if (rooms == 4) { Assert.True(g.Over); Assert.True(g.T < 25f); } while (!g.Over) g.Step(1f / 30f);
-                Assert.Equal(rooms, g.Result.N); Assert.Equal(rooms == 4 ? 2 : rooms >= 2 ? 1 : 0, g.Result.Level);
+                LiveCube g = Box(seats, -1, 7); for (int k = 0; k < rooms; k++) { Room(g, g.TrapOf, s => g.Safe); if (k + 1 < rooms) Until(g, 1); }
+                while (!g.Over) g.Step(1f / 30f); Assert.Equal((level, rooms), (g.Result.Level, g.Result.N));
             }
         }
 

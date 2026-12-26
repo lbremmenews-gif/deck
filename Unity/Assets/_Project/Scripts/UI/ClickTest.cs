@@ -1748,7 +1748,7 @@ namespace Deck.UI
             "mini_machin_treuil", "mini_machin_papier", "mini_machin_jeton", "mini_machin_chauffe", "mini_machin_pschit", "mini_machin_bond", "mini_machin_bocal", "mini_machin_calme", "mini_machin_noir", "mini_machin_souffle", "mini_machin_the",
             "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_dents", "mini_seau_mord", "mini_seau_glisse", "mini_seau_sac", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude",
             "mini_passager_oeuf", "mini_passager_pas", "mini_passager_miaou", "mini_passager_crache", "mini_passager_attrape", "mini_passager_glisse", "mini_passager_ronron", "mini_passager_colle", "mini_passager_decolle", "mini_passager_conduit", "mini_passager_sas", "mini_passager_alarme", "mini_passager_depart",
-            "mini_cube_porte", "mini_cube_tremble", "mini_cube_roule", "mini_cube_oeil", "mini_cube_croix", "mini_cube_botte", "mini_cube_rien", "mini_cube_froid", "mini_cube_presse", "mini_cube_grille", "mini_cube_salle", "mini_cube_tour", "mini_cube_dehors",
+            "mini_cube_porte", "mini_cube_roule", "mini_cube_oeil", "mini_cube_croix", "mini_cube_froid", "mini_cube_presse", "mini_cube_grille", "mini_cube_salle", "mini_cube_tour", "mini_cube_dehors",
             "mini_bois_crac", "mini_bois_lance", "mini_bois_attrape", "mini_bois_tourne", "mini_bois_tournis", "mini_bois_bouh", "mini_bois_personne", "mini_bois_fuit", "mini_bois_regle", "mini_bois_coin", "mini_bois_rembobine", "mini_bois_derriere", "mini_bois_selfie", "mini_bois_rec", "mini_bois_stop", "mini_bois_doigts", "mini_bois_craie", "mini_bois_tombe", "mini_bois_neige", "mini_bois_renifle",
             "mini_chaine_pop", "mini_chaine_bouton", "mini_chaine_clac", "mini_chaine_image_0", "mini_chaine_image_1", "mini_chaine_image_2", "mini_chaine_image_3", "mini_chaine_image_4", "mini_chaine_image_5", "mini_chaine_chaise", "mini_chaine_pieds", "mini_chaine_rire", "mini_chaine_chaise_sort", "mini_chaine_jus", "mini_chaine_touche", "mini_chaine_patte", "mini_chaine_ici", "mini_chaine_souffle", "mini_chaine_main", "mini_chaine_eteint", "mini_chaine_sautille", "mini_chaine_avale",
             "mini_tricycle_tapis", "mini_tricycle_parquet", "mini_tricycle_pedale", "mini_tricycle_sonnette", "mini_tricycle_change", "mini_tricycle_virage", "mini_tricycle_frotte", "mini_tricycle_boum", "mini_tricycle_cloche", "mini_tricycle_salem", "mini_tricycle_mur", "mini_tricycle_jumelles", "mini_tricycle_couverts", "mini_tricycle_soupe", "mini_tricycle_ascenseur", "mini_tricycle_flot", "mini_tricycle_sortie", "mini_tricycle_vent", "mini_tricycle_gele", "mini_tricycle_deroule",
@@ -2157,40 +2157,35 @@ namespace Deck.UI
                 }
                 else if (id == "cube")
                 {
-                    // clic droit sur la porte qui me fait de l'œil : ma croix s'y pose ; ma botte, lâchée sur une porte piégée, montre le piège ; un clic sur la bonne porte, même quand la salle a roulé, et mon médaillon y va
-                    bool crossed = false, thrown = false, picked = false, rolled = false, passed = false, mixed = false, lied = false, after = false; int said = -1; float since = 0f, again = 0f;
+                    // un œil me regarde : un clic, et ma croix s'y pose ; puis un clic sur la bonne porte, et mon médaillon y va
+                    bool crossed = false, picked = false, passed = false, mixed = false, looked = false; float again = 0f;
                     for (float w = 0f; w < 4f && Screen.DebugLiveView != null && Screen.DebugLiveView.cube.phase < 1; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
-                    yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_cube_jeu.png", false);
-                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 66f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && game.LiveNow is Deck.Rules.Flow.LiveCube deck;)
+                    yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_cube_jeu.png", false);
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 70f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && game.LiveNow is Deck.Rules.Flow.LiveCube deck;)
                     {
                         var c = Screen.DebugLiveView.cube; float now = Time.realtimeSinceStartup; if (me >= c.picks.Count) { yield return null; continue; }
-                        if (c.phase == 2)
+                        if (c.phase == 3)
                         {
-                            if (c.good && !passed) { passed = true; yield return new WaitForSecondsRealtime(0.75f); yield return Shot("../mini-jeux/unity_cube_passe.png", false); }
-                            else if (!c.good && !mixed) { mixed = true; yield return new WaitForSecondsRealtime(0.75f); yield return Shot("../mini-jeux/unity_cube_rate.png", false); }
+                            if (c.good && !passed) { passed = true; yield return new WaitForSecondsRealtime(0.95f); yield return Shot("../mini-jeux/unity_cube_passe.png", false); }
+                            else if (!c.good && !mixed) { mixed = true; yield return new WaitForSecondsRealtime(1.7f); yield return Shot("../mini-jeux/unity_cube_rate.png", false); }
                             yield return null; continue;
                         }
-                        if (c.phase != 1 || c.wink < 0) { yield return null; continue; }
-                        if (said != c.room)
+                        int eye = c.looks.IndexOf(1);
+                        if (c.phase == 1 && c.crosses[me] < 0 && eye >= 0 && now > again)
                         {
-                            said = c.room; since = now; int eye = c.wink; yield return new WaitForSecondsRealtime(0.4f); if (c.shifty && !lied) { lied = true; yield return Shot("../mini-jeux/unity_cube_mensonge.png", false); }
-                            yield return Click(Screen.DebugCubeDoor(eye), true); yield return new WaitForSecondsRealtime(0.35f); if (Screen.DebugLiveView == null) break; if (crossed) continue;
-                            crossed = true; Check(Screen.DebugLiveView.cube.marks.Any(m => m.seat == me && m.door == eye) && Screen.DebugLiveView.barks.Any(b => b.seat == me), "clic droit sur la porte qui me fait de l'œil : je le crie, et ma croix s'y pose"); yield return Shot("../mini-jeux/unity_cube_croix.png", false); continue;
+                            if (!looked && c.room > 0) { looked = true; yield return new WaitForSecondsRealtime(0.15f); yield return Shot("../mini-jeux/unity_cube_yeux.png", false); }
+                            again = now + 0.5f; yield return Click(Screen.DebugCubeDoor(eye)); yield return new WaitForSecondsRealtime(0.35f); if (Screen.DebugLiveView == null) break; if (crossed) continue;
+                            crossed = true; Check(Screen.DebugLiveView.cube.crosses[me] == eye, "un clic sur la porte qui me regarde : ma croix s'y pose, pour toute la table"); yield return Shot("../mini-jeux/unity_cube_croix.png", false); continue;
                         }
-                        if (!thrown && c.room >= 1 && c.turn == 0 && !c.soon && c.boots[me] > 0)
+                        if (c.phase == 2 && c.picks[me] != deck.Safe && now > again)
                         {
-                            thrown = true; int bad = Enumerable.Range(0, Deck.Rules.Flow.LiveCube.Doors).First(d => d != deck.Safe && d != deck.Seal && c.sprung[d] < 0); Vector2 from = Screen.DebugCubeBoot, to = Screen.DebugCubeDoor(bad);
-                            SendMouse(from, false, false); yield return Frames(2); SendMouse(from, true, false); yield return new WaitForSecondsRealtime(0.12f); SendMouse(Vector2.Lerp(from, to, 0.5f), true, false); yield return Frames(3); yield return Shot("../mini-jeux/unity_cube_botte.png", false);
-                            SendMouse(to, true, false); yield return Frames(3); SendMouse(to, false, false); yield return new WaitForSecondsRealtime(1f); if (Screen.DebugLiveView == null) break;
-                            Check(Screen.DebugLiveView.cube.sprung[bad] >= 0 && Screen.DebugLiveView.cube.boots[me] == 0, "ma botte, prise dans sa boîte et lâchée sur une porte piégée : le piège se montre à tous"); yield return Shot("../mini-jeux/unity_cube_piege.png", false); continue;
+                            again = now + 0.6f; yield return Click(Screen.DebugCubeDoor(deck.Safe)); yield return new WaitForSecondsRealtime(0.4f); if (Screen.DebugLiveView == null) break;
+                            if (!picked && Screen.DebugLiveView.cube.picks[me] == deck.Safe) { picked = true; yield return Shot("../mini-jeux/unity_cube_choix.png", false); } continue;
                         }
-                        if (c.turn != 0 && !rolled) { rolled = true; yield return new WaitForSecondsRealtime(0.3f); yield return Shot("../mini-jeux/unity_cube_roule.png", false); yield return new WaitForSecondsRealtime(0.8f); continue; }
-                        if (c.room >= 2 && c.turn == 0 && now - since < 5.5f || now < again || c.picks[me] == deck.Safe) { yield return null; continue; }   // à partir de la troisième salle, on attend qu'elle ait roulé
-                        again = now + 0.6f; int turn = c.turn; yield return Click(Screen.DebugCubeDoor(deck.Safe)); yield return new WaitForSecondsRealtime(0.4f); if (Screen.DebugLiveView == null) break; bool there = Screen.DebugLiveView.cube.picks[me] == deck.Safe;
-                        if (there && !picked) { picked = true; yield return Shot("../mini-jeux/unity_cube_choix.png", false); } if (there && turn != 0 && !after) { after = true; yield return Shot("../mini-jeux/unity_cube_choix_roule.png", false); }
+                        yield return null;
                     }
                     SendMouse(new Vector2(960f, 40f), false, false);
-                    Check(crossed && thrown && picked, "j'ai crié ma porte, lancé ma botte et choisi la bonne porte : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.cube.passed : 0) + " salles passées (salle qui roule vue : " + rolled + ", porte cliquée après : " + after + ", salle ratée : " + mixed + ", porte qui ment : " + lied + ")");
+                    Check(crossed && picked, "j'ai mis ma croix, puis choisi la sortie : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.cube.passed : 0) + " salles passées (salle passée vue : " + passed + ", salle ratée vue : " + mixed + ")");
                 }
                 else if (id == "bois")
                 {

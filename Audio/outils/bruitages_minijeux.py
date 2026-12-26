@@ -321,8 +321,6 @@ _cran = lambda k, g=1.0, f=1.0: env(filtre(bruit(0.12, 1300 + k), 900, 6200) * d
 _masse = lambda k, d=0.4, f=96: env(glisse(f, f * 0.45, d) * decay(d, d * 0.3)) + 0.6 * env(filtre(bruit(d, 1320 + k), 90, 1500) * decay(d, d * 0.12))
 # une porte s'ouvre : la roue fait trois crans, l'air siffle, la plaque rentre dans le mur
 S['mini_cube_porte'] = pose(1.0, [(0.0, _cran(1), 0.55), (0.09, _cran(2), 0.6), (0.18, _cran(3), 0.7), (0.24, env(filtre(bruit(0.4, 1330), 1500, 8800) * np.linspace(1, 0.1, int(0.4 * SR)), 0.01, 0.15), 0.3), (0.24, env(filtre(bruit(0.42, 1331), 120, 1100) * (0.7 + 0.3 * np.sin(2 * np.pi * 27 * t(0.42))), 0.03, 0.05), 0.7), (0.64, _masse(1, 0.3, 120), 0.9), (0.64, _cran(4, 1.4, 0.7), 0.6)])
-# la salle tremble : tous les crans jouent en même temps
-S['mini_cube_tremble'] = pose(0.75, [(0.045 * k + 0.006 * (k * 7 % 5), _cran(10 + k, 0.7, 0.8 + 0.05 * (k % 4)), 0.16 + 0.03 * k) for k in range(14)] + [(0.0, env(filtre(bruit(0.72, 1340), 50, 420) * np.linspace(0.2, 1, int(0.72 * SR)), 0.05, 0.08), 0.6)])
 # elle roule : de la pierre, puis quatre gros crans, et elle se cale
 S['mini_cube_roule'] = pose(1.25, [(0.0, env(filtre(bruit(0.8, 1345), 60, 700) * (0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(np.linspace(9, 22, int(0.8 * SR))) / SR)), 0.05, 0.1), 1.0), (0.0, env(glisse(88, 176, 0.8, (1, 0.5, 0.35, 0.2)), 0.08, 0.1), 0.35)]
                                  + [(d, _cran(30 + k, 1.3, 0.62 + 0.07 * k), 0.75) for k, d in enumerate((0.12, 0.31, 0.48, 0.63))] + [(0.8, _masse(2, 0.42, 110), 1.0), (0.8, _cran(36, 1.6, 0.55), 0.9)])
@@ -330,11 +328,8 @@ S['mini_cube_roule'] = pose(1.25, [(0.0, env(filtre(bruit(0.8, 1345), 60, 700) *
 S['mini_cube_oeil'] = pose(0.6, [(0.0, env(filtre(glisse(900, 300, 0.05) + 0.6 * bruit(0.05, 1350), 300, 4000) * decay(0.05, 0.015)), 0.5), (0.06, cloche(1976, 0.5, 0.13), 0.42), (0.11, cloche(2637, 0.45, 0.12), 0.34)])
 # la croix : deux coups de pinceau
 S['mini_cube_croix'] = pose(0.4, [(d, env(filtre(bruit(0.13, 1355 + k), 1100, 7200) * np.linspace(0.4, 1, int(0.13 * SR)), 0.015, 0.03), 0.8) for k, d in enumerate((0.0, 0.17))])
-# la botte part : on souffle, elle tourne dans l'air
-S['mini_cube_botte'] = pose(0.65, [(0.0, env(gorge(0.16, [[0, 230], [1, 180]], [[0, 520], [1, 420]], [[0, 1200], [1, 1000]], 1360, 0.4), 0.01, 0.06), 0.55)] + [(0.05 + 0.13 * k, env(filtre(bruit(0.12, 1361 + k), 350, 2400) * np.sin(np.pi * np.linspace(0, 1, int(0.12 * SR))) ** 2), 0.55 - 0.08 * k) for k in range(4)])
-# elle retombe et rien ne bouge : elle rebondit deux fois, et un grillon s'étonne
+# un grillon s'étonne
 _gri = env(ton(4300, 0.045, None, (1, 0.3)) * np.sin(np.pi * np.linspace(0, 1, int(0.045 * SR))), 0.004, 0.01)
-S['mini_cube_rien'] = pose(1.75, [(d, _masse(5 + k, 0.2, 150 - 10 * k), g) for k, (d, g) in enumerate(((0.0, 1.0), (0.2, 0.55), (0.31, 0.3)))] + [(0.8 + 0.4 * j + 0.062 * k, _gri, 0.2 - 0.05 * j) for j in range(2) for k in range(4)])
 # le froid : un souffle qui descend, et la glace prend, de plus en plus vite
 S['mini_cube_froid'] = pose(1.5, [(0.0, env(filtre(bruit(0.7, 1370), 1600, 9500) * np.interp(np.linspace(0, 1, int(0.7 * SR)), [0, 0.15, 1], [0.1, 1, 0.1]), 0.01, 0.3), 0.6), (0.0, env(glisse(1500, 260, 0.6, (1, 0.4)) * decay(0.6, 0.3), 0.02, 0.2), 0.22)]
                                 + [(0.22 + 0.5 * (k / 15) ** 0.6, env(filtre(bruit(0.05, 1371 + k), 2600, 9800) * decay(0.05, 0.006)) + 0.5 * ton(2300 + 420 * (k * 5 % 7), 0.05, 0.012), 0.42) for k in range(15)] + [(0.76, cloche(2093, 0.7, 0.16) + cloche(2217, 0.7, 0.14), 0.4), (0.76, _cran(40, 0.6, 1.8), 0.7)])
