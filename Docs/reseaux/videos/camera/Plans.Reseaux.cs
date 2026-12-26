@@ -124,4 +124,20 @@ public static partial class Plans
         }
         LiveZone.RunSeconds = vite; Film.Tourne = false;
     }
+    /// <summary>Le trône (Plans.Page.cs) : le possédé tient Melchisedec. Il a en plus la Force dite par --force, pour que ses coups se voient à travers l'Armure.</summary>
+    public static IEnumerator TroneFort()
+    {
+        var e = Trone(); int n = (int)Film.N("force", 5);
+        while (e.MoveNext()) { if (R.C != null && R.G != null && R.G.Final && R.K != null) foreach (var f in R.K.Foes) f.Force = n; yield return e.Current; }
+    }
+    /// <summary>La Révélation (Plans.Lieux.cs), avec le possédé qu'on veut : --possede siège (0, le Rat), --vu siège du héros loyal qui regarde (2, le Hibou).</summary>
+    public static IEnumerator ReveleQui()
+    {
+        int poss = (int)Film.N("possede", 0), vu = (int)Film.N("vu", 2); yield return R.Partie(Graine, Film.O("heros", "hibou"), true, poss); R.Reglages();
+        bool ok = R.C.AdvanceUntil(poss, v => { bool s = v.over || v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && v.flow.grid.canReveal; if (!s) R.Immortels(true); return s; }, 60000);
+        Console.WriteLine("révélation possible : " + ok + ", possédé " + R.G.Run.Possessed); R.C.SelectSeat(vu); yield return 1.5f; R.Accepte(); yield return 1f; Cadrage(); Film.Tourne = true; yield return 0.5f;
+        bool b = R.C.SubmitAs(PlayerIntent.Flow(poss, Deck.Rules.Flow.IntentKind.Reveal, 0, 0, 0)); R.C.SelectSeat(vu); Console.WriteLine("se révèle : " + b + ", duel " + (R.G.Duel != null));
+        for (int i = 0; i < 40; i++) { yield return 0.1f; if (FilmPlayer.Playing) FilmPlayer.Stop(); R.C.Ui.SkipCinematic(); }
+        yield return 1.5f; for (int i = 0; i < 12; i++) { R.C.StepAll(); yield return 0.5f; } yield return 2f; Film.Tourne = false;
+    }
 }

@@ -3,6 +3,18 @@
 import json, re, subprocess, sys
 import numpy as np
 L, H = 54, 96
+def hauteur(f):
+    """Le son tout au long de la vidéo (LUFS) : la première seconde, le coup le plus fort (400 ms), et les passages de 3 s le plus faible et le plus fort. Règle de Loïc : bon niveau tout de suite, ni trop faible ni trop fort.
+    À revoir si le départ sort de -20 à -13, si un coup dépasse -11, ou si 3 s descendent sous -23 (sauf silence voulu)."""
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', 'ebur128=metadata=1,ametadata=mode=print:key=lavfi.r128.M:file=-', '-vn', '-f', 'null', '-'], capture_output=True, text=True).stdout
+    t = np.array([float(q) for q in re.findall(r'pts_time:([\d.]+)', r)]); m = np.array([max(-70.0, float(q)) if q not in ('nan', '-inf') else -70.0 for q in re.findall(r'lavfi\.r128\.M=(\S+)', r)]); p = 10 ** (m / 10); lu = lambda x: 10 * np.log10(x + 1e-7)
+    if len(m) < 40: return 'son : trop court pour être mesuré'
+    g = np.convolve(p, np.ones(30) / 30, 'valid'); dep, haut, bas, fort = lu(p[(t >= 0.4) & (t <= 1.4)].mean()), m.max(), int(g[4:].argmin()) + 4, int(g.argmax()); revoir = [q for q, x in (('départ', not -20 <= dep <= -13), ('coup trop fort', haut > -11), ('passage faible', lu(g[bas]) < -23)) if x]
+    return f"son : départ {dep:.1f}, coup le plus fort {haut:.1f} à {t[m.argmax()]:.1f} s, passages de 3 s de {lu(g[bas]):.1f} (à {t[bas]:.1f} s) à {lu(g[fort]):.1f} (à {t[fort]:.1f} s) ; {'À REVOIR : ' + ', '.join(revoir) if revoir else 'bon niveau'}"
+if __name__ != '__main__': sys.argv = sys.argv[:1]
+if len(sys.argv) > 1 and sys.argv[1] == 'son':      # python3 controle.py son <fichiers>… : seulement le niveau, une seconde par fichier
+    for f in sys.argv[2:]: print(f.split('/')[-1], ':', hauteur(f))
+    sys.exit()
 for f in sys.argv[1:]:
     i = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_name,width,height,r_frame_rate,nb_frames,duration:format=size', '-of', 'json', f], capture_output=True, text=True).stdout)
     v = next(s for s in i['streams'] if s.get('width')); a = next((s for s in i['streams'] if not s.get('width')), None); ips = eval(v['r_frame_rate']); l, h = (L, H) if v['height'] > v['width'] else (H, L)
@@ -28,3 +40,4 @@ for f in sys.argv[1:]:
         elif net[k] <= -.25 and der != -1: ev.append(k); der = -1
     ev = np.array(ev); par = np.array([((ev >= k) & (ev < k + ips)).sum() for k in range(len(y))]) if len(ev) else np.zeros(len(y)); pire = int(par.argmax()); alerte = suites(par > 6, 1)
     print(f"{f.split('/')[-1]} : {v['width']}x{v['height']}, {ips:g} i/s, {len(x)} images, {float(v['duration']):.2f} s, {int(i['format']['size']) / 1e6:.0f} Mo, son {a and a['codec_name']} {niveau and niveau[1]} LUFS crête {crete and crete[1]} dB, environ {plans} plans\n   IMAGES MANQUANTES : {', '.join(manque) or 'aucune'} | noirs : {', '.join(noir) or 'aucun'} | arrêts sur image : {', '.join(fige) or 'aucun'}\n   éclairs : au pire {par.max() / 2:.1f} en une seconde, à {pire / ips:.1f} s" + (f" — TROP, secondes {', '.join(alerte)}" if alerte else ''))
+    print('   ' + hauteur(f))

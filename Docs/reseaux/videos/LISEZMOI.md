@@ -1,6 +1,6 @@
 # Vidéos verticales pour TikTok, YouTube Shorts et Reels
 
-Tout se fabrique ici, sans Unity ni PC : les dessins sont tracés par programme (canvas), le jeu est filmé par la « caméra du nuage » (le vrai code du jeu qui tourne sous Linux), le son est monté par un script. Format : 1080 x 1920, 60 images par seconde, H.264, AAC, -14 LUFS.
+Tout se fabrique ici, sans Unity ni PC : les dessins sont tracés par programme (canvas), le jeu est filmé par la « caméra du nuage » (le vrai code du jeu qui tourne sous Linux), le son est monté par un script. Format : 1080 x 1920, 60 images par seconde, H.264, AAC, -16 LUFS (crête -2 dBTP).
 
 Les vidéos finies sont dans `/mnt/project-files/reseaux/videos/<en|fr>/` ; les mêmes sans musique sont dans `sans-musique/`, pour poser dessus un son à la mode du réseau.
 
@@ -18,7 +18,7 @@ Les vidéos finies sont dans `/mnt/project-files/reseaux/videos/<en|fr>/` ; les 
 
 La caméra se compile avec `DEPOT=<dépôt du jeu> ./compile.sh` dans `Docs/outils/camera-du-nuage` (17 s). Sans `DEPOT`, elle ne trouve pas les règles du jeu.
 
-Les vidéos de jeu pur et le film 26 ont besoin de cinq plans de plus : copier `camera/Plans.Reseaux.cs` à côté des autres plans de la caméra avant de compiler, puis filmer avec `CAMERA=<dossier de cette caméra> ./filme.sh …`. Ne jamais recompiler pendant qu'elle filme.
+Les vidéos de jeu pur et les films 18, 19 et 26 ont besoin de sept plans de plus : copier `camera/Plans.Reseaux.cs` à côté des autres plans de la caméra avant de compiler, puis filmer avec `CAMERA=<dossier de cette caméra> ./filme.sh …`. Ne jamais recompiler pendant qu'elle filme.
 
 | Plan | Ce qu'il joue |
 |---|---|
@@ -26,12 +26,20 @@ Les vidéos de jeu pur et le film 26 ont besoin de cinq plans de plus : copier `
 | `Salon` | le mini-jeu du salon : ce qui change dans le noir, ce que chacun dit et vote (film 32) |
 | `Tour` | un combat contre un gardien, coup par coup : la main, l'énergie, les points de vie, la souris, la révélation du possédé (film 33) |
 | `EvtVote` | un événement du jeu et le vote de chacun (film 24) |
+| `TroneFort` | le combat final, où l'un des quatre tient le boss, avec de la Force en plus (`--force 5`) pour que ses coups se voient (films 18 et 19) |
+| `ReveleQui` | la Révélation avec le possédé qu'on veut (`--possede 0 --vu 2`), film 18 |
 | `Zone` | le mini-jeu de la Zone 51 : qui court, quand la lumière s'allume, qui crie, où regarde la caméra (film 26). `--ordre "30:court/|34:lumiere|150:cam/7.6/836/=800"` se compte en images : l'image, deux points, le geste |
+
+Mémoire et disque : un seul grand tournage à la fois (sinon Linux arrête le programme sans rien dire), jamais pendant un calcul ; après une compilation, arrêter le serveur `VBCSCompiler`, qui garde 1 Go. Un film calculé laisse environ 1 Go d'images dans `/tmp/videos/images/` : les effacer une fois la vidéo contrôlée.
 
 ## Les fichiers
 
 - `films/NN-nom.js` : un fichier par vidéo. `V.films.<nom> = { images, dessine(c, f, langue), sons(), musique(), voix(), jeu() }`.
 - `socle.js` : le format, les héros, les textes, les prises du jeu. `shorts.js` : ce qui sert aux shorts racontés (répliques, sous-titres mot à mot, faux commentaires, gros plans des héros, panoramiques). `blocs.js` : le faux moteur de jeu en blocs gris. `chats.js` : les cartes en chats.
+- `troupe.js` : les personnages des vidéos 12 à 22 dans le trait des héros (le Diable, Mamie, Salem en grand), les yeux d'anges, les fioles, les vrais décors des événements (`V.decor`).
+- `souhait.js` : la fin de chaque vidéo, le nom, « 4 joueurs, 1 traître » et le bouton « wishlist » cliqué pendant qu'un personnage le demande (`V.appel`, `V.souhait`). Le mot « Steam » est écrit, jamais son logo. À publier seulement une fois la page Steam en ligne.
+- `aligne.py` : découpe tout seul un enregistrement où plusieurs scènes se suivent, à partir du texte (`voix/textes/`).
+- `atelier.js` charge aussi les vrais dessins du mini-jeu du tricycle sous le nom `tc_…` (film 20).
 - `prises.txt` : la liste des prises du jeu (taille, cadre, fenêtres d'images, scène et gestes).
 - `voix/<short>.<langue>.txt` : où couper chaque réplique dans l'enregistrement, sa vitesse et ses sous-titres. `voix.py` en fait les sons et le `.json` lu par le film.
 
@@ -42,6 +50,7 @@ Les enregistrements bruts (voix, musiques) sont gardés dans `/mnt/project-files
 - **L'appel entre amis** (film 26) : quatre webcams en haut, le jeu en dessous, celui qui parle prend de la place, un gros plan plein écran sur chaque blague. Il marche avec n'importe quel mini-jeu : changer les prises (`P`), ce que fait chacun (`FAIT`) et les mines (`K`).
 - **Le débat** (films 21 à 24) : une deuxième voix attaque, le développeur répond, trois crans, une chute sans voix.
 - **Le classement** (film 25) : un narrateur solennel, quelqu'un qui le coupe, un compteur qui monte.
+- **La troupe** (films 12 à 22, la recette de Vedinad suivie à la lettre) : 0 à 2 s, quelqu'un attaque « ton jeu » ; 2 à 4 s, le développeur réagit ; avant 8 s, le jeu en une phrase ; trois crans qui montent ; un noir ; une chute sans voix ; l'appel collé à la blague. Un plan toutes les 1,4 s, 28 à 38 s en tout. Modèles à copier : `18-boss.js`, `20-tricycle.js`.
 - **Le jeu pur** (films 31 à 33) : aucune voix, le vrai jeu, une règle écrite en gros, une trahison à la fin.
 
 Le costume de cactus se pose sur n'importe quel héros : `V.cactus` dans un cadre, `V.cactusEn` en plein écran (`net: 1.5`).
@@ -57,15 +66,23 @@ node atelier.js manque salon              # les images du jeu dont le film a bes
 AJOUT=112-118 ./filme.sh fr p_salon       # filme seulement ces images-là, en plus
 python3 controle.py video.mp4             # format, niveau, images manquantes, noirs, arrêts sur image, éclairs
 DE=108 A=155 ./video.sh sabotage fr       # ne refait que ces images-là
+./raccord.sh sabotage fr                  # ne refait que la fin (le bouton), sans rien recalculer d'autre
+python3 controle.py son *.mp4             # dit si le son est tout de suite au bon niveau, et s'il y reste
 ```
 
 Les films s'accrochent aux répliques (`t.vote`, `fin.rat`) et aux groupes de mots (`mot('taper', 1)`) : si une voix change de durée, tout se décale tout seul. Une traduction doit donc garder le même nombre de groupes par réplique ; sinon, le dire dans le film avec `L(3, 4)`.
 
 `son.py` affiche une ligne « clarté » : l'écart entre la voix et tout le reste, en décibels, réplique par réplique. Sous 8, on n'entend pas bien le texte : baisser ou décaler les bruits à cet endroit.
 
+Dans `prises.txt`, un cadre s'écrit `image:x/y/zoom` ; la caméra voit 1920 / zoom points de large, et jamais plus de 1080 de haut : une prise en 1080 x 1920 demande un zoom d'au moins 3,16. Plusieurs cadres séparés par des virgules font une coupe franche à l'image dite.
+
+## Le mixage
+
+Demande de Loïc : « que ce soit direct le son au bon niveau, pas trop faible ou trop fort ». Toutes les vidéos sortent donc à -16 LUFS, crête -2 dBTP, chaque réplique à -17 LUFS, la musique et les bruits creusés sous les voix. `controle.py son` écrit « À REVOIR » si le départ (de 0,4 à 1,4 s) sort de -20 à -13 LUFS, si un coup dépasse -11, ou si trois secondes descendent sous -23.
+
 ## Les couvertures
 
-`./couvertures.sh fr` sort une couverture par vidéo (1080 x 1920, au nom de la vidéo) et la grille telle qu'un téléphone la montre. Elles sont dans `films/90-couvertures.js` : une image reprise d'un film, débarrassée de ses mots, et un titre de deux à quatre mots. Une vidéo neuve : ajouter son nom à `V.COUV` et son image. TikTok et Instagram coupent la grille en 3:4 : l'essentiel tient entre y = 240 et y = 1680. Les finies sont dans `/mnt/project-files/reseaux/videos/couvertures/<en|fr>/`.
+`./couvertures.sh fr` sort une couverture par vidéo (1080 x 1920, au nom de la vidéo) et la grille telle qu'un téléphone la montre. Elles sont dans `films/90-couvertures.js` : une image reprise d'un film, débarrassée de ses mots, et un titre de deux à quatre mots. Une vidéo neuve : ajouter une ligne à la liste `COUV`. TikTok et Instagram coupent la grille en 3:4 : l'essentiel tient entre y = 240 et y = 1680. Les finies sont dans `/mnt/project-files/reseaux/videos/couvertures/<en|fr>/`.
 
 ## Le poids
 
@@ -73,7 +90,7 @@ Les films s'accrochent aux répliques (`t.vote`, `fin.rat`) et aux groupes de mo
 
 ## La page pour tout regarder
 
-https://claude.ai/artifact/RjhjbrVjrUEJ7fec5KnBuS (privée, à Loïc). Sa source est dans `page/index.html`. Pour y ajouter une vidéo : la mettre dans la liste `V`, puis `./page.sh`, qui prépare tout dans `~/page-videos` (copies légères en 720 x 1280, vignettes, polices). L'envoi se fait en plusieurs fois, 64 Mo au plus chacune, dans la même page ; seuls les fichiers neufs sont à envoyer.
+https://claude.ai/artifact/RjhjbrVjrUEJ7fec5KnBuS (les onze premières ; Loïc l'a rendue publique : ne plus la changer sans son accord). Sa source est dans `page/index.html`. Pour y ajouter une vidéo : la mettre dans la liste `V`, puis `./page.sh`, qui prépare tout dans `~/page-videos` (copies légères en 720 x 1280, vignettes, polices). L'envoi se fait en plusieurs fois, 64 Mo au plus chacune, dans la même page ; seuls les fichiers neufs sont à envoyer.
 
 ## Le jeu trafiqué
 
@@ -83,11 +100,11 @@ Options utiles de la caméra pour ces mises en scène : `--forge 9999`, `--pv 30
 
 ## Les voix
 
-Higgsfield, modèle `elevenlabs_v4`, un dialogue entier par génération (environ 5 crédits par short) : Hibou « John », Crapaud « Sterling », Rat « Miles », Serpent « Vesper ». Les cris sont souvent incompréhensibles : vérifier par reconnaissance de la parole, et changer de mot plutôt que d'insister (« Fuyez ! » est devenu « On se tire ! »).
+Higgsfield, modèle `elevenlabs_v4`, un dialogue entier par génération (environ 5 crédits par short) : Hibou « John », Crapaud « Sterling », Rat « Miles », Serpent « Vesper », le Paradis et le Lecteur « Gideon », Mamie « Nora », le Diable « Alistair ». Les cris sont souvent incompréhensibles : vérifier par reconnaissance de la parole, et changer de mot plutôt que d'insister (« Fuyez ! » est devenu « On se tire ! »).
 
 ## Contrôler
 
-`video.sh` s'arrête si une image du jeu manque : sans ça, elle sort en violet dans la vidéo. `controle.py` se passe sur le fichier fini. Il doit dire -14 LUFS, -1,6 dBTP, aucune image manquante, et jamais plus de trois éclairs par seconde.
+`video.sh` s'arrête si une image du jeu manque : sans ça, elle sort en violet dans la vidéo. `controle.py` se passe sur le fichier fini. Il doit dire -16 LUFS, -2 dBTP, « bon niveau », aucune image manquante, et jamais plus de trois éclairs par seconde.
 
 ## Ce qu'il ne faut pas faire
 

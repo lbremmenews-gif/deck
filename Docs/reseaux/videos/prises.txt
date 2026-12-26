@@ -6,7 +6,6 @@ v_seraphin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch4_boss --heros hibou --pr
 v_jardin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch3_boss --heros rat --propre --souris 1915/5 --pouvoirs BabioleAoe=1 --main babiole,babiole,trois_gobelets+,final+ --energie 6 --pv 300,120,120 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@5,tous,@12,babiole:0,@30,trois_gobelets+:0,@50,tous,@66,babiole:1,@82,final+:0" --apres 1
 v_justice|1080x1920|0:1440/545/3.4|36-112|Jeu --rencontre ch5_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+,gifle+ --forge 68 --pv 150,60 --energie 6 --pouvoirs SwordTwice=1 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@15,epee:0,@50,autres" --apres 1.2
 # ---- essais en plein cadre, pour choisir les moments
-e_tricycle|1920x1080|||Live --id tricycle --robot 1 --sec 60
 e_zone51|1920x1080|||Live --id zone51 --robot 1 --sec 45
 e_garde|1920x1080|||Live --id garde --robot 1 --sec 50
 e_role|1920x1080|||Role
@@ -102,3 +101,13 @@ y_rat|1080x1500||0-232,300-420|Zone --vue 0 --x 18,10,28,16 --tours 0,3,1,1 --su
 y_crapaud|1080x1500||0-400|Zone --vue 1 --x 20,12,26,15 --tours 1,1,1,1 --suit "2.6/560/=722" --ordre "2:court/0,1,2,3|2:vite/1.1|170:cam/3.7/420/=722|206:court/0,2,3|236:lumiere|238:cam/2.6/560/=722|270:court/" --sec 6.8
 y_encore|1080x1500||4-150|Zone --vue 1 --x 20,45,20,31 --tours 1,1,1,1 --suit "3.3/676/=722" --ordre "2:court/0,2,3|2:vite/1.6|60:lumiere|90:court/" --sec 2.7
 y_arrive|1080x1500||0-90,92-190,202-300,322-440|Zone --vue 1 --x 14,97.4,4,22 --tours 0,0,0,0 --suit "2.6/560/=1530" --ordre "2:court/1|40:lumiere|90:cam/2.6/560/=470|200:cam/7.6/836/=520|320:cam/7.4/856/=1655" --sec 7.5
+# ---- 16. la pizza (16-pizza) : le Crapaud, absent, est condamné ; le jeu dit « ce n'était pas la bonne âme »
+z_verdict|2250x1920|0:860/545/1.536|446-540|Proces --heros hibou --accuse 1 --possede 0
+z_bulletins|2250x1920|0:1030/545/1.536|262-352|Proces --heros hibou --accuse 1
+n_melchi|1080x1920|0:1395/520/3.4|0-72|Jeu --rencontre ch6_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 9 --energie 9 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0"
+x_roi|1080x1920|0:1512/530/7.0|0-2,924-1012|TroneFort --force 5 --heros rat --siege 0 --lit 0.35 --entre 0.25 --silence 0.2 --apres 6 --joue oeil_frappe/0,caprice/0,petite_main,petite_main,hote_dette/0
+x_table|1620x1620|0:516/500/3.0|926-1172|TroneFort --force 5 --heros rat --siege 0 --lit 0.35 --entre 0.25 --silence 0.2 --apres 6 --joue oeil_frappe/0,caprice/0,petite_main,petite_main,hote_dette/0
+x_revele|1080x1080|0:960/545/1.79|34-112|ReveleQui --heros hibou --possede 0 --vu 2
+f_carte|2160x2160|0:450/583/2.4|0-2|Carte --heros hibou --pas-carte 5
+t_haut|1080x1240|0:900/545/2.05|40-100,150-215,386-500,676-720,800-930,1395-1480,1700-1830,1940-2012,2130-2205,3030-3200|Live --id tricycle --robot 1 --sec 60
+t_plein|1080x1920|0:760/540/3.17,600:970/540/3.17,790:900/540/3.17,1690:1000/540/3.17,1764:958/540/3.17,1930:900/540/3.17,3040:1080/540/3.17|150-188,676-712,800-872,1700-1800,1940-2012,3050-3098|Live --id tricycle --robot 1 --sec 60

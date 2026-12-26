@@ -1,0 +1,15 @@
+chat|s10|0.04|1.63|crapaud|1.06|0||0.04 YOUR GAME|0.60 NEEDS *A CAT.*
+non|s10|1.83|4.97|hibou|1.06|0||1.83 NO.|2.65 IT’S A *HORROR GAME.*|3.58 ABOUT _BETRAYAL._
+un|s10|5.19|6.14|hibou|1.0|0||5.19 …ONE CAT.
+regle|s10|6.38|9.46|hibou|1.08|0||6.38 FOUR PLAYERS,|7.43 ONE _TRAITOR…_|8.73 AND *SALEM.*
+boutique|s10|9.75|10.70|hibou|1.06|0||9.75 HE RUNS|10.04 *THE SHOP.*
+s1|s10|10.90|11.48|hibou|1.0|0||10.90 SALEM.
+s2|s10|11.93|12.36|hibou|1.0|0||11.93 NO.
+s3|s10|12.62|13.40|hibou|1.0|1||12.62 *SALEM!*
+combien|s10|13.61|15.28|rat|1.06|0||13.61 HOW MUCH|14.06 FOR THE *LAST* ONE?
+couche|s10|15.47|17.32|hibou|1.06|0||15.47 THEN HE LAY DOWN|16.46 *ON THE CARDS.*
+pousse|s10|17.64|18.40|crapaud|1.0|0||17.64 MOVE HIM.
+toi|s10|18.77|19.62|hibou|1.0|0||18.77 *YOU* MOVE HIM.
+attends|s10|20.03|21.13|lecteur|1.0|0||20.03 I CAN WAIT.
+wish|s10|21.37|23.22|hibou|1.04|0||21.37 WISHLIST IT|21.90 ON STEAM|22.40 BEFORE HE—
+salem|s10|23.50|24.16|hibou|1.0|0||23.50 …SALEM.

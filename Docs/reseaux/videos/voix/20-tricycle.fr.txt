@@ -1,0 +1,17 @@
+pedales|s17|0.03|1.30|crapaud|1.04|0||0.03 *QUI* A|0.48 _LES PÉDALES ?!_
+sonnette|s17|1.53|3.56|rat|1.06|0||1.53 PAS MOI ! J’AI|2.42 *LA SONNETTE !*
+quatre|s17|3.87|7.40|hibou|1.08|0||3.87 QUATRE JOUEURS.|5.17 *UN TRICYCLE.*|6.33 UNE COMMANDE CHACUN.
+gauche|s17|7.58|9.27|crapaud|1.0|0||7.58 *À GAUCHE !*|8.57 *À GAUCHE !*
+droite|s17|9.44|10.69|hibou|1.04|0||9.44 J’AI QUE|9.84 _LA DROITE !_
+virage|s17|10.87|13.36|hibou|1.08|0||10.87 ET À CHAQUE VIRAGE,|12.22 LES COMMANDES|12.74 *CHANGENT.*
+jai|s17|13.55|14.70|crapaud|1.04|0||13.55 J’AI|13.86 *LES PÉDALES !*
+sonne|s17|15.00|16.02|crapaud|1.0|0||15.00 …J’AI|15.22 LA SONNETTE.
+bruit|s17|16.37|17.49|rat|1.04|0||16.37 C’EST QUOI,|16.80 *CE BRUIT ?*
+soupe|s17|17.70|18.69|serpent|1.0|0||17.70 DE LA SOUPE.
+soupeC|s17|18.98|19.78|crapaud|1.0|0||18.98 DE LA SOUPE ?
+soupeD|s17|20.08|21.17|crapaud|1.0|1||20.08 …_DE LA SOUPE !!_
+va|s17|21.48|22.23|serpent|1.04|0||21.48 À GAUCHE.
+sur|s17|22.49|24.11|serpent|1.04|0||22.49 C’EST *SÛR,*|23.44 À GAUCHE.
+dit|s17|24.39|25.51|crapaud|1.04|0||24.39 T’AVAIS DIT|24.84 *À GAUCHE !*
+menti|s17|25.81|26.69|serpent|1.0|0||25.81 _J’AI MENTI._
+wish|s17|26.96|28.90|rat|1.06|0||26.96 METS-LE DANS|27.54 TA WISHLIST STEAM !

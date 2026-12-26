@@ -1,0 +1,16 @@
+facile|s16|0.11|2.06|crapaud|1.0|0||0.11 TON BOSS EST|0.94 TROP *FACILE.*
+mille|s16|2.32|4.76|hibou|1.06|0||2.32 IL A|2.58 *MILLE POINTS*|3.36 DE VIE !
+bof|s16|5.05|5.93|crapaud|1.0|0||5.05 BOF.
+yeux|s16|6.30|7.31|hibou|1.04|0||6.30 *400 YEUX !*
+mignon|s16|7.61|8.29|crapaud|1.0|0||7.61 MIGNON.
+vire|s16|8.52|10.11|hibou|1.06|0||8.52 OK.|9.41 JE L’AI *VIRÉ.*
+un|s16|10.37|11.78|hibou|1.04|0||10.37 UN DES QUATRE|10.92 EST _UN TRAÎTRE._
+fin|s16|12.24|12.99|hibou|1.0|0||12.24 ET À LA FIN…
+boss|s16|13.41|14.78|hibou|1.0|0||13.41 C’EST _LUI,_|14.20 *LE BOSS.*
+pote|s16|15.09|16.27|rat|1.0|0||15.09 SALUT,|15.68 *MON POTE.*
+pizza|s16|16.48|18.02|rat|1.04|0||16.48 ÇA, C’EST POUR|17.34 *LA PIZZA.*
+anniv|s16|18.19|20.08|rat|1.04|0||18.19 ÇA, C’EST POUR|19.08 *MON ANNIVERSAIRE.*
+jeu|s16|20.27|22.64|rat|1.0|1||20.27 ET *ÇA,*|20.89 C’EST POUR|21.73 « C’EST QU’UN _JEU »_ !
+dur|s16|22.92|25.09|crapaud|1.0|0||22.92 *TROP DUR !*|24.07 _TROP DUR !_
+wish|s16|25.48|27.28|rat|1.04|0||25.48 METS-LE DANS|26.04 TA WISHLIST STEAM.
+amis|s16|27.88|28.76|rat|1.0|0||27.88 J’AI PLUS|28.30 *D’AMIS.*

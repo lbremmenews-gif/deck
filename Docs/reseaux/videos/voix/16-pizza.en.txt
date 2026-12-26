@@ -1,0 +1,17 @@
+traitre|s11|0.03|1.94|rat|1.06|0||0.03 THE TOAD|0.74 IS _THE TRAITOR!_
+il|s11|2.37|3.14|hibou|1.0|0||2.37 HE’S…
+la|s11|3.30|4.40|hibou|1.04|0||3.30 NOT EVEN *HERE.*
+exact|s11|4.58|6.77|serpent|1.06|0||4.58 EXACTLY WHAT|5.46 _A TRAITOR_|5.92 WOULD DO.
+regle|s11|6.95|10.00|hibou|1.08|0||6.95 IN MY GAME,|7.93 *ONE OF THE FOUR*|8.70 IS A SECRET _TRAITOR._
+proces|s11|10.34|11.74|hibou|1.06|0||10.34 SO WE HOLD|11.12 *A TRIAL.*
+ou|s11|11.91|13.66|rat|1.06|0||11.91 WHERE WERE YOU|12.82 *LAST NIGHT?!*
+repond|s11|14.07|15.23|rat|1.06|0||14.07 …HE WON’T|14.50 *ANSWER!*
+regarde|s11|15.65|16.50|serpent|1.06|0||15.65 LOOK AT HIM.
+remords|s11|16.79|18.04|serpent|1.04|0||16.79 NO *REMORSE.*
+chaise|s11|18.24|19.59|hibou|1.06|0||18.24 IT’S AN|18.58 *EMPTY CHAIR!*
+bouge|s11|19.87|20.74|hibou|1.0|0||19.87 …IT MOVED.
+coupable|s11|21.09|21.80|lecteur|1.0|0||21.09 _GUILTY._
+pizza|s11|22.00|23.54|crapaud|1.04|0||22.00 I GOT *PIZZA*|22.78 FOR EVERY…
+maudit|s11|23.91|25.19|crapaud|1.0|0||23.91 WHY AM I|24.48 _CURSED?_
+wish|s11|25.39|26.80|crapaud|1.06|0||25.39 WISHLIST IT|25.96 ON STEAM.
+quatre|s11|27.17|28.51|crapaud|1.04|0||27.17 I’M EATING|27.52 *ALL FOUR.*

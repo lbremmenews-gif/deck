@@ -1,0 +1,20 @@
+classe|s18|0.01|1.37|rat|1.0|0||0.01 J’AI CLASSÉ|0.66 *TES ANGES !*
+entend|s18|1.73|2.50|hibou|0.92|0||1.73 ILS|1.96 _T’ENTENDENT._
+regle|s14|35.72|37.91|hibou|1.08|0||35.72 QUATRE JOUEURS,|36.70 UN _TRAÎTRE_ SECRET.
+d1|s18|3.09|3.77|rat|1.04|0||3.09 RANG *D.*
+panneau|s18|4.21|5.01|rat|1.0|0||4.21 C’EST UN *PANNEAU.*
+c1|s18|5.29|6.01|rat|1.04|0||5.29 RANG *C.*
+main|s18|6.53|7.25|rat|1.0|0||6.53 C’EST UNE *MAIN.*
+b1|s18|13.40|13.86|rat|1.0|0||13.40 …*B.*
+a1|s18|8.49|9.22|rat|1.06|0||8.49 RANG *A.*
+a2|s18|8.92|9.24|rat|1.04|0||8.92 *A.*
+dents|s18|9.57|10.90|rat|1.08|0||9.57 J’ADORE *LES DENTS.*
+a4|s18|8.92|9.24|rat|0.96|0||8.92 *A.*
+faux|s18|11.93|13.10|rat|1.0|0||11.93 LE _MOISSONNEUR…_
+b2|s18|13.40|13.86|rat|1.06|0||13.40 *B.*
+s1|../en/s14|15.85|16.37|rat|1.0|0||15.85 …*S.*
+dort|s18|15.25|16.18|rat|1.0|-2.5||15.25 IL DORT.
+d2|s18|16.61|16.94|rat|0.95|-2.5||16.61 *D.*
+quoi|s10|26.57|27.08|rat|1.0|0||26.57 _QUOI ?!_
+wish|s17|26.96|28.90|rat|1.06|0||26.96 METS-LE DANS|27.54 TA WISHLIST STEAM !
+s2|s18s|0.05|0.82|rat|1.0|0||0.05 *RANG S !*

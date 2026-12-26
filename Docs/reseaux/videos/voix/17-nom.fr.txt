@@ -1,0 +1,16 @@
+nul|s15|28.99|30.88|crapaud|1.06|0||28.99 LE NOM DE TON JEU|30.00 EST *NUL.*
+facile|s15|31.22|32.11|hibou|1.06|0||31.22 C’EST FACILE !
+mel1|s15|32.23|33.20|hibou|1.0|0||32.23 *MELKISSÉDÈQUE.*
+souhaits|s15|33.39|34.14|crapaud|1.0|0||33.39 À TES SOUHAITS.
+cheese|s15|34.47|35.57|rat|1.04|0||34.47 *MES CHEESECAKES ?*
+desk|s15|35.88|36.89|serpent|1.04|0||35.88 *MERCI CÉDRIC ?*
+jeu|s15|37.11|38.25|hibou|1.08|0||37.11 C’EST UN JEU|37.58 DE *CARTES !*
+quatre|s15|38.47|40.92|hibou|1.08|0||38.47 QUATRE AMIS,|39.31 _UN TRAÎTRE,_|40.14 ET À LA FIN…
+mel2|s15|41.19|43.03|hibou|1.0|0||41.19 *MELKISSÉDÈQUE !*
+lumiere|s15|43.21|44.12|rat|1.0|0||43.21 EUH…|43.46 LA *LUMIÈRE ?*
+repete|s15|44.40|45.36|hibou|1.06|0||44.40 RÉPÉTEZ|44.84 APRÈS MOI.
+mel3|s15|45.90|49.08|hibou|1.0|0||45.90 *MEL.*|47.01 *KI.*|47.77 *SÉ.*|48.54 *DÈQUE.*
+oui|s15|49.23|49.66|lecteur|1.0|0||49.23 …OUI ?
+erreur|s15|50.00|51.26|crapaud|1.0|0||50.00 …ERREUR|50.48 DE NUMÉRO.
+dis|s15|51.61|52.65|crapaud|1.0|0||51.61 DIS *PAS*|52.00 SON NOM.
+wish|s15|52.89|54.88|crapaud|1.04|0||52.89 METS-LE JUSTE|53.50 DANS TA WISHLIST|54.32 STEAM.

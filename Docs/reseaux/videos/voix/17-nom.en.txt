@@ -1,0 +1,16 @@
+nul|s11|28.73|30.88|crapaud|1.06|0||28.73 YOUR GAME’S NAME|29.60 IS *TERRIBLE.*
+facile|s11|31.07|31.90|hibou|1.06|0||31.07 IT’S EASY!
+mel1|s11|32.09|33.27|hibou|1.0|0||32.09 *MEL-KIZZ-A-DECK.*
+souhaits|s11|33.41|34.29|crapaud|1.0|0||33.41 BLESS YOU.
+cheese|s11|34.49|35.62|rat|1.04|0||34.49 MY *CHEESECAKE?*
+desk|s11|35.98|37.15|serpent|1.04|0||35.98 *MICHELLE’S DESK?*
+jeu|s11|37.50|38.51|hibou|1.08|0||37.50 IT’S A|37.76 *CARD GAME!*
+quatre|s11|38.74|41.41|hibou|1.08|0||38.74 FOUR FRIENDS,|39.58 ONE _TRAITOR,_|40.53 AND AT THE END…
+mel2|s11|41.68|42.89|hibou|1.0|0||41.68 *MEL-KIZZ-A-DECK!*
+lumiere|s11|43.11|44.95|rat|1.0|0||43.11 UH…|44.07 THE *LIGHTS?*
+repete|s11|45.31|46.25|hibou|1.06|0||45.31 REPEAT AFTER ME.
+mel3|s11|46.72|50.06|hibou|1.0|0||46.72 *MEL.*|47.80 *KIZZ.*|48.90 *A.*|49.70 *DECK.*
+oui|s11|50.38|50.97|lecteur|1.0|0||50.38 …YES?
+erreur|s11|51.45|52.48|crapaud|1.0|0||51.45 …WRONG NUMBER.
+dis|s11|52.85|53.82|crapaud|1.0|0||52.85 DON’T SAY IT.
+wish|s11|54.14|55.98|crapaud|1.04|0||54.14 JUST WISHLIST IT|55.08 ON STEAM.

@@ -1,0 +1,131 @@
+chat|chat|crapaud|1.06|0||YOUR GAME/NEEDS *A CAT.*|IL MANQUE *UN CHAT*/DANS TON JEU.
+chat|non|hibou|1.06|0||NO./IT’S A *HORROR GAME.*/ABOUT _BETRAYAL._|NON. C’EST/UN *JEU D’HORREUR.*/SUR LA _TRAHISON._
+chat|un|hibou|1.0|0||…ONE CAT.|…UN CHAT.
+chat|regle|hibou|1.08|0||FOUR PLAYERS,/ONE _TRAITOR…_/AND *SALEM.*|QUATRE JOUEURS,/_UN TRAÎTRE…_/ET *SALEM.*
+chat|boutique|hibou|1.06|0||HE RUNS/*THE SHOP.*|IL TIENT/*LA BOUTIQUE.*
+chat|s1|hibou|1.0|0||SALEM.|SALEM.
+chat|s2|hibou|1.0|0||NO.|NON.
+chat|s3|hibou|1.0|1||*SALEM!*|*SALEM !*
+chat|combien|rat|1.06|0||HOW MUCH/FOR THE *LAST* ONE?|ET LA *DERNIÈRE,*/ELLE EST/À COMBIEN ?
+chat|couche|hibou|1.06|0||THEN HE LAY DOWN/*ON THE CARDS.*|ET PUIS IL S’EST COUCHÉ/*SUR LES CARTES.*
+chat|pousse|crapaud|1.0|0||MOVE HIM.|POUSSE-LE.
+chat|toi|hibou|1.0|0||*YOU* MOVE HIM.|POUSSE-LE, *TOI.*
+chat|attends|lecteur|1.0|0||I CAN WAIT.|JE PEUX ATTENDRE.
+chat|wish|hibou|1.04|0||WISHLIST IT/ON STEAM/BEFORE HE—|METS-LE DANS/TA WISHLIST STEAM/AVANT QU’IL—
+chat|salem|hibou|1.0|0||…SALEM.|…SALEM.
+diable|ptw|crapaud|1.06|0||YOUR GAME IS/*PAY TO WIN!*|TON JEU EST/*PAY TO WIN !*
+diable|quoi|hibou|1.0|0||WHAT?!|QUOI ?!
+diable|rien|hibou|1.06|0||THERE’S *NOTHING*/TO BUY!|Y A *RIEN*/À ACHETER !
+diable|paye|crapaud|1.06|0||I PAID/_THE DEVIL_/*250 COINS.*|J’AI PAYÉ/_LE DIABLE_/*250 PIÈCES.*
+diable|ah|hibou|1.0|0||…OH.|…AH.
+diable|ca|hibou|1.0|0||THAT.|ÇA.
+diable|regle|hibou|1.08|0||FOUR PLAYERS,/ONE SECRET _TRAITOR._|QUATRE JOUEURS,/UN _TRAÎTRE_ SECRET.
+diable|vend|hibou|1.06|0||AND IN ROOM *145,*/_THE DEVIL_/SELLS *THE JOB.*|ET CHAMBRE *145,*/_LE DIABLE_/VEND *LA PLACE.*
+diable|pssst|diable|1.0|0||PSSST.|PSSST.
+diable|envie|diable|1.0|0||CARE TO _BETRAY_/YOUR FRIENDS?|ENVIE DE _TRAHIR_/VOS AMIS ?
+diable|oui|crapaud|1.0|0||*YES.*|*OUI.*
+diable|une|rat|1.04|0||ONE _BETRAYAL,_/PLEASE.|UNE _TRAHISON,_/S’IL VOUS PLAÎT.
+diable|usual|serpent|1.04|0||THE *USUAL.*|COMME *D’HABITUDE.*
+diable|qui|hibou|1.06|0||WHO WOULD/DO *THAT*/TO THEIR FRIENDS?!|MAIS QUI FAIT *ÇA*/À SES AMIS ?!
+diable|vous|diable|1.0|0||*YOU,* SIR.|*VOUS,* MONSIEUR.
+diable|deux|diable|1.0|0||_TWICE._|_DEUX FOIS._
+diable|wish|diable|1.0|0||THE STEAM WISHLIST/IS *FREE.*|LA WISHLIST STEAM,/C’EST *GRATUIT.*
+diable|instant|diable|1.0|0||…FOR NOW.|…POUR L’INSTANT.
+pizza|traitre|rat|1.06|0||THE TOAD/IS _THE TRAITOR!_|C’EST LE CRAPAUD,/_LE TRAÎTRE !_
+pizza|il|hibou|1.0|0||HE’S…|IL EST…
+pizza|la|hibou|1.04|0||NOT EVEN *HERE.*|MÊME PAS *LÀ.*
+pizza|exact|serpent|1.06|0||EXACTLY WHAT/_A TRAITOR_/WOULD DO.|EXACTEMENT/CE QUE FERAIT/_UN TRAÎTRE._
+pizza|regle|hibou|1.08|0||IN MY GAME,/*ONE OF THE FOUR*/IS A SECRET _TRAITOR._|DANS MON JEU,/*UN DES QUATRE*/EST _UN TRAÎTRE_ SECRET.
+pizza|proces|hibou|1.06|0||SO WE HOLD/*A TRIAL.*|ALORS ON FAIT/*UN PROCÈS.*
+pizza|ou|rat|1.06|0||WHERE WERE YOU/*LAST NIGHT?!*|OÙ ÉTAIS-TU/*HIER SOIR ?!*
+pizza|repond|rat|1.06|0||…HE WON’T/*ANSWER!*|…IL *RÉPOND* PAS !
+pizza|regarde|serpent|1.06|0||LOOK AT HIM.|REGARDEZ-LE.
+pizza|remords|serpent|1.04|0||NO *REMORSE.*|*AUCUN* REMORDS.
+pizza|chaise|hibou|1.06|0||IT’S AN/*EMPTY CHAIR!*|C’EST UNE/*CHAISE VIDE !*
+pizza|bouge|hibou|1.0|0||…IT MOVED.|…ELLE A BOUGÉ.
+pizza|coupable|lecteur|1.0|0||_GUILTY._|_COUPABLE._
+pizza|pizza|crapaud|1.04|0||I GOT *PIZZA*/FOR EVERY…|J’AI PRIS DES *PIZZAS*/POUR TOUT LE…
+pizza|maudit|crapaud|1.0|0||WHY AM I/_CURSED?_|POURQUOI JE SUIS/_MAUDIT ?_
+pizza|wish|crapaud|1.06|0||WISHLIST IT/ON STEAM.|METS-LE DANS/TA WISHLIST STEAM.
+pizza|quatre|crapaud|1.04|0||I’M EATING/*ALL FOUR.*|MOI, JE MANGE/*LES QUATRE.*
+nom|nul|crapaud|1.06|0||YOUR GAME’S NAME/IS *TERRIBLE.*|LE NOM DE TON JEU/EST *NUL.*
+nom|facile|hibou|1.06|0||IT’S EASY!|C’EST FACILE !
+nom|mel1|hibou|1.0|0||*MEL-KIZZ-A-DECK.*|*MELKISSÉDÈQUE.*
+nom|souhaits|crapaud|1.0|0||BLESS YOU.|À TES SOUHAITS.
+nom|cheese|rat|1.04|0||MY *CHEESECAKE?*|*MES CHEESECAKES ?*
+nom|desk|serpent|1.04|0||*MICHELLE’S DESK?*|*MERCI CÉDRIC ?*
+nom|jeu|hibou|1.08|0||IT’S A/*CARD GAME!*|C’EST UN JEU/DE *CARTES !*
+nom|quatre|hibou|1.08|0||FOUR FRIENDS,/ONE _TRAITOR,_/AND AT THE END…|QUATRE AMIS,/_UN TRAÎTRE,_/ET À LA FIN…
+nom|mel2|hibou|1.0|0||*MEL-KIZZ-A-DECK!*|*MELKISSÉDÈQUE !*
+nom|lumiere|rat|1.0|0||UH…/THE *LIGHTS?*|EUH…/LA *LUMIÈRE ?*
+nom|repete|hibou|1.06|0||REPEAT AFTER ME.|RÉPÉTEZ/APRÈS MOI.
+nom|mel3|hibou|1.0|0||*MEL.*/*KIZZ.*/*A.*/*DECK.*|*MEL.*/*KI.*/*SÉ.*/*DÈQUE.*
+nom|oui|lecteur|1.0|0||…YES?|…OUI ?
+nom|erreur|crapaud|1.0|0||…WRONG NUMBER.|…ERREUR/DE NUMÉRO.
+nom|dis|crapaud|1.0|0||DON’T SAY IT.|DIS *PAS*/SON NOM.
+nom|wish|crapaud|1.04|0||JUST WISHLIST IT/ON STEAM.|METS-LE JUSTE/DANS TA WISHLIST/STEAM.
+boss|facile|crapaud|1.0|0||YOUR BOSS IS/TOO *EASY.*|TON BOSS EST/TROP *FACILE.*
+boss|mille|hibou|1.06|0||HE HAS/*A THOUSAND*/HEALTH POINTS!|IL A/*MILLE POINTS*/DE VIE !
+boss|bof|crapaud|1.0|0||BORING.|BOF.
+boss|yeux|hibou|1.04|0||*400 EYES!*|*400 YEUX !*
+boss|mignon|crapaud|1.0|0||CUTE.|MIGNON.
+boss|vire|hibou|1.06|0||FINE./I *FIRED* HIM.|OK./JE L’AI *VIRÉ.*
+boss|un|hibou|1.04|0||ONE OF THE FOUR/IS _A TRAITOR._|UN DES QUATRE/EST _UN TRAÎTRE._
+boss|fin|hibou|1.0|0||AND AT THE END…|ET À LA FIN…
+boss|boss|hibou|1.0|0||_HE_ IS *THE BOSS.*|C’EST _LUI,_/*LE BOSS.*
+boss|pote|rat|1.0|0||HEY, *BUDDY.*|SALUT,/*MON POTE.*
+boss|pizza|rat|1.04|0||THIS IS FOR/*THE PIZZA.*|ÇA, C’EST POUR/*LA PIZZA.*
+boss|anniv|rat|1.04|0||THIS IS FOR/*MY BIRTHDAY.*|ÇA, C’EST POUR/*MON ANNIVERSAIRE.*
+boss|jeu|rat|1.0|1||AND *THIS* IS FOR/“IT’S JUST/_A GAME”!_|ET *ÇA,*/C’EST POUR/« C’EST QU’UN _JEU »_ !
+boss|dur|crapaud|1.0|0||*TOO HARD!*/_TOO HARD!_|*TROP DUR !*/_TROP DUR !_
+boss|wish|rat|1.04|0||WISHLIST IT/ON STEAM.|METS-LE DANS/TA WISHLIST STEAM.
+boss|amis|rat|1.0|0||I NEED/*NEW FRIENDS.*|J’AI PLUS/*D’AMIS.*
+son|son|crapaud|1.06|0||YOUR GAME/HAS *NO SOUND.*|TON JEU/N’A *PAS DE SON.*
+son|oublie|hibou|1.04|0||I FORGOT/*THE SOUND!*|J’AI OUBLIÉ/*LE SON !*
+son|dix|crapaud|1.06|0||THEY’RE PLAYING IT/IN *TEN MINUTES.*|ILS Y JOUENT/DANS *DIX MINUTES.*
+son|bouche|hibou|1.0|0||I HAVE/*A MOUTH.*|J’AI/*UNE BOUCHE.*
+son|epee|hibou|1.0|0||*SHWIIIING!*|*CHWIIIING !*
+son|boum|hibou|1.0|0||*KABOOOOM!*/PSHHHHH!|*KABOUUUM !*/PCHHHHH !
+son|cligne|hibou|1.0|0||BLINK./BLINK./BLINK, BLINK,/BLINK, BLINK, BLINK!|CLIGNE./CLIGNE./CLIGNE, CLIGNE,/CLIGNE, CLIGNE !
+son|chante|hibou|1.0|0||AAAAAH/AAAAAH/*AAAAAH!*|AAAAAH/AAAAAH/*AAAAAH !*
+son|toi|crapaud|1.04|0||IS THAT *YOU?*|C’EST *TOI,* LÀ ?
+son|non|hibou|1.0|0||NO.|NON.
+son|rawr|hibou|1.0|0||…RAWR.|…GRRR.
+son|avant|crapaud|1.04|0||IT WAS BETTER/*BEFORE.*|C’ÉTAIT MIEUX/*AVANT.*
+son|wish|hibou|1.06|0||WISHLIST IT/ON STEAM.|METS-LE DANS/TA WISHLIST STEAM.
+son|clic|hibou|1.0|0||…*CLICK!*|…*CLIC !*
+tricycle|pedales|crapaud|1.04|0||*WHO HAS*/_THE PEDALS?!_|*QUI* A/_LES PÉDALES ?!_
+tricycle|sonnette|rat|1.06|0||NOT ME!/I HAVE *A BELL!*|PAS MOI ! J’AI/*LA SONNETTE !*
+tricycle|quatre|hibou|1.08|0||FOUR PLAYERS./*ONE TRICYCLE.*/ONE CONTROL EACH.|QUATRE JOUEURS./*UN TRICYCLE.*/UNE COMMANDE CHACUN.
+tricycle|gauche|crapaud|1.0|0||*LEFT!*/*GO LEFT!*|*À GAUCHE !*/*À GAUCHE !*
+tricycle|droite|hibou|1.04|0||I ONLY HAVE/_RIGHT!_|J’AI QUE/_LA DROITE !_
+tricycle|virage|hibou|1.08|0||AND AT EVERY CORNER,/THE CONTROLS/*SWAP.*|ET À CHAQUE VIRAGE,/LES COMMANDES/*CHANGENT.*
+tricycle|jai|crapaud|1.04|0||I HAVE/*THE PEDALS!*|J’AI/*LES PÉDALES !*
+tricycle|sonne|crapaud|1.0|0||…I HAVE/A BELL.|…J’AI/LA SONNETTE.
+tricycle|bruit|rat|1.04|0||WHAT’S/*THAT NOISE?*|C’EST QUOI,/*CE BRUIT ?*
+tricycle|soupe|serpent|1.0|0||SOUP.|DE LA SOUPE.
+tricycle|soupeC|crapaud|1.0|0||SOUP?|DE LA SOUPE ?
+tricycle|soupeD|crapaud|1.0|1||…_SOUP!!_|…_DE LA SOUPE !!_
+tricycle|va|serpent|1.04|0||GO LEFT.|À GAUCHE.
+tricycle|sur|serpent|1.04|0||LEFT IS *SAFE.*|C’EST *SÛR,*/À GAUCHE.
+tricycle|dit|crapaud|1.04|0||YOU SAID/*LEFT!*|T’AVAIS DIT/*À GAUCHE !*
+tricycle|menti|serpent|1.0|0||_I LIED._|_J’AI MENTI._
+tricycle|wish|rat|1.06|0||WISHLIST IT/ON STEAM!|METS-LE DANS/TA WISHLIST STEAM !
+feutre|feutre|crapaud|1.06|0||YOUR GAME NEEDS/*A MARKER.*|IL MANQUE *UN FEUTRE*/DANS TON JEU.
+feutre|route|hibou|1.06|0||TO PLAN/THE ROUTE? SURE.|POUR TRACER/LA ROUTE ?/D’ACCORD.
+feutre|risque|hibou|1.06|0||WHAT COULD/*GO WRONG?*|C’EST QUOI,/*LE RISQUE ?*
+feutre|quatre|hibou|1.08|0||FOUR FRIENDS,/ONE MAP,/*ONE MARKER EACH…*|QUATRE AMIS,/UNE CARTE,/*UN FEUTRE CHACUN…*
+feutre|traitre|hibou|1.0|0||AND ONE/_TRAITOR._|ET/_UN TRAÎTRE._
+feutre|fleche|hibou|1.04|0||LOOK./*AN ARROW.*|REGARDEZ./*UNE FLÈCHE.*
+feutre|matures|hibou|1.0|0||THEY’RE/SO *MATURE.*|ILS SONT/SI *MATURES.*
+feutre|qui|crapaud|1.04|0||*WHO WROTE*/_THAT?!_|*QUI A ÉCRIT*/_ÇA ?!_
+feutre|rat|hibou|1.0|0||RAT?|RAT ?
+feutre|dessine|hibou|1.04|0||WHAT ARE YOU/DRAWING?|TU DESSINES/QUOI ?
+feutre|rat2|hibou|1.0|0||RAT.|RAT.
+feutre|rat3|hibou|1.0|1||*RAT!*|*RAT !*
+feutre|regarde|hibou|1.0|0||_DON’T LOOK!_|_REGARDEZ PAS !_
+feutre|cactus|rat|1.0|0||IT’S A *CACTUS.*|C’EST UN *CACTUS.*
+feutre|beau|hibou|1.0|0||…IT’S A/*BEAUTIFUL* CACTUS.|…IL EST *TRÈS BEAU,*/CE CACTUS.
+feutre|suis|serpent|1.0|0||FOLLOW/_MY ARROW._|SUIVEZ/_MA FLÈCHE._
+feutre|wish|serpent|1.04|0||WISHLIST IT/ON STEAM.|METS-LE DANS/TA WISHLIST STEAM.
+feutre|juste|serpent|1.0|0||JUST FOLLOW/*THE ARROW.*|SUIS JUSTE/*LA FLÈCHE.*

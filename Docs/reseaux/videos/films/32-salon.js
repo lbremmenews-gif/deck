@@ -40,10 +40,10 @@
       V.grain(c, 0.28);
     },
     sons: () => { const s = []; const sn = (f, nom, g, pano, demi, d, o) => s.push([Math.round(f), nom, g || 0, pano || 0, demi || 0, d || 0, o || {}]);
-      sn(0, 'tampon', -4, 0, 0); sn(60, 'pop', -5, 0, 2); [[t.r2, 0], [t.r3, -3]].forEach(([f, d]) => { sn(f, 'choc', -1, 0, d, 0.9, { taille: 0.55 }); sn(f + 2, 'tampon', -3, 0, d); });
+      sn(0, 'choc', 3, 0, 0, 1.2, { taille: 0.7 }); sn(0, 'tampon', 0, 0, 0); sn(1, 'cymbale', -7, 0, 0, 1.4); sn(30, 'tic', -4, -0.2, 2); sn(45, 'tic', -4, 0.2, 5); sn(60, 'pop', -5, 0, 2); [[t.r2, 0], [t.r3, -3]].forEach(([f, d]) => { sn(f, 'choc', -1, 0, d, 0.9, { taille: 0.55 }); sn(f + 2, 'tampon', -3, 0, d); });
       for (const [a, b] of [[t.c1, t.a1], [t.c2, t.a2], [t.c3, t.a3 - 6]]) for (let i = 0; i < 3; i++) sn(lerp(a + 6, b - 4, i / 3), 'tic', -3, 0, i * 2);
       sn(t.a1 + 4, 'glisse', -6, 0, 3, 0.2); sn(t.a2 + 4, 'glisse', -6, -0.3, 1, 0.2); sn(t.c3 + 46, 'pop', -1, 0.3, 3); sn(t.a3 - 34, 'aspire', -3, 0, 0, 0.55); sn(t.a3 + 1, 'choc', 4, 0, -5, 1.8, { taille: 1, baisse: 5 }); sn(t.a3 + 6, 'tampon', 1, 0, -4, 0, { rouge: 1 });
       sn(t.menti, 'choc', 1, 0, -3, 1.2, { taille: 0.7 }); sn(t.serpent, 'choc', 2, 0, -4, 1.4, { taille: 0.8 }); sn(t.menteur, 'choc', 5, 0, -7, 2, { taille: 1, baisse: 5 }); sn(t.menteur, 'braam', -1, 0, -2, 1.4); sn(NO[0], 'jeu:mini_noir', 4); sn(NO[1], 'choc', -3, 0, 2, 0.7, { taille: 0.4 }); return s; },
     jeu: () => M.filter((q, i) => i % 4 !== 0).map(q => { const i = M.indexOf(q), fin = (M[i + 1] || [t.menti])[0]; return [PR, q[0], q[1] - (i % 4 === 2 ? 1 : 0), q[1] + fin - q[0], 1, { foire_juste: i === 11 ? null : 0 }, 2]; }),
-    musique: () => [['jeu:hotel', 0.63, 0, t.a3 - 4, -3, 0.0, 0.05], ['jeu:hotel', 0.63 + 28 * B / 60, t.carton, N, -4, 0.02, 0.3]] });
+    musique: () => [['jeu:hotel', 0.63, 0, 64, 0, 0.0, 0.3], ['jeu:hotel', 0.63 + 64 / 60, 64, t.a3 - 4, -3, 0.3, 0.05], ['jeu:hotel', 0.63 + 28 * B / 60, t.carton, N, -4, 0.02, 0.3]] });
 })();

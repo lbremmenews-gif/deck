@@ -1,0 +1,17 @@
+pedales|s13|0.02|1.83|crapaud|1.04|0||0.02 *WHO HAS*|0.96 _THE PEDALS?!_
+sonnette|s13|1.99|4.12|rat|1.06|0||1.99 NOT ME!|3.05 I HAVE *A BELL!*
+quatre|s13|4.43|8.28|hibou|1.08|0||4.43 FOUR PLAYERS.|5.65 *ONE TRICYCLE.*|7.01 ONE CONTROL EACH.
+gauche|s13|8.45|10.26|crapaud|1.0|0||8.45 *LEFT!*|9.31 *GO LEFT!*
+droite|s13|10.46|11.86|hibou|1.04|0||10.46 I ONLY HAVE|11.14 _RIGHT!_
+virage|s13|12.10|14.74|hibou|1.08|0||12.10 AND AT EVERY CORNER,|13.52 THE CONTROLS|13.98 *SWAP.*
+jai|s13|14.92|16.35|crapaud|1.04|0||14.92 I HAVE|15.46 *THE PEDALS!*
+sonne|s13|16.76|17.85|crapaud|1.0|0||16.76 …I HAVE|17.10 A BELL.
+bruit|s13|18.00|19.24|rat|1.04|0||18.00 WHAT’S|18.32 *THAT NOISE?*
+soupe|s13|19.40|20.05|serpent|1.0|0||19.40 SOUP.
+soupeC|s13|20.35|20.89|crapaud|1.0|0||20.35 SOUP?
+soupeD|s13|21.29|21.99|crapaud|1.0|1||21.29 …_SOUP!!_
+va|s13|22.26|23.17|serpent|1.04|0||22.26 GO LEFT.
+sur|s13|23.48|24.73|serpent|1.04|0||23.48 LEFT IS *SAFE.*
+dit|s13|24.89|26.19|crapaud|1.04|0||24.89 YOU SAID|25.40 *LEFT!*
+menti|s13|26.44|27.31|serpent|1.0|0||26.44 _I LIED._
+wish|s13|27.59|29.20|rat|1.06|0||27.59 WISHLIST IT|28.22 ON STEAM!

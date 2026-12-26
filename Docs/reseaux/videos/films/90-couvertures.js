@@ -1,6 +1,6 @@
-// 90. Les couvertures : une image par vidéo, à choisir au moment de publier (TikTok et Instagram). Ce n'est pas un film : l'image n° i est la couverture de la vidéo i + 1.
-//   node atelier.js planche couvertures 11 6 300      les onze d'un coup
-//   ./couvertures.sh en|fr                            les onze en grand, prêtes à publier
+// 90. Les couvertures : une image par vidéo, à choisir au moment de publier (TikTok et Instagram). Ce n'est pas un film : une image par vidéo, dans l'ordre de la liste COUV.
+//   node atelier.js planche couvertures 22 11 180      toutes d'un coup
+//   ./couvertures.sh en|fr                            toutes en grand, prêtes à publier
 // La grille d'un profil coupe l'image en 3:4 et la montre large comme un timbre : tout ce qui compte tient entre y = 240 et y = 1680, avec trois ou quatre mots, très gros.
 // Le dessin vient de la vidéo elle-même (une image du film, sans ses mots) : la couverture ne promet rien qu'on ne verra pas.
 (function () {
@@ -41,6 +41,28 @@
     { nom: L('10-biblically-accurate-angels', '10-les-vrais-anges-de-la-bible'), film: 'anges', f: () => quand('anges', 'titre', 92), d: (c, f) => { nu(c, 'anges', f, { y: 120 }); titre(c, [L('BIBLICALLY', 'LES *VRAIS*'), L('*ACCURATE*', 'ANGES')], 380, L([172, 196], [190, 236]), 192); } },
     // 11. tu es un cactus
     { nom: L('11-you-are-a-cactus', '11-tu-es-un-cactus'), film: 'appel', f: () => quand('appel', 'eteint', -30), d: (c, f) => { nu(c, 'appel', f, { y: 250 }); titre(c, [L('YOU ARE A', 'TU ES UN'), '*CACTUS.*'], 370, [156, 250], 190); } },
+    // 12. le Paradis attaque : tous les yeux
+    { nom: L('12-heaven-vs-my-game', '12-le-paradis-m-attaque'), film: 'paradis', f: () => quand('paradis', 'yeux', 36), d: (c, f) => { nu(c, 'paradis', f, { y: -20 }); voile(c, 1000, 1920, 0.75); titre(c, [L('*HEAVEN*', '*LE PARADIS*'), L('IS _SUING_ ME.', 'M’_ATTAQUE._')], 1350, L([220, 150], [168, 172]), 180); } },
+    // 13. la grand-mère : trois victoires
+    { nom: L('13-grandma-broke-my-game', '13-mamie-a-casse-mon-jeu'), film: 'mamie', f: () => quand('mamie', 'trois', 35), d: (c, f) => { nu(c, 'mamie', f, { y: -110 }); titre(c, [L('*GRANDMA*', '*MAMIE*'), L('BROKE MY GAME.', 'A CASSÉ MON JEU.')], 1390, L([215, 128], [270, 118]), 180); } },
+    // 14. un chat : ses yeux
+    { nom: L('14-one-cat', '14-un-chat'), film: 'chat', f: () => quand('chat', 'un', L(24, 40)), d: (c, f) => { nu(c, 'chat', f, { y: -50 }); titre(c, [L('I ADDED', 'J’AI AJOUTÉ'), L('*ONE CAT.*', '*UN CHAT.*')], 1390, L([160, 214], [132, 214]), 182); } },
+    // 15. le Diable vend quelque chose
+    { nom: '15-pay-to-win', film: 'diable', f: () => quand('diable', 'envie', 38), d: (c, f) => { nu(c, 'diable', f, { y: -90 }); titre(c, ['PAY TO', '*WIN?*'], 1330, [200, 290], 230); } },
+    // 16. la chaise jugée : le mot est écrit dessus
+    { nom: L('16-pizza-trial', '16-la-pizza'), film: 'pizza', f: () => quand('pizza', 'remords', 24), d: (c, f) => { nu(c, 'pizza', f, { y: 110 }); titre(c, [L('_GUILTY?_', '_COUPABLE ?_')], 366, L(262, 190), 0); } },
+    // 17. on a trop dit son nom : il a décroché
+    { nom: L('17-nobody-can-say-it', '17-personne-ne-sait-le-dire'), film: 'nom', f: () => quand('nom', 'oui', 16), d: (c, f) => { nu(c, 'nom', f, { y: -40 }); titre(c, [L('DON’T SAY', 'NE DIS PAS'), L('_HIS NAME._', '_SON NOM._')], 1400, L([172, 208], [162, 226]), 186); } },
+    // 18. le boss, c'est l'un des quatre
+    { nom: L('18-boss-too-easy', '18-boss-trop-facile'), film: 'boss', f: () => quand('boss', 'pote', 24), d: (c, f) => { nu(c, 'boss', f, { y: -150 }); titre(c, [L('BOSS TOO', 'BOSS TROP'), L('*EASY?*', '*FACILE ?*')], 1390, L([176, 290], [168, 226]), 214); } },
+    // 19. le son est coupé
+    { nom: L('19-no-sound', '19-pas-de-son'), film: 'son', f: () => quand('son', 'son', L(62, 54)), d: (c, f) => { nu(c, 'son', f, { y: 20 }); titre(c, [L('NO *SOUND?*', 'PAS DE *SON ?*')], 1540, L(206, 178), 0); } },
+    // 20. quatre joueurs, un tricycle, et la soupe derrière
+    { nom: L('20-one-tricycle', '20-un-tricycle'), film: 'tricycle', f: () => quand('tricycle', 'soupeD', 24), d: (c, f) => { nu(c, 'tricycle', f, { y: -40 }); titre(c, [L('4 PLAYERS.', '4 JOUEURS.'), '*1 TRICYCLE.*'], 1420, [168, 186], 178); } },
+    // 21. un feutre chacun, et voilà ce qu'ils en font
+    { nom: L('21-one-marker', '21-un-feutre'), film: 'feutre', f: () => quand('feutre', 'qui', 40), d: (c, f) => { nu(c, 'feutre', f, { y: 60 }); titre(c, [L('I GAVE THEM', 'JE LEUR AI DONNÉ'), L('*A MARKER.*', '*UN FEUTRE.*')], 1440, L([150, 206], [118, 206]), 180); } },
+    // 22. le classement, et la main de Dieu qui y range le Rat
+    { nom: L('22-angel-tier-list', '22-tierlist-des-anges'), film: 'tier', f: () => quand('tier', 'quoi', 84), d: (c, f) => { nu(c, 'tier', f, { y: -24 }); titre(c, [L('ANGEL *TIER LIST*', '*TIERLIST* DES ANGES')], 1604, L(156, 132), 0); } },
   ];
   V.COUV = COUV.map(q => q.nom); // les mêmes noms que les vidéos
   V.film('couvertures', { images: COUV.length,
