@@ -1,0 +1,20 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Toutes ces répliques viennent d'autres vidéos (18, 19, 21-case, 21-feutre, 22-epee, 23-sabotage, 26-appel) : aucun enregistrement neuf.
+beau|s1|46.22|47.10|crapaud|1.0|0||46.22 *JOLI JEU.*
+ha1|s10|19.10|19.59|hibou|1.0|0||19.10 *HA !*
+rawr|s16|49.17|49.78|hibou|1.0|0||49.17 …GRRR.
+bof|s16|5.05|5.93|crapaud|1.0|0||5.05 BOF.
+avant|s16|50.12|52.48|crapaud|1.2|0||50.12 C’ÉTAIT MIEUX|51.94 *AVANT.*
+mieux|s2|12.52|13.18|hibou|1.0|0||12.52 C’EST MIEUX ?
+ange|s1|13.60|15.55|hibou|1.06|0||13.60 ET ÇA…|14.55 C’EST UN|14.96 *ANGE !*
+yeux|s1|18.90|20.98|crapaud|1.28|0||18.90 UN ANGE,|20.00 ÇA A *DES YEUX.*
+mignon|s16|7.61|8.29|crapaud|1.0|0||7.61 MIGNON.
+ha2|s10|19.10|19.59|hibou|1.0|0||19.10 *HA !*
+aah|s10|31.19|32.17|hibou|1.0|0||31.19 _AAAAAH !!_
+boum|s16|37.46|39.52|hibou|1.0|0||37.46 *KABOUUUM !*
+r1|s17|43.69|44.10|hibou|1.0|0||43.69 RAT ?
+pizza|s16|16.48|18.02|rat|1.04|0||16.48 ÇA, C’EST POUR|17.34 *LA PIZZA.*
+r2|s17|45.51|45.93|hibou|1.0|0||45.51 RAT.
+anniv|s16|18.19|20.08|rat|1.04|0||18.19 ÇA, C’EST POUR|19.08 *MON ANNIVERSAIRE.*
+r3|s17|46.32|47.32|hibou|1.0|1||46.32 *RAT !*
+wish|s16|25.48|27.28|rat|1.04|0||25.48 METS-LE DANS|26.04 TA WISHLIST STEAM.
+pasmoi|s3|13.83|15.95|rat|1.0|0||13.83 C’ÉTAIT PAS|14.92 _MOIIII !_

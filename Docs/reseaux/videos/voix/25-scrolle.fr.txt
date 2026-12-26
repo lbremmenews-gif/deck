@@ -1,0 +1,21 @@
+# 25. « Ne scrolle pas ». Aucune voix neuve : des répliques reprises aux autres vidéos.
+stop|s10|10.71|11.52|serpent|1.10|1||10.71 _STOP !!_
+ouf|s3|37.76|38.87|hibou|1.0|1||38.27 OKAY.
+non|s9|29.77|30.48|rat|1.0|1||29.77 _NON !!_
+dur|s16|22.92|25.09|crapaud|1.0|0||22.92 *TROP DUR !*|24.07 _TROP DUR !_
+mieux|s3|32.43|33.27|hibou|1.0|0||32.43 *BIEN MIEUX.*
+pote|s16|15.09|16.27|rat|1.0|0||15.09 SALUT,|15.68 *MON POTE.*
+exact|s15|4.58|6.79|serpent|1.06|0||4.58 EXACTEMENT|5.40 CE QUE FERAIT|6.00 _UN TRAÎTRE._
+quoi|s10|26.57|27.08|rat|1.0|0||26.57 _QUOI ?!_
+bouge|s10|0.11|1.31|rat|1.12|0||0.11 PERSONNE|0.72 _NE BOUGE._
+elle|s15|18.82|19.62|hibou|1.0|0||18.82 …ELLE A BOUGÉ.
+toi|s16|47.68|48.36|crapaud|1.04|0||47.68 C’EST *TOI,* LÀ ?
+vu|s13|31.60|32.54|lecteur|1.0|2||31.60 _ON VOUS A VU._
+cour|s13|23.26|24.39|lecteur|1.0|0||23.26 LA COUR DÉCLARE…
+coupable|s13|25.88|26.61|lecteur|1.0|1||25.88 _COUPABLE._
+chat|s14|5.33|6.17|hibou|1.0|0||5.33 …UN CHAT.
+oh|s9|24.47|25.94|rat|1.08|0||24.47 OOOH,
+wish|s15|52.89|54.88|crapaud|1.04|0||52.89 METS-LE JUSTE|53.50 DANS TA WISHLIST|54.32 STEAM.
+attends|s12|28.05|28.69|crapaud|0.96|1|demon|28.05 JE _T’ATTENDS._
+salem|s14|26.09|26.75|hibou|1.0|0||26.09 …SALEM.
+ohnon|s2|39.23|40.05|hibou|1.0|3||39.23 OH NON.

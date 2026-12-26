@@ -111,3 +111,5 @@ x_revele|1080x1080|0:960/545/1.79|34-112|ReveleQui --heros hibou --possede 0 --v
 f_carte|2160x2160|0:450/583/2.4|0-2|Carte --heros hibou --pas-carte 5
 t_haut|1080x1240|0:900/545/2.05|40-100,150-215,386-500,676-720,800-930,1395-1480,1700-1830,1940-2012,2130-2205,3030-3200|Live --id tricycle --robot 1 --sec 60
 t_plein|1080x1920|0:760/540/3.17,600:970/540/3.17,790:900/540/3.17,1690:1000/540/3.17,1764:958/540/3.17,1930:900/540/3.17,3040:1080/540/3.17|150-188,676-712,800-872,1700-1800,1940-2012,3050-3098|Live --id tricycle --robot 1 --sec 60
+# ---- 23. personne ne lit les tutos (23-tuto) : la vraie page du traître, en grand pour pouvoir s'en approcher ; à filmer avec CAMERA=/root/film/camera5
+tu_role|2880x1620||300-411|Role

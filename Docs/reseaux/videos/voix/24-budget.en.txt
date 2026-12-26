@@ -1,0 +1,20 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Toutes ces répliques viennent d'autres vidéos (18, 19, 21-case, 21-feutre, 22-epee, 23-sabotage, 26-appel) : aucun enregistrement neuf.
+beau|s1|39.50|40.62|crapaud|1.0|0||39.50 *NICE GAME.*
+ha1|s6|17.33|17.74|hibou|1.0|0||17.33 *HA!*
+rawr|s12|52.12|53.04|hibou|1.0|0||52.12 …RAWR.
+bof|s12|4.70|6.76|crapaud|1.0|0||4.70 UGH.|5.65 BORING.
+avant|s12|53.35|54.76|crapaud|1.04|0||53.35 IT WAS BETTER|54.00 *BEFORE.*
+mieux|s2|11.42|11.92|hibou|1.0|0||11.42 BETTER?
+ange|s1|11.26|13.44|hibou|1.06|0||11.28 AND THIS…|12.30 IS AN|12.62 *ANGEL!*
+yeux|s1|16.79|18.44|crapaud|1.08|0||16.79 ANGELS HAVE|17.60 *EYES.*
+mignon|s12|9.08|9.79|crapaud|1.0|0||9.08 CUTE.
+ha2|s6|17.33|17.74|hibou|1.0|0||17.33 *HA!*
+aah|s6|30.75|31.92|hibou|1.05|0||30.75 _AAAAAH!!_
+boum|s12|40.08|42.14|hibou|1.0|0||40.08 *KABOOOOM!*
+r1|s13|43.33|43.86|hibou|1.0|0||43.33 RAT?
+pizza|s12|18.14|19.58|rat|1.04|0||18.14 THIS IS FOR|18.74 *THE PIZZA.*
+r2|s13|45.44|46.03|hibou|1.0|0||45.44 RAT.
+anniv|s12|19.79|21.23|rat|1.04|0||19.79 THIS IS FOR|20.38 *MY BIRTHDAY.*
+r3|s13|46.37|47.51|hibou|1.0|1||46.37 *RAT!*
+wish|s12|27.32|29.09|rat|1.04|0||27.32 WISHLIST IT|28.12 ON STEAM.
+pasmoi|s3|12.10|14.47|rat|1.0|0||12.10 IT WASN’T|13.52 _MEEEE!_

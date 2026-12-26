@@ -1,0 +1,17 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Toutes ces répliques viennent d'autres vidéos (18, 26-appel, 15, 21-case) : aucun enregistrement neuf.
+bof|s16|5.05|5.93|crapaud|1.0|0||5.05 BOF.
+oups1|s10|29.22|29.81|crapaud|1.0|0||29.22 OUPS.
+bon1|s10|22.78|23.25|crapaud|1.0|2||22.78 C’EST BON.
+bon2|s10|30.17|30.79|crapaud|1.0|0||30.17 C’EST BON.
+bon3|s10|25.06|26.16|crapaud|1.0|0||25.06 C’EST|25.30 *BOOOON…*
+avance|s10|23.80|24.35|crapaud|1.0|2||23.80 AVANCEZ.
+oui|s14|44.26|44.83|crapaud|1.0|0||44.26 *OUI.*
+traitre|s10|39.73|41.25|serpent|1.08|-0.5||39.73 L’UN DE NOUS|40.38 EST LE _TRAÎTRE._
+lequel|s1|10.66|11.30|crapaud|1.0|0||10.66 LEQUEL ?
+bon4|s10|22.78|23.25|crapaud|0.96|2||22.78 C’EST BON.
+rat1|s10|41.74|42.34|crapaud|1.0|0||41.74 LE *RAT.*
+rat2|s10|42.75|44.10|hibou|1.10|0||42.75 OUAIS.|43.54 LE *RAT.*
+rat3|s10|44.44|46.02|serpent|1.10|0||44.44 C’EST SÛR.|45.46 LE *RAT.*
+quoi|s10|46.28|46.92|rat|1.0|1||46.28 _QUOI ?!_
+oups2|s10|32.69|33.28|crapaud|0.92|0||32.69 OUPS.
+bon5|s10|30.17|30.79|crapaud|1.0|-0.8||30.17 C’EST BON.
