@@ -125,7 +125,7 @@ namespace Deck.UI
             else if (a.id == "mandela") MandelaTeaser(world);
             else if (a.id == "zone51") ZoneTeaser(world, f);
             else if (a.id == "radio") RadioTeaser(world, f);
-            else if (a.id == "pape") PapeTeaser(world);
+            else if (a.id == "pape") PapeTeaser(world, f);
             else if (a.id == "chambre") ChambreTeaser(world, f);
             else if (a.id == "champ") ChampTeaser(world);
             else if (a.id == "etables") EtTeaser(world, f);

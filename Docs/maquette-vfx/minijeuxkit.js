@@ -70,7 +70,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('mini_radio_poupee', 300, 400, x => M.poupee(x, K.rnd(9033))); for (let k = 0; k < 2; k++) mk('mini_radio_bouton_' + k, 400, 380, x => M.grosBouton(x, K.rnd(9034), k)); mk('mini_radio_gant', 200, 260, x => M.gant(x, K.rnd(9035))); mk('mini_radio_porte_1', 460, 420, x => M.porteOuverte(x, K.rnd(9036))); mk('D:mini_radio_ouverte', 688, 834, x => { x.translate(-6, -8); M.porteBunker(x, K.rnd(9037)); });
     // le Direct du Pape Reptilien : la régie, l'antenne en deux poses, quatre caméras et leurs quatre images
     mk('D:mini_pape', 1920, 1080, x => M.regie(x, K.rnd(9002)));
-    for (let k = 0; k < 2; k++) mk('D:mini_pape_antenne_' + k, 900, 556, x => M.balcon(x, K.rnd(9040), k));
+    for (let k = 0; k < 3; k++) mk('D:mini_pape_antenne_' + k, 900, 556, x => M.balcon(x, K.rnd(9040), k));
     for (let cam = 0; cam < 4; cam++) for (let e = 0; e < 4; e++) mk('D:mini_pape_cam_' + cam + e, 900, 556, x => M.gros(x, K.rnd(9050 + cam), cam, e));
     for (let k = 0; k < 2; k++) { mk('mini_pape_bouton_' + k, 320, 260, x => M.bouton2(x, K.rnd(9061), k)); mk('mini_pape_ampoule_' + k, 120, 160, x => M.ampoule(x, K.rnd(9062), k)); mk('mini_pape_voyant_' + k, 100, 100, x => M.voyant(x, K.rnd(9063), k)); mk('mini_pape_oeil_' + k, 460, 340, x => M.petitPoste(x, K.rnd(9064), k)); }
     mk('mini_pape_chaise', 340, 340, x => M.chaise(x, K.rnd(9065)));

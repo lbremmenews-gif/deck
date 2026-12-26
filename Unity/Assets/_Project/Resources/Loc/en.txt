@@ -8073,7 +8073,6 @@ Les autres sont restés des cactus.	The others stayed cacti.
 Finalement, ils pouvaient tous vous arrêter.	Turns out they could stop all of you.
 Pour chacun	For each of you
 Elle est améliorée.	It is upgraded.
-CAMÉRA {0} : {1}	CAMERA {0}: {1}
 IMAGE {0} SUR {1}	PICTURE {0} OF {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} got in: they couldn't stop all of you.
 {0} cartes améliorées	{0} upgraded cards
@@ -8083,12 +8082,11 @@ La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	The d
 Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	Hold the mouse button to put your paw down. Let go if there are too many of you.
 Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	Put your paw down, or take it away, at the last moment. Nobody can see whose is whose.
 Le Direct du Pape Reptilien	The Reptilian Pope Live
-Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	The Pope is speaking live, and his skin is slipping. Scales on your camera? Shout, and click almost all together. Clicking for nothing causes a scandal.
-Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Left-click: go on air. Right-click: shout "Now!".
-Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Click: go on air. Right-click: shout "Now!".
-Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Shout when nothing is happening. And when your camera shows everything, say nothing.
+Prenez le Pape en photo quand ses écailles se voient.	Photograph the Pope whenever his scales show.
+Des écailles sur ton écran : clique. Un autre en voit : clique aussi, si tu le crois.	Scales on your screen: click. Someone else sees some: click too, if you believe them.
+Clique quand il n'y a pas d'écailles : s'ils te croient, c'est un scandale. Une mouche fait une bonne excuse.	Click when there are no scales: if they believe you, it's a scandal. A fly makes a good excuse.
 {0} cartes de départ oubliées chacun.	{0} starting cards forgotten each.
-{0} pièces chacun, et {1} de plus pour le scoop.	{0} coins each, and {1} more for the scoop.
+{0} pièces chacun.	{0} coins each.
 {0} chiffres sur {1}	{0} digits out of {1}
 {0} chiffre sur {1}	{0} digit out of {1}
 La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	The door opens, and you wake up. Everyone has forgotten {0} starting cards.
@@ -8102,8 +8100,8 @@ La voix récite vos noms, maintenant. Chacun perd {0} PV.	Now the voice recites 
 La voix récite vos noms, maintenant.	Now the voice recites your names.
 Vous aviez déjà entendu cette voix.	You had heard that voice before.
 Aucune preuve	No proof
-{0} preuves	{0} proofs
-{0} preuve	{0} proof
+{0} preuves sur {1}	{0} proofs out of {1}
+{0} preuve sur {1}	{0} proof out of {1}
 Trois scandales : la foule se fâche. Chacun perd {0} PV.	Three scandals: the crowd is furious. Everyone loses {0} HP.
 Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	The world saw nothing, and the crowd is furious. Everyone loses {0} HP.
 À l'antenne	On air
@@ -8114,10 +8112,6 @@ Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	The p
 Le Vatican parle d'un problème d'éclairage.	The Vatican blames the lighting.
 Les experts y voient une serviette mouillée.	The experts see a wet towel.
 Toutes les télés ont payé.	Every TV channel paid.
-{0} a le scoop : {1} pièces de plus.	{0} gets the scoop: {1} more coins.
-Le scoop	The scoop
-{0} cliquait avant tout le monde.	{0} clicked before everyone else.
-MAINTENANT !	NOW!
 LA PORTE S'OUVRE	THE DOOR OPENS
 TROIS ALARMES	THREE ALARMS
 LA VOIX SE TAIT	THE VOICE GOES SILENT
@@ -8154,16 +8148,26 @@ Bien ! Un chiffre de plus sur la porte.	Good! One more digit on the door.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	"Blessed are the lukewarm, for they have a hot-water bottle."
 « Je ne rampe devant personne. Enfin, pas en public. »	"I crawl before no one. Well, not in public."
 « Allez en paix, et laissez la lumière allumée. »	"Go in peace, and leave the light on."
-Personne d'autre ne la voit.	Only you can see it.
+Ton écran : personne d'autre ne le voit.	Your screen: nobody else can see it.
+DES ÉCAILLES !	SCALES!
 PREUVE !	PROOF!
 SCANDALE !	SCANDAL!
-Le monde entier a vu.	The whole world saw.
-Le monde entier a vu un vieux monsieur lire.	The whole world saw an old man reading.
-Il faut {0} clics presque ensemble.	It takes {0} clicks almost together.
-CAMÉRA 1 : L'ŒIL	CAMERA 1: THE EYE
-CAMÉRA 2 : LA MAIN	CAMERA 2: THE HAND
-CAMÉRA 3 : LA BOUCHE	CAMERA 3: THE MOUTH
-CAMÉRA 4 : LA MITRE	CAMERA 4: THE MITRE
+Ce n'est qu'un œil.	It's only an eye.
+Le Vatican dit qu'il a les yeux fatigués.	The Vatican says his eyes are tired.
+Il clignait de l'œil.	He was blinking.
+C'était une mouche. Il la regarde beaucoup.	It was a fly. He's watching it closely.
+Ce n'est qu'une main.	It's only a hand.
+Le Vatican dit que ce sont des gants.	The Vatican says those are gloves.
+Il croisait les doigts, c'est tout.	He was crossing his fingers, that's all.
+C'était une perruche. Elle a l'air inquiète.	It was a budgie. It looks worried.
+Ce n'est qu'une bouche.	It's only a mouth.
+Le Vatican dit qu'il a mangé des épinards.	The Vatican says he ate spinach.
+Il se léchait les babines.	He was licking his lips.
+C'était de la salade.	It was lettuce.
+Ce n'est qu'un dos.	It's only his back.
+Le Vatican dit que c'est une écharpe.	The Vatican says it's a scarf.
+C'était un pigeon, un vrai.	It was a pigeon, a real one.
+C'était une pomme, pour son goûter.	It was an apple, for his snack.
 MOI !	ME!
 ZÉRO	ZERO
 TOUT LE MONDE	EVERYONE
@@ -8850,6 +8854,16 @@ MONTREZ LE TRAÎTRE !	POINT AT THE TRAITOR!
 FERMEZ LES YEUX !	CLOSE YOUR EYES!
 A DIT :	SAYS:
 CLIQUE !	CLICK!
+TU VOIS DES ÉCAILLES !	YOU SEE SCALES!
+ILS TE CROIENT ?	DO THEY BELIEVE YOU?
+{0} VOIT DES ÉCAILLES !	{0} SEES SCALES!
+TU LE CROIS ? CLIQUE !	BELIEVE IT? CLICK!
+TU LE CROIS !	YOU BELIEVE IT!
+MANQUÉ !	MISSED!
+FAUSSE ALERTE !	FALSE ALARM!
+{0} DISAIT VRAI !	{0} WAS TELLING THE TRUTH!
+{0} AVAIT ÇA À L'ÉCRAN.	{0} HAD THIS ON SCREEN.
+Personne n'a cliqué.	Nobody clicked.
 NE TOUCHE À RIEN !	HANDS OFF!
 M EST CONTENT !	M IS PLEASED!
 M EST DÉÇU !	M IS DISAPPOINTED!

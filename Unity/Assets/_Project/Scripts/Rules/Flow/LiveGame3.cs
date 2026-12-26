@@ -124,133 +124,148 @@ namespace Deck.Rules.Flow
     }
 
     // =================================================================================================== LE DIRECT DU PAPE REPTILIEN
+    // Refait le 26 décembre (Loïc : « il faut que les jeu soit amusant et facile à comprendre ») : un seul clic, et une seule question, « tu le crois ? ».
+    // Plus de cri au clic droit, de scoop, ni de doigts à compter.
 
     [Serializable]
     public sealed class PapeV
     {
-        public int cam;                          // ma caméra : 0 l'œil, 1 la main, 2 la bouche, 3 la mitre
-        public int what;                         // ce qu'elle montre : 0 rien, 1 la peau glisse, 2 et 3 une fausse alerte
-        public float u;                          // 0 à 1 : où en est cette image
-        public List<float> lit = new List<float>();   // par siège : depuis combien de secondes il a appuyé (-1 : sa lampe est éteinte)
-        public float cool;                       // 0 à 1 : mon bouton se recharge
-        public int need, proofs, scandals;       // combien il faut de doigts ; les preuves ; les scandales
-        public string reel = "";                 // la pellicule : pour chaque occasion passée, la caméra qui l'a prouvée (0 à 3), « - » si elle est manquée
-        public int stamp, stampKind, stampCam, stampSeat = -1;   // monte à chaque image à l'antenne : 1 une preuve, 0 un scandale ; quelle caméra ; le premier doigt
+        public int cam, what; public float u;    // mon écran, que moi seul vois : 0 l'œil, 1 la main, 2 la bouche, 3 la mitre ; 0 rien, 1 les écailles, 2 et 3 une fausse alerte ; où en est l'image, de 0 à 1
+        public int who = -1, call; public float left;   // qui vient de cliquer (-1 : personne) ; monte à chaque appel ; ce qui reste pour le suivre, de 1 à 0
+        public List<int> hit = new List<int>();  // par siège : 1 s'il a cliqué
+        public int need, proofs, scandals;       // combien de clics font une photo ; les preuves ; les scandales
+        public string reel = "";                 // la pellicule : la caméra de chaque preuve, dans l'ordre
+        public int stamp, kind, shotCam, shotWhat, shotSeat = -1;   // monte à chaque image montrée à toute la table : de quelle sorte (LivePape.Scandal…), quelle caméra, ce qu'elle montrait, à qui elle est
+        public List<int> with = new List<int>(); // par siège : 1 s'il avait cliqué pour cette image-là
         public int line;                         // la phrase du discours
     }
 
-    /// Le Direct du Pape Reptilien. Il lit son discours, et sa peau glisse. Chacun a une caméra braquée sur un morceau du Pape ; quand la peau glisse, une
-    /// seule la voit. Elle crie, et presque toute la table doit cliquer avant que l'écaille disparaisse : c'est une preuve. Deux doigts qui cliquent
-    /// pour rien, et c'est le scandale ; au troisième, on coupe l'antenne. Le plus rapide emporte le scoop. Gestes : 0 passer à l'antenne, 1 crier « MAINTENANT ! ».
+    /// Le Direct du Pape Reptilien. Il lit son discours, et sa peau glisse. Chacun a une caméra braquée sur un morceau du Pape, et lui seul voit son écran. Qui voit des
+    /// écailles clique ; les autres ont deux secondes pour le croire, et cliquer aussi. Presque toute la table a cliqué : la photo passe à l'antenne. Des écailles, c'est
+    /// une preuve ; autre chose, c'est un scandale, et le troisième coupe l'antenne. Après chaque appel, chacun voit ce qu'il y avait vraiment sur cet écran, et à qui il est.
+    /// La première fois, la peau glisse sur tous les écrans : tout le monde clique, et tout le monde a compris. Un seul geste : cliquer.
     public sealed class LivePape : LiveGame
     {
-        public const int Shots = 6, MaxScandals = 3, NeedWin = 4, NeedHalf = 2, Press = 0, SayNow = 1;
-        public static float FirstWindow = 2.7f, LastWindow = 2.1f, DecoyTime = 1.2f, Together = 0.9f, Cool = 1.6f, Rest = 1.3f, Quarrel = 4f, LineTime = 5.2f;
-        public const string Now = "MAINTENANT !";
+        public const int NeedWin = 6, NeedHalf = 4, MaxScandals = 3, Press = 0;
+        /// Ce que l'antenne montre : une photo pour rien ; une preuve ; des écailles, et personne n'a cru celui qui les voyait ; des écailles, et leur écran n'a rien dit ; un appel pour rien, que personne n'a suivi.
+        public const int Scandal = 0, Proof = 1, Unheard = 2, Missed = 3, Nothing = 4;
+        public static float Seconds = 52f, FirstLook = 3.2f, Look = 2.2f, LastLook = 1.5f, Follow = 2.4f, Late = 0.4f, Calm = 1.3f, GapMin = 3.4f, GapMax = 5.6f, DecoyTime = 1.5f, LineTime = 5.2f;
+        /// Les robots, sur cent : distraits devant leurs écailles, trop pressés devant une fausse alerte, et combien suivent un appel, selon les fois où celui-là s'est trompé ; puis le possédé.
+        public static int Sleepy = 6, Jumpy = 8, Trust0 = 94, Trust1 = 66, Trust2 = 30, BadOwn = 35, BadDecoy = 45, BadFollow = 45;
 
-        private sealed class Moment { public float At, For; public int Seat, What; public bool Shown; }
-        private readonly List<Moment> _all = new List<Moment>();
-        private float _length = 50f;
-        public override float Length => _length;
-        private float[] _press = new float[0], _react = new float[0];
-        private int[] _first = new int[0], _cam = new int[0];
-        private Moment _now;
-        private float _calmUntil = -1f;          // après une preuve ou une occasion manquée, les clics en retard ne comptent pas
+        public override float Length => Seconds;
+        /// Gagné : le Pape sort au balcon, et il faut le temps de voir ça.
+        protected override float EndTime => Proofs >= NeedWin ? 4.2f : EndSeconds;
+        private int[] _cam = new int[0], _what = new int[0], _last = new int[0], _count = new int[0], _wrong = new int[0];
+        private float[] _from = new float[0], _until = new float[0], _decoy = new float[0];
+        private bool[] _hit = new bool[0], _with = new bool[0];
+        private readonly List<int> _turn = new List<int>();
+        private float _next = 1.4f, _calm = -1f, _callAt;
+        private int _slips, _who = -1, _call, _callWhat, _stamp, _kind, _shotCam, _shotWhat, _shotSeat = -1, _scandals;
         private string _reel = "";
-        private int _proofs, _scandals, _stamp, _stampKind, _stampCam, _stampSeat = -1;
-        private float[] _botPress = new float[0], _botCry = new float[0], _botLie = new float[0]; private int[] _botHeard = new int[0], _botSeen = new int[0], _lies = new int[0]; private int _lastCry = -1;
+        // les robots
+        private float[] _botClick = new float[0], _botLie = new float[0];
+        private int[] _botSaw = new int[0], _botCall = new int[0];
 
+        /// Combien de clics font une photo : toute la table, sauf un.
         public int Need => N <= 2 ? N : N - 1;
+        // Pour les essais : ce que montre l'écran d'un siège, celui qui voit des écailles (-1 : personne), qui appelle, et le reste.
+        public int WhatOf(int seat) => _what[seat] == 1 ? T < _until[seat] ? 1 : 0 : _what[seat];
+        public int SlipSeat => Array.IndexOf(_what, 1);
+        public int Who => _who;
+        public int Slips => _slips;
+        public int Proofs => _reel.Length;
+        public int Scandals => _scandals;
+        public int Kind => _kind;
+        public int ShotSeat => _shotSeat;
+        public int ShotWhat => _shotWhat;
 
         protected override void Setup()
         {
-            var cams = Enumerable.Range(0, 4).ToList(); R.Shuffle(cams); _cam = Enumerable.Range(0, N).Select(p => cams[p % 4]).ToArray();
-            // six vraies occasions : chacun en a une ou deux ; entre elles, zéro, une ou deux fausses alertes
-            var who = new List<int>(); while (who.Count < Shots) { List<int> turn = Enumerable.Range(0, N).ToList(); R.Shuffle(turn); who.AddRange(turn); }
-            float t = 2.4f;
-            for (int i = 0; i < Shots; i++)
-            {
-                for (int d = i == 0 ? 1 : R.Next(3); d > 0; d--) { t += F(0.5f, 1.3f); _all.Add(new Moment { At = t, For = DecoyTime, Seat = R.Next(N), What = 2 + R.Next(2) }); t += DecoyTime + 0.35f; }
-                t += F(0.6f, 1.8f); float w = FirstWindow + (LastWindow - FirstWindow) * i / (Shots - 1f);
-                _all.Add(new Moment { At = t, For = w, Seat = who[i], What = 1 }); t += w + 0.7f;
-            }
-            _length = t + 0.8f;
-            _press = Enumerable.Repeat(-10f, N).ToArray(); _first = new int[N]; _react = new float[N];
-            _botPress = Enumerable.Repeat(1e9f, N).ToArray(); _botCry = Enumerable.Repeat(1e9f, N).ToArray(); _botLie = Enumerable.Range(0, N).Select(_ => F(6f, 12f)).ToArray();
-            _botHeard = new int[N]; _botSeen = Enumerable.Repeat(-1, N).ToArray(); _lies = new int[N];
+            List<int> cams = Enumerable.Range(0, 4).ToList(); R.Shuffle(cams); _cam = Enumerable.Range(0, N).Select(p => cams[p % 4]).ToArray();
+            _what = new int[N]; _last = new int[N]; _count = new int[N]; _wrong = new int[N]; _hit = new bool[N]; _with = new bool[N];
+            _from = new float[N]; _until = Enumerable.Repeat(-10f, N).ToArray(); _decoy = Enumerable.Repeat(float.MaxValue, N).ToArray();
+            _botClick = Enumerable.Repeat(float.MaxValue, N).ToArray(); _botLie = Enumerable.Range(0, N).Select(_ => F(12f, 20f)).ToArray(); _botSaw = new int[N]; _botCall = new int[N];
         }
 
-        /// Pour les essais : la vraie occasion en cours (le siège dont la caméra la montre), -1 sinon.
-        public int SlipSeat => _now != null && _now.What == 1 ? _now.Seat : -1;
-        public int Proofs => _proofs;
-        public int Scandals => _scandals;
+        private void Show(int p, int what, float time) { _what[p] = _last[p] = what; _from[p] = T; _until[p] = T + time; _count[p]++; }
 
         protected override void Act(int seat, LiveInput i)
         {
-            if (i.act == SayNow) { if (Bark(seat, Now)) _lastCry = seat; return; }
-            if (i.act != Press || T - _press[seat] < Cool) return;
-            _press[seat] = T;
+            if (i.act != Press || _hit[seat]) return;
+            bool scales = _what[seat] == 1;
+            if (_who < 0 && !scales && T < _calm) return;   // un clic en retard, sur l'appel d'avant
+            // il appelle ; et si l'appel en cours était pour rien, celui qui a vraiment les écailles le reprend à son nom
+            if (_who < 0 || scales && _callWhat != 1) { _who = seat; _call++; _callAt = T; _callWhat = scales ? 1 : _what[seat] > 0 || T - _until[seat] < 0.8f ? _last[seat] : 0; }
+            _hit[seat] = true;
+            if (_hit.Count(h => h) >= Need) OnAir(_callWhat == 1 ? Proof : Scandal, _who, _callWhat);
         }
 
-        private void OnAir(int kind, int cam, int seat) { _stamp++; _stampKind = kind; _stampCam = cam; _stampSeat = seat; _calmUntil = T + Rest; }
+        /// Toute la table voit ce qu'il y avait sur cet écran, et à qui il est.
+        private void OnAir(int kind, int seat, int what)
+        {
+            _stamp++; _kind = kind; _shotSeat = seat; _shotWhat = what; _shotCam = _cam[Math.Max(0, seat)];
+            if (kind == Proof) _reel += _shotCam; else if (kind == Scandal) _scandals++;
+            if (kind == Scandal || kind == Nothing) _wrong[seat]++;
+            _who = -1; _calm = T + Calm; _with = _hit; _hit = new bool[N];
+            if (what == 1) { for (int p = 0; p < N; p++) if (_what[p] == 1) { _what[p] = 0; _until[p] = T; } _next = T + F(GapMin, GapMax); }
+            if (Proofs >= NeedWin || _scandals >= MaxScandals) Finish();
+        }
 
         protected override void Tick(float dt)
         {
-            if (_now != null && T >= _now.At + _now.For) { if (_now.What == 1) { _reel += '-'; _calmUntil = T + 0.6f; } _now = null; }
-            if (_now == null) { _now = _all.FirstOrDefault(m => !m.Shown && T >= m.At); if (_now != null) _now.Shown = true; }
-            if (_now != null && _now.What == 1)
+            if (_who >= 0)
             {
-                List<int> on = Enumerable.Range(0, N).Where(p => _press[p] >= _now.At).OrderBy(p => _press[p]).ToList();
-                if (on.Count < Need) return;
-                _proofs++; _reel += _cam[_now.Seat]; _first[on[0]]++; _react[on[0]] += _press[on[0]] - _now.At;
-                OnAir(1, _cam[_now.Seat], on[0]); _now = null;
-                return;
+                if (_callWhat == 1) for (int p = 0; p < N; p++) if (_what[p] == 1) _until[p] = Math.Max(_until[p], T + 0.1f);   // la photo attend les autres : les écailles restent
+                if (T - _callAt >= Follow) OnAir(_callWhat == 1 ? Unheard : Nothing, _who, _callWhat);
+                if (Over) return;
             }
-            // rien à voir : deux doigts presque ensemble, et le monde entier regarde un vieux monsieur lire
-            if (T < _calmUntil) return;
-            List<int> wrong = Enumerable.Range(0, N).Where(p => T - _press[p] < Together && _press[p] > _calmUntil).ToList();
-            if (wrong.Count < Math.Min(2, N)) return;
-            _scandals++; if (_lastCry >= 0) _lies[_lastCry]++;
-            // et le temps de se disputer : un menteur ne peut pas enchaîner trois scandales avant que la table ait compris qui crie pour rien
-            OnAir(0, _cam[wrong[0]], -1); _calmUntil = T + Quarrel;
-            if (_scandals >= MaxScandals) Finish();
+            // les écailles : d'abord partout à la fois, puis sur un seul écran, chacun son tour, et de moins en moins longtemps
+            int slip = SlipSeat;
+            if (slip >= 0 && _who < 0 && T >= _until[slip] + Late) OnAir(Missed, _what.Count(w => w == 1) > 1 ? -1 : slip, 1);
+            else if (slip < 0 && _who < 0 && T >= _next && T < Length - 2f)
+            {
+                if (_slips++ == 0) { for (int p = 0; p < N; p++) Show(p, 1, FirstLook); return; }
+                if (_turn.Count == 0) { _turn.AddRange(Enumerable.Range(0, N)); R.Shuffle(_turn); }
+                int s = _turn[0]; _turn.RemoveAt(0); Show(s, 1, Look + (LastLook - Look) * Clamp(T / Length, 0f, 1f));
+                if (_slips == 2) for (int p = 0; p < N; p++) _decoy[p] = T + F(1.5f, 7f);
+            }
+            // et chacun a ses fausses alertes, une fois que la règle est comprise
+            for (int p = 0; p < N; p++)
+            {
+                if (_what[p] > 1 && T >= _until[p]) { _what[p] = 0; _decoy[p] = T + F(4f, 8f); }
+                else if (_what[p] == 0 && T >= _decoy[p] && T - _until[p] > 0.8f) Show(p, 2 + R.Next(2), DecoyTime);
+            }
         }
 
-        /// Le plus rapide : qui a cliqué le premier le plus souvent (à égalité, le plus vite). -1 : personne.
-        public int Best => _proofs == 0 ? -1 : Enumerable.Range(0, N).Where(p => _first[p] > 0).OrderByDescending(p => _first[p]).ThenBy(p => _react[p] / _first[p]).First();
-
-        /// N : les preuves. M : dix fois les scandales, plus le siège du plus rapide compté à partir de 1 (0 : personne).
-        public override LiveResult Result => new LiveResult { Level = _proofs >= NeedWin ? 2 : _proofs >= NeedHalf ? 1 : 0, N = _proofs, M = _scandals * 10 + Best + 1 };
+        /// N : les preuves. M : les scandales.
+        public override LiveResult Result => new LiveResult { Level = Proofs >= NeedWin ? 2 : Proofs >= NeedHalf ? 1 : 0, N = Proofs, M = _scandals };
 
         protected override void Fill(LiveV v, int seat)
         {
-            PapeV p = v.pape; bool mine = _now != null && _now.Seat == seat;
-            p.cam = _cam[seat]; p.what = mine ? _now.What : 0; p.u = mine ? Clamp((T - _now.At) / _now.For, 0f, 1f) : 0f;
-            for (int s = 0; s < N; s++) p.lit.Add(T - _press[s] < Cool ? T - _press[s] : -1f);
-            p.cool = Clamp(1f - (T - _press[seat]) / Cool, 0f, 1f); p.need = Need; p.proofs = _proofs; p.scandals = _scandals; p.reel = _reel;
-            p.stamp = _stamp; p.stampKind = _stampKind; p.stampCam = _stampCam; p.stampSeat = _stampSeat; p.line = (int)(Math.Max(0f, T) / LineTime);
+            PapeV p = v.pape; p.cam = _cam[seat]; p.what = WhatOf(seat); p.u = p.what > 0 ? Clamp((T - _from[seat]) / Math.Max(0.1f, _until[seat] - _from[seat]), 0f, 1f) : 0f;
+            p.who = _who; p.call = _call; p.left = _who >= 0 ? Clamp(1f - (T - _callAt) / Follow, 0f, 1f) : 0f; for (int s = 0; s < N; s++) p.hit.Add(_hit[s] ? 1 : 0);
+            p.need = Need; p.proofs = Proofs; p.scandals = _scandals; p.reel = _reel;
+            p.stamp = _stamp; p.kind = _kind; p.shotCam = _shotCam; p.shotWhat = _shotWhat; p.shotSeat = _shotSeat; for (int s = 0; s < N; s++) p.with.Add(_with[s] ? 1 : 0); p.line = (int)(Math.Max(0f, T) / LineTime);
         }
 
-        /// Un robot loyal crie quand sa caméra montre l'écaille, se trompe une fois sur dix devant une fausse alerte, et clique quand un autre crie, tant que
-        /// celui-là ne l'a pas déjà trompé. Le possédé se tait devant la sienne, crie pour rien, et clique une fois sur deux.
+        /// Un robot loyal clique quand il voit des écailles, parfois devant une mouche, et suit les autres tant qu'ils ne l'ont pas trompé. Le possédé se tait souvent devant
+        /// les siennes, clique sur ses mouches, et de temps en temps pour rien ; il suit une fois sur deux.
         protected override LiveInput BotHand(int seat, float dt)
         {
             var hand = new LiveInput(960f, 850f); bool bad = seat == Possessed;
-            int k = _now == null ? -1 : _all.IndexOf(_now);
-            if (k >= 0 && _now.Seat == seat && _botSeen[seat] != k)
+            if (_what[seat] > 0 && _botSaw[seat] != _count[seat])
             {
-                _botSeen[seat] = k; bool cry = bad ? _now.What == 1 ? R.Next(4) == 0 : R.Next(3) == 0 : _now.What == 1 || R.Next(10) == 0;
-                if (cry) _botCry[seat] = T + F(0.3f, 0.75f);
+                _botSaw[seat] = _count[seat]; int odds = _what[seat] == 1 ? bad && _slips > 1 ? BadOwn : 100 - Sleepy : bad ? BadDecoy : Jumpy;
+                if (R.Next(100) < odds) _botClick[seat] = T + F(0.5f, 1.2f);
             }
-            if (bad && T >= _botLie[seat]) { _botLie[seat] = T + F(9f, 16f); if (_now == null || _now.What != 1) _botCry[seat] = T; }
-            foreach (LiveBarkV b in Barks)
-                if (b.text == Now && b.seat != seat && b.serial > _botHeard[seat])
-                {
-                    _botHeard[seat] = b.serial; int trust = bad ? 45 : _lies[b.seat] == 0 ? 94 : _lies[b.seat] == 1 ? 60 : 30;
-                    if (R.Next(100) < trust) _botPress[seat] = T + F(0.25f, 0.8f);
-                }
-            if (T >= _botCry[seat]) { _botCry[seat] = 1e9f; _botPress[seat] = T + 0.12f; hand.act = SayNow; return hand; }
-            if (T >= _botPress[seat]) { _botPress[seat] = 1e9f; hand.act = Press; }
+            if (bad && T >= _botLie[seat]) { _botLie[seat] = T + F(14f, 24f); if (_who < 0 && _what[seat] == 0) _botClick[seat] = T; }
+            if (_who >= 0 && _who != seat && _botCall[seat] != _call)
+            {
+                _botCall[seat] = _call; int w = _wrong[_who];
+                if (R.Next(100) < (bad ? BadFollow : w == 0 ? Trust0 : w == 1 ? Trust1 : Trust2)) _botClick[seat] = Math.Min(_botClick[seat], T + F(0.5f, 1.4f));
+            }
+            if (T >= _botClick[seat]) { _botClick[seat] = float.MaxValue; hand.act = Press; }
             return hand;
         }
     }

@@ -184,6 +184,8 @@ change('Texte.cs',
 change('Objets.cs', ('(T)(Object)new Material(m) : throw new NotImplementedException("Instantiate " + typeof(T));', '(T)(Object)new Material(m) : Instantiate(o, null, false);'))
 # les succès Steam du Poisson et du Chien : ici non plus, personne ne les reçoit
 change('Vapeur.cs', ('public static void GameOver(object f, bool online) { }', 'public static void GameOver(object f, bool online) { } public static void Heroes() { }'))
+# les films du trailer jouaient l'ancien Pape (bêta 15), dont le bouton se rechargeait ; celui de la bêta 16 n'attend plus
+change('Plans.Lieux.cs', (' && v.pape.cool <= 0f', ''))
 
 # le jeu en ligne : ses scripts, avec les messages de la table qui passent par Fil.Ici (Reseau.cs), et sans Steam
 for chemin in sorted(glob.glob(os.path.join(DEPOT, 'Unity/Assets/_Project/Scripts/Net/*.cs'))):

@@ -6904,7 +6904,6 @@ Les autres sont restés des cactus.	其他人留下当仙人掌了。
 Finalement, ils pouvaient tous vous arrêter.	结果，他们真能拦下你们所有人。
 Pour chacun	每人
 Elle est améliorée.	它升级了。
-CAMÉRA {0} : {1}	摄像头{0}：{1}
 IMAGE {0} SUR {1}	第{0}幅，共{1}幅
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0}个人进去了：他们拦不住你们所有人。
 {0} cartes améliorées	升级{0}张牌
@@ -6914,12 +6913,11 @@ La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	娃�
 Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	按住鼠标，放上你的爪子。爪子太多就松开。
 Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	在最后一刻放上或收回你的爪子。谁也看不出是谁的。
 Le Direct du Pape Reptilien	蜥蜴教皇直播
-Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	教皇正在直播讲话，他的皮在往下滑。你的画面里露出鳞片？快喊，大家几乎同时点击。白点一场就是丑闻。
-Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	左键：切上直播。右键：大喊“就是现在！”
-Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	点击：切上直播。右键：大喊“就是现在！”
-Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	什么都没发生的时候就喊。等你的画面里什么都露出来了，别出声。
+Prenez le Pape en photo quand ses écailles se voient.	教皇露出鳞片时，给他拍照。
+Des écailles sur ton écran : clique. Un autre en voit : clique aussi, si tu le crois.	你的屏幕上有鳞片：点击。别人看见了：你相信的话，也点击。
+Clique quand il n'y a pas d'écailles : s'ils te croient, c'est un scandale. Une mouche fait une bonne excuse.	没有鳞片时点击：他们相信你，就成了丑闻。苍蝇是个好借口。
 {0} cartes de départ oubliées chacun.	每人遗忘{0}张初始牌。
-{0} pièces chacun, et {1} de plus pour le scoop.	每人{0}枚金币，抢到独家再加{1}枚。
+{0} pièces chacun.	每人{0}枚金币。
 {0} chiffres sur {1}	{0}个数字（共{1}个）
 {0} chiffre sur {1}	{0}个数字（共{1}个）
 La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	门开了，你们醒了过来。每人都忘掉了{0}张初始牌。
@@ -6933,8 +6931,8 @@ La voix récite vos noms, maintenant. Chacun perd {0} PV.	现在，那个声音�
 La voix récite vos noms, maintenant.	现在，那个声音在念你们的名字。
 Vous aviez déjà entendu cette voix.	你们以前听过这个声音。
 Aucune preuve	没有证据
-{0} preuves	{0}份证据
-{0} preuve	{0}份证据
+{0} preuves sur {1}	{1}份证据中的{0}份
+{0} preuve sur {1}	{1}份证据中的{0}份
 Trois scandales : la foule se fâche. Chacun perd {0} PV.	三次丑闻：人群发怒了。每人失去{0}点生命。
 Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	全世界什么都没看见，人群发怒了。每人失去{0}点生命。
 À l'antenne	直播中
@@ -6945,10 +6943,6 @@ Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	画�
 Le Vatican parle d'un problème d'éclairage.	教廷说，那是灯光问题。
 Les experts y voient une serviette mouillée.	专家们说，那是一条湿毛巾。
 Toutes les télés ont payé.	所有电视台都付了钱。
-{0} a le scoop : {1} pièces de plus.	{0}抢到了独家：多得{1}枚金币。
-Le scoop	独家新闻
-{0} cliquait avant tout le monde.	{0}总是比谁都先点。
-MAINTENANT !	就是现在！
 LA PORTE S'OUVRE	门开了
 TROIS ALARMES	三次警报
 LA VOIX SE TAIT	声音停了
@@ -6985,16 +6979,26 @@ Bien ! Un chiffre de plus sur la porte.	很好！门上又多了一个数字。
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	“温吞的人有福了，因为他们有热水袋。”
 « Je ne rampe devant personne. Enfin, pas en public. »	“我不向任何人爬行。至少不当着人面。”
 « Allez en paix, et laissez la lumière allumée. »	“平安地去吧，灯别关。”
-Personne d'autre ne la voit.	只有你能看到。
+Ton écran : personne d'autre ne le voit.	你的屏幕：别人都看不到。
+DES ÉCAILLES !	鳞片！
 PREUVE !	证据！
 SCANDALE !	丑闻！
-Le monde entier a vu.	全世界都看见了。
-Le monde entier a vu un vieux monsieur lire.	全世界看见一位老先生在念稿子。
-Il faut {0} clics presque ensemble.	需要{0}次几乎同时的点击。
-CAMÉRA 1 : L'ŒIL	摄像头1：眼睛
-CAMÉRA 2 : LA MAIN	摄像头2：手
-CAMÉRA 3 : LA BOUCHE	摄像头3：嘴
-CAMÉRA 4 : LA MITRE	摄像头4：法冠
+Ce n'est qu'un œil.	这只是一只眼睛。
+Le Vatican dit qu'il a les yeux fatigués.	教廷说，他的眼睛累了。
+Il clignait de l'œil.	他只是在眨眼。
+C'était une mouche. Il la regarde beaucoup.	是只苍蝇。他一直盯着它看。
+Ce n'est qu'une main.	这只是一只手。
+Le Vatican dit que ce sont des gants.	教廷说，那是手套。
+Il croisait les doigts, c'est tout.	他只是交叉了手指。
+C'était une perruche. Elle a l'air inquiète.	是只小鸟。它看起来很不安。
+Ce n'est qu'une bouche.	这只是一张嘴。
+Le Vatican dit qu'il a mangé des épinards.	教廷说，他吃了青菜。
+Il se léchait les babines.	他只是在舔嘴唇。
+C'était de la salade.	是一片菜叶。
+Ce n'est qu'un dos.	这只是他的背。
+Le Vatican dit que c'est une écharpe.	教廷说，那是围巾。
+C'était un pigeon, un vrai.	是只鸽子，真的鸽子。
+C'était une pomme, pour son goûter.	是个苹果，他的点心。
 MOI !	我！
 ZÉRO	零
 TOUT LE MONDE	所有人
@@ -7684,6 +7688,16 @@ MONTREZ LE TRAÎTRE !	指出叛徒！
 FERMEZ LES YEUX !	闭上眼睛！
 A DIT :	说：
 CLIQUE !	点击！
+TU VOIS DES ÉCAILLES !	你看见鳞片了！
+ILS TE CROIENT ?	他们相信你吗？
+{0} VOIT DES ÉCAILLES !	{0}看见鳞片了！
+TU LE CROIS ? CLIQUE !	你相信吗？点击！
+TU LE CROIS !	你相信了！
+MANQUÉ !	错过了！
+FAUSSE ALERTE !	白忙一场！
+{0} DISAIT VRAI !	{0}说的是真话！
+{0} AVAIT ÇA À L'ÉCRAN.	{0}的屏幕上就有这个。
+Personne n'a cliqué.	没有人点击。
 NE TOUCHE À RIEN !	什么都别碰！
 M EST CONTENT !	M很满意！
 M EST DÉÇU !	M很失望！

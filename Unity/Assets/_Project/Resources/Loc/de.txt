@@ -6977,7 +6977,6 @@ Les autres sont restés des cactus.	Die anderen blieben Kakteen.
 Finalement, ils pouvaient tous vous arrêter.	Am Ende konnten sie euch doch alle aufhalten.
 Pour chacun	Für jeden
 Elle est améliorée.	Sie ist verbessert.
-CAMÉRA {0} : {1}	KAMERA {0}: {1}
 IMAGE {0} SUR {1}	BILD {0} VON {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} sind drin: Sie konnten euch nicht alle aufhalten.
 {0} cartes améliorées	{0} verbesserte Karten
@@ -6987,12 +6986,11 @@ La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	Die P
 Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	Halte die Maustaste gedrückt, um deine Pfote aufzulegen. Lass los, wenn ihr zu viele seid.
 Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	Leg deine Pfote im letzten Moment auf, oder zieh sie weg. Niemand sieht, wem sie gehört.
 Le Direct du Pape Reptilien	Der Reptilienpapst live
-Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Der Papst spricht live, und seine Haut verrutscht. Eine Schuppe auf deiner Kamera? Ruf, und klickt fast alle zusammen. Ein Klick umsonst ist ein Skandal.
-Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Linksklick: auf Sendung gehen. Rechtsklick: „Jetzt!“ rufen.
-Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Klick: auf Sendung gehen. Rechtsklick: „Jetzt!“ rufen.
-Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Ruf, wenn nichts passiert. Und wenn deine Kamera alles zeigt, sag nichts.
+Prenez le Pape en photo quand ses écailles se voient.	Fotografiert den Papst, wenn man seine Schuppen sieht.
+Des écailles sur ton écran : clique. Un autre en voit : clique aussi, si tu le crois.	Schuppen auf deinem Bildschirm: Klick. Jemand anders sieht welche: Klick auch, wenn du es glaubst.
+Clique quand il n'y a pas d'écailles : s'ils te croient, c'est un scandale. Une mouche fait une bonne excuse.	Klick, wenn keine Schuppen da sind: Glauben sie dir, gibt es einen Skandal. Eine Fliege ist eine gute Ausrede.
 {0} cartes de départ oubliées chacun.	Jeder vergisst {0} Startkarten.
-{0} pièces chacun, et {1} de plus pour le scoop.	{0} Münzen für jeden, und {1} mehr für den Knüller.
+{0} pièces chacun.	{0} Münzen für jeden.
 {0} chiffres sur {1}	{0} von {1} Ziffern
 {0} chiffre sur {1}	{0} von {1} Ziffern
 La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	Die Tür geht auf, und ihr wacht auf. Jeder hat {0} Startkarten vergessen.
@@ -7006,8 +7004,8 @@ La voix récite vos noms, maintenant. Chacun perd {0} PV.	Jetzt sagt die Stimme 
 La voix récite vos noms, maintenant.	Jetzt sagt die Stimme eure Namen auf.
 Vous aviez déjà entendu cette voix.	Ihr hattet diese Stimme schon einmal gehört.
 Aucune preuve	Kein Beweis
-{0} preuves	{0} Beweise
-{0} preuve	{0} Beweis
+{0} preuves sur {1}	{0} von {1} Beweisen
+{0} preuve sur {1}	{0} von {1} Beweisen
 Trois scandales : la foule se fâche. Chacun perd {0} PV.	Drei Skandale: Die Menge wird wütend. Jeder verliert {0} LP.
 Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	Die Welt hat nichts gesehen, und die Menge wird wütend. Jeder verliert {0} LP.
 À l'antenne	Auf Sendung
@@ -7018,10 +7016,6 @@ Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Die B
 Le Vatican parle d'un problème d'éclairage.	Der Vatikan spricht von einem Beleuchtungsproblem.
 Les experts y voient une serviette mouillée.	Die Experten sehen darin ein nasses Handtuch.
 Toutes les télés ont payé.	Alle Sender haben bezahlt.
-{0} a le scoop : {1} pièces de plus.	{0} hat den Knüller: {1} Münzen mehr.
-Le scoop	Der Knüller
-{0} cliquait avant tout le monde.	{0} klickt schneller als alle anderen.
-MAINTENANT !	JETZT!
 LA PORTE S'OUVRE	DIE TÜR GEHT AUF
 TROIS ALARMES	DREI ALARME
 LA VOIX SE TAIT	DIE STIMME VERSTUMMT
@@ -7058,16 +7052,26 @@ Bien ! Un chiffre de plus sur la porte.	Gut! Eine Ziffer mehr an der Tür.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	„Selig sind die Lauwarmen, denn sie haben eine Wärmflasche.“
 « Je ne rampe devant personne. Enfin, pas en public. »	„Ich krieche vor niemandem. Na ja, nicht in der Öffentlichkeit.“
 « Allez en paix, et laissez la lumière allumée. »	„Gehet hin in Frieden, und lasst das Licht an.“
-Personne d'autre ne la voit.	Nur du siehst das.
+Ton écran : personne d'autre ne le voit.	Dein Bildschirm: Sonst sieht ihn niemand.
+DES ÉCAILLES !	SCHUPPEN!
 PREUVE !	BEWEIS!
 SCANDALE !	SKANDAL!
-Le monde entier a vu.	Die ganze Welt hat es gesehen.
-Le monde entier a vu un vieux monsieur lire.	Die ganze Welt sah einen alten Herrn lesen.
-Il faut {0} clics presque ensemble.	Es braucht {0} Klicks fast gleichzeitig.
-CAMÉRA 1 : L'ŒIL	KAMERA 1: DAS AUGE
-CAMÉRA 2 : LA MAIN	KAMERA 2: DIE HAND
-CAMÉRA 3 : LA BOUCHE	KAMERA 3: DER MUND
-CAMÉRA 4 : LA MITRE	KAMERA 4: DIE MITRA
+Ce n'est qu'un œil.	Es ist nur ein Auge.
+Le Vatican dit qu'il a les yeux fatigués.	Der Vatikan sagt, er habe müde Augen.
+Il clignait de l'œil.	Er hat nur geblinzelt.
+C'était une mouche. Il la regarde beaucoup.	Es war eine Fliege. Er sieht sie sehr genau an.
+Ce n'est qu'une main.	Es ist nur eine Hand.
+Le Vatican dit que ce sont des gants.	Der Vatikan sagt, das seien Handschuhe.
+Il croisait les doigts, c'est tout.	Er hat nur die Finger gekreuzt.
+C'était une perruche. Elle a l'air inquiète.	Es war ein Wellensittich. Er wirkt besorgt.
+Ce n'est qu'une bouche.	Es ist nur ein Mund.
+Le Vatican dit qu'il a mangé des épinards.	Der Vatikan sagt, er habe Spinat gegessen.
+Il se léchait les babines.	Er hat sich die Lippen geleckt.
+C'était de la salade.	Es war ein Salatblatt.
+Ce n'est qu'un dos.	Es ist nur sein Rücken.
+Le Vatican dit que c'est une écharpe.	Der Vatikan sagt, das sei ein Schal.
+C'était un pigeon, un vrai.	Es war eine Taube, eine echte.
+C'était une pomme, pour son goûter.	Es war ein Apfel, für die Pause.
 MOI !	ICH!
 ZÉRO	NULL
 TOUT LE MONDE	ALLE
@@ -7757,6 +7761,16 @@ MONTREZ LE TRAÎTRE !	ZEIGT AUF DEN VERRÄTER!
 FERMEZ LES YEUX !	SCHLIESST DIE AUGEN!
 A DIT :	SAGT:
 CLIQUE !	KLICK!
+TU VOIS DES ÉCAILLES !	DU SIEHST SCHUPPEN!
+ILS TE CROIENT ?	GLAUBEN SIE DIR?
+{0} VOIT DES ÉCAILLES !	{0} SIEHT SCHUPPEN!
+TU LE CROIS ? CLIQUE !	GLAUBST DU DAS? KLICK!
+TU LE CROIS !	DU GLAUBST ES!
+MANQUÉ !	VERPASST!
+FAUSSE ALERTE !	FALSCHER ALARM!
+{0} DISAIT VRAI !	{0} HATTE RECHT!
+{0} AVAIT ÇA À L'ÉCRAN.	{0} HATTE DAS AUF DEM SCHIRM.
+Personne n'a cliqué.	Niemand hat geklickt.
 NE TOUCHE À RIEN !	FINGER WEG!
 M EST CONTENT !	M IST ZUFRIEDEN!
 M EST DÉÇU !	M IST ENTTÄUSCHT!

@@ -58,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "pape", "chambre", "champ", "borgne" };
+        private static readonly string[] TooLong = { "chambre", "champ", "borgne" };
 
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
@@ -99,7 +99,7 @@ namespace Deck.Rules.Tests
                     Assert.Equal(new[] { 0, 0, 1, 1, 2, 2, 3, 3 }, up.changes.Select(c => c.player)); Assert.All(up.changes, c => Assert.NotEqual("", c.card.upGain));
                 }
                 if (level == 2 && id == "radio") { Assert.Equal(cards - 8, g.Run.Party.Sum(l => l.Deck.Count)); Assert.All(g.Run.Party, l => Assert.Equal(100, l.Gold)); }
-                if (level == 2 && id == "pape") Assert.All(g.Run.Party, l => Assert.Equal(160, l.Gold));   // « 5 » : aucun siège n'a le scoop
+                if (level == 2 && id == "pape") Assert.All(g.Run.Party, l => Assert.Equal(160, l.Gold));
                 if (level == 2 && id == "chambre") { Assert.Equal(cards + 4, g.Run.Party.Sum(l => l.Deck.Count)); Assert.Equal(new[] { 0, 1, 2, 3 }, note.tiles.Where(t => t.kind == "carte").Select(t => t.player)); }
                 if (level == 2 && id == "champ") Assert.All(g.Run.Party, l => Assert.Equal(155, l.Gold));   // aucun combat encore joué : la Taupe n'a rien à dire, elle paie
                 if (level == 2 && id == "etables")   // une carte de la soucoupe chacun, jamais deux fois la même
@@ -140,7 +140,7 @@ namespace Deck.Rules.Tests
         }
 
         private static int Count(string id, int level) =>
-            id == "garde" ? 3 - level : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? 1 + 2 * level : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : id == "cube" ? 2 * level : id == "bois" ? (level == 2 ? 26 : level == 1 ? 14 : 1) : id == "borgne" ? 3 + 3 * level : id == "manon" ? 2 + 3 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
+            id == "garde" ? 3 - level : id == "zone51" ? (level == 2 ? 4 : level == 1 ? 2 : 0) : id == "mandela" ? level + 1 : id == "cassette" ? level + 2 : id == "radio" ? (level == 2 ? 8 : level == 1 ? 5 : 2) : id == "pape" ? (level == 2 ? 6 : level == 1 ? 4 : 1) : id == "chambre" ? (level == 2 ? 12 : level == 1 ? 8 : 5) : id == "champ" ? (level == 2 ? 7 : level == 1 ? 5 : 2) : id == "machin" ? level : id == "seau" ? (level == 2 ? 12 : level == 1 ? 7 : 3) : id == "cube" ? 2 * level : id == "bois" ? (level == 2 ? 26 : level == 1 ? 14 : 1) : id == "borgne" ? 3 + 3 * level : id == "manon" ? 2 + 3 * level : level == 2 ? 6 : level == 1 ? 4 : 2;
 
         [Fact]
         public void Un_mini_jeu_ne_tue_personne()
@@ -586,45 +586,65 @@ namespace Deck.Rules.Tests
 
         private static LiveInput Click => new LiveInput(960, 900, false, LivePape.Press);
 
+        /// Fait avancer le direct jusqu'aux prochaines écailles, sans que personne ne clique. Rend le siège qui les voit.
+        private static int Slip(LivePape g) { for (int k = 0; k < 900 && g.SlipSeat < 0; k++) g.Step(1f / 30f); Assert.False(g.Over); Assert.True(g.SlipSeat >= 0); return g.SlipSeat; }
+
         [Fact]
-        public void Pape_une_seule_camera_voit_l_ecaille_et_presque_toute_la_table_doit_cliquer()
+        public void Pape_la_premiere_fois_tous_les_ecrans_montrent_les_ecailles_ensuite_un_seul()
         {
             var g = (LivePape)LiveGame.Make("pape", 4, -1, 5);
             Assert.Equal(3, g.Need); Assert.Equal(4, Enumerable.Range(0, 4).Select(p => g.ViewFor(p).pape.cam).Distinct().Count());
-            for (int k = 0; k < LivePape.Shots; k++)
+            Slip(g); Assert.All(Enumerable.Range(0, 4), p => Assert.Equal(1, g.ViewFor(p).pape.what));
+            g.Input(2, Click); PapeV v = g.ViewFor(0).pape; Assert.Equal((2, 1), (v.who, v.call)); Assert.Equal(new[] { 0, 0, 1, 0 }, v.hit);   // l'appel est à son nom, et toute la table le voit
+            g.Input(0, Click); Assert.Equal(0, g.Proofs); g.Input(1, Click); Assert.Equal(1, g.Proofs);                                        // toute la table sauf un : la photo part
+            v = g.ViewFor(3).pape; Assert.Equal((1, LivePape.Proof, 1, 2), (v.stamp, v.kind, v.shotWhat, v.shotSeat)); Assert.Equal(new[] { 1, 1, 1, 0 }, v.with); Assert.Equal(-1, v.who);
+            for (int k = 1; k < LivePape.NeedWin; k++)
             {
-                while (g.SlipSeat < 0) { g.Step(1f / 30f); Assert.False(g.Over); }
-                Assert.Equal(new[] { g.SlipSeat }, Enumerable.Range(0, 4).Where(p => g.ViewFor(p).pape.what == 1));
-                g.Input(0, Click); g.Input(1, Click); g.Step(1f / 30f); Assert.Equal(k, g.Proofs);   // deux sur quatre : pas encore
-                g.Input(3, Click); g.Step(1f / 30f); Assert.Equal(k + 1, g.Proofs);
-                Assert.Equal((k + 1, 1, 0), (g.ViewFor(2).pape.stamp, g.ViewFor(2).pape.stampKind, g.ViewFor(2).pape.stampSeat));
+                int s = Slip(g); Assert.Equal(new[] { s }, Enumerable.Range(0, 4).Where(p => g.ViewFor(p).pape.what == 1));
+                g.Input(s, Click); g.Input((s + 1) % 4, Click); g.Input((s + 2) % 4, Click); Assert.Equal(k + 1, g.Proofs); Assert.Equal(s, g.ShotSeat);
             }
-            while (!g.Over) g.Step(1f / 30f);
-            Assert.Equal((2, 6, 1), (g.Result.Level, g.Result.N, g.Result.M));   // aucun scandale, et le scoop au siège 0
+            Assert.True(g.Over); Assert.Equal((2, 6, 0), (g.Result.Level, g.Result.N, g.Result.M)); Assert.Equal(6, g.ViewFor(0).pape.reel.Length);
         }
 
         [Fact]
-        public void Pape_deux_clics_pour_rien_font_scandale_un_seul_non_et_le_troisieme_coupe_l_antenne()
+        public void Pape_croire_un_menteur_fait_scandale_et_le_troisieme_coupe_l_antenne()
         {
-            var g = (LivePape)LiveGame.Make("pape", 4, -1, 5);
-            Run(g, LiveGame.Countdown + 0.1f);
-            g.Input(0, Click); Run(g, 1f); Assert.Equal(0, g.Scandals);
-            int n = 0;
-            for (int k = 0; k < 3000 && !g.Over; k++)
+            var g = (LivePape)LiveGame.Make("pape", 4, -1, 5); Run(g, LiveGame.Countdown + 0.1f);
+            for (int k = 1; k <= LivePape.MaxScandals; k++)
             {
-                if (g.SlipSeat < 0) { g.Input(1, Click); g.Input(2, Click); }
-                g.Step(1f / 30f); Assert.InRange(g.Scandals, n, n + 1); n = g.Scandals;
+                Assert.False(g.Over); g.Input(1, Click); g.Input(2, Click); Assert.Equal(k - 1, g.Scandals); g.Input(3, Click); Assert.Equal(k, g.Scandals);
+                PapeV v = g.ViewFor(0).pape; Assert.Equal((LivePape.Scandal, 1), (v.kind, v.shotSeat)); Assert.NotEqual(1, v.shotWhat);   // tout le monde voit que c'était lui, et ce qu'il y avait vraiment
+                g.Input(0, Click); Assert.Equal(-1, g.Who);                                                                               // un clic en retard n'ouvre pas un nouvel appel
+                Run(g, LivePape.Calm + 0.1f); if (g.SlipSeat < 0) continue;
+                while (g.SlipSeat >= 0) g.Step(1f / 30f); Run(g, LivePape.Calm + 0.1f);                                                    // des écailles : on les laisse passer
             }
-            Assert.Equal(LivePape.MaxScandals, g.Scandals); Assert.True(g.T < g.Length); Assert.Equal(0, g.Result.Level);
+            Assert.True(g.Over); Assert.True(g.T < g.Length); Assert.Equal((0, 0, 3), (g.Result.Level, g.Result.N, g.Result.M));
         }
 
         [Fact]
-        public void Pape_le_scoop_paie_le_plus_rapide()
+        public void Pape_un_appel_que_personne_ne_suit_ne_coute_rien_et_dit_quand_meme_la_verite()
         {
-            ArcanaGame g = Open("pape", true); Ready(g);
-            g.LiveEnd("1,3,12");                                                             // un scandale, et le deuxième siège a cliqué le premier
-            Assert.Equal(new[] { 130, 155, 130, 130 }, g.Run.Party.Select(l => l.Gold));
-            Assert.Contains(g.ViewFor(0).notice.tiles, t => t.kind == "heros" && t.player == 1);
+            var g = (LivePape)LiveGame.Make("pape", 4, -1, 5); Run(g, LiveGame.Countdown + 0.1f);
+            g.Input(1, Click); Run(g, LivePape.Follow + 0.1f); Assert.Equal((LivePape.Nothing, 1, 0), (g.Kind, g.ShotSeat, g.Scandals));
+            Slip(g); Run(g, LivePape.FirstLook + LivePape.Late + 0.1f); Assert.Equal((LivePape.Missed, -1), (g.Kind, g.ShotSeat));                // elles étaient partout, et personne n'a cliqué
+            int s = Slip(g); g.Input(s, Click); Run(g, LivePape.Follow + 0.1f); Assert.Equal((LivePape.Unheard, s, 1), (g.Kind, g.ShotSeat, g.ShotWhat));   // il disait vrai
+            s = Slip(g); Run(g, LivePape.Look + LivePape.Late + 0.1f); Assert.Equal((LivePape.Missed, s, 1), (g.Kind, g.ShotSeat, g.ShotWhat));             // il les avait à l'écran, et n'a rien dit
+            Assert.Equal((0, 0), (g.Proofs, g.Scandals));
+        }
+
+        [Fact]
+        public void Pape_qui_voit_vraiment_les_ecailles_reprend_l_appel_d_un_autre()
+        {
+            var g = (LivePape)LiveGame.Make("pape", 4, -1, 5); Slip(g); Run(g, LivePape.FirstLook + LivePape.Late + 0.1f);
+            int s = Slip(g), other = (s + 1) % 4; g.Input(other, Click); Assert.Equal(other, g.Who);
+            g.Input(s, Click); Assert.Equal(s, g.Who); g.Input((s + 2) % 4, Click); Assert.Equal((1, s), (g.Proofs, g.ShotSeat));
+        }
+
+        [Fact]
+        public void Pape_paie_tout_le_monde_pareil()
+        {
+            ArcanaGame g = Open("pape", true); Ready(g); g.LiveEnd("1,4,1");
+            Assert.Equal(new[] { 130, 130, 130, 130 }, g.Run.Party.Select(l => l.Gold)); Assert.DoesNotContain(g.ViewFor(0).notice.tiles, t => t.kind == "heros");
         }
 
         // ------------------------------------------------------------------ la Chambre Rouge

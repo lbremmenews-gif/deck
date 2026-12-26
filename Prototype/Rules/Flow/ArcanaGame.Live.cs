@@ -27,7 +27,7 @@ namespace Deck.Rules.Flow
         // La Radio des Nombres : le code entier ouvre la porte, et chacun oublie des cartes de départ ; cinq chiffres sur huit, des pièces ; sinon la voix récite vos noms.
         public int RadioForget = 2, RadioGold = 25, RadioHurt = 6;
         // Le Direct du Pape Reptilien : quatre preuves sur six, la double paie ; deux, la paie ; le plus rapide touche en plus le scoop ; sinon la foule se fâche.
-        public int PapeGold = 30, PapeScoop = 25, PapeHurt = 6;
+        public int PapeGold = 30, PapeHurt = 6;
         // La Chambre Rouge : tous les mots, le double de sa meilleure carte chacun ; un peu plus de la moitié, des pièces ; quatre doubles assis, des PV.
         public int ChambreGold = 25, ChambreHurt = 6;
         // Aux Frontières du Champ : assez de bonnes photos, une piste lue à toute la table et des pièces ; un peu plus de la moitié, des pièces ; sinon des PV.
@@ -122,9 +122,9 @@ namespace Deck.Rules.Flow
                 Hand = "Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.",
                 Whisper = "Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont." } },
             { "pape", new LiveText { Title = "Le Direct du Pape Reptilien",
-                Rule = "Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.",
-                Hand = "Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».",
-                Whisper = "Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien." } },
+                Rule = "Prenez le Pape en photo quand ses écailles se voient.",
+                Hand = "Des écailles sur ton écran : clique. Un autre en voit : clique aussi, si tu le crois.",
+                Whisper = "Clique quand il n'y a pas d'écailles : s'ils te croient, c'est un scandale. Une mouche fait une bonne excuse." } },
             { "chambre", new LiveText { Title = "La Chambre Rouge",
                 Rule = "Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.",
                 Hand = "Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.",
@@ -192,7 +192,7 @@ namespace Deck.Rules.Flow
                 case "cassette": return LiveK.CassetteUpgrades + " cartes améliorées chacun.";
                 case "mandela": return LiveK.MandelaGold * 2 + " pièces et une fiole chacun.";
                 case "radio": return LiveK.RadioForget + " cartes de départ oubliées chacun.";
-                case "pape": return LiveK.PapeGold * 2 + " pièces chacun, et " + LiveK.PapeScoop + " de plus pour le scoop.";
+                case "pape": return LiveK.PapeGold * 2 + " pièces chacun.";
                 case "chambre": return "Chacun reçoit le double de sa meilleure carte.";
                 case "champ": return "Une piste pour toute la table, et " + LiveK.ChampWin + " pièces chacun.";
                 case "etables": return "Une carte venue d'ailleurs, chacun.";
@@ -534,11 +534,11 @@ namespace Deck.Rules.Flow
 
         private void PapeEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            string proofs = r.N == 0 ? "Aucune preuve" : r.N + (r.N > 1 ? " preuves" : " preuve"); int first = r.M % 10 - 1; bool angry = r.M / 10 >= LivePape.MaxScandals;
+            string proofs = r.N == 0 ? "Aucune preuve" : r.N + (r.N > 1 ? " preuves sur " : " preuve sur ") + LivePape.NeedWin;
             if (r.Level == 0)
             {
                 LiveHurt(LiveK.PapeHurt);
-                lines.Add((angry ? "Trois scandales : la foule se fâche. " : "Le monde n'a rien vu, et la foule se fâche. ") + "Chacun perd " + LiveK.PapeHurt + " PV.");
+                lines.Add((r.M >= LivePape.MaxScandals ? "Trois scandales : la foule se fâche. " : "Le monde n'a rien vu, et la foule se fâche. ") + "Chacun perd " + LiveK.PapeHurt + " PV.");
                 tiles.Add(PictureTile("mini_pape_oeil_0", "À l'antenne", proofs, "Le monde entier a regardé un vieux monsieur lire."));
                 tiles.Add(PictureTile("mini_pape_chaise", "Pour chacun", "-" + LiveK.PapeHurt + " PV", "La foule lance ses chaises pliantes."));
                 return;
@@ -547,10 +547,6 @@ namespace Deck.Rules.Flow
             lines.Add((r.Level == 2 ? "Le monde entier a vu les écailles." : "Les images sont floues, mais elles se vendent.") + " Chacun reçoit " + gold + " pièces.");
             tiles.Add(PictureTile("mini_pape_oeil_1", "À l'antenne", proofs, r.Level == 2 ? "Le Vatican parle d'un problème d'éclairage." : "Les experts y voient une serviette mouillée."));
             tiles.Add(PictureTile("enveloppe_pieces_50", "Pour chacun", gold + " pièces", "Toutes les télés ont payé."));
-            if (first < 0 || first >= N) return;
-            Run.Party[first].Gold += LiveK.PapeScoop;
-            lines.Add(NameOf(first) + " a le scoop : " + LiveK.PapeScoop + " pièces de plus.");
-            tiles.Add(new TileV { kind = "heros", player = first, tag = "Le scoop", big = "+" + LiveK.PapeScoop + " pièces", text = NameOf(first) + " cliquait avant tout le monde." });
         }
 
         private void ChambreEnd(LiveResult r, List<string> lines, List<TileV> tiles)
