@@ -16,7 +16,7 @@ plus3|s1|26.20|27.38|crapaud|0.72|1||26.20 _ENCOOORE !!_
 stop|s1|27.80|30.05|hibou|1.06|0||27.80 STOP !|28.42 STOP, STOP !|29.42 _STOP !_
 attends|s1|30.48|30.98|hibou|1.0|2||30.48 ATTENDS.
 ca|s1|31.52|32.42|hibou|1.0|2||31.52 IL FAIT QUOI,|32.04 *LUI ?*
-oh|s1|32.98|33.38|hibou|1.0|2||32.98 OH.
+oh|s1|32.98|33.38|hibou|1.0|6||32.98 OH.
 mieux|s1|33.96|37.38|hibou|1.15|0||33.96 *OHHH !*|34.88 C’EST|35.40 BEAUCOUP|36.18 *MIEUX !*
 joueurs|s1|37.75|38.94|hibou|1.2|0||37.75 *QUATRE JOUEURS !*
 cartes|s1|39.26|40.30|hibou|1.15|0||39.26 *DES CARTES !*

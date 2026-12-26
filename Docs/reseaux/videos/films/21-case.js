@@ -52,7 +52,7 @@
     const m = QUI; e.rouge = f >= m && f < t.lequel - 2 ? (f - m < 4 || f - m > 9 ? 1 : 0.2) : 0; return e;
   };
   // ================================================================ après le clic : le vrai jeu, coupé sur les temps
-  const O = t.oh, b = k => Math.round(O + k * B), MEUX = V.mot(S, 'mieux', 3), MAL = V.mot(S, 'toujours', 1), YEUX = V.mot(S, 'troppp', 1), NOIR = b(18);
+  const O = t.oh, b = k => Math.round(O + k * B), MEUX = V.mot(S, 'mieux', 3), MAL = V.mot(S, 'toujours', 1), YEUX = V.mot(S, 'troppp', 1), NOIR = b(Math.floor((t.ami - 12 - O) / B)); // le noir : le dernier temps avant « et l'un de tes potes » (le mur d'yeux doit rester jusqu'au bout de la réplique, plus longue en français)
   const P = [[O, 'c_seraphin', 37], [b(4), 'v_jardin', 51], [b(6), 'v_lune', 56], [MEUX - 3, 'v_justice', 42]];
   // les gros plans d'yeux : [carte, numéro de l'œil, demi-largeur à l'écran] ; puis le mur : quinze yeux à la fois
   const GROS = [['main', 0, 440], ['delta', 0, 430], ['roue', 24, 440], ['guetteur', 0, 430]], MUR = [['main', 0], ['gabriel', 14], ['seraphin', 7], ['guetteur', 0], ['tablee', 1], ['possede', 0], ['delta', 0], ['roue', 24], ['cherubin', 8], ['gabriel', 20], ['melchisedech', 20], ['seraphin', 6], ['gabriel', 27], ['pendu', 0], ['amoureux', 3]];
