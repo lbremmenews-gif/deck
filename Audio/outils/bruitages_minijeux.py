@@ -84,8 +84,9 @@ S['mini_souffle_radio'] = pose(1.15, [(0.0, env(filtre(bruit(1.15, 310), 500, 52
 # une touche du clavier, puis l'alarme quand elle est fausse
 S['mini_touche'] = pose(0.3, [(0.0, env(filtre(bruit(0.05, 320), 700, 6500) * decay(0.05, 0.01)), 1.0), (0.0, env(glisse(210, 90, 0.08) * decay(0.08, 0.03)), 0.8), (0.1, env(filtre(bruit(0.04, 321), 1200, 7000) * decay(0.04, 0.008)), 0.5), (0.02, ton(1480, 0.2, 0.05), 0.25)])
 S['mini_alarme'] = pose(1.2, [(x, env(ton(f, 0.27, None, (1, 0.8, 0.7, 0.5, 0.4, 0.3)), 0.01, 0.04), 0.5) for x, f in ((0.0, 466), (0.28, 370), (0.56, 466), (0.84, 370))])
-# le crayon note un chiffre
-S['mini_crayon'] = pose(0.5, [(x, env(filtre(bruit(d, 330 + i), 1800, 7500) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t(d))), 0.02, 0.04), 0.7) for i, (x, d) in enumerate(((0.0, 0.14), (0.17, 0.1), (0.3, 0.17)))])
+# le signal horaire : de petits tops, puis le long
+S['mini_radio_top'] = pose(0.16, [(0.0, env(ton(1000, 0.09, None, (1, 0.0, 0.12)), 0.003, 0.012), 0.8), (0.0, env(filtre(bruit(0.15, 331), 700, 5000), 0.02, 0.1), 0.05)])
+S['mini_radio_bip'] = pose(0.75, [(0.0, env(ton(1000, 0.55, None, (1, 0.0, 0.16)), 0.003, 0.05), 0.85), (0.0, env(filtre(bruit(0.7, 332), 700, 5000), 0.02, 0.3), 0.06)])
 # la porte du bunker : un verrou, le volant qui tourne, le battant qui grince, un souffle
 S['mini_porte_forte'] = pose(2.6, [(0.0, env(glisse(110, 42, 0.4) * decay(0.4, 0.12)), 1.0), (0.0, env(filtre(bruit(0.12, 340), 300, 4500) * decay(0.12, 0.03)), 0.8)] + [(0.35 + 0.13 * k, env(filtre(bruit(0.05, 341 + k), 800, 5200) * decay(0.05, 0.012)), 0.55) for k in range(6)]
                                   + [(1.2, env(filtre(np.sign(np.sin(2 * np.pi * np.cumsum(46 + 18 * np.sin(2 * np.pi * 0.6 * t(1.2))) / SR)), 250, 1900), 0.2, 0.4), 0.35), (1.2, env(filtre(bruit(1.3, 349), 80, 700), 0.3, 0.6), 0.5)])
@@ -108,19 +109,20 @@ S['mini_foule_hou'] = env(echo(foule(1.5, 165, 112, ((250, 420, 1.0), (620, 860,
 # le discours, dans les haut-parleurs de la place : on reconnaît le ton, pas les mots
 S['mini_discours'] = env(echo(filtre(voix(2.3, 104, 364), 250, 2600), 0.21, 3, 0.45)[:int(3.0 * SR)], 0.05, 0.6)
 
-# la voix d'enfant qui récite les chiffres, dans la langue du joueur : espeak-ng, poussé vers l'aigu, passé dans un vieux haut-parleur
-CHIFFRES = {'fr': 'un deux trois quatre cinq six sept huit neuf', 'en': 'one two three four five six seven eight nine', 'es': 'uno dos tres cuatro cinco seis siete ocho nueve', 'it': 'uno due tre quattro cinque sei sette otto nove',
-            'de': 'eins zwei drei vier fünf sechs sieben acht neun', 'ru': 'один два три четыре пять шесть семь восемь девять', 'zh': '一 二 三 四 五 六 七 八 九'}
-def chiffre(mot, langue, graine):
+# la voix de la poupée, dans la langue du joueur : espeak-ng, poussé vers l'aigu, passé dans un vieux haut-parleur
+# 0 à 4, le nombre ; 5, tout le monde ; 6, tout le monde sauf un ; 7, non !
+CHIFFRES = {'fr': 'zéro|un|deux|trois|quatre|tout le monde|tout le monde sauf un|non !', 'en': 'zero|one|two|three|four|everyone|everyone but one|no!', 'es': 'cero|uno|dos|tres|cuatro|todos|todos menos uno|¡no!',
+            'it': 'zero|uno|due|tre|quattro|tutti|tutti tranne uno|no!', 'de': 'null|eins|zwei|drei|vier|alle|alle außer einem|nein!', 'ru': 'ноль|один|два|три|четыре|все|все, кроме одного|нет!', 'zh': '零|一|二|三|四|所有人|只差一个|不对！'}
+def chiffre(mot, langue, graine, vite=118):
     with tempfile.TemporaryDirectory() as d:
-        f = os.path.join(d, 'x.wav'); subprocess.run(['espeak-ng', '-v', {'zh': 'cmn', 'en': 'en-us'}.get(langue, langue) + '+f4', '-p', '88', '-s', '118', '-w', f, mot], check=True)
+        f = os.path.join(d, 'x.wav'); subprocess.run(['espeak-ng', '-v', {'zh': 'cmn', 'en': 'en-us'}.get(langue, langue) + '+f4', '-p', '88', '-s', str(vite), '-w', f, mot], check=True)
         with wave.open(f) as w: sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
     fort = np.nonzero(np.abs(x) > 0.02)[0]; x = x[max(0, fort[0] - 200):fort[-1] + 600]; n = int(len(x) / sr / 1.2 * SR)   # lu 1,2 fois plus vite : une petite gorge
     x = np.interp(np.arange(n) * 1.2 * sr / SR, np.arange(len(x)), x); d = n / SR + 0.32; x = filtre(np.tanh(3 * x / max(1e-6, np.abs(x).max())), 420, 3400)
     return pose(d, [(0.06, env(x, 0.004, 0.03), 0.9), (0.0, env(filtre(bruit(d, graine), 700, 5000), 0.03, 0.15), 0.05), (0.0, env(filtre(bruit(0.03, graine + 1), 900, 7000) * decay(0.03, 0.006)), 0.35)])
 if shutil.which('espeak-ng'):
     for i, (l, mots) in enumerate(CHIFFRES.items()):
-        for k, mot in enumerate(mots.split()): S['mini_chiffre_%d%s' % (k + 1, '' if l == 'fr' else '_' + l)] = chiffre(mot, l, 400 + 20 * i + k)
+        for k, mot in enumerate(mots.split('|')): S['mini_chiffre_%d%s' % (k, '' if l == 'fr' else '_' + l)] = chiffre(mot, l, 400 + 20 * i + (k - 1) % 16, 150 if k in (5, 6) else 118)
 
 # ---- lot 4 : la Chambre Rouge
 # la lumière vacille : l'arc électrique, le ronflement qui s'éteint puis revient

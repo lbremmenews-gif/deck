@@ -7,152 +7,119 @@ namespace Deck.Rules.Flow
     // Les mini-jeux du lot 3 : la Radio des Nombres, le Direct du Pape Reptilien. Le moteur commun est dans LiveGame.cs.
 
     // =================================================================================================== LA RADIO DES NOMBRES
+    // Refaite le 26 décembre (Loïc : « il faut que les jeu soit amusant et facile à comprendre ») : un nombre, un bouton, une patte chacun.
+    // Plus de station à chercher, de chiffres à retenir ni de clavier à deux doigts.
 
     [Serializable]
     public sealed class RadioV
     {
-        public float needle = 0.5f;              // mon aiguille : 0 tout à gauche du cadran, 1 tout à droite
-        public float tune;                       // 0 à 1 : la voix est proche (1 : on l'entend clairement)
-        public float hear;                       // 0 à 1 : où en est le chiffre que j'écoute
-        public int saying;                       // le chiffre que dit la voix en ce moment, quand je l'entends (0 : rien)
-        public List<int> pos = new List<int>();  // ce que j'ai noté : la place dans le code (0 : la première)…
-        public List<int> digits = new List<int>();   // … et le chiffre (1 à 9)
-        public bool done;                        // j'ai tout noté : ma radio n'a plus rien à me dire
-        public string code = "";                 // le code entier, au possédé seulement
-        public int length;                       // combien de chiffres dans le code
-        public string typed = "";                // ce qui est déjà tapé
-        public string keys = "";                 // les neuf touches : « 0 » libre, « 1 » un doigt y attend, « 2 » c'est le mien
+        public int round, word, need;            // le combientième mot, en partant de 1 ; ce que dit la poupée (LiveRadio.Words) ; combien de pattes cela fait
+        public bool twist, rest;                 // « NON ! » : elle vient de changer d'avis ; le BIP a sonné, le mot suivant arrive
+        public float u;                          // où en est l'aiguille : 0 à gauche du cadran, 1 au bout, et c'est le BIP
+        public int down; public bool mine;       // combien de pattes sont sur le bouton, jamais à qui elles sont ; la mienne y est
+        public string typed = ""; public int length;   // les chiffres écrits sur la porte, et combien il en faut
         public int strikes;                      // les alarmes
-        public float jam;                        // 0 à 1 : après une alarme, le clavier est bloqué
-        public int stamp, stampKey; public bool stampOk;   // monte à chaque touche enfoncée à deux
+        public int stamp, was; public bool ok;   // monte à chaque BIP ; combien de pattes étaient posées à cet instant ; c'était le bon compte
     }
 
-    /// La Radio des Nombres. Une voix d'enfant récite un code ; chacun n'en capte que deux chiffres, sur une station qui se promène et qu'il cherche en
-    /// tournant son aiguille (clic tenu sur le cadran). Le code se tape dans l'ordre sur un clavier commun, et une touche ne s'enfonce que si deux
-    /// joueurs y mettent un doigt : seul, le possédé ne peut rien casser, il lui faut convaincre. Personne ne voit à qui est le premier doigt.
-    /// Gestes : 0 à 8, appuyer sur la touche 1 à 9 ; 9 à 17, crier ce chiffre.
+    /// La Radio des Nombres. Une poupée, posée sur un vieux poste, dit un nombre. L'aiguille traverse le cadran ; quand elle arrive au bout, « BIP ! » : il faut
+    /// que pile ce nombre de pattes soit posé sur le bouton. Juste, un chiffre s'écrit sur la porte ; faux, c'est une alarme, et la troisième arrête tout.
+    /// Toute la table voit combien de pattes sont posées, jamais à qui elles sont : une de trop au dernier moment, c'est peut-être une maladresse.
+    /// Elle parle de plus en plus vite, dit « tout le monde sauf un », et vers la fin elle change d'avis en route.
+    /// Gestes : garder le clic, et la patte reste posée ; Shout, crier « MOI ! », pour qui n'a pas de micro.
     public sealed class LiveRadio : LiveGame
     {
-        public static float Seconds = 60f, NeedleSpeed = 0.62f, Near = 0.11f, Window = 0.026f, HearTime = 1.5f, FingerTime = 5f, JamTime = 2.5f, Gap = 0.35f;
-        public const float DialX0 = 170f, DialX1 = 1070f, DialY0 = 390f, DialY1 = 660f;
-        public const int Each = 2, MaxStrikes = 3, Keys = 9, Shout = 9;
-        public static readonly string[] Words = { "", "UN", "DEUX", "TROIS", "QUATRE", "CINQ", "SIX", "SEPT", "HUIT", "NEUF" };
+        public static float First = 5.4f, Last = 3.1f, Twist = 0.42f, TwistMore = 1.25f, Rest = 1.3f, RestBad = 2f;
+        public const int Code = 8, MaxStrikes = 3, Rounds = Code + MaxStrikes - 1, Everyone = 5, ButOne = 6, Shout = 1;
+        public const float DialX0 = 170f, DialX1 = 1070f;
+        public static readonly string[] Words = { "ZÉRO", "UN", "DEUX", "TROIS", "QUATRE", "TOUT LE MONDE", "TOUT LE MONDE SAUF UN" };
+        public const string Me = "MOI !";
 
-        public override float Length => Seconds;
-        private int[] _code = new int[0];
-        private int[][] _mine = new int[0][];          // les places du code que chacun entend, dans l'ordre où il les entend
-        private float[] _needle = new float[0], _hear = new float[0], _base = new float[0], _phase = new float[0];
-        private int[] _heard = new int[0];
-        private readonly int[] _finger = new int[Keys + 1]; private readonly float[] _fingerAt = new float[Keys + 1];   // un siège par touche (-1 : personne)
+        public static float Window(int round) => First + (Last - First) * Math.Min(1f, round / (Code - 1f));
+        public override float Length => Enumerable.Range(0, Rounds).Sum(k => Window(k) * TwistMore + RestBad);
+
         private string _typed = "";
-        private int _strikes, _stamp, _stampKey; private bool _stampOk;
-        private float _jamUntil = -99f, _gapUntil = -99f, _slotAt;
-        private float[] _botFind = new float[0], _botAt = new float[0], _botSaid = new float[0]; private int[] _botPlan = new int[0], _botSlot = new int[0];
+        private int _round = -1, _word, _next = -1, _strikes, _stamp, _was; private bool _ok, _twisted;
+        private float _u, _rest;
 
-        protected override void Setup()
-        {
-            int len = N * Each;
-            _code = Enumerable.Range(0, len).Select(_ => 1 + R.Next(Keys)).ToArray();
-            // chacun entend d'abord un chiffre de la première moitié du code, puis un de la seconde : on peut commencer à taper tout de suite
-            List<int> a = Enumerable.Range(0, N).ToList(), b = Enumerable.Range(N, N).ToList(); R.Shuffle(a); R.Shuffle(b);
-            _mine = Enumerable.Range(0, N).Select(p => new[] { a[p], b[p] }).ToArray();
-            _needle = Enumerable.Repeat(0.5f, N).ToArray(); _hear = new float[N]; _heard = new int[N]; _base = new float[N]; _phase = new float[N];
-            for (int k = 0; k <= Keys; k++) _finger[k] = -1;
-            _botFind = new float[N]; _botAt = new float[N]; _botSaid = Enumerable.Repeat(-10f, N).ToArray(); _botPlan = new int[N]; _botSlot = Enumerable.Repeat(-1, N).ToArray();
-            for (int p = 0; p < N; p++) Move(p);
-        }
-
-        /// La station saute ailleurs, assez loin de l'aiguille pour qu'il faille la chercher.
-        private void Move(int p)
-        {
-            for (int k = 0; k < 40; k++) { _base[p] = F(0.1f, 0.9f); if (Math.Abs(_base[p] - _needle[p]) > 0.24f) break; }
-            _phase[p] = F(0f, 6.28f); _hear[p] = 0f; _botFind[p] = Math.Max(0f, T) + F(2f, 5.5f);
-        }
-
-        public float Station(int p) => _base[p] + 0.035f * (float)Math.Sin(0.8f * T + _phase[p]);
-        public int CodeAt(int i) => _code[i];
-        public int CodeLength => _code.Length;
+        /// Pour les essais et les robots : le tour, ce qu'il faut de pattes, ce qui est posé, où en est l'aiguille, ce que la porte affiche.
+        public int Round => _round;
+        public int Word => _word;
+        public int Need => NeedOf(_word);
+        public int Down => In.Count(h => h.held);
+        public float Needle => _u;
+        public bool Resting => _rest > 0f;
         public string Typed => _typed;
-        public int[] Mine(int p) => _mine[p];
+        public int Strikes => _strikes;
+        private float Now => Window(_round) * (_next >= 0 || _twisted ? TwistMore : 1f);
+        public int NeedOf(int word) => word == Everyone ? N : word == ButOne ? N - 1 : word;
 
-        protected override void Act(int seat, LiveInput i)
+        protected override void Setup() { _hand = Enumerable.Range(0, N).Select(_ => new Hand()).ToArray(); Say(); }
+
+        /// Le mot suivant : jamais deux fois de suite le même nombre de pattes, pour que quelqu'un doive toujours bouger.
+        private void Say()
         {
-            if (i.act >= Shout && i.act < Shout + Keys) { Bark(seat, Words[i.act - Shout + 1] + " !"); return; }
-            if (i.act >= Keys || T < _jamUntil || T < _gapUntil) return;
-            int key = i.act + 1;
-            if (N == 1 || _finger[key] >= 0 && _finger[key] != seat) { Press(key); return; }
-            for (int k = 1; k <= Keys; k++) if (_finger[k] == seat) _finger[k] = -1;   // un seul doigt par joueur
-            _finger[key] = seat; _fingerAt[key] = T;
+            int last = _round < 0 ? -1 : Need; _round++; _u = 0f; _twisted = false; _next = -1;
+            _word = _round == 0 ? Math.Min(2, N) : Pick(last); if (_round >= 5 && R.Next(100) < 40) _next = Pick(Need);
         }
 
-        private void Press(int key)
+        private int Pick(int not)
         {
-            for (int k = 1; k <= Keys; k++) _finger[k] = -1;
-            _stamp++; _stampKey = key; _stampOk = key == _code[_typed.Length];
-            if (_stampOk) { _typed += (char)('0' + key); _gapUntil = T + Gap; _slotAt = T; if (_typed.Length >= _code.Length) Finish(); return; }
-            _strikes++; _jamUntil = T + JamTime; _slotAt = _jamUntil;
-            if (_strikes >= MaxStrikes) Finish();
+            var bag = new List<int>();
+            for (int w = _round < 2 ? 1 : 0; w <= Math.Min(4, N); w++) if (w != not) { bag.Add(w); if (w > 0) bag.Add(w); }
+            if (_round >= 3) foreach (int w in new[] { Everyone, ButOne }) if (NeedOf(w) != not) { bag.Add(w); bag.Add(w); }
+            return bag[R.Next(bag.Count)];
         }
+
+        protected override void Act(int seat, LiveInput i) { if (i.act == Shout) Bark(seat, Me); }
 
         protected override void Tick(float dt)
         {
-            for (int k = 1; k <= Keys; k++) if (_finger[k] >= 0 && T - _fingerAt[k] > FingerTime) _finger[k] = -1;
-            for (int p = 0; p < N; p++)
-            {
-                LiveInput h = In[p];
-                if (h.held && h.x <= DialX1 + 60f && h.y >= DialY0 && h.y <= DialY1) { float to = Clamp((h.x - DialX0) / (DialX1 - DialX0), 0f, 1f); _needle[p] += Clamp(to - _needle[p], -NeedleSpeed * dt, NeedleSpeed * dt); }
-                if (_heard[p] >= Each) continue;
-                if (Math.Abs(_needle[p] - Station(p)) < Window) _hear[p] += dt / HearTime; else _hear[p] = Math.Max(0f, _hear[p] - dt / 4f);
-                if (_hear[p] >= 1f) { _heard[p]++; Move(p); }
-            }
+            if (Down != _count) { _before = _count; _count = Down; _countAt = T; }
+            if (_rest > 0f) { _rest -= dt; if (_rest <= 0f) Say(); return; }
+            _u += dt / Now;
+            if (_next >= 0 && _u >= Twist) { _word = _next; _next = -1; _twisted = true; }
+            if (_u >= 1f) Beep();
         }
 
-        public override LiveResult Result => new LiveResult { Level = _typed.Length >= _code.Length ? 2 : _typed.Length * 5 >= _code.Length * 3 ? 1 : 0, N = _typed.Length, M = _strikes };
+        private void Beep()
+        {
+            _u = 1f; _stamp++; _was = Down; _ok = _was == Need; _rest = _ok ? Rest : RestBad;
+            if (_ok) _typed += (char)('0' + Need); else _strikes++;
+            if (_typed.Length >= Code || _strikes >= MaxStrikes) Finish();
+        }
+
+        /// N : les chiffres écrits sur la porte. M : les alarmes.
+        public override LiveResult Result => new LiveResult { Level = _typed.Length >= Code ? 2 : _typed.Length >= 5 ? 1 : 0, N = _typed.Length, M = _strikes };
 
         protected override void Fill(LiveV v, int seat)
         {
-            RadioV r = v.radio; float far = Math.Abs(_needle[seat] - Station(seat));
-            r.needle = _needle[seat]; r.done = _heard[seat] >= Each; r.hear = _hear[seat]; r.length = _code.Length; r.typed = _typed; r.strikes = _strikes;
-            r.tune = r.done ? 0f : Clamp(1f - (far - Window) / (Near - Window), 0f, 1f); r.saying = !r.done && far < Window * 1.6f ? _code[_mine[seat][_heard[seat]]] : 0;
-            for (int k = 0; k < _heard[seat]; k++) { r.pos.Add(_mine[seat][k]); r.digits.Add(_code[_mine[seat][k]]); }
-            if (seat == Possessed) r.code = string.Concat(_code.Select(c => (char)('0' + c)));
-            for (int k = 1; k <= Keys; k++) r.keys += _finger[k] < 0 ? '0' : _finger[k] == seat ? '2' : '1';
-            r.jam = Clamp((_jamUntil - T) / JamTime, 0f, 1f); r.stamp = _stamp; r.stampKey = _stampKey; r.stampOk = _stampOk;
+            RadioV r = v.radio; r.round = _round + 1; r.word = _word; r.need = Need; r.twist = _twisted; r.rest = _rest > 0f; r.u = _u;
+            r.down = Down; r.mine = In[seat].held; r.typed = _typed; r.length = Code; r.strikes = _strikes; r.stamp = _stamp; r.was = _was; r.ok = _ok;
         }
 
-        /// Un robot loyal balaie, trouve, écoute ; quand vient sa place, il crie son chiffre et y met le doigt. Il suit le doigt d'un autre si quelqu'un
-        /// a crié ce chiffre, rarement sinon. Le possédé, une fois sur trois, crie et propose un faux chiffre ; le reste du temps, il se fait oublier.
+        // ------------------------------------------------------------------ les robots
+
+        public static float BotLag = 0.3f, BotThink = 0.55f, BotFreeze = 0.4f; public static int BotCry = 45, BotFlip = 26;
+        private sealed class Hand { public bool paw; public int round = -1, word = -1; public float at, flip = -1f; }
+        private Hand[] _hand = new Hand[0]; private int _count, _before; private float _countAt = -9f;
+
+        /// Un robot regarde combien de pattes sont posées, avec un temps de retard, et pose ou retire la sienne s'il en manque ou s'il y en a trop : à deux à la fois,
+        /// ils se trompent comme une vraie table. Le possédé fait pareil et crie « MOI ! » comme les autres ; une fois sur quatre, il bouge au tout dernier moment.
         protected override LiveInput BotHand(int seat, float dt)
         {
-            int slot = _typed.Length; bool bad = seat == Possessed, closed = T < _jamUntil || T < _gapUntil;
-            if (_botSlot[seat] != slot * 4 + _strikes) { _botSlot[seat] = slot * 4 + _strikes; _botAt[seat] = Math.Max(T, _slotAt) + F(0.5f, 1.5f); _botPlan[seat] = bad ? (R.Next(20) < 7 ? 2 : 0) : R.Next(10) < 8 ? 1 : 0; }
-            LiveInput Key(int d, bool shout) => new LiveInput(1555f, 480f, false, shout ? Shout + d - 1 : d - 1);
-            int know = -1; for (int k = 0; k < _heard[seat]; k++) if (_mine[seat][k] == slot) know = _code[slot];
-            if (!closed && T >= _botAt[seat])
+            Hand h = _hand[seat]; int act = -1, seen = T - _countAt < BotLag ? _before : _count, need = Need; float left = (1f - _u) * Now;
+            if (h.round != _round) { h.round = _round; h.flip = seat == Possessed && R.Next(100) < BotFlip ? F(0.12f, 0.45f) : -1f; h.word = -1; }
+            if (h.word != _word) { h.word = _word; h.at = T + BotThink * F(0.8f, 2f); }
+            if (Resting) { if (_rest < 0.7f) h.paw = false; }
+            else if (h.flip > 0f && left < h.flip) { if (Down == need) h.paw = !h.paw; h.flip = -1f; }
+            else if (T >= h.at && left > BotFreeze)
             {
-                int say = bad && _botPlan[seat] == 2 ? 1 + (_code[slot] + slot) % Keys : know; if (say == _code[slot] && bad && _botPlan[seat] == 2) say = 1 + say % Keys;
-                if (say > 0)
-                {
-                    if (_finger[say] != seat)
-                    {
-                        if (T - _botSaid[seat] > 3f) { _botSaid[seat] = T; _botAt[seat] = T + 0.35f; return Key(say, true); }
-                        _botAt[seat] = T + 0.6f; return Key(say, false);
-                    }
-                }
-                else if (!bad || _botPlan[seat] == 0)
-                {
-                    // il ne connaît pas ce chiffre : il suit un doigt, si quelqu'un l'a crié
-                    for (int k = 1; k <= Keys; k++)
-                    {
-                        if (_finger[k] < 0 || _finger[k] == seat || T - _fingerAt[k] < 0.45f) continue;
-                        bool said = Barks.Any(b => b.text == Words[k] + " !" && b.seat != seat);
-                        if (said ? _botPlan[seat] == 1 || T - _fingerAt[k] > 2.2f : T - _fingerAt[k] > 3.4f && R.Next(3) == 0) { if (bad && R.Next(3) > 0) { _botAt[seat] = T + 3f; break; } _botAt[seat] = T + 0.8f; return Key(k, false); }
-                    }
-                }
+                int up = N - seen; h.at = T + BotThink * F(0.5f, 1.3f);
+                if (!h.paw && seen < need && F() * Math.Max(1, up) < need - seen) { h.paw = true; if (need < N && R.Next(100) < BotCry) act = Shout; }
+                else if (h.paw && seen > need && F() * seen < seen - need) h.paw = false;
             }
-            if (_heard[seat] >= Each) return new LiveInput(1555f, 760f);
-            float find = _botFind[seat], at = T < find ? 0.5f + 0.46f * (float)Math.Sin((T - find) * 1.15f + _phase[seat]) : Station(seat) + 0.012f * (float)Math.Sin(T * 3f + seat);
-            return new LiveInput(DialX0 + at * (DialX1 - DialX0), (DialY0 + DialY1) / 2f, true);
+            return new LiveInput(1555f, 480f, h.paw, act);
         }
     }
 

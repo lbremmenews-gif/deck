@@ -1741,7 +1741,7 @@ namespace Deck.UI
 
         private static readonly string[] MiniSons = { "mini_entree", "mini_cri", "mini_lettre", "mini_souffle", "mini_pierre", "mini_cri_pierre", "mini_neige", "mini_rideau", "mini_gratte", "mini_flash",
             "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas",
-            "mini_boite", "mini_souffle_radio", "mini_touche", "mini_alarme", "mini_crayon", "mini_porte_forte", "mini_point", "mini_gros_bouton", "mini_photo", "mini_mue", "mini_foule_oh", "mini_foule_hou", "mini_discours",
+            "mini_boite", "mini_souffle_radio", "mini_touche", "mini_alarme", "mini_radio_top", "mini_radio_bip", "mini_porte_forte", "mini_point", "mini_gros_bouton", "mini_photo", "mini_mue", "mini_foule_oh", "mini_foule_hou", "mini_discours",
             "mini_chambre_vacille", "mini_chambre_double", "mini_chambre_rideau", "mini_chambre_juste", "mini_chambre_faux", "mini_chambre_crampe", "mini_chambre_ouvre",
             "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_echange",
             "mini_etables_tourne", "mini_etables_machoire", "mini_etables_clac", "mini_etables_rate", "mini_etables_tard", "mini_etables_tablette", "mini_etables_alarme", "mini_etables_vague", "mini_etables_goutte", "mini_etables_lessive", "mini_etables_iris", "mini_etables_bong",
@@ -1776,8 +1776,8 @@ namespace Deck.UI
             art.AddRange(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "mini_ouija_patte_" + h));
             art.AddRange(new[] { "mini_cassette_bande", "mini_cassette_telephone", "mini_cassette_telephone_1", "mini_mandela_fauteuil", "mini_zone51_cactus", "mini_zone51_hangar", "mini_zone51_iris", "mini_zone51_jumelles_0", "mini_zone51_jumelles_1", "mini_zone51_lumiere", "mini_zone51_projecteur", "mini_zone51_projecteur_0" });
             for (int i = 0; i < 8; i++) art.Add("mini_cassette_motif_" + i);
-            art.AddRange(new[] { "mini_radio_poupee", "mini_radio_touche", "mini_radio_gant", "mini_radio_porte_1", "mini_pape_chaise", "enveloppe_pieces_50" });
-            foreach (string n in new[] { "radio_oeil", "radio_alarme", "pape_bouton", "pape_ampoule", "pape_voyant", "pape_oeil" }) { art.Add("mini_" + n + "_0"); art.Add("mini_" + n + "_1"); }
+            art.AddRange(new[] { "mini_radio_poupee", "mini_radio_gant", "mini_radio_porte_1", "mini_pape_chaise", "enveloppe_pieces_50" });
+            foreach (string n in new[] { "radio_oeil", "radio_alarme", "radio_bouton", "pape_bouton", "pape_ampoule", "pape_voyant", "pape_oeil" }) { art.Add("mini_" + n + "_0"); art.Add("mini_" + n + "_1"); }
             for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
             art.AddRange(new[] { "pan", "carton", "fauteuil", "lampe", "cafe", "tarte", "buche", "disque", "chouette", "bague", "miroir", "double_rat", "double_crapaud", "double_hibou", "double_serpent", "double_poisson", "double_chien" }.Select(n => "mini_chambre_" + n)); art.Add("mini_rond");
             art.AddRange(new[] { "grange", "silo", "cabane", "meule", "vache_0", "puits", "epouvantails", "vache_1", "camion", "vache_2", "forme_1", "forme_2", "forme_3", "forme_4", "photo_0", "photo_1", "photo_2", "photo_3", "photo_4", "photo_5", "pince", "traces", "viseur", "appareil", "temoin", "rayon" }.Select(n => "mini_champ_" + n)); art.Add("mini_lueur");
@@ -1802,8 +1802,8 @@ namespace Deck.UI
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau", "mini_passager", "mini_cube", "mini_cube_salle", "mini_cube_dehors", "mini_bois", "mini_bois_n", "mini_bois_derriere", "mini_bois_ecorce", "mini_bois_fin", "mini_chaine", "mini_chaine_vide", "mini_chaine_neige", "mini_tricycle", "mini_tricycle_dehors", "mini_tricycle_hall", "mini_tricycle_diner", "mini_tricycle_sol_0", "mini_tricycle_sol_1", "mini_tricycle_plafond", "mini_tricycle_mur_g", "mini_tricycle_mur_d", "mini_tricycle_portrait_g", "mini_tricycle_portrait_d", "mini_tricycle_sortie", "mini_tricycle_ascenseur", "mini_borgne", "mini_borgne_salle", "mini_sacre", "mini_sacre_fin", "mini_sacre_tour_0", "mini_sacre_tour_1", "mini_manon", "mini_manon_mire" }.Concat(Enumerable.Range(0, 6).Select(i => "mini_chaine_image_" + i)).Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
-            // la voix d'enfant dit les neuf chiffres dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
-            missing.AddRange(MiniSons.Concat(Enumerable.Range(1, 9).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
+            // la poupée dit ses huit mots dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
+            missing.AddRange(MiniSons.Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
             missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau", "mini_passager", "mini_cube", "mini_bois", "mini_chaine", "mini_tricycle", "mini_borgne", "mini_sacre", "mini_manon" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
             if (CombatScreen.HitSheet("chaise") == null) missing.Add("Hits/touche_chaise");
             Check(missing.Count == 0, "les dessins et les bruits des mini-jeux se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
@@ -1919,36 +1919,43 @@ namespace Deck.UI
                 }
                 else if (id == "radio")
                 {
-                    // le clic tenu à gauche du cadran : l'aiguille y va ; un doigt sur le 5 ; clic droit : je le crie
-                    var five = new Vector2(1555f, 480f);
-                    SendMouse(new Vector2(250f, 525f), true, false); yield return new WaitForSecondsRealtime(1.2f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.radio.needle < 0.2f, "clic tenu sur le cadran : mon aiguille vient sous la souris");
-                    yield return Shot("../mini-jeux/unity_radio_cherche.png", false);
-                    yield return Click(five); yield return new WaitForSecondsRealtime(0.25f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.radio.keys.Length == 9 && (Screen.DebugLiveView.radio.keys[4] == '2' || Screen.DebugLiveView.radio.stamp > 0), "un clic sur le 5 : mon doigt y attend celui d'un autre");
-                    yield return Shot("../mini-jeux/unity_radio_doigt.png", false);
-                    yield return Click(five, true); yield return new WaitForSecondsRealtime(0.25f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == "CINQ !"), "clic droit sur le 5 : je le crie à la table");
-                    // ensuite je joue bien : je suis la voix jusqu'à mes deux chiffres, puis je crie le chiffre qui manque et j'y mets le doigt
-                    bool heard = false, noted = false; int typed = 0;
-                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 50f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveRadio radio && !radio.Over;)
+                    // clic gardé, n'importe où : ma patte est sur le bouton ; clic droit : « MOI ! » ; clic lâché, elle se retire
+                    var button = new Vector2(1555f, 480f);
+                    SendMouse(button, true, false); yield return new WaitForSecondsRealtime(0.35f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.radio.mine && Screen.DebugLiveView.radio.down > 0, "clic gardé : ma patte est sur le gros bouton");
+                    yield return Shot("../mini-jeux/unity_radio_patte.png", false);
+                    SendMouse(button, true, true); yield return Frames(4); SendMouse(button, true, false); yield return new WaitForSecondsRealtime(0.25f);
+                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LiveRadio.Me), "clic droit : je crie « MOI ! » à la table");
+                    SendMouse(button, false, false); yield return new WaitForSecondsRealtime(0.25f);
+                    Check(Screen.DebugLiveView != null && !Screen.DebugLiveView.radio.mine, "clic lâché : ma patte se retire");
+                    // ensuite je joue bien, sauf au troisième mot : je bouge au dernier moment, et c'est l'alarme
+                    bool held = false, bad = false, badShot = false, goodShot = false, enoughShot = false, tooShot = false, twistShot = false, wordShot = false; int beeps = 0, typed = 0, strikes = 0; float next = 0f;
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 75f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveRadio radio && !radio.Over;)
                     {
-                        var r = Screen.DebugLiveView.radio; typed = radio.Typed.Length;
-                        if (!r.done)
+                        var r = Screen.DebugLiveView.radio; typed = radio.Typed.Length; strikes = radio.Strikes; float left = (1f - radio.Needle) * Deck.Rules.Flow.LiveRadio.Window(Mathf.Max(0, radio.Round));
+                        if (radio.Resting)
                         {
-                            SendMouse(new Vector2(Deck.Rules.Flow.LiveRadio.DialX0 + (Deck.Rules.Flow.LiveRadio.DialX1 - Deck.Rules.Flow.LiveRadio.DialX0) * radio.Station(me), 525f), true, false);
-                            if (r.saying > 0 && r.hear > 0.2f && !heard) { heard = true; yield return Shot("../mini-jeux/unity_radio_voix.png", false); }
-                            yield return null; continue;
+                            held = false; SendMouse(button, false, false);
+                            if (r.stamp > beeps && r.rest) { beeps = r.stamp; bool ok = r.ok; if (ok ? !goodShot : !badShot) { if (ok) goodShot = true; else badShot = true; yield return new WaitForSecondsRealtime(0.45f); yield return Shot("../mini-jeux/unity_radio_" + (ok ? "juste" : "alarme") + ".png", false); } }
                         }
-                        if (!noted) { noted = true; SendMouse(new Vector2(1180f, 760f), false, false); yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../mini-jeux/unity_radio_note.png", false); continue; }
-                        if (r.jam > 0f || typed >= radio.CodeLength) { yield return null; continue; }
-                        int d = radio.CodeAt(typed) - 1; var key = new Vector2(five.x + (d % 3 - 1) * 146f, five.y + (d / 3 - 1) * 124f);
-                        yield return Click(key, true); yield return Click(key);
-                        for (float w = 0f; w < 1.6f && !radio.Over && radio.Typed.Length == typed; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
-                        typed = radio.Typed.Length;
+                        else
+                        {
+                            if (radio.Round == 2 && !bad && left < 0.3f) { bad = true; if (radio.Down == radio.Need) held = !held; }
+                            else if (!(bad && radio.Round == 2) && Time.realtimeSinceStartup > next && left > 0.35f)
+                            {
+                                next = Time.realtimeSinceStartup + 0.45f;
+                                if (radio.Down < radio.Need) held = true; else if (radio.Down > radio.Need) held = false;
+                            }
+                            SendMouse(button, held, false);
+                            if (r.down > r.need && !tooShot) { tooShot = true; yield return Shot("../mini-jeux/unity_radio_trop.png", false); }
+                            if (r.down == r.need && r.need > 1 && r.mine && r.u > 0.5f && !enoughShot) { enoughShot = true; yield return Shot("../mini-jeux/unity_radio_compte.png", false); }
+                            if (r.twist && !twistShot) { twistShot = true; yield return new WaitForSecondsRealtime(0.3f); yield return Shot("../mini-jeux/unity_radio_non.png", false); }
+                            else if (r.word >= Deck.Rules.Flow.LiveRadio.Everyone && r.u > 0.15f && !wordShot) { wordShot = true; yield return Shot("../mini-jeux/unity_radio_phrase.png", false); }
+                        }
+                        yield return null;
                     }
                     SendMouse(new Vector2(1180f, 760f), false, false);
-                    Check(heard && noted && typed > 0, "la voix m'a dit mes deux chiffres, et la porte en a " + typed + ", tapés à deux doigts");
+                    Check(typed > 0 && strikes > 0, "la porte a " + typed + " chiffres, et bouger au dernier moment a sonné l'alarme (" + strikes + ")");
                 }
                 else if (id == "pape")
                 {

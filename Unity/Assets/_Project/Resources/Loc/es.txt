@@ -6866,9 +6866,9 @@ IMAGE {0} SUR {1}	IMAGEN {0} DE {1}
 {0} cartes améliorées	{0} cartas mejoradas
 Elle voulait juste parler à quelqu'un.	Solo quería hablar con alguien.
 La Radio des Nombres	La Radio de los Números
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	Una voz de niño recita un código. Cada uno oye solo dos cifras: decidlas. Hacen falta dos dedos en cada tecla.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Mantén el clic en tu dial para buscar la voz. Haz clic en una tecla para pulsarla. Clic derecho en una tecla: gritar esa cifra.
-Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Tú conoces el código entero. Pulsa antes que los demás una cifra falsa: nadie ve de quién es el dedo.
+La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	La muñeca dice un número: poned exactamente ese número de patas en el botón.
+Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	Mantén el clic para poner tu pata. Suelta si sois demasiados.
+Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	Pon o quita tu pata en el último momento. Nadie ve de quién es cada una.
 Le Direct du Pape Reptilien	El Directo del Papa Reptiliano
 Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	El Papa habla en directo, y se le escurre la piel. ¿Una escama en tu cámara? Grita, y haced clic casi todos a la vez. Hacer clic por nada es un escándalo.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic izquierdo: salir en antena. Clic derecho: gritar «¡Ahora!».
@@ -6909,7 +6909,7 @@ LA PORTE S'OUVRE	LA PUERTA SE ABRE
 TROIS ALARMES	TRES ALARMAS
 LA VOIX SE TAIT	LA VOZ SE CALLA
 Derrière, il y a la même pièce, et la même radio.	Detrás está la misma habitación, y la misma radio.
-Le clavier ne répond plus.	El teclado ya no responde.
+Le bouton ne répond plus.	El botón ya no responde.
 Le code est resté incomplet.	El código se quedó incompleto.
 ANTENNE COUPÉE	EMISIÓN CORTADA
 LE MONDE A VU	EL MUNDO LO HA VISTO
@@ -6918,16 +6918,19 @@ IL A FINI SON DISCOURS	HA TERMINADO SU DISCURSO
 La moitié du monde y croit déjà.	Medio mundo ya se lo cree.
 Trois scandales, et la foule se lève.	Tres escándalos, y la multitud se levanta.
 Personne n'a rien remarqué.	Nadie ha notado nada.
-KCHHH…	KSSSH…
-Clic droit sur une touche : crier ce chiffre.	Clic derecho en una tecla: gritar esa cifra.
+BIP !	¡BIP!
+Il manquait une patte.	Faltaba una pata.
+Il manquait {0} pattes.	Faltaban {0} patas.
+Il y avait une patte de trop.	Sobraba una pata.
+Il y avait {0} pattes de trop.	Sobraban {0} patas.
 ALARME !	¡ALARMA!
-Dis tes deux chiffres aux autres, avec leur place.	Di tus dos cifras a los demás, con su lugar.
-Ne bouge plus : la voix parle.	No te muevas: la voz está hablando.
-Tu chauffes : l'œil vert se ferme.	Caliente, caliente: el ojo verde se cierra.
-Garde le clic sur le cadran, et cherche la voix.	Mantén el clic en el dial, y busca la voz.
-Le clavier est bloqué.	El teclado está bloqueado.
-Il manque le 1er chiffre.	Falta la 1.ª cifra.
-Il manque le {0}e chiffre.	Falta la {0}.ª cifra.
+Il manque une patte !	¡Falta una pata!
+Il manque {0} pattes !	¡Faltan {0} patas!
+Une patte de trop !	¡Sobra una pata!
+{0} pattes de trop !	¡Sobran {0} patas!
+Le compte est bon : ne bougez plus !	La cuenta está bien: ¡no os mováis!
+Zéro : que personne ne touche !	Cero: ¡que nadie lo toque!
+Bien ! Un chiffre de plus sur la porte.	¡Bien! Una cifra más en la puerta.
 « Mes frères, mes sœurs, gardons notre sang-froid. »	«Hermanos, hermanas, conservemos la sangre fría.»
 « On dit des choses sur moi. Cela glisse sur ma peau. »	«Se dicen cosas de mí. Me resbalan por la piel.»
 « Aimez-vous les uns les autres. Surtout les mouches. »	«Amaos los unos a los otros. Sobre todo a las moscas.»
@@ -6948,20 +6951,10 @@ CAMÉRA 1 : L'ŒIL	CÁMARA 1: EL OJO
 CAMÉRA 2 : LA MAIN	CÁMARA 2: LA MANO
 CAMÉRA 3 : LA BOUCHE	CÁMARA 3: LA BOCA
 CAMÉRA 4 : LA MITRE	CÁMARA 4: LA MITRA
-UN !	¡UNO!
-DEUX !	¡DOS!
-TROIS !	¡TRES!
-QUATRE !	¡CUATRO!
-CINQ	CINCO
-CINQ !	¡CINCO!
-SIX	SEIS
-SIX !	¡SEIS!
-SEPT	SIETE
-SEPT !	¡SIETE!
-HUIT	OCHO
-HUIT !	¡OCHO!
-NEUF	NUEVE
-NEUF !	¡NUEVE!
+MOI !	¡YO!
+ZÉRO	CERO
+TOUT LE MONDE	TODOS
+TOUT LE MONDE SAUF UN	TODOS MENOS UNO
 {0} oublie « {1} » et « {2} ».	{0} olvida «{1}» y «{2}».
 {0} oublie « {1} ».	{0} olvida «{1}».
 Elle est oubliée, avec « {0} ».	Queda olvidada, junto con «{0}».

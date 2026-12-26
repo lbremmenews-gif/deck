@@ -124,11 +124,7 @@ namespace Deck.UI
             else if (a.id == "cassette") CassetteTeaser(world);
             else if (a.id == "mandela") MandelaTeaser(world);
             else if (a.id == "zone51") ZoneTeaser(world, f);
-            else if (a.id == "radio")
-            {
-                Action<float> eye = RadioEye(world), needle = RadioNeedle(world); Action<float, bool, float> doll = RadioDoll(world);
-                _mapAnim.Add((now, st) => { eye(0.5f + 0.3f * Mathf.Sin(now * 1.4f)); needle(0.5f + 0.28f * Mathf.Sin(now * 0.9f)); doll(now, false, 0f); });
-            }
+            else if (a.id == "radio") RadioTeaser(world, f);
             else if (a.id == "pape") PapeTeaser(world);
             else if (a.id == "chambre") ChambreTeaser(world, f);
             else if (a.id == "champ") ChampTeaser(world);
@@ -376,7 +372,7 @@ namespace Deck.UI
             {
                 bool three = v.radio.strikes >= F.LiveRadio.MaxStrikes;
                 big = l == 2 ? "LA PORTE S'OUVRE" : three ? "TROIS ALARMES" : "LA VOIX SE TAIT";
-                small = l == 2 ? "Derrière, il y a la même pièce, et la même radio." : three ? "Le clavier ne répond plus." : "Le code est resté incomplet.";
+                small = l == 2 ? "Derrière, il y a la même pièce, et la même radio." : three ? "Le bouton ne répond plus." : "Le code est resté incomplet.";
             }
             else if (v.id == "pape")
             {

@@ -58,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "garde", "radio", "pape", "chambre", "champ", "etables", "machin", "chaine", "tricycle", "borgne" };
+        private static readonly string[] TooLong = { "garde", "pape", "chambre", "champ", "etables", "machin", "chaine", "tricycle", "borgne" };
 
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
@@ -434,67 +434,68 @@ namespace Deck.Rules.Tests
 
         // ------------------------------------------------------------------ la Radio des Nombres
 
-        private static LiveInput Tuned(LiveRadio g, int p) => new LiveInput(LiveRadio.DialX0 + g.Station(p) * (LiveRadio.DialX1 - LiveRadio.DialX0), 500, true);
-        private static LiveInput Key(int digit) => new LiveInput(1555, 480, false, digit - 1);
+        private static LiveInput Paw(bool on) => new LiveInput(1555, 480, on);
+        /// La table pose tout de suite le bon nombre de pattes, en commençant par le siège « first », jusqu'au BIP.
+        private static void Say(LiveRadio g, int first = 0, int more = 0)
+        {
+            int stamp = g.ViewFor(0).radio.stamp;
+            while (!g.Over && g.ViewFor(0).radio.stamp == stamp) { int need = g.Need + more; for (int k = 0; k < g.N; k++) g.Input((first + k) % g.N, Paw(k < need)); g.Step(1f / 30f); }
+        }
 
         [Fact]
-        public void Radio_chacun_capte_ses_deux_chiffres_et_le_possede_connait_le_code()
+        public void Radio_pile_ce_nombre_de_pattes_ecrit_un_chiffre_et_on_les_compte_sans_les_reconnaitre()
         {
             var g = (LiveRadio)LiveGame.Make("radio", 4, 2, 9);
-            Assert.Equal(8, g.CodeLength);
-            Assert.Equal(Enumerable.Range(0, 8), Enumerable.Range(0, 4).SelectMany(p => g.Mine(p)).OrderBy(i => i));   // le code entier, partagé sans rien en double
-            Assert.All(Enumerable.Range(0, 4), p => { Assert.True(g.Mine(p)[0] < 4); Assert.True(g.Mine(p)[1] >= 4); Assert.Empty(g.ViewFor(p).radio.digits); });
-            Run(g, LiveGame.Countdown + 14f, p => Tuned(g, p));
-            for (int p = 0; p < 4; p++)
-            {
-                RadioV v = g.ViewFor(p).radio;
-                Assert.True(v.done); Assert.Equal(g.Mine(p), v.pos); Assert.Equal(g.Mine(p).Select(g.CodeAt), v.digits);
-                Assert.Equal(p == 2 ? 8 : 0, v.code.Length);
-            }
+            Run(g, LiveGame.Countdown + 0.2f);
+            Assert.Equal("DEUX", LiveRadio.Words[g.ViewFor(0).radio.word]); Assert.Equal(2, g.ViewFor(0).radio.need);   // le premier mot est toujours le même
+            g.Input(0, Paw(true)); g.Input(2, Paw(true)); g.Step(1f / 30f);
+            Assert.All(Enumerable.Range(0, 4), p => { RadioV v = g.ViewFor(p).radio; Assert.Equal(2, v.down); Assert.Equal(p == 0 || p == 2, v.mine); });
+            Run(g, LiveRadio.First);
+            Assert.Equal("2", g.Typed); Assert.Equal(0, g.Strikes); Assert.True(g.ViewFor(1).radio.ok); Assert.True(g.ViewFor(1).radio.rest);
         }
 
         [Fact]
-        public void Radio_une_touche_demande_deux_joueurs_et_trois_alarmes_arretent_tout()
+        public void Radio_une_patte_de_trop_au_dernier_moment_sonne_l_alarme_et_la_troisieme_arrete_tout()
         {
             var g = (LiveRadio)LiveGame.Make("radio", 4, -1, 3);
-            Run(g, LiveGame.Countdown + 0.2f);
-            int good = g.CodeAt(0);
-            g.Input(0, Key(good)); g.Input(0, Key(good));
-            Assert.Equal("", g.Typed);                                                      // deux fois le même doigt : rien
-            Assert.Equal('2', g.ViewFor(0).radio.keys[good - 1]); Assert.Equal('1', g.ViewFor(3).radio.keys[good - 1]);   // on voit un doigt, pas à qui il est
-            g.Input(1, Key(good)); Assert.Equal(good.ToString(), g.Typed);
-            Run(g, 0.5f);
+            Run(g, LiveGame.Countdown + 0.2f); Say(g); Assert.Equal("2", g.Typed);
             for (int k = 1; k <= LiveRadio.MaxStrikes; k++)
             {
-                int wrong = 1 + g.CodeAt(1) % 9;
-                g.Input(2, Key(wrong)); g.Input(3, Key(wrong));
-                Assert.Equal(k, g.ViewFor(0).radio.strikes);
-                g.Input(0, Key(g.CodeAt(1))); g.Input(1, Key(g.CodeAt(1))); Assert.Single(g.Typed);   // le clavier est bloqué
-                if (k < LiveRadio.MaxStrikes) Run(g, LiveRadio.JamTime + 0.1f);
+                while (g.Resting) g.Step(1f / 30f);
+                while (g.Needle < 0.95f) { for (int p = 0; p < 4; p++) g.Input(p, Paw(p < g.Need)); g.Step(1f / 30f); }
+                int need = g.Need; bool more = need < 4; g.Input(more ? 3 : 0, Paw(more)); Run(g, 0.5f);
+                RadioV v = g.ViewFor(0).radio; Assert.False(v.ok); Assert.Equal(need + (more ? 1 : -1), v.was); Assert.Equal(k, v.strikes);
             }
-            Assert.True(g.Over); Assert.Equal(0, g.Result.Level);
+            Assert.True(g.Over); Assert.Equal((0, 1, 3), (g.Result.Level, g.Result.N, g.Result.M));
+        }
+
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void Radio_huit_mots_justes_ouvrent_la_porte_et_il_faut_toujours_que_quelqu_un_bouge(int seats)
+        {
+            var words = new HashSet<int>(); int twists = 0;
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                var g = (LiveRadio)LiveGame.Make("radio", seats, -1, seed); var needs = new List<int>();
+                while (!g.Over)
+                {
+                    if (g.Resting) { g.Step(1f / 30f); continue; }
+                    int first = g.Need, round = g.Round; if (needs.Count > 0) Assert.NotEqual(needs.Last(), first); words.Add(g.Word); Say(g, (int)seed % seats); needs.Add(g.Typed.Last() - '0');
+                    if (first != needs.Last()) { twists++; Assert.True(round >= 5); }   // elle ne change d'avis que vers la fin
+                }
+                Assert.Equal((2, 8, 0), (g.Result.Level, g.Result.N, g.Result.M)); Assert.True(g.T < g.Length);
+                Assert.Equal(2, needs[0]); Assert.All(needs, n => Assert.InRange(n, 0, seats));
+            }
+            Assert.True(twists > 10); Assert.Equal(seats == 4 ? 7 : 6, words.Count);   // « quatre » n'existe pas à trois
         }
 
         [Fact]
-        public void Radio_appuyer_sur_une_touche_ne_derange_pas_l_aiguille()
+        public void Radio_moi_se_crie_et_ne_pose_aucune_patte()
         {
             var g = (LiveRadio)LiveGame.Make("radio", 4, -1, 5);
-            Run(g, LiveGame.Countdown + 0.2f);
-            float before = g.ViewFor(0).radio.needle;
-            g.Input(0, new LiveInput(1555, 480, true, 4)); Run(g, 0.5f);
-            Assert.Equal(before, g.ViewFor(0).radio.needle);
-            Assert.Equal('2', g.ViewFor(0).radio.keys[4]);
-        }
-
-        [Fact]
-        public void Radio_un_doigt_seul_se_retire_et_le_code_entier_ouvre_la_porte()
-        {
-            var g = (LiveRadio)LiveGame.Make("radio", 3, -1, 6);
-            Run(g, LiveGame.Countdown + 0.2f);
-            g.Input(0, Key(g.CodeAt(0))); Run(g, LiveRadio.FingerTime + 0.2f); g.Input(1, Key(g.CodeAt(0)));
-            Assert.Equal("", g.Typed);                                                      // le premier doigt était parti
-            for (int i = 0; i < g.CodeLength; i++) { Run(g, 0.5f); g.Input(0, Key(g.CodeAt(i))); g.Input(1, Key(g.CodeAt(i))); g.Input(2, Key(g.CodeAt(i))); }
-            Assert.True(g.Over); Assert.Equal((2, 6, 0), (g.Result.Level, g.Result.N, g.Result.M));
+            Run(g, LiveGame.Countdown + 0.2f); g.Input(1, new LiveInput(1555, 480, false, LiveRadio.Shout)); g.Step(1f / 30f);
+            Assert.Equal((1, LiveRadio.Me), (g.ViewFor(0).barks.Single().seat, g.ViewFor(0).barks.Single().text)); Assert.Equal(0, g.ViewFor(0).radio.down);
         }
 
         // ------------------------------------------------------------------ le Direct du Pape Reptilien

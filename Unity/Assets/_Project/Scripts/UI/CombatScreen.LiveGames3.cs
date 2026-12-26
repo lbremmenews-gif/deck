@@ -10,8 +10,8 @@ using F = Deck.Rules.Flow;
 namespace Deck.UI
 {
     /// <summary>
-    /// Les mini-jeux du lot 3 : la Radio des Nombres, le Direct du Pape Reptilien. Chaque écran ne montre que ce que l'hôte lui envoie : MES deux
-    /// chiffres, MA caméra. Les mesures sont celles de Docs/maquette-vfx/minijeux3.js (les images) et minijeuxfilm3.js (l'aperçu en film).
+    /// Les mini-jeux du lot 3 : la Radio des Nombres, le Direct du Pape Reptilien. Chaque écran ne montre que ce que l'hôte lui envoie : le nombre de pattes
+    /// sans leurs noms, MA caméra. Les mesures sont celles de Docs/maquette-vfx/minijeux3.js (les images).
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -29,12 +29,12 @@ namespace Deck.UI
 
         // ================================================================== LA RADIO DES NOMBRES
 
-        private const float RadioHinge = 1872f;      // le bord de la porte où sont ses gonds
-        private static Vector2 RadioKey(int i) => new Vector2(1555f + (i % 3 - 1) * 146f, 480f + (i / 3 - 1) * 124f);
-        /// <summary>La voix d'enfant dit le chiffre dans la langue du joueur.</summary>
-        private static string RadioVoice(int digit) => "mini_chiffre_" + digit + (LocBoot.Language == Loc.French ? "" : "_" + LocBoot.Language);
+        private const float RadioHinge = 1872f, RadioBx = 1555f, RadioBy = 481f;   // le bord de la porte où sont ses gonds ; le milieu du gros bouton
+        private static readonly Color RadioGood = UiKit.Hex(0x2f8a4a), RadioFull = UiKit.Hex(0xcfeabf), RadioOver = UiKit.Hex(0xf6ab98);
+        /// <summary>La poupée parle dans la langue du joueur. 0 à 6 : ce qu'elle dit (LiveRadio.Words) ; 7 : « non ! ».</summary>
+        private static string RadioVoice(int word) => "mini_chiffre_" + word + (LocBoot.Language == Loc.French ? "" : "_" + LocBoot.Language);
 
-        /// <summary>L'œil vert du poste : plus la voix est proche, plus il se ferme (de 0 à 1). Deux moitiés partent du haut, le coin noir reste en bas.</summary>
+        /// <summary>L'œil vert du poste s'allume à mesure que l'aiguille avance (de 0 à 1). Deux moitiés partent du haut.</summary>
         private Action<float> RadioEye(RectTransform parent)
         {
             ToyPiece(parent, "mini_radio_oeil_0", 567, 297, 106, 106);
@@ -48,9 +48,10 @@ namespace Deck.UI
             return f => { foreach (Image h in half) if (h != null) h.fillAmount = 0.5f * f; };
         }
 
-        /// <summary>L'aiguille rouge derrière le verre. u : 0 tout à gauche du cadran, 1 tout à droite.</summary>
-        private Action<float> RadioNeedle(RectTransform parent)
+        /// <summary>L'aiguille rouge derrière le verre, c'est l'horloge du jeu : 0 tout à gauche du cadran, 1 tout à droite, où l'attend le « BIP ! ».</summary>
+        private Action<float> RadioNeedle(RectTransform parent, out TextMeshProUGUI bip)
         {
+            FairBox(parent, 1052, 435, 31, 195, new Color(0.86f, 0.2f, 0.13f, 0.42f), "Bout du cadran"); bip = LiveOutlined(LiveFit(FairTxt(parent, "BIP !", 1000, 377, 100, 38, 27, UiKit.Cream), 12f, true));
             RectTransform rt = UiKit.Rect("Aiguille", parent); PlaceTL(rt, 606, 412, 28, 230);
             FairBox(rt, 7, 14, 14, 214, UiKit.Ink); FairBox(rt, 10, 17, 8, 208, LiveRed);
             Image rim = Img(rt, "visee_point", "Bord du bouton"); rim.color = UiKit.Ink; Place(rim.rectTransform, 14, 14, 26, 26);
@@ -58,134 +59,145 @@ namespace Deck.UI
             return u => { if (rt != null) LivePut(rt, F.LiveRadio.DialX0 + (F.LiveRadio.DialX1 - F.LiveRadio.DialX0) * u, 527f); };
         }
 
-        /// <summary>La poupée posée sur le poste. Elle tremble quand elle parle, un peu quand on approche de sa voix.</summary>
-        private Action<float, bool, float> RadioDoll(RectTransform parent)
+        /// <summary>La poupée posée sur le poste, et la bulle où s'écrit ce qu'elle dit. word : -1, elle se tait ; twist : elle vient de changer d'avis ; said : depuis quand.</summary>
+        private Action<float, int, bool, float> RadioDoll(RectTransform parent)
         {
-            Image doll = ToyPiece(parent, "mini_radio_poupee", 142, 82, 252, 336, 0.5f, 0.86f);
-            return (now, says, near) =>
+            Image doll = ToyPiece(parent, "mini_radio_poupee", 142, 82, 252, 336, 0.5f, 0.86f); RectTransform bubble = CuPoint("Bulle", parent, 556f, 176f); LiveTurn(FairBox(bubble, -200, -30, 40, 40, UiKit.Ink, "Pointe"), 45f);
+            Image sheet = FairBox(bubble, -184, -84, 368, 168, UiKit.Cream, "Bulle"); UiKit.InkOutline(sheet.gameObject, 6f); TextMeshProUGUI no = LiveFit(FairTxt(sheet.transform, "NON !", 14, 8, 340, 44, 36, LiveRed), 14f, true), word = LiveFit(FairTxt(sheet.transform, "", 8, 6, 352, 156, 92, UiKit.Ink), 24f);
+            int shown = -2; bool was = false;
+            return (now, w, twist, said) =>
             {
-                if (doll == null) return;
-                doll.transform.localScale = Vector3.one * (says ? 1f + 0.03f * Mathf.Abs(Mathf.Sin(now * 13f)) : 1f);
-                doll.transform.localEulerAngles = new Vector3(0, 0, says ? 2.4f * Mathf.Sin(now * 26f) : 1.2f * Mathf.Sin(now * 1.3f) + near * 1.5f * Mathf.Sin(now * 40f));
+                if (doll == null) return; bool speaks = w >= 0; if (bubble.gameObject.activeSelf != speaks) bubble.gameObject.SetActive(speaks);
+                if (speaks && (w != shown || twist != was))
+                {
+                    shown = w; was = twist; string text = F.LiveRadio.Words[Mathf.Clamp(w, 0, F.LiveRadio.Words.Length - 1)]; bool phrase = Deck.Rules.Loc.T(text).Trim().Contains(" "); no.enabled = twist; PlaceTL(word.rectTransform, 8, twist ? 46 : 6, 352, twist ? 116 : 156);
+                    word.textWrappingMode = phrase ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; word.fontSizeMax = !phrase ? twist ? 74f : 92f : w == F.LiveRadio.ButOne ? 35f : 50f;   // « TOUT LE MONDE » tient sur une ligne, « SAUF UN » sur l'autre
+                    word.text = text; sheet.color = twist ? UiKit.Hex(0xffd45e) : UiKit.Cream;
+                }
+                bool talks = speaks && said < 0.9f; doll.transform.localScale = Vector3.one * (talks ? 1f + 0.035f * Mathf.Abs(Mathf.Sin(now * 13f)) : 1f); doll.transform.localEulerAngles = new Vector3(0, 0, talks ? 2.6f * Mathf.Sin(now * 26f) : 1.2f * Mathf.Sin(now * 1.3f));
+                bubble.localScale = Vector3.one * SeBounce(said / 0.22f);
             };
+        }
+
+        /// <summary>Le gros bouton et les pattes posées dessus. La mienne est la mienne ; les autres portent toutes le même gant blanc : on les compte, on ne les reconnaît pas.</summary>
+        private sealed class RadioPad { public RectTransform root; public Image off, on, mine; public Image[] glove = new Image[3]; public float[] up = new float[3]; public float me; }
+        private static readonly float[,] RadioGlove = { { -98f, 30f, -21f }, { 104f, 34f, 22f }, { -34f, 4f, -7f } };   // où se pose le doigt de chacun, depuis le milieu du bouton, et comment vient son bras
+
+        private RadioPad RadioPadMake(Transform parent, float x, float y, float size, string hero)
+        {
+            var b = new RadioPad { root = CuPoint("Gros bouton", parent, x, y) }; b.root.localScale = Vector3.one * size; RectTransform hole = LiveMask(b.root, "Cadre du bouton", -215, -181, 430, 362); RectTransform at = CuPoint("Milieu", hole, 215f, 181f);
+            b.off = ToyPiece(at, "mini_radio_bouton_0", -182, -172, 364, 346); b.on = ToyPiece(at, "mini_radio_bouton_1", -182, -172, 364, 346); CuShow(b.on, false);
+            for (int i = 0; i < 3; i++) { b.glove[i] = ToyPiece(at, "mini_radio_gant", 0, 0, 158, 205, 0.41f, 0.11f); CuShow(b.glove[i], false); }
+            b.mine = ToyPiece(at, "mini_ouija_patte_" + hero, 0, 0, 250, 328, hero == "serpent" ? 0.45f : 0.5f, 0.11f); return b;
+        }
+
+        /// <summary>others : combien de pattes d'amis sont posées ; mine : la mienne, qui attend en bas du cadre tant que je ne clique pas.</summary>
+        private void RadioPadPose(RadioPad b, float now, int others, bool mine)
+        {
+            float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime); bool any = others > 0 || mine; CuShow(b.off, !any); CuShow(b.on, any); b.me = Mathf.MoveTowards(b.me, mine ? 1f : 0f, dt / 0.09f);
+            for (int i = 0; i < 3; i++)
+            {
+                b.up[i] = Mathf.MoveTowards(b.up[i], i < others ? 1f : 0f, dt / 0.12f); Image g = b.glove[i]; if (g == null) continue; CuShow(g, b.up[i] > 0.01f); if (b.up[i] <= 0.01f) continue;
+                float a = RadioGlove[i, 2] * Mathf.Deg2Rad, far = 230f * (1f - EtSmooth(b.up[i])); LivePut(g, RadioGlove[i, 0] - Mathf.Sin(a) * -far, RadioGlove[i, 1] + Mathf.Cos(a) * far); LiveTurn(g, -RadioGlove[i, 2] + 1.6f * Mathf.Sin(now * 8f + i * 2f));
+            }
+            if (b.mine != null) { float up = EtSmooth(b.me); LivePut(b.mine, 42f + 6f * (1f - up), 6f + (1f - up) * (104f + 5f * Mathf.Sin(now * 3f))); LiveTurn(b.mine, 5f); }
+        }
+
+        /// <summary>Les cases de la feuille : une par patte demandée. Elles se remplissent à mesure ; une patte de trop en ouvre une rouge.</summary>
+        private sealed class RadioBoxes { public RectTransform[] root = new RectTransform[4]; public Image[] paper = new Image[4], glove = new Image[4], mine = new Image[4]; public int laid = -1; public float x, y; }
+
+        private RadioBoxes RadioBoxesMake(Transform parent, float x, float y, string hero)
+        {
+            var b = new RadioBoxes { x = x, y = y };
+            for (int i = 0; i < 4; i++)
+            {
+                b.root[i] = CuPoint("Case " + (i + 1), parent); FairBox(b.root[i], -51, -51, 102, 102, UiKit.Ink, "Bord"); b.paper[i] = FairBox(b.root[i], -45, -45, 90, 90, UiKit.Cream, "Papier"); RectTransform hole = LiveMask(b.root[i], "Dedans", -45, -45, 90, 90);
+                b.glove[i] = ToyPiece(hole, "mini_radio_gant", 14, 6, 66, 86); b.mine[i] = ToyPiece(hole, "mini_ouija_patte_" + hero, hero == "serpent" ? -42 : -51, -12, 192, 252); b.root[i].gameObject.SetActive(false);
+            }
+            return b;
+        }
+
+        private void RadioBoxesPose(RadioBoxes b, int need, int down, bool mine)
+        {
+            int n = Mathf.Clamp(Mathf.Max(need, down), 0, 4);
+            if (b.laid != n) { b.laid = n; for (int i = 0; i < 4; i++) { b.root[i].gameObject.SetActive(i < n); LivePut(b.root[i], b.x + (i - (n - 1) * 0.5f) * 122f, b.y); } }
+            for (int i = 0; i < n; i++)
+            {
+                bool full = i < down, me = mine && i == 0; b.paper[i].color = i >= need ? RadioOver : full ? RadioFull : UiKit.Hex(0xfffdf4); CuShow(b.mine[i], me); CuShow(b.glove[i], !me); LiveShow(b.glove[i], me ? 0f : full ? 1f : 0.45f);
+            }
+        }
+
+        /// <summary>À la consigne, le bouton est posé sur la table, devant le poste : « DEUX », un ami pose sa patte, je garde le clic, BIP, un chiffre ; « UN », je relâche, BIP.</summary>
+        private void RadioTeaser(RectTransform world, F.FlowView f)
+        {
+            string hero = FairHero(); Action<float> eye = RadioEye(world), needle = RadioNeedle(world, out TextMeshProUGUI bip); Action<float, int, bool, float> doll = RadioDoll(world); Color led = UiKit.Hex(0x86e0b4);
+            Image frame = FairBox(world, 377, 676, 386, 316, UiKit.Hex(0x232c31), "Cadre"); UiKit.InkOutline(frame.gameObject, 9f); RadioPad pad = RadioPadMake(world, 570f, 834f, 0.86f, hero); Action<char> mouse = LbMouse(world, 246f, 834f, 120f);
+            Image code = FairBox(world, 812, 772, 316, 104, UiKit.Hex(0x0e1417), "Code"); UiKit.InkOutline(code.gameObject, 8f); var typed = new TextMeshProUGUI[4]; for (int i = 0; i < 4; i++) { FairBox(code.transform, 14 + 74 * i, 14, 66, 76, UiKit.Hex(0x1a2a26), "Chiffre"); typed[i] = LiveDigit(code.transform, "", 14 + 74 * i, 10, 66, 80, 58, led); }
+            _mapAnim.Add((now, st) =>
+            {
+                if (world == null || frame == null) return; const float turn = 3.6f; float t = Mathf.Repeat(now - _liveAt, turn * 2f), beat = Mathf.Repeat(t, turn), u = Mathf.Clamp01(beat / 2.7f); bool second = t >= turn, rest = beat > 2.7f;
+                doll(now, rest ? -1 : second ? 1 : 2, false, beat); needle(rest ? 1f - EtSmooth((beat - 3.1f) / 0.4f) : u); eye(rest ? 0f : u); bip.transform.localScale = Vector3.one * (1f + 0.7f * (rest ? 1f - Mathf.Clamp01((beat - 2.7f) / 0.4f) : 0f));
+                bool friend = second || beat > 0.8f, me = second ? beat < 1.1f : beat > 1.5f; RadioPadPose(pad, now, friend ? 1 : 0, me); mouse(me ? 'T' : second ? 'N' : ' ');
+                LiveText(typed[0], second || rest ? "2" : ""); LiveText(typed[1], second && rest ? "1" : ""); int hot = rest ? second ? 1 : 0 : -1; for (int i = 0; i < 2; i++) typed[i].transform.localScale = Vector3.one * (i == hot ? 1f + 0.5f * (1f - Mathf.Clamp01((beat - 2.7f) / 0.3f)) : 1f);
+            });
         }
 
         private void RadioBuild(RectTransform world, RectTransform top)
         {
-            Color led = UiKit.Hex(0x86e0b4), hot = UiKit.Hex(0xf0624a), violet = UiKit.Hex(0x7a5a9c), faded = UiKit.Hex(0x8a8278);
-            const int Max = 12;   // deux chiffres par joueur : huit à quatre ; on garde de la place
-            Action<float> eye = RadioEye(world), needle = RadioNeedle(world); Action<float, bool, float> doll = RadioDoll(world);
-            // ce que dit la poupée : le chiffre, son nom, et ce qu'il reste à écouter
-            TextMeshProUGUI hiss = LiveOutlined(FairTxt(world, "KCHHH…", 380, 130, 320, 90, 50, UiKit.Cream)), said = LiveOutlined(LiveDigit(world, "8", 410, 96, 260, 140, 136, UiKit.Cream)), word = LiveOutlined(FairTxt(world, "", 400, 212, 280, 48, 34, UiKit.Ochre));
-            hiss.textWrappingMode = word.textWrappingMode = TextWrappingModes.NoWrap;
-            Image hearB = FairBox(world, 440, 262, 200, 16, UiKit.Ink, "Écoute"), hearF = FairBox(hearB.transform, 3, 3, 194, 10, UiKit.Ochre); hearF.rectTransform.pivot = new Vector2(0f, 0.5f);
-            // la feuille : les places du code, et ce que j'ai noté
-            TextMeshProUGUI tell = FairTxt(world, "", 150, 720, 920, 50, 31, UiKit.Ink); tell.enableAutoSizing = true; tell.fontSizeMin = 20f; tell.fontSizeMax = 31f;
-            var box = new RectTransform[Max]; var edge = new Image[Max]; var paper = new Image[Max]; var note = new TextMeshProUGUI[Max];
-            for (int i = 0; i < Max; i++)
-            {
-                box[i] = UiKit.Rect("Case " + (i + 1), world); PlaceTL(box[i], 0, 776, 96, 112);
-                edge[i] = FairBox(box[i], 0, 0, 96, 112, UiKit.Ink, "Bord"); paper[i] = FairBox(box[i], 5, 5, 86, 102, UiKit.Hex(0xfffdf4), "Papier");
-                FairTxt(box[i], (i + 1).ToString(), 6, 3, 34, 28, 20, faded); note[i] = LiveDigit(box[i], "", 6, 14, 84, 90, 70, LiveRed);
-            }
+            Color led = UiKit.Hex(0x86e0b4), hot = UiKit.Hex(0xf0624a); const int Code = F.LiveRadio.Code; string hero = FairHero();
+            Action<float> eye = RadioEye(world), needle = RadioNeedle(world, out TextMeshProUGUI bip); Action<float, int, bool, float> doll = RadioDoll(world);
+            // la feuille : ce qu'il manque, ou ce qu'il y a de trop, et une case par patte demandée
+            TextMeshProUGUI tell = LiveFit(FairTxt(world, "", 176, 718, 888, 60, 44, UiKit.Ink), 18f, true); RadioBoxes boxes = RadioBoxesMake(world, 620f, 838f, hero);
             // derrière la porte, la même pièce ; la porte elle-même, avec tout ce qu'elle porte, pivote sur ses gonds
             RawImage beyond = LiveDecor(world, "mini_radio_ouverte", 688, 834, UiKit.Hex(0x2a3330)); PlaceTL(beyond.rectTransform, 1222, 128, 688, 834); beyond.enabled = false;
             RectTransform door = UiKit.Rect("Battant", world); PlaceTL(door, 0, 0, StageW, StageH); door.pivot = new Vector2(RadioHinge / StageW, 0.5f); door.anchoredPosition = new Vector2(RadioHinge, -StageH * 0.5f);
             RawImage leaf = LiveDecor(door, "mini_radio", 628, 826, UiKit.Hex(0x7f8f86)); PlaceTL(leaf.rectTransform, 1246, 126, 628, 826); leaf.uvRect = new Rect(1246f / 1920f, 1f - 952f / 1080f, 628f / 1920f, 826f / 1080f); leaf.enabled = false;
-            var slot = new Image[Max]; var typed = new TextMeshProUGUI[Max];
-            for (int i = 0; i < Max; i++) { slot[i] = FairBox(door, 0, 162, 54, 64, UiKit.Hex(0x1a2a26), "Chiffre " + (i + 1)); typed[i] = LiveDigit(slot[i].transform, "", 0, -2, 54, 66, 50, led); }
-            Image caret = FairBox(door, 0, 212, 40, 7, led, "Curseur"), jam = FairBox(door, 1290, 154, 530, 80, new Color(0.63f, 0.1f, 0.08f, 0.5f), "Bloqué");
-            TextMeshProUGUI want = FairTxt(door, "", 1290, 248, 530, 40, 28, UiKit.Ink); want.enableAutoSizing = true; want.fontSizeMin = 17f; want.fontSizeMax = 28f; want.textWrappingMode = TextWrappingModes.NoWrap;
-            var key = new RectTransform[F.LiveRadio.Keys]; var face = new Image[F.LiveRadio.Keys]; var glove = new Image[F.LiveRadio.Keys]; var paw = new Image[F.LiveRadio.Keys]; var at = new float[F.LiveRadio.Keys]; string hero = FairHero();
-            for (int i = 0; i < key.Length; i++)
-            {
-                Vector2 q = RadioKey(i); key[i] = UiKit.Rect("Touche " + (i + 1), door); PlaceTL(key[i], q.x - 65f, q.y - 55f, 130, 110);
-                face[i] = ToyPiece(key[i], "mini_radio_touche", 0, 0, 130, 110); LiveDigit(key[i], (i + 1).ToString(), 15, 5, 100, 90, 62, UiKit.Ink);
-            }
-            for (int i = 0; i < key.Length; i++)
-            {
-                Vector2 q = RadioKey(i);
-                glove[i] = ToyPiece(door, "mini_radio_gant", q.x - 12f, q.y - 6f, 86, 112, 0.43f, 0.1f); paw[i] = ToyPiece(door, "mini_ouija_patte_" + hero, q.x - 55f, q.y + 8f - 0.11f * 184f, 140, 184, 0.5f, 0.11f);
-                if (glove[i] != null) glove[i].enabled = false; if (paw[i] != null) paw[i].enabled = false;
-            }
+            var slot = new Image[Code]; var typed = new TextMeshProUGUI[Code];
+            for (int i = 0; i < Code; i++) { float x = RadioBx + (i - (Code - 1) * 0.5f) * 64f; slot[i] = FairBox(door, x - 27f, 162, 54, 64, UiKit.Hex(0x1a2a26), "Chiffre " + (i + 1)); typed[i] = LiveDigit(slot[i].transform, "", 0, -2, 54, 66, 50, led); }
+            Image caret = FairBox(door, 0, 212, 40, 7, led, "Curseur"); RadioPad pad = RadioPadMake(door, RadioBx, RadioBy, 1f, hero);
             var lamp0 = new Image[F.LiveRadio.MaxStrikes]; var lamp1 = new Image[F.LiveRadio.MaxStrikes];
             for (int i = 0; i < lamp0.Length; i++) { lamp0[i] = ToyPiece(door, "mini_radio_alarme_0", 1375 + 130 * i, 742, 100, 106); lamp1[i] = ToyPiece(door, "mini_radio_alarme_1", 1375 + 130 * i, 742, 100, 106); if (lamp1[i] != null) lamp1[i].enabled = false; }
-            Image cryB = FairBox(top, 1300, 942, 510, 40, new Color(0.05f, 0.04f, 0.07f, 0.85f), "Aide"); TextMeshProUGUI cry = FairTxt(cryB.transform, "Clic droit sur une touche : crier ce chiffre.", 5, 0, 500, 40, 23, UiKit.Cream); cry.enableAutoSizing = true; cry.fontSizeMin = 14f; cry.fontSizeMax = 23f;
-            LiveTimer(top, 84, 122);
+            Action<char> mouse = LbMouse(door, 1410f, 606f, 74f);   // tant que je n'ai pas posé ma patte une première fois
 
-            int laid = 0, flKey = -1; bool flOk = false, tuneOn = false; float flAt = -10f, noteAt = -10f, hissAt = -10f, voiceAt = -10f, overAt = -1f; string keys = "";
+            int round = -1, others = 0, pip = 0; bool mine = false, there = false, twist = false, knows = false, tuned = false; float tickAt = -9f, saidAt = -9f, beepAt = -9f, typedAt = -9f, overAt = -1f;
             _mapAnim.Add((now, st) =>
             {
                 if (_lv == null || tell == null || door == null) return;
-                F.RadioV r = _lv.radio; bool over = _lv.over, play = !over && _liveT >= 0f, says = r.saying > 0 && !over; int n = Mathf.Clamp(r.length, 1, Max);
-                if (over && overAt < 0f) overAt = now;
-                if (laid != n)
-                {
-                    laid = n;
-                    for (int i = 0; i < Max; i++)
-                    {
-                        box[i].gameObject.SetActive(i < n); slot[i].gameObject.SetActive(i < n);
-                        LivePut(box[i], 620f + (i - (n - 1) * 0.5f) * 108f, 832f); LivePut(slot[i], 1555f + (i - (n - 1) * 0.5f) * 64f, 194f);
-                    }
-                }
+                F.RadioV r = _lv.radio, o = _lvOld != null ? _lvOld.radio : r; bool over = _lv.over, play = !over && _liveT >= 0f, says = play && !r.rest; if (over && overAt < 0f) overAt = now;
+                if (play && !tuned) { tuned = true; Sfx.Play("mini_boite", 0.4f); }
+
+                // ---- elle dit un nombre ; elle change d'avis ; le BIP
+                if (says && r.round != round) { round = r.round; twist = false; pip = 0; saidAt = now; Sfx.Play("mini_souffle_radio", 0.22f); Sfx.Play(RadioVoice(r.word), 1f, 1f, 0.08f); }
+                if (says && r.twist && !twist) { twist = true; saidAt = now; Sfx.Play(RadioVoice(7), 1f); Sfx.Play(RadioVoice(r.word), 1f, 1f, 0.5f); }
+                int tick = !says ? 0 : r.u >= 0.9f ? 3 : r.u >= 0.8f ? 2 : r.u >= 0.7f ? 1 : 0; if (tick > pip) { pip = tick; tickAt = now; Sfx.Play("mini_radio_top", 0.55f); }
                 if (LiveNew(0, r.stamp))
                 {
-                    flAt = now; flKey = r.stampKey - 1; flOk = r.stampOk;
-                    if (flOk) { Sfx.Play("mini_touche", 1f); Sfx.Play("mini_lettre", 0.7f, 0.9f + 0.07f * r.typed.Length); LivePop(1555f, 250f, r.stampKey.ToString(), UiKit.Ochre); }
-                    else { Sfx.Play("mini_alarme", 0.9f); LiveShake(18f); LivePop(1490f, 430f, "ALARME !", hot); }
+                    beepAt = now; there = mine; Sfx.Play("mini_radio_bip", 0.8f);
+                    if (r.ok) { typedAt = now; Sfx.Play("mini_touche", 0.8f, 1f, 0.12f); Sfx.Play("mini_lettre", 0.7f, 0.9f + 0.05f * r.typed.Length, 0.16f); }
+                    else { Sfx.Play("mini_alarme", 0.9f, 1f, 0.1f); LiveShake(18f); LivePop(1490f, 430f, "ALARME !", hot); }
                 }
-                if (LiveNew(1, r.pos.Count)) { noteAt = now; Sfx.Play("mini_crayon", 0.8f); }
-                // le poste
-                float tune = r.done || over ? 0f : r.tune;
-                eye(r.done || over ? 0f : Mathf.Lerp(0.2f, 1f, tune)); needle(Mathf.Lerp(_lvOld.radio.needle, r.needle, _lvK)); doll(now, says, tune);
-                said.enabled = word.enabled = hearB.enabled = hearF.enabled = says;
-                if (says)
-                {
-                    LiveText(said, r.saying.ToString()); LiveText(word, F.LiveRadio.Words[Mathf.Clamp(r.saying, 0, 9)]); LivePut(said, 540f + 5f * Mathf.Sin(now * 31f), 166f);
-                    hearF.rectTransform.sizeDelta = new Vector2(194f * r.hear, 10f); LivePut(hearF, 3f, 8f);
-                }
-                hiss.enabled = play && !says && !r.done && r.tune > 0.05f;
-                if (hiss.enabled) { hiss.color = new Color(UiKit.Cream.r, UiKit.Cream.g, UiKit.Cream.b, 0.4f + 0.6f * r.tune); LivePut(hiss, 540f + 6f * Mathf.Sin(now * 53f), 175f); }
-                if (play && !tuneOn) { tuneOn = true; Sfx.Play("mini_boite", 0.45f); }
-                if (play && !r.done && now - hissAt > 0.95f) { hissAt = now; Sfx.Play("mini_souffle_radio", 0.12f + 0.3f * (1f - r.tune)); }
-                if (!says) voiceAt = -10f; else if (now - voiceAt > 1.05f) { voiceAt = now; Sfx.Play(RadioVoice(r.saying), 1f); }
-                // la feuille
-                LiveText(tell, _liveT < 0f ? "" : r.done ? "Dis tes deux chiffres aux autres, avec leur place." : says ? "Ne bouge plus : la voix parle." : r.tune > 0.05f ? "Tu chauffes : l'œil vert se ferme." : "Garde le clic sur le cadran, et cherche la voix.");
-                tell.color = says ? LiveRed : UiKit.Ink;
-                for (int i = 0; i < n; i++)
-                {
-                    int mine = r.pos.IndexOf(i); bool done = i < r.typed.Length;
-                    edge[i].color = i == r.typed.Length && !over ? LiveRed : UiKit.Ink; paper[i].color = done ? UiKit.Hex(0xd9cfb4) : UiKit.Hex(0xfffdf4);
-                    LiveText(note[i], mine >= 0 && mine < r.digits.Count ? r.digits[mine].ToString() : i < r.code.Length ? r.code[i].ToString() : done ? r.typed[i].ToString() : "");
-                    note[i].color = mine >= 0 ? LiveRed : i < r.code.Length ? violet : faded; note[i].fontSize = mine >= 0 ? 70f : 54f;
-                    float u = mine >= 0 && mine == r.pos.Count - 1 ? 1f - Mathf.Clamp01((now - noteAt) / 0.4f) : 0f; note[i].transform.localScale = Vector3.one * (1f + 1.1f * u * u);
-                    LiveText(typed[i], done ? r.typed[i].ToString() : "");
-                }
-                // la porte
-                caret.enabled = !over && r.jam <= 0f && r.typed.Length < n && Mathf.Repeat(now * 2f, 1f) < 0.6f; LivePut(caret, 1555f + (r.typed.Length - (n - 1) * 0.5f) * 64f, 215f);
-                jam.enabled = r.jam > 0f; jam.color = new Color(0.63f, 0.1f, 0.08f, 0.45f + 0.35f * Mathf.Sin(now * 20f));
-                LiveText(want, !play ? "" : r.jam > 0f ? "Le clavier est bloqué." : r.typed.Length == 0 ? "Il manque le 1er chiffre." : "Il manque le " + (r.typed.Length + 1) + "e chiffre.");
-                int hover = -1;
-                if (play) for (int i = 0; i < key.Length; i++) { Vector2 q = RadioKey(i); if (Mathf.Abs(_fairMx - q.x) < 68f && Mathf.Abs(_fairMy - q.y) < 58f) hover = i; }
-                for (int i = 0; i < key.Length; i++)
-                {
-                    Vector2 q = RadioKey(i); char c = i < r.keys.Length ? r.keys[i] : '0', was = i < keys.Length ? keys[i] : '0';
-                    if (c != was && c != '0') { at[i] = now; Sfx.Play("clic", 0.8f, 0.8f); }
-                    bool flash = i == flKey && now - flAt < 0.45f, down = c == '2' || flash;
-                    LivePut(key[i], q.x, q.y + (down ? 7f : 0f)); key[i].localScale = Vector3.one * (i == hover && r.jam <= 0f ? 1.04f : 1f);
-                    if (face[i] != null) face[i].color = r.jam > 0f ? new Color(0.68f, 0.44f, 0.4f, 1f) : flash ? (flOk ? new Color(0.62f, 1f, 0.55f, 1f) : new Color(1f, 0.48f, 0.42f, 1f)) : c != '0' ? new Color(1f, 0.9f, 0.55f, 1f) : Color.white;
-                    float up = 60f * (1f - Mathf.Clamp01((now - at[i]) / 0.14f));
-                    if (glove[i] != null) { glove[i].enabled = c == '1'; LivePut(glove[i], q.x - 12f + 0.43f * 86f, q.y - 6f + 0.1f * 112f + up); glove[i].transform.localEulerAngles = new Vector3(0, 0, 11.5f + 2.3f * Mathf.Sin(now * 9f)); }
-                    if (paw[i] != null) { paw[i].enabled = c == '2'; LivePut(paw[i], q.x + 15f, q.y + 8f + up); paw[i].transform.localEulerAngles = new Vector3(0, 0, -3.4f); }
-                }
-                keys = r.keys;
-                for (int i = 0; i < lamp0.Length; i++) { bool on = i < r.strikes && !(r.jam > 0f && i == r.strikes - 1 && Mathf.Repeat(now * 5f, 1f) < 0.45f); if (lamp0[i] != null) lamp0[i].enabled = !on; if (lamp1[i] != null) lamp1[i].enabled = on; }
-                // le code est bon : la porte s'ouvre
-                float op = over && _lv.level == 2 ? Mathf.Clamp01((now - overAt - 0.25f) / 0.9f) : 0f;
+                doll(now, says ? r.word : -1, r.twist, now - saidAt);
+                float u = o.round == r.round && !o.rest ? Mathf.Lerp(o.u, r.u, _lvK) : r.u; needle(!play ? over ? r.u : 0f : r.rest ? 1f - EtSmooth((now - beepAt - 0.45f) / 0.35f) : u); eye(says ? u : r.rest && now - beepAt < 0.3f ? 1f : 0f); bip.transform.localScale = Vector3.one * (1f + 0.7f * (1f - Mathf.Clamp01((now - beepAt) / 0.4f)) + 0.25f * (1f - Mathf.Clamp01((now - tickAt) / 0.2f)));
+
+                // ---- le bouton : ma patte répond tout de suite, les autres comme l'hôte les compte
+                bool held = play && _fairHeld; int them = play ? Mathf.Max(0, r.down - (r.mine ? 1 : 0)) : over ? Mathf.Max(0, r.was - (mine ? 1 : 0)) : 0;
+                if (held != mine && play) { mine = held; if (held) Sfx.Play("mini_gros_bouton", 0.7f); else Sfx.Play("clic", 0.5f, 0.8f); }
+                if (them != others) { Sfx.Play("clic", 0.7f, them > others ? 1f : 0.75f); others = them; }
+                RadioPadPose(pad, now, them, mine); if (mine && now - saidAt > 0.4f) knows = true; mouse(says && !knows && !mine && r.down < r.need ? 'T' : ' ');
+                if (play && _liveRight) _liveAct = F.LiveRadio.Shout;
+
+                // ---- la feuille
+                bool shut = r.rest || over; int have = shut ? r.was : r.down, gap = have - r.need; bool good = gap == 0;
+                LiveText(tell, _liveT < 0f ? "" : shut ? good ? "Bien ! Un chiffre de plus sur la porte." : gap == -1 ? "Il manquait une patte." : gap < 0 ? "Il manquait " + -gap + " pattes." : gap == 1 ? "Il y avait une patte de trop." : "Il y avait " + gap + " pattes de trop."
+                    : r.need == 0 && good ? "Zéro : que personne ne touche !" : good ? "Le compte est bon : ne bougez plus !" : gap == -1 ? "Il manque une patte !" : gap < 0 ? "Il manque " + -gap + " pattes !" : gap == 1 ? "Une patte de trop !" : gap + " pattes de trop !");
+                tell.color = good ? RadioGood : LiveRed; RadioBoxesPose(boxes, _liveT < 0f ? 0 : r.need, _liveT < 0f ? 0 : have, shut ? there : r.mine);
+
+                // ---- la porte : le code, les alarmes ; le code est bon, elle s'ouvre
+                for (int i = 0; i < Code; i++) { LiveText(typed[i], i < r.typed.Length ? r.typed[i].ToString() : ""); float k = i == r.typed.Length - 1 ? 1f - Mathf.Clamp01((now - typedAt) / 0.35f) : 0f; typed[i].transform.localScale = Vector3.one * (1f + 0.9f * k * k); }
+                caret.enabled = play && r.typed.Length < Code && Mathf.Repeat(now * 2f, 1f) < 0.6f; LivePut(caret, RadioBx + (r.typed.Length - (Code - 1) * 0.5f) * 64f, 215f);
+                for (int i = 0; i < lamp0.Length; i++) { bool on = i < r.strikes && !(now - beepAt < 1.6f && !r.ok && i == r.strikes - 1 && Mathf.Repeat(now * 5f, 1f) < 0.45f); if (lamp0[i] != null) lamp0[i].enabled = !on; if (lamp1[i] != null) lamp1[i].enabled = on; }
+                float op = over && _lv.level == 2 ? Mathf.Clamp01((now - overAt - 0.5f) / 0.9f) : 0f;
                 beyond.enabled = leaf.enabled = op > 0f; leaf.color = Color.Lerp(Color.white, new Color(0.55f, 0.55f, 0.55f, 1f), op); door.localScale = new Vector3(1f - 0.95f * op * op * (3f - 2f * op), 1f, 1f);
-                if (cryB.gameObject.activeSelf != play) cryB.gameObject.SetActive(play);
-                if (hover >= 0 && _fairClick && r.jam <= 0f) _liveAct = hover;
-                else if (hover >= 0 && _liveRight) _liveAct = F.LiveRadio.Shout + hover;
             });
         }
 
