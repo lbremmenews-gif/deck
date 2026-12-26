@@ -33,6 +33,22 @@ namespace Deck.UI
         private static List<string> LbCut(string text) =>
             System.Text.RegularExpressions.Regex.Split(Deck.Rules.Loc.T(text ?? ""), @"(?<=[.。])\s*").Where(s => s.Trim().Length > 0).ToList();
 
+        /// <summary>La même consigne sous le décompte, déjà traduite : d'une ligne si elle y tient, sinon coupée entre deux phrases. Un mot restait tout seul en dessous (« clique ! »).</summary>
+        private static string LbTwoLines(TextMeshProUGUI t, string hand, float width)
+        {
+            string all = Deck.Rules.Loc.T(hand ?? "");
+            List<string> parts = LbCut(hand);
+            if (parts.Count < 2 || t.GetPreferredValues(all).x <= width) return all;
+            string best = all; float least = float.MaxValue;
+            for (int k = 1; k < parts.Count; k++)
+            {
+                string up = string.Join(" ", parts.Take(k).Select(s => s.Trim())), down = string.Join(" ", parts.Skip(k).Select(s => s.Trim()));
+                float widest = Mathf.Max(t.GetPreferredValues(up).x, t.GetPreferredValues(down).x);
+                if (widest < least) { least = widest; best = up + "\n" + down; }
+            }
+            return best;
+        }
+
         /// <summary>Le but en grand, un geste ou deux, ce qu'on gagne, et c'est tout (Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre »).</summary>
         private void LiveBriefSheet(F.LiveInfoV a)
         {
