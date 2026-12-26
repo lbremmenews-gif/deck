@@ -1,0 +1,19 @@
+# nom|taille|cadres (image:x/y/zoom)|fenêtres (images gardées)|plan et options
+# ---- 6. les anges, en plein écran vertical
+v_lune|1080x1920|0:1420/545/3.4||Jeu --rencontre ch2_boss --heros serpent --propre --souris 1915/5 --main boa+,braise+,deluge+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,tous,@20,boa+:0,@50,tous,@75,tous,@100,tous" --apres 0.6
+v_seraphin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch4_boss --heros hibou --propre --souris 1915/5 --ombre 1 --main serres+,cierge_noir,ombre_portee+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,cierge_noir:0,@12,autres,@25,ombre_portee+:0,@50,serres+:0,@60,autres" --apres 0.8
+v_jardin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch3_boss --heros rat --propre --souris 1915/5 --pouvoirs BabioleAoe=1 --main babiole,babiole,trois_gobelets+,final+ --energie 6 --pv 300,120,120 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@5,tous,@12,babiole:0,@30,trois_gobelets+:0,@50,tous,@66,babiole:1,@82,final+:0" --apres 1
+v_justice|1080x1920|0:1440/545/3.4||Jeu --rencontre ch5_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+,gifle+ --forge 68 --pv 150,60 --energie 6 --pouvoirs SwordTwice=1 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@15,epee:0,@50,autres" --apres 1.2
+# ---- essais en plein cadre, pour choisir les moments
+e_tricycle|1920x1080|||Live --id tricycle --robot 1 --sec 60
+e_zone51|1920x1080|||Live --id zone51 --robot 1 --sec 45
+e_garde|1920x1080|||Live --id garde --robot 1 --sec 50
+e_role|1920x1080|||Role
+e_page|1920x1080|||Page
+e_trone|1920x1080|||Trone --lit 0.75 --entre 0.5 --silence 0.3 --apres 3.4
+e_proces|1920x1080|||Proces
+e_verdict|1920x1080|||Verdict --sec 3 --avant 2.2 --entre 0.35 --dehors 1
+e_revele|1920x1080|||Revele
+e_crime|1920x1080|||Jeu --sabotages 1 --propre --rencontre ch1_boss --heros serpent --main boa+,braise+,deluge+ --energie 9 --pv 400,200 --pause 0 --avant 0.05 --pas-carte 6 --souris 1915/5 --joue "z740/560/2.2,@5,autres,@70,pv3=4,z860/560/1.2,anges" --apres 4
+# ---- la Zone 51 (13-cactus)
+zone51|1920x1080||425-550,640-905,980-1145,1230-1452,2570-2705|Live --id zone51 --robot 1 --sec 45
