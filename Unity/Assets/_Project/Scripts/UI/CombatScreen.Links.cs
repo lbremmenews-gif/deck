@@ -59,6 +59,7 @@ namespace Deck.UI
                 RawImage pic = pr.gameObject.AddComponent<RawImage>();
                 pic.texture = cards[i].art; pic.raycastTarget = false;
                 CardTint.Back(pic, CardTint.Of(cards[i].card.kind));
+                CatFace(pic, false);
                 TipOnText(box.rectTransform, cards[i].card.name, cards[i].card.text);
                 HoverLift.Add(box, box.rectTransform, new Vector2(0f, -4f));
                 DebugLinkThumbs++;

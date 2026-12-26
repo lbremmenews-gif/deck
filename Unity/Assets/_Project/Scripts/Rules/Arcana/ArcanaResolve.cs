@@ -163,7 +163,7 @@ namespace Deck.Rules.Arcana
 
         private void HitHero(FoeUnit f, HeroUnit t, int amount)
         {
-            if (t.Jailed > 0 || t.Cell) return;
+            if (t.Jailed > 0 || t.Cell || t.CatRound == Round) return;   // CatRound : il vient de retomber sur ses pattes (ArcanaCats.cs)
             if (SlipAway(f, t, amount)) return;
             if (amount > 0) amount += PreyExtra(f, t);   // la Proie de Melchisédech (carte du Chien)
             if (amount > 0 && t.EvilEyeRound == Round) amount = amount * (100 + B.EvilEyePercent) / 100;   // l'Œil qui frappe

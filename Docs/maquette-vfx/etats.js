@@ -75,6 +75,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       // Couteau planté (Rat) : un couteau planté droit, une goutte rouge au pied de la lame
       couteau: (c, r) => { K.grp(c, 0, 0, 0.35, 0, 0, 1, 1, () => { K.shape(c, r, [[-9, -48], [9, -48], [9, -14], [-9, -14]], RED, 5); K.shape(c, r, [[-20, -14], [20, -14], [20, -6], [-20, -6]], INK, 3); K.shape(c, r, [[-9, -6], [9, -6], [9, 26], [0, 42], [-9, 26]], CREAM, 5); }); K.blob(c, r, 22, 40, 7, 9, RED, 3); },
       proie: (c, r) => { K.shape(c, r, [[0, -4], [20, 4], [32, 24], [22, 42], [0, 36], [-22, 42], [-32, 24], [-20, 4]], RED, 6); for (const [x, y, k] of [[-34, -12, 1], [-13, -34, 1.1], [13, -34, 1.1], [34, -12, 1]]) K.blob(c, r, x, y, 9.5 * k, 12 * k, RED, 5); },
+      // Neuf vies (La Boîte de Schrödinger) : une tête de chat roux, les yeux grands ouverts. Il vient de retomber sur ses pattes
+      neuf_vies: (c, r) => { const OR = '#e8943a'; [-1, 1].forEach(s => { K.shape(c, r, [[s * 8, -16], [s * 34, -46], [s * 44, 4]], OR, 6); K.shape(c, r, [[s * 20, -18], [s * 32, -32], [s * 35, -8]], RED, 0); }); K.blob(c, r, 0, 10, 45, 34, OR, 6); [-9, 0, 9].forEach(x => K.line(c, r, [[x, -22], [x * 0.8, -10]], 4, INK, 0.3)); [-18, 18].forEach(x => { K.blob(c, r, x, 6, 13, 13, YELLOW, 4); K.blob(c, r, x, 6, 6, 7, INK, 0); }); K.shape(c, r, [[-6, 20], [6, 20], [0, 28]], RED, 2.5); },
       // Ange désigné (Hibou en Ombre) : la tête du hibou noir, deux yeux rouges ; sa prochaine carte tombera sur cet ange
       designe: (c, r) => owlSeal(c, r)
     };

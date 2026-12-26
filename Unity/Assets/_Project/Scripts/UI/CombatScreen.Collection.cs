@@ -47,7 +47,7 @@ namespace Deck.UI
         /// <summary>Écran autonome (menu d'accueil) : seule la collection est montrée ; Échap ou la croix la referment.</summary>
         public void BuildCollectionOnly(RectTransform root, Camera cam, GreyboxArt art)
         {
-            _colOnly = true;
+            _colOnly = true; NoCats();
             Build(root, cam, art);
             foreach (Transform t in root) if (t != _stage && t != _topStage) t.gameObject.SetActive(false);
             foreach (Transform t in _stage) t.gameObject.SetActive(false);

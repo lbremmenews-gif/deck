@@ -137,7 +137,7 @@ namespace Deck.Rules.Arcana
         {
             Balance b = Catalog.Balance;
             Encounter enc = Catalog.Encounters[encounterId];
-            var k = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge };
+            var k = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge, Cats = Cats };
             foreach (HeroLoadout l in Party)
             {
                 if (l.InPrison) { k.AddHero(CellLoadout(l)); CellFights++; continue; }   // en prison : ses affaires l'attendent au greffe (ArcanaPrison.cs)
@@ -355,7 +355,7 @@ namespace Deck.Rules.Arcana
         public ArcanaCombat StartFinal()
         {
             if (Possessed < 0) return StartCombat("diable");
-            var k = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge };
+            var k = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge, Cats = Cats };
             FinalSeats = new int[Party.Count];
             for (int i = 0; i < Party.Count; i++)
             {
