@@ -5067,7 +5067,7 @@ Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Г�
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	Луна. Она подтверждает всё, что пожелаете. Спросите её, победите ли вы. Увидите, она само очарование.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Вот и Луна. Она на конце шеста. Не указывайте ей на это.
 Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Живой. Четыре лица, огненный меч и сад под охраной. А вы прошли по газону.
-Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	У него три лица. Ни одно вам не радо. Я проверил все три.
+Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre.	У него четыре лица. Ни одно вам не радо. Я проверил все четыре.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	Серафим. Он закрывает лицо двумя крыльями. Не принимайте на свой счёт. Хотя нет, примите. Немного.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Он держит уголь. Хочет приложить его к вашим губам. У них это вежливость. Откажитесь.
 La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.	Правосудие. Весы, меч, пюпитр. Оно не против вас. Оно занято делом. А вот дело против вас.
@@ -5084,7 +5084,7 @@ Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va p
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	А. Вы его расстроили. Я бы так не сделал. Но я вообще никогда ничего не делаю.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Вторая половина боя. Первая была лёгкой. Говорю вам это сейчас.
 Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Закончили все, кроме одного. Не скажу кто. Все и так на него смотрят.
-Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Не торопитесь. У вас пять карт. Пять, и правда, это много.
+Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué.	Не торопитесь. С одной стороны карты, с другой ангелы. И правда, всё очень сложно.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	Ждём. Ангелы ждут. Даже им начинает казаться, что это долго, а они вечные.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Кто-то выбирает между двумя картами. Обе плохие. Экономлю вам время.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	Если это стратегия, то очень медленная. Если нет, то всё равно очень медленно.
@@ -5096,7 +5096,7 @@ Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	Р�
 Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	Пёс укусил ангела. Ему сказали «нельзя». Он услышал «можно».
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	Жаба колеблется. Между защитой и защитой, полагаю.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	Сова медитирует. Бережёт карты на потом. С такой скоростью никакого «потом» не будет.
-Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	Змея считает. У неё остались энергия, карты и ни одного решения.
+Le Serpent calcule. Il a un plan, un autre plan, et aucune décision.	Змея считает. У неё есть план, ещё один план и ни одного решения.
 Il restait de l'énergie sur la table. Je le signale. Je ne juge pas. Si. Je juge.	На столе оставалась энергия. Просто отмечаю. Я не осуждаю. Нет, осуждаю.
 Fin du tour, et de l'énergie non dépensée. Vous la gardez pour quoi, au juste. Elle ne se garde pas.	Конец хода, и энергия не потрачена. Для чего вы её, собственно, бережёте? Она не хранится.
 Quelqu'un a fini son tour avec de quoi jouer. Je ne dis pas que c'est louche. Je dis que c'est noté.	Кто-то закончил ход, хотя мог ещё играть. Не говорю, что это подозрительно. Говорю, что это записано.
@@ -5190,12 +5190,12 @@ Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.	Н
 Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Уже всё. Ангелы не успели проявить вежливость.
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	Он ничего не взял. Три сувенира на выбор, и ничего. Предпочитает не помнить. Я его понимаю.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Ни одной карты. Либо дисциплина, либо обида. Отсюда не разобрать.
-Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Три карты. Берёте только одну. Это не свадьба. Выбирайте.
+Une seule carte. Ce n'est pas un mariage. Choisissez.	Всего одна карта. Это не свадьба. Выбирайте.
 Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Кто-то читает карты. Все. До конца. Такое впервые.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	Вот и всё. Все пали. Назад, на поля. Закрываю.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	Конец. Я знал это с первой страницы, но меня попросили прочесть всё.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Четыре зверя, ни один не стоит. Один из вас, кстати, победил. Поздравьте его. Наконец узнаете, кто это.
-Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.	Поражение. Не грустите. Остаток остаётся всегда. Это написано мелким шрифтом.
+Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels.	Поражение. Не грустите. У других выходило хуже. Я ещё ищу, у кого.
 Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.	Вы пали. Вместе. Единственное, что удалось вам командой.
 Fin. On passe la gomme. Soufflez sur les pelures en sortant.	Конец. Проходимся ластиком. Уходя, сдуйте катышки.
 Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.	Голосование. Мой любимый момент. Четыре зверя обнаруживают, что ни в чём не согласны.
@@ -5360,7 +5360,7 @@ Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vi
 On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote.	В неё можно увидеть Дверь, немного. Или поживиться в сундуке. В одно голосование оба не влезут.
 Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire.	Плаха, чистая тряпица. Вам предлагают сделку. Не хватает только добровольца.
 Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre.	Рука в обмен на подарки. Голосуйте. Заметьте, кто поднимает лапу за чужую руку.
-C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.	Готово. Он будет играть одной лапой, через ход. Скажите ему спасибо. Сейчас.
+C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant.	Готово. Через ход он будет смотреть, как играете вы. Скажите ему спасибо. Сейчас.
 Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier.	За столом одной рукой меньше. Подарки на месте. Никто не решается открыть первым.
 Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage.	Вы отказываетесь. Плаха остаётся чистой. Это хорошо. Может быть, жаль.
 Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout.	Тёплый источник. Погружаешь плечо, и рука возвращается. Здесь всё отрастает. Почти всё.
@@ -5453,7 +5453,7 @@ Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été ente
 Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête.	Посмотрите, куда он смотрит. Потом посмотрите, кто из вас не поднимает головы.
 L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers.	Ангел встаёт. Его раны закрываются, словно страницу листают назад.
 Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note.	Кто-то здесь предпочитает ангелов в добром здравии. Не сужу. Записываю.
-Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.	Он был почти повержен. Ему вернули силы держаться. И это сделало не небо.
+On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille.	Его только что зашили. И иглу держало не небо.
 Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.	Одна клетка, совсем рядом, передумала насчёт вас. Какая, не скажу.
 Quelque part à côté, le chemin s'est mis à attendre quelqu'un.	Где-то рядом дорога начала кого-то ждать.
 Un œil s'est ouvert sur la carte. Marchez doucement.	На карте открылся глаз. Ступайте тише.

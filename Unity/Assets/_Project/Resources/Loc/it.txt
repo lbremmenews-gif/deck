@@ -5042,7 +5042,7 @@ Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gab
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	La Luna. Conferma tutto quello che si vuole. Chiedetele se vincerete. Vedrete, è deliziosa.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Ecco la Luna. È in cima a una pertica. Non fateglielo notare.
 Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	Il Vivente. Quattro facce, una spada di fuoco, e un giardino da custodire. Avete calpestato il prato.
-Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	Ha tre volti. Nessuno sembra contento di vedervi. Li ho controllati tutti e tre.
+Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre.	Ha quattro volti. Nessuno sembra contento di vedervi. Li ho controllati tutti e quattro.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	Il Serafino. Si copre il volto con due ali. Non prendetela sul personale. Anzi, sì. Un po'.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Tiene una brace. Vuole posarvela sulle labbra. È una cortesia, da loro. Declinate.
 La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.	La Giustizia. Una bilancia, una spada, un leggio. Non è contro di voi. È sul fascicolo. Il fascicolo, quello sì, è contro di voi.
@@ -5059,7 +5059,7 @@ Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va p
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	Ah. L'avete contrariato. Io non l'avrei fatto. Ma io non faccio mai niente.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Seconda metà del combattimento. La prima era la metà facile. Ve lo dico adesso.
 Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Hanno finito tutti tranne uno. Non dirò quale. Lo guardano già tutti.
-Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Prendetevela comoda. Avete cinque carte. In effetti sono tante, cinque.
+Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué.	Prendetevela comoda. Da una parte le carte, dall'altra gli angeli. In effetti è complicato.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	Si aspetta. Gli angeli aspettano. Perfino loro cominciano a trovarlo lungo, e sono eterni.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Qualcuno esita tra due carte. Sono cattive tutte e due. Vi faccio risparmiare tempo.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	Se è una strategia, è molto lenta. Se non lo è, è molto lenta lo stesso.
@@ -5071,7 +5071,7 @@ Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	Il 
 Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	Il Cane ha morso un angelo. Gli avevano detto di no. Lui ha sentito sì.
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	Il Rospo esita. Tra una difesa e una difesa, immagino.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	Il Gufo medita. Tiene le sue carte per dopo. Di questo passo, non ci sarà un dopo.
-Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	Il Serpente calcola. Gli restano energia, carte, e nessuna decisione.
+Le Serpent calcule. Il a un plan, un autre plan, et aucune décision.	Il Serpente calcola. Ha un piano, un altro piano, e nessuna decisione.
 Il restait de l'énergie sur la table. Je le signale. Je ne juge pas. Si. Je juge.	Restava dell'energia sul tavolo. Lo segnalo. Non giudico. Anzi, sì. Giudico.
 Fin du tour, et de l'énergie non dépensée. Vous la gardez pour quoi, au juste. Elle ne se garde pas.	Fine del turno, ed energia non spesa. Per cosa la conservate, di preciso? Non si conserva.
 Quelqu'un a fini son tour avec de quoi jouer. Je ne dis pas que c'est louche. Je dis que c'est noté.	Qualcuno ha finito il turno con ancora di che giocare. Non dico che sia losco. Dico che è annotato.
@@ -5165,12 +5165,12 @@ Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.	Ne
 Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Già finito. Gli angeli non hanno avuto il tempo di essere educati.
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	Non ha preso niente. Tre souvenir offerti, e niente. Preferisce non ricordare. Lo capisco.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Nessuna carta. È disciplina, o è un broncio. Da qui non si distingue.
-Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Tre carte. Ne prendete solo una. Non è un matrimonio. Scegliete.
+Une seule carte. Ce n'est pas un mariage. Choisissez.	Una carta sola. Non è un matrimonio. Scegliete.
 Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Qualcuno legge le carte. Tutte. Per intero. È la prima volta.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	Ecco. Sono caduti tutti. Si torna al margine. Richiudo.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	È finita. Lo sapevo da pagina uno, ma mi hanno chiesto di leggere tutto.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Quattro bestie, nessuna in piedi. Uno di voi ha vinto, a proposito. Congratulatevi. Saprete finalmente chi è.
-Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.	Sconfitta. Non siate tristi. Resta sempre un resto. È scritto in piccolissimo.
+Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels.	Sconfitta. Non siate tristi. Altri hanno fatto peggio. Sto ancora cercando quali.
 Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.	Siete caduti. Insieme. È l'unica cosa che vi sarà riuscita in squadra.
 Fin. On passe la gomme. Soufflez sur les pelures en sortant.	Fine. Si passa la gomma. Soffiate via i trucioli uscendo.
 Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.	Un voto. Il mio momento preferito. Quattro bestie che scoprono di non essere d'accordo su niente.
@@ -5335,7 +5335,7 @@ Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vi
 On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote.	Ci si può vedere la Porta, un po'. O servirsi dal baule. Le due cose non stanno nello stesso voto.
 Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire.	Un ceppo, un panno pulito. Vi propongono un affare. Manca solo un volontario.
 Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre.	Un braccio in cambio di regali. Votate. Notate bene chi alza la zampa per il braccio di un altro.
-C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.	È fatta. Giocherà con una sola zampa, un turno su due. Ditegli grazie. Adesso.
+C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant.	È fatta. Un turno su due, vi guarderà giocare. Ditegli grazie. Adesso.
 Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier.	Un braccio in meno al tavolo. I regali sono lì. Nessuno osa aprirli per primo.
 Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage.	Rifiutate. Il ceppo resta pulito. È un bene. Forse è un peccato.
 Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout.	Una sorgente tiepida. Ci si immerge la spalla, e il braccio torna. Qui tutto ricresce. Quasi tutto.
@@ -5428,7 +5428,7 @@ Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été ente
 Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête.	Guardate dove guarda. Poi guardate chi, tra voi, non alza la testa.
 L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers.	L'angelo si rialza. Le sue ferite si richiudono come una pagina girata all'indietro.
 Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note.	Qualcuno, qui, preferisce gli angeli in buona salute. Non giudico. Annoto.
-Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.	Era quasi a terra. Gli hanno ridato di che reggere. Non è stato il cielo a farlo.
+On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille.	L'hanno appena ricucito. Non era il cielo a tenere l'ago.
 Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.	Una casella, vicinissimo, ha cambiato idea su di voi. Quale, non lo dirò.
 Quelque part à côté, le chemin s'est mis à attendre quelqu'un.	Da qualche parte qui accanto, la strada si è messa ad aspettare qualcuno.
 Un œil s'est ouvert sur la carte. Marchez doucement.	Un occhio si è aperto sulla mappa. Camminate piano.

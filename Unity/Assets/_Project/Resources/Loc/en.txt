@@ -5991,7 +5991,7 @@ Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gab
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	The Moon. She confirms anything you like. Ask her if you'll win. You'll see, she's charming.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Here is the Moon. She's on the end of a pole. Don't point it out to her.
 Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	The Living One. Four faces, a sword of fire, and a garden to guard. You walked on the lawn.
-Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	He has three faces. None looks happy to see you. I checked all three.
+Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre.	He has four faces. None looks happy to see you. I checked all four.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	The Seraph. He covers his face with two wings. Don't take it personally. Well, do. A little.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	He holds an ember. He wants to lay it on your lips. It's a courtesy, where they come from. Decline.
 La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.	Justice. A pair of scales, a sword, a lectern. He's not against you. He's on the case. The case, however, is against you.
@@ -6008,7 +6008,7 @@ Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va p
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	Ah. You've upset him. I wouldn't have done that. But I never do anything.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Second half of the combat. The first was the easy half. I'm telling you now.
 Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Everyone's done but one. I won't say which. Everyone is already staring.
-Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Take your time. You have five cards. Granted, that's a lot, five.
+Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué.	Take your time. Cards on one side, angels on the other. Granted, it's complicated.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	We're waiting. The angels are waiting. Even they are starting to find it long, and they're eternal.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Someone is hesitating between two cards. Both are bad. I'm saving you time.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	If it's a strategy, it's very slow. If it isn't one, it's very slow too.
@@ -6020,7 +6020,7 @@ Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	The
 Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	The Dog bit an angel. He was told no. He heard yes.
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	The Toad hesitates. Between a defense and a defense, I imagine.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	The Owl meditates. He keeps his cards for later. At this rate, there won't be a later.
-Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	The Snake is calculating. He has energy left, cards, and no decision.
+Le Serpent calcule. Il a un plan, un autre plan, et aucune décision.	The Snake is calculating. He has a plan, another plan, and no decision.
 Il restait de l'énergie sur la table. Je le signale. Je ne juge pas. Si. Je juge.	There was energy left on the table. I'm pointing it out. I'm not judging. Yes. I'm judging.
 Fin du tour, et de l'énergie non dépensée. Vous la gardez pour quoi, au juste. Elle ne se garde pas.	End of turn, and unspent energy. What are you keeping it for, exactly. It doesn't keep.
 Quelqu'un a fini son tour avec de quoi jouer. Je ne dis pas que c'est louche. Je dis que c'est noté.	Someone ended their turn with something left to play. I'm not saying it's shady. I'm saying it's noted.
@@ -6115,12 +6115,12 @@ Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.	No
 Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Already over. The angels didn't have time to be polite.
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	They took nothing. Three keepsakes offered, and nothing. They'd rather not remember. I understand.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	No card. It's discipline, or sulking. From here, one can't tell.
-Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Three cards. You only take one. It's not a marriage. Choose.
+Une seule carte. Ce n'est pas un mariage. Choisissez.	Just one card. It's not a marriage. Choose.
 Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Someone is reading the cards. All of them. All the way through. That's a first.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	There. Everyone has fallen. Back to the margin. I'm closing up.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	It's over. I knew it from page one, but I was asked to read it all.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Four beasts, none standing. One of you won, by the way. Congratulate them. You'll finally know who it is.
-Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.	Defeat. Don't be sad. Something always remains. It's written in very small print.
+Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels.	Defeat. Don't be sad. Others have done worse. I'm still looking for which ones.
 Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.	You fell. Together. It's the only thing you'll have managed as a team.
 Fin. On passe la gomme. Soufflez sur les pelures en sortant.	The end. We bring out the eraser. Blow away the crumbs on your way out.
 Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.	A vote. My favorite moment. Four beasts discovering they agree on nothing.
@@ -6285,7 +6285,7 @@ Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vi
 On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote.	You can see the Door through it, a little. Or help yourselves to the trunk. Both won't fit in the same vote.
 Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire.	A chopping block, a clean cloth. You're being offered a deal. It only lacks a volunteer.
 Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre.	An arm in exchange for gifts. Vote. Notice who raises a paw for someone else's arm.
-C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.	It's done. They'll play with one paw, every other turn. Say thank you. Now.
+C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant.	It's done. Every other turn, they'll watch you play. Say thank you. Now.
 Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier.	One arm less at the table. The gifts are here. No one dares open them first.
 Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage.	You refuse. The block stays clean. That's good. Maybe it's a pity.
 Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout.	A warm spring. You dip your shoulder in, and the arm comes back. Here, everything grows back. Almost everything.
@@ -6378,7 +6378,7 @@ Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été ente
 Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête.	Look where it's looking. Then look at who, among you, isn't looking up.
 L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers.	The angel gets back up. Its wounds close like a page turned backwards.
 Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note.	Someone here prefers angels in good health. I don't judge. I take notes.
-Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.	It was almost down. It was given enough to hold on. Heaven didn't do that.
+On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille.	Someone just stitched it back up. Heaven wasn't holding the needle.
 Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.	A tile, very near, has changed its mind about you. Which one, I won't say.
 Quelque part à côté, le chemin s'est mis à attendre quelqu'un.	Somewhere nearby, the path has started waiting for someone.
 Un œil s'est ouvert sur la carte. Marchez doucement.	An eye opened on the map. Walk softly.

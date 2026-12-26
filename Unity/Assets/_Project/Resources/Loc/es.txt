@@ -5045,7 +5045,7 @@ Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	Gab
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	La Luna. Confirma todo lo que uno quiera. Preguntadle si vais a ganar. Ya veréis, es encantadora.
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	Aquí está la Luna. Está en la punta de una pértiga. No se lo hagáis notar.
 Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	El Viviente. Cuatro caras, una espada de fuego y un jardín que guardar. Habéis pisado el césped.
-Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	Tiene tres rostros. Ninguno parece contento de veros. He comprobado los tres.
+Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre.	Tiene cuatro rostros. Ninguno parece contento de veros. He comprobado los cuatro.
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	El Serafín. Se cubre el rostro con dos alas. No os lo toméis como algo personal. Bueno, sí. Un poco.
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	Sostiene una brasa. Quiere posárosla en los labios. Es una cortesía, entre ellos. Rechazadla.
 La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.	La Justicia. Una balanza, una espada, un atril. No está contra vosotros. Está con el expediente. El expediente sí está contra vosotros.
@@ -5062,7 +5062,7 @@ Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va p
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	Ah. Lo habéis contrariado. Yo no lo habría hecho. Pero yo nunca hago nada.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Segunda mitad del combate. La primera era la fácil. Os lo digo ahora.
 Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Han terminado todos menos uno. No diré cuál. Todos lo miran ya.
-Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Tomaos vuestro tiempo. Tenéis cinco cartas. La verdad es que cinco son muchas.
+Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué.	Tomaos vuestro tiempo. Cartas a un lado, ángeles al otro. La verdad es que es complicado.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	Esperamos. Los ángeles esperan. Hasta a ellos empieza a hacérseles largo, y son eternos.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Alguien duda entre dos cartas. Las dos son malas. Os ahorro tiempo.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	Si es una estrategia, es muy lenta. Si no lo es, también es muy lenta.
@@ -5074,7 +5074,7 @@ Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	El 
 Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	El Perro ha mordido a un ángel. Le habían dicho que no. Él entendió que sí.
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	El Sapo duda. Entre una defensa y otra defensa, imagino.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	El Búho medita. Guarda sus cartas para más tarde. A este ritmo, no habrá más tarde.
-Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	La Serpiente calcula. Le queda energía, le quedan cartas, y ninguna decisión.
+Le Serpent calcule. Il a un plan, un autre plan, et aucune décision.	La Serpiente calcula. Tiene un plan, otro plan, y ninguna decisión.
 Il restait de l'énergie sur la table. Je le signale. Je ne juge pas. Si. Je juge.	Quedaba energía sobre la mesa. Lo señalo. No juzgo. Sí. Juzgo.
 Fin du tour, et de l'énergie non dépensée. Vous la gardez pour quoi, au juste. Elle ne se garde pas.	Fin del turno, y energía sin gastar. ¿Para qué la guardáis, exactamente? No se guarda.
 Quelqu'un a fini son tour avec de quoi jouer. Je ne dis pas que c'est louche. Je dis que c'est noté.	Alguien ha terminado su turno pudiendo jugar todavía. No digo que sea sospechoso. Digo que queda anotado.
@@ -5168,12 +5168,12 @@ Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.	Ni
 Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Ya está. A los ángeles no les ha dado tiempo a ser educados.
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	No se ha llevado nada. Tres recuerdos ofrecidos, y nada. Prefiere no recordar. Lo comprendo.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Ninguna carta. Es disciplina o es un berrinche. Desde aquí no se distingue.
-Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Tres cartas. Solo os lleváis una. No es una boda. Elegid.
+Une seule carte. Ce n'est pas un mariage. Choisissez.	Una sola carta. No es una boda. Elegid.
 Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Alguien está leyendo las cartas. Todas. Enteras. Es la primera vez.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	Ya está. Todos han caído. De vuelta al margen. Cierro.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	Se acabó. Lo sabía desde la página uno, pero me pidieron que lo leyera todo.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Cuatro bestias, ninguna en pie. Uno de vosotros ha ganado, por cierto. Felicitadlo. Por fin sabréis quién es.
-Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.	Derrota. No estéis tristes. Siempre queda un resto. Está escrito en letra muy pequeña.
+Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels.	Derrota. No estéis tristes. Otros lo han hecho peor. Todavía busco cuáles.
 Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.	Habéis caído. Juntos. Es lo único que habréis logrado en equipo.
 Fin. On passe la gomme. Soufflez sur les pelures en sortant.	Fin. Pasamos la goma. Soplad las virutas al salir.
 Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.	Una votación. Mi momento preferido. Cuatro bestias que descubren que no están de acuerdo en nada.
@@ -5338,7 +5338,7 @@ Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vi
 On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote.	Se puede ver la Puerta, un poco. O servirse del baúl. Las dos cosas no caben en la misma votación.
 Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire.	Un tajo, un paño limpio. Os proponen un trato. Solo falta un voluntario.
 Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre.	Un brazo a cambio de regalos. Votad. Fijaos bien en quién levanta la pata por el brazo de otro.
-C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.	Ya está. Jugará con una sola pata, un turno de cada dos. Dadle las gracias. Ahora.
+C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant.	Ya está. Un turno de cada dos, os mirará jugar. Dadle las gracias. Ahora.
 Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier.	Un brazo menos en la mesa. Los regalos están ahí. Nadie se atreve a abrirlos primero.
 Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage.	Os negáis. El tajo sigue limpio. Está bien. Quizá sea una lástima.
 Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout.	Una fuente tibia. Se mete el hombro, y el brazo vuelve. Aquí todo vuelve a crecer. Casi todo.
@@ -5431,7 +5431,7 @@ Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été ente
 Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête.	Mirad adónde mira. Luego mirad quién, entre vosotros, no levanta la cabeza.
 L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers.	El ángel se levanta. Sus heridas se cierran como una página que se pasa hacia atrás.
 Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note.	Alguien, aquí, prefiere a los ángeles con buena salud. No juzgo. Anoto.
-Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.	Estaba casi en el suelo. Le han devuelto con qué aguantar. No ha sido el cielo.
+On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille.	Acaban de recoserlo. No era el cielo quien sostenía la aguja.
 Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.	Una casilla, muy cerca, ha cambiado de opinión sobre vosotros. Cuál, no lo diré.
 Quelque part à côté, le chemin s'est mis à attendre quelqu'un.	En algún lugar cercano, el camino se ha puesto a esperar a alguien.
 Un œil s'est ouvert sur la carte. Marchez doucement.	Se ha abierto un ojo en el mapa. Caminad despacio.

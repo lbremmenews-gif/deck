@@ -5034,7 +5034,7 @@ Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.	千
 La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.	月亮。你想听什么，她都会说是。问问她你们会不会赢。你们会发现，她很迷人。
 Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.	这是月亮。她挂在一根长竿上。别当面点破。
 Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.	活物。四张脸，一把火剑，还有一座要看守的花园。你们踩了草坪。
-Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.	他有三张脸。没有一张看起来乐意见到你们。三张我都查过了。
+Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre.	他有四张脸。没有一张看起来乐意见到你们。四张我都查过了。
 Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.	炽天使。他用两只翅膀遮住脸。别以为是针对你们。好吧，是的。有一点。
 Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.	他拿着一块火炭。想放到你们的嘴唇上。在他们那里，这是礼节。请婉拒。
 La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.	正义。一座天平，一把剑，一张讲台。他不针对你们。他只看卷宗。至于卷宗，是针对你们的。
@@ -5051,7 +5051,7 @@ Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va p
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	啊。你们惹他不高兴了。换作我就不会。不过我从来什么都不做。
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	战斗的下半场。上半场是容易的那一半。我现在才告诉你们。
 Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	除了一个，大家都结束了。我不说是谁。大家已经都在看他了。
-Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	慢慢来。你们有五张牌。五张，确实很多。
+Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué.	慢慢来。一边是牌，一边是天使。确实很复杂。
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	我们在等。天使在等。连它们都开始觉得太久了，而它们是永恒的。
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	有人在两张牌之间犹豫。两张都很烂。我帮你们省点时间。
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	如果这是策略，那也太慢了。如果不是，那也太慢了。
@@ -5063,7 +5063,7 @@ Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	鱼
 Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	狗咬了天使。有人跟他说不行。他听成了行。
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	蟾蜍在犹豫。在一张防御和另一张防御之间，我猜。
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	猫头鹰在冥想。他把牌留到以后。照这个速度，不会有以后了。
-Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	蛇在计算。他还有能量，还有牌，就是没有决定。
+Le Serpent calcule. Il a un plan, un autre plan, et aucune décision.	蛇在计算。他有一个计划，还有另一个计划，就是没有决定。
 Il restait de l'énergie sur la table. Je le signale. Je ne juge pas. Si. Je juge.	桌上还剩着能量。我只是提一下。我不评判。不，我评判。
 Fin du tour, et de l'énergie non dépensée. Vous la gardez pour quoi, au juste. Elle ne se garde pas.	回合结束，还有没用完的能量。你们到底留着干什么？它留不住的。
 Quelqu'un a fini son tour avec de quoi jouer. Je ne dis pas que c'est louche. Je dis que c'est noté.	有人还能出牌就结束了回合。我没说这可疑。我说的是，已经记下了。
@@ -5157,12 +5157,12 @@ Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.	�
 Déjà fini. Les anges n'ont pas eu le temps d'être polis.	已经结束了。天使们都没来得及讲礼貌。
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	他什么都没拿。三个纪念品任选，却什么都不要。他宁愿不记得。我理解。
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	一张牌都不拿。不是自律，就是赌气。从这里分不出来。
-Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	三张牌。只能拿一张。又不是结婚。选吧。
+Une seule carte. Ce n'est pas un mariage. Choisissez.	就一张牌。又不是结婚。选吧。
 Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	有人在读牌。全部。从头读到尾。这还是头一回。
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	好了。所有人都倒下了。回到页边去吧。我合上了。
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	结束了。我从第一页就知道了，但他们让我全部读完。
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	四只野兽，没有一只站着。对了，你们中有一个赢了。恭喜他吧。你们终于能知道是谁了。
-Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.	失败。别难过。总会剩下些残余。字写得很小很小。
+Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels.	失败。别难过。有人比你们更糟。我还在找是谁。
 Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.	你们倒下了。一起。这是你们唯一作为团队做成的事。
 Fin. On passe la gomme. Soufflez sur les pelures en sortant.	完。该擦掉了。出去时把橡皮屑吹干净。
 Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.	投票。我最喜欢的时刻。四只野兽发现彼此在任何事上都意见不合。
@@ -5327,7 +5327,7 @@ Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vi
 On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote.	可以看见一点那扇门。或者从箱子里自取。两样没法放进同一次投票。
 Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire.	一个砧板，一块干净的布。有人跟你们谈一笔交易。只差一个志愿者。
 Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre.	一条手臂换礼物。投票吧。好好注意，谁为别人的手臂举起了爪子。
-C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.	办好了。他每隔一回合只能用一只爪子出牌。跟他说谢谢。现在就说。
+C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant.	办好了。每隔一回合，他只能看你们出牌。跟他说谢谢。现在就说。
 Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier.	桌边少了一条手臂。礼物在那里。没人敢第一个打开。
 Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage.	你们拒绝了。砧板还是干净的。很好。也许有点可惜。
 Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout.	一眼温泉。把肩膀浸进去，手臂就回来了。在这里，什么都会长回来。几乎什么都会。
@@ -5420,7 +5420,7 @@ Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été ente
 Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête.	看看它在看哪里。再看看你们当中谁没有抬头。
 L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers.	天使又站起来了。它的伤口合拢，像倒着翻过去的一页。
 Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note.	这里有人更喜欢健健康康的天使。我不评判。我记录。
-Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.	它都快倒下了。有人让它又能撑住了。那可不是上天干的。
+On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille.	有人刚把它缝好了。拿针的可不是上天。
 Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas.	附近有个格子对你们改变了看法。哪一个，我不说。
 Quelque part à côté, le chemin s'est mis à attendre quelqu'un.	在旁边某处，道路开始等待某个人。
 Un œil s'est ouvert sur la carte. Marchez doucement.	地图上睁开了一只眼睛。脚步轻一点。

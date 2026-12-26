@@ -133,7 +133,7 @@ namespace Deck.Authority
             new Trigger { id = "gardien_jardin", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "gardien_jardin_1", four = false, text = "Le Vivant. Quatre faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse." },
-                new Line { id = "gardien_jardin_2", four = false, text = "Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois." },
+                new Line { id = "gardien_jardin_2", four = false, text = "Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre." },
             } },
             new Trigger { id = "gardien_mer", priority = 3, chance = 100, lines = new[]
             {
@@ -168,7 +168,7 @@ namespace Deck.Authority
             new Trigger { id = "tour_dernier", priority = 1, chance = 40, lines = new[]
             {
                 new Line { id = "tour_dernier_1", four = false, text = "Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà." },
-                new Line { id = "tour_dernier_2", four = false, text = "Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq." },
+                new Line { id = "tour_dernier_2", four = false, text = "Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué." },
                 new Line { id = "tour_dernier_3", four = false, text = "On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels." },
                 new Line { id = "tour_dernier_4", four = false, text = "Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps." },
                 new Line { id = "tour_dernier_5", four = false, text = "Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi." },
@@ -188,7 +188,7 @@ namespace Deck.Authority
             } },
             new Trigger { id = "tour_dernier_serpent", priority = 1, chance = 40, lines = new[]
             {
-                new Line { id = "tour_dernier_serpent_1", four = false, text = "Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision." },
+                new Line { id = "tour_dernier_serpent_1", four = false, text = "Le Serpent calcule. Il a un plan, un autre plan, et aucune décision." },
             } },
             new Trigger { id = "tour_dernier_poisson", priority = 1, chance = 40, lines = new[]
             {
@@ -434,7 +434,7 @@ namespace Deck.Authority
             } },
             new Trigger { id = "butin_lent", priority = 1, chance = 40, lines = new[]
             {
-                new Line { id = "butin_lent_1", four = false, text = "Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez." },
+                new Line { id = "butin_lent_1", four = false, text = "Une seule carte. Ce n'est pas un mariage. Choisissez." },
                 new Line { id = "butin_lent_2", four = false, text = "Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois." },
             } },
             new Trigger { id = "defaite", priority = 3, chance = 100, lines = new[]
@@ -442,7 +442,7 @@ namespace Deck.Authority
                 new Line { id = "defaite_1", four = false, text = "Voilà. Tout le monde est tombé. Retour à la marge. Je referme." },
                 new Line { id = "defaite_2", four = false, text = "C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire." },
                 new Line { id = "defaite_3", four = true, text = "Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est." },
-                new Line { id = "defaite_4", four = false, text = "Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit." },
+                new Line { id = "defaite_4", four = false, text = "Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels." },
                 new Line { id = "defaite_5", four = false, text = "Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe." },
                 new Line { id = "defaite_6", four = false, text = "Fin. On passe la gomme. Soufflez sur les pelures en sortant." },
             } },
@@ -742,7 +742,7 @@ namespace Deck.Authority
             } },
             new Trigger { id = "bras_droit", priority = 3, chance = 100, lines = new[]
             {
-                new Line { id = "bras_droit_1", four = false, text = "C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant." },
+                new Line { id = "bras_droit_1", four = false, text = "C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant." },
                 new Line { id = "bras_droit_2", four = false, text = "Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier." },
             } },
             new Trigger { id = "bras_refuse", priority = 2, chance = 100, lines = new[]
@@ -943,7 +943,7 @@ namespace Deck.Authority
             {
                 new Line { id = "oeil_reveil_1", four = false, text = "L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers." },
                 new Line { id = "oeil_reveil_2", four = false, text = "Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note." },
-                new Line { id = "oeil_reveil_3", four = false, text = "Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça." },
+                new Line { id = "oeil_reveil_3", four = false, text = "On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille." },
             } },
             new Trigger { id = "oeil_piege", priority = 2, chance = 70, lines = new[]
             {

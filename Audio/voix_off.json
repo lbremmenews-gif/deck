@@ -604,8 +604,8 @@
     },
     {
      "id": "gardien_jardin_2",
-     "texte": "Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.",
-     "diction": "Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.",
+     "texte": "Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre.",
+     "diction": "Il a quatre visages. Aucun n'a l'air content de vous voir. J'ai vérifié les quatre.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -771,8 +771,8 @@
     },
     {
      "id": "tour_dernier_2",
-     "texte": "Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.",
-     "diction": "Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.",
+     "texte": "Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué.",
+     "diction": "Prenez votre temps. Des cartes d'un côté, des anges de l'autre. C'est vrai que c'est compliqué.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -859,8 +859,8 @@
    "repliques": [
     {
      "id": "tour_dernier_serpent_1",
-     "texte": "Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.",
-     "diction": "Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.",
+     "texte": "Le Serpent calcule. Il a un plan, un autre plan, et aucune décision.",
+     "diction": "Le Serpent calcule. Il a un plan, un autre plan, et aucune décision.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -1959,8 +1959,8 @@
    "repliques": [
     {
      "id": "butin_lent_1",
-     "texte": "Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.",
-     "diction": "Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.",
+     "texte": "Une seule carte. Ce n'est pas un mariage. Choisissez.",
+     "diction": "Une seule carte. Ce n'est pas un mariage. Choisissez.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -2002,8 +2002,8 @@
     },
     {
      "id": "defaite_4",
-     "texte": "Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.",
-     "diction": "Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.",
+     "texte": "Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels.",
+     "diction": "Défaite. Ne soyez pas tristes. D'autres ont fait pire. Je cherche encore lesquels.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -3477,8 +3477,8 @@
    "repliques": [
     {
      "id": "bras_droit_1",
-     "texte": "C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.",
-     "diction": "C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.",
+     "texte": "C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant.",
+     "diction": "C'est fait. Un tour sur deux, il vous regardera jouer. Dites-lui merci. Maintenant.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -4451,8 +4451,8 @@
     },
     {
      "id": "oeil_reveil_3",
-     "texte": "Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.",
-     "diction": "Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça.",
+     "texte": "On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille.",
+     "diction": "On vient de le recoudre. Ce n'est pas le ciel qui tenait l'aiguille.",
      "malaise": false,
      "table_de_quatre": false
     }
