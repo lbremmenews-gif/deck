@@ -181,7 +181,7 @@ namespace Deck.UI
             float t = now - _petSince - 1.3f;
             if (t < 0f) return 0f;
             if (!_content) { _content = true; DebugPets++; }
-            if (now - _purrAt > 20f) { _purrAt = now; DebugPurrs++; Sfx.Play("mini_passager_ronron", 0.32f); }
+            if (now - _purrAt > 20f) { _purrAt = now; DebugPurrs++; Sfx.Play("mini_passager_ronron", 0.5f); }
             t %= 6.5f;
             return Mathf.Clamp01(t < 1.6f ? t / 0.4f : 1f - (t - 1.6f) / 0.35f);
         }

@@ -239,6 +239,7 @@ Onglet sombre
 Onglet sombre (fenêtre)
 Orbe d'énergie
 Oreille d
+Oreilles de chat
 Oreille g
 Oreilles du jeu (AudioListener)
 Page qui tourne

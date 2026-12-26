@@ -39,7 +39,8 @@ public static partial class Plans
         Film.Souris = new Vector2(960, 1080 - 640); int avant = R.E.DebugCatTurns; EntreAuCombat();
         Film.Tourne = prise == "main"; yield return JusquaLaMain(); Film.Repere("la main arrive");
         for (float t = 0f; R.E.DebugCatTurns == avant && t < 20f; t += 1f / Film.Ips) yield return null;
-        Film.Repere("premier chat"); yield return 2.4f;
+        // les cartes se retournent de près, puis les oreilles poussent sur les héros et les anges, de loin
+        Film.Repere("premier chat"); if (prise == "main") Cadre.Coupe(960, 800, 1.55f); yield return 1.12f; Cadre.Plein(); yield return 1.28f;
         Console.WriteLine("CHOIX graine " + Graine + " pas " + R.G.Grid.Steps + " étage " + R.G.Grid.Floor + " main " + Vue(R.Moi).hand.Count + " : " + string.Join(",", Vue(R.Moi).hand.Select(c => c.cardId)) + " · anges " + string.Join(",", R.K.Foes.Select(f => f.Def.Id)));
         if (prise == "main")
         {
