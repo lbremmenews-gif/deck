@@ -8747,11 +8747,23 @@ n'a rien entendu venir : il ne fait rien ce tour	didn't hear you coming: does no
 Le tricycle de l'hôtel	The hotel tricycle
 Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	Next combat, the angels won't hear you coming: they skip their first turn.
 Le Trésor du Borgne	One-Eye's Treasure
-Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.	You hold your map pieces backwards: only the others can see them. Only one completes the cut drawing: shout to its holder which one to play. With every mistake, a floor slab collapses.
-Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.	Click one of your pieces to play it. Right-click a friend's piece: shout at them to play it.
-Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu.	You can see your own too. Shout the one that looks like the right one: they'll think you misread it.
+Trouvez l'autre moitié du dessin : l'un de vous l'a en main.	Find the other half of the drawing: one of you is holding it.
+Elle est chez un ami : clique-la pour la lui montrer. On te montre une des tiennes : clique-la, si tu le crois.	A friend has it: click it to point it out. Someone points at one of yours: click it, if you believe them.
+Toi, tu vois aussi les tiennes. Montre une moitié qui ressemble : tu diras que tu as mal vu.	You can see your own too. Point at a half that looks similar: say you misread it.
 La case du Trésor, et {0} pièces chacun.	The Treasure tile, and {0} coins each.
-JOUE LE {0} !	PLAY NUMBER {0}!
+Seuls les autres les voient.	Only the others can see them.
+Attends qu'on te montre laquelle.	Wait until someone points one out.
+Elle est chez toi ! Demande laquelle.	You have it! Ask which one.
+Toi, tu les vois. Chut !	You can see them. Shh!
+{0} TE LA MONTRE !	{0} POINTS AT THIS ONE!
+ILS TE LA MONTRENT !	THEY POINT AT THIS ONE!
+ILS NE SONT PAS D'ACCORD !	THEY DON'T AGREE!
+TU LE CROIS ? CLIQUE-LA !	BELIEVE IT? CLICK IT!
+TU LES CROIS ? CLIQUE-LA !	BELIEVE THEM? CLICK IT!
+QUI CROIS-TU ? CLIQUE !	WHO DO YOU BELIEVE? CLICK!
+C'EST {0} ! C'EST {1} !	IT WAS {0}! IT WAS {1}!
+C'EST {0} ET {1} !	IT WAS {0} AND {1}!
+C'EST VOUS TOUS ! TOUS !	IT WAS ALL OF YOU! ALL OF YOU!
 FAUSSE NOTE !	WRONG NOTE!
 Merci ! Mais le trésor est sur une autre case.	Thank you! But the treasure is on another tile.
 LA PORTE EST OUVERTE	THE DOOR IS OPEN
@@ -8767,22 +8779,21 @@ Sous la pancarte, chacun ramasse {0} pièces.	Under the sign, everyone picks up 
 Vous connaissiez déjà la croix. Chacun ramasse {0} pièces en partant.	You already knew the cross. Everyone picks up {0} coins on the way out.
 Le sol s'est écroulé avant la fin : chacun perd {0} PV.	The floor collapsed before the end: everyone loses {0} HP.
 La marée est montée avant la fin : chacun perd {0} PV.	The tide came in before the end: everyone loses {0} HP.
-{0} fois, un mauvais morceau a été joué parce qu'on l'avait crié.	{0} times, a wrong piece was played because someone had shouted for it.
 C'était écrit sur la pancarte.	It was written on the sign.
 Il manque des morceaux, mais on devine.	Some pieces are missing, but you can guess.
 Là-bas	Over there
 +{0} PV chacun	+{0} HP each
 Une carte améliorée chacun, et une relique pour la table.	An upgraded card each, and a relic for the table.
 Le Borgne ne les a pas vues tomber.	One-Eye didn't see them fall.
-Aucun morceau posé	No pieces placed
-{0} morceaux posés sur {1}	{0} of {1} pieces placed
-{0} morceau posé sur {1}	{0} of {1} pieces placed
+Aucun dessin recollé	No drawings completed
+{0} dessins recollés sur {1}	{0} of {1} drawings completed
+{0} dessin recollé sur {1}	{0} of {1} drawings completed
 Le reste est au fond de l'eau.	The rest is at the bottom of the water.
 Il n'y avait plus de sol.	There was no floor left.
 Il fallait savoir nager.	You had to know how to swim.
-Les cris	The shouts
-{0} mauvais conseils	{0} bad tips
-Le perroquet n'y est pour rien.	The parrot had nothing to do with it.
+Le perroquet a tout vu	The parrot saw it all
+Une mauvaise moitié montrée.	Pointed at one wrong half.
+{0} mauvaises moitiés montrées.	Pointed at {0} wrong halves.
 Midsommeil	Midsomnia
 Sautez quand la guirlande passe : le dernier debout porte la couronne.	Jump when the garland sweeps by: the last one standing wears the crown.
 Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Click to jump. Right-click a dancer: they jump against their will.

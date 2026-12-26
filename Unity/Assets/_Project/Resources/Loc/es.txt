@@ -7588,11 +7588,23 @@ n'a rien entendu venir : il ne fait rien ce tour	no os ha oído llegar: no hace 
 Le tricycle de l'hôtel	El triciclo del hotel
 Au prochain combat, les anges ne vous entendent pas arriver : ils passent leur premier tour.	En el próximo combate, los ángeles no os oyen llegar: pasan su primer turno.
 Le Trésor du Borgne	El Tesoro del Tuerto
-Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.	Sostienes tus trozos de mapa al revés: solo los demás los ven. Solo uno continúa el dibujo cortado: gritadle a quien lo tiene cuál jugar. Con cada error se hunde una losa del suelo.
-Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.	Haz clic en uno de tus trozos para jugarlo. Clic derecho en el de un amigo: gritarle que lo juegue.
-Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu.	Tú también ves los tuyos. Grita el que se parece al bueno: creerán que viste mal.
+Trouvez l'autre moitié du dessin : l'un de vous l'a en main.	Encontrad la otra mitad del dibujo: alguien de vosotros la tiene.
+Elle est chez un ami : clique-la pour la lui montrer. On te montre une des tiennes : clique-la, si tu le crois.	La tiene un amigo: haz clic en ella para señalársela. Te señalan una de las tuyas: haz clic en ella, si te lo crees.
+Toi, tu vois aussi les tiennes. Montre une moitié qui ressemble : tu diras que tu as mal vu.	Tú también ves las tuyas. Señala una mitad que se parezca: dirás que has visto mal.
 La case du Trésor, et {0} pièces chacun.	La casilla del Tesoro, y {0} monedas cada uno.
-JOUE LE {0} !	¡JUEGA EL {0}!
+Seuls les autres les voient.	Solo los demás las ven.
+Attends qu'on te montre laquelle.	Espera a que te señalen cuál.
+Elle est chez toi ! Demande laquelle.	¡La tienes tú! Pregunta cuál es.
+Toi, tu les vois. Chut !	Tú sí las ves. ¡Silencio!
+{0} TE LA MONTRE !	¡{0} TE LA SEÑALA!
+ILS TE LA MONTRENT !	¡TE LA SEÑALAN!
+ILS NE SONT PAS D'ACCORD !	¡NO SE PONEN DE ACUERDO!
+TU LE CROIS ? CLIQUE-LA !	¿TE LO CREES? ¡CLIC EN ELLA!
+TU LES CROIS ? CLIQUE-LA !	¿LES CREES? ¡CLIC EN ELLA!
+QUI CROIS-TU ? CLIQUE !	¿A QUIÉN CREES? ¡HAZ CLIC!
+C'EST {0} ! C'EST {1} !	¡ES {0}! ¡ES {1}!
+C'EST {0} ET {1} !	¡SON {0} Y {1}!
+C'EST VOUS TOUS ! TOUS !	¡SOIS TODOS! ¡TODOS!
 FAUSSE NOTE !	¡NOTA FALSA!
 Merci ! Mais le trésor est sur une autre case.	¡Gracias! Pero el tesoro está en otra casilla.
 LA PORTE EST OUVERTE	LA PUERTA ESTÁ ABIERTA
@@ -7608,22 +7620,21 @@ Sous la pancarte, chacun ramasse {0} pièces.	Bajo el cartel, cada uno recoge {0
 Vous connaissiez déjà la croix. Chacun ramasse {0} pièces en partant.	Ya conocíais la cruz. Cada uno recoge {0} monedas al salir.
 Le sol s'est écroulé avant la fin : chacun perd {0} PV.	El suelo se ha hundido antes del final: cada uno pierde {0} PV.
 La marée est montée avant la fin : chacun perd {0} PV.	La marea ha subido antes del final: cada uno pierde {0} PV.
-{0} fois, un mauvais morceau a été joué parce qu'on l'avait crié.	{0} veces se jugó un trozo equivocado porque alguien lo había gritado.
 C'était écrit sur la pancarte.	Lo ponía en el cartel.
 Il manque des morceaux, mais on devine.	Faltan trozos, pero se adivina.
 Là-bas	Allí
 +{0} PV chacun	+{0} PV cada uno
 Une carte améliorée chacun, et une relique pour la table.	Una carta mejorada cada uno, y una reliquia para la mesa.
 Le Borgne ne les a pas vues tomber.	El Tuerto no las vio caer.
-Aucun morceau posé	Ningún trozo colocado
-{0} morceaux posés sur {1}	{0} trozos colocados de {1}
-{0} morceau posé sur {1}	{0} trozo colocado de {1}
+Aucun dessin recollé	Ningún dibujo completo
+{0} dessins recollés sur {1}	{0} dibujos completos de {1}
+{0} dessin recollé sur {1}	{0} dibujo completo de {1}
 Le reste est au fond de l'eau.	El resto está en el fondo del agua.
 Il n'y avait plus de sol.	Ya no quedaba suelo.
 Il fallait savoir nager.	Había que saber nadar.
-Les cris	Los gritos
-{0} mauvais conseils	{0} malos consejos
-Le perroquet n'y est pour rien.	El loro no tiene nada que ver.
+Le perroquet a tout vu	El loro lo ha visto todo
+Une mauvaise moitié montrée.	Señaló una mitad equivocada.
+{0} mauvaises moitiés montrées.	Señaló {0} mitades equivocadas.
 Midsommeil	Midsomnio
 Sautez quand la guirlande passe : le dernier debout porte la couronne.	Saltad cuando pase la guirnalda: el último en pie lleva la corona.
 Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.	Haz clic para saltar. Clic derecho en un bailarín: salta a su pesar.

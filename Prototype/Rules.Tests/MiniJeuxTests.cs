@@ -58,7 +58,7 @@ namespace Deck.Rules.Tests
         }
 
         /// Ceux dont la règle reste à simplifier (26 décembre) : cette liste doit finir vide.
-        private static readonly string[] TooLong = { "chambre", "champ", "borgne" };
+        private static readonly string[] TooLong = { "chambre", "champ" };
 
         /// Loïc, 26 décembre : « il faut que les jeu soit amusant et facile à comprendre ». Le but tient en une phrase, et la souris fait un geste, deux au plus.
         [Theory]
@@ -1655,19 +1655,22 @@ namespace Deck.Rules.Tests
 
         // ------------------------------------------------------------------ Le Trésor du Borgne
 
-        /// Le décompte est fini : on cherche. placed : les morceaux déjà posés, par ceux qui les tiennent.
+        /// Le décompte est fini : on cherche. placed : les dessins déjà recollés, chaque fois par celui qui tenait la bonne moitié.
         private static LiveBorgne Pirate(int seats, int possessed, ulong seed, int placed = 0)
         {
             var g = (LiveBorgne)LiveGame.Make("borgne", seats, possessed, seed, 1, new[] { "Le Rat", "Le Crapaud", "Le Hibou", "Le Serpent" }.Take(seats)); while (g.T < 0f) g.Step(1f / 30f); while (g.Placed < placed) Right(g); return g;
         }
-        private static void Right(LiveBorgne g) { Assert.True(g.Find(g.Placed + 1, false, out int seat, out int slot)); g.Input(seat, new LiveInput(0f, 0f, false, LiveBorgne.Play + slot)); g.Step(1f / 30f); }
-        /// Un morceau qui n'est pas le bon, dans cette main.
-        private static int WrongSlot(LiveBorgne g, int seat) { g.Find(g.Placed + 1, false, out int s, out int l); return s == seat && l == 0 ? 1 : 0; }
+        private static void ShowCard(LiveBorgne g, int by, int seat, int slot) { g.Input(by, new LiveInput(0f, 0f, false, LiveBorgne.Show + 3 * seat + slot)); }
+        private static void PlayCard(LiveBorgne g, int seat, int slot) { g.Input(seat, new LiveInput(0f, 0f, false, LiveBorgne.Play + slot)); g.Step(1f / 30f); }
+        /// Le voisin montre la bonne, et celui qui la tient la joue.
+        private static void Right(LiveBorgne g) { while (!g.Ready) g.Step(1f / 30f); Assert.True(g.Find(g.Placed + 1, false, out int seat, out int slot)); ShowCard(g, (seat + 1) % g.N, seat, slot); PlayCard(g, seat, slot); }
+        /// Une carte de cette main qui n'est pas la bonne, et qu'on n'a pas encore essayée.
+        private static int WrongSlot(LiveBorgne g, int seat) => Enumerable.Range(0, 3).First(l => !g.Crossed(seat, l) && !(g.Find(g.Placed + 1, false, out int s, out int k) && s == seat && k == l));
 
         [Theory]
         [InlineData(3)]
         [InlineData(4)]
-        public void Borgne_un_seul_morceau_continue_le_dessin_coupe_et_son_faux_jumeau_est_chez_un_autre(int seats)
+        public void Borgne_une_seule_moitie_va_au_dessin_et_celle_qui_lui_ressemble_est_chez_un_autre(int seats)
         {
             int twins = 0; int[] bots = Enumerable.Range(0, seats).ToArray();
             for (ulong seed = 1; seed <= 40; seed++)
@@ -1678,22 +1681,19 @@ namespace Deck.Rules.Tests
                     BorgneV v = g.ViewFor(0).borgne;   // le possédé voit tout
                     if (v.placed != seen)
                     {
-                        seen = v.placed; Assert.Equal(v.map.Count + 1, v.cells.Count); Assert.Equal(v.cells.Count, v.cells.Distinct().Count()); Assert.Equal(3 * seats, v.hands.Count); Assert.Equal(v.hands.Count, v.hands.Select(b => b.id).Distinct().Count());
-                        for (int k = 0; k + 1 < v.map.Count; k++) { Assert.Equal(v.map[k].b, v.map[k + 1].a); Assert.Equal((v.map[k].outb + 2) % 4, v.map[k + 1].ina); }
-                        for (int k = 0; k < v.map.Count; k++) { int from = v.cells[k], to = v.cells[k + 1], w = v.map[k].outb; Assert.Equal(from + new[] { -1, -4, 1, 4 }[w], to); if (w == 0 || w == 2) Assert.Equal(from / 4, to / 4); }
-                        BorgneBitV end = v.map.Last(); var fits = Enumerable.Range(0, v.hands.Count).Where(k => v.hands[k].a == end.b && v.hands[k].ina == (end.outb + 2) % 4).ToList(); int right = Assert.Single(fits);
-                        Assert.True(g.Find(g.Placed + 1, false, out int seat, out int slot)); Assert.Equal(right, 3 * seat + slot);
-                        var same = Enumerable.Range(0, v.hands.Count).Where(k => k != right && (v.hands[k].a >> 1 == end.b >> 1 || v.hands[k].b >> 1 == end.b >> 1)).ToList(); Assert.True(same.Count <= 1);
-                        if (same.Count == 1) { twins++; Assert.Equal(end.b ^ 1, v.hands[same[0]].a); Assert.NotEqual(right / 3, same[0] / 3); }
+                        seen = v.placed; Assert.Equal(v.placed, v.map.Count); Assert.Equal(v.map.Count + 1, v.map.Append(v.want).Select(p => p >> 1).Distinct().Count()); Assert.Equal(3 * seats, v.hands.Count); Assert.Equal(v.hands.Count, v.hands.Select(b => b.id).Distinct().Count());
+                        int right = Assert.Single(Enumerable.Range(0, v.hands.Count).Where(k => v.hands[k].pic == v.want)); Assert.True(g.Find(g.Placed + 1, false, out int seat, out int slot)); Assert.Equal(right, 3 * seat + slot);
+                        var same = Enumerable.Range(0, v.hands.Count).Where(k => v.hands[k].pic == (v.want ^ 1)).ToList(); Assert.True(same.Count <= 1); if (same.Count == 1) { twins++; Assert.NotEqual(right / 3, same[0] / 3); }
+                        Assert.All(v.hands, b => Assert.True(b.pic >= 0 != b.joke > 0));   // une moitié de dessin, ou un papier qui n'a rien à faire là
                     }
                     g.Step(1f / 30f, bots);
                 }
             }
-            Assert.True(twins > 150, twins + " faux jumeaux");
+            Assert.True(twins > 150, twins + " jumelles");
         }
 
         [Fact]
-        public void Borgne_chacun_ne_voit_que_le_dos_des_siens_sauf_le_possede()
+        public void Borgne_chacun_ne_voit_que_le_dos_des_siennes_sauf_le_possede()
         {
             for (ulong seed = 1; seed <= 10; seed++)
             {
@@ -1701,71 +1701,75 @@ namespace Deck.Rules.Tests
                 for (int s = 0; s < 4; s++)
                 {
                     BorgneV v = g.ViewFor(s).borgne; Assert.Equal(s == 2, v.bare); Assert.Equal((LiveBorgne.Goal, LiveBorgne.Floors), (v.goal, v.floor));
-                    for (int k = 0; k < 12; k++) { BorgneBitV b = v.hands[k]; bool hidden = k / 3 == s && s != 2; Assert.Equal(hidden, b.back); if (hidden) Assert.Equal((-1, -1, 0), (b.a, b.b, b.joke)); else Assert.True(b.joke > 0 || b.a >= 0); Assert.Equal(g.ViewFor(2).borgne.hands[k].id, b.id); }
+                    for (int k = 0; k < 12; k++) { BorgneBitV b = v.hands[k]; bool hidden = k / 3 == s && s != 2; Assert.Equal(hidden, b.back); if (hidden) Assert.Equal((-1, 0), (b.pic, b.joke)); Assert.Equal(g.ViewFor(2).borgne.hands[k].id, b.id); }
                 }
             }
         }
 
         [Fact]
-        public void Borgne_le_bon_ouvre_la_porte_d_un_cran_et_un_mauvais_fait_tomber_une_dalle()
+        public void Borgne_on_la_montre_il_la_joue_et_le_dessin_se_recolle()
         {
-            LiveBorgne g = Pirate(4, -1, 6); Assert.True(g.Find(1, false, out int seat, out int slot)); List<int> Ids() => g.ViewFor(0).borgne.hands.Select(b => b.id).ToList(); List<int> was = Ids();
-            g.Input((seat + 1) % 4, new LiveInput(0f, 0f, false, LiveBorgne.Show + 3 * seat + slot)); Assert.Single(g.ViewFor(0).borgne.shows); Assert.Single(g.ViewFor(0).barks);
-            Right(g); BorgneV v = g.ViewFor(0).borgne; Assert.Equal((1, 0, seat, slot, false), (g.Placed, v.bad, v.seat, v.slot, v.pushed)); Assert.Empty(v.shows); Assert.Empty(g.ViewFor(0).barks);
-            var fresh = Enumerable.Range(0, 12).Where(k => was[k] != v.hands[k].id).ToList(); Assert.Equal(2, fresh.Count); Assert.Contains(3 * seat + slot, fresh); Assert.Contains(fresh, k => k / 3 != seat);   // deux neufs : un à sa place, un chez un autre
-            // le mauvais revient dans la main, et celui qui l'a joué est sonné
-            int bad = WrongSlot(g, 1); was = Ids(); g.Input(1, new LiveInput(0f, 0f, false, bad)); g.Step(1f / 30f); v = g.ViewFor(0).borgne; Assert.Equal((1, 1, LiveBorgne.Floors - 1), (g.Placed, v.bad, g.Floor)); Assert.Equal(was, Ids()); Assert.True(g.Stunned(1)); Assert.True(v.stuns[1] > 0.9f); Assert.Equal(1, g.WrongOf(1));
-            g.Input(1, new LiveInput(0f, 0f, false, bad)); g.Step(1f / 30f); Assert.Equal(LiveBorgne.Floors - 1, g.Floor);   // sonné : ses clics ne comptent pas
-            Run(g, LiveBorgne.Stun + 0.1f); Assert.False(g.Stunned(1)); int left = g.Floor; for (int k = 0; k < left; k++) { g.Input(k % 4, new LiveInput(0f, 0f, false, WrongSlot(g, k % 4))); g.Step(1f / 30f); }
-            Assert.True(g.Over); Assert.Equal((0, 1, 1), (g.Result.Level, g.Result.N, g.Result.M >> 16 & 1)); g.Step(2.9f); Assert.False(g.Closed); g.Step(0.2f); Assert.True(g.Closed);
+            LiveBorgne g = Pirate(4, -1, 6); Assert.True(g.Find(1, false, out int seat, out int slot)); List<int> was = g.ViewFor(0).borgne.hands.Select(b => b.id).ToList(); int drawn = g.ViewFor(0).borgne.want;
+            PlayCard(g, seat, slot); Assert.Equal((0, LiveBorgne.Floors), (g.Placed, g.Floor));   // personne ne la lui a montrée : elle ne bouge pas
+            ShowCard(g, seat, seat, slot); g.Step(1f / 30f); Assert.Empty(g.ViewFor(0).borgne.shows);   // on ne montre pas les siennes
+            ShowCard(g, (seat + 1) % 4, seat, slot); g.Step(1f / 30f); Assert.Single(g.ViewFor(0).borgne.shows); PlayCard(g, seat, slot);
+            BorgneV v = g.ViewFor(0).borgne; Assert.Equal((1, 0, seat, slot, false, false), (v.placed, v.bad, v.seat, v.slot, v.pushed, v.ready)); Assert.Empty(v.shows); Assert.Equal(new[] { drawn }, v.map); Assert.Equal(drawn, v.last.pic);
+            var fresh = Enumerable.Range(0, 12).Where(k => was[k] != v.hands[k].id).ToList(); Assert.Equal(2, fresh.Count); Assert.Contains(3 * seat + slot, fresh); Assert.Contains(fresh, k => k / 3 != seat);   // deux neuves : une à sa place, une chez un autre
+            ShowCard(g, 0, 1, 0); g.Step(1f / 30f); Assert.Empty(g.ViewFor(0).borgne.shows); Run(g, LiveBorgne.Land); Assert.True(g.ViewFor(0).borgne.ready); ShowCard(g, 0, 1, 0); g.Step(1f / 30f); Assert.Single(g.ViewFor(0).borgne.shows);   // le dessin suivant met une seconde à venir
         }
 
         [Fact]
-        public void Borgne_ce_que_tous_les_autres_montrent_part_tout_seul()
+        public void Borgne_une_mauvaise_fait_tomber_une_dalle_et_le_perroquet_dit_qui_l_avait_montree()
+        {
+            LiveBorgne g = Pirate(4, -1, 6, 1); Run(g, LiveBorgne.Land); int bad = WrongSlot(g, 1); List<int> was = g.ViewFor(0).borgne.hands.Select(b => b.id).ToList(); ShowCard(g, 3, 1, bad); PlayCard(g, 1, bad);
+            BorgneV v = g.ViewFor(1).borgne; Assert.Equal((1, 1, LiveBorgne.Floors - 1), (v.placed, v.bad, v.floor)); Assert.Equal(new[] { 3 }, v.told); Assert.Equal(1, g.WrongOf(3)); Assert.Equal(0, g.WrongOf(1)); Assert.Empty(v.shows); Assert.Equal(was, v.hands.Select(b => b.id)); Assert.True(v.hands[3 + bad].crossed); Assert.True(v.hands[3 + bad].back); Assert.False(v.last.pic < 0 && v.last.joke == 0);
+            ShowCard(g, 3, 1, bad); g.Step(1f / 30f); Assert.Empty(g.ViewFor(1).borgne.shows);   // barrée : on ne se trompe pas deux fois avec la même
+            Right(g); Assert.All(g.ViewFor(0).borgne.hands, b => Assert.False(b.crossed)); Run(g, LiveBorgne.Land);   // un autre dessin : on recommence
+            for (int left = g.Floor; left > 0; left--) { int s = left % 4, no = WrongSlot(g, s); ShowCard(g, (s + 1) % 4, s, no); PlayCard(g, s, no); }
+            Assert.True(g.Over); Assert.Equal((0, 2, 1), (g.Result.Level, g.Result.N, g.Result.M >> 12 & 1)); Assert.Equal(LiveBorgne.Floors, Enumerable.Range(0, 4).Sum(s => g.Result.M >> (3 * s) & 7)); g.Step(2.9f); Assert.False(g.Closed); g.Step(0.2f); Assert.True(g.Closed);
+        }
+
+        [Fact]
+        public void Borgne_celle_que_tous_les_autres_montrent_part_toute_seule()
         {
             foreach (bool good in new[] { true, false })
             {
-                LiveBorgne g = Pirate(4, -1, 11); g.Find(1, false, out int seat, out int slot); if (!good) slot = WrongSlot(g, seat); int act = LiveBorgne.Show + 3 * seat + slot; int[] others = Enumerable.Range(0, 4).Where(s => s != seat).ToArray();
-                g.Input(seat, new LiveInput(0f, 0f, false, act)); g.Step(1f / 30f); Assert.Empty(g.ViewFor(0).borgne.shows);   // on ne montre pas les siens
-                g.Input(others[0], new LiveInput(0f, 0f, false, act)); g.Input(others[1], new LiveInput(0f, 0f, false, act)); Run(g, LiveBorgne.Push + 0.2f); Assert.Equal((0, LiveBorgne.Floors), (g.Placed, g.Floor));   // à deux sur trois, c'est encore à lui de décider
-                Assert.Equal(new[] { "Le Rat", "Le Crapaud", "Le Hibou", "Le Serpent" }[seat].ToUpperInvariant() + ", JOUE LE " + (slot + 1) + " !", g.ViewFor(0).barks[0].text);
-                g.Input(others[2], new LiveInput(0f, 0f, false, act)); Run(g, LiveBorgne.Push + 0.2f); BorgneV v = g.ViewFor(0).borgne; Assert.True(v.pushed); Assert.Equal((good ? 1 : 0, good ? LiveBorgne.Floors : LiveBorgne.Floors - 1), (g.Placed, g.Floor)); Assert.Equal(0, g.WrongOf(seat)); Assert.Equal(good ? 0 : 3, g.Result.M >> 12 & 15);
+                LiveBorgne g = Pirate(4, -1, 11); g.Find(1, false, out int seat, out int slot); if (!good) slot = WrongSlot(g, seat); int[] others = Enumerable.Range(0, 4).Where(s => s != seat).ToArray();
+                ShowCard(g, others[0], seat, slot); ShowCard(g, others[1], seat, slot); Run(g, LiveBorgne.Push + 0.2f); Assert.Equal((0, LiveBorgne.Floors), (g.Placed, g.Floor));   // à deux sur trois, c'est encore à lui de décider
+                ShowCard(g, others[2], seat, slot); Run(g, LiveBorgne.Push + 0.2f); BorgneV v = g.ViewFor(0).borgne; Assert.True(v.pushed); Assert.Equal((good ? 1 : 0, good ? LiveBorgne.Floors : LiveBorgne.Floors - 1), (g.Placed, g.Floor)); Assert.Equal(good ? 0 : 3, v.told.Count);
+            }
+            LiveBorgne two = Pirate(2, -1, 11); two.Find(1, false, out int owner, out int card); ShowCard(two, 1 - owner, owner, card); Run(two, 3f); Assert.Equal(0, two.Placed); PlayCard(two, owner, card); Assert.Equal(1, two.Placed);   // à deux, on attend toujours l'autre
+        }
+
+        [Fact]
+        public void Borgne_chacun_ne_montre_qu_une_carte_et_la_bonne_finit_par_trembler()
+        {
+            LiveBorgne g = Pirate(4, -1, 3); ShowCard(g, 0, 1, 2); Run(g, 1.2f); ShowCard(g, 0, 3, 1); g.Step(1f / 30f); BorgneShowV one = Assert.Single(g.ViewFor(2).borgne.shows); Assert.Equal((0, 3, 1), (one.seat, one.to, one.slot));
+            foreach (int bad in new[] { -1, 0 }) for (ulong seed = 1; seed <= 12; seed++)
+            {
+                LiveBorgne h = Pirate(4, bad, seed, (int)(seed % 5)); while (!h.Ready) h.Step(1f / 30f); Assert.True(h.Find(h.Placed + 1, false, out int seat, out int slot)); Assert.Equal(-1, h.ViewFor(0).borgne.eye);
+                Run(h, LiveBorgne.Glance + 0.2f); for (int s = 0; s < 4; s++) Assert.Equal(seat, h.ViewFor(s).borgne.eye); Run(h, LiveBorgne.StuckAfter - LiveBorgne.Glance - 0.1f);   // le secret : l'œil du pirate glisse vers celui qui l'a
+                for (int s = 0; s < 4; s++) { BorgneV v = h.ViewFor(s).borgne; Assert.Equal(s == seat && s != bad, v.stuck); Assert.Equal(-1, v.hint); } Run(h, LiveBorgne.HintAfter - LiveBorgne.StuckAfter);
+                for (int s = 0; s < 4; s++) Assert.Equal(s == seat && s != bad ? -1 : 3 * seat + slot, h.ViewFor(s).borgne.hint);   // jamais dit à celui qui la tient
             }
         }
 
         [Fact]
-        public void Borgne_chacun_ne_montre_qu_un_morceau_et_pas_longtemps()
+        public void Borgne_tout_le_monde_a_une_moitie_a_jouer_et_la_porte_laisse_lire_la_pancarte()
         {
-            LiveBorgne g = Pirate(4, -1, 3); g.Input(0, new LiveInput(0f, 0f, false, LiveBorgne.Show + 3 * 1 + 2)); g.Step(1f / 30f); Run(g, 1.2f); g.Input(0, new LiveInput(0f, 0f, false, LiveBorgne.Show + 3 * 3 + 1)); g.Step(1f / 30f);
-            BorgneShowV one = Assert.Single(g.ViewFor(2).borgne.shows); Assert.Equal((0, 3, 1), (one.seat, one.to, one.slot)); Run(g, LiveBorgne.ShowTime + 0.1f); Assert.Empty(g.ViewFor(2).borgne.shows);
-        }
-
-        [Fact]
-        public void Borgne_le_perroquet_tape_le_numero_du_bon_morceau()
-        {
-            for (ulong seed = 1; seed <= 12; seed++)
+            foreach (int seats in new[] { 2, 3, 4 }) for (ulong seed = 1; seed <= 60; seed++)
             {
-                LiveBorgne g = Pirate(4, -1, seed, (int)(seed % 5)); Assert.True(g.Find(g.Placed + 1, false, out _, out int slot)); int knock = g.ViewFor(0).borgne.knock; Run(g, LiveBorgne.KnockAfter - 0.2f); Assert.Equal(knock, g.ViewFor(0).borgne.knock);
-                Run(g, 0.4f); Assert.Equal((knock + 1, slot + 1), (g.ViewFor(0).borgne.knock, g.ViewFor(0).borgne.knocks)); Run(g, LiveBorgne.KnockEvery); Assert.Equal((knock + 2, slot + 1), (g.ViewFor(0).borgne.knock, g.ViewFor(0).borgne.knocks));
-            }
-        }
-
-        [Fact]
-        public void Borgne_tout_le_monde_a_un_morceau_a_jouer_et_la_porte_laisse_lire_la_pancarte()
-        {
-            foreach (int seats in new[] { 3, 4 }) for (ulong seed = 1; seed <= 60; seed++)
-            {
-                LiveBorgne g = Pirate(seats, -1, seed); var by = new int[seats]; while (!g.Over) { g.Find(g.Placed + 1, false, out int seat, out _); by[seat]++; Right(g); }
-                Assert.All(by, k => Assert.InRange(k, 1, 5)); Assert.Equal((2, 9, 0), (g.Result.Level, g.Result.N, g.Result.M)); BorgneV v = g.ViewFor(0).borgne; Assert.Equal(12, v.map.Count); Assert.Equal(-1, v.map.Last().b); g.Step(4.5f); Assert.False(g.Closed); g.Step(0.5f); Assert.True(g.Closed);
+                LiveBorgne g = Pirate(seats, -1, seed); var by = new int[seats]; while (!g.Over) { while (!g.Ready) g.Step(1f / 30f); g.Find(g.Placed + 1, false, out int seat, out _); by[seat]++; Right(g); }
+                Assert.All(by, k => Assert.InRange(k, 1, seats == 2 ? 7 : 5)); Assert.Equal((2, LiveBorgne.Goal, 0), (g.Result.Level, g.Result.N, g.Result.M)); BorgneV v = g.ViewFor(0).borgne; Assert.Equal((LiveBorgne.Goal, -1), (v.map.Count, v.want)); g.Step(4.5f); Assert.False(g.Closed); g.Step(0.5f); Assert.True(g.Closed);
             }
         }
 
         [Fact]
         public void Borgne_la_croix_marque_la_case_du_Tresor_sur_la_carte_de_tous()
         {
-            ArcanaGame g = Open("borgne", true); Ready(g); Assert.Null(g.Grid.Quest); Assert.True(g.LiveEnd("2,9," + (2 << 12))); MapCase t = g.Grid.Quest; Assert.Equal(CaseKind.Tresor, t.Kind);
+            ArcanaGame g = Open("borgne", true); Ready(g); Assert.Null(g.Grid.Quest); Assert.True(g.LiveEnd("2,9," + (1 | 3 << 6))); MapCase t = g.Grid.Quest; Assert.Equal(CaseKind.Tresor, t.Kind);
             Assert.All(Enumerable.Range(0, 4), s => { GridV v = g.ViewFor(s).grid; Assert.Equal((t.X, t.Y, false), (v.questX, v.questY, v.questDone)); });
-            NoticeV note = g.ViewFor(0).notice; string far = GrandMap.Dist(t, g.Grid.Pos) + " pas d'ici"; Assert.Contains(note.tiles, x => x.tag == "Le Trésor" && x.big == "À " + far); Assert.StartsWith("« Merci ! Mais le trésor est sur une autre case » : à " + far, note.lines[0]); Assert.Equal("2 mauvais conseils", note.tiles.Last().big);
+            NoticeV note = g.ViewFor(0).notice; string far = GrandMap.Dist(t, g.Grid.Pos) + " pas d'ici"; Assert.Contains(note.tiles, x => x.tag == "Le Trésor" && x.big == "À " + far); Assert.StartsWith("« Merci ! Mais le trésor est sur une autre case » : à " + far, note.lines[0]); Assert.Equal((g.Run.Party[2].Name, "3 mauvaises moitiés montrées."), (note.tiles.Last().big, note.tiles.Last().text));
             // la case est déjà connue : des pièces à la place
             foreach (int level in new[] { 1, 2 }) { ArcanaGame w = Open("borgne", true); Ready(w); MapCase old = w.Grid.PlaceTresor(); Assert.True(w.LiveEnd(level + ",6,0")); Assert.Same(old, w.Grid.Quest); Assert.Equal(0, w.TreasureMaps); Assert.All(w.Run.Party, l => Assert.Equal(level == 2 ? 160 : 120, l.Gold)); }
         }

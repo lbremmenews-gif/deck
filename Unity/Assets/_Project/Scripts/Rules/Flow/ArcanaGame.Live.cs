@@ -166,9 +166,9 @@ namespace Deck.Rules.Flow
                 Hand = "Clique pour utiliser ta commande : elle change à chaque virage.",
                 Whisper = "Toi, tourne au mauvais moment, ou pédale mollement : on ne voit jamais qui tient quoi." } },
             { "borgne", new LiveText { Title = "Le Trésor du Borgne",
-                Rule = "Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.",
-                Hand = "Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.",
-                Whisper = "Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu." } },
+                Rule = "Trouvez l'autre moitié du dessin : l'un de vous l'a en main.",
+                Hand = "Elle est chez un ami : clique-la pour la lui montrer. On te montre une des tiennes : clique-la, si tu le crois.",
+                Whisper = "Toi, tu vois aussi les tiennes. Montre une moitié qui ressemble : tu diras que tu as mal vu." } },
             { "sacre", new LiveText { Title = "Midsommeil",
                 Rule = "Sautez quand la guirlande passe : le dernier debout porte la couronne.",
                 Hand = "Clique pour sauter. Clic droit sur un danseur : il saute malgré lui.",
@@ -924,7 +924,7 @@ namespace Deck.Rules.Flow
 
         private void BorgneEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            string placed = r.N == 0 ? "Aucun morceau posé" : r.N + (r.N > 1 ? " morceaux posés" : " morceau posé") + " sur " + LiveBorgne.Goal; int lies = r.M >> 12 & 15; bool fell = (r.M >> 16 & 1) != 0;
+            string placed = r.N == 0 ? "Aucun dessin recollé" : r.N + (r.N > 1 ? " dessins recollés" : " dessin recollé") + " sur " + LiveBorgne.Goal; bool fell = (r.M >> 12 & 1) != 0;
             if (r.Level == 2)
             {
                 int gold = LiveK.BorgneWin; if (!BorgneCross(lines, tiles, "« Merci ! Mais le trésor est sur une autre case » : ", "C'était écrit sur la pancarte.")) { lines.Add("« Merci ! Mais le trésor est sur une autre case. » Vous la connaissiez déjà."); gold += LiveK.BorgneWin / 2; }
@@ -940,11 +940,12 @@ namespace Deck.Rules.Flow
             {
                 LiveHurt(LiveK.BorgneHurt);
                 lines.Add((fell ? "Le sol s'est écroulé" : "La marée est montée") + " avant la fin : chacun perd " + LiveK.BorgneHurt + " PV.");
-                tiles.Add(PictureTile("mini_borgne_morceau_0", "La carte", placed, "Le reste est au fond de l'eau."));
+                tiles.Add(PictureTile("mini_borgne_bateau", "La carte", placed, "Le reste est au fond de l'eau."));
                 tiles.Add(PictureTile("mini_borgne_dalle_0", "Pour chacun", "-" + LiveK.BorgneHurt + " PV", fell ? "Il n'y avait plus de sol." : "Il fallait savoir nager."));
             }
-            // les mauvais conseils : combien, jamais de qui
-            if (lies >= 2) { lines.Add(lies + " fois, un mauvais morceau a été joué parce qu'on l'avait crié."); tiles.Add(PictureTile("mini_borgne_perroquet_0", "Les cris", lies + " mauvais conseils", "Le perroquet n'y est pour rien.")); }
+            // le perroquet : qui a montré le plus de mauvaises moitiés, s'il y en a un devant les autres
+            int Wrong(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Wrong).First();
+            if (Wrong(worst) > 0 && Enumerable.Range(0, Math.Min(4, N)).Count(s => Wrong(s) == Wrong(worst)) == 1) tiles.Add(PictureTile("mini_borgne_perroquet_0", "Le perroquet a tout vu", NameOf(worst), Wrong(worst) == 1 ? "Une mauvaise moitié montrée." : Wrong(worst) + " mauvaises moitiés montrées."));
         }
 
         /// Quelqu'un gagne toujours : rend son siège. Les autres n'ont rien, sauf le premier endormi, qui a porté l'ours.
