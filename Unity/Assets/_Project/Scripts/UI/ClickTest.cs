@@ -1801,7 +1801,7 @@ namespace Deck.UI
                 .Concat(Enumerable.Range(0, 8).SelectMany(i => new[] { "mouton_" + i, "tondu_" + i, "noir_" + i })).Concat(Enumerable.Range(0, 4).Select(i => "costume_" + i)).Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.Select(h => "tete_" + h)).Select(n => "mini_manon_" + n)); art.Add("etat_mouton");
             foreach (string n in new[] { "portrait", "porte", "horloge", "chat", "lampe", "vase", "fenetre", "livres", "bocal" }) { art.Add("mini_mandela_" + n + "_0"); art.Add("mini_mandela_" + n + "_1"); }
             var missing = art.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
-            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau", "mini_passager", "mini_cube", "mini_cube_salle", "mini_cube_dehors", "mini_bois", "mini_bois_n", "mini_bois_derriere", "mini_bois_ecorce", "mini_bois_fin", "mini_chaine", "mini_chaine_vide", "mini_chaine_neige", "mini_tricycle", "mini_tricycle_dehors", "mini_tricycle_hall", "mini_tricycle_diner", "mini_tricycle_sol_0", "mini_tricycle_sol_1", "mini_tricycle_plafond", "mini_tricycle_mur_g", "mini_tricycle_mur_d", "mini_tricycle_portrait_g", "mini_tricycle_portrait_d", "mini_tricycle_sortie", "mini_tricycle_ascenseur", "mini_borgne", "mini_borgne_salle", "mini_sacre", "mini_sacre_fin", "mini_sacre_tour_0", "mini_sacre_tour_1", "mini_manon", "mini_manon_mire" }.Concat(Enumerable.Range(0, 6).Select(i => "mini_chaine_image_" + i)).Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
+            missing.AddRange(new[] { "mini_ouija", "mini_statue", "mini_garde", "mini_garde_cam_0", "mini_garde_cam_1", "mini_garde_cam_2", "mini_garde_cam_3", "mini_cassette", "mini_cassette_neige", "mini_mandela", "mini_zone51", "mini_radio", "mini_radio_ouverte", "mini_pape", "mini_pape_antenne_0", "mini_pape_antenne_1", "mini_pape_antenne_2", "mini_chambre", "mini_chambre_foret", "mini_champ", "mini_etables", "mini_machin", "mini_machin_dehors", "mini_seau", "mini_passager", "mini_cube", "mini_cube_salle", "mini_cube_dehors", "mini_bois", "mini_bois_n", "mini_bois_derriere", "mini_bois_ecorce", "mini_bois_fin", "mini_chaine", "mini_chaine_vide", "mini_chaine_neige", "mini_tricycle", "mini_tricycle_dehors", "mini_tricycle_hall", "mini_tricycle_diner", "mini_tricycle_sol_0", "mini_tricycle_sol_1", "mini_tricycle_plafond", "mini_tricycle_mur_g", "mini_tricycle_mur_d", "mini_tricycle_portrait_g", "mini_tricycle_portrait_d", "mini_tricycle_sortie", "mini_tricycle_ascenseur", "mini_borgne", "mini_borgne_salle", "mini_sacre", "mini_sacre_fin", "mini_sacre_tour_0", "mini_sacre_tour_1", "mini_manon", "mini_manon_mire" }.Concat(Enumerable.Range(0, 6).Select(i => "mini_chaine_image_" + i)).Concat(Enumerable.Range(0, 8).Select(i => "mini_cassette_fond_" + i)).Concat(Enumerable.Range(0, 16).Select(i => "mini_pape_cam_" + i / 4 + i % 4)).Where(n => Resources.Load<Texture2D>("Decors/" + n) == null));
             // la poupée dit ses huit mots dans les sept langues, et la Chambre Rouge ses huit mots à l'envers
             missing.AddRange(MiniSons.Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_chiffre_" + d + l))).Concat(Enumerable.Range(0, 8).SelectMany(d => MiniLangues.Select(l => "mini_envers_" + d + l))).Where(n => Resources.Load<AudioClip>("Audio/Sons/" + n) == null));
             missing.AddRange(new[] { "mini_chambre", "mini_champ", "mini_etables", "mini_machin", "mini_seau", "mini_passager", "mini_cube", "mini_bois", "mini_chaine", "mini_tricycle", "mini_borgne", "mini_sacre", "mini_manon" }.Where(n => Resources.Load<AudioClip>("Audio/Musique/" + n) == null).Select(n => "Musique/" + n));
@@ -1959,39 +1959,41 @@ namespace Deck.UI
                 }
                 else if (id == "pape")
                 {
-                    // un clic : mon ampoule s'allume ; clic droit : « MAINTENANT ! ». On attend une vraie écaille : crié pour rien, les robots suivaient,
-                    // et trois scandales finissaient la partie avant la première preuve (revue 46)
-                    var button = new Vector2(960f, 850f); int stamp = Screen.DebugLiveView != null ? Screen.DebugLiveView.pape.stamp : 0;
-                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 25f && game.LiveNow is Deck.Rules.Flow.LivePape wait && !wait.Over && wait.SlipSeat < 0;) yield return null;
-                    yield return Click(button); yield return new WaitForSecondsRealtime(0.25f);
-                    Check(Screen.DebugLiveView != null && me < Screen.DebugLiveView.pape.lit.Count && Screen.DebugLiveView.pape.lit[me] >= 0f, "un clic : je passe à l'antenne, et mon ampoule s'allume");
-                    yield return Shot("../mini-jeux/unity_pape_bouton.png", false);
-                    yield return Click(button, true); yield return new WaitForSecondsRealtime(0.25f);
-                    Check(Screen.DebugLiveView != null && Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == Deck.Rules.Flow.LivePape.Now), "clic droit : je crie « MAINTENANT ! »");
-                    // ensuite je joue bien : ma caméra montre l'écaille, je crie et je clique ; une autre la montre, je clique
-                    bool slip = false, lure = false, proofShot = false, scandalShot = false; int proofs = 0, tried = -1;
+                    // la première fois, les écailles sont sur tous les écrans : je clique, et l'appel est à mon nom. Ensuite je crois les autres ; je mens une fois ; et une
+                    // fois, je me tais devant mes écailles : la table doit voir la vérité à chaque fois
+                    var button = new Vector2(960f, 850f); string[] kinds = { "scandale", "preuve", "disait_vrai", "manque", "fausse_alerte" }; var seen = new HashSet<int>();
+                    int stamp = 0, call = 0, proofs = 0, late = -1; bool everywhere = false, called = false, asked = false, lure = false, lied = false, mute = false;
                     for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 70f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LivePape pape && !pape.Over;)
                     {
                         var p = Screen.DebugLiveView.pape; proofs = pape.Proofs;
                         if (p.stamp != stamp)
                         {
-                            stamp = p.stamp; bool ok = p.stampKind == 1; yield return new WaitForSecondsRealtime(0.4f);
-                            if (ok ? !proofShot : !scandalShot) yield return Shot(ok ? "../mini-jeux/unity_pape_preuve.png" : "../mini-jeux/unity_pape_scandale.png", false);
-                            if (ok) proofShot = true; else scandalShot = true;
+                            stamp = p.stamp; yield return new WaitForSecondsRealtime(0.5f);
+                            if (seen.Add(p.kind)) yield return Shot("../mini-jeux/unity_pape_" + kinds[p.kind] + ".png", false);
                             continue;
                         }
-                        if (p.what == 1 && p.u > 0.1f && !slip) { slip = true; yield return Shot("../mini-jeux/unity_pape_ecaille.png", false); }
-                        else if (p.what > 1 && p.u > 0.25f && !lure) { lure = true; yield return Shot("../mini-jeux/unity_pape_fausse_alerte.png", false); }
-                        // un clic par occasion, dès que mon bouton est rechargé
-                        if (pape.SlipSeat >= 0 && tried != p.reel.Length && p.cool <= 0f)
+                        if (p.what > 1 && p.u > 0.25f && !lure) { lure = true; yield return Shot("../mini-jeux/unity_pape_mouche.png", false); }
+                        if (p.who >= 0 && p.call != call)
                         {
-                            tried = p.reel.Length;
-                            if (pape.SlipSeat == me) yield return Click(button, true);
+                            call = p.call; bool mine = p.who == me; yield return new WaitForSecondsRealtime(0.3f);
+                            if (mine && !called) { called = true; yield return Shot("../mini-jeux/unity_pape_j_appelle.png", false); }
+                            if (mine) continue;
+                            if (!asked) { asked = true; yield return Shot("../mini-jeux/unity_pape_question.png", false); }
+                            yield return Click(button); yield return new WaitForSecondsRealtime(0.15f); if (asked && seen.Count < 2) yield return Shot("../mini-jeux/unity_pape_je_le_crois.png", false);
+                            continue;
+                        }
+                        if (p.who < 0 && p.what == 1 && p.u > 0.1f && late != p.stamp)
+                        {
+                            late = p.stamp;
+                            if (p.call == 0) { everywhere = Enumerable.Range(0, pape.N).All(k => pape.WhatOf(k) == 1); yield return Shot("../mini-jeux/unity_pape_ecailles.png", false); }
+                            if (lied && !mute) { mute = true; continue; }
                             yield return Click(button);
                         }
+                        else if (p.who < 0 && p.what == 0 && proofs >= 2 && !lied) { lied = true; yield return new WaitForSecondsRealtime(1.4f); yield return Click(button); }
                         yield return null;
                     }
-                    Check(proofs > 0, "l'écaille est passée à l'antenne " + proofs + " fois (vue sur ma caméra : " + slip + ")");
+                    Check(everywhere, "la première fois, les écailles sont sur tous les écrans"); Check(called, "je clique le premier : l'appel est à mon nom"); Check(asked, "un autre appelle : le bas de mon écran demande si je le crois");
+                    Check(proofs > 0 && seen.Count > 1, proofs + " preuves dans la pellicule, et toute la table a vu la vérité " + stamp + " fois (" + string.Join(", ", seen.Select(k => kinds[k])) + ")");
                 }
                 else if (id == "chambre")
                 {

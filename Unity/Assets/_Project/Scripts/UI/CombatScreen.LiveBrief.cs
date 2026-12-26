@@ -20,7 +20,7 @@ namespace Deck.UI
         private static readonly Dictionary<string, (string mice, int hue, bool cry)> LbGames = new Dictionary<string, (string mice, int hue, bool cry)>
         {
             { "ouija", ("M", 0x5a3b7a, true) }, { "statue", ("T", 0x2b4f8f, true) }, { "garde", ("GG", 0x2f6b45, false) }, { "cassette", ("G", 0xb23a28, false) },
-            { "mandela", ("G", 0x2f7d78, false) }, { "zone51", ("T", 0x6b3f86, true) }, { "radio", ("TN", 0xa5652a, true) }, { "pape", ("GD", 0xa8324a, false) },
+            { "mandela", ("G", 0x2f7d78, false) }, { "zone51", ("T", 0x6b3f86, true) }, { "radio", ("TN", 0xa5652a, true) }, { "pape", ("GG", 0xa8324a, false) },
             { "chambre", ("GD", 0x8f1f2b, false) }, { "champ", ("GG", 0x55702c, false) }, { "etables", ("TG", 0x1f6290, false) }, { "machin", ("GG", 0xb4552d, false) },
             { "seau", ("G", 0xa8431f, false) }, { "passager", ("G", 0x2f6b5a, false) }, { "cube", ("GG", 0x3a4f9a, false) }, { "bois", ("MG", 0x2f7046, true) },
             { "chaine", ("M", 0x74407a, false) }, { "tricycle", ("G", 0xb23a2a, false) }, { "borgne", ("GD", 0x2f5a86, false) }, { "sacre", ("GD", 0x3f7f55, false) }, { "manon", ("GX", 0xb03a26, true) }

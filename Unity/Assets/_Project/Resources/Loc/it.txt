@@ -6877,7 +6877,6 @@ Les autres sont restés des cactus.	Gli altri sono rimasti cactus.
 Finalement, ils pouvaient tous vous arrêter.	Alla fine, potevano fermarvi tutti.
 Pour chacun	Per ognuno
 Elle est améliorée.	È migliorata.
-CAMÉRA {0} : {1}	TELECAMERA {0}: {1}
 IMAGE {0} SUR {1}	IMMAGINE {0} DI {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	{0} sono entrati: non potevano fermarvi tutti.
 {0} cartes améliorées	{0} carte migliorate
@@ -6887,12 +6886,11 @@ La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	La ba
 Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	Tieni premuto il clic per posare la tua zampa. Lascia se siete in troppi.
 Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	Metti o togli la zampa all'ultimo momento. Nessuno vede di chi sono.
 Le Direct du Pape Reptilien	La Diretta del Papa Rettiliano
-Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Il Papa parla in diretta, e gli scivola la pelle. Una squama sulla tua telecamera? Grida, e cliccate quasi tutti insieme. Cliccare per niente fa scandalo.
-Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic sinistro: andare in onda. Clic destro: gridare «Adesso!».
-Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic: andare in onda. Clic destro: gridare «Adesso!».
-Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Grida quando non succede niente. E quando la tua telecamera mostra tutto, non dire niente.
+Prenez le Pape en photo quand ses écailles se voient.	Fotografate il Papa quando gli si vedono le squame.
+Des écailles sur ton écran : clique. Un autre en voit : clique aussi, si tu le crois.	Squame sul tuo schermo: clicca. Un altro le vede: clicca anche tu, se ci credi.
+Clique quand il n'y a pas d'écailles : s'ils te croient, c'est un scandale. Une mouche fait une bonne excuse.	Clicca quando non ci sono squame: se ti credono, è uno scandalo. Una mosca è un'ottima scusa.
 {0} cartes de départ oubliées chacun.	{0} carte iniziali dimenticate a testa.
-{0} pièces chacun, et {1} de plus pour le scoop.	{0} monete a testa, e {1} in più per lo scoop.
+{0} pièces chacun.	{0} monete a testa.
 {0} chiffres sur {1}	{0} cifre su {1}
 {0} chiffre sur {1}	{0} cifra su {1}
 La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	La porta si apre, e vi svegliate. Ognuno ha dimenticato {0} carte iniziali.
@@ -6906,8 +6904,8 @@ La voix récite vos noms, maintenant. Chacun perd {0} PV.	Ora la voce recita i v
 La voix récite vos noms, maintenant.	Ora la voce recita i vostri nomi.
 Vous aviez déjà entendu cette voix.	Avevate già sentito quella voce.
 Aucune preuve	Nessuna prova
-{0} preuves	{0} prove
-{0} preuve	{0} prova
+{0} preuves sur {1}	{0} prove su {1}
+{0} preuve sur {1}	{0} prova su {1}
 Trois scandales : la foule se fâche. Chacun perd {0} PV.	Tre scandali: la folla si arrabbia. Ognuno perde {0} PV.
 Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	Il mondo non ha visto niente, e la folla si arrabbia. Ognuno perde {0} PV.
 À l'antenne	In onda
@@ -6918,10 +6916,6 @@ Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Le im
 Le Vatican parle d'un problème d'éclairage.	Il Vaticano parla di un problema di illuminazione.
 Les experts y voient une serviette mouillée.	Gli esperti ci vedono un asciugamano bagnato.
 Toutes les télés ont payé.	Tutte le tivù hanno pagato.
-{0} a le scoop : {1} pièces de plus.	{0} ha lo scoop: {1} monete in più.
-Le scoop	Lo scoop
-{0} cliquait avant tout le monde.	{0} cliccava prima di tutti.
-MAINTENANT !	ADESSO!
 LA PORTE S'OUVRE	LA PORTA SI APRE
 TROIS ALARMES	TRE ALLARMI
 LA VOIX SE TAIT	LA VOCE TACE
@@ -6958,16 +6952,26 @@ Bien ! Un chiffre de plus sur la porte.	Bene! Una cifra in più sulla porta.
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Beati i tiepidi, perché hanno la borsa dell'acqua calda.»
 « Je ne rampe devant personne. Enfin, pas en public. »	«Io non striscio davanti a nessuno. Cioè, non in pubblico.»
 « Allez en paix, et laissez la lumière allumée. »	«Andate in pace, e lasciate la luce accesa.»
-Personne d'autre ne la voit.	Solo tu la vedi.
+Ton écran : personne d'autre ne le voit.	Il tuo schermo: nessun altro lo vede.
+DES ÉCAILLES !	SQUAME!
 PREUVE !	PROVA!
 SCANDALE !	SCANDALO!
-Le monde entier a vu.	Il mondo intero ha visto.
-Le monde entier a vu un vieux monsieur lire.	Il mondo intero ha visto un vecchio signore leggere.
-Il faut {0} clics presque ensemble.	Servono {0} clic quasi insieme.
-CAMÉRA 1 : L'ŒIL	TELECAMERA 1: L'OCCHIO
-CAMÉRA 2 : LA MAIN	TELECAMERA 2: LA MANO
-CAMÉRA 3 : LA BOUCHE	TELECAMERA 3: LA BOCCA
-CAMÉRA 4 : LA MITRE	TELECAMERA 4: LA MITRA
+Ce n'est qu'un œil.	È solo un occhio.
+Le Vatican dit qu'il a les yeux fatigués.	Il Vaticano dice che ha gli occhi stanchi.
+Il clignait de l'œil.	Stava sbattendo le palpebre.
+C'était une mouche. Il la regarde beaucoup.	Era una mosca. La guarda molto.
+Ce n'est qu'une main.	È solo una mano.
+Le Vatican dit que ce sont des gants.	Il Vaticano dice che sono guanti.
+Il croisait les doigts, c'est tout.	Incrociava le dita, tutto qui.
+C'était une perruche. Elle a l'air inquiète.	Era un pappagallino. Sembra preoccupato.
+Ce n'est qu'une bouche.	È solo una bocca.
+Le Vatican dit qu'il a mangé des épinards.	Il Vaticano dice che ha mangiato spinaci.
+Il se léchait les babines.	Si stava leccando i baffi.
+C'était de la salade.	Era insalata.
+Ce n'est qu'un dos.	È solo la sua schiena.
+Le Vatican dit que c'est une écharpe.	Il Vaticano dice che è una sciarpa.
+C'était un pigeon, un vrai.	Era un piccione, uno vero.
+C'était une pomme, pour son goûter.	Era una mela, per la merenda.
 MOI !	IO!
 ZÉRO	ZERO
 TOUT LE MONDE	TUTTI
@@ -7657,6 +7661,16 @@ MONTREZ LE TRAÎTRE !	INDICATE IL TRADITORE!
 FERMEZ LES YEUX !	CHIUDETE GLI OCCHI!
 A DIT :	DICE:
 CLIQUE !	CLICCA!
+TU VOIS DES ÉCAILLES !	VEDI DELLE SQUAME!
+ILS TE CROIENT ?	TI CREDONO?
+{0} VOIT DES ÉCAILLES !	{0} VEDE DELLE SQUAME!
+TU LE CROIS ? CLIQUE !	CI CREDI? CLICCA!
+TU LE CROIS !	CI CREDI!
+MANQUÉ !	MANCATO!
+FAUSSE ALERTE !	FALSO ALLARME!
+{0} DISAIT VRAI !	{0} DICEVA LA VERITÀ!
+{0} AVAIT ÇA À L'ÉCRAN.	{0} AVEVA QUESTO SULLO SCHERMO.
+Personne n'a cliqué.	Nessuno ha cliccato.
 NE TOUCHE À RIEN !	NON TOCCARE NIENTE!
 M EST CONTENT !	M È CONTENTO!
 M EST DÉÇU !	M È DELUSO!

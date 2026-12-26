@@ -6903,7 +6903,6 @@ Les autres sont restés des cactus.	Остальные так и осталис�
 Finalement, ils pouvaient tous vous arrêter.	Оказалось, они могли остановить всех вас.
 Pour chacun	Каждому
 Elle est améliorée.	Она улучшена.
-CAMÉRA {0} : {1}	КАМЕРА {0}: {1}
 IMAGE {0} SUR {1}	КАДР {0} ИЗ {1}
 {0} sont entrés : ils ne pouvaient pas tous vous arrêter.	Внутри {0}: всех вас им было не остановить.
 {0} cartes améliorées	{0} [улучшенная карта|улучшенные карты|улучшенных карт]
@@ -6913,12 +6912,11 @@ La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	Ку�
 Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	Держи кнопку мыши, чтобы положить лапу. Отпусти, если вас слишком много.
 Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	Положи или убери лапу в последний момент. Никто не видит, где чья.
 Le Direct du Pape Reptilien	Папа-рептилоид в прямом эфире
-Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Папа говорит в прямом эфире, и его кожа сползает. На твоей камере чешуя? Кричи, и жмите почти все вместе. Нажать зря — это скандал.
-Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Левая кнопка: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
-Clic : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Клик: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
-Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien.	Кричи, когда ничего не происходит. А когда твоя камера показывает всё, молчи.
+Prenez le Pape en photo quand ses écailles se voient.	Фотографируйте Папу, когда видна его чешуя.
+Des écailles sur ton écran : clique. Un autre en voit : clique aussi, si tu le crois.	Чешуя на твоём экране: жми. Её видит кто-то другой: жми тоже, если веришь.
+Clique quand il n'y a pas d'écailles : s'ils te croient, c'est un scandale. Une mouche fait une bonne excuse.	Жми, когда чешуи нет: если тебе поверят, будет скандал. Муха — хорошая отговорка.
 {0} cartes de départ oubliées chacun.	Каждый забывает {0} [начальную карту|начальные карты|начальных карт].
-{0} pièces chacun, et {1} de plus pour le scoop.	{0} [монета|монеты|монет] каждому, и ещё {1} за сенсацию.
+{0} pièces chacun.	{0} [монета|монеты|монет] каждому.
 {0} chiffres sur {1}	{0} из {1} цифр
 {0} chiffre sur {1}	{0} из {1} цифр
 La porte s'ouvre, et vous vous réveillez. Chacun a oublié {0} cartes de départ.	Дверь открывается, и вы просыпаетесь. Каждый забыл {0} [начальную карту|начальные карты|начальных карт].
@@ -6932,8 +6930,8 @@ La voix récite vos noms, maintenant. Chacun perd {0} PV.	Теперь голо�
 La voix récite vos noms, maintenant.	Теперь голос читает ваши имена.
 Vous aviez déjà entendu cette voix.	Вы уже слышали этот голос.
 Aucune preuve	Ни одной улики
-{0} preuves	{0} [улика|улики|улик]
-{0} preuve	{0} [улика|улики|улик]
+{0} preuves sur {1}	{0} [улика|улики|улик] из {1}
+{0} preuve sur {1}	{0} [улика|улики|улик] из {1}
 Trois scandales : la foule se fâche. Chacun perd {0} PV.	Три скандала: толпа злится. Каждый теряет {0} ОЗ.
 Le monde n'a rien vu, et la foule se fâche. Chacun perd {0} PV.	Мир ничего не увидел, и толпа злится. Каждый теряет {0} ОЗ.
 À l'antenne	В эфире
@@ -6944,10 +6942,6 @@ Les images sont floues, mais elles se vendent. Chacun reçoit {0} pièces.	Сн�
 Le Vatican parle d'un problème d'éclairage.	Ватикан говорит о проблеме с освещением.
 Les experts y voient une serviette mouillée.	Эксперты видят там мокрое полотенце.
 Toutes les télés ont payé.	Заплатили все телеканалы.
-{0} a le scoop : {1} pièces de plus.	{0} получает сенсацию: ещё {1} [монета|монеты|монет].
-Le scoop	Сенсация
-{0} cliquait avant tout le monde.	{0} жмёт раньше всех.
-MAINTENANT !	СЕЙЧАС!
 LA PORTE S'OUVRE	ДВЕРЬ ОТКРЫВАЕТСЯ
 TROIS ALARMES	ТРИ ТРЕВОГИ
 LA VOIX SE TAIT	ГОЛОС УМОЛКАЕТ
@@ -6984,16 +6978,26 @@ Bien ! Un chiffre de plus sur la porte.	Хорошо! Ещё одна цифра
 « Heureux les cœurs tièdes, car ils ont une bouillotte. »	«Блаженны тёплые, ибо у них есть грелка.»
 « Je ne rampe devant personne. Enfin, pas en public. »	«Я ни перед кем не ползаю. Ну, не на людях.»
 « Allez en paix, et laissez la lumière allumée. »	«Идите с миром, и не гасите свет.»
-Personne d'autre ne la voit.	Её видишь только ты.
+Ton écran : personne d'autre ne le voit.	Твой экран: больше его никто не видит.
+DES ÉCAILLES !	ЧЕШУЯ!
 PREUVE !	УЛИКА!
 SCANDALE !	СКАНДАЛ!
-Le monde entier a vu.	Это увидел весь мир.
-Le monde entier a vu un vieux monsieur lire.	Весь мир увидел, как читает старичок.
-Il faut {0} clics presque ensemble.	Нужно {0} [нажатие|нажатия|нажатий] почти одновременно.
-CAMÉRA 1 : L'ŒIL	КАМЕРА 1: ГЛАЗ
-CAMÉRA 2 : LA MAIN	КАМЕРА 2: РУКА
-CAMÉRA 3 : LA BOUCHE	КАМЕРА 3: РОТ
-CAMÉRA 4 : LA MITRE	КАМЕРА 4: МИТРА
+Ce n'est qu'un œil.	Это просто глаз.
+Le Vatican dit qu'il a les yeux fatigués.	Ватикан говорит, что у него устали глаза.
+Il clignait de l'œil.	Он просто моргнул.
+C'était une mouche. Il la regarde beaucoup.	Это была муха. Он с неё глаз не сводит.
+Ce n'est qu'une main.	Это просто рука.
+Le Vatican dit que ce sont des gants.	Ватикан говорит, что это перчатки.
+Il croisait les doigts, c'est tout.	Он просто скрестил пальцы.
+C'était une perruche. Elle a l'air inquiète.	Это был попугайчик. Вид у него встревоженный.
+Ce n'est qu'une bouche.	Это просто рот.
+Le Vatican dit qu'il a mangé des épinards.	Ватикан говорит, что он ел шпинат.
+Il se léchait les babines.	Он просто облизнулся.
+C'était de la salade.	Это был листик салата.
+Ce n'est qu'un dos.	Это просто спина.
+Le Vatican dit que c'est une écharpe.	Ватикан говорит, что это шарф.
+C'était un pigeon, un vrai.	Это был голубь, настоящий.
+C'était une pomme, pour son goûter.	Это было яблоко на полдник.
 MOI !	Я!
 ZÉRO	НОЛЬ
 TOUT LE MONDE	ВСЕ
@@ -7683,6 +7687,16 @@ MONTREZ LE TRAÎTRE !	УКАЖИТЕ НА ПРЕДАТЕЛЯ!
 FERMEZ LES YEUX !	ЗАКРОЙТЕ ГЛАЗА!
 A DIT :	ГОВОРИТ:
 CLIQUE !	ЖМИ!
+TU VOIS DES ÉCAILLES !	ТЫ ВИДИШЬ ЧЕШУЮ!
+ILS TE CROIENT ?	ТЕБЕ ВЕРЯТ?
+{0} VOIT DES ÉCAILLES !	{0} ВИДИТ ЧЕШУЮ!
+TU LE CROIS ? CLIQUE !	ВЕРИШЬ? ЖМИ!
+TU LE CROIS !	ТЫ ВЕРИШЬ!
+MANQUÉ !	УПУЩЕНО!
+FAUSSE ALERTE !	ЛОЖНАЯ ТРЕВОГА!
+{0} DISAIT VRAI !	{0} ГОВОРИТ ПРАВДУ!
+{0} AVAIT ÇA À L'ÉCRAN.	{0}: ВОТ ЧТО БЫЛО НА ЭКРАНЕ.
+Personne n'a cliqué.	Никто не нажал.
 NE TOUCHE À RIEN !	НИЧЕГО НЕ ТРОГАЙ!
 M EST CONTENT !	М ДОВОЛЕН!
 M EST DÉÇU !	М РАЗОЧАРОВАН!
