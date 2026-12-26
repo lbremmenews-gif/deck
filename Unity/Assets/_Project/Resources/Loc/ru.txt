@@ -1422,7 +1422,7 @@ Le jeu de {0} ne change pas.	{0}: колода не меняется.
 Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.	Только он видит соседние клетки и читает хрустальный шар: он называет число шагов до Двери.
 S'il est possédé, il peut mentir sur ce nombre.	Если он одержим, он может солгать о числе.
 Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.	Два Конклава на этаж, видимые на карте, позволяют его сменить. Слишком медленного Вожака заменяют.
-Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.	Один Конклав на этаж позволяет его сменить, а слишком медленного Вожака заменяют. Наполеон в Carole Hotel продаёт должность и свою двууголку на всю партию.
+Un Conclave par étage peut le changer. Au Carole Hotel, Napoléon vend la place pour toute la partie.	Один Конклав на этаж может его сменить. В Carole Hotel Наполеон продаёт место на всю партию.
 On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.	Вожака выбирают заново. При ничьей нынешний остаётся.
 Le Chef relira la boule.	Вожак снова прочтёт шар.
 Les pistes de la Taupe	Зацепки Крота

@@ -97,8 +97,8 @@ namespace Deck.Rules.Tests
             Assert.Contains("Un Conclave par étage", all);
             Assert.Contains("Napoléon", all);
             Assert.Contains("pour toute la partie", all);
-            Assert.Contains("bicorne", all);
-            Assert.Contains("trop lent", all);
+            // 26 décembre : deux phrases courtes dans cette case ; un Chef trop lent, l'écran de la boule le dit sous le décompte
+            Assert.True(ArcanaGame.ChiefRulesLife.Length <= 110, ArcanaGame.ChiefRulesLife);
             Assert.Contains("Conclaves", string.Join(" ", ArcanaGame.ChiefRules));   // l'ancien avis, pour une partie réglée avec des Conclaves
             for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
             Assert.Equal(FlowPhase.Election, g.Phase);

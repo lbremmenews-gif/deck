@@ -1418,7 +1418,7 @@ Le jeu de {0} ne change pas.	Das Deck von {0} bleibt unverändert.
 Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.	Nur er sieht die Felder ringsum und liest die Kristallkugel: Er nennt die Schritte bis zur Tür.
 S'il est possédé, il peut mentir sur ce nombre.	Ist er besessen, kann er über diese Zahl lügen.
 Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.	Zwei Konklaven pro Stockwerk, auf der Karte sichtbar, erlauben einen Wechsel. Ein zu langsamer Anführer wird ersetzt.
-Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.	Ein Konklave pro Stockwerk erlaubt einen Wechsel, und ein zu langsamer Anführer wird ersetzt. Napoleon verkauft im Carole Hotel den Posten samt Zweispitz fürs ganze Spiel.
+Un Conclave par étage peut le changer. Au Carole Hotel, Napoléon vend la place pour toute la partie.	Ein Konklave pro Stockwerk kann ihn ablösen. Im Carole Hotel verkauft Napoleon den Posten fürs ganze Spiel.
 On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.	Der Anführer wird neu gewählt. Bei Gleichstand behält der jetzige seinen Posten.
 Le Chef relira la boule.	Der Anführer liest die Kugel erneut.
 Les pistes de la Taupe	Die Spuren des Maulwurfs
@@ -4073,10 +4073,10 @@ La Porte est ici. Toi seul le sais. {0}	Die Tür ist hier. Nur du weißt es. {0}
 Vers le {0}	Nach {0}
 Chaque pas sur la carte réveille les anges, pour toute la partie. Après {0} pas, leur vie et leurs coups atteignent {1} de leur force de départ. Plus la table tarde à trouver la Porte, plus les combats sont durs.	Jeder Schritt auf der Karte weckt die Engel, für das ganze Spiel. Nach {0} Schritten erreichen ihr Leben und ihre Schläge {1} der Anfangsstärke. Je länger der Tisch die Tür sucht, desto härter werden die Kämpfe.
 On voit de loin : {0}.	Von Weitem sieht man: {0}.
-Étage {0}	Stockwerk {0}
-ÉTAGE {0}  ·  {1}	STOCKWERK {0}  ·  {1}
-ÉTAGE {0}  ·  PASSÉ	STOCKWERK {0}  ·  GESCHAFFT
-ÉTAGE {0}  ·  ?	STOCKWERK {0}  ·  ?
+Étage {0}	Stock {0}
+ÉTAGE {0}  ·  {1}	STOCK {0}  ·  {1}
+ÉTAGE {0}  ·  PASSÉ	STOCK {0}  ·  GESCHAFFT
+ÉTAGE {0}  ·  ?	STOCK {0}  ·  ?
 Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Vous êtes ici.	Das Paradies hat {0} Stockwerke. In jedem eine Tür, bewacht von einem Zwischenboss. Ganz oben Melchisedec. Ihr seid hier.
 Le Paradis a {0} étages. À chacun, une Porte gardée par un sous-boss. Tout en haut, Melchisedec. Celui-ci est derrière vous.	Das Paradies hat {0} Stockwerke. In jedem eine Tür, bewacht von einem Zwischenboss. Ganz oben Melchisedec. Dieses liegt hinter euch.
 {0}  ·  ÉTAGE {1} SUR {2}	{0}  ·  STOCKWERK {1} VON {2}
@@ -5767,7 +5767,7 @@ Melchisedec, lui, ne change pas.	Melchisedec bleibt, wie er ist.
 Le héros qui se révèle a plus de 1000 PV.	Wer sich offenbart, hat über 1000 LP.
 La vie du haut suit celle des cartes.	Das Leben oben folgt dem auf den Karten.
 Le révélé voit toujours ses fioles.	Der Enthüllte sieht seine Phiolen immer.
-Étage 2 : la Fête foraine du Diable, cinq jeux.	Stockwerk 2: Jahrmarkt des Teufels, fünf Spiele.
+Étage 2 : la Fête foraine du Diable, cinq jeux.	Stock 2: Jahrmarkt des Teufels, fünf Spiele.
 Deux fois plus de mystères, complots d'abord.	Doppelt so viele Geheimnisse, Verschwörungen zuerst.
 Napoléon vend la place de Chef à vie (bicorne).	Napoleon verkauft den Platz auf Lebenszeit (Zweispitz).
 Un Conclave par étage, aucun après Napoléon.	Ein Konklave pro Stockwerk, keines nach Napoleon.

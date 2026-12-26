@@ -135,8 +135,9 @@ namespace Deck.UI
                     // une fenêtre ouverte (onglet sombre, carnet, carte…) cache les bulles de ce qui est dessous : celle d'une case restait par-dessus
                     if (_popupOpen && _popup != null && !z.rt.IsChildOf(_popup)) continue;
                     // la scène du pas ou la pancarte d'étage passe devant (au-dessus de la couche des bulles) : la bulle d'une case dessous
-                    // se dessinait derrière, et son bas dépassait sous la feuille (PC, bêta n° 3 : « qu'il y a dessous. », « Carole Hotels. »)
-                    if (_stepLayer != null && !z.rt.IsChildOf(_stepLayer)) continue;
+                    // se dessinait derrière, et son bas dépassait sous la feuille (PC, bêta n° 3 : « qu'il y a dessous. », « Carole Hotels. »).
+                    // Ses propres cases ne parlent pas non plus : elle ne dure que deux secondes, et la bulle restait posée sur la page d'après
+                    if (_stepLayer != null) continue;
                     // de même pour un compte rendu plein écran : la bulle d'une case de la carte restait posée sur ses papiers (revue 46, la Planche Ouija)
                     if (NoticeOpen && !z.rt.IsChildOf(_noticeLayer)) continue;
                     if (salem && !z.rt.IsChildOf(_guideLayer)) continue;

@@ -1744,7 +1744,7 @@ Le jeu de {0} ne change pas.	{0}'s deck doesn't change.
 Lui seul voit les cases autour et lit la boule de voyance : il donne le nombre de pas jusqu'à la Porte.	Only they see the tiles around and read the crystal ball: they give the number of steps to the Door.
 S'il est possédé, il peut mentir sur ce nombre.	If they are possessed, they can lie about that number.
 Deux Conclaves par étage, visibles sur la carte, permettent de le changer. Un Chef trop lent est remplacé.	Two Conclaves per floor, visible on the map, let you change them. A Chief who is too slow is replaced.
-Un Conclave par étage permet d'en changer, et un Chef trop lent est remplacé. Napoléon, au Carole Hotel, vend la place et son bicorne pour toute la partie.	One Conclave per floor lets you change them, and a Chief who is too slow is replaced. Napoleon, at the Carole Hotel, sells the seat and his bicorne for the whole game.
+Un Conclave par étage peut le changer. Au Carole Hotel, Napoléon vend la place pour toute la partie.	One Conclave per floor can change them. At the Carole Hotel, Napoleon sells the seat for the whole game.
 On revote pour le Chef. En cas d'égalité, le Chef actuel garde sa place.	You vote again for Chief. On a tie, the current Chief keeps their seat.
 Le Chef relira la boule.	The Chief will read the ball again.
 On élit un nouveau Chef.	A new Chief is elected.

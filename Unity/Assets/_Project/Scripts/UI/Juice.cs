@@ -43,7 +43,7 @@ namespace Deck.UI
             public TextMeshProUGUI text;
             public CanvasGroup cg;
             public int n, damage, hero;
-            public float bumpAt, touchedAt, x, top, size;
+            public float bumpAt, touchedAt, x, top, size, wide = 182f;
             public Rect area;    // la place qu'il occupe (scène, y vers le bas)
             public float away;   // 0 = là, 1 = effacé parce qu'on lit dessous
         }
@@ -646,6 +646,7 @@ namespace Deck.UI
         {
             float x = c.x, top = c.top, bottom = c.top + 400f, wide = 182f;
             if (ChainSlots.TryGetValue(c.hero, out Vector4 slot)) { x = slot.x; top = slot.y; bottom = slot.z; wide = slot.w; }
+            c.wide = wide;
             bool shown = wide >= 76f; if (c.text.enabled != shown) c.text.enabled = shown;
             c.rt.anchoredPosition = new Vector2(x, -top);
             // hauteur d'encre : « ×N » seul 1,05 fois la taille ; avec la ligne des dégâts 1,6 fois ; les dégâts seuls 0,73 fois
@@ -724,6 +725,7 @@ namespace Deck.UI
                 float sc = frame == 0 ? 1.5f : frame == 1 ? 1.2f : frame == 2 ? 1.06f : 1f;
                 // les alliés sont à 200 px l'un de l'autre : un grand billet (« 37 dégâts ») sautait par-dessus celui du voisin
                 if (c.paper != null && c.area.width > 0f) sc = Mathf.Min(sc, Mathf.Max(1.06f, 196f / c.area.width));
+                if (c.wide < 182f) sc = Mathf.Min(sc, 1.05f);   // serré entre ses pastilles et celles du voisin : il ne saute presque pas
                 c.rt.localScale = new Vector3(sc, sc, 1f);
                 c.away = Mathf.MoveTowards(c.away, Reading(c) ? 1f : 0f, Application.isPlaying ? Time.unscaledDeltaTime * 8f : 1f);
                 c.cg.alpha = ChainsHidden ? 0f : (1f - Mathf.Clamp01((r - c.touchedAt - 5f) / 0.5f)) * (1f - c.away);

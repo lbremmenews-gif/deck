@@ -60,9 +60,10 @@ carte par seconde. Une partie entière prend de 5 à 15 minutes, un cœur et 1 G
 
 ## Les textes qui se touchent
 
-`--croise 1` fait chercher, une fois par seconde, tous les textes qui se touchent à l'écran (`Croise.cs`) ; `--croise tout` signale aussi ceux qui bougent. Avec
-`joueur.sh`, `clic.sh`, `menu.sh` et `enligne.sh`. Chaque endroit n'est dit qu'une fois : une ligne « [CROISE] » avec les deux textes, et une photo
-`croise_n.jpg` où ils sont encadrés. Ce n'est pas un échec, c'est une liste à regarder : un mot qui claque sur un chiffre pendant une demi-seconde est voulu.
+`--croise 1` fait chercher, six fois par seconde, les textes qui se touchent à l'écran, ceux que le bord de l'écran coupe, et les mots plus longs que le bouton,
+le papier ou le tampon qui les porte (`Croise.cs`) ; `--croise tout` signale aussi ceux qu'une image couvre en partie. Avec `joueur.sh`, `clic.sh`, `menu.sh` et
+`enligne.sh`. Chaque endroit n'est dit qu'une fois : une ligne « [CROISE] » avec les textes, et une photo `croise_n.jpg` où ils sont encadrés. Ce n'est pas un
+échec, c'est une liste à regarder : un mot qui claque sur un chiffre pendant une demi-seconde est voulu. À passer dans chaque langue avant une bêta.
 
 ## L'essai des menus
 
