@@ -1140,9 +1140,11 @@ La Société de la Terre Plate	Die Gesellschaft der flachen Erde
 Une carte du monde en pizza. Le président : « La vérité, c'est ce que la majorité signe. »	Eine Weltkarte als Pizza. Der Präsident: „Wahrheit ist, was die Mehrheit unterschreibt.“
 En secret. Le côté le plus nombreux gagne ce qu'il a signé ; les autres perdent 6 PV. En cas d'égalité, rien ne se passe. On lira le compte, jamais qui.	Geheim. Die Mehrheit erhält, was sie unterschrieben hat; die anderen verlieren 6 LP. Bei Gleichstand passiert nichts. Man liest die Zahlen, nie wer.
 « La Terre est plate »	„Die Erde ist flach“
+La Terre est plate	Die Erde ist flach
 S'il l'emporte, chaque signataire gagne 30 pièces et améliore une carte.	Gewinnt es, erhält jeder Unterzeichner 30 Münzen und verbessert eine Karte.
 La Société décerne son diplôme, sur une feuille parfaitement plate.	Die Gesellschaft überreicht ihr Diplom, auf einem vollkommen flachen Blatt.
 « La Terre est ronde »	„Die Erde ist rund“
+La Terre est ronde	Die Erde ist rund
 S'il l'emporte, chaque signataire gagne 10 PV et améliore une carte.	Gewinnt es, erhält jeder Unterzeichner 10 LP und verbessert eine Karte.
 De profil, la carte-pizza est un peu ronde. Le président pleure.	Im Profil ist die Pizzakarte ein wenig rund. Der Präsident weint.
 La Pyramide à l'Œil	Die Pyramide mit dem Auge

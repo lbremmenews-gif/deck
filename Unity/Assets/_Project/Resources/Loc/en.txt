@@ -1411,9 +1411,11 @@ Une carte du monde en pizza. Le président : « La vérité, c'est ce que la maj
 En secret. Le côté le plus nombreux gagne ce qu'il a signé ; les autres perdent 6 PV. En cas d'égalité, rien ne se passe. On lira le compte, jamais qui.	In secret. The bigger side gets what it signed for; the others lose 6 HP. On a tie, nothing happens. The count will be read, never who.
 Il faut s'entendre à voix haute. Le possédé peut signer de l'autre côté pour casser l'unanimité : il perd 6 PV mais la table aussi perd gros, et on ne sait pas qui.	You must agree out loud. The Possessed can sign the other side to break unanimity: they lose 6 HP but the table loses big too, and no one knows who.
 « La Terre est plate »	"The Earth is flat"
+La Terre est plate	The Earth is flat
 S'il l'emporte, chaque signataire gagne 30 pièces et améliore une carte.	If it wins, each signatory gains 30 coins and upgrades a card.
 La Société décerne son diplôme, sur une feuille parfaitement plate.	The Society awards its diploma, on a perfectly flat sheet.
 « La Terre est ronde »	"The Earth is round"
+La Terre est ronde	The Earth is round
 S'il l'emporte, chaque signataire gagne 10 PV et améliore une carte.	If it wins, each signatory gains 10 HP and upgrades a card.
 De profil, la carte-pizza est un peu ronde. Le président pleure.	In profile, the pizza map is a little round. The president cries.
 La Pyramide à l'Œil	The Pyramid with the Eye

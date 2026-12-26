@@ -1135,9 +1135,11 @@ La Société de la Terre Plate	地平说协会
 Une carte du monde en pizza. Le président : « La vérité, c'est ce que la majorité signe. »	一张披萨形的世界地图。会长说：“真理就是多数人签的那个。”
 En secret. Le côté le plus nombreux gagne ce qu'il a signé ; les autres perdent 6 PV. En cas d'égalité, rien ne se passe. On lira le compte, jamais qui.	秘密进行。人数多的一方获得所签奖励；其他人失去6点生命。平票则无事发生。只公布票数，不公布是谁。
 « La Terre est plate »	“地球是平的”
+La Terre est plate	地球是平的
 S'il l'emporte, chaque signataire gagne 30 pièces et améliore une carte.	若获胜，每位签名者获得30枚金币并升级一张牌。
 La Société décerne son diplôme, sur une feuille parfaitement plate.	协会颁发证书，印在一张完全平整的纸上。
 « La Terre est ronde »	“地球是圆的”
+La Terre est ronde	地球是圆的
 S'il l'emporte, chaque signataire gagne 10 PV et améliore une carte.	若获胜，每位签名者获得10点生命并升级一张牌。
 De profil, la carte-pizza est un peu ronde. Le président pleure.	从侧面看，披萨地图有点圆。会长哭了。
 La Pyramide à l'Œil	独眼金字塔

@@ -117,7 +117,7 @@ public static class UnJoueur
     private static float _coupsVus, _coupA = -1f;
     private static readonly string[] _coupsDe = (Film.O("coupsde") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
     private static bool _combattait; private static int _finales, _pagesVues; private static float _finaleJusqu = -1f, _finaleA = -1f, _pageJusqu = -1f, _pageA = -1f;
-    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte (un mini-jeu, la boîte des chats et deux lieux aussi, voir Lieu)
+    // --evenements fez,cene : ces événements-là d'abord, un par un, dès que la table revient à la carte (un mini-jeu, la boîte des chats, deux lieux et le combat final aussi, voir Lieu)
     private static readonly Queue<string> _forces = new Queue<string>((Film.O("evenements") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
     private static void Prends() { if (++_photos <= 900) Film.Photo("p_" + ((int)(Heure * 10f)).ToString("00000") + "_" + Regex.Replace(_clef, "[^A-Za-z0-9]+", "_").Trim('_')); }
 
@@ -171,6 +171,7 @@ public static class UnJoueur
         ArcanaGame g = C.Authority.Game;
         System.Reflection.MethodInfo Regle(string nom) => typeof(ArcanaGame).GetMethod(nom, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
         if (id == ArcanaGame.CatsPlace) { Regle("StartCats").Invoke(g, null); return true; }
+        if (id == "finale") { g.Grid.Floor = g.Grid.K.Floors - 1; Regle("GridFinal").Invoke(g, null); return true; }   // le combat final, tout de suite : avec des jeux de départ, ajouter --fort 1
         if (id != "sacre" && LiveGame.Ids.Contains(id)) { Regle("StartLive").Invoke(g, new object[] { id }); return true; }
         if (id != "longue_vue" && id != "sacre") return false;
         _lieu = id;

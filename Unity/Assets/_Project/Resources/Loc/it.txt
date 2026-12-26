@@ -1138,9 +1138,11 @@ La Société de la Terre Plate	La Società della Terra Piatta
 Une carte du monde en pizza. Le président : « La vérité, c'est ce que la majorité signe. »	Un mappamondo a forma di pizza. Il presidente: «La verità è ciò che firma la maggioranza.»
 En secret. Le côté le plus nombreux gagne ce qu'il a signé ; les autres perdent 6 PV. En cas d'égalité, rien ne se passe. On lira le compte, jamais qui.	In segreto. Il lato più numeroso ottiene ciò che ha firmato; gli altri perdono 6 PV. In caso di parità, non succede nulla. Si leggerà il conto, mai chi.
 « La Terre est plate »	«La Terra è piatta»
+La Terre est plate	La Terra è piatta
 S'il l'emporte, chaque signataire gagne 30 pièces et améliore une carte.	Se vince, ogni firmatario ottiene 30 monete e migliora una carta.
 La Société décerne son diplôme, sur une feuille parfaitement plate.	La Società consegna il suo diploma, su un foglio perfettamente piatto.
 « La Terre est ronde »	«La Terra è rotonda»
+La Terre est ronde	La Terra è rotonda
 S'il l'emporte, chaque signataire gagne 10 PV et améliore une carte.	Se vince, ogni firmatario ottiene 10 PV e migliora una carta.
 De profil, la carte-pizza est un peu ronde. Le président pleure.	Di profilo, la mappa-pizza è un po' rotonda. Il presidente piange.
 La Pyramide à l'Œil	La Piramide con l'Occhio

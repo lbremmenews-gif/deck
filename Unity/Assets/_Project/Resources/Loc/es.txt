@@ -1138,9 +1138,11 @@ La Société de la Terre Plate	La Sociedad de la Tierra Plana
 Une carte du monde en pizza. Le président : « La vérité, c'est ce que la majorité signe. »	Un mapamundi hecho pizza. El presidente: «La verdad es lo que firma la mayoría.»
 En secret. Le côté le plus nombreux gagne ce qu'il a signé ; les autres perdent 6 PV. En cas d'égalité, rien ne se passe. On lira le compte, jamais qui.	En secreto. El lado más numeroso gana lo que firmó; los demás pierden 6 PV. En caso de empate, no pasa nada. Se leerá la cuenta, nunca quién.
 « La Terre est plate »	«La Tierra es plana»
+La Terre est plate	La Tierra es plana
 S'il l'emporte, chaque signataire gagne 30 pièces et améliore une carte.	Si gana, cada firmante gana 30 monedas y mejora una carta.
 La Société décerne son diplôme, sur une feuille parfaitement plate.	La Sociedad entrega su diploma, en una hoja perfectamente plana.
 « La Terre est ronde »	«La Tierra es redonda»
+La Terre est ronde	La Tierra es redonda
 S'il l'emporte, chaque signataire gagne 10 PV et améliore une carte.	Si gana, cada firmante gana 10 PV y mejora una carta.
 De profil, la carte-pizza est un peu ronde. Le président pleure.	De perfil, el mapa-pizza es un poco redondo. El presidente llora.
 La Pyramide à l'Œil	La Pirámide del Ojo

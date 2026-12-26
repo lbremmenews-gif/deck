@@ -1144,9 +1144,11 @@ La Société de la Terre Plate	Общество плоской Земли
 Une carte du monde en pizza. Le président : « La vérité, c'est ce que la majorité signe. »	Карта мира в виде пиццы. Председатель: «Истина — это то, что подписало большинство.»
 En secret. Le côté le plus nombreux gagne ce qu'il a signé ; les autres perdent 6 PV. En cas d'égalité, rien ne se passe. On lira le compte, jamais qui.	Тайно. Большинство получает то, что подписало; остальные теряют 6 ОЗ. При ничьей ничего не происходит. Объявят счёт, но не имена.
 « La Terre est plate »	«Земля плоская»
+La Terre est plate	Земля плоская
 S'il l'emporte, chaque signataire gagne 30 pièces et améliore une carte.	Если победит, каждый подписавший получает 30 монет и улучшает карту.
 La Société décerne son diplôme, sur une feuille parfaitement plate.	Общество вручает диплом на идеально плоском листе.
 « La Terre est ronde »	«Земля круглая»
+La Terre est ronde	Земля круглая
 S'il l'emporte, chaque signataire gagne 10 PV et améliore une carte.	Если победит, каждый подписавший получает 10 ОЗ и улучшает карту.
 De profil, la carte-pizza est un peu ronde. Le président pleure.	В профиль карта-пицца немного круглая. Председатель плачет.
 La Pyramide à l'Œil	Пирамида с Глазом

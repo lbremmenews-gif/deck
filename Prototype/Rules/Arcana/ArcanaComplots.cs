@@ -134,6 +134,9 @@ namespace Deck.Rules.Arcana
             }
         }
 
+        /// <summary>Le nom d'un choix entre guillemets ; celui qui en porte déjà (« La Terre est plate ») n'en reçoit pas d'autres.</summary>
+        internal static string Quoted(string label) => label.StartsWith("«") ? label : "« " + label + " »";
+
         /// <summary>
         /// « La Société de la Terre Plate » : chacun signe en secret l'une des deux pétitions. Tout le monde signe la même : chacun reçoit ce
         /// qu'elle promet. Sinon le plus grand nombre l'emporte, reçoit ce qu'elle promet, et ceux d'en face sont exclus (FlatExiled PV chacun).
@@ -147,7 +150,7 @@ namespace Deck.Rules.Arcana
             var side = new int[Party.Count];
             for (int i = 0; i < Party.Count; i++) { side[i] = Math.Max(0, Math.Min(1, vote.BallotOf(i))); o.Counts[side[i]]++; }
             string[] ml = ev.MajorityLines != null && ev.MajorityLines.Length >= 4 ? ev.MajorityLines : null;
-            o.Lines.Add((ml != null ? ml[0] : "Signatures") + " : " + o.Counts[0] + " pour « " + ev.Options[0].Label + " », " + o.Counts[1] + " pour « " + ev.Options[1].Label + " ».");
+            o.Lines.Add((ml != null ? ml[0] : "Signatures") + " : " + o.Counts[0] + " pour " + Quoted(ev.Options[0].Label) + ", " + o.Counts[1] + " pour " + Quoted(ev.Options[1].Label) + ".");
             if (o.Counts[0] == o.Counts[1])
             {
                 o.Spoiled = true;
