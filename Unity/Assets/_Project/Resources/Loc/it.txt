@@ -7900,3 +7900,35 @@ Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le pr
 Les chats sont partis. Un seul est resté, sur une carte de chacun.	I gatti se ne sono andati. Ne resta uno solo, su una carta di ciascuno.
 Les chats sont partis. Un seul est resté, sur une de tes cartes.	I gatti se ne sono andati. Ne resta uno solo, su una delle tue carte.
 Les chats sont partis.	I gatti se ne sono andati.
+Signe, et tu deviens le possédé.	Firma, e diventi il posseduto.
+L'ancien possédé est délivré et reçoit {0} pièces.	Il precedente viene liberato e riceve {0} monete.
+La table saura qu'un pacte est signé, jamais par qui.	Il tavolo saprà che un patto è stato firmato, mai da chi.
+Melchisedec est en toi : tu es le possédé.	Melchisedec è in te: sei il posseduto.
+Ta place est vendue : Melchisedec est sorti de toi.	Il tuo posto è venduto: Melchisedec è uscito da te.
+Ta part, {0} pièces, est dans ta bourse.	La tua parte, {0} monete, è nella tua borsa.
+C'est ta place qu'il vend, {0} pièces.	È il tuo posto che vende: {0} monete.
+Si quelqu'un l'achète, Melchisedec sort de toi.	Se qualcuno lo compra, Melchisedec esce da te.
+Si quelqu'un l'achète, il devient Chef à vie.	Chi lo compra diventa Capo a vita.
+Tu touches alors {0} pièces.	Tu incassi allora {0} monete.
+Quelqu'un a déjà signé à ce passage.	Qualcuno ha già firmato in questa visita.
+Un seul contrat à la fois : reviens au prochain hôtel.	Un solo contratto alla volta: torna al prossimo hotel.
+Paie {0} pièces : tu es Chef jusqu'à la fin de la partie.	Paga {0} monete: sei Capo fino alla fine della partita.
+Plus d'élection, plus de Conclave.	Niente più elezioni, niente più Conclavi.
+Tu portes son bicorne : toute la table le verra.	Porti il suo bicorno: tutto il tavolo lo vedrà.
+Tu es Chef à vie : plus d'élection, plus de Conclave.	Sei Capo a vita: niente più elezioni né Conclavi.
+Ta place de Chef est vendue.	Il tuo posto di Capo è venduto.
+Ton parachute doré, {0} pièces, est dans ta bourse.	La tua buonuscita, {0} monete, è nella tua borsa.
+Tu es Chef à vie.	Sei Capo a vita.
+Personne ne peut plus acheter ta place.	Nessuno può più comprare il tuo posto.
+Napoléon a vendu son bicorne : il y a un Chef à vie.	Napoleone ha venduto il suo bicorno: c'è un Capo a vita.
+Plus rien à acheter ici de toute la partie.	Qui non c'è più niente da comprare per tutta la partita.
+Choisis une porte et une somme.	Scegli una porta e una somma.
+L'enveloppe part tout de suite.	La busta parte subito.
+La table saura qui a reçu combien, jamais de qui.	Il tavolo saprà chi ha ricevuto quanto, mai da chi.
+Une enveloppe a glissé sous ta porte : {0} pièces.	Una busta è scivolata sotto la tua porta: {0} monete.
+Tu ne sais pas de qui.	Non sai da chi.
+Ton enveloppe est sous la porte {0}, chez {1} : {2} pièces.	La tua busta è sotto la porta {0}, da {1}: {2} monete.
+Personne ne saura qu'elle vient de toi.	Nessuno saprà che viene da te.
+Tu repars : plus d'enveloppe à ce passage.	Riparti: niente più buste in questa visita.
+Il faut au moins {0} pièces pour une enveloppe.	Servono almeno {0} monete per una busta.
+Tu en as {0}.	Ne hai {0}.

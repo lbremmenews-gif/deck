@@ -293,9 +293,13 @@ namespace Deck.UI
             void Put(TextMeshProUGUI t, string s, float y, int lines)
             {
                 t.gameObject.SetActive(lines > 0);
-                float wide = EvenText(t, s, size, RangText, lines * RangLine + 2f) + 8f;
+                // l'écriture des cartes prend 37 points par ligne à cette taille, la feuille en donne 31 : les lignes se serrent, sinon TextMeshPro rapetissait le texte
+                t.enableAutoSizing = false; t.fontSize = size;
+                float one = t.Measure("Ag", 4000f, 0f).y, tall = lines * RangLine + Mathf.Max(0f, one - RangLine) + 3f;
+                t.lineSpacing = Mathf.Min(0f, (RangLine - one) / size * 100f);
+                float wide = EvenText(t, s, size, RangText, tall) + 8f;
                 t.fontSizeMax = size + 0.5f;
-                Place(t.rectTransform, RangX, y + lines * RangLine * 0.5f, wide, lines * RangLine + 2f);
+                Place(t.rectTransform, RangX, y + lines * RangLine * 0.5f, wide, tall);
             }
             Put(a, story, top, la); Put(b, rule, top + la * RangLine, n - la);
 

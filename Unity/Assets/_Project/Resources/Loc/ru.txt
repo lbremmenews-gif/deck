@@ -7931,3 +7931,35 @@ Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le pr
 Les chats sont partis. Un seul est resté, sur une carte de chacun.	Коты ушли. Остался только один, у каждого на одной из карт.
 Les chats sont partis. Un seul est resté, sur une de tes cartes.	Коты ушли. Остался только один, на одной из твоих карт.
 Les chats sont partis.	Коты ушли.
+Signe, et tu deviens le possédé.	Подпиши, и станешь одержимым.
+L'ancien possédé est délivré et reçoit {0} pièces.	Прежний освободится и получит {0} [монету|монеты|монет].
+La table saura qu'un pacte est signé, jamais par qui.	Стол узнает, что договор подписан, но не узнает кем.
+Melchisedec est en toi : tu es le possédé.	Melchisedec в тебе: одержимый теперь ты.
+Ta place est vendue : Melchisedec est sorti de toi.	Твоё место продано: Melchisedec вышел из тебя.
+Ta part, {0} pièces, est dans ta bourse.	Твоя доля, {0} [монета|монеты|монет], уже в кошельке.
+C'est ta place qu'il vend, {0} pièces.	Он продаёт твоё место за {0} [монету|монеты|монет].
+Si quelqu'un l'achète, Melchisedec sort de toi.	Если его купят, Melchisedec выйдет из тебя.
+Si quelqu'un l'achète, il devient Chef à vie.	Кто его купит, станет Вожаком пожизненно.
+Tu touches alors {0} pièces.	Ты тогда получишь {0} [монету|монеты|монет].
+Quelqu'un a déjà signé à ce passage.	В этот заход уже кто-то подписал.
+Un seul contrat à la fois : reviens au prochain hôtel.	Один контракт за раз: приходи в следующий отель.
+Paie {0} pièces : tu es Chef jusqu'à la fin de la partie.	Заплати {0} [монету|монеты|монет], и ты Вожак до конца партии.
+Plus d'élection, plus de Conclave.	Больше ни выборов, ни Конклавов.
+Tu portes son bicorne : toute la table le verra.	На тебе его двууголка: её увидит весь стол.
+Tu es Chef à vie : plus d'élection, plus de Conclave.	Ты Вожак пожизненно: больше ни выборов, ни Конклавов.
+Ta place de Chef est vendue.	Твоё место Вожака продано.
+Ton parachute doré, {0} pièces, est dans ta bourse.	Золотой парашют, {0} [монета|монеты|монет], уже в кошельке.
+Tu es Chef à vie.	Ты Вожак пожизненно.
+Personne ne peut plus acheter ta place.	Твоё место больше никто не купит.
+Napoléon a vendu son bicorne : il y a un Chef à vie.	Наполеон продал свою двууголку: Вожак теперь пожизненный.
+Plus rien à acheter ici de toute la partie.	До конца партии покупать здесь нечего.
+Choisis une porte et une somme.	Выбери дверь и сумму.
+L'enveloppe part tout de suite.	Конверт уходит сразу.
+La table saura qui a reçu combien, jamais de qui.	Стол узнает, кто сколько получил, но не от кого.
+Une enveloppe a glissé sous ta porte : {0} pièces.	Конверт скользнул под твою дверь: {0} [монета|монеты|монет].
+Tu ne sais pas de qui.	Ты не знаешь от кого.
+Ton enveloppe est sous la porte {0}, chez {1} : {2} pièces.	Твой конверт под дверью {0}, там {1}. Монет: {2}.
+Personne ne saura qu'elle vient de toi.	Никто не узнает, что он от тебя.
+Tu repars : plus d'enveloppe à ce passage.	Ты уходишь: конвертов в этот заход больше нет.
+Il faut au moins {0} pièces pour une enveloppe.	Для конверта нужно не меньше {0} монет.
+Tu en as {0}.	У тебя {0}.

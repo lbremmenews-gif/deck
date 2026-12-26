@@ -168,13 +168,7 @@ namespace Deck.UI
             }
 
             // ce que ça fait, en clair, sur un carton
-            Image help = Img(box, "carton_aide", "Carton de l'enveloppe");
-            Place(help.rectTransform, 552f, 836f, 680f, 176f);
-            if (help.sprite != null) help.color = Color.white;
-            TextMeshProUGUI what = Txt(help.rectTransform, EnvelopeExplain(f, e, gold), 25, UiKit.Ink, false);
-            what.textWrappingMode = TextWrappingModes.Normal;
-            Local(what.rectTransform, 0, -2, 610, 142);
-            what.enableAutoSizing = true; what.fontSizeMin = 14; what.fontSizeMax = 25;
+            SaidCard(box, "Carton de l'enveloppe", EnvelopeExplain(f, e, gold), 552f, 836f, 680f, 176f, 25f);
 
             // le bouton : un clic, l'enveloppe part
             bool go = can && _envPickSeat >= 0 && _envPickAmount >= 0 && _envPickAmount < e.amounts.Count && gold >= e.amounts[_envPickAmount];
@@ -233,11 +227,11 @@ namespace Deck.UI
         /// <summary>Ce que fait l'enveloppe, en deux ou trois phrases sans jargon ; ce qui m'est arrivé à ce passage.</summary>
         private string EnvelopeExplain(F.FlowView f, F.EnvelopeV e, int gold)
         {
-            string got = e.received > 0 ? " Une enveloppe a glissé sous ta porte : " + e.received + " pièces, déjà dans ta bourse. Tu ne sais pas de qui." : "";
-            if (e.sent) return "Ton enveloppe a glissé sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + " : " + e.sentAmount + " pièces, déjà dans sa bourse. Personne ne saura qu'elle vient de toi." + got;
+            string got = e.received > 0 ? "\nUne enveloppe a glissé sous ta porte : " + e.received + " pièces.\nTu ne sais pas de qui." : "";
+            if (e.sent) return "Ton enveloppe est sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + " : " + e.sentAmount + " pièces.\nPersonne ne saura qu'elle vient de toi." + got;
             if (f.hotel.ready) return "Tu repars : plus d'enveloppe à ce passage." + got;
-            if (!e.canSend) return "Il faut au moins " + (e.amounts.Count > 0 ? e.amounts[0] : 25) + " pièces pour remplir une enveloppe. Tu en as " + gold + "." + got;
-            return "Choisis une porte et une somme : l'enveloppe part tout de suite. La table saura qui a reçu combien, jamais de qui." + got;
+            if (!e.canSend) return "Il faut au moins " + (e.amounts.Count > 0 ? e.amounts[0] : 25) + " pièces pour une enveloppe.\nTu en as " + gold + "." + got;
+            return "Choisis une porte et une somme.\nL'enveloppe part tout de suite.\nLa table saura qui a reçu combien, jamais de qui." + got;
         }
 
         /// <summary>Un clic : l'enveloppe part chez l'hôte (IntentKind.Envelope, a = le siège, b = l'index de la somme) et file sous la porte.</summary>

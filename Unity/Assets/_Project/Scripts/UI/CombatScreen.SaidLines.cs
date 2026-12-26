@@ -3,11 +3,31 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Deck.UI
 {
     public sealed partial class CombatScreen
     {
+        /// <summary>
+        /// Un carton posé dans une chambre de l'hôtel : ce qu'on y achète, une phrase par ligne avec de l'air entre elles, ou ce que dit son vendeur (en italique).
+        /// D'un seul bloc, c'étaient trois lignes collées dont la dernière n'avait qu'un ou deux mots (visite de l'hôtel, 26 décembre).
+        /// </summary>
+        private void SaidCard(Transform box, string name, string text, float cx, float cy, float w, float h, float size, bool spoken = false)
+        {
+            Image card = Img(box, "carton_aide", name);
+            Place(card.rectTransform, cx, cy, w, h);
+            if (card.sprite != null) card.color = Color.white;
+            SaidLines said = new SaidLines(text, line =>
+            {
+                TextMeshProUGUI t = Txt(card.rectTransform, line, size, UiKit.Ink, false);
+                t.textWrappingMode = TextWrappingModes.Normal;
+                if (spoken) t.fontStyle = FontStyles.Italic;
+                return t;
+            }).Fit(w - 70f, h - 30f, size, 15f, 0.28f, spoken ? 0f : size * 0.78f);
+            said.Lay(Local, 0f, -2f - said.Height * 0.5f);
+        }
+
         /// <summary>
         /// Les phrases d'un compte rendu, l'une sous l'autre : chacune est un texte à elle, avec de l'air avant la suivante et des lignes égales
         /// (EvenWidth). D'un seul bloc, la largeur ne peut pas aller à toutes les phrases à la fois : la plupart laissaient un ou deux mots seuls
@@ -28,9 +48,19 @@ namespace Deck.UI
                 foreach (TextMeshProUGUI t in _texts) t.enableAutoSizing = false;
             }
 
-            /// <summary>La plus grande taille où tout tient dans most pixels de haut. air : ce qu'il y a entre deux phrases, en part de la taille.</summary>
-            public SaidLines Fit(float width, float most, float size, float least, float air)
+            /// <summary>
+            /// La plus grande taille où tout tient dans most pixels de haut. air : ce qu'il y a entre deux phrases, en part de la taille.
+            /// oneLine : jusqu'à cette taille, mieux vaut écrire un rien plus petit que couper une phrase en deux (0 : ne pas essayer).
+            /// </summary>
+            public SaidLines Fit(float width, float most, float size, float least, float air, float oneLine = 0f)
             {
+                if (oneLine > 0f)
+                {
+                    float longest = 1f;
+                    foreach (TextMeshProUGUI t in _texts) { t.fontSize = size; longest = Mathf.Max(longest, t.Measure(t.text, 9999f, 0f).x); }
+                    float fits = Mathf.Floor(size * Mathf.Min(1f, (width - 6f) / longest));
+                    if (fits >= oneLine) size = fits;
+                }
                 for (; ; size--)
                 {
                     _air = air * size;

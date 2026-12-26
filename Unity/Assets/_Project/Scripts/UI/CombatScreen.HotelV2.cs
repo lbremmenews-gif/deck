@@ -337,15 +337,16 @@ namespace Deck.UI
                 F.ShopItemV buying = ho.shop.FirstOrDefault(s => s.index == _pendingBuy);
                 bool stamp = buying != null && buying.kind == "mention";
                 string word = stamp ? MentionWord(buying.name) : "";
-                DrawDeckPick(f, stamp ? "TAMPONNER « " + Caps(word) + " » SUR QUELLE CARTE ?" : "QUELLE CARTE OUBLIER ?",
+                float top = DrawDeckPick(f, stamp ? "TAMPONNER « " + Caps(word) + " » SUR QUELLE CARTE ?" : "QUELLE CARTE OUBLIER ?",
                     c => !stamp || MentionMayFit(buying.id, c),
                     c => { int item = _pendingBuy; _pendingBuy = -1; _hotelView = 1; PlayFlow(FK.Buy, item, c.index); }, stamp ? 1 : 2);
                 if (stamp)
                 {
                     TextMeshProUGUI why = Txt(_phase, buying.text + "   ·   " + MentionWho(buying.id) + " Une seule mention par carte.", 19, UiKit.Cream, false);
-                    // entre le bas de la bannière (y 165) et le haut de la première rangée de cartes (y 200) : à y 192, elle touchait les cartes (PC, 13 décembre)
-                    Place(why.rectTransform, 960, 182, 1500, 22);
-                    why.enableAutoSizing = true; why.fontSizeMin = 13; why.fontSizeMax = 18;
+                    // entre le bas de la bannière (y 168) et le haut de la première rangée de cartes : à y 192, elle touchait les cartes (PC, 13 décembre)
+                    float gap = Mathf.Max(38f, top - 168f);
+                    Place(why.rectTransform, 960, 163f + gap * 0.5f, 1500, gap * 0.6f);
+                    why.enableAutoSizing = true; why.fontSizeMin = 13; why.fontSizeMax = Mathf.Clamp(gap * 0.4f, 18f, 26f);
                 }
                 return;
             }
@@ -611,13 +612,14 @@ namespace Deck.UI
         /// <summary>
         /// Le deck en grille, pour en choisir une carte. Les cartes pareilles se mettent en paquet et la grille prend la plus grande taille qui
         /// tient (24 décembre) : avant, seules les 18 premières cartes se montraient, et un grand deck ne pouvait plus améliorer ni oublier les autres.
+        /// Rend le haut de la première rangée.
         /// </summary>
-        private void DrawDeckPick(F.FlowView f, string title, System.Func<F.CardV, bool> allowed, System.Action<F.CardV> click, int hue = 0)
+        private float DrawDeckPick(F.FlowView f, string title, System.Func<F.CardV, bool> allowed, System.Action<F.CardV> click, int hue = 0)
         {
             HotelOverlay(title, title.Length > 16 ? 880 : 560, null, hue, _hotelView == 2 ? WsRaysX : 960f);
             var stacks = StackCards(f.deck.Where(allowed).ToList());
             DebugStacks = stacks.Count;
-            if (stacks.Count == 0) return;
+            if (stacks.Count == 0) return PickY;
             float right = _hotelView == 2 ? PickRightUp : PickRight, areaW = right - PickX;
             float cw = 60f; int cols = 1;
             bool Fits(float areaH, float least)
@@ -632,12 +634,14 @@ namespace Deck.UI
                 return false;
             }
             if (!Fits(PickBench - PickY, 150f)) Fits(PickBottom - PickY, 60f);
-            float ch = cw * 1.5625f;
+            float ch = cw * 1.5625f, used = Mathf.CeilToInt(stacks.Count / (float)cols) * (ch + PickGap) - PickGap;
+            // peu de cartes ne remplissent pas l'écran : la grille descend un peu, et le mot qui l'explique respire sous la bannière
+            float top = PickY + (_hotelView == 2 ? 0f : Mathf.Clamp((PickBench - PickY - used) * 0.5f, 0f, 70f));
             for (int i = 0; i < stacks.Count; i++)
             {
                 List<F.CardV> pile = stacks[i];
                 F.CardV c = pile[0];
-                float cx = PickX + cw * 0.5f + (i % cols) * (cw + PickGap), cy = PickY + ch * 0.5f + (i / cols) * (ch + PickGap);
+                float cx = PickX + cw * 0.5f + (i % cols) * (cw + PickGap), cy = top + ch * 0.5f + (i / cols) * (ch + PickGap);
                 StackPapers(_phase, cx, cy, cw, ch, pile.Count);
                 bool sel = pile.Any(x => x.index == _upPick);
                 if (sel)
@@ -654,6 +658,7 @@ namespace Deck.UI
                 foreach (F.CardV x in pile) DebugTarget("choix:carte" + x.index, frame);
                 _hoverables.Add((face, cw / FaceW, glow));
             }
+            return top;
         }
     }
 }

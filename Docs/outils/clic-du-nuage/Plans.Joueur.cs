@@ -74,7 +74,7 @@ public static class UnJoueur
         string film = Spectacle, mess = e.DebugMess();
         if (mess != "" && !_sale) Echec(mess); _sale = mess != "";
         string evt = Vue.hasFlow && Phase == FlowPhase.Event ? Vue.flow.evt.id : "", page = Page(out _);
-        string ou = film != "" ? film : Combat ? "combat, tour " + Vue.flow.combat.round : Phase + (evt != "" ? " " + evt : "") + (e.DebugLiveId != "" ? " " + e.DebugLiveId : "");
+        string ou = film != "" ? film : Combat ? "combat, tour " + Vue.flow.combat.round : Phase + (evt != "" ? " " + evt : "") + (e.DebugLiveId != "" ? " " + e.DebugLiveId : "") + (_piece != "" && Phase == FlowPhase.Hotel ? " " + _piece : "");
         string clef = ou + (page != "" ? " · " + page : "");
         string genre = film.StartsWith("film") ? "films" : film != "" ? film : page != "" ? "pages à lire" : Combat ? (C.Authority.Game.SeatCanAct(C.Seat) ? "mes tours" : "tours des autres") : e.DebugLiveId != "" ? "mini-jeux" : "la carte, les choix";
         _temps[genre] = (_temps.TryGetValue(genre, out float s) ? s : 0f) + Time.unscaledDeltaTime;
@@ -158,7 +158,7 @@ public static class UnJoueur
             List<Bouton> la = Boutons(null); Bouton suite = la.LastOrDefault(b => b.nom == "Suite"); if (suite != null) return Tourne(suite);
             if (!Vue.flow.reward.done && !la.Any(b => b.dit == "PASSER")) { _agi = Heure; return null; }   // ses fioles se présentent encore : il choisit une fois les cartes devant lui
         }
-        if (Demande()) return null;
+        if (Demande()) { if (_clicVoulu == null) return null; Vector2 ou = _clicVoulu.Value; _clicVoulu = null; return Clique(ou); }
         if (_forces.Count > 0 && !Combat && (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Lantern && _forces.Peek() != "avis:porte")) { _agi = Heure; string id = _forces.Dequeue(); Dit("événement demandé : " + id); if (!Lieu(id)) C.Authority.Game.ForceEvent(id); C.SelectSeat(C.Seat); return null; }
         _agi = Heure; C.StepMine(); return null;
     }
@@ -173,6 +173,13 @@ public static class UnJoueur
         if (id == ArcanaGame.CatsPlace) { Regle("StartCats").Invoke(g, null); return true; }
         if (id == "finale") { g.Grid.Floor = g.Grid.K.Floors - 1; Regle("GridFinal").Invoke(g, null); return true; }   // le combat final, tout de suite : avec des jeux de départ, ajouter --fort 1
         if (id == "peage") { Regle("StartToll").Invoke(g, null); return true; }
+        if (id == "visite")
+        {
+            var l = g.Run.Party[C.Seat]; l.Gold = 400;
+            var reserve = g.Cat.Cards.Values.Where(k => k.ClassId == l.ClassId && !k.Louche && k.Kind != Deck.Rules.Arcana.CardKind.Malediction && k.Rarity != Deck.Rules.Arcana.Rarity.Depart).OrderBy(k => k.Id).ToList();
+            for (int i = 0; l.Deck.Count < 26 && reserve.Count > 0; i++) l.Deck.Add(new Deck.Rules.Arcana.CardInst { Def = reserve[i % reserve.Count], Up = i % 4 == 0 });
+            foreach (string piece in Pieces) _visite.Enqueue(piece); C.botsForOtherSeats = false; g.ForceHotel(); return true;
+        }
         if (id.StartsWith("case:"))   // une case de la carte, comme si la table venait d'y entrer : case:nuee, case:bras, case:christ, case:coffre… (les noms de CaseKind, GrandMap.cs)
         {
             MapCase c = g.Grid.Pos; c.Kind = (CaseKind)Enum.Parse(typeof(CaseKind), id.Substring(5), true); c.Done = false; c.Seen = true;
@@ -230,9 +237,33 @@ public static class UnJoueur
         if (k.Boss != null && k.Round >= 4) k.Boss.Unit.Hp = Mathf.Min(k.Boss.Unit.Hp, 60);
         C.SelectSeat(C.Seat);
     }
+    // « visite » (--evenements visite) : le Carole Hotel pièce par pièce, comme un joueur qui ouvre tout : le hall, le bazar (une mention, la corbeille, le
+    // Grand Oubli), l'amélioration, le Manchot, la chambre du Diable, la Suite, les enveloppes. Il a 400 pièces et un jeu de 26 cartes.
+    private static string _piece = ""; private static readonly Queue<string> _visite = new Queue<string>();
+    private static readonly string[] Pieces = { "hall", "bazar", "bazar mention", "bazar corbeille", "bazar grand_oubli", "amelioration", "manchot", "manchot joue", "diable", "suite", "enveloppe", "hall depart" };
+    private static bool Visite(ArcanaGame g)
+    {
+        if (_visite.Count == 0) { if (_piece == "") return false; _piece = ""; _agi = Heure; C.botsForOtherSeats = true; C.SelectSeat(C.Seat); return false; }
+        _piece = _visite.Dequeue(); _agi = Heure + 1.4f; _bouge = Heure; CombatScreen e = Ecran; string quoi = _piece.Substring(_piece.IndexOf(' ') + 1);
+        switch (_piece)
+        {
+            case "hall": case "hall depart": e.DebugHotel(0); break;
+            case "bazar mention": case "bazar corbeille":
+            {
+                ShopItemV it = Vue.flow.hotel.shop.FirstOrDefault(x => x.needsCard && !x.sold && (quoi == "mention") == (x.kind == "mention"));
+                if (it == null) { Dit("visite : rien à acheter pour « " + _piece + " »"); break; }
+                e.DebugHotel(1); typeof(CombatScreen).GetMethod("BuyItem", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(e, new object[] { it }); break;
+            }
+            case "bazar grand_oubli": if (!e.DebugOpenTrim()) Dit("visite : le Grand Oubli ne s'ouvre pas (" + e.DebugTrimArticle + ")"); break;
+            case "manchot joue": { Bouton b = Boutons(null).FirstOrDefault(x => Vue.flow.hotel.slot != null && Regex.IsMatch(x.dit, "·\\s+" + Vue.flow.hotel.slot.stake + "\\b")); Dit(b != null ? "visite : je clique « " + b.dit + " »" : "visite : pas de levier ; boutons : " + string.Join(", ", Boutons(null).Select(x => "« " + x.dit + " »"))); if (b != null) _clicVoulu = b.ou; break; }
+            default: e.DebugHotel(_piece == "bazar" ? 1 : _piece == "amelioration" ? 2 : _piece == "manchot" ? 3 : _piece == "diable" ? 4 : _piece == "suite" ? 5 : 6); break;
+        }
+        return true;
+    }
+    private static Vector2? _clicVoulu;
     private static bool Demande()
     {
-        ArcanaGame g = C.Authority.Game; int n = (int)Film.N("revelation", 0f); if (Film.N("fort", 0f) > 0f && Combat) Fort(g);
+        ArcanaGame g = C.Authority.Game; if (Phase == FlowPhase.Hotel && (_visite.Count > 0 || _piece != "") && Visite(g)) return true; int n = (int)Film.N("revelation", 0f); if (Film.N("fort", 0f) > 0f && Combat) Fort(g);
         if (_robotsA > 0f)
         {
             if (Heure < _robotsA) return true;

@@ -163,7 +163,7 @@ namespace Deck.UI
                 TextMeshProUGUI hint = Txt(_trimPreview, "Survole une carte pour la lire en grand.", 20, UiKit.Cream, false, TextAlignmentOptions.Center);
                 hint.fontStyle = FontStyles.Italic;
                 hint.textWrappingMode = TextWrappingModes.Normal;
-                Place(hint.rectTransform, 1690, 480, 300, 60);
+                Place(hint.rectTransform, 1690, 480, EvenWidth(hint, hint.text, 300f) + 6f, 90);
             }
 
             // le compte et les trois boutons
@@ -171,8 +171,12 @@ namespace Deck.UI
             bool ready = kept == need;
             DebugTrimKept = kept; DebugTrimReady = ready;
             string tail = kept < need ? "   ·   encore " + (need - kept) + " à garder" : kept > need ? "   ·   " + (kept - need) + " de trop" : "";
+            // sur un bout de papier : écrit à même l'établi, il se perdait dans les veines du bois
+            Image slip = Img(_phase, "carton_note", "Carton du compte");
+            if (slip.sprite != null) slip.color = Color.white;
             TextMeshProUGUI count = Txt(_phase, "Gardées : " + kept + " / " + need + tail, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Place(count.rectTransform, 960, 930, 900, 36);   // écrit sur l'établi
+            Place(count.rectTransform, 960, 929, 900, 36);
+            Place(slip.rectTransform, 960, 929, count.Measure(count.text, 900f, 0f).x + 80f, 50);
             Button back = KitButton(_phase, "bouton_creme", "REVENIR AU BAZAR", 480, 996, 340, 64, 18, UiKit.Ink, () => { TrimReset(); _hotelView = 1; Redraw(); });
             DebugTarget("oubli:retour", back.targetGraphic);
             int item = it.index;

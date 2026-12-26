@@ -334,7 +334,7 @@ namespace Deck.UI
         {
             string[][] rows =
             {
-                new[] { "oeil", "oeil", "oeil", "LA CAGNOTTE : " + s.pot },   // 250 pièces, le prix du Diable de la chambre 145 (13 décembre)
+                new[] { "oeil", "oeil", "oeil", "la cagnotte : " + s.pot },   // 250 pièces, le prix du Diable de la chambre 145 (13 décembre)
                 new[] { "fez", "fez", "fez", s.fezGold + " pièces" },
                 new[] { "terre", "terre", "terre", s.terreGold + " pièces" },
                 new[] { "fiole", "fiole", "fiole", "une fiole" },
@@ -354,10 +354,12 @@ namespace Deck.UI
                 }
                 Color c = i == 5 ? UiKit.Red : i == 4 ? UiKit.Green : UiKit.Ink;
                 TextMeshProUGUI t = Txt(_phase, rows[i][3], i == 6 ? 19 : 23, c, true);
-                t.textWrappingMode = TextWrappingModes.Normal;
+                // une seule ligne par gain (deux touchaient les filets du tableau) ; la dernière en prend deux, égales
+                t.textWrappingMode = i == 6 ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+                float wide = i == 6 ? EvenText(t, rows[i][3], 19f, 236f, 54f) + 6f : 214f;
                 t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = i == 6 ? 19 : 23;
                 // dans le cadre (papier de x 60 à 470) ; la dernière ligne n'a que deux icônes, son texte part plus à gauche
-                if (i == 6) Place(t.rectTransform, 322f, cy, 250f, 54f); else Place(t.rectTransform, 352f, cy, 230f, 54f);
+                Place(t.rectTransform, i == 6 ? 322f : 347f, cy, wide, 54f);
             }
             TextMeshProUGUI foot = Txt(_phase, "Sinon, il garde ta pièce.", 17, UiKit.Ink, false);
             foot.fontStyle = FontStyles.Italic;
@@ -373,8 +375,9 @@ namespace Deck.UI
             string text = s.serial == 0 ? "Glisse une pièce et serre-lui la main. Trois yeux, et il te donne la cagnotte : " + s.pot + " pièces." : s.text;
             TextMeshProUGUI body = Txt(_phase, text, 24, UiKit.Ink, false);
             body.textWrappingMode = TextWrappingModes.Normal;
+            float bodyW = EvenText(body, text, 24f, 410f, 120f) + 6f;
             body.enableAutoSizing = true; body.fontSizeMin = 16; body.fontSizeMax = 24;
-            Place(body.rectTransform, 1635f, 404f, 410f, 120f);
+            Place(body.rectTransform, 1635f, 404f, bodyW, 120f);
             string g = s.serial == 0 ? "" : s.outcome == "paire" ? "ta pièce revient" : s.hp < 0 ? "−" + (-s.hp) + " PV" : s.outcome == "cagnotte" || s.gold > 0 ? "+" + s.gold + " pièces" : s.hp > 0 ? "+" + s.hp + " PV" : s.outcome == "fiole" ? "une fiole" : "";
             Color gc = s.hp < 0 ? UiKit.Red : s.outcome == "paire" ? UiKit.Muted : UiKit.Green;
             TextMeshProUGUI gain = Txt(_phase, g, s.outcome == "paire" ? 28 : 40, gc, true);
@@ -385,7 +388,9 @@ namespace Deck.UI
             TextMeshProUGUI left = Txt(_phase, "Tirages : " + s.pullsLeft + " sur " + s.pullsMax, 21, UiKit.Ink, false);
             Place(left.rectTransform, 1535f, 566f, 200f, 30f);
             TextMeshProUGUI purse = Txt(_phase, "Tu as " + f.gold + " pièces", 21, UiKit.Ink, false);
-            Place(purse.rectTransform, 1747f, 566f, 220f, 30f);
+            Place(purse.rectTransform, 1743f, 566f, 212f, 30f);
+            // plus longs que le français, ces deux comptes sortaient de la feuille
+            foreach (TextMeshProUGUI n in new[] { left, purse }) { n.textWrappingMode = TextWrappingModes.NoWrap; n.enableAutoSizing = true; n.fontSizeMin = 14; n.fontSizeMax = 21; }
             int goldNow = f.gold, goldBefore = _slotGoldBefore, purseShown = f.gold;
             _mapAnim.Add((t, st) =>
             {

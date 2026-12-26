@@ -7902,3 +7902,35 @@ Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le pr
 Les chats sont partis. Un seul est resté, sur une carte de chacun.	Los gatos se han ido. Solo queda uno, en una carta de cada cual.
 Les chats sont partis. Un seul est resté, sur une de tes cartes.	Los gatos se han ido. Solo queda uno, en una de tus cartas.
 Les chats sont partis.	Los gatos se han ido.
+Signe, et tu deviens le possédé.	Firma y te conviertes en el poseído.
+L'ancien possédé est délivré et reçoit {0} pièces.	El anterior queda libre y recibe {0} monedas.
+La table saura qu'un pacte est signé, jamais par qui.	La mesa sabrá que se firmó un pacto, nunca quién.
+Melchisedec est en toi : tu es le possédé.	Melchisedec está en ti: eres el poseído.
+Ta place est vendue : Melchisedec est sorti de toi.	Tu puesto está vendido: Melchisedec ha salido de ti.
+Ta part, {0} pièces, est dans ta bourse.	Tu parte, {0} monedas, está en tu bolsa.
+C'est ta place qu'il vend, {0} pièces.	Lo que vende es tu puesto: {0} monedas.
+Si quelqu'un l'achète, Melchisedec sort de toi.	Si alguien lo compra, Melchisedec sale de ti.
+Si quelqu'un l'achète, il devient Chef à vie.	Quien lo compre será Jefe vitalicio.
+Tu touches alors {0} pièces.	Tú cobras entonces {0} monedas.
+Quelqu'un a déjà signé à ce passage.	Alguien ya ha firmado en esta visita.
+Un seul contrat à la fois : reviens au prochain hôtel.	Un solo contrato a la vez: vuelve en el próximo hotel.
+Paie {0} pièces : tu es Chef jusqu'à la fin de la partie.	Paga {0} monedas: eres Jefe hasta el final de la partida.
+Plus d'élection, plus de Conclave.	No hay más elecciones ni Cónclave.
+Tu portes son bicorne : toute la table le verra.	Llevas su bicornio: toda la mesa lo verá.
+Tu es Chef à vie : plus d'élection, plus de Conclave.	Eres Jefe vitalicio: no hay más elecciones ni Cónclave.
+Ta place de Chef est vendue.	Tu puesto de Jefe se ha vendido.
+Ton parachute doré, {0} pièces, est dans ta bourse.	Tu indemnización, {0} monedas, está en tu bolsa.
+Tu es Chef à vie.	Eres Jefe vitalicio.
+Personne ne peut plus acheter ta place.	Nadie puede ya comprar tu puesto.
+Napoléon a vendu son bicorne : il y a un Chef à vie.	Napoleón ha vendido su bicornio: hay un Jefe vitalicio.
+Plus rien à acheter ici de toute la partie.	No queda nada que comprar aquí en toda la partida.
+Choisis une porte et une somme.	Elige una puerta y una suma.
+L'enveloppe part tout de suite.	El sobre sale enseguida.
+La table saura qui a reçu combien, jamais de qui.	La mesa sabrá quién recibió cuánto, nunca de quién.
+Une enveloppe a glissé sous ta porte : {0} pièces.	Un sobre se ha deslizado bajo tu puerta: {0} monedas.
+Tu ne sais pas de qui.	No sabes de quién.
+Ton enveloppe est sous la porte {0}, chez {1} : {2} pièces.	Tu sobre está bajo la puerta {0}, la de {1}: {2} monedas.
+Personne ne saura qu'elle vient de toi.	Nadie sabrá que viene de ti.
+Tu repars : plus d'enveloppe à ce passage.	Te vas: no más sobres en esta visita.
+Il faut au moins {0} pièces pour une enveloppe.	Hacen falta al menos {0} monedas para un sobre.
+Tu en as {0}.	Tienes {0}.
