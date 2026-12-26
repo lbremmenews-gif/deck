@@ -8,92 +8,87 @@ using F = Deck.Rules.Flow;
 namespace Deck.UI
 {
     /// <summary>
-    /// Le mini-jeu du lot 16 : MAnon, une parodie des complotistes et de leur prophète d'une seule lettre. Un meeting, la nuit : l'écran géant donne un ordre, tout le troupeau
-    /// obéit, et la table aussi, dans ses costumes de laine… sauf quand la signature est un W. Celui qui la voit la lit sur le pupitre ; les autres n'y ont qu'un pli fermé.
-    /// Tout le gros du dessin tient en une scène (MnSet), que la consigne et la partie font bouger (MnFlock, MnAct). À la fin (MnStorm), la caméra monte vers le ciel, il tombe
-    /// une goutte, et le M bascule : c'est un W, et le troupeau retourne ses casquettes.
+    /// Le mini-jeu du lot 16 : MAnon, une parodie des complotistes et de leur prophète d'une seule lettre. « Jacques a dit », mais c'est M : un meeting, la nuit, une enseigne
+    /// géante qui tourne et s'arrête d'un coup sur un M ou sur un W, un ordre idiot, tout le troupeau qui obéit à tout, et la table dans ses costumes de laine. Le premier mot
+    /// de la phrase est l'enseigne : [M] « A DIT : BÊLEZ ! ». Tout le gros du dessin tient en une scène (MnSet), que la consigne et la partie font bouger (MnSpin, MnFlock,
+    /// MnAct). À la fin (MnStorm), la caméra monte vers le ciel, il tombe une goutte, l'enseigne s'emballe et s'arrête sur W : le troupeau retourne ses casquettes.
     /// Règles : LiveManon. Les images : Docs/maquette-vfx/minijeux16.js.
     /// </summary>
     public sealed partial class CombatScreen
     {
         // ================================================================== MANON
 
-        // les boulons de l'enseigne (elle bascule autour) et sa taille ; les pieds des héros et leur taille ; le milieu du pupitre ; de combien la caméra monte à la fin
-        private const float MnBoltX = 960f, MnBoltY = 250f, MnSign = 0.74f, MnFeet = 984f, MnBig = 0.86f, MnDeskX = 1716f, MnDeskY = 812f, MnTilt = 150f;
+        // l'enseigne : le milieu de sa lettre (elle tourne autour) et sa taille ; les pieds des héros et leur taille ; le bélier ; de combien la caméra monte à la fin
+        private const float MnSignX = 960f, MnSignY = 200f, MnSign = 1.25f, MnFeet = 984f, MnBig = 0.86f, MnRamX = 1716f, MnTilt = 150f;
+        // la corde : là où elle pend, sa poulie, sa poignée, jusqu'où ma souris l'attrape, et de combien elle descend
+        private const float MnRopeX = 1556f, MnPulley = 112f, MnHandle = 550f, MnReach = 95f, MnTug = 46f;
         // la toile de l'écran géant
         private const float MnWallX = 560f, MnWallY = 274f, MnWallW = 800f, MnWallH = 296f;
         private const int MnGoal = 7;   // l'ampoule qu'il faut allumer : LiveManon.Win
-        private static readonly Color MnBlue = UiKit.Hex(0x2c57a6), MnGreen = UiKit.Hex(0x5f9a58), MnRed = UiKit.Hex(0xc2412b);
+        private static readonly Color MnBlue = UiKit.Hex(0x2c57a6), MnGreen = UiKit.Hex(0x5f9a58), MnRed = UiKit.Hex(0xc2412b), MnPaper = UiKit.Hex(0xf0e0b8), MnGold = UiKit.Hex(0xffe39a), MnBlood = UiKit.Hex(0x9e2a1e);
 
-        /// <summary>Les ordres de M (LiveManon.Patte, Bele…) : ce qu'il dit, pourquoi, ce que fait ma main, et la petite souris.</summary>
-        private static readonly string[,] MnSays =
-        {
-            { "LEVEZ LA PATTE !", "Ils savent pourquoi.", "Garde le clic enfoncé.", "t" },
-            { "BÊLEZ !", "Les antennes vous entendent.", "Clique quatre fois.", "g" },
-            { "NE BOUGEZ PLUS !", "C'est vous qu'on filme.", "Ne touche plus à ta souris.", "n" },
-            { "REGARDEZ LE CIEL !", "Ce ne sont pas des nuages.", "Monte ta souris tout en haut.", "m" },
-            { "SUIVEZ LE LAPIN BLANC !", "Il connaît la sortie.", "Garde ta souris sur le lapin.", "m" },
-            { "FAITES TREIZE !", "M est la treizième lettre.", "Treize clics à vous tous, pas un de plus.", "g" },
-            { "MONTREZ LE TRAÎTRE !", "N'importe lequel.", "Clique sur quelqu'un.", "g" },
-            { "FERMEZ LES YEUX !", "Pour mieux voir.", "Garde le clic enfoncé.", "t" }
-        };
-        private static readonly string[] MnTrue = { "M est content.", "C'était prévu.", "Tout se tient.", "Rien n'arrive par hasard.", "M avait raison." };
-        private static readonly string[] MnFalse = { "C'était prévu aussi.", "M n'a jamais dit ça.", "Bien imité.", "Le troupeau, lui, a obéi.", "La tondeuse passe." };
-        /// <summary>La pose du troupeau pour chaque ordre (0 il attend, 1 la patte, 2 il bêle, 3 le ciel, 4 les yeux, 5 figé, 6 il montre, 7 il adore).</summary>
-        private static readonly int[] MnPose = { 1, 2, 5, 3, 0, 0, 6, 4 };
+        /// <summary>Les ordres (LiveManon.Bele, Patte…), et le bruit que fait celui qui obéit.</summary>
+        private static readonly string[] MnSays = { "BÊLEZ !", "LEVEZ LA PATTE !", "REGARDEZ LE CIEL !", "FERMEZ LES YEUX !", "RÉVEILLEZ-VOUS !", "MONTREZ LE TRAÎTRE !", "SUIVEZ LE LAPIN !", "ACHETEZ LA CASQUETTE !", "TOURNEZ EN ROND !", "SAUTEZ !" };
+        private static readonly string[] MnNoise = { "bele", "patte", "ciel", "yeux", "reveil", "traitre", "lapin", "caisse", "siffle", "lapin" };
+        private static readonly string[] MnTrue = { "C'était prévu.", "Tout se tient.", "Rien n'arrive par hasard.", "M avait raison." };
+        private static readonly string[] MnFalse = { "M n'a jamais dit ça.", "Le troupeau, lui, a obéi.", "Bien imité.", "La tondeuse passe." };
 
         private static string Mn(string piece) => "mini_manon_" + piece;
-        private static float MnBulbX(int i) => i < 5 ? 560f + 56f * i : 1136f + 56f * (i - 5);
+        private static float MnBulbX(int i) => i < 5 ? 548f + 50f * i : 1172f + 50f * (i - 5);
         private static float MnHeroX(int seat, int all) => all <= 3 ? 480f + 420f * seat : 390f + 340f * seat;
+        /// <summary>Le traître, c'est toujours le voisin : à deux, ils se montrent l'un l'autre (1 : il est à ma droite).</summary>
+        private static int MnPair(int seat, int all) => seat % 2 == 0 && seat + 1 < all ? 1 : -1;
         private static void MnSee(Component c, bool on) { if (c != null && c.gameObject.activeSelf != on) c.gameObject.SetActive(on); }
         private static void MnWrite(TextMeshProUGUI t, string s) { if (t != null && t.text != s) t.text = s; }
 
-        private sealed class MnSheep { public RectTransform root, body; public Image coat, cap; public Vector2 at; public float size, phase, wait, changedAt = -9f, flip; public int pose = -1, rank, side; public bool black, shorn, bare; }
+        private sealed class MnSheep { public RectTransform root, body; public Image coat, cap, more; public Vector2 at; public float size, phase, wait, changedAt = -9f, flip, capAt = -1f; public int pose = -1, rank, side; public bool black, shorn, bare; }
 
-        /// <summary>Un héros dans son costume. body : tout ce qui saute et penche ; flip : sa casquette retournée, de 0 à 1.</summary>
+        /// <summary>Un héros dans son costume. body : tout ce qui saute et penche ; flip : ses casquettes retournées, de 0 à 1 ; more : celles qu'il a achetées en plus.</summary>
         private sealed class MnHero
         {
-            public string name; public RectTransform root, body, neck, cry, mark; public Image suit, cap, clip, vote; public readonly Image[] arm = new Image[2], tuft = new Image[3]; public readonly float[] turn = { -14f, -14f }, reach = { 1f, 1f };
-            public RectTransform baa; public LiveStroke disc, sign; public Vector2 at, voteAt; public float phase, flip, hopAt = -9f, baaAt = -9f, cryAt = -9f, hurtAt = -9f, markAt = -9f; public int wool, bare = -1, heard;
+            public string name; public RectTransform root, body, neck, cry, mark, baa; public Image suit, cap, clip; public readonly Image[] arm = new Image[2], tuft = new Image[3], more = new Image[3]; public readonly float[] turn = { -14f, -14f }, reach = { 1f, 1f };
+            public LiveStroke disc, sign; public Vector2 at; public float phase, flip, hopAt = -9f, baaAt = -9f, cryAt = -9f, hurtAt = -9f, markAt = -9f, capAt = -1f, actAt = -9f; public int wool, bare = -1, heard, did; public bool acts;
         }
 
-        /// <summary>L'écran géant : la mire quand il ne dit rien, l'ordre, puis la signature montrée à tous.</summary>
-        private sealed class MnBoard { public RectTransform root, order, told, wool; public RawImage rest; public TextMeshProUGUI big, why, how, title, note; public Image mouse, clip; }
+        /// <summary>L'écran géant : la mire quand il ne dit rien, l'ordre et la laine que la tondeuse raccourcit (c'est le temps), puis ce qu'en pense M.</summary>
+        private sealed class MnBoard { public RectTransform root, order, told, wool; public Image cloth, clip; public RawImage rest; public TextMeshProUGUI says, big, title, note; public float part = 1f; }
 
         private sealed class MnField
         {
-            public RectTransform stage, sign, ram, over; public Vector2 home; public Image halo, veil, ramPic, rabbit, camera, clip; public readonly Image[] frame = new Image[2], lamp = new Image[3], bulb = new Image[F.LiveManon.Orders], fluff = new Image[6]; public Image goal;
-            public readonly int[] bulbKind = new int[F.LiveManon.Orders]; public readonly float[] bulbAt = new float[F.LiveManon.Orders], fluffAt = new float[6]; public readonly Vector2[] fluffFrom = new Vector2[6]; public int fluffs; public RectTransform[] cloud; public Image storm, drop, nail;
-            public List<MnSheep> flock = new List<MnSheep>(); public MnHero[] hero; public MnBoard board = new MnBoard(); public float cameraIn, skyIn, sweepAt = -9f; public int sweepTo;
+            public RectTransform stage, sign, ram, over; public Vector2 home; public Image halo, veil, ramPic, rabbit, clip, axis, rope, glow; public readonly Image[] frame = new Image[2], lamp = new Image[5], bulb = new Image[F.LiveManon.Orders], fluff = new Image[6]; public Image goal;
+            public readonly int[] bulbKind = new int[F.LiveManon.Orders]; public readonly float[] bulbAt = new float[F.LiveManon.Orders], fluffAt = new float[6]; public readonly Vector2[] fluffFrom = new Vector2[6]; public int fluffs; public RectTransform[] cloud; public Image storm, drop;
+            public List<MnSheep> flock = new List<MnSheep>(); public MnHero[] hero; public MnBoard board = new MnBoard(); public float skyIn, sweepAt = -9f; public int sweepTo;
+            // l'enseigne. letter : celle qu'on lit (0 : elle tourne) ; before : celle qu'on lisait avant ; goes : celle où elle va
+            public int letter, before, goes, half; public float turn, from, to, turnAt, turnFor, landedAt = -9f, tug;
         }
 
         // ------------------------------------------------------------------ on monte le meeting
 
         private MnSheep MnLamb(RectTransform parent, float x, float y, float size, int n, bool black)
         {
-            var b = new MnSheep { size = size, at = new Vector2(x, y + 150f * size), phase = n * 1.9f, wait = 0.16f + 0.075f * (n * 5 % 9), black = black, rank = black ? 99 : (n * 5 + 3) % 12, side = n % 2 };   // at : sous ses sabots
+            var b = new MnSheep { size = size, at = new Vector2(x, y + 150f * size), phase = n * 1.9f, wait = 0.16f + 0.05f * (n * 5 % 9), black = black, rank = black ? 99 : (n * 5 + 3) % 12, side = n % 2 };   // at : sous ses sabots
             b.root = CuPoint(black ? "Mouton noir" : "Mouton", parent, b.at.x, b.at.y); b.root.localScale = Vector3.one * size; b.body = CuPoint("Corps", b.root); b.coat = ToyPiece(b.body, Mn((black ? "noir_" : "mouton_") + "0"), -120f, -300f, 240, 300, 0.5f, 1f);
             if (!black) { b.cap = ToyPiece(b.body, Mn(n % 3 == 1 ? "casquette_1" : "casquette_0"), -65.6f, -312.2f, 131.2f, 98.4f); if (b.cap != null) LivePut(b.cap, 0f, -263f); }
             return b;
         }
 
-        private MnHero MnActor(MnField g, RectTransform stage, string name, float x, int seat)
+        private MnHero MnActor(RectTransform stage, string name, float x, int seat)
         {
-            var h = new MnHero { name = name, at = new Vector2(x, MnFeet), phase = seat * 1.3f, voteAt = new Vector2(x, MnFeet - 110f) }; h.root = CuPoint("Héros", stage, x, MnFeet); h.root.localScale = Vector3.one * MnBig; h.body = CuPoint("Corps", h.root);
+            var h = new MnHero { name = name, at = new Vector2(x, MnFeet), phase = seat * 1.3f }; h.root = CuPoint("Héros", stage, x, MnFeet); h.root.localScale = Vector3.one * MnBig; h.body = CuPoint("Corps", h.root);
             // depuis ses pieds : le trou de la cagoule est 212 plus haut, les épaules 134 plus haut
             h.suit = ToyPiece(h.body, Mn("costume_0"), -130f, -320f, 260, 320, 0.5f, 1f); h.neck = CuPoint("Tête", h.body, 0f, -212f); ToyPiece(h.neck, Mn("tete_" + name), -83f, -83f, 166, 166); h.cap = ToyPiece(h.body, Mn("casquette_0"), -73.5f, -361f, 147, 110);
+            for (int i = 0; h.cap != null && i < 3; i++) { h.more[i] = ToyPiece(h.cap.transform, Mn(i % 2 == 0 ? "casquette_1" : "casquette_0"), 0f, 0f, 147, 110); CuShow(h.more[i], false); }
             for (int k = 0; k < 2; k++) h.arm[k] = ToyPiece(h.body, Mn("manche_0"), (k == 0 ? -64f : 64f) - 42f, -160f, 84, 190, 0.5f, 26f / 190f);
             return h;
         }
 
-        /// <summary>Ce qui passe devant un héros : sa touffe qui vole, la tondeuse, sa voix, et la pastille qui dit s'il a bien fait.</summary>
+        /// <summary>Ce qui passe devant un héros : ses touffes qui volent, la tondeuse, sa voix, et la pastille qui dit s'il a bien fait.</summary>
         private void MnFront(MnField g, MnHero h)
         {
             for (int i = 0; i < 3; i++) { h.tuft[i] = ToyPiece(g.over, Mn("touffe"), 0, 0, 110, 90); CuShow(h.tuft[i], false); }
-            h.vote = ToyPiece(g.over, "lien_rond_" + h.name, 0, 0, 62, 62); CuShow(h.vote, false); h.clip = ToyPiece(g.over, Mn("tondeuse"), 0, 0, 100, 176, 0.5f, 0.1f); CuShow(h.clip, false);
-            float side = h.at.x > 1290f ? -98f : 98f;   // à droite de la tête, sauf le dernier : le pupitre est tout près
-            h.cry = CuPoint("Cri", g.over, h.at.x + side, 654f); Image burst = ToyPiece(h.cry, Mn("eclat"), -128f, -103f, 256, 207); if (burst != null) burst.color = MnRed; LiveFit(FairTxt(h.cry, "UN FAUX !", -80f, -48f, 160, 96, 44, UiKit.Cream), 16f); h.cry.gameObject.SetActive(false);
-            h.baa = CuPoint("Bêlement", g.over, h.at.x - 96f, 650f); ToyPiece(h.baa, Mn("eclat"), -104f, -84f, 208, 168); LiveFit(FairTxt(h.baa, "BÊÊÊ !", -60f, -28f, 120, 56, 30, UiKit.Ink), 14f, true); h.baa.gameObject.SetActive(false);
+            h.clip = ToyPiece(g.over, Mn("tondeuse"), 0, 0, 100, 176, 0.5f, 0.1f); CuShow(h.clip, false); float side = h.at.x > 1290f ? -98f : 98f;   // à droite de la tête, sauf le dernier : la corde est tout près
+            h.cry = CuPoint("Cri", g.over, h.at.x + side, 654f); Image burst = ToyPiece(h.cry, Mn("eclat"), -118f, -95f, 236, 190); if (burst != null) burst.color = MnRed; LiveFit(FairTxt(h.cry, "W !", -70f, -46f, 140, 92, 62, UiKit.Cream), 20f, true); h.cry.gameObject.SetActive(false);
+            h.baa = CuPoint("Bêlement", g.over, h.at.x - side, 650f); ToyPiece(h.baa, Mn("eclat"), -104f, -84f, 208, 168); LiveFit(FairTxt(h.baa, "BÊÊÊ !", -60f, -28f, 120, 56, 30, UiKit.Ink), 14f, true); h.baa.gameObject.SetActive(false);
             h.mark = CuPoint("Verdict", g.over, h.at.x + 78f, 896f); LiveInk(h.mark, "Bord", 54f, UiKit.Ink, 0f, 0f).Clear().Dot(0f, 0f, true).Done(); h.disc = LiveInk(h.mark, "Pastille", 43f, MnGreen, 0f, 0f); h.disc.Clear().Dot(0f, 0f, true).Done(); h.sign = LiveInk(h.mark, "Signe", 8f, UiKit.Cream, 0f, 0f); h.mark.gameObject.SetActive(false);
         }
 
@@ -105,73 +100,142 @@ namespace Deck.UI
             g.veil = FairBox(stage, -60f, -more, StageW + 120f, StageH + more, UiKit.Hex(0x0b1030), "Nuit"); LiveShow(g.veil, 0f);
 
             // ce qui pend au-dessus de la scène, comme la lune : des nuages qui n'en sont pas
-            float[] cloudX = { 330f, 716f, 1300f, 1590f }; g.cloud = cloudX.Select((x, i) => { RectTransform c = CuPoint("Nuage", stage, x, -200f); for (int k = 0; k < 2; k++) FairBox(c, (k == 0 ? -46f : 44f) - 1.5f, -330f, 3, 300, new Color(0.93f, 0.9f, 0.8f, 0.5f), "Ficelle"); ToyPiece(c, Mn("nuage"), -96f, -63f, 192, 126); return c; }).ToArray();
+            float[] cloudX = { 330f, 640f, 1372f, 1690f }; g.cloud = cloudX.Select((x, i) => { RectTransform c = CuPoint("Nuage", stage, x, -200f); for (int k = 0; k < 2; k++) FairBox(c, (k == 0 ? -46f : 44f) - 1.5f, -330f, 3, 300, new Color(0.93f, 0.9f, 0.8f, 0.5f), "Ficelle"); ToyPiece(c, Mn("nuage"), -96f, -63f, 192, 126); return c; }).ToArray();
 
-            // l'enseigne, ses ampoules, le cadre et la toile
-            g.halo = ToyPiece(stage, Mn("halo"), 656f, -144f, 608, 608); if (g.halo != null) { g.halo.color = UiKit.Ochre; LiveShow(g.halo, 0.3f); }
+            // le cadre, ses ampoules, la toile ; la corde, qui passe derrière l'enseigne ; et l'enseigne, qui tourne autour de son œil
+            g.halo = ToyPiece(stage, Mn("halo"), MnSignX - 380f, MnSignY - 380f, 760, 760); if (g.halo != null) { g.halo.color = UiKit.Ochre; LiveShow(g.halo, 0.3f); }
             for (int i = 0; i < 2; i++) g.frame[i] = ToyPiece(stage, Mn("cadre_" + i), 504f, 220f, 912, 404);
             for (int i = 0; i < g.bulb.Length; i++) { g.bulb[i] = ToyPiece(stage, Mn("ampoule_0"), MnBulbX(i) - 32f, 155.5f, 64, 81); if (g.bulb[i] != null) LiveTurn(g.bulb[i], 180f); g.bulbAt[i] = -9f; }
-            g.goal = ToyPiece(stage, "etat_mouton", MnBulbX(MnGoal - 1) - 33f, 85f, 66, 66); MnScreen(g, LiveMask(stage, "Toile", MnWallX, MnWallY, MnWallW, MnWallH));
-            g.sign = CuPoint("Enseigne", stage, MnBoltX, MnBoltY); g.sign.localScale = Vector3.one * MnSign; for (int i = 0; i < 3; i++) { g.lamp[i] = ToyPiece(g.sign, Mn("enseigne_" + i), -170f, -246f, 340, 270, 0.5f, 246f / 270f); CuShow(g.lamp[i], i == 0); }
+            g.goal = ToyPiece(stage, "etat_mouton", MnBulbX(MnGoal - 1) - 29f, 96f, 58, 58); MnScreen(g, LiveMask(stage, "Toile", MnWallX, MnWallY, MnWallW, MnWallH));
+            g.glow = ToyPiece(stage, Mn("halo"), MnRopeX - 150f, MnHandle - 150f, 300, 300); if (g.glow != null) { g.glow.color = UiKit.Ochre; LiveShow(g.glow, 0f); }
+            g.rope = ToyPiece(LiveMask(stage, "Corde", MnRopeX - 90f, MnPulley, 180, 600), Mn("corde"), 30f, 60f - MnPulley, 120, 540, 0.5f, 0f); ToyPiece(stage, Mn("poulie"), 1532f - 34.5f, MnPulley - 34.5f, 69, 69);
+            g.sign = CuPoint("Enseigne", stage, MnSignX, MnSignY); g.sign.localScale = Vector3.one * MnSign; for (int i = 0; i < 5; i++) { g.lamp[i] = ToyPiece(g.sign, Mn("enseigne_" + i), -166f, -124f, 340, 270, 166f / 340f, 124f / 270f); CuShow(g.lamp[i], i == 0); } g.axis = ToyPiece(stage, Mn("axe"), MnSignX - 32f, MnSignY - 32f, 64, 64);
 
-            g.ram = CuPoint("Bélier", stage, 1700f, 676f); g.ram.localScale = Vector3.one * 0.84f; g.ramPic = ToyPiece(g.ram, Mn("belier_0"), -200f, -453.6f, 400, 470, 0.5f, 0.965f);
+            g.ram = CuPoint("Bélier", stage, MnRamX, 676f); g.ram.localScale = Vector3.one * 0.84f; g.ramPic = ToyPiece(g.ram, Mn("belier_0"), -200f, -453.6f, 400, 470, 0.5f, 0.965f);
 
             // le troupeau : douze blancs et un noir, au bout du dernier rang ; devant, ils regardent entre les héros
             for (int i = 0; i < 9; i++) g.flock.Add(MnLamb(stage, 92f + 172f * i, 694f + 8f * (i % 2), 0.64f, i == 0 ? 0 : i - 1, i == 0)); float[] near = hero.Count <= 3 ? new[] { 120f, 306f, 690f, 1110f } : new[] { 205f, 560f, 900f, 1240f }; for (int i = 0; i < 4; i++) g.flock.Add(MnLamb(stage, near[i], 764f, 0.78f, 8 + i, false));
-            ToyPiece(stage, Mn("barriere"), -20f, 782f, 1560, 126); for (int s = 0; s < hero.Count; s++) g.hero[s] = MnActor(g, stage, hero[s], MnHeroX(s, hero.Count), s);
-            g.rabbit = ToyPiece(stage, Mn("lapin_0"), 0, 0, 186, 154); CuShow(g.rabbit, false); g.camera = ToyPiece(stage, Mn("camera"), 0, 0, 234, 203, 0.5f, 0f); CuShow(g.camera, false); g.clip = ToyPiece(stage, Mn("tondeuse"), 0, 0, 112, 198, 0.5f, 0.1f); CuShow(g.clip, false);
+            foreach (MnSheep b in g.flock) if (b.cap != null) { b.more = ToyPiece(b.cap.transform, Mn(b.side == 0 ? "casquette_1" : "casquette_0"), 0f, 0f, 131.2f, 98.4f); CuShow(b.more, false); }
+            ToyPiece(stage, Mn("barriere"), -20f, 782f, 1560, 126); for (int s = 0; s < hero.Count; s++) g.hero[s] = MnActor(stage, hero[s], MnHeroX(s, hero.Count), s);
+            g.rabbit = ToyPiece(stage, Mn("lapin_0"), 0, 0, 186, 154); CuShow(g.rabbit, false); g.clip = ToyPiece(stage, Mn("tondeuse"), 0, 0, 112, 198, 0.5f, 0.1f); CuShow(g.clip, false);
             for (int i = 0; i < g.fluff.Length; i++) { g.fluff[i] = ToyPiece(stage, Mn("touffe"), 0, 0, 78, 64); CuShow(g.fluff[i], false); g.fluffAt[i] = -9f; }
             g.over = CuPoint("Devant", stage); foreach (MnHero h in g.hero) MnFront(g, h);
             return g;
         }
 
-        /// <summary>Ce que l'écran géant sait montrer. Repère : le coin haut gauche de la toile.</summary>
+        /// <summary>Ce que l'écran géant sait montrer. Repère : le coin haut gauche de la toile. L'enseigne en couvre le haut : l'ordre commence dessous.</summary>
         private void MnScreen(MnField g, RectTransform wall)
         {
-            MnBoard b = g.board; b.root = wall; FairBox(wall, 0f, 0f, MnWallW, MnWallH, UiKit.Hex(0xf0e0b8), "Toile"); b.order = CuPoint("Ordre", wall, 0f, MnWallH * 0.5f); b.told = CuPoint("Signature", wall, 0f, MnWallH * 0.5f); const float up = -MnWallH * 0.5f;
-            LiveFit(FairTxt(b.order, "M A DIT :", 60f, up + 16f, 680, 46, 34, UiKit.Ink), 18f, true); b.big = LiveFit(FairTxt(b.order, "", 24f, up + 56f, 752, 92, 78, MnRed), 30f, true); b.why = LiveFit(FairTxt(b.order, "", 40f, up + 144f, 720, 42, 31, UiKit.Ink, false), 16f, true); b.why.fontStyle = FontStyles.Italic;
-            b.mouse = Img(b.order, "souris_g", "Souris"); b.mouse.raycastTarget = false; PlaceTL(b.mouse.rectTransform, 0f, up + 192f, 45, 48); b.how = LiveFit(FairTxt(b.order, "", 0f, up + 194f, 600, 44, 31, UiKit.Ink), 16f, true);
-            b.wool = LiveMask(b.order, "Laine", 20f, up + 244f, 760f, 48f); ToyPiece(b.wool, Mn("ruban"), 0f, 1f, 800, 46); b.clip = ToyPiece(b.order, Mn("tondeuse"), 0, 0, 58, 102, 0.5f, 0.1f); if (b.clip != null) LiveTurn(b.clip, -86f);
-            b.title = LiveFit(FairTxt(b.told, "", 286f, up + 52f, 494, 96, 58, MnBlue), 26f, true); b.note = LiveFit(FairTxt(b.told, "", 292f, up + 146f, 482, 104, 34, UiKit.Ink, false), 18f); b.note.fontStyle = FontStyles.Italic;
-            b.rest = LiveDecor(wall, "mini_manon_mire", MnWallW, MnWallH, UiKit.Hex(0xf0e0b8)); MnSee(b.order, false); MnSee(b.told, false);
+            MnBoard b = g.board; b.root = wall; b.cloth = FairBox(wall, 0f, 0f, MnWallW, MnWallH, MnPaper, "Toile"); b.order = CuPoint("Ordre", wall, MnWallW * 0.5f, MnWallH * 0.5f); b.told = CuPoint("Verdict", wall, MnWallW * 0.5f, MnWallH * 0.5f); const float up = -MnWallH * 0.5f;
+            b.says = LiveFit(FairTxt(b.order, "A DIT :", -340f, up + 72f, 680, 46, 38, UiKit.Ink), 18f, true); b.big = LiveFit(FairTxt(b.order, "", -346f, up + 116f, 692, 110, 88, UiKit.Ink), 30f, true);
+            b.wool = LiveMask(b.order, "Laine", -380f, up + 236f, 760f, 48f); ToyPiece(b.wool, Mn("ruban"), 0f, 1f, 800, 46); b.clip = ToyPiece(b.order, Mn("tondeuse"), 0, 0, 58, 102, 0.5f, 0.1f); if (b.clip != null) LiveTurn(b.clip, -86f);
+            b.title = LiveFit(FairTxt(b.told, "", -374f, up + 84f, 748, 108, 82, MnBlue), 30f, true); b.note = LiveFit(FairTxt(b.told, "", -360f, up + 194f, 720, 60, 38, UiKit.Ink, false), 18f, true); b.note.fontStyle = FontStyles.Italic;
+            b.rest = LiveDecor(wall, "mini_manon_mire", MnWallW, MnWallH, MnPaper); MnSee(b.order, false); MnSee(b.told, false);
         }
 
-        // ------------------------------------------------------------------ le troupeau et les héros bougent
+        /// <summary>L'ordre à l'écran : sa couleur suit la lettre (1 : M, clair et doré ; 2 : W, rouge ; 0 : on ne sait pas encore), et la tondeuse mange la laine. pop : depuis que la lettre est là.</summary>
+        private static void MnShout(MnBoard b, int letter, float part, float pop, float shiver)
+        {
+            b.cloth.color = letter == 2 ? MnBlood : letter == 1 ? MnGold : MnPaper; b.says.color = b.big.color = letter == 2 ? UiKit.Cream : UiKit.Ink; b.big.transform.localScale = Vector3.one * (1f + 0.13f * Mathf.Sin(Mathf.Clamp01(pop / 0.24f) * Mathf.PI));
+            float wide = 760f * Mathf.Clamp01(part); b.wool.sizeDelta = new Vector2(Mathf.Max(1f, wide), 48f); LivePut(b.wool, -380f + wide * 0.5f, 112f); if (b.clip != null) LivePut(b.clip, -386f + wide, 112f + shiver);
+        }
 
-        private void MnGraze(MnSheep b, float now, int pose, float lean, float hop, bool left)
+        /// <summary>Un mot sur une bande de papier, avec la petite souris : ce que fait ma main. Rend ce qui l'écrit ; sans mot, elle s'en va.</summary>
+        private System.Action<string, string, Color> MnTip(RectTransform parent, float x, float y)
+        {
+            RectTransform tip = CuPoint("Aide", parent, x, y); Image strip = FairBox(tip, -180f, -37f, 360, 74, UiKit.Ochre, "Papier"); UiKit.InkOutline(strip.gameObject, 4f); Image mouse = Img(tip, "souris_g", "Souris"); mouse.raycastTarget = false; PlaceTL(mouse.rectTransform, 0f, -26f, 49, 52);
+            TextMeshProUGUI words = LiveFit(FairTxt(tip, "", 0f, -35f, 440, 70, 42, UiKit.Ink), 18f, true); tip.gameObject.SetActive(false); string shown = ""; float at = -9f;
+            return (icon, text, paper) =>
+            {
+                if (tip == null) return; MnSee(tip, text != ""); if (text == "") { shown = ""; return; }
+                if (text != shown)
+                {
+                    shown = text; at = Now; SeSwap(mouse, "souris_" + icon); words.text = text; float w = Mathf.Min(440f, words.Measure(text).x + 6f), whole = w + 49f + 14f + 44f; strip.rectTransform.sizeDelta = new Vector2(whole, 74f); LivePut(mouse, -whole * 0.5f + 22f + 24.5f, 0f);
+                    words.rectTransform.sizeDelta = new Vector2(w, 70f); LivePut(words, -whole * 0.5f + 22f + 63f + w * 0.5f, 0f); strip.color = paper; words.color = paper.g > 0.45f ? UiKit.Ink : UiKit.Cream;
+                }
+                tip.localScale = Vector3.one * SeBounce((Now - at) / 0.22f) * (1f + 0.025f * Mathf.Sin(Now * 9f));
+            };
+        }
+
+        // ------------------------------------------------------------------ l'enseigne, le troupeau et les héros bougent
+
+        /// <summary>L'enseigne. letter : là où elle doit être (1 : M, 2 : W tête en bas, 0 : elle tourne, à cette vitesse). Elle y va d'un coup, et toute sa tôle vibre. creaks : elle grince, elle va se retourner, ou pas. Rend vrai à l'instant où elle s'arrête.</summary>
+        private bool MnSpin(MnField g, float now, float dt, int letter, float speed, bool creaks, bool quiet = false)
+        {
+            bool lands = false;
+            if (letter == 0) { if (g.goes != 0) { g.goes = g.before = g.letter = 0; } g.turn = Mathf.Repeat(g.turn + speed * dt, 360f); int half = Mathf.FloorToInt((g.turn + 90f) / 180f); if (half != g.half && !quiet) Sfx.Play("mini_manon_tic", 0.4f, half % 2 == 0 ? 1f : 0.9f); g.half = half; }
+            else
+            {
+                if (g.goes != letter) { g.before = g.letter; g.letter = 0; g.goes = letter; g.from = g.turn; float d = Mathf.Repeat((letter == 2 ? 180f : 0f) - g.turn, 360f); g.to = g.turn + d; g.turnAt = now; g.turnFor = Mathf.Clamp(d / 1300f, 0.05f, 0.24f); if (g.before > 0) g.turnFor = 0.2f; }
+                if (g.letter == 0) { float u = Mathf.Clamp01((now - g.turnAt) / g.turnFor); g.turn = Mathf.Lerp(g.from, g.to, u * u); if (u >= 1f) { g.turn = g.to % 360f; g.letter = letter; g.landedAt = now; lands = true; } }
+            }
+            float rest = now - g.landedAt, ring = g.letter > 0 ? 11f * Mathf.Exp(-7f * rest) * Mathf.Sin(36f * rest) + (creaks ? 6f * Mathf.Sin(now * 47f) : 0f) : 0f; LiveTurn(g.sign, g.turn + ring); g.sign.localScale = Vector3.one * MnSign * (1f + 0.07f * Mathf.Exp(-9f * rest));
+            bool head = Mathf.Abs(Mathf.DeltaAngle(g.turn, 0f)) < 90f; int blink = Mathf.FloorToInt(now * (g.letter > 0 ? 3.2f : 12f)) % 2, look = creaks && Mathf.FloorToInt(now * 19f) % 3 == 0 ? 2 : (head ? 0 : 3) + blink; for (int i = 0; i < g.lamp.Length; i++) CuShow(g.lamp[i], i == look);   // tête en haut, ses ampoules dorées ; tête en bas, les rouges ; et quand elle grince, elles lâchent un instant
+            if (g.halo != null) { Color c = head ? UiKit.Ochre : MnRed; g.halo.color = new Color(c.r, c.g, c.b, g.halo.color.a); LiveShow(g.halo, 0.32f + 0.06f * Mathf.Sin(now * 5f) + 0.4f * Mathf.Exp(-5f * rest)); }
+            return lands;
+        }
+
+        private void MnGraze(MnSheep b, float now, int pose, float lean, float hop, bool left, float width = 1f)
         {
             if (b.pose != pose || b.bare != b.shorn) { b.pose = pose; b.bare = b.shorn; b.changedAt = now; SeSwap(b.coat, Mn((b.black ? "noir_" : b.shorn ? "tondu_" : "mouton_") + pose)); }
-            float pop = 0.08f * Mathf.Sin(Mathf.Clamp01((now - b.changedAt) / 0.2f) * Mathf.PI), alive = pose == 5 ? 0f : 1f, breath = alive * 0.013f * Mathf.Sin(now * 2.3f + b.phase), wide = 1f - 0.6f * pop - 0.5f * breath;   // figé, il ne respire même plus
+            float pop = 0.08f * Mathf.Sin(Mathf.Clamp01((now - b.changedAt) / 0.2f) * Mathf.PI), alive = pose == 5 ? 0f : 1f, breath = alive * 0.013f * Mathf.Sin(now * 2.3f + b.phase), wide = (1f - 0.6f * pop - 0.5f * breath) * width;   // figé, il ne respire même plus
             LivePut(b.root, b.at.x, b.at.y - hop); LiveTurn(b.body, lean + alive * 1.7f * Mathf.Sin(now * 1.5f + b.phase)); b.body.localScale = new Vector3(left ? -wide : wide, 1f + pop + breath, 1f); if (b.cap == null) return;
             CuShow(b.cap, pose != 3); LivePut(b.cap, pose == 6 ? -26f : 0f, -263f - (pose == 5 ? 6f : 0f) - 64f * Mathf.Sin(b.flip * Mathf.PI) + 4f * b.flip); LiveTurn(b.cap, 180f * EtSmooth(b.flip) + 3f * Mathf.Sin(b.phase * 3f));
+            if (b.more != null) { bool bought = b.capAt >= 0f && now > b.capAt; CuShow(b.more, bought && pose != 3); if (bought) LivePut(b.more, 65.6f + 5f * Mathf.Sin(b.phase * 7f), 49.2f - 34f - MnFall(now - b.capAt)); }
         }
 
-        /// <summary>Tout le troupeau. kind : l'ordre qu'il suit (-1 : aucun), depuis since secondes ; black : le mouton noir obéit aussi ; mood : 1 il adore, 2 il a peur ; beat : la mesure sur laquelle il saute.</summary>
-        private void MnFlock(MnField g, float now, int kind, float since, bool black, int mood, float rabbit = 960f)
+        /// <summary>Une casquette de plus tombe du ciel : à quelle hauteur elle est encore, t secondes après.</summary>
+        private static float MnFall(float t) { float u = Mathf.Clamp01(t / 0.26f); return 620f * (1f - u * u) + (t > 0.26f ? 13f * Mathf.Sin(Mathf.Clamp01((t - 0.26f) / 0.14f) * Mathf.PI) : 0f); }
+
+        /// <summary>Un ordre, comme on l'exécute : la pose, de combien on saute et on penche, et la largeur (on tourne sur soi, comme du papier). t : depuis combien de temps ; pair : le traître est à droite (1) ou à gauche ; far : où est le lapin, vu d'ici.</summary>
+        private static int MnObey(int kind, float now, float t, float phase, int pair, float far, out float hop, out float lean, out float wide)
         {
-            foreach (MnSheep b in g.flock)
+            hop = lean = 0f; wide = 1f;
+            switch (kind)
             {
-                int pose = 0; float hop = 0f, lean = 0f; bool left = false;
-                if (kind >= 0 && (b.black ? black : since > b.wait))
-                {
-                    pose = MnPose[kind];
-                    if (kind == F.LiveManon.Bele) hop = 13f * Mathf.Abs(Mathf.Sin(now * 5.4f + b.phase));
-                    else if (kind == F.LiveManon.Patte) lean = 3f * Mathf.Sin(now * 4.5f + b.phase * 0.4f);
-                    else if (kind == F.LiveManon.Lapin) { float d = rabbit - b.at.x; lean = 13f * Mathf.Clamp(d / 500f, -1f, 1f); hop = 40f * Mathf.Clamp01(1f - Mathf.Abs(d) / 280f); }   // une vague le suit
-                    else if (kind == F.LiveManon.Treize) hop = 17f * Mathf.Max(0f, Mathf.Sin(now * 9.4f));
-                    else if (kind == F.LiveManon.Traitre) left = b.side == 1;   // n'importe lequel
-                }
-                else if (mood == 1 && !b.black) { pose = 7; hop = 22f * Mathf.Abs(Mathf.Sin(now * Mathf.PI / 0.62f + 0.12f * b.rank)); }
-                else if (mood == 2 && !b.black) pose = 5;
-                MnGraze(b, now, pose, lean, hop, left);
+                case F.LiveManon.Bele: hop = 14f * Mathf.Abs(Mathf.Sin(now * 5.4f + phase)); return 2;
+                case F.LiveManon.Patte: lean = 4f * Mathf.Sin(now * 4.5f + phase * 0.4f); return 1;
+                case F.LiveManon.Ciel: lean = 2f * Mathf.Sin(now * 1.6f + phase); return 3;
+                case F.LiveManon.Yeux: lean = 6f * Mathf.Sin(now * 2.3f + phase); return 4;
+                case F.LiveManon.Reveil: lean = 4f * Mathf.Sin(now * 37f + phase); hop = 14f * Mathf.Abs(Mathf.Sin(now * 13f + phase)); return 7;
+                case F.LiveManon.Traitre: lean = 6f * pair; return pair > 0 ? 6 : 8;
+                case F.LiveManon.Lapin: lean = 13f * Mathf.Clamp(far / 500f, -1f, 1f); hop = 10f * Mathf.Abs(Mathf.Sin(now * 9f + phase)) + 76f * Mathf.Clamp01(1f - Mathf.Abs(far) / 280f); return 0;   // une vague le suit
+                case F.LiveManon.Casquette: hop = 9f * Mathf.Abs(Mathf.Sin(now * 8f + phase)); return 0;
+                case F.LiveManon.Rond: wide = Mathf.Cos(t * 11f); hop = 7f * Mathf.Abs(Mathf.Sin(t * 11f)); return 2;
+                default: hop = 118f * Mathf.Abs(Mathf.Sin(t * Mathf.PI / 0.56f)); return hop > 22f ? 7 : 0;
             }
         }
 
-        /// <summary>Un héros. pose : comme les moutons, et 8 : il montre à gauche.</summary>
-        private void MnAct(MnHero h, float now, float dt, int pose, float lean)
+        /// <summary>Tout le troupeau. kind : l'ordre qu'il suit (-1 : aucun), depuis since secondes ; black : le mouton noir obéit aussi ; mood : 1 il adore, 2 il a peur, 3 il attend en sautillant.</summary>
+        private void MnFlock(MnField g, float now, int kind, float since, bool black, int mood, float rabbit = -999f)
         {
-            float ease = 1f - Mathf.Exp(-17f * dt), hurt = now - h.hurtAt, shaken = hurt >= 0f && hurt < 0.7f ? 7f * (1f - hurt / 0.7f) * Mathf.Sin(now * 55f) : 0f, up = Mathf.Clamp01((now - h.hopAt) / 0.24f), hop = 30f * Mathf.Sin(up * Mathf.PI), alive = pose == 5 ? 0f : 1f;
-            LivePut(h.body, shaken, -hop); LiveTurn(h.body, lean + alive * 1.2f * Mathf.Sin(now * 1.9f + h.phase)); float squash = 0.05f * Mathf.Sin(Mathf.Clamp01((now - h.hopAt - 0.2f) / 0.16f) * Mathf.PI) + alive * 0.008f * Mathf.Sin(now * 2.6f + h.phase); h.body.localScale = new Vector3(1f + squash, 1f - squash, 1f);
+            foreach (MnSheep b in g.flock)
+            {
+                int pose = 0; float hop = 0f, lean = 0f, wide = 1f; bool left = false;
+                if (kind >= 0 && (b.black ? black : since > b.wait))
+                {
+                    pose = MnObey(kind, now, since - b.wait, b.phase, b.side == 1 ? -1 : 1, rabbit - b.at.x, out hop, out lean, out wide); if (pose == 8) { pose = 6; left = true; } else if (kind == F.LiveManon.Reveil) pose = 5; else if (kind == F.LiveManon.Rond) pose = 0;
+                    if (kind == F.LiveManon.Saute) hop *= 0.8f; else if (kind == F.LiveManon.Casquette && b.capAt < 0f) b.capAt = now;
+                }
+                else if (mood == 1 && !b.black) { pose = 7; hop = 22f * Mathf.Abs(Mathf.Sin(now * Mathf.PI / 0.62f + 0.12f * b.rank)); }
+                else if (mood == 2 && !b.black) pose = 5;
+                else if (mood == 3 && !b.black) hop = 5f * Mathf.Abs(Mathf.Sin(now * 7f + b.phase));
+                MnGraze(b, now, pose, lean, hop, left, wide);
+            }
+        }
+
+        /// <summary>Le lapin blanc traverse le meeting, encore et encore. t : depuis que la lettre est là (moins de zéro : il n'est pas là). Rend où il est.</summary>
+        private float MnRabbit(MnField g, float t)
+        {
+            float u = t < 0f ? 2f : Mathf.Repeat(t, 1.75f) / 1.35f; bool on = u < 1f; CuShow(g.rabbit, on); if (!on || g.rabbit == null) return -999f; float beat = Mathf.Abs(Mathf.Sin(u * 7f * Mathf.PI)), x = Mathf.Lerp(-130f, 2050f, u);
+            SeSwap(g.rabbit, Mn(beat > 0.4f ? "lapin_1" : "lapin_0")); LivePut(g.rabbit, x, 906f - 92f * beat); return x;
+        }
+
+        /// <summary>Un héros. pose : comme les moutons, et 8 : il montre à gauche. width : il tourne sur lui-même.</summary>
+        private void MnAct(MnHero h, float now, float dt, int pose, float lean, float jump = 0f, float width = 1f)
+        {
+            float ease = 1f - Mathf.Exp(-17f * dt), hurt = now - h.hurtAt, shaken = hurt >= 0f && hurt < 0.7f ? 7f * (1f - hurt / 0.7f) * Mathf.Sin(now * 55f) : 0f, up = Mathf.Clamp01((now - h.hopAt) / 0.24f), hop = jump + 30f * Mathf.Sin(up * Mathf.PI), alive = pose == 5 ? 0f : 1f;
+            LivePut(h.body, shaken, -hop); LiveTurn(h.body, lean + alive * 1.2f * Mathf.Sin(now * 1.9f + h.phase)); float squash = 0.05f * Mathf.Sin(Mathf.Clamp01((now - h.hopAt - 0.2f) / 0.16f) * Mathf.PI) + alive * 0.008f * Mathf.Sin(now * 2.6f + h.phase); h.body.localScale = new Vector3((1f + squash) * width, 1f - squash, 1f);
             for (int k = 0; k < 2; k++)
             {
                 // les bras : le long du corps, la patte levée, sur les yeux (en passant par dehors), qui montre, écartés pour bêler, ou en l'air
@@ -181,6 +245,7 @@ namespace Deck.UI
             if (h.bare != h.wool) { h.bare = h.wool; SeSwap(h.suit, Mn("costume_" + Mathf.Clamp(h.wool, 0, 3))); for (int k = 0; k < 2; k++) SeSwap(h.arm[k], Mn(h.wool >= F.LiveManon.WoolMax ? "manche_1" : "manche_0")); }
             bool sky = pose == 3; LivePut(h.neck, sky ? -5f : 0f, sky ? -219f : -212f); LiveTurn(h.neck, sky ? -17f : pose == 2 ? 5f * Mathf.Sin(now * 21f) : 0f);
             if (h.cap != null) { LivePut(h.cap, sky ? -17f : 0f, (sky ? -301f : -306f) - 64f * Mathf.Sin(h.flip * Mathf.PI) + 6f * h.flip); LiveTurn(h.cap, 180f * EtSmooth(h.flip) + (sky ? -19f : 2f * Mathf.Sin(h.phase * 5f))); }
+            for (int i = 0; i < 3; i++) { float t = h.capAt < 0f ? -1f : now - h.capAt - 0.16f * i; bool on = t >= 0f; CuShow(h.more[i], on); if (on && h.more[i] != null) { LivePut(h.more[i], 73.5f + 7f * Mathf.Sin(h.phase * 5f + i * 2.4f), 55f - 38f * (i + 1) - MnFall(t)); LiveTurn(h.more[i], 5f * Mathf.Sin(i * 2.9f + h.phase) + 1.5f * i * Mathf.Sin(now * 2.2f + h.phase)); } }
 
             // devant lui : la tondeuse, les touffes, sa voix, la pastille
             for (int i = 0; i < 3; i++) { Image t = h.tuft[i]; if (t == null) continue; float k = hurt - 0.1f - 0.07f * i; bool on = k > 0f && k < 0.95f; CuShow(t, on); if (!on) continue; LivePut(t, h.at.x + (i - 1) * 30f + (i - 1.2f) * 210f * k, 800f - 330f * k + 640f * k * k); LiveTurn(t, (i - 1) * 60f + 300f * k); t.transform.localScale = Vector3.one * (0.62f - 0.08f * i); LiveShow(t, Mathf.Clamp01((0.95f - k) / 0.25f)); }
@@ -197,15 +262,15 @@ namespace Deck.UI
             if (wrong) h.sign.Dot(-10f, -10f, true).Dot(10f, 10f, false).Dot(10f, -10f, true).Dot(-10f, 10f, false); else h.sign.Dot(-13f, 1f, true).Dot(-4f, 11f, false).Dot(13f, -11f, false); h.sign.Done();
         }
 
-        /// <summary>L'enseigne qui clignote, le bélier qui prêche, les nuages qu'on descend, la caméra qui nous regarde, les ampoules des ordres passés.</summary>
-        private void MnLights(MnField g, float now, float dt, int preach, bool sky, bool film, bool dark)
+        /// <summary>Le cadre qui clignote, le bélier qui prêche, les nuages qu'on descend, les ampoules des ordres passés, la scène qui rougit sous un W.</summary>
+        private void MnLights(MnField g, float now, float dt, int preach, bool sky, float red)
         {
-            int blink = Mathf.FloorToInt(now * 2.6f) % 2; for (int i = 0; i < 2; i++) CuShow(g.frame[i], i == Mathf.FloorToInt(now * 4f) % 2); for (int i = 0; i < 3; i++) CuShow(g.lamp[i], dark ? i == 2 : i == blink); LiveShow(g.halo, dark ? 0f : 0.26f + 0.06f * Mathf.Sin(now * 5f));
+            for (int i = 0; i < 2; i++) CuShow(g.frame[i], i == Mathf.FloorToInt(now * 4f) % 2); if (g.veil != null && red >= 0f) { g.veil.color = new Color(0.52f, 0.05f, 0.04f, Mathf.MoveTowards(g.veil.color.a, red, dt * 3f)); g.veil.enabled = g.veil.color.a > 0.004f; }
             for (int i = 0; i < g.bulb.Length; i++) { if (g.bulb[i] == null) continue; float u = (now - g.bulbAt[i]) / 0.35f; bool pop = u >= 0f && u < 1f; g.bulb[i].transform.localScale = Vector3.one * (pop ? 1f + 0.55f * Mathf.Sin(u * Mathf.PI) : 1f); LiveTurn(g.bulb[i], 180f + (pop && g.bulbKind[i] == 2 ? 14f * Mathf.Sin(now * 70f) : 0f)); }
-            if (g.goal != null) { bool won = g.bulbKind[MnGoal - 1] == 1; LivePut(g.goal, MnBulbX(MnGoal - 1), 118f - (won ? 11f * Mathf.Abs(Mathf.Sin(now * 5f)) : 0f)); }
+            if (g.goal != null) { bool won = g.bulbKind[MnGoal - 1] == 1; LivePut(g.goal, MnBulbX(MnGoal - 1), 125f - (won ? 11f * Mathf.Abs(Mathf.Sin(now * 5f)) : 0f)); }
             if (g.ramPic != null) { SeSwap(g.ramPic, Mn("belier_" + preach)); float beat = preach == 2 ? 26f : preach == 1 ? 9f : 6f; LiveTurn(g.ramPic, (preach == 2 ? 2.2f : 2.6f) * Mathf.Sin(now * beat)); g.ramPic.transform.localScale = new Vector3(1f, 1f + 0.012f * Mathf.Sin(now * beat * 1.7f), 1f); }
             g.skyIn = Mathf.MoveTowards(g.skyIn, sky ? 1f : 0f, dt / 0.45f); for (int i = 0; i < g.cloud.Length; i++) { RectTransform c = g.cloud[i]; MnSee(c, g.skyIn > 0f); if (g.skyIn > 0f) { LivePut(c, c.anchoredPosition.x, Mathf.LerpUnclamped(-90f, 128f + 16f * (i % 2), SeBounce(g.skyIn * 1.25f - 0.08f * i)) + 4f * Mathf.Sin(now * 2f + i)); LiveTurn(c, 3f * Mathf.Sin(now * 1.6f + i * 2f)); } }
-            g.cameraIn = Mathf.MoveTowards(g.cameraIn, film ? 1f : 0f, dt / 0.5f); CuShow(g.camera, g.cameraIn > 0f); if (g.cameraIn > 0f && g.camera != null) { LivePut(g.camera, 404f, Mathf.Lerp(-170f, 62f, EtSmooth(g.cameraIn))); LiveTurn(g.camera, 15f * Mathf.Sin(now * 1.7f)); }
+            if (g.rope != null) { LivePut(g.rope, 90f, 60f - MnPulley + g.tug); LiveTurn(g.rope, 0.9f * Mathf.Sin(now * 1.3f)); }
         }
 
         /// <summary>Les ampoules : une de plus à gauche pour un ordre réussi, une qui éclate à droite pour un raté.</summary>
@@ -214,178 +279,171 @@ namespace Deck.UI
             int good = done.Count(d => d == 1), bad = done.Count - good; for (int i = 0; i < g.bulb.Length; i++) { int k = i < good ? 1 : i >= g.bulb.Length - bad ? 2 : 0; if (k == g.bulbKind[i]) continue; g.bulbKind[i] = k; SeSwap(g.bulb[i], Mn("ampoule_" + k)); if (!quiet) g.bulbAt[i] = at; }
         }
 
-        /// <summary>La tondeuse passe sur le troupeau, de gauche à droite : trois moutons de moins à chaque faux.</summary>
+        /// <summary>La tondeuse passe sur le troupeau, de gauche à droite : trois moutons de moins à chaque W.</summary>
         private void MnSweep(MnField g, float now)
         {
-            float u = (now - g.sweepAt) / 1.05f, x = Mathf.Lerp(-140f, 1720f, u); bool on = u >= 0f && u < 1f; CuShow(g.clip, on); if (on) { LivePut(g.clip, x, 628f + 10f * Mathf.Sin(now * 31f)); LiveTurn(g.clip, 82f + 4f * Mathf.Sin(now * 90f)); }
+            float u = (now - g.sweepAt) / 0.95f, x = Mathf.Lerp(-140f, 1720f, u); bool on = u >= 0f && u < 1f; CuShow(g.clip, on); if (on) { LivePut(g.clip, x, 628f + 10f * Mathf.Sin(now * 31f)); LiveTurn(g.clip, 82f + 4f * Mathf.Sin(now * 90f)); }
             if (u >= 0f) foreach (MnSheep b in g.flock) if (!b.shorn && b.rank < g.sweepTo && (x > b.at.x || u >= 1f)) { b.shorn = true; int i = g.fluffs++ % g.fluff.Length; g.fluffAt[i] = now; g.fluffFrom[i] = new Vector2(b.at.x, b.at.y - 150f * b.size); }
             for (int i = 0; i < g.fluff.Length; i++) { Image t = g.fluff[i]; if (t == null) continue; float k = (now - g.fluffAt[i]) / 0.8f; bool show = k >= 0f && k < 1f; CuShow(t, show); if (!show) continue; LivePut(t, g.fluffFrom[i].x + 90f * k, g.fluffFrom[i].y - 190f * k + 210f * k * k); LiveTurn(t, 240f * k); LiveShow(t, Mathf.Clamp01((1f - k) / 0.3f)); }
         }
 
         // ------------------------------------------------------------------ la consigne
 
-        /// <summary>À la consigne, la caméra se pousse vers la gauche pour laisser la place à la feuille. L'écran géant montre les deux signatures ; tout le monde répète ses gestes.</summary>
+        /// <summary>À la consigne, la scène se pousse vers la gauche pour laisser la place à la feuille, et montre tout le jeu : un M, chacun clique et obéit ; un W, personne ne touche à rien, et le troupeau se fait tondre.</summary>
         private void MnTeaser(RectTransform world, F.FlowView f)
         {
-            const float aside = 300f; List<string> hero = f.seats.OrderBy(s => s.player).Select(s => Deck.Authority.ArcanaAuthority.ToArcana(s.classId)).ToList(); MnField g = MnSet(world, hero); g.stage.anchoredPosition = g.home + new Vector2(-aside, 0f);
+            const float aside = 300f, turns = 1.1f, holds = 3.9f, each = turns + holds; List<string> hero = f.seats.OrderBy(s => s.player).Select(s => Deck.Authority.ArcanaAuthority.ToArcana(s.classId)).ToList(); MnField g = MnSet(world, hero); g.stage.anchoredPosition = g.home + new Vector2(-aside, 0f); MnBoard b = g.board;
             RawImage beyond = LiveDecor(g.stage, "mini_manon", aside + 40f, StageH, LiveNight); PlaceTL(beyond.rectTransform, StageW, 0f, aside + 40f, StageH); beyond.uvRect = new Rect(1f, 0f, -(aside + 40f) / StageW, 1f); beyond.transform.SetSiblingIndex(1);
-            CuShow(g.goal, false); if (g.board.rest != null) g.board.rest.enabled = false; RectTransform wall = g.board.root; LiveFit(FairTxt(wall, "L'ŒIL EST TOUJOURS EN HAUT", 30f, 8f, 740, 44, 32, UiKit.Ink), 16f, true);
-            Image[] seal = { ToyPiece(wall, Mn("cachet_1"), 214f - 90f, 54f, 180, 180), ToyPiece(wall, Mn("cachet_2"), 586f - 90f, 54f, 180, 180) }; LiveFit(FairTxt(wall, "VRAI : OBÉIS !", 24f, 238f, 366, 50, 30, MnBlue), 14f, true); LiveFit(FairTxt(wall, "FAUX : SURTOUT PAS !", 408f, 238f, 370, 50, 30, MnRed), 14f, true); FairBox(wall, 398.5f, 60f, 3, 220, new Color(0.08f, 0.07f, 0.1f, 0.35f), "Trait");
-            int[] shown = { F.LiveManon.Patte, F.LiveManon.Bele, F.LiveManon.Ciel, F.LiveManon.Traitre, F.LiveManon.Yeux, F.LiveManon.Fige }; float first = -1f; int last = -1; const float each = 3.2f;
+            CuShow(g.goal, false); if (b.rest != null) b.rest.enabled = false; MnSee(b.order, true); var tip = MnTip(g.over, 900f, 628f); int[] shown = { F.LiveManon.Bele, F.LiveManon.Saute, F.LiveManon.Patte, F.LiveManon.Rond, F.LiveManon.Ciel, F.LiveManon.Reveil }; float first = -1f; int last = -1;
             _mapAnim.Add((now, st) =>
             {
-                if (world == null) return; if (first < 0f) first = now; float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime), t = now - first; int n = Mathf.FloorToInt(t / each); float u = t - n * each; int kind = u < 2.3f ? shown[n % shown.Length] : -1; if (n != last) { last = n; if (shown[n % shown.Length] == F.LiveManon.Bele) foreach (MnHero h in g.hero) h.baaAt = now + 0.5f + 0.2f * h.phase; }
-                MnFlock(g, now, kind, u, true, 0); for (int s = 0; s < g.hero.Length; s++) { bool obeys = kind >= 0 && u > 0.35f + 0.13f * s; int pose = !obeys ? 0 : kind == F.LiveManon.Traitre && s == g.hero.Length - 1 ? 8 : MnPose[kind]; MnAct(g.hero[s], now, dt, pose, 0f); }
-                MnLights(g, now, dt, 0, kind == F.LiveManon.Ciel, kind == F.LiveManon.Fige, false); for (int i = 0; i < 2; i++) if (seal[i] != null) LiveTurn(seal[i], 24f * Mathf.Sin(now * 1.1f + i * 0.5f));
+                if (world == null) return; if (first < 0f) first = now; float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime), t = now - first; int n = Mathf.FloorToInt(t / each), kind = shown[n % shown.Length]; float u = t - n * each, lit = u - turns; bool fake = n % 2 == 1, on = lit >= 0f;
+                if (n != last) { last = n; MnWrite(b.big, MnSays[kind]); if (!fake) foreach (MnSheep q in g.flock) q.shorn = false; foreach (MnHero h in g.hero) h.baaAt = kind == F.LiveManon.Bele ? now + turns + 0.75f + 0.14f * h.phase : -9f; g.sweepTo = fake ? 12 : 0; g.sweepAt = fake ? now + turns + 2.2f : -9f; }
+                MnSpin(g, now, dt, !on ? 0 : fake ? 2 : 1, 700f, false, true); MnShout(b, g.letter, on ? 1f - lit / (holds - 0.3f) : 1f, now - g.landedAt, 0f); tip(on && !fake ? "g" : "n", !on ? "ATTENDS…" : fake ? "NE TOUCHE À RIEN !" : "CLIQUE !", !on ? UiKit.Cream : fake ? MnRed : UiKit.Ochre);
+                MnFlock(g, now, on && lit < holds - 0.5f ? kind : -1, lit, !fake, on ? 0 : 3); MnSweep(g, now);
+                for (int s = 0; s < g.hero.Length; s++)
+                {
+                    MnHero h = g.hero[s]; float mine = lit - 0.6f - 0.14f * h.phase; int pose = on && fake ? 5 : 0; float hop = 0f, lean = 0f, wide = 1f; if (!fake && mine > 0f && lit < holds - 0.5f) { if (!h.acts) h.hopAt = now; h.acts = true; pose = MnObey(kind, now, mine, h.phase, MnPair(s, g.hero.Length), -999f, out hop, out lean, out wide); } else h.acts = false;
+                    MnAct(h, now, dt, pose, lean, hop, wide);
+                }
+                MnLights(g, now, dt, 0, on && kind == F.LiveManon.Ciel, on && fake ? 0.26f : 0f);
             });
         }
 
         // ------------------------------------------------------------------ la partie
 
-        /// <summary>Le héros sous la souris, -1 : aucun, ou moi.</summary>
-        private static int MnUnder(int all, int mine, float x, float y) { for (int s = 0; s < all; s++) if (s != mine && Mathf.Abs(x - MnHeroX(s, all)) < 128f && y > 640f && y < LiveStripY) return s; return -1; }
-
-        /// <summary>Tests : le milieu d'un héros, à l'écran.</summary>
-        public Vector2 DebugManonHero(int seat) => new Vector2(MnHeroX(seat, _lv != null ? Mathf.Max(3, _lv.manon.does.Count) : 4), 850f);
+        /// <summary>Tests : la poignée de la corde, à l'écran.</summary>
+        public Vector2 DebugManonRope => new Vector2(MnRopeX, MnHandle);
 
         private void MnBuild(RectTransform world, RectTransform top, F.FlowView f)
         {
-            List<F.SeatV> seats = f.seats.OrderBy(s => s.player).ToList(); int all = seats.Count, mine = Mathf.Clamp(_v != null ? _v.playerId : 0, 0, all - 1); bool devil = !string.IsNullOrEmpty(f.live.whisper);   // le souffle de Melchisedec n'est que pour lui
-            MnField g = MnSet(world, seats.Select(s => Deck.Authority.ArcanaAuthority.ToArcana(s.classId)).ToList()); MnBoard b = g.board; MnHero me = g.hero[mine];
+            List<F.SeatV> seats = f.seats.OrderBy(s => s.player).ToList(); int all = seats.Count, mine = Mathf.Clamp(_v != null ? _v.playerId : 0, 0, all - 1); MnField g = MnSet(world, seats.Select(s => Deck.Authority.ArcanaAuthority.ToArcana(s.classId)).ToList()); MnBoard b = g.board; MnHero me = g.hero[mine];
+            // ---- à moi : l'étiquette sous mes pattes, et l'aide au-dessus de ma tête. Sous la bande de la table, le noir : à la fin, la scène y descend
+            FairBox(top, -40f, LiveStripY, StageW + 80f, 136f, LiveNight, "Sous la bande"); Image tag = FairBox(g.over, me.at.x - 52f, MnFeet - 38f, 104, 34, UiKit.Ochre, "Toi"); UiKit.InkOutline(tag.gameObject, 3f); LiveFit(FairTxt(tag.transform, "TOI", 4, 0, 96, 34, 23, UiKit.Ink), 10f, true); var tip = MnTip(g.over, Mathf.Clamp(me.at.x, 300f, 1330f), 628f);
+            // ---- au possédé seulement : la corde brille, un mot, et autant de points que de fois
+            RectTransform fists = CuPoint("Encore", g.over, MnRopeX, 372f), tug = CuPoint("Tire", g.over, MnRopeX - 20f, 424f); Image paper = FairBox(tug, -72f, -26f, 144, 52, UiKit.Hex(0x2a1016), "Papier"); UiKit.InkOutline(paper.gameObject, 4f); LiveFit(FairTxt(tug, "TIRE !", -67f, -24f, 134, 48, 32, UiKit.Hex(0xf3b09c)), 14f, true); LiveStroke pips = LiveInk(fists, "Fois", 17f, UiKit.Ochre, 0f, 0f), used = LiveInk(fists, "Fois passées", 17f, new Color(0.1f, 0.08f, 0.12f, 0.75f), 0f, 0f); MnSee(tug, false); MnSee(fists, false);
 
-            // ---- le pupitre : la lettre ouverte, ou le pli fermé ; ce qu'il faut en faire ; et la signature, qui part de là pour se coller sur l'écran géant
-            RectTransform desk = CuPoint("Pupitre", g.stage, MnDeskX, MnDeskY); Image letter = ToyPiece(desk, Mn("lettre"), -139.5f, -164f, 279, 328), fold = ToyPiece(desk, Mn("pli"), -139.5f, -102f, 279, 205); RectTransform say = CuPoint("Consigne", g.stage, MnDeskX, 604f); Image strip = FairBox(say, -196f, -44f, 392, 88, UiKit.Ochre, "Papier"); UiKit.InkOutline(strip.gameObject, 4f); TextMeshProUGUI words = LiveFit(FairTxt(say, "", -184f, -40f, 368, 80, 26, UiKit.Ink), 15f);
-            Image seal = ToyPiece(g.stage, Mn("cachet_1"), 0, 0, 260, 260), board = ToyPiece(g.stage, Mn("pancarte"), 0, 0, 104, 130, 0.5f, 0f); CuShow(seal, false); CuShow(board, false);
-            // ---- à moi : l'étiquette sous mes pattes dit si j'obéis ; autour du lapin, un anneau se remplit tant que ma souris le suit. Sous la bande de la table, le noir : à la fin, la scène y descend
-            FairBox(top, -40f, LiveStripY, StageW + 80f, 136f, LiveNight, "Sous la bande"); Image tag = FairBox(g.over, me.at.x - 78f, MnFeet - 38f, 156, 34, UiKit.Ochre, "Toi"); UiKit.InkOutline(tag.gameObject, 3f); TextMeshProUGUI tagText = LiveFit(FairTxt(tag.transform, "TOI", 4, 0, 148, 34, 23, UiKit.Ink), 10f, true); LiveStroke track = LiveInk(top, "Anneau", 12f, new Color(0.05f, 0.04f, 0.07f, 0.6f)), ring = LiveInk(top, "Anneau plein", 9f, UiKit.Ochre);
-            TextMeshProUGUI end = LiveFit(FairTxt(b.root, "", 30f, 172f, 740, 68, 54, MnRed), 24f, true), after = LiveFit(FairTxt(b.root, "", 40f, 238f, 720, 50, 30, UiKit.Ink, false), 15f, true); after.fontStyle = FontStyles.Italic; end.enabled = after.enabled = false; System.Action<float, float> finale = null;
-
-            int no = -9, phase = -9, flown = 0; float since = 0f, phaseAt = 0f, sealTurn = 0f, overAt = -1f, hopSound = -9f; bool first = true; int[] heard = new int[all], bleats = new int[all];
+            int no = -9, phase = -9, pulls = 0, left3 = -9; float phaseAt = 0f, litAt = -1f, overAt = -1f, clickAt = -9f, tugAt = -9f, rabbitX = -999f; bool first = true, creaked = false, helped = false; bool[] slip = new bool[3]; System.Action<float, float> finale = null;
             _mapAnim.Add((now, st) =>
             {
-                if (_lv == null || world == null) return; F.ManonV m = _lv.manon; if (m.does.Count < all || m.wool.Count < all || m.count.Count < all || m.wrong.Count < all) return; bool play = _liveT >= 0f && !_lv.over; float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime); since = play ? Mathf.Clamp(Time.unscaledTime - LiveLink.At, 0f, 0.25f) : 0f;
-                int kind = m.phase > 0 ? m.kind : -1; bool ask = m.phase == 1, told = m.phase == 2, fake = m.seal == 2; float left = Mathf.Max(0f, m.left - since), gone = m.window - left;
+                if (_lv == null || world == null) return; F.ManonV m = _lv.manon; if (m.did.Count < all || m.wool.Count < all) return; bool play = _liveT >= 0f && !_lv.over; float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime), since = play ? Mathf.Clamp(Time.unscaledTime - LiveLink.At, 0f, 0.25f) : 0f;
+                bool spins = m.no >= 0 && m.phase == 0, ask = m.phase == 1, told = m.phase == 2, ok = m.done.Count > 0 && m.done[m.done.Count - 1] == 1, fake = m.letter == F.LiveManon.LetterW; int kind = m.kind; float left = Mathf.Max(0f, m.left - since);
 
                 // ---- l'hôte passe à la suite
-                if (first) { MnBulbs(g, now, m.done, true); foreach (MnSheep q in g.flock) q.shorn = q.rank < 3 * m.shorn; for (int s = 0; s < all; s++) { g.hero[s].wool = m.wool[s]; bleats[s] = m.count[s]; } foreach (F.LiveBarkV k in _lv.barks) if (k.seat >= 0 && k.seat < all) heard[k.seat] = k.serial; }
-                if (m.no != no || m.phase != phase)
+                if (first) { MnBulbs(g, now, m.done, true); foreach (MnSheep q in g.flock) q.shorn = q.rank < 3 * m.shorn; for (int s = 0; s < all; s++) { g.hero[s].wool = m.wool[s]; g.hero[s].did = m.did[s]; } foreach (F.LiveBarkV k in _lv.barks) if (k.seat >= 0 && k.seat < all) g.hero[k.seat].heard = k.serial; pulls = m.pulls; }
+                if (m.no != no) { no = m.no; litAt = -1f; clickAt = -9f; if (!first) foreach (MnHero h in g.hero) h.did = 0; if (no >= 0) { MnWrite(b.big, MnSays[kind]); if (!first) Sfx.Play("mini_manon_ordre", 0.55f); } phase = -9; }
+                if (m.phase != phase)
                 {
-                    phaseAt = first ? now - gone : now; no = m.no; phase = m.phase;
-                    if (ask)
+                    phaseAt = first ? now - (m.window - left) : now; phase = m.phase;
+                    if (told)
                     {
-                        MnWrite(b.big, MnSays[kind, 0]); MnWrite(b.why, MnSays[kind, 1]); MnWrite(b.how, MnSays[kind, 2]); SeSwap(b.mouse, "souris_" + MnSays[kind, 3]); float wide = Mathf.Min(600f, b.how.Measure(MnSays[kind, 2]).x + 8f), x = 400f - (wide + 56f) * 0.5f; LivePut(b.mouse, x + 22f, 68f); LivePut(b.how, x + 56f + 300f, 68f); b.how.alignment = TextAlignmentOptions.MidlineLeft;
-                        for (int s = 0; s < all; s++) bleats[s] = 0; flown = 0;
-                        if (!first) { Sfx.Play("mini_manon_ordre", 0.7f); Sfx.Play("mini_manon_lettre", m.mine ? 0.9f : 0.4f, m.mine ? 1f : 0.9f, 0.12f); }
-                        if (!first) { if (kind == F.LiveManon.Bele) Sfx.Play("mini_manon_troupeau", 0.55f, 1f, 0.55f); else if (kind == F.LiveManon.Fige) Sfx.Play("mini_manon_camera", 0.7f, 1f, 0.2f); else if (kind != F.LiveManon.Lapin && kind != F.LiveManon.Treize) Sfx.Play("mini_manon_patte", 0.6f, 0.9f, 0.45f); }
-                    }
-                    else if (told)
-                    {
-                        // la signature se colle sur l'écran géant ; la tondeuse passe ; une ampoule s'allume, ou éclate
-                        int wrongs = m.wrong.Count(w => w == 1), pick = Mathf.Abs(no * 3 + _lv.serial) % 5; bool ok = m.done.Count > 0 && m.done[m.done.Count - 1] == 1; MnWrite(b.title, fake ? "C'ÉTAIT UN FAUX !" : "C'ÉTAIT BIEN M !"); b.title.color = fake ? MnRed : MnBlue;
-                        MnWrite(b.note, kind == F.LiveManon.Treize ? m.total + (m.total > 1 ? " coups de sabot." : " coup de sabot.") : ok ? (fake ? MnFalse : MnTrue)[pick] : fake ? "Et quelqu'un le savait." : "M est déçu. Il l'avait prévu.");
-                        MnBulbs(g, now + 0.5f, m.done, first); g.sweepTo = 3 * m.shorn; if (fake && !first) g.sweepAt = now + 0.45f;
+                        // une ampoule s'allume, ou éclate ; après un W, la tondeuse passe sur le troupeau : lui, il a obéi
+                        int pick = Mathf.Abs(no * 3 + _lv.serial) % 4; MnWrite(b.title, fake ? "C'ÉTAIT W !" : ok ? "M EST CONTENT !" : "M EST DÉÇU !"); MnWrite(b.note, ok ? (fake ? MnFalse : MnTrue)[pick] : fake ? "Et vous avez obéi." : "Il l'avait prévu."); MnBulbs(g, now + 0.25f, m.done, first); g.sweepTo = 3 * m.shorn;
                         if (!first)
                         {
-                            Sfx.Play("mini_manon_cachet", 0.85f, 1f, 0.2f); Sfx.Play(fake ? "mini_manon_faux" : "mini_manon_vrai", 0.62f, 1f, 0.42f); if (!ok) Sfx.Play("mini_manon_casse", 0.8f, 1f, 0.5f); if (fake || wrongs > 0) Sfx.Play("mini_manon_tonte", 0.6f, 1f, 0.45f);
-                            for (int s = 0; s < all; s++) { MnMark(g.hero[s], m.wrong[s] == 1, now + 0.3f + 0.06f * s); if (m.wrong[s] == 1) { g.hero[s].hurtAt = now + 0.5f; Sfx.Play("mini_manon_touffe", s == mine ? 0.9f : 0.5f, 0.95f + 0.05f * s, 0.65f); } }
+                            if (fake) { g.sweepAt = now + 0.1f; for (int s = 0; s < all; s++) if (m.did[s] < 2) MnMark(g.hero[s], false, now + 0.05f * s); Sfx.Play("mini_manon_tonte", 0.55f, 1f, 0.1f); }
+                            if (m.did[mine] < 2) slip[fake ? 2 : 1] = false; Sfx.Play(ok ? "mini_manon_vrai" : "mini_manon_faux", 0.55f, 1f, 0.12f); if (!ok) Sfx.Play("mini_manon_casse", 0.8f, 1f, 0.25f);
                         }
                     }
                 }
-                for (int s = 0; s < all; s++) if (m.wool[s] > g.hero[s].wool && now > g.hero[s].hurtAt + 0.18f) { g.hero[s].wool = m.wool[s]; if (s == mine) LiveShake(8f); if (m.wool[s] >= F.LiveManon.WoolMax) LivePop(g.hero[s].at.x, 640f, "TONDU !", MnRed, 520f); }   // sa laine tombe quand la tondeuse est sur lui
-                foreach (F.LiveBarkV k in _lv.barks) if (k.seat >= 0 && k.seat < all && k.serial > heard[k.seat]) { heard[k.seat] = k.serial; g.hero[k.seat].cryAt = now; }
-
-                // ---- ma souris
-                int over = play && ask && kind == F.LiveManon.Traitre ? MnUnder(all, mine, _fairMx, _fairMy) : -1;
-                if (play && _liveRight) _liveAct = F.LiveManon.Cry;
-                else if (play && ask && _fairClick)
-                {
-                    if (kind == F.LiveManon.Bele) { _liveAct = F.LiveManon.Tap; me.baaAt = me.hopAt = now; Sfx.Play("mini_manon_bele", 0.8f, 0.88f + 0.09f * mine); }
-                    else if (kind == F.LiveManon.Treize) { _liveAct = F.LiveManon.Tap; me.hopAt = now; Sfx.Play("mini_manon_sabot", 0.9f); }
-                    else if (kind == F.LiveManon.Traitre) { _liveAct = over >= 0 ? F.LiveManon.Point + over : F.LiveManon.Drop; if (over >= 0) Sfx.Play("mini_manon_patte", 0.8f, 1.1f); }
-                    else if (kind == F.LiveManon.Patte || kind == F.LiveManon.Yeux) Sfx.Play("mini_manon_patte", 0.7f);
-                }
-                if (ask && kind == F.LiveManon.Bele) for (int s = 0; s < all; s++) if (m.count[s] > bleats[s]) { if (s != mine) { g.hero[s].baaAt = g.hero[s].hopAt = now; Sfx.Play("mini_manon_bele", 0.35f, 0.88f + 0.09f * s); } bleats[s] = m.count[s]; }
-
-                // ---- le lapin
-                F.ManonV was = _lvOld != null && _lvOld.manon.no == m.no && _lvOld.manon.phase == m.phase ? _lvOld.manon : m; float lx = Mathf.Lerp(was.lx, m.lx, _lvK), ly = Mathf.Lerp(was.ly, m.ly, _lvK); bool runs = ask && kind == F.LiveManon.Lapin; CuShow(g.rabbit, runs || kind == F.LiveManon.Lapin && told && now - phaseAt < 0.4f);
-                if (runs && g.rabbit != null) { float high = (F.LiveManon.Ground - ly) / 105f; SeSwap(g.rabbit, Mn(high > 0.35f ? "lapin_1" : "lapin_0")); LivePut(g.rabbit, lx, ly); if (Mathf.Abs(m.lx - was.lx) > 0.5f) g.rabbit.transform.localScale = new Vector3(m.lx > was.lx ? 1f : -1f, 1f, 1f); LiveTurn(g.rabbit, 0f); if (high < 0.2f && now - hopSound > 0.3f) { hopSound = now; Sfx.Play("mini_manon_lapin", 0.4f); } }
-                else if (g.rabbit != null && g.rabbit.enabled) { float k = now - phaseAt; LivePut(g.rabbit, g.rabbit.rectTransform.anchoredPosition.x, 700f + 1500f * k * k); LiveTurn(g.rabbit, 60f * k); }   // il connaît la sortie : c'est un trou
-
-                // ---- le troupeau, puis chacun de nous
-                MnFlock(g, now, ask ? kind : told && now - phaseAt < 0.5f ? kind : -1, ask ? gone : 9f, m.black == 1, told && !fake && m.done.Count > 0 && m.done[m.done.Count - 1] == 1 ? 1 : told ? 2 : 0, lx); MnSweep(g, now);
                 for (int s = 0; s < all; s++)
                 {
-                    MnHero h = g.hero[s]; bool does = m.does[s] == 1, mineNow = s == mine && play; int pose = 0; float lean = 0f; if (mineNow && ask) { if (kind == F.LiveManon.Patte || kind == F.LiveManon.Yeux) does = _fairHeld; else if (kind == F.LiveManon.Ciel) does = _fairMy < F.LiveManon.Sky; }   // les miens tout de suite, sans attendre l'hôte
-                    if (ask && does) { pose = kind == F.LiveManon.Lapin || kind == F.LiveManon.Treize ? 0 : MnPose[kind]; if (kind == F.LiveManon.Traitre) pose = m.count[s] > s ? 6 : 8; else if (kind == F.LiveManon.Lapin) lean = 10f * Mathf.Clamp((lx - h.at.x) / 400f, -1f, 1f); }
-                    else if (ask && kind == F.LiveManon.Bele && now - h.baaAt < 0.3f) pose = 2;
-                    if (!_lv.over) MnAct(h, now, dt, pose, lean);
-                    // qui montre qui : le portrait de celui qui montre se pose sur l'autre
-                    int to = kind == F.LiveManon.Traitre ? m.count[s] : -1; CuShow(h.vote, to >= 0 && to < all); if (h.vote == null || to < 0 || to >= all) { h.voteAt = h.at + new Vector2(0f, -110f); continue; }
-                    int rank = 0, votes = 0; for (int k = 0; k < all; k++) if (m.count[k] == to) { if (k < s) rank++; votes++; } h.voteAt = Vector2.Lerp(h.voteAt, new Vector2(g.hero[to].at.x + (rank - (votes - 1) * 0.5f) * 56f, MnFeet - 112f), 1f - Mathf.Exp(-14f * dt)); LivePut(h.vote, h.voteAt.x, h.voteAt.y);
+                    // qui vient d'obéir à M, et qui passe à la tondeuse : il a obéi à W, ou il dormait
+                    MnHero h = g.hero[s]; int did = m.did[s]; if (did != h.did && !first)
+                    {
+                        if (did == 1) { MnMark(h, false, now + 0.1f); if (s != mine) { h.hopAt = now; Sfx.Play(Mn(MnNoise[kind]), 0.28f, 0.88f + 0.09f * s); if (kind == F.LiveManon.Bele) h.baaAt = now; } }
+                        else if (did > 1)
+                        {
+                            h.hurtAt = now; MnMark(h, true, now + 0.1f); Sfx.Play("mini_manon_touffe", s == mine ? 0.95f : 0.5f, 0.95f + 0.05f * s, 0.16f);
+                            if (s == mine) { slip[did == 2 ? 2 : 1] = true; LiveShake(10f); Sfx.Play("mini_manon_tonte", 0.6f); LivePop(h.at.x, 640f, did == 2 ? "TONDU !" : "TROP LENT !", MnRed, 520f); }
+                        }
+                    }
+                    h.did = did; if (h.wool != m.wool[s] && (first || now > h.hurtAt + 0.18f)) h.wool = m.wool[s];   // sa laine tombe quand la tondeuse est sur lui
                 }
-                CuShow(board, m.marked >= 0 && m.marked < all && !(told && kind == F.LiveManon.Traitre && now - phaseAt < 0.6f)); if (board != null && board.enabled) { if (flown == 0 && told && kind == F.LiveManon.Traitre && !first) { flown = 1; Sfx.Play("mini_manon_pancarte", 0.8f); } LivePut(board, g.hero[m.marked].at.x, 536f + 5f * Mathf.Sin(now * 2.4f)); LiveTurn(board, 4f * Mathf.Sin(now * 1.7f)); }
+                foreach (F.LiveBarkV k in _lv.barks) if (k.seat >= 0 && k.seat < all && k.serial > g.hero[k.seat].heard) { g.hero[k.seat].heard = k.serial; if (k.seat != mine || !helped) g.hero[k.seat].cryAt = now; }   // le mien est dans la bande de la table ; sous l'aide, on ne le verrait pas
 
-                // ---- l'écran géant
-                float open = Mathf.Clamp01((now - phaseAt) / 0.12f); MnSee(b.order, ask && !_lv.over); MnSee(b.told, told && !_lv.over); if (b.rest != null) b.rest.enabled = !ask && !told && !_lv.over; b.order.localScale = b.told.localScale = new Vector3(1f, 0.04f + 0.96f * open, 1f);
-                if (ask) { b.big.transform.localScale = Vector3.one * (0.76f + 0.24f * SeBounce((now - phaseAt) / 0.28f)); float part = m.window > 0f ? left / m.window : 0f, wide = 760f * part, late = left < 1.2f ? 2.5f * Mathf.Sin(now * 60f) : 0f; b.wool.sizeDelta = new Vector2(Mathf.Max(1f, wide), 48f); LivePut(b.wool, 20f + wide * 0.5f, 120f); if (b.clip != null) LivePut(b.clip, 14f + wide, 120f + late); }
-
-                // ---- le pupitre
-                float come = now - phaseAt - 0.08f, land = SeBounce(come / 0.3f), drop = told ? 520f * Mathf.Pow(Mathf.Clamp01((now - phaseAt - 0.1f) / 0.35f), 2f) : 0f; bool sees = ask && m.seal > 0, desked = ask && come > 0f || told && drop < 500f; MnSee(desk, desked); if (desked) { CuShow(letter, sees || told); CuShow(fold, !sees && !told); float k = ask ? land : 1f; LivePut(desk, MnDeskX, Mathf.LerpUnclamped(560f, MnDeskY, k) + drop); desk.localScale = Vector3.one * Mathf.LerpUnclamped(0.3f, 1f, k); LiveTurn(desk, 2f + (m.mine && come < 0.9f ? 3f * Mathf.Sin(now * 24f) * (1f - come / 0.9f) : 0f)); }
-                bool talks = ask && come > 0.12f; MnSee(say, talks); if (talks)
+                // ---- l'enseigne : elle tourne de moins en moins vite, elle s'arrête d'un coup ; dans la partie, elle peut encore se retourner
+                int target = m.no < 0 ? 1 : spins ? 0 : m.letter > 0 ? m.letter : 1; bool lands = !_lv.over && MnSpin(g, now, dt, target, Mathf.Lerp(430f, 1150f, m.window > 0f ? left / m.window : 0f), m.creaks);
+                if (m.creaks && !creaked) Sfx.Play("mini_manon_grince", 0.8f); creaked = m.creaks;
+                if (lands && m.no >= 0 && !first)
                 {
-                    say.localScale = Vector3.one * SeBounce((come - 0.12f) / 0.24f); MnWrite(words, m.mine ? devil ? "TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX." : "TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !" : m.seal > 0 ? "TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT." : "L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !");
-                    strip.color = m.mine ? UiKit.Ochre : m.seal > 0 ? UiKit.Hex(0x2a1016) : UiKit.Cream; words.color = m.mine || m.seal == 0 ? UiKit.Ink : UiKit.Hex(0xf3b09c);
+                    Sfx.Play("mini_manon_clonk", 0.75f); Sfx.Play(g.letter == 2 ? "mini_manon_w" : "mini_manon_m", 0.5f, 1f, 0.05f); LiveShake(g.letter == 2 ? 8f : 5f);
+                    if (litAt < 0f) Sfx.Play(kind == F.LiveManon.Bele ? "mini_manon_troupeau" : Mn(MnNoise[kind]), 0.3f, 0.84f, 0.38f);   // le troupeau, lui, obéit à tout
                 }
-                bool wax = !_lv.over && (sees && come > 0.15f || told); CuShow(seal, wax); if (wax && seal != null)
+                if (litAt < 0f && g.letter > 0 && (ask || told)) litAt = now;
+
+                // ---- ma souris : partout, elle obéit ; sur la corde, si je suis possédé, elle la tire
+                bool near = m.rope >= 0 && new Vector2(_fairMx - MnRopeX, _fairMy - MnHandle).magnitude < MnReach;
+                if (play && _liveRight) _liveAct = F.LiveManon.Cry;
+                else if (play && _fairClick && near) { if (m.ready && now - tugAt > 0.6f) { _liveAct = F.LiveManon.Pull; tugAt = now; Sfx.Play("mini_manon_corde", 0.85f); } }
+                else if (play && _fairClick && m.no >= 0 && m.did[mine] < 2)
                 {
-                    SeSwap(seal, Mn(fake ? "cachet_2" : "cachet_1")); if (sees) sealTurn = m.turn + m.spin * since; float fly = told ? EtSmooth((now - phaseAt) / 0.22f) : 0f, thud = told ? 0.28f * Mathf.Clamp01(1f - Mathf.Abs(now - phaseAt - 0.2f) / 0.14f) : 0f; if (told && first) fly = 1f;
-                    LivePut(seal, Mathf.Lerp(MnDeskX, MnWallX + 148f, fly), Mathf.Lerp(MnDeskY, MnWallY + 148f, fly) - 120f * Mathf.Sin(fly * Mathf.PI)); LiveTurn(seal, told ? Mathf.LerpAngle(sealTurn, -4f, fly) : sealTurn); seal.transform.localScale = Vector3.one * (Mathf.Lerp(0.86f * SeBounce((come - 0.15f) / 0.22f), 0.92f, told ? 1f : 0f) + thud);
+                    // la lettre que j'ai sous les yeux ; tant qu'elle se retourne, ou juste après, c'est encore un M ; si elle n'est pas arrêtée, cela ne compte pas
+                    int saw = g.letter == 0 ? Mathf.Min(1, g.before) : g.letter == 2 && g.before == 1 && now - g.landedAt < 0.16f ? 1 : g.letter; me.hopAt = now;
+                    if (!ask || saw == 0) Sfx.Play("mini_manon_sabot", 0.35f, 1.15f);
+                    else { if (saw == 2 || m.did[mine] == 0) _liveAct = saw == 2 ? F.LiveManon.SawW : F.LiveManon.SawM; clickAt = now; Sfx.Play(Mn(MnNoise[kind]), 0.85f, 0.88f + 0.09f * mine); if (kind == F.LiveManon.Bele) me.baaAt = now; }
                 }
 
-                // ---- mon étiquette, et l'anneau du lapin
-                if (tag.gameObject.activeSelf == _lv.over) tag.gameObject.SetActive(!_lv.over);
-                bool obey = ask && (kind == F.LiveManon.Patte || kind == F.LiveManon.Yeux ? _fairHeld : kind == F.LiveManon.Ciel ? _fairMy < F.LiveManon.Sky : m.does[mine] == 1); int mark = m.count[mine];
-                string note = !ask ? "TOI" : kind == F.LiveManon.Treize ? mark > 0 ? "TOI : " + mark : "TOI" : obey ? "TU OBÉIS" : kind == F.LiveManon.Bele && mark > 0 ? mark + " / " + F.LiveManon.Bleats : kind == F.LiveManon.Fige && gone > 1.15f ? "TU BOUGES" : "TOI"; MnWrite(tagText, note); bool bad = note == "TU BOUGES", blue = note == "TU OBÉIS"; tag.color = bad ? MnRed : blue ? MnBlue : UiKit.Ochre; tagText.color = bad || blue ? UiKit.Cream : UiKit.Ink;
-                track.Clear(); ring.Clear(); if (runs && play) { track.Arc(lx, ly, 108f, 0f, 360f); if (mark > 0) ring.Arc(lx, ly, 108f, 0f, 3.6f * mark); ring.color = mark >= 100 ? MnBlue : UiKit.Ochre; } track.Done(); ring.Done();
+                // ---- la corde : tout le monde la voit descendre
+                if (m.pulls != pulls) { pulls = m.pulls; if (!first && now - tugAt > 1f) { tugAt = now; Sfx.Play("mini_manon_corde", 0.85f); } } float pulled = now - tugAt; g.tug = pulled < 0.13f ? MnTug * EtSmooth(pulled / 0.13f) : MnTug * Mathf.Exp(-4.5f * (pulled - 0.13f)) * Mathf.Cos(15f * (pulled - 0.13f));
+                bool mayPull = m.rope >= 0 && play; MnSee(tug, mayPull && m.ready); MnSee(fists, mayPull && m.rope > 0); LiveShow(g.glow, mayPull && m.ready ? 0.5f + 0.25f * Mathf.Sin(now * 7f) + (near ? 0.2f : 0f) : 0f); tug.localScale = Vector3.one * ((near ? 1.12f : 1f) + 0.03f * Mathf.Sin(now * 9f));
+                if (left3 != m.rope) { left3 = m.rope; pips.Clear(); used.Clear(); for (int i = 0; i < F.LiveManon.Pulls; i++) (i < m.rope ? pips : used).Dot((i - 1) * 27f, 0f, true); pips.Done(); used.Done(); }
+
+                // ---- le troupeau, le lapin, puis chacun de nous
+                bool busy = litAt >= 0f && (ask || told && now - phaseAt < 0.45f); rabbitX = MnRabbit(g, busy && kind == F.LiveManon.Lapin ? now - litAt : -1f);
+                if (!_lv.over) { MnFlock(g, now, busy ? kind : -1, busy ? now - litAt : 0f, m.black == 1, busy ? 0 : told ? !fake && ok ? 1 : 2 : 3, rabbitX); MnSweep(g, now); }
+                for (int s = 0; s < all && !_lv.over; s++)
+                {
+                    MnHero h = g.hero[s]; bool acts = busy && (h.did == 1 || h.did == 2 || s == mine && now - clickAt < 0.6f); if (acts && !h.acts) h.actAt = now; h.acts = acts; int pose = 0; float hop = 0f, lean = 0f, wide = 1f;   // les miens tout de suite, sans attendre l'hôte
+                    if (acts) { pose = MnObey(kind, now, now - h.actAt, h.phase, MnPair(s, all), rabbitX - h.at.x, out hop, out lean, out wide); if (kind == F.LiveManon.Casquette && h.capAt < 0f) h.capAt = now; }
+                    else if (told && h.did > 1 || ask && g.letter == 2) pose = 5;   // il ne touche à rien
+                    else if (told && ok) { pose = 7; hop = 20f * Mathf.Abs(Mathf.Sin(now * 8f + h.phase)); }
+                    MnAct(h, now, dt, pose, lean, hop, wide);
+                }
+
+                // ---- l'écran géant, et l'aide : aux deux premiers ordres, puis après une erreur
+                MnSee(b.order, (spins || ask) && !_lv.over); MnSee(b.told, told || _lv.over); if (b.rest != null) b.rest.enabled = m.no < 0 && !_lv.over; b.order.localScale = new Vector3(1f, spins ? 0.04f + 0.96f * Mathf.Clamp01((now - phaseAt) / 0.12f) : 1f, 1f); b.told.localScale = Vector3.one * (told && !_lv.over ? 0.7f + 0.3f * SeBounce((now - phaseAt) / 0.22f) : 1f);
+                float part = ask && m.window > 0f ? left / m.window : 1f; b.part = spins || part < b.part ? part : Mathf.MoveTowards(b.part, part, dt * 4f); if (spins || ask) MnShout(b, ask ? g.letter : 0, b.part, now - g.landedAt, ask && left < 0.8f ? 2.5f * Mathf.Sin(now * 60f) : 0f);
+                else if (told && !_lv.over) { b.cloth.color = fake ? MnBlood : ok ? MnGold : MnPaper; b.title.color = fake ? UiKit.Cream : ok ? MnBlue : MnRed; b.note.color = fake ? UiKit.Cream : UiKit.Ink; }
+                bool learns = m.no < 2 || slip[Mathf.Max(0, g.letter)]; string help = !play || m.no < 0 || told || !learns || Acted(m) ? "" : g.letter == 1 ? "CLIQUE !" : g.letter == 2 ? "NE TOUCHE À RIEN !" : m.no < 2 && spins ? "ATTENDS…" : ""; helped = help != ""; tip(g.letter == 1 ? "g" : "n", help, g.letter == 1 ? UiKit.Ochre : g.letter == 2 ? MnRed : UiKit.Cream);
 
                 // ---- la tempête
-                if (_lv.over && overAt < 0f) { overAt = now; LiveEndWords(_lv, out string big, out string small); finale = MnStorm(g, end, after, big, small, LiveLevel(_lv)); Sfx.Play("mini_manon_tempete", 0.9f); }
-                if (finale != null) finale(now, now - overAt); else MnLights(g, now, dt, told ? m.done.Count > 0 && m.done[m.done.Count - 1] == 1 ? 1 : 2 : 0, ask && kind == F.LiveManon.Ciel, ask && kind == F.LiveManon.Fige, told && m.done.Count > 0 && m.done[m.done.Count - 1] == 0 && now - phaseAt > 0.5f && now - phaseAt < 1.1f && Mathf.FloorToInt(now * 14f) % 2 == 0);
-                first = false;
+                MnSee(tag, !_lv.over); if (_lv.over && overAt < 0f) { overAt = now; LiveEndWords(_lv, out string big, out string small); finale = MnStorm(g, big, small, LiveLevel(_lv)); Sfx.Play("mini_manon_tempete", 0.9f); }
+                if (finale != null) finale(now, now - overAt); else MnLights(g, now, dt, told ? ok ? 1 : 2 : 0, busy && kind == F.LiveManon.Ciel, (ask || told) && g.letter == 2 ? 0.28f : 0f);
+                first = false; bool Acted(F.ManonV q) => q.did[mine] > 1 || g.letter == 1 && (q.did[mine] == 1 || now - clickAt < 0.6f);   // j'ai fait ce qu'il fallait, ou c'est trop tard
             });
         }
 
         // ------------------------------------------------------------------ la tempête
 
-        /// <summary>« LA TEMPÊTE ARRIVE ! » : la caméra monte vers le ciel, un nuage vient, il tombe une goutte. Un clou saute, le M bascule : W. Le troupeau retourne ses casquettes. Rend ce qui fait bouger tout cela.</summary>
-        private System.Action<float, float> MnStorm(MnField g, TextMeshProUGUI end, TextMeshProUGUI after, string big, string small, int level)
+        /// <summary>« LA TEMPÊTE ARRIVE ! » : la caméra monte vers le ciel, un nuage vient, il tombe une goutte. L'enseigne s'emballe, et s'arrête sur W. Le troupeau retourne ses casquettes. Rend ce qui fait bouger tout cela.</summary>
+        private System.Action<float, float> MnStorm(MnField g, string big, string small, int level)
         {
-            const float falls = 1.5f, hits = 1.82f, pops = 2.15f, tips = 2.12f, bang = 2.8f, sings = 3.5f; bool rain = false, nailed = false, tipped = false, banged = false, sang = false;
-            g.storm = ToyPiece(g.stage, Mn("orage"), -500f, -110f, 292, 191); g.drop = ToyPiece(g.stage, Mn("goutte"), 0, 0, 30, 45); g.nail = ToyPiece(g.stage, Mn("clou"), 0, 0, 30, 51, 0.5f, 0.8f); Image[] splash = Enumerable.Range(0, 4).Select(i => ToyPiece(g.stage, Mn("goutte"), 0, 0, 13, 20)).ToArray(); foreach (Image i in splash) CuShow(i, false); CuShow(g.drop, false); CuShow(g.nail, false);
+            const float falls = 1.5f, hits = 1.82f, mad = 2.62f, bang = 3.3f, sings = 3.95f; bool rain = false, spun = false, sang = false; MnBoard b = g.board; MnSee(b.order, false); MnSee(b.told, true); if (b.rest != null) b.rest.enabled = false; b.cloth.color = MnPaper;
+            g.storm = ToyPiece(g.stage, Mn("orage"), -500f, -110f, 292, 191); g.drop = ToyPiece(g.stage, Mn("goutte"), 0, 0, 30, 45); Image[] splash = Enumerable.Range(0, 4).Select(i => ToyPiece(g.stage, Mn("goutte"), 0, 0, 13, 20)).ToArray(); foreach (Image i in splash) CuShow(i, false); CuShow(g.drop, false);
             Vector3[] shout = { new Vector3(268f, 566f, -9f), new Vector3(1476f, 552f, 8f), new Vector3(446f, 640f, 5f) }; RectTransform[] cheer = shout.Select(q => { RectTransform c = CuPoint("Chant", g.stage, q.x, q.y); ToyPiece(c, Mn("eclat"), -104f, -84f, 208, 168); FairTxt(c, "W !", -80f, -46f, 160, 92, 62, MnRed); c.gameObject.SetActive(false); return c; }).ToArray();
             return (now, t) =>
             {
-                if (g.stage == null) return; float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime), up = EtSmooth(t / 0.9f) * (1f - EtSmooth((t - 2.95f) / 0.7f)); g.stage.anchoredPosition = g.home + new Vector2(0f, -MnTilt * up); LiveShow(g.veil, 0.52f * EtSmooth(t / 0.6f) * (1f - 0.75f * EtSmooth((t - 3f) / 0.6f)));
+                if (g.stage == null) return; float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime), up = EtSmooth(t / 0.9f) * (1f - EtSmooth((t - mad) / 0.6f)); g.stage.anchoredPosition = g.home + new Vector2(0f, -MnTilt * up); g.veil.color = UiKit.Hex(0x0b1030); LiveShow(g.veil, 0.52f * EtSmooth(t / 0.6f) * (1f - 0.75f * EtSmooth((t - mad) / 0.6f))); g.tug = 0f;
 
-                // le nuage entre, s'arrête au-dessus du M, puis s'en va, soulagé
-                if (g.storm != null) { float x = t < 2.6f ? Mathf.Lerp(-260f, 948f, 1f - Mathf.Pow(1f - Mathf.Clamp01((t - 0.2f) / 1.15f), 2.4f)) : 948f + 1400f * Mathf.Pow(Mathf.Clamp01((t - 2.6f) / 1f), 1.6f); LivePut(g.storm, x, -18f + 5f * Mathf.Sin(now * 3f) + (t > falls - 0.25f && t < falls ? 7f : 0f)); LiveTurn(g.storm, 2f * Mathf.Sin(now * 2.2f)); }
-                bool drips = t >= falls && t < hits; CuShow(g.drop, drips); if (drips && g.drop != null) { float u = (t - falls) / (hits - falls); LivePut(g.drop, 960f, Mathf.Lerp(66f, 150f, u * u)); }
-                if (!rain && t >= hits) { rain = true; Sfx.Play("mini_manon_goutte", 1f); } for (int i = 0; i < splash.Length; i++) { float u = (t - hits) / 0.4f; bool on = u >= 0f && u < 1f; CuShow(splash[i], on); if (on && splash[i] != null) { float d = i - 1.5f; LivePut(splash[i], 960f + d * 62f * u, 150f - 70f * u + 110f * u * u - 12f * Mathf.Abs(1.5f - Mathf.Abs(d))); LiveTurn(splash[i], d * 40f); } }
+                // le nuage entre, s'arrête au-dessus de l'enseigne, puis s'en va, soulagé
+                if (g.storm != null) { float x = t < 2.3f ? Mathf.Lerp(-260f, 948f, 1f - Mathf.Pow(1f - Mathf.Clamp01((t - 0.2f) / 1.15f), 2.4f)) : 948f + 1400f * Mathf.Pow(Mathf.Clamp01((t - 2.3f) / 0.9f), 1.6f); LivePut(g.storm, x, -18f + 5f * Mathf.Sin(now * 3f) + (t > falls - 0.25f && t < falls ? 7f : 0f)); LiveTurn(g.storm, 2f * Mathf.Sin(now * 2.2f)); }
+                bool drips = t >= falls && t < hits; CuShow(g.drop, drips); if (drips && g.drop != null) { float u = (t - falls) / (hits - falls); LivePut(g.drop, MnSignX, Mathf.Lerp(66f, 168f, u * u)); }
+                if (!rain && t >= hits) { rain = true; Sfx.Play("mini_manon_goutte", 1f); } for (int i = 0; i < splash.Length; i++) { float u = (t - hits) / 0.4f; bool on = u >= 0f && u < 1f; CuShow(splash[i], on); if (on && splash[i] != null) { float d = i - 1.5f; LivePut(splash[i], MnSignX + d * 62f * u, 166f - 70f * u + 110f * u * u - 12f * Mathf.Abs(1.5f - Mathf.Abs(d))); LiveTurn(splash[i], d * 40f); } }
 
-                // un clou saute, le M tient encore un peu, puis bascule autour de l'autre
-                if (!nailed && t >= pops - 0.2f) { nailed = true; Sfx.Play("mini_manon_clou", 0.9f); } bool flies = t >= pops - 0.2f && t < pops + 1.1f; CuShow(g.nail, flies); if (flies && g.nail != null) { float u = Mathf.Max(0f, t - pops); LivePut(g.nail, 884f - 190f * u, 246f - 560f * u + 1150f * u * u + (u <= 0f ? 2f * Mathf.Sin(now * 80f) : 0f)); LiveTurn(g.nail, u <= 0f ? 6f * Mathf.Sin(now * 60f) : -900f * u); }
-                if (!tipped && t >= tips) { tipped = true; Sfx.Play("mini_manon_bascule", 1f); } float turn = 0f; if (t >= tips && t < bang) { float u = (t - tips) / (bang - tips); turn = 180f * u * u * u + 5f * Mathf.Sin(u * 26f) * (1f - u); } else if (t >= bang) turn = 180f + 30f * Mathf.Exp(-2.4f * (t - bang)) * Mathf.Sin(7.2f * (t - bang)); LiveTurn(g.sign, turn);
-                if (!banged && t >= bang) { banged = true; LiveShake(13f); MnWrite(after, small); } bool dark = t > hits + 0.05f && (t < bang ? Mathf.FloorToInt(now * 17f) % 3 != 0 : false);
+                // l'enseigne : un M, bien sûr ; une goutte dans l'œil, et elle s'emballe ; elle s'arrête pour de bon, tête en bas
+                if (!spun && t >= mad) { spun = true; Sfx.Play("mini_manon_bascule", 1f); } if (MnSpin(g, now, dt, t < mad ? 1 : t < bang ? 0 : 2, 1500f, t > hits + 0.45f && t < mad, t < mad) && t >= bang) { LiveShake(14f); Sfx.Play("mini_manon_clonk", 0.7f); }
 
                 // l'écran géant : la tempête, puis comment cela finit, sous le W
-                bool told = t >= bang + 0.12f, warns = t < bang && Mathf.FloorToInt(t * 5f) % 4 != 3; MnWrite(end, told ? big : "LA TEMPÊTE ARRIVE !"); if (end.enabled != (told || warns)) end.enabled = told || warns; if (after.enabled != told) after.enabled = told; LivePut(end, 400f, told ? 206f : 148f); end.transform.localScale = Vector3.one * (told ? 0.7f + 0.3f * SeBounce((t - bang - 0.12f) / 0.25f) : 1f + 0.03f * Mathf.Sin(now * 22f)); end.color = told && level == 2 ? MnBlue : MnRed;
+                bool over = t >= bang + 0.1f, warns = t < hits && Mathf.FloorToInt(t * 5f) % 4 != 3, was = t >= hits + 0.1f && t < mad; MnWrite(b.title, over ? big : t >= hits ? "C'ÉTAIT LA TEMPÊTE." : "LA TEMPÊTE ARRIVE !"); MnWrite(b.note, small); b.title.enabled = over || warns || was; b.note.enabled = over; b.title.color = over && level == 2 ? MnBlue : over || !was ? MnRed : UiKit.Ink; b.note.color = UiKit.Ink;
+                b.told.localScale = Vector3.one * (over ? 0.7f + 0.3f * SeBounce((t - bang - 0.1f) / 0.25f) : was ? 0.8f : 1f + 0.03f * Mathf.Sin(now * 22f));
 
                 // le troupeau : le nez en l'air, puis il a peur, puis il retourne ses casquettes et il adore W, ou il nous montre du sabot. Le mouton noir, non
-                foreach (MnSheep b in g.flock) b.flip = Mathf.Clamp01((t - bang - 0.25f - 0.5f * b.at.x / 1920f) / 0.32f); foreach (MnHero h in g.hero) h.flip = level == 2 ? Mathf.Clamp01((t - sings - 0.2f * h.phase) / 0.32f) : 0f;
+                foreach (MnSheep q in g.flock) q.flip = Mathf.Clamp01((t - bang - 0.25f - 0.5f * q.at.x / 1920f) / 0.32f); foreach (MnHero h in g.hero) h.flip = level == 2 ? Mathf.Clamp01((t - sings - 0.2f * h.phase) / 0.32f) : 0f;
                 int kind = t < hits ? F.LiveManon.Ciel : t >= sings && level == 0 ? F.LiveManon.Traitre : -1; MnFlock(g, now, kind, t < hits ? t : 9f, false, t < hits ? 0 : t >= sings - 0.1f ? 1 : 2); MnSweep(g, now); for (int s = 0; s < g.hero.Length; s++) MnAct(g.hero[s], now, dt, t < hits ? 3 : t < sings ? 5 : level == 2 ? 7 : level == 1 ? 0 : 5, 0f);
                 if (!sang && t >= sings) { sang = true; Sfx.Play("mini_manon_adore", level == 0 ? 0.5f : 0.95f); }
                 for (int i = 0; i < 3; i++) { float u = t - sings - 0.62f * i; bool on = u >= 0f && level > 0; MnSee(cheer[i], on); if (on) { cheer[i].localScale = Vector3.one * SeBounce(u / 0.22f) * (1f + 0.07f * Mathf.Abs(Mathf.Sin(now * Mathf.PI / 0.62f))); LiveTurn(cheer[i], shout[i].z); } }
-                MnLights(g, now, dt, t < hits ? 1 : 2, false, false, dark);
+                MnLights(g, now, dt, t < hits ? 1 : 2, false, -1f);
             };
         }
 

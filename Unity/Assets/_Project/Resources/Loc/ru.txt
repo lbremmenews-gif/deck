@@ -7640,9 +7640,9 @@ LE SERPENT S'ENDORT	ЗМЕЯ ЗАСЫПАЕТ
 LE RAT (TOI)	КРЫСА (ТЫ)
 LE SERPENT (TOI)	ЗМЕЯ (ТЫ)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	М отдаёт приказы своим овцам: выполняй их, пока не вышло время. Приказ с подписью W поддельный: ни в коем случае не выполняй его. Подпись видит только один из вас, каждый раз другой: слушайте его.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	Огромный экран говорит, что делать мышью. Правая кнопка: крикнуть «Это подделка!».
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	М — это я. Ты видишь все подписи: кричи о подделке, когда подпись настоящая, и молчи, когда она поддельная.
+Obéis à M, jamais à W.	Слушайся М, а W — никогда.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Жми, когда на вывеске М. Ничего не трогай, когда там W.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	М — это я. Жми на верёвку, когда захочешь: вывеска перевернётся. Три раза, не больше.
 Pendant {0} combats, un mouton prend ton premier coup.	{0} [бой|боя|боёв] подряд первый удар по тебе принимает овца.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	Стадо выбрало вас. Оно идёт за вами, не зная куда, и уверено, что так и задумано.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	{0} [бой|боя|боёв] подряд овца принимает первый удар за каждого.
@@ -7662,12 +7662,11 @@ C'est doux, un mouton. Deux cents, moins.	Одна овца мягкая. Две
 Le plus tondu	Меньше всего шерсти
 Une erreur, une touffe.	Одна ошибка, один клок.
 {0} erreurs.	{0} [ошибка|ошибки|ошибок].
-Une fois, le faux était vrai.	Один раз подделка была настоящей.
-{0} fois, le faux était vrai.	{0} [раз|раза|раз] подделка была настоящей.
-Montré du sabot	Все копыта указали сюда
-M avait dit : n'importe lequel.	М сказал: на любого.
-C'est un faux !	Это подделка!
-UN FAUX !	ПОДДЕЛКА!
+Quelqu'un a tiré la corde	Кто-то дёрнул за верёвку
+Une fois	Один раз
+2 fois	2 [раз|раза|раз]
+C'est l'un de vous. M ne dira pas qui.	Это кто-то из вас. М не скажет кто.
+C'est un W !	Это W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Каждого героя защищает овца: первый удар примет она. Ещё {0} [бой|боя|боёв].
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Каждого героя защищает овца: первый удар примет она. Ещё один бой.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Каждого героя защищает овца: первый удар примет она. Это в последний раз.
@@ -7680,58 +7679,37 @@ LA TEMPÊTE EST REPORTÉE	БУРЯ ПЕРЕНОСИТСЯ
 DE FAUX MOUTONS !	ПОДДЕЛЬНЫЕ ОВЦЫ!
 Le troupeau a un doute. C'est bien la première fois.	Стадо засомневалось. Впервые в жизни.
 LEVEZ LA PATTE !	ПОДНИМИТЕ КОПЫТО!
-Ils savent pourquoi.	Они знают зачем.
-Garde le clic enfoncé.	Удерживай кнопку мыши.
+RÉVEILLEZ-VOUS !	ПРОСНИТЕСЬ!
 BÊLEZ !	БЛЕЙТЕ!
-Les antennes vous entendent.	Антенны вас слышат.
-Clique quatre fois.	Кликни четыре раза.
-NE BOUGEZ PLUS !	НЕ ДВИГАЙТЕСЬ!
-C'est vous qu'on filme.	Вас снимают.
-Ne touche plus à ta souris.	Не трогай мышь.
 REGARDEZ LE CIEL !	СМОТРИТЕ НА НЕБО!
-Ce ne sont pas des nuages.	Это не облака.
-Monte ta souris tout en haut.	Подними мышь на самый верх.
-SUIVEZ LE LAPIN BLANC !	ЗА БЕЛЫМ КРОЛИКОМ!
-Il connaît la sortie.	Он знает выход.
-Garde ta souris sur le lapin.	Держи мышь на кролике.
-FAITES TREIZE !	НАБЕРИТЕ ТРИНАДЦАТЬ!
-M est la treizième lettre.	М — тринадцатая буква, если не считать Ё.
-Treize clics à vous tous, pas un de plus.	Тринадцать кликов на всех, ни одним больше.
+SUIVEZ LE LAPIN !	ЗА КРОЛИКОМ!
+ACHETEZ LA CASQUETTE !	КУПИТЕ КЕПКУ!
+TOURNEZ EN ROND !	БЕГАЙТЕ КРУГАМИ!
+SAUTEZ !	ПРЫГАЙТЕ!
 MONTREZ LE TRAÎTRE !	УКАЖИТЕ НА ПРЕДАТЕЛЯ!
-N'importe lequel.	На любого.
-Clique sur quelqu'un.	Кликни на кого-нибудь.
 FERMEZ LES YEUX !	ЗАКРОЙТЕ ГЛАЗА!
-Pour mieux voir.	Чтобы лучше видеть.
-M est content.	М доволен.
+A DIT :	ГОВОРИТ:
+CLIQUE !	ЖМИ!
+NE TOUCHE À RIEN !	НИЧЕГО НЕ ТРОГАЙ!
+M EST CONTENT !	М ДОВОЛЕН!
+M EST DÉÇU !	М РАЗОЧАРОВАН!
+Il l'avait prévu.	Он это предвидел.
 C'était prévu.	Так и было задумано.
 Tout se tient.	Всё сходится.
 Rien n'arrive par hasard.	Случайностей не бывает.
 M avait raison.	М был прав.
-C'était prévu aussi.	И это было задумано.
+C'ÉTAIT W !	ЭТО БЫЛ W!
+Et vous avez obéi.	А вы послушались.
 M n'a jamais dit ça.	М такого не говорил.
 Bien imité.	Чисто сработано.
 Le troupeau, lui, a obéi.	А стадо послушалось.
 La tondeuse passe.	Пора стричь.
 BÊÊÊ !	БЕЕЕ!
-M A DIT :	М ГОВОРИТ:
-L'ŒIL EST TOUJOURS EN HAUT	ГЛАЗ ВСЕГДА СВЕРХУ
-VRAI : OBÉIS !	ПОДЛИННАЯ: СЛУШАЙСЯ!
-FAUX : SURTOUT PAS !	ПОДДЕЛКА: НИ ЗА ЧТО!
-C'ÉTAIT UN FAUX !	ЭТО ПОДДЕЛКА!
-C'ÉTAIT BIEN M !	ЭТО И ПРАВДА М!
-{0} coups de sabot.	{0} [удар|удара|ударов] копытом.
-{0} coup de sabot.	{0} [удар|удара|ударов] копытом.
-Et quelqu'un le savait.	И кто-то это знал.
-M est déçu. Il l'avait prévu.	М разочарован. Он это предвидел.
 TONDU !	НАЛЫСО!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	ПОДПИСЬ ВИДИШЬ ТОЛЬКО ТЫ. СКАЖИ ИМ ЧТО УГОДНО.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	ПОДПИСЬ ВИДИШЬ ТОЛЬКО ТЫ. СКАЖИ ИМ!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	ТЫ ТОЖЕ ЕЁ ВИДИШЬ. НЕ ПОДАВАЙ ВИДА.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	ОДИН ИЗ ВАС ВИДИТ ПОДПИСЬ. СЛУШАЙТЕ!
-TU OBÉIS	СЛУШАЕШЬСЯ
-TU BOUGES	ДВИГАЕШЬСЯ
-TOI : {0}	ТЫ: {0}
+TROP LENT !	СЛИШКОМ МЕДЛЕННО!
+TIRE !	ДЁРНИ!
 LA TEMPÊTE ARRIVE !	БУРЯ ГРЯДЁТ!
+C'ÉTAIT LA TEMPÊTE.	ЭТО БЫЛА БУРЯ.
 C'ÉTAIT PRÉVU !	ТАК И ЗАДУМАНО!
 W !	W!
 Les moutons de M	Овцы М

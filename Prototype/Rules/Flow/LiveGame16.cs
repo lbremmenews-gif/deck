@@ -5,7 +5,8 @@ using System.Linq;
 namespace Deck.Rules.Flow
 {
     // Le mini-jeu du lot 16 (demande de Loïc du 26 décembre 2026 : « un événement qui soit une parodie des conspirationnistes qui adorent Q, et que là, ça soit
-    // M ») : MAnon. « Jacques a dit », mais c'est M, et il y a des faux. Il s'ajoute au tirage : il ne remplace aucun événement. Le moteur commun est dans
+    // M ») : MAnon. Refait le jour même, après son retour : « le jeu de M semble trop compliqué, et il faut que les jeux soient amusants et faciles à
+    // comprendre ». C'est « Jacques a dit », avec M : une règle, un geste. Il s'ajoute au tirage : il ne remplace aucun événement. Le moteur commun est dans
     // LiveGame.cs, les récompenses dans ArcanaGame.Live.cs, les moutons qui suivent la table au combat dans Arcana/ArcanaCombat.cs (FlockComes, SheepTakes).
 
     // =================================================================================================== MANON
@@ -13,207 +14,167 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class ManonV
     {
-        public int no = -1, kind = -1, phase;                // l'ordre en cours (le premier : 0), lequel c'est (LiveManon.Patte…) ; 0 : rien encore, 1 : on a le temps d'obéir, 2 : le cachet est montré à tous
+        public int no = -1, kind = -1, phase;                // l'ordre en cours (le premier : 0), lequel c'est (LiveManon.Bele…) ; 0 : la lettre tourne, 1 : elle s'est arrêtée, on clique ou pas, 2 : la tondeuse passe
         public float left, window;                           // ce qui reste de cette phase, et sa durée, en secondes
-        public int seal; public float turn, spin;            // le cachet : 0 je ne le vois pas, 1 un M, 2 un W ; de combien il est tourné, et à quelle vitesse il tourne (degrés)
-        public bool mine;                                    // c'est à moi de le lire, à personne d'autre (le possédé, lui, les voit tous)
-        public List<int> does = new List<int>();             // par siège : 1, il est en train d'obéir ; à « faites treize », chacun ne sait que pour lui
-        public List<int> count = new List<int>();            // par siège : ses bêlements, ses coups de sabot (les miens seulement), qui il montre (-1 : personne), ou s'il suit bien le lapin (sur cent)
-        public int total, last = -1;                         // les coups de sabot de toute la table ; au cachet, qui a donné celui de trop
-        public float lx, ly;                                 // le lapin blanc
+        public int letter;                                   // l'enseigne : 1 un M, 2 un W, 0 tant qu'elle tourne
+        public int turns;                                    // combien de fois elle s'est retournée depuis qu'elle s'est arrêtée
+        public bool creaks;                                  // elle grince : elle va se retourner, ou pas
+        public int pulls;                                    // combien de fois la corde a été tirée ; toute la table la voit bouger
+        public int rope = -1; public bool ready;             // au possédé seulement : combien de fois il peut encore la tirer, et s'il le peut maintenant ; -1 : ce n'est pas moi
+        public List<int> did = new List<int>();              // par siège : 0 rien encore, 1 il a obéi à M, 2 il a obéi à W, 3 il n'a pas obéi à temps ; à partir de 2, la tondeuse est passée
         public List<int> done = new List<int>();             // les ordres passés : 1 réussi, 0 raté
         public List<int> wool = new List<int>();             // par siège : les touffes de son costume parties à la tondeuse, de 0 à 3
-        public List<int> wrong = new List<int>();            // par siège : 1, il vient de se tromper
-        public int black;                                    // le mouton noir, au dernier rang, a obéi
-        public int marked = -1, shorn;                       // qui porte la pancarte ; combien de fois le troupeau s'est fait tondre
+        public int black, shorn;                             // le mouton noir, au dernier rang, a obéi ; combien de fois le troupeau s'est fait tondre
     }
 
-    /// MAnon. Un troupeau en casquette attend les ordres de M, qu'il n'a jamais vu. Ils tombent sur l'écran géant : il faut les suivre avant la fin du temps… s'ils
-    /// sont bien de M. Certains sont signés W, et ceux-là, surtout pas. Un seul joueur voit le cachet de cire, jamais le même deux fois de suite, et rien ne dit
-    /// aux autres qui c'est. Le cachet arrive de travers, puis à l'envers, puis il tourne : un M à l'envers est un W. L'œil gravé dessus est toujours en haut.
-    /// Un ordre est réussi quand toute la table a bien fait, sauf un joueur au plus. Puis le cachet est montré à tous : qui a menti se voit, ou s'est trompé.
-    /// Le possédé voit tous les cachets. Seul, il ne fait rater aucun ordre : il lui faut tromper quelqu'un.
+    /// MAnon. « Jacques a dit », mais c'est M. Un ordre idiot s'affiche, l'enseigne géante tourne au-dessus, et s'arrête d'un coup : sur un M, on clique avant la fin
+    /// du temps ; sur un W, on ne touche à rien. Toute la table voit la même chose. Qui clique sur un W, ou dort sur un M, passe à la tondeuse. Un ordre est réussi
+    /// quand un joueur au plus s'est trompé. Les deux premiers apprennent le jeu : un M, puis un W. Plus tard, l'enseigne grince et se retourne en plein ordre.
+    /// Ce qui compte, c'est la lettre que le joueur voyait en cliquant et, à la fin du temps, celle qui reste.
+    /// Le possédé a la corde : trois fois dans la partie, une fois par ordre au plus, il retourne l'enseigne. Tout le monde voit la corde bouger, personne ne voit qui l'a tirée.
     /// Un secret, jamais dit : tout le troupeau obéit à tout, sauf un mouton noir, au dernier rang, qui n'obéit qu'à M.
-    /// Gestes : Cry (« c'est un faux ! »), Tap (un clic : un bêlement, un coup de sabot), Point + le siège (le montrer), Drop (ne plus montrer personne).
-    /// Lever la patte et fermer les yeux, c'est tenir le clic ; le ciel, le lapin et ne plus bouger, c'est la souris.
+    /// Gestes : SawM et SawW (un clic, et la lettre que je voyais), Pull (la corde), Cry (« C'est un W ! », vrai ou faux).
     public sealed class LiveManon : LiveGame
     {
-        public const int Cry = 0, Tap = 1, Drop = 2, Point = 10;
-        public const int Patte = 0, Bele = 1, Fige = 2, Ciel = 3, Lapin = 4, Treize = 5, Traitre = 6, Yeux = 7, Kinds = 8;
-        public const int Orders = 10, Letter = 13, Bleats = 4, WoolMax = 3;
-        public const string Shout = "C'est un faux !";
-        /// Il faut Win ordres réussis pour que le troupeau suive la table, Half pour les pièces ; combien peuvent se tromper sans que l'ordre rate.
+        public const int Cry = 0, SawM = 1, SawW = 2, Pull = 3;
+        public const int Bele = 0, Patte = 1, Ciel = 2, Yeux = 3, Reveil = 4, Traitre = 5, Lapin = 6, Casquette = 7, Rond = 8, Saute = 9, Orders = 10;
+        public const int LetterM = 1, LetterW = 2, WoolMax = 3, Pulls = 3;
+        public const string Shout = "C'est un W !";
+        /// Il faut Win ordres réussis pour que le troupeau suive la table, Half pour les pièces ; combien peuvent se tromper sans que l'ordre rate (à deux, personne).
         public static int Win = 7, Half = 5, Slack = 1;
-        /// Le temps d'obéir au premier ordre et au dernier ; à « faites treize », où il faut compter à voix haute ; le cachet montré à tous ; entre deux ordres ; avant le premier.
-        public static float First = 5f, Last = 3.4f, Long = 8f, Show = 1.7f, Gap = 0.3f, Lead = 1.2f;
-        /// Un geste fait ou lâché juste avant la fin compte encore ; sans bouger la souris, depuis combien de temps ; en haut de l'écran, jusqu'où ; à côté du lapin, et depuis combien
-        /// de temps (il peut passer tout seul sous une souris qui ne le suit pas).
-        public static float Grace = 0.2f, Still = 1f, Sky = 235f, Near = 135f, Nudge = 9f, Follow = 0.75f;
-        /// Le lapin : sa vitesse, et où il court. Le mouton noir obéit quand cette part du temps est passée.
-        public static float Hop = 330f, HopMore = 26f, HopLeft = 260f, HopRight = 1660f, Ground = 742f, BlackAt = 0.45f;
+        /// L'enseigne tourne tant de secondes avant de s'arrêter, et l'on a tant de temps pour cliquer : aux deux premiers ordres, puis du troisième au dernier. Ensuite, la tondeuse passe.
+        public static float SpinSlow = 1.9f, SpinFirst = 1.2f, SpinLast = 0.7f, Slow = 3.2f, First = 2.3f, Last = 1.4f, Show = 1.2f;
+        /// Un clic parti à temps compte encore, la lettre qu'il a vue aussi : il a voyagé jusqu'à l'hôte. Se retourner prend un instant, et tant qu'elle tourne, c'est un M.
+        public static float Late = 0.25f, Memory = 0.5f, Turning = 0.22f;
+        /// L'enseigne grince avant de se retourner ; après, on a au moins ce temps-là pour s'en apercevoir. Tout le monde a cliqué : on n'attend plus que cela. Le mouton noir réfléchit.
+        public static float Creak = 0.4f, Again = 1.2f, Settled = 0.35f, BlackAt = 0.5f;
 
-        private int[] _kind = new int[0], _seer = new int[0]; private bool[] _fake = new bool[0]; private float[] _turn = new float[0], _spin = new float[0];
-        private int _no = -1, _phase, _good, _total, _last = -1, _marked = -1, _shorn; private float _at, _lx, _ly, _dir = 1f, _turnBack;
-        private int[] _taps = new int[0], _point = new int[0], _wool = new int[0], _errors = new int[0], _lies = new int[0]; private bool[] _does = new bool[0], _wrong = new bool[0], _cried = new bool[0];
-        private float[] _on = new float[0], _off = new float[0], _moved = new float[0], _ax = new float[0], _ay = new float[0], _with = new float[0]; private readonly List<int> _done = new List<int>();
+        private int[] _kind = new int[0], _lands = new int[0]; private List<float>[] _turns = new List<float>[0]; private float[] _bluff = new float[0];
+        private int _no = -1, _phase, _letter, _was, _next, _count, _good, _shorn, _rope = Pulls, _pulledIn = -1; private float _from, _ends, _since, _lastAct;
+        private int[] _did = new int[0], _wool = new int[0], _errors = new int[0]; private readonly List<int> _done = new List<int>();
 
-        public override float Length => Lead + Enumerable.Range(0, Orders).Sum(Time) + (Orders - 1) * Gap + Orders * Show + 0.01f;
-        /// « LA TEMPÊTE ARRIVE ! », une goutte tombe, et le M se retourne : il en faut le temps.
-        protected override float EndTime => 6f;
+        /// Au plus : un ordre s'arrête dès que tout le monde a cliqué, et chaque retournement laisse le temps de se reprendre.
+        public override float Length => Enumerable.Range(0, Orders).Sum(k => Spin(k) + Time(k) + Late + Show + (k < _turns.Length ? _turns[k].Count : 0) * Again) + Pulls * Again + 0.1f;
+        /// « LA TEMPÊTE ARRIVE ! », une goutte tombe, et l'enseigne s'arrête pour de bon : il en faut le temps.
+        protected override float EndTime => 6.6f;
         /// Pour les essais et les robots.
         public int No => _no;
         public int Phase => _phase;
         public int Kind => _no < 0 ? -1 : _kind[_no];
-        public bool Fake => _no >= 0 && _fake[_no];
-        public int Seer => _no < 0 ? -1 : _seer[_no];
+        public int Letter => _phase == 0 ? 0 : _letter;
         public int Good => _good;
-        public int Total => _total;
-        public bool Does(int seat) => _does[seat];
+        public int Rope => _rope;
+        public int Did(int seat) => _did[seat];
         public int WoolLost(int seat) => _wool[seat];
-        private float Window => Time(_no);
-        private float Time(int no) => no < _kind.Length && _kind[no] == Treize ? Long : First + (Last - First) * no / (Orders - 1);
+        public IReadOnlyList<float> Turns(int no) => _turns[no];
+        private static float Ease(float slow, float a, float b, int no) => no < 2 ? slow : a + (b - a) * (no - 2) / (Orders - 3);
+        private static float Spin(int no) => Ease(SpinSlow, SpinFirst, SpinLast, no);
+        private static float Time(int no) => Ease(Slow, First, Last, no);
+        private int Allowed => N > 2 ? Slack : 0;
 
         protected override void Setup()
         {
-            T0(); _wool = new int[N]; _errors = new int[N]; _lies = new int[N]; _mind = Enumerable.Range(0, N).Select(_ => new Mind { trust = Enumerable.Repeat(0.92f, N).ToArray() }).ToArray();
-            // d'abord ceux qu'on comprend du premier coup, puis les autres ; chacun passe une fois, et deux reviennent, mais pas tout de suite
-            var easy = new List<int> { Patte, Bele, Ciel }; R.Shuffle(easy); var rest = new List<int> { Fige, Lapin, Treize, Traitre, Yeux, easy[2] }; R.Shuffle(rest);
-            List<int> all = easy.Take(2).Concat(rest).ToList(); while (all.Count < Orders) { int k = R.Next(Kinds); if (!all.Skip(all.Count - 4).Contains(k)) all.Add(k); } _kind = all.ToArray();
-            // le premier est toujours vrai ; un faux arrive vite ; jamais trois de suite ; « ne bougez plus » n'est un faux que quand la table a compris le jeu
-            int fakes = 4 + R.Next(2);
-            do { _fake = new bool[Orders]; for (int n = 0; n < fakes;) { int k = 1 + R.Next(Orders - 1); if (!_fake[k]) { _fake[k] = true; n++; } } }
-            while (!(_fake[1] ^ _fake[2]) || Enumerable.Range(0, Orders - 2).Any(k => _fake[k] && _fake[k + 1] && _fake[k + 2]) || Enumerable.Range(0, 5).Any(k => _fake[k] && _kind[k] == Fige));
-            // qui lit le cachet : chacun son tour, dans le désordre, jamais le même deux fois de suite
-            var turn = new List<int>(); while (turn.Count < Orders) { List<int> bag = Enumerable.Range(0, N).ToList(); R.Shuffle(bag); if (turn.Count == 0 || bag[0] != turn[turn.Count - 1]) turn.AddRange(bag); } _seer = turn.Take(Orders).ToArray();
-            _turn = Enumerable.Range(0, Orders).Select(k => k < 2 ? F(-24f, 24f) : F(0f, 360f)).ToArray(); _spin = Enumerable.Range(0, Orders).Select(k => k < 5 ? 0f : (R.Next(2) * 2 - 1) * F(50f, 95f)).ToArray();
-        }
-
-        private void T0()
-        {
-            float[] Never() => Enumerable.Repeat(-9f, N).ToArray(); _taps = new int[N]; _point = Enumerable.Repeat(-1, N).ToArray(); _does = new bool[N]; _wrong = new bool[N]; _cried = new bool[N]; _on = Never(); _off = Never();
-            _moved = Enumerable.Repeat(T, N).ToArray(); _ax = In.Select(i => i.x).ToArray(); _ay = In.Select(i => i.y).ToArray(); _with = new float[N]; _total = 0; _last = -1;
+            _did = new int[N]; _wool = new int[N]; _errors = new int[N]; _mind = Enumerable.Range(0, N).Select(_ => new Mind()).ToArray();
+            // « Bêlez ! » d'abord : on entend tout de suite que cela marche. « Réveillez-vous ! » vient juste après « Fermez les yeux ! »
+            var rest = new List<int> { Patte, Ciel, Yeux, Traitre, Lapin, Casquette, Rond, Saute }; R.Shuffle(rest); rest.Insert(rest.IndexOf(Yeux) + 1, Reveil); _kind = new[] { Bele }.Concat(rest).ToArray();
+            // la lettre qui reste à la fin : un M, un W, puis quatre ou cinq W en tout, et jamais trois fois la même de suite
+            int[] ends; int fakes = 4 + R.Next(2);
+            do { ends = Enumerable.Repeat(LetterM, Orders).ToArray(); ends[1] = LetterW; for (int n = 1; n < fakes;) { int k = 2 + R.Next(Orders - 2); if (ends[k] == LetterM) { ends[k] = LetterW; n++; } } }
+            while (Enumerable.Range(0, Orders - 2).Any(k => ends[k] == ends[k + 1] && ends[k] == ends[k + 2]) || ends.Skip(3).Take(6).All(e => e == LetterM));
+            // à partir du quatrième, elle se retourne parfois en plein ordre : au moins une fois dans chaque sens, et deux fois au dernier
+            List<int> Some(int letter, int n) { List<int> all = Enumerable.Range(3, Orders - 4).Where(k => ends[k] == letter).ToList(); R.Shuffle(all); return all.Take(n).ToList(); }
+            List<int> traps = Some(LetterW, 1 + R.Next(2)), wakes = Some(LetterM, 1 + R.Next(2)); _turns = Enumerable.Range(0, Orders).Select(_ => new List<float>()).ToArray(); _bluff = Enumerable.Repeat(-1f, Orders).ToArray();
+            foreach (int k in traps) _turns[k].Add(F(0.5f, 0.85f)); foreach (int k in wakes) _turns[k].Add(F(0.8f, 1.2f)); float one = F(0.65f, 0.85f); _turns[Orders - 1].AddRange(new[] { one, one + F(0.75f, 0.95f) });
+            _lands = Enumerable.Range(0, Orders).Select(k => _turns[k].Count % 2 == 0 ? ends[k] : LetterM + LetterW - ends[k]).ToArray();
+            // et parfois elle grince pour rien
+            List<int> calm = Enumerable.Range(3, Orders - 4).Where(k => _turns[k].Count == 0).ToList(); if (calm.Count > 0) _bluff[calm[R.Next(calm.Count)]] = F(0.3f, 0.7f);
         }
 
         // ------------------------------------------------------------------ les gestes
 
         protected override void Act(int seat, LiveInput i)
         {
+            if (i.act == Cry) { Bark(seat, Shout); return; }
             if (_phase != 1) return;
-            if (i.act == Cry) { if (Bark(seat, Shout) && !_cried[seat]) { _cried[seat] = true; if (!Fake) _lies[seat]++; } return; }
-            if (i.act == Tap) { _taps[seat]++; if (Kind == Treize && ++_total == Letter + (Fake ? 0 : 1)) _last = seat; return; }
-            if (i.act == Drop) _point[seat] = -1; else if (i.act >= Point && i.act < Point + N && i.act - Point != seat) _point[seat] = i.act - Point;
+            if (i.act == Pull) { if (seat == Possessed && _rope > 0 && _pulledIn != _no) { _rope--; _pulledIn = _no; Turn(); } return; }
+            if (i.act != SawM && i.act != SawW || _did[seat] > 1) return;
+            // la lettre d'il y a un instant compte encore : c'est celle que ce joueur avait sous les yeux
+            int saw = i.act == SawW ? LetterW : LetterM; if (saw != _letter && (saw != _was || T - _since > Memory)) saw = _letter;
+            if (saw == LetterW) Shear(seat, 2); else _did[seat] = 1;
+            _lastAct = T;
         }
 
-        /// Ce que fait ce joueur, là, maintenant : est-ce qu'il obéit ?
-        private bool Obeys(int s)
-        {
-            switch (Kind)
-            {
-                case Patte: case Yeux: return In[s].held;
-                case Bele: return _taps[s] >= Bleats;
-                case Fige: return T - _moved[s] >= Still;
-                case Ciel: return In[s].y < Sky;
-                case Lapin: return _with[s] >= 1f;
-                case Treize: return _taps[s] > 0;
-                default: return _point[s] >= 0;
-            }
-        }
+        private void Shear(int seat, int why) { _did[seat] = why; _errors[seat]++; _wool[seat] = Math.Min(WoolMax, _wool[seat] + 1); }
 
-        // ------------------------------------------------------------------ les ordres
+        // ------------------------------------------------------------------ l'enseigne
+
+        /// Elle se retourne : ceux qui n'ont rien fait ont le temps de s'en apercevoir.
+        private void Turn() { _was = _letter; _letter = LetterM + LetterW - _letter; _since = T; _count++; _ends = Math.Max(_ends, T + Again); }
+
+        private void Begin(int no) { _no = no; _phase = 0; _count = 0; _from = T; _ends = T + Spin(no); _did = new int[N]; }
 
         protected override void Tick(float dt)
         {
-            float wait = _phase == 1 ? Window : _phase == 2 ? Show : _no < 0 ? Lead : Gap;
-            if (T >= _at + wait)
-            {
-                _at += wait;
-                if (_phase == 0) { _no++; _phase = 1; T0(); _dir = R.Next(2) * 2 - 1; _lx = _dir > 0f ? HopLeft : HopRight; _ly = Ground; _turnBack = T + F(1.2f, 2.2f); }
-                else if (_phase == 1) { Judge(); _phase = 2; }
-                else if (_no + 1 >= Orders) { Finish(); return; }
-                else _phase = 0;
-            }
-            if (_phase != 1) return;
-            // le lapin court devant la scène, et change d'avis
-            _lx += _dir * (Hop + HopMore * _no) * dt; if (_lx > HopRight && _dir > 0f || _lx < HopLeft && _dir < 0f || T >= _turnBack) { _dir = _lx > HopRight ? -1f : _lx < HopLeft ? 1f : -_dir; _turnBack = T + F(0.9f, 2.1f); }
-            _ly = Ground - Math.Abs((float)Math.Sin((T - _at) * 7.5f)) * 105f;
-            for (int s = 0; s < N; s++)
-            {
-                _with[s] = Clamp(_with[s] + (Len(In[s].x - _lx, In[s].y - _ly) < Near ? dt : -2f * dt) / Follow, 0f, 1.3f);
-                if (Len(In[s].x - _ax[s], In[s].y - _ay[s]) > Nudge) { _moved[s] = T; _ax[s] = In[s].x; _ay[s] = In[s].y; }
-                _does[s] = Obeys(s); if (_does[s]) _on[s] = T; else _off[s] = T;
-            }
+            if (_no < 0) Begin(0);
+            if (_phase == 0) { if (T < _ends) return; _phase = 1; _letter = _lands[_no]; _was = 0; _next = 0; _since = _from = T; _ends = T + Time(_no); return; }
+            if (_phase == 2) { if (T < _ends) return; if (_no + 1 < Orders) Begin(_no + 1); else Finish(); return; }
+            if (_next < _turns[_no].Count && T >= _from + _turns[_no][_next]) { _next++; Turn(); }
+            if (T >= _ends + Late || _did.All(d => d > 0) && T >= _lastAct + Settled) Judge();
         }
 
-        /// Le temps est passé : le cachet est montré à tous, et la tondeuse aussi. Qui a fait le contraire de ce qu'il fallait perd une touffe de laine.
+        /// Le temps est passé : qui n'a pas obéi à M est tondu, lui aussi. Le troupeau, lui, a obéi à W.
         private void Judge()
         {
-            if (Kind == Treize)
-            {
-                // le compte se fait à toute la table : celui qui a donné le coup de trop, ou, s'il en manque, ceux qui ont le moins tapé
-                bool made = _total == Letter; int least = _taps.Min(); if (made != Fake) _last = -1; else for (int s = 0; s < N; s++) _wrong[s] = _last >= 0 ? s == _last : _taps[s] == least;
-            }
-            else for (int s = 0; s < N; s++) _wrong[s] = Fake ? _does[s] && T - _off[s] > Grace : !_does[s] && T - _on[s] > Grace;
-            int bad = _wrong.Count(w => w); bool ok = Kind == Treize ? bad == 0 : bad <= Slack; _done.Add(ok ? 1 : 0); if (ok) _good++; if (Fake) _shorn++;
-            for (int s = 0; s < N; s++) if (_wrong[s]) { _errors[s]++; _wool[s] = Math.Min(WoolMax, _wool[s] + 1); }
-            // « montrez le traître » : le plus montré garde la pancarte jusqu'à la fin
-            if (Kind == Traitre && !Fake) { int Votes(int t) => _point.Count(p => p == t); int most = Enumerable.Range(0, N).Max(Votes); if (most > 0) _marked = Enumerable.Range(0, N).Where(t => Votes(t) == most).OrderBy(_ => R.Next(1000)).First(); }
-            for (int s = 0; s < N; s++) for (int by = 0; by < N; by++) if (_cried[by]) _mind[s].trust[by] = Clamp(_mind[s].trust[by] + (Fake ? 0.12f : -0.38f), 0.05f, 0.97f);
+            if (_letter == LetterM) { for (int s = 0; s < N; s++) if (_did[s] == 0) Shear(s, 3); } else _shorn++;
+            bool ok = _did.Count(d => d > 1) <= Allowed; _done.Add(ok ? 1 : 0); if (ok) _good++;
+            _phase = 2; _from = T; _ends = T + Show;
         }
 
-        /// N : les ordres réussis. M : les erreurs de chacun (trois bits par siège), puis ses « c'est un faux ! » criés pour rien (trois bits par siège), puis qui porte la pancarte (trois bits ; sept : personne).
-        public override LiveResult Result => new LiveResult { Level = _good >= Win ? 2 : _good >= Half ? 1 : 0, N = _good, M = Enumerable.Range(0, Math.Min(4, N)).Sum(s => Math.Min(7, _errors[s]) << (3 * s) | Math.Min(7, _lies[s]) << (12 + 3 * s)) | (_marked < 0 ? 7 : _marked) << 24 };
+        /// N : les ordres réussis. M : les erreurs de chacun (trois bits par siège), puis combien de fois la corde a été tirée.
+        public override LiveResult Result => new LiveResult { Level = _good >= Win ? 2 : _good >= Half ? 1 : 0, N = _good, M = Enumerable.Range(0, Math.Min(4, N)).Sum(s => Math.Min(7, _errors[s]) << (3 * s)) | (Pulls - _rope) << 12 };
 
         protected override void Fill(LiveV v, int seat)
         {
-            ManonV m = v.manon; bool shown = _phase == 2, sees = _phase == 1 && (seat == Seer || seat == Possessed); m.no = _no; m.kind = Kind; m.phase = _phase; m.total = _total; m.marked = _marked; m.shorn = _shorn; m.lx = _lx; m.ly = _ly; m.done.AddRange(_done); m.wool.AddRange(_wool);
-            m.window = _phase == 1 ? Window : _phase == 2 ? Show : _no < 0 ? Lead : Gap; m.left = Over ? 0f : Clamp(_at + m.window - T, 0f, m.window); m.mine = _phase == 1 && seat == Seer;
-            if (shown || sees) m.seal = Fake ? 2 : 1; if (sees) { m.spin = _spin[_no]; m.turn = _turn[_no] + _spin[_no] * (T - _at); } if (shown) m.last = _last; m.black = _phase > 0 && !Fake && (shown || T - _at > Window * BlackAt) ? 1 : 0;
-            for (int s = 0; s < N; s++) { bool mute = Kind == Treize && s != seat && !shown; m.does.Add(_phase > 0 && _does[s] && !mute ? 1 : 0); m.count.Add(Kind == Traitre ? _point[s] : Kind == Lapin ? (int)(100f * Math.Min(1f, _with[s])) : mute ? 0 : _taps[s]); m.wrong.Add(shown && _wrong[s] ? 1 : 0); }
+            ManonV m = v.manon; m.no = _no; m.kind = Kind; m.phase = _phase; m.letter = Letter; m.turns = _count; m.window = Math.Max(0f, _ends - _from); m.left = Over || _no < 0 ? 0f : Clamp(_ends - T, 0f, m.window);
+            m.creaks = _phase == 1 && (_next < _turns[_no].Count && T >= _from + _turns[_no][_next] - Creak || _bluff[_no] >= 0f && T >= _from + _bluff[_no] && T < _from + _bluff[_no] + Creak);
+            m.pulls = Pulls - _rope; if (seat == Possessed) { m.rope = _rope; m.ready = _phase == 1 && _rope > 0 && _pulledIn != _no; }
+            m.did.AddRange(_did); m.done.AddRange(_done); m.wool.AddRange(_wool); m.shorn = _shorn; m.black = _phase > 0 && _letter == LetterM && T - _since > BlackAt ? 1 : 0;
         }
 
         // ------------------------------------------------------------------ les robots
 
-        /// Combien de fois sur cent un robot lit mal le cachet (droit, de travers, qui tourne), se trompe de geste, ou, possédé, ment.
-        public static int BotRead = 2, BotTilt = 6, BotSpin = 11, BotSlip = 5, BotLie = 62;
-        private sealed class Mind { public int no = -1, to, bark, taps; public float go, cry = -1f, stop = -1f, x = 960f, y = 620f, next; public bool obey, lie; public float[] trust = new float[0]; }
+        /// Sur cent : un robot clique sur un W, s'endort sur un M, ou croit celui qui crie. Possédé, il ment, tire la corde, ou se trompe exprès.
+        public static int BotItch = 19, BotDoze = 16, BotFaith = 50, BotWarn = 14, BotLie = 50, BotTug = 70, BotFoul = 72;
+        /// Le temps qu'il met à réagir, au plus vite et au plus lent ; et l'instant où sa patte est déjà partie : il ne peut plus la retenir.
+        public static float BotFast = 0.45f, BotSlow = 1.1f, BotSet = 0.36f;
+        private sealed class Mind { public int no = -1, turns, bark; public float go, tug = -1f, cry = -1f; public bool wants, set, foul; }
         private Mind[] _mind = new Mind[0];
 
-        /// Un robot obéit après un instant de réflexion, sauf s'il voit un faux, ou s'il croit celui qui le crie : il croit de moins en moins qui s'est trompé. À la table, celui qui
-        /// voit un vrai cachet le dit de vive voix : face à lui, un faux cri ne trompe qu'une fois sur deux.
+        private void Read(Mind h)
+        {
+            bool w = _letter == LetterW, wrong = _no > 1 && R.Next(100) < (w ? BotItch : BotDoze) || h.foul;
+            h.turns = _count; h.wants = w == wrong; h.go = T + F(BotFast, BotSlow) * (_no < 2 ? 1.3f : 1f);
+        }
+
+        /// Un robot lit la lettre, puis clique un instant plus tard : si elle se retourne juste avant, c'est trop tard. Les deux premiers ordres, il les réussit : on apprend en le regardant.
         protected override LiveInput BotHand(int seat, float dt)
         {
-            Mind h = _mind[seat]; bool bad = seat == Possessed, reads = seat == Seer; LiveInput Do(bool held = false, int act = -1) => new LiveInput(h.x, h.y, held, act);
-            if (_phase != 1) { h.y = 620f; h.x = 960f + 40f * (float)Math.Sin(T * 5f + seat); return Do(); }
+            Mind h = _mind[seat]; bool bad = seat == Possessed; LiveInput Do(int act = -1) => new LiveInput(960f + 40f * (float)Math.Sin(T * 5f + seat), 620f, false, act);
+            if (_phase != 1) return Do(); int last = Barks.Count == 0 ? 0 : Barks.Max(b => b.serial);
             if (h.no != _no)
             {
-                h.no = _no; h.cry = h.stop = -1f; h.obey = true; h.taps = 0; h.bark = Barks.Count == 0 ? 0 : Barks.Max(b => b.serial); h.go = T + F(0.8f, 1.9f); h.to = (seat + 1 + R.Next(N - 1)) % N; h.next = 0f;
-                bool said = Fake; if (reads && !bad && R.Next(100) < (_spin[_no] != 0f ? BotSpin : _no < 2 ? BotRead : BotTilt)) said = !said;
-                h.lie = bad && R.Next(100) < BotLie;
-                if (bad) { h.obey = h.lie ? Fake : !Fake; if (h.lie ? !Fake : reads && Fake) h.cry = T + F(0.7f, 1.6f); }
-                else if (reads) { h.obey = !said; if (said) h.cry = T + F(0.7f, 1.5f); }
-                if (R.Next(100) < BotSlip) h.obey = !h.obey;
+                h.no = _no; h.set = false; h.bark = last; h.foul = bad && _no > 1 && R.Next(100) < BotFoul; h.tug = h.cry = -1f; bool m = _letter == LetterM;
+                if (bad && _no > 1 && _rope > 0 && R.Next(100) < BotTug) h.tug = T + (m ? F(0.35f, 0.75f) : Time(_no) * F(0.5f, 0.8f));
+                if (_no > 0 && (bad ? m && R.Next(100) < BotLie : !m && R.Next(100) < BotWarn)) h.cry = T + F(0.15f, 0.5f);
+                Read(h);
             }
-            foreach (LiveBarkV b in Barks) if (b.serial > h.bark)
-            {
-                h.bark = b.serial; if (b.seat == seat || bad || reads) continue;
-                float faith = _mind[seat].trust[b.seat] * (b.seat != Seer && Seer != Possessed && !Fake ? 0.5f : 1f); if (F() < faith) h.stop = T + F(0.3f, 0.8f);
-            }
-            if (h.stop >= 0f && T >= h.stop) { h.obey = false; h.stop = -1f; }
-            if (h.cry >= 0f && T >= h.cry) { h.cry = -1f; return Do(false, Cry); }
-            bool on = h.obey && T >= h.go; if (Kind != Fige || !on) h.x += 260f * dt * (float)Math.Sin(T * 6f + seat * 1.7f); h.y = 620f;
-            switch (Kind)
-            {
-                case Patte: case Yeux: return Do(on);
-                case Bele: if (on && h.taps < Bleats && T >= h.next) { h.taps++; h.next = T + F(0.16f, 0.3f); return Do(true, Tap); } return Do();
-                case Ciel: if (on) h.y = 120f; return Do();
-                case Lapin: if (on) { h.x = _lx - _dir * 30f; h.y = _ly; } return Do();
-                case Treize:
-                    // à la fin du compte, un seul continue : la table s'est mise d'accord. Le possédé, lui, en rajoute un
-                    if (!on || T < h.next) return Do(); bool one = _total >= Letter - 3 && seat != _no % N; if (h.lie && !Fake ? _total > Letter || _total < Letter && one : _total >= Letter || one) return Do();
-                    h.next = T + F(0.28f, 0.6f); return Do(true, Tap);
-                case Traitre: if (on != _point[seat] >= 0) return Do(false, on ? Point + h.to : Drop); return Do();
-                default: return Do();
-            }
+            else if (h.turns != _count && !h.set) Read(h);
+            if (h.wants && T >= h.go - BotSet) h.set = true;
+            if (last > h.bark) { if (!bad && !h.set && _letter == LetterM && _no > 1 && Barks.Any(b => b.serial > h.bark && b.seat != seat) && R.Next(100) < BotFaith) h.wants = false; h.bark = last; }
+            if (h.tug >= 0f && T >= h.tug) { h.tug = -1f; return Do(Pull); }
+            if (h.cry >= 0f && T >= h.cry) { h.cry = -1f; return Do(Cry); }
+            if (!h.wants || T < h.go || _did[seat] != 0) return Do();
+            h.wants = h.set = false; return Do(_letter == LetterW && T - _since > Turning ? SawW : SawM);
         }
     }
 }

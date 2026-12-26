@@ -1,5 +1,5 @@
 // Les événements en mini-jeux, lot 16 (demande de Loïc du 26 décembre 2026 : « un événement qui soit une parodie des conspirationnistes qui adorent Q, et que là, ça soit M ») : MAnon.
-// Un meeting de nuit : un écran géant, un M en ampoules, un troupeau en casquette. Suite de minijeux15.js. Aucun mot peint : seulement M, W et 13, qui sont les mêmes dans toutes les langues.
+// Un meeting de nuit : un écran géant, un M en ampoules, un troupeau en casquette. Suite de minijeux15.js. Aucun mot peint : seulement M et W, qui sont les mêmes dans toutes les langues.
 // Export : minijeuxkit.js. Écrans : CombatScreen.LiveGames16.cs. Règles : Rules/Flow/LiveGame16.cs.
 (function () {
   const K = window.inkKit, L = window.lieux, P = window.peinture;
@@ -181,18 +181,34 @@
 
   // des points tous les « pas » le long d'une ligne
   const semis = (pts, pas, d0) => { const o = []; let d = d0 || 0; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; d < l; d += pas) o.push([lerp(a[0], b[0], d / l), lerp(a[1], b[1], d / l)]); d -= l; } return o; };
-  // une petite ampoule de foire
-  function perle(c, r, x, y, q, on) { if (on) P.halo(c, x, y, q * 2.9, '255,205,96', 0.75); K.blob(c, r, x, y, q, q, on ? '#fff3c0' : '#9a6a34', q * 0.36); if (on) K.blob(c, r, x, y, q * 0.52, q * 0.52, '#ffffff', 0); else K.line(c, r, arc(x, y, q * 0.5, q * 0.5, PI, PI * 1.5, 4), q * 0.2, '#e0b070', 0.1); }
+  // une petite ampoule de foire ; rouge : celles de l'enseigne quand elle montre un W
+  function perle(c, r, x, y, q, on, rouge) { if (on) P.halo(c, x, y, q * 2.9, rouge ? '255,70,48' : '255,205,96', rouge ? 0.95 : 0.75); K.blob(c, r, x, y, q, q, on ? (rouge ? '#ff7a58' : '#fff3c0') : rouge ? '#4a2026' : '#9a6a34', q * 0.36); if (on) K.blob(c, r, x, y, q * 0.52, q * 0.52, rouge ? '#ffe0cc' : '#ffffff', 0); else K.line(c, r, arc(x, y, q * 0.5, q * 0.5, PI, PI * 1.5, 4), q * 0.2, rouge ? '#8a5058' : '#e0b070', 0.1); }
 
-  // l'enseigne, 340 × 270 : un M en tôle et en ampoules, vissé par deux clous. k : quelles ampoules sont allumées (0 et 1 s'échangent, 2 aucune)
+  // l'enseigne, 340 × 270 : un M en tôle et en ampoules, autour d'un axe en (166, 124). k : quelles ampoules sont allumées (0 et 1 s'échangent, 2 aucune) ;
+  // 3 et 4, la même quand elle montre un W : la tôle est dans le noir, les ampoules sont rouges
   const TOLE = [[0, 200], [9, 0], [66, 0], [130, 92], [194, 0], [251, 0], [260, 200], [203, 200], [197, 92], [147, 164], [113, 164], [63, 92], [57, 200]].map(q => [36 + q[0], 24 + q[1]]);
   function enseigne(c, r, k) {
-    const tole = dx => TOLE.map(q => [q[0] + dx, q[1] + dx * 1.2]), trace = (p, lw, col) => { c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = col; chemin(c, p); c.stroke(); };
-    trace(tole(12), 15, INK); for (let i = 12; i >= 0; i--) { trace(tole(i), 13, INK); } for (let i = 12; i > 0; i--) { chemin(c, tole(i)); c.fillStyle = i % 4 ? '#7a1c14' : '#6a1610'; c.fill(); }
-    dedans(c, TOLE, () => { c.fillStyle = degrade(c, 0, 20, 0, 230, '#ea5f43', '#cf402d', '#a32d20'); c.fillRect(0, 0, 340, 270); trace(TOLE, 27, INK); trace(TOLE, 20, OR); trace(TOLE.map(q => [q[0] + 1.5, q[1] + 2]), 7, '#fbe09a'); }); K.line(c, r, ferme(TOLE), 6, INK, 0.7);
+    const w = k > 2, tole = dx => TOLE.map(q => [q[0] + dx, q[1] + dx * 1.2]), trace = (p, lw, col) => { c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = col; chemin(c, p); c.stroke(); };
+    trace(tole(12), 15, INK); for (let i = 12; i >= 0; i--) { trace(tole(i), 13, INK); } for (let i = 12; i > 0; i--) { chemin(c, tole(i)); c.fillStyle = w ? (i % 4 ? '#2c0f1c' : '#240b16') : i % 4 ? '#7a1c14' : '#6a1610'; c.fill(); }
+    dedans(c, TOLE, () => { c.fillStyle = w ? degrade(c, 0, 20, 0, 230, '#5c2030', '#451626', '#300e1c') : degrade(c, 0, 20, 0, 230, '#ea5f43', '#cf402d', '#a32d20'); c.fillRect(0, 0, 340, 270); trace(TOLE, 27, INK); trace(TOLE, 20, w ? '#8d5a34' : OR); trace(TOLE.map(q => [q[0] + 1.5, q[1] + 2]), 7, w ? '#c07a48' : '#fbe09a'); }); K.line(c, r, ferme(TOLE), 6, INK, 0.7);
     const p = [[30, 166], [37, 25], [130, 128], [223, 25], [230, 166]].map(q => [36 + q[0], 24 + q[1]]), n = [5, 4, 4, 5], o = []; n.forEach((m, s) => { for (let i = 0; i < m + (s === 3 ? 1 : 0); i++) o.push([lerp(p[s][0], p[s + 1][0], i / m), lerp(p[s][1], p[s + 1][1], i / m)]); });
-    o.forEach((q, i) => perle(c, r, q[0], q[1], 9.4, k < 2 && i % 2 === k)); [[64, 213], [268, 213]].forEach(q => { K.blob(c, r, q[0], q[1] + 1, 7.5, 7.5, '#c9d3da', 4); K.line(c, r, [[q[0] - 4, q[1] + 3], [q[0] + 4, q[1] - 2]], 2.6, INK, 0.2); });
+    o.forEach((q, i) => perle(c, r, q[0], q[1], 9.4, k !== 2 && i % 2 === (w ? k - 3 : k), w));
     P.matiere(c, { atop: true, pigment: 0.2, grain: 0.35 });
+  }
+  // son axe, 96 × 96 : un œil dans un écrou, qui reste droit pendant qu'elle tourne
+  function axe(c, r) {
+    P.ombre(c, 50, 54, 40, 40, 0.5); P.forme(c, r, Array.from({ length: 16 }, (_, i) => pol(48, 48, i % 2 ? 36 : 43, i * TAU / 16 + 0.1)), '#e8edf2', '#8a97aa', 5.5); K.shape(c, r, rond(48, 48, 28, 28, 26), '#d9a441', 4.5); P.oeil(c, r, 48, 48, 22, COBALT, 0.98, { lw: 4, blanc: BLANC }); P.matiere(c, { atop: true, pigment: 0.16, grain: 0.34 });
+  }
+  // la corde, 120 × 540 : elle pend sur l'axe x = 60 ; au bout, la poignée d'une vieille chasse d'eau
+  function corde(c, r) {
+    const f = fil([[60, -10], [58, 140], [62, 280], [60, 410]], 8); K.line(c, r, f, 17, INK, 0.4); K.line(c, r, f, 9, '#e3c088', 0.3); semis(f, 12, 4).forEach(q => K.line(c, r, [[q[0] - 4, q[1] + 4], [q[0] + 4, q[1] - 4]], 2.4, '#9a7442', 0.2));
+    laine(c, r, 60, 412, 13, 10, 7, 9, 5, { boucles: 0 }); const b = lisse([[60, 418], [76, 426], [80, 440], [72, 454], [84, 476], [88, 500], [74, 522], [60, 527], [46, 522], [32, 500], [36, 476], [48, 454], [40, 440], [44, 426]], 4);
+    P.forme(c, r, b, '#d8452f', '#8f2418', 6.5, [30, 420, 90, 526]); dedans(c, b, () => { K.shape(c, r, [[20, 446], [100, 446], [100, 459], [20, 459]], OR, 4); K.line(c, r, arc(60, 486, 22, 30, PI * 0.75, PI * 1.25, 8), 5, 'rgba(255,214,190,0.5)', 0.3); }); K.line(c, r, ferme(b), 6, INK, 0.4); P.oeil(c, r, 60, 490, 19, COBALT, 0.95, { lw: 4, blanc: BLANC });
+    P.matiere(c, { atop: true, pigment: 0.18, grain: 0.36 });
+  }
+  // la poulie où elle passe, 96 × 96
+  function poulie(c, r) {
+    P.ombre(c, 50, 54, 40, 40, 0.45); P.forme(c, r, rond(48, 48, 35, 35, 32), '#dfe6ee', '#8a97aa', 6); K.shape(c, r, rond(48, 48, 25, 25, 26), '#aeb9c8', 4); for (let i = 0; i < 6; i++) K.line(c, r, [pol(48, 48, 8, i * TAU / 6), pol(48, 48, 22, i * TAU / 6)], 5, INK, 0.2); K.blob(c, r, 48, 48, 8.5, 8.5, OR, 4); P.matiere(c, { atop: true, pigment: 0.16, grain: 0.34 });
   }
 
   // une grosse ampoule, 88 × 112, le culot en haut : 0 éteinte, 1 allumée, 2 cassée. Au-dessus du cadre elle est tête en bas, et son filament est alors un M
@@ -203,32 +219,6 @@
     if (k === 2) { const b = [[32, 30], [56, 30], [61, 44], [68, 56], [57, 50], [54, 64], [46, 52], [40, 67], [33, 53], [22, 60], [27, 44]]; P.forme(c, r, b, '#8ea2b0', '#54687a', 5); K.line(c, r, [[40, 32], [38, 44], [46, 49]], 3, INK, 0.3); [[26, 84, 12, 8, 0.4], [54, 90, 10, 7, -0.6], [42, 80, 7, 5, 1]].forEach(q => K.shape(c, r, [[-1, -0.6], [0.9, -0.9], [0.4, 1]].map(p => [q[0] + (p[0] * Math.cos(q[4]) - p[1] * Math.sin(q[4])) * q[2], q[1] + (p[0] * Math.sin(q[4]) + p[1] * Math.cos(q[4])) * q[3]]), '#a9bcc8', 3)); }
     else { P.forme(c, r, v, k ? '#ffe9a0' : '#9fb1c0', k ? '#f7bb3e' : '#5f7388', 5); if (k) dedans(c, v, () => P.halo(c, 44, 66, 26, '255,255,240', 1)); K.line(c, r, [[38, 32], [36, 56]], 2.6, INK, 0.2); K.line(c, r, [[50, 32], [52, 56]], 2.6, INK, 0.2); lettre(c, r, 44, 66, 0.2, 4.6, k ? '#c23a28' : '#3d4a5c', 0, true); K.line(c, r, arc(44, 66, 21, 22, PI * 1.02, PI * 1.38, 6), 4, k ? '#ffffff' : '#d3dee6', 0.2); }
     P.matiere(c, { atop: true, pigment: 0.14, grain: 0.3 });
-  }
-
-  // le cachet de cire, 260 × 260. w : un faux. L'œil est toujours en haut : dans le creux du M, ou au-dessus de la pointe du W
-  function cachet(c, r, w) {
-    P.ombre(c, 134, 142, 122, 118, 0.5); const b = []; for (let i = 0; i < 40; i++) { const a = i * TAU / 40, k = 112 + 7 * Math.sin(i * 1.7) + 5 * Math.sin(i * 3.1 + 1) + (i % 9 === 4 ? 9 : 0); b.push([130 + Math.cos(a) * k, 130 + Math.sin(a) * k]); } const p = lisse(b, 3);
-    P.forme(c, r, p, '#dd4a35', '#97241b', 6.5, [40, 20, 210, 240]); dedans(c, p, () => { K.line(c, r, arc(130, 130, 104, 104, PI * 1.05, PI * 1.45, 10), 9, 'rgba(255,190,160,0.55)', 0.5); K.line(c, r, arc(130, 130, 106, 106, 0.2, 1.3, 10), 9, 'rgba(70,8,12,0.35)', 0.5); });
-    K.blob(c, r, 130, 132, 91, 90, '#8c2018', 0); P.forme(c, r, rond(130, 130, 87, 87, 44), '#b93325', '#d4452f', 5);
-    for (let i = 0; i < 13; i++) { const q = pol(130, 130, 75, -PI / 2 + i * TAU / 13); K.blob(c, r, q[0], q[1], 3.7, 3.7, OR, 2); }
-    lettre(c, r, 131, 147, 0.86, 21, '#7d1a14', 0, w); lettre(c, r, 130, 143, 0.86, 17, '#ffd166', 5, w);
-    P.oeil(c, r, 130, 101, 28, '#3a62b4', 0.98, { lw: 4.5, blanc: BLANC });
-    P.matiere(c, { atop: true, pigment: 0.16, grain: 0.36 });
-  }
-
-  // la lettre de M, 340 × 400 : presque tout est barré
-  function lettrePapier(c, r) {
-    P.ombre(c, 176, 212, 166, 186, 0.45); const p = [[20, 26], [96, 18], [170, 24], [246, 16], [322, 24], [318, 130], [324, 246], [316, 380], [236, 386], [166, 378], [92, 386], [16, 378], [22, 250], [14, 140]]; P.forme(c, r, p, '#fbf1d6', '#e6d2a4', 6);
-    dedans(c, p, () => { K.line(c, r, [[14, 138], [168, 134], [324, 140]], 2.4, '#c9ae7a', 0.8); K.line(c, r, [[14, 262], [168, 258], [324, 264]], 2.4, '#c9ae7a', 0.8); c.fillStyle = 'rgba(120,80,40,0.10)'; c.fillRect(0, 262, 340, 140); });
-    [[46, 46, 150], [208, 44, 82], [46, 70, 62], [122, 68, 168], [46, 94, 118], [178, 92, 104], [50, 306, 96], [160, 308, 128], [48, 330, 178], [240, 330, 44], [50, 354, 70], [134, 356, 148]].forEach((q, i) => i % 3 === 1 ? K.line(c, r, fil(Array.from({ length: Math.round(q[2] / 9) }, (_, k) => [q[0] + k * 9, q[1] + 8 + (k % 2 ? 4 : -4)]), 2), 2.6, '#5a4a5c', 0.6) : K.shape(c, r, [[q[0], q[1]], [q[0] + q[2], q[1] + 1], [q[0] + q[2] - 2, q[1] + 15], [q[0] + 2, q[1] + 15]], INK, 0));
-    P.matiere(c, { atop: true, pigment: 0.2, grain: 0.5 });
-  }
-
-  // le pli fermé, 340 × 250 : ce que voient ceux qui ne lisent pas ce cachet ; l'œil est clos
-  function pli(c, r) {
-    P.ombre(c, 176, 138, 164, 112, 0.45); const p = [[18, 26], [170, 20], [322, 26], [318, 226], [170, 232], [22, 226]]; P.forme(c, r, p, '#f5e6c0', '#dcc391', 6); dedans(c, p, () => { K.shape(c, r, [[18, 226], [150, 118], [190, 118], [322, 226]], '#efdcb0', 4); K.shape(c, r, [[16, 24], [324, 24], [196, 148], [146, 148]], '#fbf1d6', 5); }); K.line(c, r, ferme(p), 6, INK, 0.5);
-    K.blob(c, r, 170, 134, 55, 53, '#97241b', 0); P.forme(c, r, rond(170, 130, 52, 50, 30), '#d4452f', '#a62c20', 5.5); K.line(c, r, arc(170, 118, 30, 20, 0.12, PI - 0.12, 12), 6, INK, 0.3); [-0.9, -0.45, 0, 0.45, 0.9].forEach(a => K.line(c, r, [pol(170, 118, 25, PI / 2 + a), pol(170, 118, 37, PI / 2 + a)].map((q, i) => [q[0] + (q[0] - 170) * 0.12, q[1] + (i ? 1 : -2)]), 4.5, INK, 0.2));
-    P.matiere(c, { atop: true, pigment: 0.2, grain: 0.5 });
   }
 
   // une corne enroulée de bélier : du crâne au bout ; s : le côté
@@ -301,14 +291,6 @@
   const touffe = (c, r) => { laine(c, r, 55, 46, 27, 16, 9, 15, 5, { boucles: 3 }); P.matiere(c, { atop: true, pigment: 0.14, grain: 0.36 }); };
   function ruban(c, r) { const p = []; for (let x = 16; x < 790; x += 17) { p.push(rond(x, 23 + (r() - 0.5) * 6, 14 + r() * 3, 13 + r() * 3, 16)); } fondre(c, p, LAINE, 4.5); dansTout(c, p, () => { c.fillStyle = degrade(c, 0, 4, 0, 44, 'rgba(0,0,0,0)', 'rgba(168,130,104,0.1)', 'rgba(168,130,104,0.5)'); c.fillRect(0, 0, 800, 46); for (let x = 18; x < 786; x += 23) K.line(c, r, arc(x, 21 + (r() - 0.5) * 6, 7, 6, PI * 0.95, PI * 2.2, 7), 2.4, PLI, 0.3); }); P.matiere(c, { atop: true, pigment: 0.14, grain: 0.3 }); }
 
-  // la pancarte du traître, 200 × 250 : une flèche de bois qui descend, un œil dessus
-  function pancarte(c, r) {
-    K.line(c, r, fil([[46, 40], [100, 4], [154, 40]], 6), 9, INK, 0.3); K.line(c, r, fil([[46, 40], [100, 4], [154, 40]], 6), 4, '#d9b26a', 0.3);
-    const p = [[22, 36], [178, 32], [176, 138], [194, 140], [100, 238], [8, 142], [26, 140]]; P.forme(c, r, p, '#ecb85c', '#c27f34', 6.5); dedans(c, p, () => { [70, 108, 146, 184].forEach(y => K.line(c, r, [[0, y], [200, y + 3]], 3, '#8a5420', 0.8)); for (let i = 0; i < 16; i++) { const x = 14 + r() * 170, y = 40 + r() * 180; K.line(c, r, [[x, y], [x + 12 + r() * 16, y + 1]], 1.8, '#a06a2c', 0.4); } }); K.line(c, r, ferme(p), 6.5, INK, 0.5); [[36, 48], [164, 45]].forEach(q => K.blob(c, r, q[0], q[1], 4.6, 4.6, '#6a4a2a', 2.4));
-    P.oeil(c, r, 100, 100, 58, RED, 0.96, { lw: 6.5, blanc: BLANC }); [-0.7, -0.35, 0, 0.35, 0.7].forEach(a => K.line(c, r, [pol(100, 104, 48 + Math.abs(a) * 9, -PI / 2 + a), pol(100, 104, 62 + Math.abs(a) * 9, -PI / 2 + a)], 5.5, INK, 0.3));
-    P.matiere(c, { atop: true, pigment: 0.2, grain: 0.45 });
-  }
-
   // « ce ne sont pas des nuages », 320 × 210 : quatre sabots pendent dessous, et ça dort. orage : 520 × 340, il en a gros sur le cœur
   function nuage(c, r, orage) {
     const k = orage ? 1.62 : 1; c.save(); c.scale(k, k); const f = orage ? '#8a93b0' : BLANC, lw = orage ? 4.6 : 5.5; [[96, 1], [126, -1], [196, 1], [226, -1]].forEach((q, i) => { K.line(c, r, [[q[0], 146], [q[0] + q[1] * 3, 172]], 19, INK, 0.3); K.line(c, r, [[q[0], 146], [q[0] + q[1] * 3, 172]], 10, orage ? '#6d6480' : CHAIR, 0.2); K.shape(c, r, [[q[0] + q[1] * 3 - 9, 170], [q[0] + q[1] * 3 + 9, 170], [q[0] + q[1] * 3 + 10, 186], [q[0] + q[1] * 3 + 1, 183], [q[0] + q[1] * 3 - 10, 186]], SABOT, 4); });
@@ -317,20 +299,11 @@
     c.restore(); P.matiere(c, { atop: true, pigment: 0.16, grain: 0.36 });
   }
   function goutte(c, r) { P.forme(c, r, lisse([[24, 6], [36, 28], [42, 46], [36, 62], [24, 67], [12, 62], [6, 46], [12, 28]], 4), '#c2e2f2', '#5c9ec4', 5); K.line(c, r, arc(24, 46, 10, 11, PI * 0.6, PI * 1.05, 6), 4, '#ffffff', 0.2); }
-  function clou(c, r) { P.forme(c, r, [[16, 14], [26, 14], [24, 58], [21, 68], [18, 58]], '#eef3f6', '#8a9aa8', 4.5, [16, 0, 26, 0]); P.forme(c, r, [[5, 6], [37, 5], [37, 16], [5, 17]], '#dfe7ec', '#96a6b4', 4.5); }
 
-  // la caméra qui descend du plafond quand il ne faut plus bouger, 300 × 260 : son objectif est un œil
-  function camera(c, r) {
-    K.line(c, r, [[150, 0], [150, 74]], 25, INK, 0.4); K.line(c, r, [[150, 0], [150, 74]], 14, '#aeb9c8', 0.3); P.forme(c, r, lisse([[112, 62], [188, 62], [196, 86], [104, 86]], 3), '#8a97aa', '#5c677c', 5.5);
-    const b = lisse([[44, 92], [150, 82], [256, 92], [264, 150], [252, 214], [150, 222], [48, 214], [36, 150]], 4); P.forme(c, r, b, '#d3dae4', '#7c889e', 6.5); dedans(c, b, () => { K.shape(c, r, [[20, 190], [280, 190], [280, 206], [20, 206]], OR, 4); K.line(c, r, fil([[58, 108], [150, 98], [240, 108]], 5), 6, 'rgba(255,255,255,0.7)', 0.4); }); K.line(c, r, ferme(b), 6.5, INK, 0.5);
-    K.blob(c, r, 150, 152, 66, 62, '#2b2338', 6); P.forme(c, r, rond(150, 152, 53, 50, 32), '#5a4a78', '#1c1630', 4.5); P.oeil(c, r, 150, 152, 44, '#4a78c8', 0.98, { lw: 6, blanc: BLANC }); K.line(c, r, arc(150, 152, 58, 54, PI * 1.1, PI * 1.42, 8), 4.5, 'rgba(255,255,255,0.55)', 0.3); K.blob(c, r, 236, 118, 9.5, 9.5, '#ff5a42', 4);
-    P.matiere(c, { atop: true, pigment: 0.18, grain: 0.38 });
-  }
-  // l'éclat derrière un cachet qui tombe sur l'écran, 520 × 420, blanc : le jeu le teinte
+  // l'éclat derrière un cri, 520 × 420, blanc : le jeu le teinte
   function eclat(c, r) { const p = []; for (let i = 0; i < 44; i++) { const a = i * TAU / 44, k = i % 2 ? 0.7 + r() * 0.05 : 0.9 + r() * 0.12; p.push([260 + Math.cos(a) * 246 * k, 210 + Math.sin(a) * 198 * k]); } K.shape(c, r, p, '#ffffff', 7); }
 
-  // un faisceau de projecteur, 360 × 900, la lampe en bas ; un halo rond, 320 × 320, à teinter
-  function faisceau(c) { const g = c.createLinearGradient(0, 900, 0, 0); [[0, 0.62], [0.35, 0.34], [0.75, 0.12], [1, 0]].forEach(s => g.addColorStop(s[0], 'rgba(255,240,196,' + s[1] + ')')); c.filter = 'blur(5px)'; c.fillStyle = g; c.beginPath(); c.moveTo(166, 895); c.lineTo(194, 895); c.lineTo(344, 6); c.lineTo(16, 6); c.closePath(); c.fill(); c.filter = 'none'; }
+  // un halo rond, 320 × 320, à teinter
   const halo = c => P.halo(c, 160, 160, 158, '255,255,255', 1);
 
   // l'état « Mouton », 128 × 128 : une tête de mouton, une bosse et un sparadrap
@@ -396,13 +369,15 @@
     [[606, 0.42, '#343d7c', 0.5, 62], [648, 0.52, '#28306a', 0.62, 74], [700, 0.64, '#1d2553', 0.7, 92], [762, 0.8, '#141a3e', 0.72, 118]].forEach((q, k) => { for (let x = -30 + (k % 2) * q[4] / 2; x < 1960; x += q[4]) ombre(c, r, x + (r() - 0.5) * 16, q[0] + (r() - 0.5) * 12, q[1] * (0.94 + r() * 0.12), q[2], q[3]); P.brume(c, q[0] + 30, q[0] + 160, '16,18,48', 0, 0.5); c.fillStyle = q[2]; c.fillRect(0, q[0] + 118 * q[1] + 24, 1920, 300); });
     // la scène : deux pylônes, une poutre, les haut-parleurs, des fanions
     pylone(c, r, 470, 40, 96, 660); pylone(c, r, 1410, 40, 96, 660); [[120, 12], [206, 6]].forEach(q => { K.line(c, r, [[466, q[0]], [1454, q[0]]], q[1] + 7, INK, 0.7); K.line(c, r, [[466, q[0]], [1454, q[0]]], q[1], '#aeb9c8', 0.5); }); for (let x = 512; x < 1410; x += 58) { K.line(c, r, [[x, 124], [x + 29, 204], [x + 58, 124]], 9, INK, 0.5); K.line(c, r, [[x, 124], [x + 29, 204], [x + 58, 124]], 4, '#8fa0b4', 0.4); }
-    const corde = (x0, y0, x1, y1, s, n) => { const p = Array.from({ length: 21 }, (_, i) => [lerp(x0, x1, i / 20), lerp(y0, y1, i / 20) + Math.sin(i / 20 * PI) * s]); K.line(c, r, p, 4, INK, 0.5); semis(p, Math.hypot(x1 - x0, y1 - y0) / n, 14).forEach((q, i) => { K.shape(c, r, [[q[0] - 13, q[1] - 1], [q[0] + 13, q[1] + 1], [q[0] + 1, q[1] + 32]], [RED, OR, '#3f68bd', CREAM, '#6f9f63'][i % 5], 3.6); }); };
-    corde(470, 98, -20, 56, 62, 13); corde(1450, 98, 1940, 48, 44, 13); enceintes(c, r, 398, 256, 4); enceintes(c, r, 1462, 256, 4);
+    const fanions = (x0, y0, x1, y1, s, n) => { const p = Array.from({ length: 21 }, (_, i) => [lerp(x0, x1, i / 20), lerp(y0, y1, i / 20) + Math.sin(i / 20 * PI) * s]); K.line(c, r, p, 4, INK, 0.5); semis(p, Math.hypot(x1 - x0, y1 - y0) / n, 14).forEach((q, i) => { K.shape(c, r, [[q[0] - 13, q[1] - 1], [q[0] + 13, q[1] + 1], [q[0] + 1, q[1] + 32]], [RED, OR, '#3f68bd', CREAM, '#6f9f63'][i % 5], 3.6); }); };
+    fanions(470, 98, -20, 56, 62, 13); fanions(1450, 98, 1940, 48, 44, 13); enceintes(c, r, 398, 256, 4); enceintes(c, r, 1462, 256, 4);
     // la lune est en carton, on voit les ficelles
     { const x = 150, y = 150; [[-26, -44], [24, -46]].forEach(q => K.line(c, r, [[x + q[0] * 1.3, 0], [x + q[0], y + q[1]]], 2.6, '#e9dcc0', 0.6)); P.lueur(c, x, y, 250, '255,236,180', 0.55); P.forme(c, r, rond(x + 7, y + 7, 62, 62, 34), '#8a6a4a', 0, 5); P.forme(c, r, rond(x, y, 62, 62, 34), '#fff3cc', '#e6c98a', 6); alpha(c, 0.55, () => [[-24, -20, 13], [22, 20, 16], [-14, 30, 8], [30, -26, 7]].forEach(q => K.blob(c, r, x + q[0], y + q[1], q[2], q[2], '#cfae70', 0))); P.oeil(c, r, x + 2, y - 4, 24, COBALT, 0.7, { lw: 4 }); K.shape(c, r, carre(x - 34, y - 56, 18, 12), '#d9c49a', 2.6); K.shape(c, r, carre(x + 16, y - 58, 18, 12), '#d9c49a', 2.6); }
     // le cadre de l'écran, comme celui d'un vieux théâtre
     { const [x, y, w, h] = CADRE; P.ombre(c, x + w / 2, y + h - 6, w * 0.6, 66, 0.5); P.forme(c, r, carre(x, y, w, h), '#d9452f', '#8f2418', 8); K.shape(c, r, carre(x + 5, y + 5, w - 10, h - 10), null, 0); c.save(); c.lineWidth = 5; c.strokeStyle = OR; c.strokeRect(x + 7, y + 7, w - 14, h - 14); c.restore(); K.shape(c, r, carre(x + 30, y + 28, w - 60, h - 56), OR2, 5); AUTOUR.forEach(q => perle(c, r, q[0], q[1], 8, false)); }
-    // les douilles des dix grosses ampoules, cinq de chaque côté du M
+    // la corde part de derrière l'enseigne et file vers la droite, jusqu'à la potence de la poulie
+    { const barre = (a, b, lw) => { K.line(c, r, [a, b], lw + 6, INK, 0.5); K.line(c, r, [a, b], lw, '#aeb9c8', 0.4); }; barre([1448, 124], [1538, 112], 9); barre([1450, 168], [1512, 122], 5); const p = [[1050, 90], [1200, 94], [1370, 94], [1532, 84]]; K.line(c, r, fil(p, 8), 15, INK, 0.4); K.line(c, r, fil(p, 8), 8, '#e3c088', 0.3); semis(fil(p, 8), 12, 4).forEach(q => K.line(c, r, [[q[0] - 3.5, q[1] - 3.5], [q[0] + 3.5, q[1] + 3.5]], 2.2, '#9a7442', 0.2)); }
+    // les douilles des dix grosses ampoules, cinq de chaque côté de l'enseigne
     for (let i = 0; i < 10; i++) { const x = douille(i); K.shape(c, r, [[x - 15, 240], [x - 12, 226], [x + 12, 226], [x + 15, 240]], '#5a4a6c', 4); }
     liege(c, r, 34, 238);
     // le pré : des tracts, des touffes de laine
@@ -413,7 +388,7 @@
     toile(c, r); P.matiere(c, { pigment: 0.3, grain: 0.55 }); P.vignette(c, 0.55, 960, 520, 620, 1240);
   }
   // où est la douille de la grosse ampoule i, sur le bord du cadre
-  const douille = i => i < 5 ? 560 + i * 56 : 1136 + (i - 5) * 56;
+  const douille = i => i < 5 ? 548 + i * 50 : 1172 + (i - 5) * 50;
 
   // la barrière devant le troupeau, 1560 × 126 : un drap rayé, une frange
   function barriere(c, r) {
@@ -429,5 +404,5 @@
     P.forme(c, r, rond(400, 148, 124, 124, 48), '#fffaf0', '#ecd7a6', 8); for (let i = 0; i < 13; i++) { const a = -PI / 2 + i * TAU / 13; K.line(c, r, [pol(400, 148, 100, a), pol(400, 148, 116, a)], 6, INK, 0.3); } P.oeil(c, r, 400, 148, 82, '#3a62b4', 0.95, { lw: 8, blanc: BLANC }); c.fillStyle = 'rgba(20,14,40,0.10)'; for (let i = 0; i < 296; i += 6) c.fillRect(0, i, 800, 2); P.matiere(c, { pigment: 0.2, grain: 0.4 });
   }
 
-  Object.assign(window.minijeux = window.minijeux || {}, { manonMouton: mouton, manonCasquette: casquette, manonTete: teteHeros, manonCostume: costume, manonManche: manche, manonEnseigne: enseigne, manonAmpoule: ampoule, manonCachet: cachet, manonLettre: lettrePapier, manonPli: pli, manonBelier: belier, manonLapin: lapin, manonTondeuse: tondeuse, manonTouffe: touffe, manonRuban: ruban, manonPancarte: pancarte, manonNuage: nuage, manonGoutte: goutte, manonClou: clou, manonFaisceau: faisceau, manonHalo: halo, manonEtat: etat, manonCamera: camera, manonEclat: eclat, manonMeeting: meeting, manonCadre: cadre, manonBarriere: barriere, manonMire: mire });
+  Object.assign(window.minijeux = window.minijeux || {}, { manonMouton: mouton, manonCasquette: casquette, manonTete: teteHeros, manonCostume: costume, manonManche: manche, manonEnseigne: enseigne, manonAmpoule: ampoule, manonAxe: axe, manonCorde: corde, manonPoulie: poulie, manonBelier: belier, manonLapin: lapin, manonTondeuse: tondeuse, manonTouffe: touffe, manonRuban: ruban, manonNuage: nuage, manonGoutte: goutte, manonHalo: halo, manonEtat: etat, manonEclat: eclat, manonMeeting: meeting, manonCadre: cadre, manonBarriere: barriere, manonMire: mire });
 })();

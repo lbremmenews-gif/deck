@@ -7608,9 +7608,9 @@ LE SERPENT S'ENDORT	蛇睡着了
 LE RAT (TOI)	老鼠（你）
 LE SERPENT (TOI)	蛇（你）
 MAnon	匿名者M
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M向他的羊群下命令：在时间结束前照做。署名为W的命令是假的：千万别照做。只有一名玩家能看到署名，而且每次都不同：听他的。
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	大屏幕会告诉你鼠标该做什么。右键：大喊“这是假的！”。
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M就是我。所有署名你都看得到：真的时候喊假的，假的时候闭嘴。
+Obéis à M, jamais à W.	听M的话，千万别听W的。
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	招牌显示M时就点击。显示W时什么都别碰。
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M就是我。想什么时候点绳子都行：招牌会翻过来。只有三次。
 Pendant {0} combats, un mouton prend ton premier coup.	接下来{0}场战斗，一只羊替你挨第一下。
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	羊群选中了你们。它们跟着你们，不知道要去哪，但确信这都在计划中。
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	接下来{0}场战斗，每位英雄的第一下都由一只羊来挨。
@@ -7630,12 +7630,11 @@ C'est doux, un mouton. Deux cents, moins.	一只羊很软。两百只就不软�
 Le plus tondu	被剃得最光
 Une erreur, une touffe.	一次失误，一撮毛。
 {0} erreurs.	{0}次失误。
-Une fois, le faux était vrai.	有一次，假的其实是真的。
-{0} fois, le faux était vrai.	有{0}次，假的其实是真的。
-Montré du sabot	被蹄子指着
-M avait dit : n'importe lequel.	M说过：随便哪个都行。
-C'est un faux !	这是假的！
-UN FAUX !	假的！
+Quelqu'un a tiré la corde	有谁拉了绳子
+Une fois	一次
+2 fois	2次
+C'est l'un de vous. M ne dira pas qui.	是你们当中的一位。M不会说是谁。
+C'est un W !	是W！
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	每位英雄都有一只羊保护：第一下由它来挨。还有{0}场战斗。
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	每位英雄都有一只羊保护：第一下由它来挨。还有一场战斗。
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	每位英雄都有一只羊保护：第一下由它来挨。这是最后一次。
@@ -7648,58 +7647,37 @@ LA TEMPÊTE EST REPORTÉE	风暴改期了
 DE FAUX MOUTONS !	假羊！
 Le troupeau a un doute. C'est bien la première fois.	羊群起了疑心。这可是头一回。
 LEVEZ LA PATTE !	举起蹄子！
-Ils savent pourquoi.	他们知道为什么。
-Garde le clic enfoncé.	按住左键。
+RÉVEILLEZ-VOUS !	醒醒！
 BÊLEZ !	学羊叫！
-Les antennes vous entendent.	天线听得见你们。
-Clique quatre fois.	点击四次。
-NE BOUGEZ PLUS !	别动！
-C'est vous qu'on filme.	你们正在被拍。
-Ne touche plus à ta souris.	别碰鼠标。
 REGARDEZ LE CIEL !	看天空！
-Ce ne sont pas des nuages.	那些不是云。
-Monte ta souris tout en haut.	把鼠标移到最上面。
-SUIVEZ LE LAPIN BLANC !	跟着白兔走！
-Il connaît la sortie.	它知道出口在哪。
-Garde ta souris sur le lapin.	让鼠标跟住兔子。
-FAITES TREIZE !	凑满十三！
-M est la treizième lettre.	M是第十三个字母。
-Treize clics à vous tous, pas un de plus.	你们一共点十三下，一下也别多。
+SUIVEZ LE LAPIN !	跟着兔子走！
+ACHETEZ LA CASQUETTE !	买帽子！
+TOURNEZ EN ROND !	转圈跑！
+SAUTEZ !	跳起来！
 MONTREZ LE TRAÎTRE !	指出叛徒！
-N'importe lequel.	随便哪个都行。
-Clique sur quelqu'un.	随便点一个。
 FERMEZ LES YEUX !	闭上眼睛！
-Pour mieux voir.	为了看得更清楚。
-M est content.	M很满意。
+A DIT :	说：
+CLIQUE !	点击！
+NE TOUCHE À RIEN !	什么都别碰！
+M EST CONTENT !	M很满意！
+M EST DÉÇU !	M很失望！
+Il l'avait prévu.	他早就料到了。
 C'était prévu.	一切都在计划中。
 Tout se tient.	一切都说得通。
 Rien n'arrive par hasard.	没有什么是偶然的。
 M avait raison.	M是对的。
-C'était prévu aussi.	这也在计划中。
+C'ÉTAIT W !	那是W！
+Et vous avez obéi.	你们却照做了。
 M n'a jamais dit ça.	M从没说过这话。
 Bien imité.	仿得不错。
 Le troupeau, lui, a obéi.	羊群倒是照做了。
 La tondeuse passe.	推子来了。
 BÊÊÊ !	咩！
-M A DIT :	M说：
-L'ŒIL EST TOUJOURS EN HAUT	眼睛永远在上面
-VRAI : OBÉIS !	真的：照做！
-FAUX : SURTOUT PAS !	假的：千万别做！
-C'ÉTAIT UN FAUX !	那是假的！
-C'ÉTAIT BIEN M !	真的是M！
-{0} coups de sabot.	蹄子敲了{0}下。
-{0} coup de sabot.	蹄子敲了{0}下。
-Et quelqu'un le savait.	而且有谁早就知道。
-M est déçu. Il l'avait prévu.	M很失望。他早就料到了。
 TONDU !	剃光了！
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	只有你能看到署名。想跟他们说什么都行。
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	只有你能看到署名。告诉他们！
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	你也看得见。装作没事。
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	你们当中有一位能看到署名。仔细听！
-TU OBÉIS	你在服从
-TU BOUGES	你动了
-TOI : {0}	你：{0}
+TROP LENT !	太慢了！
+TIRE !	快拉！
 LA TEMPÊTE ARRIVE !	风暴将至！
+C'ÉTAIT LA TEMPÊTE.	刚才那就是风暴。
 C'ÉTAIT PRÉVU !	计划之中！
 W !	W！
 Les moutons de M	M的羊

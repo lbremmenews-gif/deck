@@ -7681,9 +7681,9 @@ LE SERPENT S'ENDORT	SCHLANGE SCHLÄFT EIN
 LE RAT (TOI)	RATTE (DU)
 LE SERPENT (TOI)	SCHLANGE (DU)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M gibt seinen Schafen Befehle: Gehorche, bevor die Zeit abläuft. Ein Befehl mit der Unterschrift W ist gefälscht: Führ ihn bloß nicht aus. Nur einer von euch sieht die Unterschrift, jedes Mal ein anderer: Hört auf ihn.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	Der Riesenbildschirm sagt, was du mit der Maus tun sollst. Rechtsklick: „Das ist gefälscht!“ rufen.
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M, das bin ich. Du siehst jede Unterschrift: Ruf „gefälscht“, wenn sie echt ist, und schweig, wenn sie falsch ist.
+Obéis à M, jamais à W.	Gehorche M, niemals W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Klicke, wenn das Schild ein M zeigt. Rühr nichts an, wenn es ein W zeigt.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M, das bin ich. Klick auf das Seil, wann du willst: Das Schild dreht sich um. Dreimal, nicht öfter.
 Pendant {0} combats, un mouton prend ton premier coup.	{0} Kämpfe lang fängt ein Schaf deinen ersten Treffer ab.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	Die Herde hat euch auserwählt. Sie folgt euch, ohne zu wissen, wohin, und ist sicher, dass das zum Plan gehört.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	{0} Kämpfe lang fängt ein Schaf für jeden den ersten Treffer ab.
@@ -7703,12 +7703,11 @@ C'est doux, un mouton. Deux cents, moins.	Ein Schaf ist weich. Zweihundert wenig
 Le plus tondu	Am meisten geschoren
 Une erreur, une touffe.	Ein Fehler, ein Büschel.
 {0} erreurs.	{0} Fehler.
-Une fois, le faux était vrai.	Einmal war das Falsche echt.
-{0} fois, le faux était vrai.	{0} Mal war das Falsche echt.
-Montré du sabot	Alle Hufe zeigen auf
-M avait dit : n'importe lequel.	M hatte gesagt: irgendeinen.
-C'est un faux !	Das ist gefälscht!
-UN FAUX !	GEFÄLSCHT!
+Quelqu'un a tiré la corde	Jemand hat am Seil gezogen
+Une fois	Einmal
+2 fois	2-mal
+C'est l'un de vous. M ne dira pas qui.	Es war einer von euch. M verrät nicht, wer.
+C'est un W !	Das ist ein W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Noch {0} Kämpfe.
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Noch ein Kampf.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Ein Schaf schützt jeden Helden: Der erste Treffer ist für das Schaf. Das ist das letzte Mal.
@@ -7721,58 +7720,37 @@ LA TEMPÊTE EST REPORTÉE	DER STURM WIRD VERSCHOBEN
 DE FAUX MOUTONS !	FALSCHE SCHAFE!
 Le troupeau a un doute. C'est bien la première fois.	Die Herde hat Zweifel. Zum allerersten Mal.
 LEVEZ LA PATTE !	HEBT DEN HUF!
-Ils savent pourquoi.	Die wissen, warum.
-Garde le clic enfoncé.	Halt die Maustaste gedrückt.
+RÉVEILLEZ-VOUS !	WACHT AUF!
 BÊLEZ !	BLÖKT!
-Les antennes vous entendent.	Die Antennen hören euch.
-Clique quatre fois.	Klick viermal.
-NE BOUGEZ PLUS !	NICHT BEWEGEN!
-C'est vous qu'on filme.	Ihr werdet gefilmt.
-Ne touche plus à ta souris.	Fass deine Maus nicht an.
 REGARDEZ LE CIEL !	SEHT IN DEN HIMMEL!
-Ce ne sont pas des nuages.	Das sind keine Wolken.
-Monte ta souris tout en haut.	Schieb die Maus ganz nach oben.
-SUIVEZ LE LAPIN BLANC !	FOLGT DEM WEISSEN KANINCHEN!
-Il connaît la sortie.	Es kennt den Ausgang.
-Garde ta souris sur le lapin.	Halt die Maus auf dem Kaninchen.
-FAITES TREIZE !	MACHT DREIZEHN!
-M est la treizième lettre.	M ist der dreizehnte Buchstabe.
-Treize clics à vous tous, pas un de plus.	Dreizehn Klicks zusammen, keiner mehr.
+SUIVEZ LE LAPIN !	FOLGT DEM KANINCHEN!
+ACHETEZ LA CASQUETTE !	KAUFT DIE KAPPE!
+TOURNEZ EN ROND !	LAUFT IM KREIS!
+SAUTEZ !	SPRINGT!
 MONTREZ LE TRAÎTRE !	ZEIGT AUF DEN VERRÄTER!
-N'importe lequel.	Irgendeinen.
-Clique sur quelqu'un.	Klick jemanden an.
 FERMEZ LES YEUX !	SCHLIESST DIE AUGEN!
-Pour mieux voir.	Um besser zu sehen.
-M est content.	M ist zufrieden.
+A DIT :	SAGT:
+CLIQUE !	KLICK!
+NE TOUCHE À RIEN !	FINGER WEG!
+M EST CONTENT !	M IST ZUFRIEDEN!
+M EST DÉÇU !	M IST ENTTÄUSCHT!
+Il l'avait prévu.	Er hat es kommen sehen.
 C'était prévu.	War alles geplant.
 Tout se tient.	Alles passt zusammen.
 Rien n'arrive par hasard.	Nichts geschieht zufällig.
 M avait raison.	M hatte recht.
-C'était prévu aussi.	Auch das war geplant.
+C'ÉTAIT W !	DAS WAR W!
+Et vous avez obéi.	Und ihr habt gehorcht.
 M n'a jamais dit ça.	Das hat M nie gesagt.
 Bien imité.	Saubere Arbeit.
 Le troupeau, lui, a obéi.	Die Herde hat natürlich gehorcht.
 La tondeuse passe.	Die Schermaschine kommt.
 BÊÊÊ !	MÄÄÄH!
-M A DIT :	M SAGT:
-L'ŒIL EST TOUJOURS EN HAUT	DAS AUGE IST IMMER OBEN
-VRAI : OBÉIS !	ECHT: GEHORCHE!
-FAUX : SURTOUT PAS !	FALSCH: BLOSS NICHT!
-C'ÉTAIT UN FAUX !	DAS WAR GEFÄLSCHT!
-C'ÉTAIT BIEN M !	DAS WAR WIRKLICH M!
-{0} coups de sabot.	{0} [Hufschlag|Hufschläge].
-{0} coup de sabot.	{0} [Hufschlag|Hufschläge].
-Et quelqu'un le savait.	Und jemand wusste es.
-M est déçu. Il l'avait prévu.	M ist enttäuscht. Er hat es kommen sehen.
 TONDU !	KAHL GESCHOREN!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	NUR DU SIEHST DIE UNTERSCHRIFT. SAG IHNEN, WAS DU WILLST.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	NUR DU SIEHST DIE UNTERSCHRIFT. SAG ES IHNEN!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	DU SIEHST SIE AUCH. LASS DIR NICHTS ANMERKEN.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	EINER VON EUCH SIEHT DIE UNTERSCHRIFT. HÖRT ZU!
-TU OBÉIS	DU GEHORCHST
-TU BOUGES	DU BEWEGST DICH
-TOI : {0}	DU: {0}
+TROP LENT !	ZU LANGSAM!
+TIRE !	ZIEH!
 LA TEMPÊTE ARRIVE !	DER STURM KOMMT!
+C'ÉTAIT LA TEMPÊTE.	DAS WAR DER STURM.
 C'ÉTAIT PRÉVU !	WAR GEPLANT!
 W !	W!
 Les moutons de M	Die Schafe von M

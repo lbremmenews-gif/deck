@@ -7616,9 +7616,9 @@ LE SERPENT S'ENDORT	LA SERPIENTE SE DUERME
 LE RAT (TOI)	LA RATA (TÚ)
 LE SERPENT (TOI)	LA SERPIENTE (TÚ)
 MAnon	MAnon
-M donne des ordres à ses moutons : obéis avant la fin du temps. Un ordre signé W est un faux : surtout, ne le fais pas. Un seul joueur voit la signature, jamais le même : écoutez-le.	M da órdenes a sus ovejas: obedece antes de que se acabe el tiempo. Una orden firmada W es falsa: no la cumplas por nada del mundo. Solo uno de vosotros ve la firma, y cada vez es otro: escuchadlo.
-L'écran géant dit quoi faire avec ta souris. Clic droit : crier « C'est un faux ! ».	La pantalla gigante dice qué hacer con el ratón. Clic derecho: gritar «¡Es falsa!».
-M, c'est moi. Tu vois toutes les signatures : crie au faux quand c'est vrai, et tais-toi quand c'est faux.	M soy yo. Tú ves todas las firmas: grita que es falsa cuando sea verdadera, y calla cuando sea falsa.
+Obéis à M, jamais à W.	Obedece a M, nunca a W.
+Clique quand l'enseigne montre un M. Ne touche à rien quand elle montre un W.	Haz clic cuando el letrero muestre una M. No toques nada cuando muestre una W.
+M, c'est moi. Clique sur la corde quand tu veux : l'enseigne se retourne. Trois fois, pas plus.	M soy yo. Haz clic en la cuerda cuando quieras: el letrero se da la vuelta. Tres veces, ni una más.
 Pendant {0} combats, un mouton prend ton premier coup.	Durante {0} combates, una oveja recibe tu primer golpe.
 Le troupeau vous a choisis. Il vous suit, sans savoir où, et il est sûr que c'est prévu.	El rebaño os ha elegido. Os sigue sin saber adónde, y está seguro de que es el plan.
 Pendant {0} combats, un mouton prend le premier coup à la place de chacun.	Durante {0} combates, una oveja recibe el primer golpe en lugar de cada uno.
@@ -7638,12 +7638,11 @@ C'est doux, un mouton. Deux cents, moins.	Una oveja es suave. Doscientas, no tan
 Le plus tondu	Quien más lana perdió
 Une erreur, une touffe.	Un error, un mechón.
 {0} erreurs.	{0} errores.
-Une fois, le faux était vrai.	Una vez, la falsa era verdadera.
-{0} fois, le faux était vrai.	{0} veces, la falsa era verdadera.
-Montré du sabot	A punta de pezuña
-M avait dit : n'importe lequel.	M había dicho: cualquiera sirve.
-C'est un faux !	¡Es falsa!
-UN FAUX !	¡FALSA!
+Quelqu'un a tiré la corde	Alguien tiró de la cuerda
+Une fois	Una vez
+2 fois	2 veces
+C'est l'un de vous. M ne dira pas qui.	Fue uno de vosotros. M no dirá quién.
+C'est un W !	¡Es una W!
 Un mouton protège chaque héros : le premier coup est pour lui. Encore {0} combats.	Una oveja protege a cada héroe: el primer golpe es para ella. Quedan {0} combates.
 Un mouton protège chaque héros : le premier coup est pour lui. Encore un combat.	Una oveja protege a cada héroe: el primer golpe es para ella. Queda un combate.
 Un mouton protège chaque héros : le premier coup est pour lui. C'est la dernière fois.	Una oveja protege a cada héroe: el primer golpe es para ella. Es la última vez.
@@ -7656,58 +7655,37 @@ LA TEMPÊTE EST REPORTÉE	LA TORMENTA SE APLAZA
 DE FAUX MOUTONS !	¡OVEJAS FALSAS!
 Le troupeau a un doute. C'est bien la première fois.	El rebaño tiene una duda. Es la primera vez.
 LEVEZ LA PATTE !	¡LEVANTAD LA PEZUÑA!
-Ils savent pourquoi.	Ellos saben por qué.
-Garde le clic enfoncé.	Mantén pulsado el clic.
+RÉVEILLEZ-VOUS !	¡DESPERTAD!
 BÊLEZ !	¡BALAD!
-Les antennes vous entendent.	Las antenas os oyen.
-Clique quatre fois.	Haz clic cuatro veces.
-NE BOUGEZ PLUS !	¡NO OS MOVÁIS!
-C'est vous qu'on filme.	Os están grabando.
-Ne touche plus à ta souris.	No toques el ratón.
 REGARDEZ LE CIEL !	¡MIRAD EL CIELO!
-Ce ne sont pas des nuages.	Eso no son nubes.
-Monte ta souris tout en haut.	Sube el ratón arriba del todo.
-SUIVEZ LE LAPIN BLANC !	¡SEGUID AL CONEJO BLANCO!
-Il connaît la sortie.	Conoce la salida.
-Garde ta souris sur le lapin.	Mantén el ratón sobre el conejo.
-FAITES TREIZE !	¡SUMAD TRECE!
-M est la treizième lettre.	La M es la decimotercera letra.
-Treize clics à vous tous, pas un de plus.	Trece clics entre todos, ni uno más.
+SUIVEZ LE LAPIN !	¡SEGUID AL CONEJO!
+ACHETEZ LA CASQUETTE !	¡COMPRAD LA GORRA!
+TOURNEZ EN ROND !	¡CORRED EN CÍRCULOS!
+SAUTEZ !	¡SALTAD!
 MONTREZ LE TRAÎTRE !	¡SEÑALAD AL TRAIDOR!
-N'importe lequel.	Cualquiera sirve.
-Clique sur quelqu'un.	Haz clic en alguien.
 FERMEZ LES YEUX !	¡CERRAD LOS OJOS!
-Pour mieux voir.	Para ver mejor.
-M est content.	M está contento.
+A DIT :	DICE:
+CLIQUE !	¡HAZ CLIC!
+NE TOUCHE À RIEN !	¡NO TOQUES NADA!
+M EST CONTENT !	¡M ESTÁ CONTENTO!
+M EST DÉÇU !	¡M ESTÁ DECEPCIONADO!
+Il l'avait prévu.	Lo tenía previsto.
 C'était prévu.	Estaba previsto.
 Tout se tient.	Todo encaja.
 Rien n'arrive par hasard.	Nada es casualidad.
 M avait raison.	M tenía razón.
-C'était prévu aussi.	Eso también estaba previsto.
+C'ÉTAIT W !	¡ERA W!
+Et vous avez obéi.	Y obedecisteis.
 M n'a jamais dit ça.	M nunca dijo eso.
 Bien imité.	Buena imitación.
 Le troupeau, lui, a obéi.	El rebaño sí que obedeció.
 La tondeuse passe.	Pasa la esquiladora.
 BÊÊÊ !	¡BEEE!
-M A DIT :	M DICE:
-L'ŒIL EST TOUJOURS EN HAUT	EL OJO SIEMPRE ESTÁ ARRIBA
-VRAI : OBÉIS !	BUENA: ¡OBEDECE!
-FAUX : SURTOUT PAS !	FALSA: ¡NI LO PIENSES!
-C'ÉTAIT UN FAUX !	¡ERA FALSA!
-C'ÉTAIT BIEN M !	¡ERA M DE VERDAD!
-{0} coups de sabot.	{0} [golpe|golpes] de pezuña.
-{0} coup de sabot.	{0} [golpe|golpes] de pezuña.
-Et quelqu'un le savait.	Y alguien lo sabía.
-M est déçu. Il l'avait prévu.	M está decepcionado. Lo tenía previsto.
 TONDU !	¡AL RAPE!
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR CE QUE TU VEUX.	SOLO TÚ VES LA FIRMA. DILES LO QUE QUIERAS.
-TOI SEUL VOIS LA SIGNATURE. DIS-LEUR !	SOLO TÚ VES LA FIRMA. ¡DÍSELO!
-TU LA VOIS AUSSI. FAIS COMME SI DE RIEN N'ÉTAIT.	TÚ TAMBIÉN LA VES. DISIMULA.
-L'UN DE VOUS VOIT LA SIGNATURE. ÉCOUTEZ-LE !	UNO DE VOSOTROS VE LA FIRMA. ¡ESCUCHAD!
-TU OBÉIS	OBEDECES
-TU BOUGES	TE MUEVES
-TOI : {0}	TÚ: {0}
+TROP LENT !	¡DEMASIADO LENTO!
+TIRE !	¡TIRA!
 LA TEMPÊTE ARRIVE !	¡LLEGA LA TORMENTA!
+C'ÉTAIT LA TEMPÊTE.	ESA ERA LA TORMENTA.
 C'ÉTAIT PRÉVU !	¡ESTABA PREVISTO!
 W !	¡W!
 Les moutons de M	Las ovejas de M
