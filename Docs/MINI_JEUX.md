@@ -86,3 +86,19 @@ Ils ne rendent la partie ni plus facile ni plus dure : sur 600 parties de robots
 Une classe `LiveGame` (règles, vue, robot), son bloc dans `LiveV`, son id dans `LiveGame.Ids` et `Make`, ses textes et sa récompense dans `ArcanaGame.Live.cs`,
 sa souris et sa couleur dans `LbGames` (`CombatScreen.LiveBrief.cs` ; la règle fait trois phrases, le mode d'emploi une phrase par geste), son `…Build`,
 ses mots de fin dans `LiveEndWords`, et ses essais dans `MiniJeuxTests`. Tant que son écran n'existe pas, son id reste aussi dans `LiveGame.Drafts` : il n'est jamais tiré au sort. Un jeu qui a sa case à lui sur la carte est dans `LiveGame.Placed` : il n'est jamais tiré au sort non plus.
+
+## MAnon dans les notes de mise à jour
+
+Lignes prêtes pour la bêta où il arrive : rubrique « LES MINI-JEUX » (déjà traduite), avec l'image `mini_manon`. Elles taisent le secret du mouton noir et la fin.
+À ajouter dans `TitleMenu.Notes.cs` et dans `Resources/Loc/<langue>.txt` (les caractères chinois sont déjà dans la police du jeu) :
+
+| | M a dit : bêlez ! Toute la table obéit. | Certains ordres sont faux : un seul le voit. | Un mouton prend ensuite un coup pour toi. |
+|---|---|---|---|
+| en | M says: bleat! The whole table obeys. | Some orders are fake, and only one of you can tell. | Afterwards, a sheep takes a hit for you. |
+| es | M dice: ¡balad! Toda la mesa obedece. | Hay órdenes falsas y solo uno lo ve. | Después, una oveja recibe un golpe por ti. |
+| it | M dice: belate! Tutto il tavolo obbedisce. | Certi ordini sono falsi e solo uno lo vede. | Poi una pecora prende un colpo al posto tuo. |
+| de | M sagt: Blökt! Der ganze Tisch gehorcht. | Manche Befehle sind gefälscht, und nur einer sieht es. | Danach fängt ein Schaf einen Treffer für dich ab. |
+| ru | М говорит: блейте! Весь стол слушается. | Есть поддельные приказы, и видит это лишь один. | А потом овца примет удар за тебя. |
+| zh | M说：学羊叫！全桌照做。 | 有些命令是假的，只有一名玩家看得出来。 | 之后，会有一只羊替你挨一下。 |
+
+La une possible : « M a dit. »
