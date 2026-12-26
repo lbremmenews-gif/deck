@@ -79,4 +79,12 @@ public static partial class Plans
         }
         yield return Tranquille(Film.N("apres", 1f)); Film.Tourne = false; Console.WriteLine("fin à l'image " + Film.Index + " : ange " + ange.Hp + "/" + ange.MaxHp + (R.G.Duel != null ? ", révélé " + R.G.Duel.Rogue.Hp + "/" + R.G.Duel.Rogue.MaxHp : ""));
     }
+    /// <summary>Un événement où l'on choisit : --id, puis --carte siège (désigner un héros) ou --reponse n ; la souris part de --depart x/y, y va en --geste secondes, à l'image --quand, et clique. --heros : celui qui joue (on ne se désigne pas soi-même partout). --bots 1 : les autres votent aussitôt après.</summary>
+    public static IEnumerator EvtVote()
+    {
+        yield return Jusqua(Film.O("heros", "hibou"), v => v.hasFlow && v.flow.phase != (int)FlowPhase.Bag && v.phase != "Combat", 2000); R.C.botsForOtherSeats = false; R.G.ForceEvent(Film.O("id", "lune")); R.Rafraichis(); yield return 1.2f; R.Accepte(); yield return 0.6f;
+        Vector2 ok = R.E.DebugTargetStage("silence:ok"); if (ok.x > -900) { yield return R.Clique(ok, 0.2f); yield return 0.8f; } var de = (Film.O("depart") ?? "1300/980").Split('/').Select(float.Parse).ToArray(); yield return Film.Va(de[0], de[1], 0.05f); yield return 0.5f; Cadrage(); Film.Tourne = true;
+        Vector2 p = new Vector2(-999, -999); if (Film.O("carte") != null) R.E.DebugVoteCards.TryGetValue((int)Film.N("carte", 0), out p); else p = R.E.DebugTargetStage("event:" + (int)Film.N("reponse", 0)); Console.WriteLine("cartes : " + string.Join(", ", R.E.DebugVoteCards.Select(k => k.Key + " en " + k.Value)) + " ; je clique en " + p);
+        float geste = Film.N("geste", 0.35f); int but = (int)Film.N("quand", 40); while (Film.Index < but - (int)(geste * 60)) yield return null; if (p.x > -900) { yield return Film.Va(p.x, p.y, geste); Console.WriteLine("clic à l'image " + Film.Index); yield return Film.Clic(); } if (Film.O("bots") == "1") R.C.StepOthers(R.Moi); yield return Film.N("apres", 1f); Film.Tourne = false;
+    }
 }

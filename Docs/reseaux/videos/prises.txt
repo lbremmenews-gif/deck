@@ -1,6 +1,7 @@
 # nom|taille|cadres (image:x/y/zoom)|fenêtres (images gardées)|plan et options
 # ---- 6. les anges, en plein écran vertical
 v_lune|1080x1920|0:1420/545/3.4|44-132|Jeu --rencontre ch2_boss --heros serpent --propre --souris 1915/5 --main boa+,braise+,deluge+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,tous,@20,boa+:0,@50,tous,@75,tous,@100,tous" --apres 0.6
+v_gabriel|1080x1920|0:1430/545/3.4|44-92|Jeu --rencontre ch1_boss --heros serpent --propre --souris 1915/5 --main boa+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,boa+:0,@60,tous" --apres 0.8
 v_seraphin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch4_boss --heros hibou --propre --souris 1915/5 --ombre 1 --main serres+,cierge_noir,ombre_portee+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,cierge_noir:0,@12,autres,@25,ombre_portee+:0,@50,serres+:0,@60,autres" --apres 0.8
 v_jardin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch3_boss --heros rat --propre --souris 1915/5 --pouvoirs BabioleAoe=1 --main babiole,babiole,trois_gobelets+,final+ --energie 6 --pv 300,120,120 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@5,tous,@12,babiole:0,@30,trois_gobelets+:0,@50,tous,@66,babiole:1,@82,final+:0" --apres 1
 v_justice|1080x1920|0:1440/545/3.4|36-112|Jeu --rencontre ch5_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+,gifle+ --forge 68 --pv 150,60 --energie 6 --pouvoirs SwordTwice=1 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@15,epee:0,@50,autres" --apres 1.2
@@ -76,3 +77,17 @@ u_dents_a|1080x930|0:680/525/5.2|334-450,496-512|Tour --propre --souris 1915/5 -
 u_dents_b|1080x990|0:1095/525/2.95|334-450,496-512|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros crapaud --main epee+,bond+,dos_rond+,ventre_dur+ --energie 4 --forge 12 --yeux 0 --pv 4 --joue "@20,survole/epee+/0.3,@96,@97,va/1470/600/0.9,@180,bouton/0.7,@250,clic,@330,clic,@740" --apres 0.2
 u_dents_c|1080x930|0:825/525/4.8|334-450,496-512|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros crapaud --main epee+,bond+,dos_rond+,ventre_dur+ --energie 4 --forge 12 --yeux 0 --pv 4 --joue "@20,survole/epee+/0.3,@96,@97,va/1470/600/0.9,@180,bouton/0.7,@250,clic,@330,clic,@740" --apres 0.2
 u_dents_d|1080x990|0:1125/525/5.65|334-450,496-512|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros crapaud --main epee+,bond+,dos_rond+,ventre_dur+ --energie 4 --forge 12 --yeux 0 --pv 4 --joue "@20,survole/epee+/0.3,@96,@97,va/1470/600/0.9,@180,bouton/0.7,@250,clic,@330,clic,@740" --apres 0.2
+# ---- 24. toutes les théories du complot (24-complots) : les événements du jeu, moitié gauche de l'écran (le lieu), puis les votes. Se filme avec la caméra qui a le plan EvtVote : CAMERA=/root/film/camera3
+k_pigeons|1706x1920|0:480/540/2.0|60-160|Evt --propre --id pigeons --seul 1 --avant 3 --fin 0.2
+k_plate|1706x1920|0:480/540/2.0|60-130|Evt --propre --id terre_plate --seul 1 --avant 3 --fin 0.2
+k_plate_vote|1080x1920|0:1250/540/3.3|0-90|EvtVote --propre --id terre_plate --heros hibou --reponse 0 --quand 34 --depart 1420/960 --geste 0.35 --apres 1
+k_lune|1706x1920|0:480/540/2.0|60-150|Evt --propre --id lune --seul 1 --avant 3 --fin 0.2
+k_lune_cartes|2250x1920|0:1010/560/1.963|0-100|EvtVote --propre --id lune --heros hibou --carte 0 --quand 40 --depart 1180/800 --geste 0.4 --apres 1
+k_finlande|1706x1920|0:480/540/2.0|60-160|Evt --propre --id finlande --seul 1 --avant 3 --fin 0.2
+k_agents|1706x1920|0:480/540/2.0|0-200|EvtVote --propre --id agents --heros hibou --reponse 0 --quand 120 --depart 1420/960 --geste 0.35 --apres 1.4
+k_reptiliens|1706x1920|0:480/540/2.0|60-130|Evt --propre --id reptiliens --seul 1 --avant 3 --fin 0.2
+k_trainees|1706x1920|0:480/540/2.0|60-130|Evt --propre --id trainees --seul 1 --avant 3 --fin 0.2
+k_mur_glace|1706x1920|0:480/540/2.0|60-130|Evt --propre --id mur_glace --seul 1 --avant 3 --fin 0.2
+k_nibiru|1706x1920|0:480/540/2.0|60-130|Evt --propre --id nibiru --seul 1 --avant 3 --fin 0.2
+k_dome|1706x1920|0:480/540/2.0|60-130|Evt --propre --id dome --seul 1 --avant 3 --fin 0.2
+k_triangle|1706x1920|0:480/540/2.0|60-130|Evt --propre --id triangle --seul 1 --avant 3 --fin 0.2

@@ -27,10 +27,10 @@ def couleur(z, genre):
 
 def musique(segments, n, baisses, voix=None):
     """segments : [fichier, début dans le morceau (s), image de début, image de fin, dB, fondu d'entrée (s), fondu de sortie (s), options]. Chaque passage est mis à la même sonie, puis réglé.
-    options : couleur (« telephone », « sourd »), arret (la bande ralentit et s'arrête en tant d'images, à la fin du passage). voix : la musique s'efface dessous."""
+    options : couleur (« telephone », « sourd »), arret (la bande ralentit et s'arrête en tant d'images, à la fin du passage), vite (1,25 : la bande tourne un quart plus vite, donc plus aigu). voix : la musique s'efface dessous."""
     y = np.zeros((n, 2)); cache = {}
     for f, src, a, b, g, e, r, *o in segments:
-        o = o[0] if o else {}; x = cache.setdefault(f, lit(f)); i, j = M.ech(s(a)), min(n, M.ech(s(b))); k = M.ech(src); z = np.array(x[k:k + j - i]); L = j - i
+        o = o[0] if o else {}; x = cache.setdefault(f, lit(f)); i, j = M.ech(s(a)), min(n, M.ech(s(b))); k = M.ech(src); L = j - i; v = o.get('vite', 1.0); z = np.array(x[k:k + L]) if v == 1 else M.deforme(x[k:k + int(L * v) + 8], np.full(L, v))
         if len(z) < L: z = np.concatenate([z] + [x] * (1 + (L - len(z)) // len(x)))[:L]
         if o.get('couleur'): z = couleur(z, o['couleur'])
         z *= M.db(-17.5 + g - M.sonie_integree(z)) if L > SR // 2 else M.db(g)
