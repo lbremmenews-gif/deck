@@ -22,7 +22,8 @@ namespace Deck.Authority
         private readonly Dictionary<string, List<int>> _left = new Dictionary<string, List<int>>();
         private readonly Random _rng;
         private readonly int _players;
-        private readonly Func<double> _clock;
+        /// <summary>L'heure, en secondes ; les essais donnent la leur.</summary>
+        public Func<double> Clock;
         private double _busyUntil = -1, _lastEnd = -1000;
         private int _lastRoundMark = int.MinValue;
 
@@ -31,24 +32,24 @@ namespace Deck.Authority
             _rng = new Random(seed);
             _players = playerCount;
             if (clock == null) { Stopwatch sw = Stopwatch.StartNew(); clock = () => sw.Elapsed.TotalSeconds; }
-            _clock = clock;
+            Clock = clock;
             foreach (LecteurTable.Trigger t in LecteurTable.All) _byId[t.id] = t;
         }
 
         /// <summary>
-        /// Une occasion de parler. key = déclencheur (par exemple « victoire »), classId = bête concernée ou vide,
-        /// roundMark = repère du tour de combat (une réplique au plus par tour), -1 hors combat.
+        /// Une occasion de parler. key = déclencheur (par exemple « victoire »), variant = bête concernée, ou précision (« public », « deux »),
+        /// ou vide, roundMark = repère du tour de combat (une réplique au plus par tour), -1 hors combat.
         /// Rend la réplique à dire, ou null s'il se tait.
         /// </summary>
-        public Spoken Trigger(string key, string classId, int roundMark)
+        public Spoken Trigger(string key, string variant, int roundMark)
         {
             if (Frequency <= 0 || string.IsNullOrEmpty(key)) return null;
-            // la variante propre à la bête, une fois sur deux quand elle existe
+            // les phrases propres à cette variante, une fois sur deux quand il y en a
             LecteurTable.Trigger t = null;
-            if (!string.IsNullOrEmpty(classId) && _byId.TryGetValue(key + "_" + classId, out LecteurTable.Trigger own) && _rng.Next(2) == 0) t = own;
+            if (!string.IsNullOrEmpty(variant) && _byId.TryGetValue(key + "_" + variant, out LecteurTable.Trigger own) && _rng.Next(2) == 0) t = own;
             if (t == null && !_byId.TryGetValue(key, out t)) return null;
 
-            double now = _clock();
+            double now = Clock();
             if (t.priority < 3)
             {
                 if (now < _busyUntil) return null;                                   // il parle déjà

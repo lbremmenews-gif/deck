@@ -5958,8 +5958,8 @@ La Douane du Paradis. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.	Pa
 Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.	Take a number. Millions of counters, only one open. You have nothing to declare. It will be a problem anyway.
 Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.	Salem. It's ready. Only you were missing. That tells you how far we've fallen.
 Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.	Last floor. There's almost nothing left on the page. Try not to dirty it.
-Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Two paths. Four opinions. Take your time. The page won't turn itself. Well, it will. But later.
-Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.	You hesitate. It's touching. Both paths lead to the same place, you know. Up.
+Une seule carte, quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	One map, four opinions. Take your time. The page won't turn itself. Well, it will. But later.
+Vous hésitez. C'est touchant. Tous les chemins mènent au même endroit, vous savez. Vers le haut.	You hesitate. It's touching. All paths lead to the same place, you know. Up.
 Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.	I could read something else meanwhile. No. You're all I have. That gives you an idea of my day.
 Choisissez. N'importe lequel. Vous le regretterez de la même façon.	Choose. Any of them. You'll regret it just the same.
 Tiens. Cette page n'est pas dans mon exemplaire. Continuez. Faites comme si je n'étais pas là. Je vais faire pareil.	Well. This page isn't in my copy. Carry on. Act as if I weren't here. I'll do the same.
@@ -6003,13 +6003,17 @@ Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	I won't wish you luck
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	He's losing his temper. It's a sign you were doing something right. It won't last.
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	Ah. You've upset him. I wouldn't have done that. But I never do anything.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Second half of the combat. The first was the easy half. I'm telling you now.
-Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Three are done. One is still thinking. I won't say which. Everyone is already staring.
+Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Everyone's done but one. I won't say which. Everyone is already staring.
 Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Take your time. You have five cards. Granted, that's a lot, five.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	We're waiting. The angels are waiting. Even they are starting to find it long, and they're eternal.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Someone is hesitating between two cards. Both are bad. I'm saving you time.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	If it's a strategy, it's very slow. If it isn't one, it's very slow too.
 Je peux relire le tour d'avant, si vous voulez. Il était aussi long.	I can reread the previous turn, if you like. It was just as long.
 Le Rat réfléchit. C'est nouveau. Laissons-lui le temps de s'habituer.	The Rat is thinking. That's new. Let's give him time to get used to it.
+Le Poisson tourne en rond. Il a déjà oublié que c'était à lui.	The Fish is going in circles. He's already forgotten it's his turn.
+Le Chien attend un ordre. Dites-lui que c'est à lui. Il sera si content.	The Dog is waiting for a command. Tell him it's his turn. He'll be so happy.
+Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	The Fish blows a bubble. At an angel. I read the sentence twice.
+Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	The Dog bit an angel. He was told no. He heard yes.
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	The Toad hesitates. Between a defense and a defense, I imagine.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	The Owl meditates. He keeps his cards for later. At this rate, there won't be a later.
 Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	The Snake is calculating. He has energy left, cards, and no decision.
@@ -6025,6 +6029,19 @@ Le Crapaud a tout pris. C'est son travail. Il le fait mal, mais il le fait.	The 
 Le Rat a pris le coup. Il est petit, pourtant. Il fallait viser.	The Rat took the blow. He's small, though. That took some aiming.
 Le Hibou l'avait vu venir. Il voit tout venir. Ça ne l'a pas aidé.	The Owl saw it coming. He sees everything coming. It didn't help him.
 Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent.	The Snake took a beating. He'll molt. It's what he does when things go badly. He molts often.
+Le Poisson a pris le coup. Le bocal aussi. C'est surtout le bocal qui m'inquiète.	The Fish took the blow. So did the bowl. It's mostly the bowl I'm worried about.
+Le Chien a pris le coup. Il remue encore la queue. Il n'a pas compris.	The Dog took the blow. His tail is still wagging. He didn't get it.
+Ça, c'était un coup. J'ai entendu des yeux se fermer. Beaucoup d'yeux.	Now that was a blow. I heard eyes closing. A lot of eyes.
+Joli. Je retire une partie de ce que j'ai dit. Une petite partie.	Nice. I take back part of what I said. A small part.
+Ça s'est senti jusqu'ici. Et je ne suis qu'une voix.	I felt that from here. And I'm only a voice.
+Quel coup. Recommencez. Non, vraiment. C'est la première fois que je suis content de lire.	What a blow. Do it again. No, really. It's the first time I've enjoyed reading this.
+Là-haut, quelqu'un vient de poser sa tasse. C'est bon signe. Enfin, pour vous.	Up there, someone just put down their cup. That's a good sign. Well, for you.
+Le Rat a frappé fort. Il regarde ses pattes. Il n'y croit pas non plus.	The Rat hit hard. He's looking at his paws. He can't believe it either.
+Le Crapaud a attaqué. Lui. Je vérifie que c'est bien le même livre.	The Toad attacked. The Toad. I'm checking this is still the same book.
+Le Hibou gardait ça pour plus tard. Nous sommes plus tard.	The Owl was saving that for later. It is now later.
+Le Serpent avait un plan. C'était donc ça. Je m'excuse à moitié.	The Snake had a plan. So that was it. I half apologize.
+C'est le Poisson qui a fait ça. Un poisson rouge. Relisez avec moi.	The Fish did that. A goldfish. Read it again with me.
+Bon chien. Voilà. Je l'ai dit. Ne me le faites pas répéter.	Good dog. There. I said it. Don't make me say it again.
 Quelqu'un, ici, tient debout par habitude.	Someone here is standing up out of habit.
 Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.	I don't want to worry anyone, but one of you is mostly made of regrets at this point.
 Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.	It might be time to heal someone. Or to say goodbye to them. Both are defensible.
@@ -6036,6 +6053,8 @@ Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.	Someone just
 Une bête à terre. Les trois autres font semblant d'avoir tout tenté.	One beast down. The other three pretend they tried everything.
 Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.	The Toad has fallen. The one who was meant to take the hits for everyone. Now you're in good shape.
 Le Rat est tombé. Ses babioles sont à qui veut. Personne ne veut.	The Rat has fallen. His trinkets are up for grabs. No one's grabbing.
+Le Poisson est tombé. Il flotte sur le dos. Ça ne veut rien dire. Enfin, si.	The Fish has fallen. He's floating on his back. That doesn't mean anything. Well, it does.
+Le Chien est tombé. Il faisait déjà le mort très bien. Là, c'est mieux.	The Dog has fallen. He was already good at playing dead. This is better.
 Le Hibou est tombé. Il veillait sur vous. Personne ne veillait sur lui. C'est d'une logique.	The Owl has fallen. He watched over you. No one watched over him. It's perfectly logical.
 Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié.	The Snake has fallen. This time, it's not a molt. I checked.
 Beaucoup d'armure. Contre rien du tout. La prudence est une vertu. Ici, elles finissent toutes mal.	A lot of armor. Against nothing at all. Prudence is a virtue. Here, they all end badly.
@@ -6093,7 +6112,7 @@ Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Already over. The an
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	They took nothing. Three keepsakes offered, and nothing. They'd rather not remember. I understand.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	No card. It's discipline, or sulking. From here, one can't tell.
 Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Three cards. You only take one. It's not a marriage. Choose.
-Il lit les cartes. Toutes. En entier. C'est bien le premier.	They're reading the cards. All of them. In full. That's a first.
+Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Someone is reading the cards. All of them. All the way through. That's a first.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	There. Everyone has fallen. Back to the margin. I'm closing up.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	It's over. I knew it from page one, but I was asked to read it all.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Four beasts, none standing. One of you won, by the way. Congratulate them. You'll finally know who it is.
@@ -6114,6 +6133,20 @@ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	T
 Égalité. Il va falloir trancher. J'aime bien ce mot.	A tie. Someone will have to make a cut. I like that word.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Two for, two against. And in one of the two camps, someone is smiling. I won't say which. I don't know how to smile.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	You agree on nothing. It's the first thing you've done together.
+Autant d'avis que de bêtes. Ce n'est plus un vote, c'est une liste.	As many opinions as beasts. That's not a vote anymore, it's a list.
+Personne n'est d'accord avec personne. Le possédé n'a même pas eu à travailler.	No one agrees with anyone. The Possessed didn't even have to work for it.
+Une fête foraine. Ici, on paie en dents. Comptez les vôtres avant d'entrer.	A funfair. You pay in teeth here. Count yours before you go in.
+Quatre stands, un comptoir, un Diable. Au moins, lui, il ne se cache pas.	Four stands, a counter, a Devil. At least he isn't hiding.
+Amusez-vous. C'est permis jusqu'à la sortie. Après, on reprend le livre.	Have fun. It's allowed until the exit. After that, back to the book.
+Le gros lot. Personne ne gagne jamais le gros lot. Je relis. Si.	The jackpot. Nobody ever wins the jackpot. I'll read that again. They did.
+Le Diable paie. Il compte deux fois. Il n'a pas l'habitude.	The Devil is paying up. He counts it twice. He isn't used to this.
+La croix disait vrai. C'est bien la première fois qu'une carte ne vous ment pas.	The cross told the truth. It's the first time a map hasn't lied to you.
+Un trésor. Quelqu'un comptait revenir le chercher. Il n'est pas revenu. Ne demandez pas.	Treasure. Someone meant to come back for it. They didn't. Don't ask.
+Un sacre, à la majorité. Les rois, autrefois, trouvaient ça vulgaire.	A crowning, by majority vote. Kings used to find that vulgar.
+Une couronne de plus sur une tête de bête. Tenez-vous droits. Enfin, essayez.	One more crown on a beast's head. Stand up straight. Well, try.
+La cage se referme. Bel ouvrage. Reste à savoir si c'est le bon oiseau.	The cage closes. Fine work. Let's hope it's the right bird.
+Une bête en prison, trois qui se félicitent. Notez qu'une clé traîne quelque part.	One beast in jail, three congratulating themselves. Note that a key is lying around somewhere.
+Vous avez enfermé quelqu'un, et ça va mieux. C'est toujours comme ça, les premières minutes.	You locked someone up, and you feel better. It's always like that for the first few minutes.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Half and half. You had a fifty-fifty chance of agreeing, and you took it backwards.
 Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	A perfect tie. As many of you are wrong as are right.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	You disagree. I note it. I always note it. It will make a lovely file for the trial.
@@ -6142,7 +6175,7 @@ Vous avez pointé quelqu'un du doigt. Ou de la patte. Ça vous vient naturelleme
 Il a été désigné. À la majorité. C'est le mot qu'on emploie pour ne pas dire : par les autres.	They were named. By majority. That's the word one uses to avoid saying: by the others.
 Un petit bouc émissaire, en attendant le grand. Vous vous échauffez.	A little scapegoat, while waiting for the big one. You're warming up.
 Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure.	They changed their mind. Twice. Convictions here last less long than armor.
-Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	For, then against, then for. A weathervane. At least with weathervanes, you know which way the wind blows.
+Par ici, puis par là, puis par ici. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	This way, then that way, then this way. A weathervane. At least with weathervanes, you know which way the wind blows.
 Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.	The trial. Breakfast room. You're going to accuse a friend between tea and coffee.
 Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.	Write a name. Or nothing. No one sees who writes. That's what makes it so pleasant.
 C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.	Time to judge. You have no proof. That has never stopped you.

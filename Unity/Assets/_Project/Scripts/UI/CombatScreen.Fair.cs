@@ -205,8 +205,8 @@ namespace Deck.UI
             card.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
             TextMeshProUGUI t = Txt(card.rectTransform, text, 20, ink, true, TextAlignmentOptions.Center);
             t.raycastTarget = false; t.textWrappingMode = h > 50f ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; t.lineSpacing = -12f;
-            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 20;
-            Local(t.rectTransform, 0f, 0f, w - 26f, h - 12f);
+            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 20;
+            Local(t.rectTransform, 0f, 0f, w - 28f, h * 0.82f - 8f);   // le papier du dessin n'occupe que 82 % de sa hauteur, trait compris
         }
     }
 }

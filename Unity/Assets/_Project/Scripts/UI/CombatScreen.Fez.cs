@@ -307,17 +307,9 @@ namespace Deck.UI
         private void ShowWhisper(string text)
         {
             // Hors combat (événement, coffre, insigne, carte…) : tout en bas, sur la même bande que le Lecteur, une réplique à la fois.
-            if (Narrator.Bottom) { Narrator.Hide(); BottomStrip(text, 6f, "murmure", ref _whisperRt); }
-            else
-            {
-                // En combat, à la place du Lecteur, en haut : plus bas, la bande couvrait la carte levée de la main (revue 46).
-                Narrator.Hide();
-                PaperStrip(text, 126f, true, 6f, "murmure", ref _whisperRt);
-            }
-            _whisperAt = Time.realtimeSinceStartup;
+            if (Narrator.Bottom) BottomStrip(text, 6f, "murmure", ref _whisperRt);
+            else PaperStrip(text, 126f, true, 6f, "murmure", ref _whisperRt); // En combat, à la place du Lecteur, en haut : plus bas, la bande couvrait la carte levée de la main (revue 46).
         }
-
-        private float _whisperAt = -10f;
 
         private RectTransform _newsRt;
         /// <summary>Pour l'essai : le dernier mot de la table, et sa bande sur la scène (vide quand elle est partie ou qu'elle attend).</summary>
@@ -333,39 +325,72 @@ namespace Deck.UI
             if (string.IsNullOrEmpty(text) || _topStage == null) return;
             DebugNews = text;
             float seconds = text.Length < 24 ? 2.6f : 5.5f;
-            if (Narrator.Bottom) { Narrator.Hide(); BottomStrip(text, seconds, null, ref _newsRt); }
-            else PaperStrip(text, 126f, true, seconds, null, ref _newsRt);
+            if (Narrator.Bottom) BottomStrip(text, seconds, null, ref _newsRt, true);
+            else PaperStrip(text, 126f, true, seconds, null, ref _newsRt, true);
         }
 
         /// <summary>Les bandes de papier du haut de l'écran, dans l'ordre : la première se lit, les autres attendent leur tour, cachées.</summary>
         private readonly List<RectTransform> _paperStrips = new List<RectTransform>();
 
-        /// <summary>Une réplique sur une seule bande tout en bas de l'écran (1500 × 56), comme le Lecteur hors combat.</summary>
-        private void BottomStrip(string text, float seconds, string sound, ref RectTransform slot)
+        /// <summary>Celles du bas de l'écran, hors combat : pareil, et la phrase du Lecteur attend avec elles (Narrator.LowBusy).</summary>
+        private readonly List<RectTransform> _lowStrips = new List<RectTransform>();
+
+        /// <summary>
+        /// Une réplique sur une seule bande tout en bas de l'écran (1500 × 56), comme le Lecteur hors combat. Une seule à la fois : deux bandes se posaient
+        /// l'une sur l'autre (« +15 pièces. Elles sont tièdes. » sur la phrase du Lecteur, partie du 26 décembre). La suivante attend, cachée, et celle qui
+        /// se lit ne reste alors que le temps de la lire. first : elle répond à un clic, elle passe devant.
+        /// </summary>
+        private void BottomStrip(string text, float seconds, string sound, ref RectTransform slot, bool first = false)
         {
             if (_topStage == null) return;
             if (slot != null) Destroy(slot.gameObject);
             RectTransform strip = UiKit.Rect("Souffle", _topStage);
             strip.anchorMin = strip.anchorMax = new Vector2(0f, 1f);
             strip.pivot = new Vector2(0.5f, 0.5f);
-            strip.sizeDelta = new Vector2(Narrator.AtFair ? 690f : 1500f, 56f);
-            strip.anchoredPosition = new Vector2(Narrator.AtFair ? 775f : 960f, -1048f);
             slot = strip;
-            Image back = Img(strip, "__aucun", "Papier"); back.sprite = null; back.color = new Color(0.937f, 0.894f, 0.784f, 0.92f);
-            UiKit.Stretch(back.rectTransform);
+            Narrator.Paper(strip);
             TextMeshProUGUI t = Txt(strip, text, 22, UiKit.Ink, false, TextAlignmentOptions.Center);
             t.fontStyle = FontStyles.Italic;
             t.textWrappingMode = TextWrappingModes.Normal;
             t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 22;
-            Local(t.rectTransform, 0, 0, Narrator.AtFair ? 650f : 1460f, 50f);
+            float wide = 0f;
+            void Shape()
+            {
+                float w = Narrator.AtFair ? 690f : 1500f;   // on sort de la fête foraine pendant qu'elle se lit : elle reprend sa largeur
+                if (w == wide) return;
+                wide = w;
+                strip.sizeDelta = new Vector2(w, 56f);
+                strip.anchoredPosition = new Vector2(Narrator.AtFair ? 775f : 960f, -1048f);
+                Local(t.rectTransform, 0, 0, w - 40f, 50f);
+                t.fontSizeMax = 22f;
+                Typo.PutVerses(t, text, (w - 40f) * 0.98f, 19f, 2);
+            }
+            Shape();
             var cg = strip.gameObject.AddComponent<CanvasGroup>();
-            cg.blocksRaycasts = false;
-            if (sound != null) Sfx.Play(sound, 0.7f);
-            float start = Now;
+            cg.blocksRaycasts = false; cg.alpha = 0f;
+            float start = Now, last = Now, read = Mathf.Min(seconds, 1.4f + text.Length / 16f);
+            bool heard = false;
+            if (first) _lowStrips.Insert(0, strip); else _lowStrips.Add(strip);
+            Narrator.LowBusy = true;
             _fezAnim.Add(now =>
             {
+                _lowStrips.RemoveAll(s => s == null);
                 if (strip == null) return false;
+                // un film ou une page passe devant, la bulle de Salem est posée là, ou une autre bande se lit : celle-ci attend
+                if (_popupOpen || _colOpen || Narrator.Behind || Narrator.YieldLow || (_lowStrips.Count > 0 && _lowStrips[0] != strip)) { cg.alpha = 0f; start += Mathf.Max(0f, now - last); last = now; return true; }
+                last = now;
                 float k = now - start;
+                if (!Narrator.Bottom)
+                {
+                    // un combat commence : ici, elle couvrirait la main. Pas encore lue, elle se relit en haut
+                    Destroy(strip.gameObject); _lowStrips.Remove(strip);
+                    if (k < read * 0.7f) { RectTransform again = null; PaperStrip(text, 126f, true, seconds, heard ? null : sound, ref again); }
+                    return false;
+                }
+                if (!heard) { heard = true; if (sound != null) Sfx.Play(sound, 0.7f); }
+                Shape();
+                Narrator.LowBusy = true;
+                if (k > read - 0.5f && k < seconds - 0.5f && (Narrator.Waits || _lowStrips.Count > 1)) { start = now - (seconds - 0.5f); k = seconds - 0.5f; }   // on attend derrière elle
                 cg.alpha = k < 0.3f ? k / 0.3f : k > seconds - 0.5f ? Mathf.Clamp01(1f - (k - seconds + 0.5f) / 0.5f) : 1f;
                 if (k > seconds) { Destroy(strip.gameObject); return false; }
                 return true;
@@ -449,7 +474,7 @@ namespace Deck.UI
             });
         }
 
-        private void PaperStrip(string text, float y, bool italic, float seconds, string sound, ref RectTransform slot)
+        private void PaperStrip(string text, float y, bool italic, float seconds, string sound, ref RectTransform slot, bool first = false)
         {
             if (_topStage == null) return;
             if (slot != null) Destroy(slot.gameObject);
@@ -475,7 +500,7 @@ namespace Deck.UI
             cg.blocksRaycasts = false;
             if (sound != null) Sfx.Play(sound, 0.7f);
             float start = Now, last = Now;
-            _paperStrips.Add(strip);
+            if (first) _paperStrips.Insert(0, strip); else _paperStrips.Add(strip); // elle répond à un clic (« Action refusée. ») : elle passe devant
             _fezAnim.Add(now =>
             {
                 if (strip == null) return false;

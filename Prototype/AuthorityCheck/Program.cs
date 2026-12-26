@@ -168,6 +168,7 @@ namespace Deck.AuthorityCheck
             if (args.Length > 0 && args[0] == "anglais") return EnglishCheck.Go(args.Length > 1 ? int.Parse(args[1]) : 6, args.Length > 2 ? args[2] : null, args.Length > 3 ? int.Parse(args[3]) : 0, args.Length > 4 ? args[4] : null);
             if (args.Contains("graines-conseil")) return CouncilSeeds();
             if (args.Contains("essai-conseil")) return CouncilWalk();
+            if (args.Length > 0 && args[0] == "impatience") return ImpatienceCheck.Go(args.Length > 1 ? int.Parse(args[1]) : 6);
             if (args.Contains("sauvegarde-ecrire")) return SaveCheck.CrossWrite(args[1], args.Contains("carte"));
             if (args.Contains("sauvegarde-lire")) return SaveCheck.CrossRead(args[1]);
             if (args.Contains("sauvegarde")) return SaveCheck.Run(args.Length > 1 && int.TryParse(args[1], out int sg) ? sg : 10, args.Contains("carte"));

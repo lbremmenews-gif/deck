@@ -292,6 +292,7 @@ namespace Deck.Authority
         public AuthorityUpdate Submit(PlayerIntent intent)
         {
             if (intent == null || !_players.Contains(intent.playerId)) return Split(false, "Joueur inconnu.", intent?.playerId ?? -1);
+            _stirs++;
             if (!_replaying) Journal?.AddSubmit(intent);
             bool ok;
             try
@@ -318,10 +319,11 @@ namespace Deck.Authority
             if (_game.LiveNow != null) return LiveRealTime || _replaying ? null : Split(true, null, seat);
             if (!_replaying) Journal?.AddBot(seat);
             // en combat et aux souvenirs : le joueur automatique du fil combat (plus fort) ; ailleurs : FlowBot
-            if (_game.BotStep(seat, _botRng)) return Split(true, null, seat);
+            if (_game.BotStep(seat, _botRng)) { _stirs++; return Split(true, null, seat); }
             FlowView v = _game.ViewFor(seat);
             FlowIntent it = FlowBot.Act(v, _botRng);
             if (it == null) return null;
+            _stirs++;
             bool ok = _game.Apply(it);
             if (!ok && _game.Phase == FlowPhase.Combat)
                 ok = _game.Apply(FlowIntent.Of(seat, it.Kind == FK.BossPlay ? FK.BossCommit : FK.EndTurn));
@@ -339,6 +341,69 @@ namespace Deck.Authority
         /// <summary>Le Chef a laissé passer son temps (boule pas touchée, ou nombre de pas pas donné) : la table élit un autre Chef, sans lui
         /// (demande de Loïc du 13 décembre au soir). Null s'il n'y avait rien à faire.</summary>
         public AuthorityUpdate BallTimeout() { if (!_replaying) Journal?.AddBall(); return _game.BallTimeout() ? Split(true, null, -1) : null; }
+
+        // ---------------------------------------------------------------- le Lecteur s'impatiente
+
+        private int _stirs, _waitStirs = -1, _waitPhase = -1;   // gestes reçus depuis le début : tant que ça bouge, il ne dit rien
+        private float _waitFrom, _idleSaidAt = -1000f;
+        private bool _waitSaid;
+        /// <summary>Secondes sans un geste avant que le Lecteur plaisante plus d'une fois sur « personne ne joue ».</summary>
+        private const float IdleEvery = 300f;
+
+        /// <summary>
+        /// Un joueur que toute la table attend, une carte devant laquelle on hésite, un tribunal qui dure, ou plus rien qui bouge : le Lecteur finit
+        /// par le dire. L'hôte l'appelle à chaque image (now : Time.unscaledTime ; robot : ce siège n'a pas de vrai joueur) et donne la phrase à
+        /// tous ; null, presque toujours. Il ne dit que ce que montrent les pastilles à côté des noms : qui a fini, qui n'a pas fini.
+        /// </summary>
+        public AuthorityUpdate Impatience(float now, Func<int, bool> robot)
+        {
+            if (_stirs != _waitStirs || (int)_game.Phase != _waitPhase || now < BallClock.HoldUntil || _game.LiveNow != null)
+            {
+                _waitStirs = _stirs; _waitPhase = (int)_game.Phase; _waitFrom = now; _waitSaid = false;
+                return null;
+            }
+            float quiet = now - _waitFrom;
+            if (quiet < 15f || _game.Phase == FlowPhase.Over || (_waitSaid && (quiet < 90f || now - _idleSaidAt < IdleEvery))) return null;
+            int real = 0, late = 0, who = -1;
+            foreach (int p in _players)
+            {
+                if (robot != null && robot(p)) continue;
+                real++;
+                if (_game.Awaited(p)) { late++; who = p; }
+            }
+            if (late == 0) return null;   // ce sont les robots, ou l'écran, qu'on attend
+            bool one = late == 1 && real > 1;   // les autres ont fini
+            string key = null, variant = "";
+            float after = 15f;
+            switch (_game.Phase)
+            {
+                case FlowPhase.Combat: if (one) { key = "tour_dernier"; variant = _game.Run.Party[who].ClassId; after = 20f; } break;
+                case FlowPhase.Reward: if (one) { key = "butin_lent"; after = 25f; } break;
+                case FlowPhase.Event: if (one && _game.ViewFor(who).evt.stage == 0) key = "vote_lent"; break;
+                case FlowPhase.Election: case FlowPhase.Place: if (one) key = "vote_lent"; break;
+                case FlowPhase.GrandMap: key = one ? "vote_lent" : "carte_lente"; if (!one) after = 45f; break;
+                case FlowPhase.Tribunal: if (real > 1) { key = "tribunal_long"; after = 75f; } break;
+            }
+            if (_waitSaid || key == null)
+            {
+                if (quiet < 90f || now - _idleSaidAt < IdleEvery || _game.Phase == FlowPhase.Tribunal) return null;
+                key = "inactivite"; variant = ""; _idleSaidAt = now;
+            }
+            else if (quiet < after) return null;
+            _waitSaid = true;
+            Lecteur.Spoken sp = Lecteur?.Trigger(key, variant, -1);
+            if (sp == null) return null;
+            var u = new AuthorityUpdate { Ok = true, FromPlayer = -1 };
+            foreach (int id in _players) u.EventsFor[id] = new List<EventLine> { SaidLine(sp) };
+            return u;
+        }
+
+        /// <summary>kind « lecteur » : key = fichier son (Resources/Audio/VoixOff/key), text = sous-titre, amount = durée en dixièmes de seconde.</summary>
+        private static EventLine SaidLine(Lecteur.Spoken sp) => new EventLine { kind = "lecteur", key = sp.id, text = sp.text, amount = (int)(sp.seconds * 10) };
+
+        /// <summary>La table qui vient de perdre (les noms de ses sièges) : si elle relance une partie, le Lecteur la reconnaît.</summary>
+        private static string _lastLost;
+        private string Table => Journal == null ? "" : Journal.names.Count + ":" + string.Join("|", Journal.names);
 
         // ---------------------------------------------------------------- les événements en mini-jeux (Rules/Flow/LiveGame.cs)
 
@@ -485,9 +550,12 @@ namespace Deck.Authority
             foreach (FlowEvent e in events)
                 if (e.kind == "voix_off")
                 {
-                    Lecteur.Spoken sp = Lecteur?.Trigger(e.key, e.card, e.amount);
+                    string key = e.key;
+                    if (key == "partie_debut" && !_replaying) { if (_lastLost != null && _lastLost == Table) key = "partie_reprise"; _lastLost = null; }
+                    Lecteur.Spoken sp = Lecteur?.Trigger(key, e.card, e.amount);
                     if (sp != null) said[e] = sp;
                 }
+            if (!_replaying && _game.Phase == FlowPhase.Over) _lastLost = _game.Run.Outcome == Deck.Rules.Arcana.RunOutcome.Table ? null : Table;
             foreach (int id in _players)
             {
                 var lines = new List<EventLine>();
@@ -496,9 +564,7 @@ namespace Deck.Authority
                     if (!ArcanaGame.Visible(e, id)) continue;
                     if (e.kind == "voix_off")
                     {
-                        // kind « lecteur » : key = fichier son (Resources/Audio/VoixOff/<key>), text = sous-titre, amount = durée en dixièmes de seconde
-                        if (said.TryGetValue(e, out Lecteur.Spoken sp))
-                            lines.Add(new EventLine { kind = "lecteur", key = sp.id, text = sp.text, amount = (int)(sp.seconds * 10) });
+                        if (said.TryGetValue(e, out Lecteur.Spoken sp)) lines.Add(SaidLine(sp));
                         continue;
                     }
                     lines.Add(new EventLine

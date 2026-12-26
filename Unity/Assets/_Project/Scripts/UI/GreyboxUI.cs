@@ -204,6 +204,10 @@ namespace Deck.UI
                 int s0 = view != null ? view.playerId : -1;
                 IReadOnlyList<EventLine> fresh = s0 == _lastLogSeat && _lastLogCount >= 0 && _log.Count > _lastLogCount
                     ? _log.Skip(_lastLogCount).ToList() : (IReadOnlyList<EventLine>)Array.Empty<EventLine>();
+                // Le journal du début de partie est déjà écrit quand l'écran s'ouvre, et rien n'en est rejoué : la première phrase du Lecteur n'avait
+                // jamais été vue de personne (26 décembre). Elle attend la fin de l'intro et de la cinématique (Narrator), puis se lit sur le Bagage.
+                if (_lastLogSeat < 0 && view != null && view.hasFlow && view.flow != null && view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Bag)
+                    fresh = _log.Where(l => l.kind == "lecteur").ToList();
                 DeliveranceFilm(view, fresh); // avant l'écran de combat : ses bruitages se taisent, le compte rendu se pose sous le film (GreyboxUI.Films.cs)
                 PactFilm(view, fresh);        // le pacte du Diable : celui qui signe, puis toute la table (même fichier)
                 CoupFilm(view, fresh);        // le Coup d'État : Napoléon a vendu la place de Chef, toute la table (même fichier)
@@ -334,7 +338,9 @@ namespace Deck.UI
             if (FightCovered) Juice.Hold(); // l'entracte, ou le film du combat final : l'ouverture du combat attend qu'on le voie
             if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null || FilmPlayer.Playing || _combat.TrophyOpen; // le trophée : ni raccourci ni bulle dessous
             // Salem se tait tant qu'un écran passe devant la partie : la révélation du rôle (avant « j'accepte »), une cinématique, un film
-            if (_combat != null) _combat.GuideWait = (_overlay != null && _overlay.childCount > 0) || CinematicPlaying || _entracte != null || FilmPlayer.Playing || _combat.TrophyOpen;
+            bool behind = (_overlay != null && _overlay.childCount > 0) || CinematicPlaying || _entracte != null || FilmPlayer.Playing;
+            if (_combat != null) _combat.GuideWait = behind || _combat.TrophyOpen;
+            Narrator.Behind = behind;   // la phrase du Lecteur attend de même
         }
 
         private void LateUpdate() => NewHostTurn();

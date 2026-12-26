@@ -93,10 +93,11 @@ namespace Deck.UI
         {
             float now = Now;
             // Défaite : le dernier héros tombe. La vue n'a plus de combat pour le dire ; la ligne « Downed » suffit.
-            int falls = 0;
+            var down = new List<UnitW>();
             foreach (EventLine l in lines)
                 if (l.kind == "Downed" && _unitsById.TryGetValue(l.targetId, out UnitW h) && h.hero && !h.fallen)
-                { h.fallen = true; h.fallStart = now; DebugHeroFalls++; DebugLastFallAt = now; falls++; }
+                { h.fallen = true; h.fallStart = now; DebugHeroFalls++; DebugLastFallAt = now; down.Add(h); }
+            int falls = down.Count;
             // Les coups d'abord, tant que les anges sont encore là pour les recevoir (planche du coup, chiffre, recul).
             // Seulement le bout du lot : la dernière carte jouée et ce qui suit. Un lot long (robots rapides, retour sur un siège)
             // retenait sinon la feuille jusqu'au plafond (mesuré : 4 s à chaque fois) ; la file d'avant repart de maintenant.
@@ -108,6 +109,7 @@ namespace Deck.UI
             for (int i = from; i < lines.Count; i++) tail.Add(lines[i]);
             DebugFinaleLines = tail.Count;
             Animate(tail);
+            foreach (UnitW h in down) EmptyAtLastHit(h); // le dernier héros restait couché avec « 3 / 70 » sous sa carte
             // Puis les anges abattus par ces lignes ; en Victoire, tous ceux qui restent.
             bool won = v != null && !v.over;
             var dead = new HashSet<int>();

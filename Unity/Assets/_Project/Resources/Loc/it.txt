@@ -5010,8 +5010,8 @@ Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'
 Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.	Prendete un numero. Milioni di sportelli, uno solo aperto. Non avete niente da dichiarare. Sarà comunque un problema.
 Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.	Salem. È pronto. Mancavate solo voi. Figuratevi come siamo messi.
 Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.	Ultimo piano. Sulla pagina non c'è quasi più niente. Cercate di non sporcarla.
-Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Due strade. Quattro pareri. Prendetevela comoda. La pagina non si girerà da sola. Anzi, sì. Ma più tardi.
-Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.	Esitate. È commovente. Le due strade portano allo stesso posto, sapete. Verso l'alto.
+Une seule carte, quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Una sola mappa, quattro pareri. Prendetevela comoda. La pagina non si girerà da sola. Anzi, sì. Ma più tardi.
+Vous hésitez. C'est touchant. Tous les chemins mènent au même endroit, vous savez. Vers le haut.	Esitate. È commovente. Tutte le strade portano allo stesso posto, sapete. Verso l'alto.
 Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.	Potrei leggere qualcos'altro nell'attesa. No. Ho solo voi. Dà un'idea della mia giornata.
 Choisissez. N'importe lequel. Vous le regretterez de la même façon.	Scegliete. Una qualsiasi. La rimpiangerete allo stesso modo.
 Tiens. Cette page n'est pas dans mon exemplaire. Continuez. Faites comme si je n'étais pas là. Je vais faire pareil.	Toh. Questa pagina non è nella mia copia. Continuate. Fate come se non ci fossi. Farò lo stesso.
@@ -5055,13 +5055,17 @@ Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	Non vi auguro buona f
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	Si infuria. È segno che stavate facendo qualcosa di giusto. Non durerà.
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	Ah. L'avete contrariato. Io non l'avrei fatto. Ma io non faccio mai niente.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Seconda metà del combattimento. La prima era la metà facile. Ve lo dico adesso.
-Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Tre hanno finito. Uno riflette ancora. Non dirò quale. Lo guardano già tutti.
+Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Hanno finito tutti tranne uno. Non dirò quale. Lo guardano già tutti.
 Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Prendetevela comoda. Avete cinque carte. In effetti sono tante, cinque.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	Si aspetta. Gli angeli aspettano. Perfino loro cominciano a trovarlo lungo, e sono eterni.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Qualcuno esita tra due carte. Sono cattive tutte e due. Vi faccio risparmiare tempo.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	Se è una strategia, è molto lenta. Se non lo è, è molto lenta lo stesso.
 Je peux relire le tour d'avant, si vous voulez. Il était aussi long.	Posso rileggere il turno prima, se volete. Era altrettanto lungo.
 Le Rat réfléchit. C'est nouveau. Laissons-lui le temps de s'habituer.	Il Ratto riflette. È una novità. Lasciamogli il tempo di abituarsi.
+Le Poisson tourne en rond. Il a déjà oublié que c'était à lui.	Il Pesce gira in tondo. Ha già dimenticato che tocca a lui.
+Le Chien attend un ordre. Dites-lui que c'est à lui. Il sera si content.	Il Cane aspetta un ordine. Ditegli che tocca a lui. Sarà così contento.
+Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	Il Pesce soffia una bolla. Contro un angelo. Ho riletto la frase due volte.
+Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	Il Cane ha morso un angelo. Gli avevano detto di no. Lui ha sentito sì.
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	Il Rospo esita. Tra una difesa e una difesa, immagino.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	Il Gufo medita. Tiene le sue carte per dopo. Di questo passo, non ci sarà un dopo.
 Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	Il Serpente calcola. Gli restano energia, carte, e nessuna decisione.
@@ -5077,6 +5081,19 @@ Le Crapaud a tout pris. C'est son travail. Il le fait mal, mais il le fait.	Il R
 Le Rat a pris le coup. Il est petit, pourtant. Il fallait viser.	Il Ratto ha preso il colpo. Eppure è piccolo. Bisognava mirare bene.
 Le Hibou l'avait vu venir. Il voit tout venir. Ça ne l'a pas aidé.	Il Gufo l'aveva visto arrivare. Vede arrivare tutto. Non gli è servito.
 Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent.	Il Serpente ha preso una batosta. Farà la muta. È quello che fa quando va male. Fa spesso la muta.
+Le Poisson a pris le coup. Le bocal aussi. C'est surtout le bocal qui m'inquiète.	Il Pesce ha preso il colpo. La boccia pure. È soprattutto la boccia che mi preoccupa.
+Le Chien a pris le coup. Il remue encore la queue. Il n'a pas compris.	Il Cane ha preso il colpo. Scodinzola ancora. Non ha capito.
+Ça, c'était un coup. J'ai entendu des yeux se fermer. Beaucoup d'yeux.	Questo sì che era un colpo. Ho sentito chiudersi degli occhi. Tanti occhi.
+Joli. Je retire une partie de ce que j'ai dit. Une petite partie.	Bello. Ritiro una parte di quello che ho detto. Una piccola parte.
+Ça s'est senti jusqu'ici. Et je ne suis qu'une voix.	Si è sentito fin qui. E io sono soltanto una voce.
+Quel coup. Recommencez. Non, vraiment. C'est la première fois que je suis content de lire.	Che colpo. Rifatelo. No, davvero. È la prima volta che sono contento di leggere.
+Là-haut, quelqu'un vient de poser sa tasse. C'est bon signe. Enfin, pour vous.	Lassù qualcuno ha appena posato la tazza. È un buon segno. Beh, per voi.
+Le Rat a frappé fort. Il regarde ses pattes. Il n'y croit pas non plus.	Il Ratto ha colpito forte. Si guarda le zampe. Non ci crede nemmeno lui.
+Le Crapaud a attaqué. Lui. Je vérifie que c'est bien le même livre.	Il Rospo ha attaccato. Lui. Controllo che il libro sia sempre lo stesso.
+Le Hibou gardait ça pour plus tard. Nous sommes plus tard.	Il Gufo se lo teneva per dopo. Adesso è dopo.
+Le Serpent avait un plan. C'était donc ça. Je m'excuse à moitié.	Il Serpente aveva un piano. Era questo, allora. Mi scuso a metà.
+C'est le Poisson qui a fait ça. Un poisson rouge. Relisez avec moi.	È stato il Pesce. Un pesce rosso. Rileggete con me.
+Bon chien. Voilà. Je l'ai dit. Ne me le faites pas répéter.	Bravo cane. Ecco. L'ho detto. Non fatemelo ripetere.
 Quelqu'un, ici, tient debout par habitude.	Qualcuno, qui, sta in piedi per abitudine.
 Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.	Non voglio allarmare nessuno, ma uno di voi, a questo punto, è composto soprattutto di rimpianti.
 Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.	Sarebbe ora di curare qualcuno. O di dirgli addio. Sono sostenibili entrambe le cose.
@@ -5088,6 +5105,8 @@ Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.	Qualcuno è 
 Une bête à terre. Les trois autres font semblant d'avoir tout tenté.	Una bestia a terra. Le altre tre fingono di aver tentato di tutto.
 Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.	Il Rospo è caduto. Quello che doveva incassare per tutti. Siete a posto.
 Le Rat est tombé. Ses babioles sont à qui veut. Personne ne veut.	Il Ratto è caduto. I suoi ninnoli sono di chi li vuole. Non li vuole nessuno.
+Le Poisson est tombé. Il flotte sur le dos. Ça ne veut rien dire. Enfin, si.	Il Pesce è caduto. Galleggia a pancia in su. Non vuol dire niente. Anzi, sì.
+Le Chien est tombé. Il faisait déjà le mort très bien. Là, c'est mieux.	Il Cane è caduto. Fare il morto gli riusciva già bene. Così è meglio.
 Le Hibou est tombé. Il veillait sur vous. Personne ne veillait sur lui. C'est d'une logique.	Il Gufo è caduto. Vegliava su di voi. Nessuno vegliava su di lui. Di una logica ferrea.
 Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié.	Il Serpente è caduto. Stavolta non è una muta. Ho controllato.
 Beaucoup d'armure. Contre rien du tout. La prudence est une vertu. Ici, elles finissent toutes mal.	Molta armatura. Contro un bel niente. La prudenza è una virtù. Qui finiscono male tutte.
@@ -5144,7 +5163,7 @@ Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Già finito. Gli ang
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	Non ha preso niente. Tre souvenir offerti, e niente. Preferisce non ricordare. Lo capisco.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Nessuna carta. È disciplina, o è un broncio. Da qui non si distingue.
 Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Tre carte. Ne prendete solo una. Non è un matrimonio. Scegliete.
-Il lit les cartes. Toutes. En entier. C'est bien le premier.	Legge le carte. Tutte. Per intero. È proprio il primo.
+Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Qualcuno legge le carte. Tutte. Per intero. È la prima volta.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	Ecco. Sono caduti tutti. Si torna al margine. Richiudo.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	È finita. Lo sapevo da pagina uno, ma mi hanno chiesto di leggere tutto.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Quattro bestie, nessuna in piedi. Uno di voi ha vinto, a proposito. Congratulatevi. Saprete finalmente chi è.
@@ -5165,6 +5184,20 @@ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	D
 Égalité. Il va falloir trancher. J'aime bien ce mot.	Parità. Bisognerà darci un taglio. Mi piace questa parola.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Due a favore, due contro. E in uno dei due campi, qualcuno sorride. Non dico quale. Io non so sorridere.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	Non siete d'accordo su niente. È la prima cosa che fate insieme.
+Autant d'avis que de bêtes. Ce n'est plus un vote, c'est une liste.	Tanti pareri quante bestie. Non è più un voto, è un elenco.
+Personne n'est d'accord avec personne. Le possédé n'a même pas eu à travailler.	Nessuno è d'accordo con nessuno. Il posseduto non ha nemmeno dovuto impegnarsi.
+Une fête foraine. Ici, on paie en dents. Comptez les vôtres avant d'entrer.	Un luna park. Qui si paga in denti. Contate i vostri prima di entrare.
+Quatre stands, un comptoir, un Diable. Au moins, lui, il ne se cache pas.	Quattro stand, un bancone, un Diavolo. Lui, almeno, non si nasconde.
+Amusez-vous. C'est permis jusqu'à la sortie. Après, on reprend le livre.	Divertitevi. È permesso fino all'uscita. Dopo si torna al libro.
+Le gros lot. Personne ne gagne jamais le gros lot. Je relis. Si.	Il primo premio. Nessuno vince mai il primo premio. Rileggo. E invece sì.
+Le Diable paie. Il compte deux fois. Il n'a pas l'habitude.	Il Diavolo paga. Conta due volte. Non ci è abituato.
+La croix disait vrai. C'est bien la première fois qu'une carte ne vous ment pas.	La croce diceva il vero. È la prima volta che una mappa non vi mente.
+Un trésor. Quelqu'un comptait revenir le chercher. Il n'est pas revenu. Ne demandez pas.	Un tesoro. Qualcuno contava di tornare a prenderlo. Non è tornato. Non chiedete.
+Un sacre, à la majorité. Les rois, autrefois, trouvaient ça vulgaire.	Un'incoronazione a maggioranza. I re, un tempo, la trovavano volgare.
+Une couronne de plus sur une tête de bête. Tenez-vous droits. Enfin, essayez.	Un'altra corona su una testa di bestia. State dritti. Beh, provateci.
+La cage se referme. Bel ouvrage. Reste à savoir si c'est le bon oiseau.	La gabbia si chiude. Bel lavoro. Resta da capire se è l'uccello giusto.
+Une bête en prison, trois qui se félicitent. Notez qu'une clé traîne quelque part.	Una bestia in prigione, tre che si fanno i complimenti. Sappiate che c'è una chiave da qualche parte.
+Vous avez enfermé quelqu'un, et ça va mieux. C'est toujours comme ça, les premières minutes.	Avete rinchiuso qualcuno e vi sentite meglio. È sempre così, i primi minuti.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Metà e metà. Avevate una possibilità su due di intendervi, e l'avete presa al contrario.
 Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	Parità perfetta. Avete torto in tanti quanti avete ragione.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	Non siete d'accordo. Prendo nota. Prendo sempre nota. Sarà un bel fascicolo per il tribunale.
@@ -5193,7 +5226,7 @@ Vous avez pointé quelqu'un du doigt. Ou de la patte. Ça vous vient naturelleme
 Il a été désigné. À la majorité. C'est le mot qu'on emploie pour ne pas dire : par les autres.	È stato designato. A maggioranza. È la parola che si usa per non dire: dagli altri.
 Un petit bouc émissaire, en attendant le grand. Vous vous échauffez.	Un piccolo capro espiatorio, in attesa di quello grande. Vi state scaldando.
 Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure.	Ha cambiato idea. Due volte. Le convinzioni, qui, durano meno dell'armatura.
-Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	A favore, poi contro, poi a favore. Una banderuola. Con le banderuole, almeno, si sa da dove tira il vento.
+Par ici, puis par là, puis par ici. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	Di qua, poi di là, poi di qua. Una banderuola. Con le banderuole, almeno, si sa da dove tira il vento.
 Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.	Il tribunale. Sala della colazione. State per accusare un amico tra il tè e il caffè.
 Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.	Scrivete un nome. O niente. Nessuno vede chi scrive. È ciò che rende la cosa così piacevole.
 C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.	È ora di giudicare. Non avete nessuna prova. Non vi ha mai fermati.
@@ -6240,7 +6273,7 @@ Le possédé l'a voulu.	L'ha voluto il posseduto.
 L'anneau commande : {0}. L'anneau s'éteint.	L'anello comanda: {0}. L'anello si spegne.
 Partie en ligne · code <b>{0}</b>	Partita online · codice <b>{0}</b>
 De ta classe, déjà améliorée.	Della tua classe, già migliorata.
-tes dents sont rachetées	i tuoi denti vengono ricomprati
+tes dents sont rachetées	ti ricomprano i denti
 Il te reste {0} revanches. Le meilleur score compte.	Ti restano {0} rivincite. Conta il punteggio migliore.
 Il te reste une revanche. Le meilleur score compte.	Ti resta una rivincita. Conta il punteggio migliore.
 Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Accendilo sulla mappa. Scegli da solo le prossime {0} strade.

@@ -5043,8 +5043,8 @@ Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'
 Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.	Zieht eine Nummer. Millionen Schalter, ein einziger geöffnet. Ihr habt nichts zu verzollen. Es wird trotzdem Probleme geben.
 Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.	Salem. Es ist angerichtet. Nur ihr habt noch gefehlt. So weit ist es mit uns gekommen.
 Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.	Letztes Stockwerk. Auf der Seite steht fast nichts mehr. Versucht, sie nicht zu beschmutzen.
-Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Zwei Wege. Vier Meinungen. Lasst euch Zeit. Die Seite blättert sich nicht von selbst um. Doch, tut sie. Aber später.
-Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.	Ihr zögert. Rührend. Beide Wege führen an denselben Ort, wisst ihr. Nach oben.
+Une seule carte, quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.	Eine Karte, vier Meinungen. Lasst euch Zeit. Die Seite blättert sich nicht von selbst um. Doch, tut sie. Aber später.
+Vous hésitez. C'est touchant. Tous les chemins mènent au même endroit, vous savez. Vers le haut.	Ihr zögert. Rührend. Alle Wege führen an denselben Ort, wisst ihr. Nach oben.
 Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.	Ich könnte inzwischen etwas anderes lesen. Nein. Ich habe nur euch. Das gibt eine Vorstellung von meinem Tag.
 Choisissez. N'importe lequel. Vous le regretterez de la même façon.	Wählt. Egal welchen. Ihr werdet ihn gleichermaßen bereuen.
 Tiens. Cette page n'est pas dans mon exemplaire. Continuez. Faites comme si je n'étais pas là. Je vais faire pareil.	Nanu. Diese Seite steht nicht in meinem Exemplar. Macht weiter. Tut so, als wäre ich nicht da. Ich tue dasselbe.
@@ -5088,13 +5088,17 @@ Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.	Ich wünsche euch kei
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.	Er gerät in Rage. Ein Zeichen, dass ihr etwas richtig gemacht habt. Das bleibt nicht so.
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.	Ah. Ihr habt ihn verärgert. Ich hätte das nicht getan. Aber ich tue ja nie etwas.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.	Zweite Hälfte des Kampfes. Die erste war die leichte. Ich sage es euch jetzt.
-Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Drei sind fertig. Einer überlegt noch. Ich sage nicht, wer. Alle schauen ihn schon an.
+Tous ont fini, sauf un. Je ne dirai pas lequel. Tout le monde le regarde déjà.	Alle sind fertig, bis auf einen. Ich sage nicht, wer. Alle schauen ihn schon an.
 Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.	Lasst euch Zeit. Ihr habt fünf Karten. Fünf, das ist wirklich viel.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.	Wir warten. Die Engel warten. Selbst ihnen wird es langsam zu lang, und die sind ewig.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.	Jemand schwankt zwischen zwei Karten. Beide sind schlecht. Ich spare euch Zeit.
 Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.	Wenn das eine Strategie ist, ist sie sehr langsam. Wenn nicht, ist es ebenfalls sehr langsam.
 Je peux relire le tour d'avant, si vous voulez. Il était aussi long.	Ich kann den vorigen Zug noch einmal vorlesen, wenn ihr wollt. Er war genauso lang.
 Le Rat réfléchit. C'est nouveau. Laissons-lui le temps de s'habituer.	Die Ratte denkt nach. Das ist neu. Lassen wir ihr Zeit, sich daran zu gewöhnen.
+Le Poisson tourne en rond. Il a déjà oublié que c'était à lui.	Der Fisch dreht seine Runden. Er hat schon vergessen, dass er dran ist.
+Le Chien attend un ordre. Dites-lui que c'est à lui. Il sera si content.	Der Hund wartet auf ein Kommando. Sagt ihm, dass er dran ist. Er wird sich so freuen.
+Le Poisson souffle une bulle. Contre un ange. J'ai relu la phrase deux fois.	Der Fisch pustet eine Blase. Auf einen Engel. Ich habe den Satz zweimal gelesen.
+Le Chien a mordu un ange. On lui avait dit non. Il a entendu oui.	Der Hund hat einen Engel gebissen. Man hatte ihm Nein gesagt. Er hat Ja gehört.
 Le Crapaud hésite. Entre une défense et une défense, j'imagine.	Die Kröte zögert. Zwischen einer Verteidigung und einer Verteidigung, nehme ich an.
 Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.	Die Eule meditiert. Sie hebt ihre Karten für später auf. In diesem Tempo gibt es kein Später.
 Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.	Die Schlange rechnet. Sie hat noch Energie, noch Karten und keine einzige Entscheidung.
@@ -5110,6 +5114,19 @@ Le Crapaud a tout pris. C'est son travail. Il le fait mal, mais il le fait.	Die 
 Le Rat a pris le coup. Il est petit, pourtant. Il fallait viser.	Die Ratte hat den Schlag abbekommen. Dabei ist sie so klein. Da musste man zielen.
 Le Hibou l'avait vu venir. Il voit tout venir. Ça ne l'a pas aidé.	Die Eule hat es kommen sehen. Sie sieht alles kommen. Geholfen hat es ihr nicht.
 Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent.	Die Schlange hat ordentlich eingesteckt. Sie wird sich häuten. Das tut sie, wenn es schlecht läuft. Sie häutet sich oft.
+Le Poisson a pris le coup. Le bocal aussi. C'est surtout le bocal qui m'inquiète.	Der Fisch hat den Schlag abbekommen. Das Glas auch. Vor allem um das Glas mache ich mir Sorgen.
+Le Chien a pris le coup. Il remue encore la queue. Il n'a pas compris.	Der Hund hat den Schlag abbekommen. Er wedelt immer noch mit dem Schwanz. Er hat es nicht verstanden.
+Ça, c'était un coup. J'ai entendu des yeux se fermer. Beaucoup d'yeux.	Das war mal ein Schlag. Ich habe Augen zufallen hören. Viele Augen.
+Joli. Je retire une partie de ce que j'ai dit. Une petite partie.	Hübsch. Ich nehme einen Teil von dem zurück, was ich gesagt habe. Einen kleinen Teil.
+Ça s'est senti jusqu'ici. Et je ne suis qu'une voix.	Das war bis hierher zu spüren. Und ich bin nur eine Stimme.
+Quel coup. Recommencez. Non, vraiment. C'est la première fois que je suis content de lire.	Was für ein Schlag. Noch mal. Nein, wirklich. Zum ersten Mal lese ich gern.
+Là-haut, quelqu'un vient de poser sa tasse. C'est bon signe. Enfin, pour vous.	Da oben hat gerade jemand seine Tasse abgestellt. Ein gutes Zeichen. Na ja, für euch.
+Le Rat a frappé fort. Il regarde ses pattes. Il n'y croit pas non plus.	Die Ratte hat hart zugeschlagen. Sie schaut auf ihre Pfoten. Sie glaubt es auch nicht.
+Le Crapaud a attaqué. Lui. Je vérifie que c'est bien le même livre.	Die Kröte hat angegriffen. Ausgerechnet die. Ich prüfe, ob das noch dasselbe Buch ist.
+Le Hibou gardait ça pour plus tard. Nous sommes plus tard.	Die Eule hat sich das für später aufgehoben. Jetzt ist später.
+Le Serpent avait un plan. C'était donc ça. Je m'excuse à moitié.	Die Schlange hatte einen Plan. Das war er also. Ich entschuldige mich zur Hälfte.
+C'est le Poisson qui a fait ça. Un poisson rouge. Relisez avec moi.	Das war der Fisch. Ein Goldfisch. Lest noch mal mit.
+Bon chien. Voilà. Je l'ai dit. Ne me le faites pas répéter.	Braver Hund. So. Jetzt ist es raus. Zwingt mich nicht, es zu wiederholen.
 Quelqu'un, ici, tient debout par habitude.	Jemand hier steht nur noch aus Gewohnheit.
 Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.	Ich will niemanden beunruhigen, aber einer von euch besteht mittlerweile hauptsächlich aus Reue.
 Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.	Es wäre an der Zeit, jemanden zu heilen. Oder sich zu verabschieden. Für beides spricht etwas.
@@ -5121,6 +5138,8 @@ Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.	Jemand ist g
 Une bête à terre. Les trois autres font semblant d'avoir tout tenté.	Ein Tier am Boden. Die drei anderen tun so, als hätten sie alles versucht.
 Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.	Die Kröte ist gefallen. Sie sollte doch für alle einstecken. Na, herrlich.
 Le Rat est tombé. Ses babioles sont à qui veut. Personne ne veut.	Die Ratte ist gefallen. Ihre Klunker kann haben, wer will. Niemand will.
+Le Poisson est tombé. Il flotte sur le dos. Ça ne veut rien dire. Enfin, si.	Der Fisch ist gefallen. Er treibt auf dem Rücken. Das hat nichts zu bedeuten. Na ja, doch.
+Le Chien est tombé. Il faisait déjà le mort très bien. Là, c'est mieux.	Der Hund ist gefallen. Tot stellen konnte er sich schon gut. Das hier ist besser.
 Le Hibou est tombé. Il veillait sur vous. Personne ne veillait sur lui. C'est d'une logique.	Die Eule ist gefallen. Sie hat über euch gewacht. Über sie hat niemand gewacht. Nur logisch.
 Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié.	Die Schlange ist gefallen. Diesmal ist es keine Häutung. Ich habe nachgesehen.
 Beaucoup d'armure. Contre rien du tout. La prudence est une vertu. Ici, elles finissent toutes mal.	Viel Rüstung. Gegen überhaupt nichts. Vorsicht ist eine Tugend. Hier nehmen sie alle ein schlimmes Ende.
@@ -5177,7 +5196,7 @@ Déjà fini. Les anges n'ont pas eu le temps d'être polis.	Schon vorbei. Die En
 Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.	Er hat nichts genommen. Drei Andenken im Angebot, und nichts. Er will sich lieber nicht erinnern. Ich verstehe ihn.
 Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.	Keine Karte. Entweder Disziplin oder Schmollen. Von hier aus lässt sich das nicht unterscheiden.
 Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.	Drei Karten. Ihr nehmt nur eine. Es ist keine Hochzeit. Wählt.
-Il lit les cartes. Toutes. En entier. C'est bien le premier.	Er liest die Karten. Alle. Ganz. Er ist wirklich der Erste.
+Quelqu'un lit les cartes. Toutes. En entier. C'est bien la première fois.	Da liest jemand die Karten. Alle. Bis zum Ende. Das gab es noch nie.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.	Das war's. Alle sind gefallen. Zurück an den Rand. Ich klappe zu.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.	Es ist vorbei. Ich wusste es seit Seite eins, aber man hat mich gebeten, alles zu lesen.
 Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.	Vier Tiere, keines steht mehr. Einer von euch hat übrigens gewonnen. Gratuliert ihm. Endlich erfahrt ihr, wer es ist.
@@ -5198,6 +5217,20 @@ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.	Z
 Égalité. Il va falloir trancher. J'aime bien ce mot.	Gleichstand. Da hilft nur ein Schnitt. Ich mag dieses Wort.
 Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.	Zwei dafür, zwei dagegen. Und in einem der beiden Lager lächelt jemand. Ich sage nicht, in welchem. Ich kann nicht lächeln.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.	Ihr seid euch in nichts einig. Das ist das Erste, was ihr gemeinsam macht.
+Autant d'avis que de bêtes. Ce n'est plus un vote, c'est une liste.	So viele Meinungen wie Tiere. Das ist keine Abstimmung mehr, das ist eine Liste.
+Personne n'est d'accord avec personne. Le possédé n'a même pas eu à travailler.	Niemand ist sich mit irgendwem einig. Der Besessene musste nicht mal etwas tun.
+Une fête foraine. Ici, on paie en dents. Comptez les vôtres avant d'entrer.	Ein Jahrmarkt. Hier zahlt man mit Zähnen. Zählt eure, bevor ihr reingeht.
+Quatre stands, un comptoir, un Diable. Au moins, lui, il ne se cache pas.	Vier Stände, eine Theke, ein Teufel. Der versteckt sich wenigstens nicht.
+Amusez-vous. C'est permis jusqu'à la sortie. Après, on reprend le livre.	Amüsiert euch. Bis zum Ausgang ist das erlaubt. Danach geht es im Buch weiter.
+Le gros lot. Personne ne gagne jamais le gros lot. Je relis. Si.	Der Hauptgewinn. Den gewinnt nie jemand. Ich lese noch mal nach. Doch.
+Le Diable paie. Il compte deux fois. Il n'a pas l'habitude.	Der Teufel zahlt. Er zählt zweimal nach. Er ist das nicht gewohnt.
+La croix disait vrai. C'est bien la première fois qu'une carte ne vous ment pas.	Das Kreuz sagte die Wahrheit. Zum ersten Mal lügt euch eine Karte nicht an.
+Un trésor. Quelqu'un comptait revenir le chercher. Il n'est pas revenu. Ne demandez pas.	Ein Schatz. Jemand wollte ihn wieder abholen. Er kam nicht zurück. Fragt nicht.
+Un sacre, à la majorité. Les rois, autrefois, trouvaient ça vulgaire.	Eine Krönung per Mehrheit. Könige fanden das früher vulgär.
+Une couronne de plus sur une tête de bête. Tenez-vous droits. Enfin, essayez.	Noch eine Krone auf einem Tierkopf. Steht gerade. Na ja, versucht es.
+La cage se referme. Bel ouvrage. Reste à savoir si c'est le bon oiseau.	Der Käfig schließt sich. Gute Arbeit. Fragt sich nur, ob es der richtige Vogel ist.
+Une bête en prison, trois qui se félicitent. Notez qu'une clé traîne quelque part.	Ein Tier im Gefängnis, drei klopfen sich auf die Schulter. Irgendwo liegt übrigens ein Schlüssel.
+Vous avez enfermé quelqu'un, et ça va mieux. C'est toujours comme ça, les premières minutes.	Ihr habt jemanden eingesperrt, und schon geht es euch besser. So ist es immer, die ersten Minuten.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.	Halb und halb. Eure Chance, euch zu einigen, stand eins zu eins, und ihr habt sie falsch herum genutzt.
 Égalité parfaite. Vous êtes aussi nombreux à avoir tort qu'à avoir raison.	Perfekter Gleichstand. Ebenso viele von euch irren sich, wie recht haben.
 Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.	Ihr seid euch nicht einig. Ich notiere es. Ich notiere immer. Das gibt eine hübsche Akte für das Tribunal.
@@ -5226,7 +5259,7 @@ Vous avez pointé quelqu'un du doigt. Ou de la patte. Ça vous vient naturelleme
 Il a été désigné. À la majorité. C'est le mot qu'on emploie pour ne pas dire : par les autres.	Er wurde bestimmt. Mehrheitlich. Das sagt man, um nicht zu sagen: von den anderen.
 Un petit bouc émissaire, en attendant le grand. Vous vous échauffez.	Ein kleiner Sündenbock, bis der große kommt. Ihr wärmt euch auf.
 Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure.	Er hat seine Meinung geändert. Zweimal. Überzeugungen halten hier kürzer als Rüstung.
-Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	Dafür, dagegen, dafür. Eine Wetterfahne. Bei Wetterfahnen weiß man wenigstens, woher der Wind weht.
+Par ici, puis par là, puis par ici. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.	Hierhin, dahin, hierhin. Eine Wetterfahne. Bei Wetterfahnen weiß man wenigstens, woher der Wind weht.
 Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.	Das Tribunal. Frühstücksraum. Ihr werdet zwischen Tee und Kaffee einen Freund anklagen.
 Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.	Schreibt einen Namen. Oder nichts. Niemand sieht, wer schreibt. Das macht es so angenehm.
 C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.	Es ist Zeit zu richten. Ihr habt keinerlei Beweis. Das hat euch noch nie aufgehalten.
@@ -6307,7 +6340,7 @@ Le possédé l'a voulu.	Der Besessene wollte es so.
 L'anneau commande : {0}. L'anneau s'éteint.	Der Ring befiehlt: {0}. Der Ring erlischt.
 Partie en ligne · code <b>{0}</b>	Online-Spiel · Code <b>{0}</b>
 De ta classe, déjà améliorée.	Aus deiner Klasse, schon verbessert.
-tes dents sont rachetées	deine Zähne werden zurückgekauft
+tes dents sont rachetées	Zähne gegen Münzen
 Il te reste {0} revanches. Le meilleur score compte.	Du hast noch {0} Revanchen. Die beste Punktzahl zählt.
 Il te reste une revanche. Le meilleur score compte.	Du hast noch eine Revanche. Die beste Punktzahl zählt.
 Allume-le sur la carte. Tu choisis seul les {0} routes suivantes.	Zünde ihn auf der Karte an. Du wählst allein die nächsten {0} Wege.

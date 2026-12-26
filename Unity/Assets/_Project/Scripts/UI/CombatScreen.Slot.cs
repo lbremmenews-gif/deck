@@ -79,7 +79,7 @@ namespace Deck.UI
             {
                 _slotNewsAt = Now; _slotNewsKind = s.newsKind;
                 Sfx.Play(s.newsKind == "cagnotte" ? "manchot_cagnotte" : s.newsKind == "gain" ? "manchot_gain" : "manchot_lezard", s.newsKind == "gain" ? 0.4f : 0.55f);
-                if (!Narrator.Showing) { BottomStrip(s.news, 6f, null, ref _whisperRt); _whisperAt = Time.realtimeSinceStartup; DebugSlotNews = s.news; }
+                BottomStrip(s.news, 6f, null, ref _newsRt); DebugSlotNews = s.news;
             }
             _slotSeenTable = s.tablePulls; _slotSeenNews = s.newsSerial; _slotSeenSerial = s.serial;
         }

@@ -609,6 +609,7 @@ namespace Deck.Net
         private bool Paced => BotPace > 0f && _auth != null && _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Combat;
 
         private readonly ArcanaAuthority.BallClock _ballClock = new ArcanaAuthority.BallClock();
+        private Func<int, bool> _isRobot;
 
         private int _savedSteps = -1;
         private float _saveAt;
@@ -709,6 +710,12 @@ namespace Deck.Net
             {
                 AuthorityUpdate bu = _auth.BallTimeout();
                 if (bu != null) { Debug.Log("[TABLE] Chef trop lent à la boule : on élit un autre Chef."); Distribute(bu); RunBots(); }
+            }
+            // un joueur se fait attendre, ou plus rien ne bouge : le Lecteur finit par le dire à toute la table
+            if (IsServer && _auth != null && BotPace > 0f)
+            {
+                AuthorityUpdate said = _auth.Impatience(Time.unscaledTime, _isRobot ??= p => _botPlayers.Contains(p) || _autoPlayers.Contains(p));
+                if (said != null) Distribute(said);
             }
             if (_botAt < 0f) return;
             if (!IsServer || _auth == null || (_botPlayers.Count == 0 && _autoPlayers.Count == 0) || _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Over) { _botAt = -1f; return; }

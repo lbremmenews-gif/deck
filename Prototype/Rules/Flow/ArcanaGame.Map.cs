@@ -359,7 +359,8 @@ namespace Deck.Rules.Flow
 
         private static string Pas(int n) => n + (n > 1 ? " pas" : " pas");
 
-        private void ResetVotes() { _gVotes = Enumerable.Repeat(-2, N).ToArray(); }
+        private void ResetVotes() { _gVotes = Enumerable.Repeat(-2, N).ToArray(); _gTurns = new int[N]; }
+        private int[] _gTurns = new int[0];   // combien de fois chacun a changé d'avis dans ce vote (toute la table voit les flèches bouger)
 
         // ---------------------------------------------------------------- le Chef et la Lanterne
 
@@ -506,11 +507,14 @@ namespace Deck.Rules.Flow
             if (RingOn) return RingRoute(it);   // l'anneau de commandement du Diable : son porteur choisit seul (ArcanaGame.Fair.cs)
             if (ChiefDecides && Grid.Chief >= 0) return RouteIntent(it);   // le Chef tranche (ArcanaGame.Tranche.cs)
             if (it.Kind != IntentKind.MapMove || it.a < 0 || it.a > 3 || Grid.Toward(it.a) == null) return false;
+            if (_gVotes[p] >= 0 && _gVotes[p] != it.a && ++_gTurns[p] == 2) Narrate("vote_girouette");
             _gVotes[p] = it.a;   // on peut changer d'avis tant que tout le monde n'a pas voté
             if (_gVotes.Any(v => v == -2)) return true;
             int[] votes = (int[])_gVotes.Clone();
             MapCase c = March(votes);
-            if (!Detoured && votes.Distinct().Count() > 1) Narrate("vote_desaccord");
+            // un combat ouvre aussitôt : la phrase attendrait la fin de l'entracte et parlerait du vote en plein premier tour
+            bool fight = !c.Done && (c.Kind == CaseKind.Combat || c.Kind == CaseKind.Elite || c.Kind == CaseKind.Nuee || c.Kind == CaseKind.Gardien || c.Kind == CaseKind.Porte);
+            if (!Detoured && !fight && votes.Distinct().Count() > 1) NarrateVote(votes.GroupBy(v => v).Select(g => g.Count()), true);
             Arrive(c);
             return true;
         }
