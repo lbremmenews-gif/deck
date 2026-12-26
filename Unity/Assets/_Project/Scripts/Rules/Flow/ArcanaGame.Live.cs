@@ -28,7 +28,7 @@ namespace Deck.Rules.Flow
         public int RadioForget = 2, RadioGold = 25, RadioHurt = 6;
         // Le Direct du Pape Reptilien : quatre preuves sur six, la double paie ; deux, la paie ; le plus rapide touche en plus le scoop ; sinon la foule se fâche.
         public int PapeGold = 30, PapeHurt = 6;
-        // La Chambre Rouge : tous les mots, le double de sa meilleure carte chacun ; un peu plus de la moitié, des pièces ; quatre doubles assis, des PV.
+        // La Chambre Rouge : tous les mots, le double de sa meilleure carte chacun ; la moitié, des pièces ; quatre doubles assis avant cela, des PV.
         public int ChambreGold = 25, ChambreHurt = 6;
         // Aux Frontières du Champ : assez de bonnes photos, une piste lue à toute la table et des pièces ; un peu plus de la moitié, des pièces ; sinon des PV.
         public int ChampWin = 40, ChampGold = 25, ChampHurt = 6;
@@ -126,9 +126,9 @@ namespace Deck.Rules.Flow
                 Hand = "Des écailles sur ton écran : clique. Un autre en voit : clique aussi, si tu le crois.",
                 Whisper = "Clique quand il n'y a pas d'écailles : s'ils te croient, c'est un scandale. Une mouche fait une bonne excuse." } },
             { "chambre", new LiveText { Title = "La Chambre Rouge",
-                Rule = "Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.",
-                Hand = "Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.",
-                Whisper = "Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects." } },
+                Rule = "Un mot s'écrit à l'envers : touchez tous le bon objet.",
+                Hand = "Clique l'objet du mot. Attention : ta patte aussi va à l'envers !",
+                Whisper = "Toi, ta patte va droit. Si l'un d'eux se trompe, trompe-toi aussi : à deux erreurs, le mot est perdu." } },
             { "champ", new LiveText { Title = "Aux Frontières du Champ",
                 Rule = "Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.",
                 Hand = "Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.",
@@ -551,11 +551,13 @@ namespace Deck.Rules.Flow
 
         private void ChambreEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            string words = r.N + (r.N > 1 ? " mots justes" : " mot juste"), sat = r.M == 0 ? "Aucun double assis" : r.M == 1 ? "Un double assis" : r.M + " doubles assis";
+            string words = r.N == 0 ? "Aucun mot juste" : r.N + (r.N > 1 ? " mots justes" : " mot juste"); int chairs = r.M >> 12; string sat = chairs == 0 ? "Aucun double assis" : chairs == 1 ? "Un double assis" : chairs + " doubles assis";
+            // celui qui s'est trompé le plus souvent, s'il y en a un devant les autres
+            int Wrong(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Wrong).First(); bool alone = Wrong(worst) > 0 && Enumerable.Range(0, Math.Min(4, N)).Count(s => Wrong(s) == Wrong(worst)) == 1; string errors = Wrong(worst) == 1 ? "Une erreur" : Wrong(worst) + " erreurs";
             if (r.Level == 2)
             {
                 lines.Add("Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.");
-                tiles.Add(PictureTile("mini_chambre_cafe", "Le rideau", "Il s'est ouvert", words + ". " + sat + "."));
+                tiles.Add(PictureTile("mini_chambre_cafe", "Le rideau", "Il s'est ouvert", words + ". " + (alone ? NameOf(worst) + " : " + errors.ToLowerInvariant() : sat) + "."));
                 for (int i = 0; i < N; i++)
                 {
                     CardInst best = BestCard(i); if (best == null) continue;
@@ -574,10 +576,11 @@ namespace Deck.Rules.Flow
             else
             {
                 LiveHurt(LiveK.ChambreHurt);
-                lines.Add(r.M >= LiveChambre.Chairs ? "Vos doubles sortent à votre place un moment. Chacun perd " + LiveK.ChambreHurt + " PV." : "Le rideau retombe. Derrière, il y en avait un autre. Chacun perd " + LiveK.ChambreHurt + " PV.");
+                lines.Add("Vos doubles sortent à votre place un moment. Chacun perd " + LiveK.ChambreHurt + " PV.");
                 tiles.Add(PictureTile("mini_chambre_fauteuil", "Les fauteuils", sat, words + "."));
                 tiles.Add(PictureTile("mini_chambre_miroir", "Pour chacun", "-" + LiveK.ChambreHurt + " PV", "Personne n'a vu la différence."));
             }
+            if (alone && r.Level < 2) tiles.Add(HeroTile(worst, "Le plus à l'envers", errors + "."));
         }
 
         private void ChampEnd(LiveResult r, List<string> lines, List<TileV> tiles)

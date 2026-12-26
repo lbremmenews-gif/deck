@@ -382,9 +382,8 @@ namespace Deck.UI
             }
             else if (v.id == "chambre")
             {
-                bool four = v.chambre.doubles.Count >= F.LiveChambre.Chairs;
-                big = l == 2 ? "LE RIDEAU S'OUVRE" : l == 1 ? "LE RIDEAU HÉSITE" : four ? "ILS SONT QUATRE" : "LE RIDEAU RETOMBE";
-                small = l == 2 ? "Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans." : l == 1 ? "Vous passez dessous, en rampant." : four ? "Vos doubles se lèvent. Ils vous ressemblent beaucoup." : "Derrière, il y avait un autre rideau.";
+                big = l == 2 ? "LE RIDEAU S'OUVRE" : l == 1 ? "LE RIDEAU HÉSITE" : "ILS SONT QUATRE";
+                small = l == 2 ? "Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans." : l == 1 ? "Vous passez dessous, en rampant." : "Vos doubles se lèvent. Ils vous ressemblent beaucoup.";
             }
             else if (v.id == "champ")
             {

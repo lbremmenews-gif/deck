@@ -1742,7 +1742,7 @@ namespace Deck.UI
         private static readonly string[] MiniSons = { "mini_entree", "mini_cri", "mini_lettre", "mini_souffle", "mini_pierre", "mini_cri_pierre", "mini_neige", "mini_rideau", "mini_gratte", "mini_flash",
             "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas",
             "mini_boite", "mini_souffle_radio", "mini_touche", "mini_alarme", "mini_radio_top", "mini_radio_bip", "mini_porte_forte", "mini_point", "mini_gros_bouton", "mini_photo", "mini_mue", "mini_foule_oh", "mini_foule_hou", "mini_discours",
-            "mini_chambre_vacille", "mini_chambre_double", "mini_chambre_rideau", "mini_chambre_juste", "mini_chambre_faux", "mini_chambre_crampe", "mini_chambre_ouvre",
+            "mini_chambre_vacille", "mini_chambre_double", "mini_chambre_rideau", "mini_chambre_juste", "mini_chambre_faux", "mini_chambre_ouvre",
             "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_echange",
             "mini_etables_tourne", "mini_etables_machoire", "mini_etables_clac", "mini_etables_rate", "mini_etables_tard", "mini_etables_tablette", "mini_etables_alarme", "mini_etables_vague", "mini_etables_goutte", "mini_etables_lessive", "mini_etables_iris", "mini_etables_bong",
             "mini_machin_treuil", "mini_machin_papier", "mini_machin_jeton", "mini_machin_chauffe", "mini_machin_pschit", "mini_machin_bond", "mini_machin_bocal", "mini_machin_calme", "mini_machin_noir", "mini_machin_souffle", "mini_machin_the",
@@ -1779,7 +1779,7 @@ namespace Deck.UI
             art.AddRange(new[] { "mini_radio_poupee", "mini_radio_gant", "mini_radio_porte_1", "mini_pape_chaise", "enveloppe_pieces_50" });
             foreach (string n in new[] { "radio_oeil", "radio_alarme", "radio_bouton", "pape_bouton", "pape_ampoule", "pape_voyant", "pape_oeil" }) { art.Add("mini_" + n + "_0"); art.Add("mini_" + n + "_1"); }
             for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
-            art.AddRange(new[] { "pan", "carton", "fauteuil", "lampe", "cafe", "tarte", "buche", "disque", "chouette", "bague", "miroir", "double_rat", "double_crapaud", "double_hibou", "double_serpent", "double_poisson", "double_chien" }.Select(n => "mini_chambre_" + n)); art.Add("mini_rond");
+            art.AddRange(new[] { "pan", "carton", "fauteuil", "lampe", "cafe", "tarte", "buche", "disque", "chouette", "bague", "miroir", "double_rat", "double_crapaud", "double_hibou", "double_serpent", "double_poisson", "double_chien" }.Select(n => "mini_chambre_" + n)); art.AddRange(new[] { "mini_rond", "mini_lueur", "mini_passager_fleche", "mini_passager_anneau", "mini_cube_croix" });
             art.AddRange(new[] { "grange", "silo", "cabane", "meule", "vache_0", "puits", "epouvantails", "vache_1", "camion", "vache_2", "forme_1", "forme_2", "forme_3", "forme_4", "photo_0", "photo_1", "photo_2", "photo_3", "photo_4", "photo_5", "pince", "traces", "viseur", "appareil", "temoin", "rayon" }.Select(n => "mini_champ_" + n)); art.Add("mini_lueur");
             art.AddRange(new[] { "cadre", "anneau", "eau", "onde", "socle", "chevron_0", "chevron_1", "machoire_0", "machoire_1", "case", "tablette", "tablette_dos", "vague", "etable", "lessive", "joint", "hublot", "iris", "iris_1", "iris_2", "bosse", "dessin", "loupe" }.Select(n => "mini_etables_" + n)); art.AddRange(Enumerable.Range(0, 41).Select(i => "mini_etables_signe_" + i));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_etables_bosse_" + h); art.Add("lien_rond_" + h); }
@@ -1997,31 +1997,33 @@ namespace Deck.UI
                 }
                 else if (id == "chambre")
                 {
-                    // un clic droit sur la chose de mon mot : je le dis ; un clic sur celle qu'on m'a dite ; un clic sans qu'on me parle : ma main s'endort
-                    Vector2 Stand(int thing) { int k = Screen.DebugLiveView.chambre.slots.IndexOf(thing); return new Vector2(new[] { 185f, 455f, 1465f, 1735f, 320f, 590f, 1330f, 1600f }[Mathf.Max(0, k)], k < 4 ? 640f : 800f); }
-                    bool word = false, told = false, dark = false, twin = false, numb = false; int done = 0;
-                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 60f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveChambre room && !room.Over;)
+                    // ma patte va à l'envers de ma souris (celle du possédé va droit) ; un clic sur l'objet du mot : mon médaillon s'y pose, et le mot se remet à l'endroit
+                    bool aimed = false, changed = false, own = false, dark = false, twin = false; int no = -1, told = 0, lie = -1, shots = 0; var ways = new HashSet<int>(); string[] way = { "mot", "mot_bas", "mot_miroir", "mot_tourne" };
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 90f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveChambre room && !room.Over;)
                     {
-                        var c = Screen.DebugLiveView.chambre; done = room.Done;
-                        if (c.dark) { if (!dark) { dark = true; yield return new WaitForSecondsRealtime(0.3f); yield return Shot("../mini-jeux/unity_chambre_noir.png", false); } yield return null; continue; }
-                        if (c.doubles.Count > 0 && !twin) { twin = true; yield return new WaitForSecondsRealtime(1.2f); yield return Shot("../mini-jeux/unity_chambre_double.png", false); continue; }
-                        if (!numb && c.mine <= 0f && c.cramp <= 0f && room.T > 1f) { numb = true; yield return Click(Stand(0)); yield return new WaitForSecondsRealtime(0.3f); Check(Screen.DebugLiveView.chambre.cramp > 0f, "un clic sans qu'on me parle : ma main s'endort"); continue; }
-                        if (c.word >= 0)
+                        var c = Screen.DebugLiveView.chambre;
+                        if (c.dark) { if (!dark) { dark = true; yield return new WaitForSecondsRealtime(0.25f); yield return Shot("../mini-jeux/unity_chambre_noir.png", false); } yield return null; continue; }
+                        if (c.phase == 2)
                         {
-                            var o = room.Orders.FirstOrDefault(k => k.From == me);
-                            if (o != null && o.Said < 0)
-                            {
-                                if (!word) yield return Shot("../mini-jeux/unity_chambre_mot.png", false);
-                                yield return Click(Stand(c.word), true); yield return new WaitForSecondsRealtime(0.3f);
-                                if (!word) { word = true; Check(Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text.EndsWith(Deck.Rules.Flow.LiveChambre.Words[o.Thing] + " !")), "clic droit sur la chose : je dis mon mot, à l'endroit, à celui qui l'attend"); }
-                                continue;
-                            }
+                            if (c.stamp == told) { yield return null; continue; }
+                            told = c.stamp; if (lie >= 0) { own = c.wrong.Contains(me); Check(own, "je touche à côté : le mot remis à l'endroit dit que c'est moi"); lie = -1; }
+                            int kind = !c.good ? 4 : c.wrong.Count > 0 ? 2 : 1; if ((shots & kind) == 0) { shots |= kind; yield return new WaitForSecondsRealtime(0.55f); yield return Shot("../mini-jeux/unity_chambre_" + (kind == 1 ? "juste" : kind == 2 ? "sauf" : "faux") + ".png", false); }
+                            if (c.doubles.Count > 0 && !twin) { twin = true; yield return new WaitForSecondsRealtime(0.6f); yield return Shot("../mini-jeux/unity_chambre_double.png", false); }
+                            continue;
                         }
-                        var mine = room.Orders.FirstOrDefault(k => k.To == me);
-                        if (mine != null && mine.Said >= 0 && c.cramp <= 0f) { yield return Click(Stand(mine.Thing)); yield return new WaitForSecondsRealtime(0.25f); if (!told) { told = true; yield return Shot("../mini-jeux/unity_chambre_juste.png", false); } continue; }
-                        yield return null;
+                        if (c.phase != 1 || c.word < 0 || c.no == no && c.pick[me] >= 0) { yield return null; continue; }
+                        if (c.no != no) { no = c.no; yield return new WaitForSecondsRealtime(0.7f); if (ways.Add(c.way)) yield return Shot("../mini-jeux/unity_chambre_" + way[c.way] + ".png", false); continue; }
+                        Vector2 spot = Screen.DebugChambreMouse(c.word), beside = Screen.DebugChambreMouse((c.word + 3) % 8);
+                        if (!aimed)
+                        {
+                            aimed = true; SendMouse(spot, false, false); yield return new WaitForSecondsRealtime(0.35f); int k = room.Slots.ToList().IndexOf(room.Word); float want = Deck.Rules.Flow.LiveChambre.StandX[k];
+                            Check(Mathf.Abs(room.PawX(me) - want) < 30f && c.straight == (Mathf.Abs(spot.x - want) < 30f), c.straight ? "je suis le possédé : ma patte va droit" : "la souris d'un côté, ma patte de l'autre : elle est sur l'objet"); yield return Shot("../mini-jeux/unity_chambre_patte.png", false); continue;
+                        }
+                        if (no == 1 && !changed) { changed = true; yield return Click(beside); yield return new WaitForSecondsRealtime(0.25f); int before = Screen.DebugLiveView.chambre.pick[me]; yield return Click(spot); yield return new WaitForSecondsRealtime(0.2f); Check(before >= 0 && before != room.Word && room.Pick(me) == room.Word, "je touche à côté, puis je change d'avis"); continue; }
+                        if (no == 2 || no > 4 && (shots & 4) == 0) { lie = no; yield return Click(beside); yield return new WaitForSecondsRealtime(0.25f); continue; }   // je me trompe exprès, jusqu'à voir un mot perdu
+                        yield return Click(spot); yield return new WaitForSecondsRealtime(0.25f);
                     }
-                    Check(word && told && done > 2, "les mots passent de bouche à oreille : " + done + " justes (noir vu : " + dark + ", double vu : " + twin + ")");
+                    int done = Screen.DebugLiveView != null ? Screen.DebugLiveView.chambre.done : 0; Check(aimed && changed && own && done > 2 && ways.Count > 2, done + " mots justes, écrits de " + ways.Count + " façons (noir vu : " + dark + ", double vu : " + twin + ")");
                 }
                 else if (id == "champ")
                 {
