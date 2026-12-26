@@ -7077,9 +7077,9 @@ LA CHOUETTE !	LA CIVETTA!
 LA BAGUE !	L'ANELLO!
 LE MIROIR !	LO SPECCHIO!
 Aux Frontières du Champ	I Fieno-Files
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	Una cosa senza corna né orecchie si nasconde in questo campo. Metà del tavolo la vede: gridate dov'è. L'altra metà ha la fotocamera e non vede niente; poi ci si scambia.
-Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	La vedi: clicca il suo nascondiglio per gridarlo. Hai la fotocamera: clicca un nascondiglio per fotografarlo.
-Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Quando la vedi, indica un altro nascondiglio. Quando hai la fotocamera, spreca il rullino.
+Une de ces vaches est fausse : photographiez-la tous ensemble.	Una di queste mucche è finta: fotografatela tutti insieme.
+Une vache se met debout, ou boit du thé : clique-la.	Una mucca si mette in piedi, o beve il tè: cliccala.
+Toi, tu sais laquelle est fausse. Montre-en une autre, et jure que tu l'as vue debout.	Tu sai qual è quella finta. Indicane un'altra, e giura di averla vista in piedi.
 Une piste pour toute la table, et {0} pièces chacun.	Una pista per tutto il tavolo, e {0} monete a testa.
 Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Esiste. La Talpa compra le vostre foto: ognuno riceve {0} monete.
 Le dossier	Il fascicolo
@@ -7097,45 +7097,21 @@ Un journal les a prises pour sa une.	Un giornale le ha volute in prima pagina.
 Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Versione ufficiale: era un pallone sonda. Ognuno perde {0} PV.
 Version officielle : un ballon-sonde.	Versione ufficiale: un pallone sonda.
 La vache n'aime pas les flashs.	Alla mucca non piacciono i flash.
-Le dossier est refermé. Il sentait la vache.	Il fascicolo è chiuso. Sapeva di mucca.
-LA GRANGE	IL FIENILE
-LA GRANGE !	IL FIENILE!
-LE SILO	IL SILO
-LE SILO !	IL SILO!
-LA CABANE	LA LATRINA
-LA CABANE !	LA LATRINA!
-LA MEULE	IL PAGLIAIO
-LA MEULE !	IL PAGLIAIO!
-LA VACHE DE GAUCHE	LA MUCCA A SINISTRA
-LA VACHE DE GAUCHE !	LA MUCCA A SINISTRA!
-LE PUITS	IL POZZO
-LE PUITS !	IL POZZO!
-LES ÉPOUVANTAILS	GLI SPAVENTAPASSERI
-LES ÉPOUVANTAILS !	GLI SPAVENTAPASSERI!
-LA VACHE DU MILIEU	LA MUCCA AL CENTRO
-LA VACHE DU MILIEU !	LA MUCCA AL CENTRO!
-LE CAMION	IL FURGONE
-LE CAMION !	IL FURGONE!
-LA VACHE DE DROITE	LA MUCCA A DESTRA
-LA VACHE DE DROITE !	LA MUCCA A DESTRA!
+Fan de vaches	Fan delle mucche
+Une vraie vache montrée.	Una mucca vera indicata.
+{0} vraies vaches montrées.	{0} mucche vere indicate.
 RIEN !	NIENTE!
-LA VOILÀ !	ECCOLA!
-UN CERF !	UN CERVO!
-UN OURS !	UN ORSO!
-UN LAPIN !	UN CONIGLIO!
-UNE VACHE !	UNA MUCCA!
-TU AS L'APPAREIL	HAI LA FOTOCAMERA
-TU LA VOIS	TU LA VEDI
-Écoute, puis clique.	Ascolta, poi clicca.
-Clique pour la crier.	Clicca per gridarlo.
-BONNES PHOTOS : {0} / {1}	FOTO BUONE: {0} / {1}
-ON ÉCHANGE !	CAMBIO!
-On échange !	Cambio!
-À toi l'appareil. Tu ne vois plus rien.	La fotocamera è tua. Ora non vedi più niente.
-Maintenant, tu la vois. Crie où elle est !	Ora la vedi tu. Grida dov'è!
 ELLE EXISTE	ESISTE
 PHOTO FLOUE	FOTO SFOCATA
-C'ÉTAIT UNE VACHE	ERA UNA MUCCA
+ELLES ÉTAIENT TOUTES FAUSSES	ERANO TUTTE FINTE
+Le troupeau se lève, et rentre à pied.	La mandria si alza in piedi, e torna a casa camminando.
+DÉMASQUÉE !	SMASCHERATA!
+C'EST UNE VRAIE !	QUELLA È VERA!
+{0} L'A MONTRÉE EN PREMIER !	HA COMINCIATO {0}!
+Encore un clic pour la photo !	Ancora un clic per la foto!
+Encore {0} clics pour la photo !	Ancora {0} clic per la foto!
+Elle va se trahir : ouvre l'œil !	Si tradirà da sola: occhi aperti!
+Se coucher, ça va. Boire du thé, non.	Sdraiarsi va bene. Bere il tè, no.
 Le possédé n'est pas celui qui a {0}.	Il posseduto non è chi ha {0}.
 Le possédé est l'un des deux qui ont {0}.	Il posseduto è uno dei due che hanno {0}.
 La Porte des Étables	La Porta delle Stalle
@@ -7313,7 +7289,6 @@ C'EST PLEIN DE PLIS	È PIENO DI PIEGHE
 C'EST LOURD	È PESANTE
 LES MINI-JEUX	I MINIGIOCHI
 La Chambre Rouge : ici, on parle à l'envers.	La Stanza Rossa: qui si parla al contrario.
-Aux Frontières du Champ : photographiez-la vite.	I Fieno-Files: fotografatela, presto.
 La Porte des Étables : des signes à décrire.	La Porta delle Stalle: segni da descrivere.
 Quatre mini-jeux de plus, à toute la table.	Altri quattro minigiochi, per tutto il tavolo.
 Seau	L'Enigma del Secchio

@@ -4,160 +4,189 @@ using System.Linq;
 
 namespace Deck.Rules.Flow
 {
-    // Les mini-jeux du lot 5 (demande de Loïc du 24 décembre 2026, 13 h 20 : « une référence à Scully et Mulder », « à Stargate ») : Aux Frontières du Champ.
-    // Le moteur commun est dans LiveGame.cs.
+    // Les mini-jeux du lot 5 (demande de Loïc du 24 décembre 2026, 13 h 20 : « une référence à Scully et Mulder ») : Aux Frontières du Champ.
+    // Refait le 26 décembre, après son retour (« il faut que les jeux soient amusants et faciles à comprendre ») : avant, la moitié de la table voyait la chose et criait
+    // sa cachette, l'autre tenait l'appareil et ne voyait rien, puis on échangeait. Maintenant tout le monde voit le même pré, et chacun a son appareil : une des vaches
+    // est un costume, avec la chose dedans. Le moteur commun est dans LiveGame.cs.
 
     // =================================================================================================== AUX FRONTIÈRES DU CHAMP
 
-    /// Une forme qui dépasse d'une cachette, telle que MOI je la vois.
-    [Serializable] public sealed class ShapeV { public int place, kind; public float u; }
-    /// Une photo tirée : qui, quelle cachette, et ce qu'il y a dessus (0 rien, 1 elle, 2 un cerf, 3 un ours, 4 un lapin).
-    [Serializable] public sealed class PhotoV { public int seat, place, kind; }
+    /// Une vache du pré : où sont ses pattes, de quel côté elle regarde (1 : à droite, -1 : à gauche), sa robe (0 noire, 1 brune), ce qu'elle fait, et depuis quand (de 0 à 1).
+    [Serializable] public sealed class CowV { public float x, y, u; public int face = 1, coat, act; }
 
     [Serializable]
     public sealed class ChampV
     {
-        public string roles = "";                              // pour chaque siège : « 1 » il tient l'appareil, « 0 » il voit
-        public List<ShapeV> shapes = new List<ShapeV>();       // ce que je vois dépasser ; toujours vide quand j'ai l'appareil
-        public List<PhotoV> photos = new List<PhotoV>();
-        public int film, good, need;
-        public float flash;                                    // 0 à 1 : mon flash se recharge
-        public int prints = -1; public float printsU;          // ses traces : là où elle était, pour tout le monde, une fois qu'elle est partie
-        public float swap;                                     // 0 à 1 : on échange les rôles, la nuit attend
-        public int stamp;                                      // monte à chaque photo
+        public List<CowV> cows = new List<CowV>();
+        public int no = -1, phase;                           // le troupeau en cours (le premier : 0) ; 0 : il se place ; 1 : on cherche la fausse ; 2 : la photo est prise
+        public List<int> pick = new List<int>();             // par siège : la vache qu'il montre ; -1 : aucune
+        public List<int> order = new List<int>();            // les sièges qui montrent, le premier qui l'a fait en tête
+        public int shot = -1, fake = -1;                     // une fois la photo prise : la vache photographiée, et laquelle était fausse
+        public bool good; public int stamp;                  // si c'était elle ; monte à chaque photo
+        public int done, need, crew;                         // les bonnes photos, combien il en faut, et combien d'entre nous doivent montrer la même vache
+        public int known = -1;                               // pour le possédé seul : laquelle est fausse, tout le temps
+        public float lean;                                   // de quel côté elle est (les épouvantails se penchent vers elle)
     }
 
-    /// Aux Frontières du Champ. Une chose se cache dans un champ, la nuit : ni cornes, ni oreilles, elle marche debout. À chaque fois, trois formes
-    /// dépassent de trois cachettes, et une seule est elle. La moitié de la table les voit mais n'a pas d'appareil ; l'autre moitié tient l'appareil et
-    /// ne voit rien. Les témoins crient une cachette, les photographes la prennent. Deux témoins de bonne foi ne voient pas toujours la même chose.
-    /// Quand elle est partie, ses traces disent à tous où elle était. La pellicule est comptée. À mi-temps, on échange. Geste : 0 à 9, la cachette
-    /// (la crier quand on voit, la photographier quand on a l'appareil).
+    /// Aux Frontières du Champ. Un troupeau broute sous la lune, et une des vaches est un costume : la chose est dedans. Elle se tient mal. De temps en temps, elle se
+    /// lève sur ses pattes de derrière, soulève sa tête pour respirer, regarde l'heure, boit son thé ; puis elle broute, l'air de rien. Qui l'a vue la montre, d'un clic.
+    /// Quand toute la table sauf un montre la même vache, la photo part : la chose laisse son costume et se sauve. Si c'était une vraie vache, on a perdu du temps, et
+    /// tout le monde voit qui l'avait montrée le premier. Les vraies ont le droit de se coucher et de faire un petit saut : ce n'est pas un crime.
+    /// Le possédé voit toujours laquelle est fausse. Il n'a qu'à en montrer une autre, et jurer qu'il l'a vue boire du thé.
+    /// Un secret, jamais dit : les deux épouvantails se penchent toujours un peu vers elle.
+    /// Geste : montrer cette vache (son numéro). On change d'avis tant qu'on veut, jusqu'à la photo.
     public sealed class LiveChamp : LiveGame
     {
-        public static float Seconds = 56f, FirstStay = 4.3f, LastStay = 3.3f, Recharge = 2.6f, SwapPause = 2.6f, PrintsTime = 1.7f, Grace = 0.35f;
-        public const int Places = 10, Film = 14, She = 1;
-        public static readonly string[] Spots = { "LA GRANGE", "LE SILO", "LA CABANE", "LA MEULE", "LA VACHE DE GAUCHE", "LE PUITS", "LES ÉPOUVANTAILS", "LA VACHE DU MILIEU", "LE CAMION", "LA VACHE DE DROITE" };
-        public static readonly string[] Shouts = { "LA GRANGE !", "LE SILO !", "LA CABANE !", "LA MEULE !", "LA VACHE DE GAUCHE !", "LE PUITS !", "LES ÉPOUVANTAILS !", "LA VACHE DU MILIEU !", "LE CAMION !", "LA VACHE DE DROITE !" };
+        public const int Slots = 8, Herd = 7;                // les places du pré, et le plus de vaches à la fois
+        /// Ce que fait une vache : brouter ; de 1 à 4, la fausse se trahit (debout, sans sa tête, l'heure, le thé) ; ensuite, ce que font les vraies.
+        public const int Grazes = 0, Stands = 1, Breathes = 2, Watch = 3, Tea = 4, Lies = 5, Hops = 6;
+        /// Où se posent les pattes, à l'écran : quatre places devant, quatre au fond.
+        public static readonly float[] SlotX = { 235f, 690f, 1150f, 1610f, 460f, 920f, 1380f, 1780f }, SlotY = { 945f, 945f, 945f, 945f, 755f, 755f, 755f, 755f };
+        /// Les bonnes photos qui font un dossier (moins à trois, où deux suffisent pour une photo, bonne ou mauvaise), et combien peuvent manquer sans que tout soit perdu.
+        public static int Win = 6, Fewer = 1, Half = 2;
+        /// La nuit entière ; le temps que le troupeau se place ; assez de monde montre la même vache : on attend encore cela ; puis on regarde la photo, bonne ou mauvaise.
+        public static float Seconds = 60f, Gather = 1.1f, Settled = 0.4f, Right = 2.1f, Wrong = 3.2f, Truth = 0.9f;
+        /// Combien de temps elle se trahit, la première fois et la dernière ; puis elle se tient, un moment.
+        public static float LongShow = 1.7f, ShortShow = 0.8f, RestLow = 1.2f, RestHigh = 2.3f;
+        /// Un troupeau qui traîne : passé ce temps, elle se croit tranquille et se tient de plus en plus mal, comme au premier.
+        public static float Bored = 9f;
+        /// Les vraies vaches : une petite bêtise tous les tant de secondes, et une promenade.
+        public static float Fuss = 1.3f, Stroll = 2.6f, Pace = 260f;
 
-        private sealed class Wave { public float At, Stay; public int[] Place, Kind; public float[] Late; public bool[] Gone = new bool[3]; public int Fooled = -1; public float End => At + Late.Max() + Stay; }
+        private sealed class Cow { public int Slot, Coat, Face = 1, Act; public float X, Y, FromX, FromY, WalkAt = -100f, WalkFor = 1f, ActAt, ActFor; }
+        private readonly List<Cow> _cows = new List<Cow>(); private readonly List<int> _order = new List<int>(); private int[] _pick = new int[0], _errors = new int[0];
+        private int _no = -1, _phase, _fake, _done, _bad, _stamp, _shot = -1, _slips, _fusses, _fussy; private bool _good; private float _from, _ends, _since, _slipAt, _fussAt, _strollAt;
 
         public override float Length => Seconds;
-        private int[] _order = new int[0], _wrong = new int[0], _said = new int[0];
-        private float[] _saidAt = new float[0], _flash = new float[0];
-        private readonly List<PhotoV> _photos = new List<PhotoV>();
-        private Wave _wave;
-        private int _phase, _waves, _last = -1, _prints = -1;
-        private float _nextAt = 1.2f, _swapAt = -100f, _printsAt = -100f;
-        private float[] _botAt = new float[0]; private int[] _botPlace = new int[0], _botWave = new int[0];
-
-        public int Need => N >= 4 ? 7 : 5;
-        public int NeedHalf => (Need + 1) / 2;
-        public int Good => _photos.Count(p => p.kind == She);
-        public int FilmLeft => Film - _photos.Count;
-        /// À quatre, deux moitiés qui échangent une fois ; à trois, chacun a l'appareil à son tour.
-        public int Phases => N == 3 ? 3 : 2;
-        /// Pour les essais : où elle est (-1 : nulle part), et qui la voit au mauvais endroit (-1 : personne).
-        public int SheIsAt => _wave != null && !_wave.Gone[0] && T >= _wave.At + _wave.Late[0] ? _wave.Place[0] : -1;
-        public int Fooled => _wave != null ? _wave.Fooled : -1;
-
-        /// Ce siège tient-il l'appareil en ce moment ?
-        public bool Shooter(int seat)
-        {
-            int k = Array.IndexOf(_order, seat);
-            return N == 1 || (N == 3 ? k == _phase : (k < N / 2) == (_phase == 1));
-        }
+        /// Elle s'en va dans la lumière, ou tout le troupeau se lève.
+        protected override float EndTime => 3.6f;
+        public int Need => NeedAt(N);
+        public int Crew => CrewAt(N);
+        /// Les photos qu'il faut, et combien d'entre nous doivent montrer la même vache : tout le monde sauf un ; à deux, tout le monde.
+        public static int NeedAt(int seats) => seats == 3 ? Win - Fewer : Win;
+        public static int CrewAt(int seats) => seats < 3 ? seats : seats - 1;
+        /// Pour les essais et les robots.
+        public int No => _no;
+        public int Fake => _fake;
+        public int Count => _cows.Count;
+        public bool Asks => _phase == 1;
+        public bool Slips => _no >= 0 && _cows[_fake].Act >= Stands && _cows[_fake].Act <= Tea;
+        public int Done => _done;
+        public int Bad => _bad;
+        public int Pick(int seat) => _pick[seat];
+        public int ActOf(int cow) => _cows[cow].Act;
+        public int SlotOf(int cow) => _cows[cow].Slot;
+        private float Hard => Math.Min(1f, _done / 5f);
 
         protected override void Setup()
         {
-            List<int> o = Enumerable.Range(0, N).ToList(); R.Shuffle(o); _order = o.ToArray();
-            _wrong = new int[N]; _said = Enumerable.Repeat(-1, N).ToArray(); _saidAt = Enumerable.Repeat(-100f, N).ToArray(); _flash = Enumerable.Repeat(-100f, N).ToArray();
-            _botAt = Enumerable.Repeat(1e9f, N).ToArray(); _botPlace = new int[N]; _botWave = new int[N];
+            _pick = Enumerable.Repeat(-1, N).ToArray(); _errors = new int[N]; _mind = Enumerable.Range(0, N).Select(_ => new Mind()).ToArray();
         }
 
-        private void Rise()
+        // ------------------------------------------------------------------ le troupeau
+
+        private bool Walks(Cow c) => T < c.WalkAt + c.WalkFor;
+
+        private void Send(Cow c, int slot, float time)
         {
-            List<int> p = Enumerable.Range(0, Places).Where(k => k != _last).ToList(), decoys = new List<int> { 2, 3, 4 }; R.Shuffle(p); R.Shuffle(decoys);
-            float u = Clamp(T / Length, 0f, 1f);
-            _wave = new Wave { At = T, Stay = FirstStay + (LastStay - FirstStay) * u, Place = p.Take(3).ToArray(), Kind = new[] { She, decoys[0], decoys[1] }, Late = new[] { F(0f, 0.6f), F(0f, 0.6f), F(0f, 0.6f) } };
-            _last = _wave.Place[0]; _waves++;
-            // une fois sur trois, un témoin de bonne foi la voit ailleurs ; jamais la première fois, et jamais le possédé
-            List<int> see = Enumerable.Range(0, N).Where(s => !Shooter(s)).ToList(), can = see.Where(s => s != Possessed).ToList();
-            if (_waves > 1 && see.Count > 1 && can.Count > 0 && R.Next(3) == 0) _wave.Fooled = can[R.Next(can.Count)];
+            c.Slot = slot; c.FromX = c.X; c.FromY = c.Y; c.WalkAt = T; c.WalkFor = time; if (Math.Abs(SlotX[slot] - c.X) > 4f) c.Face = SlotX[slot] > c.X ? 1 : -1;
         }
 
-        private void Leave()
+        private void Move(Cow c)
         {
-            _prints = _wave.Place[0]; _printsAt = T;
-            foreach (int s in Enumerable.Range(0, N)) if (!Shooter(s) && _saidAt[s] >= _wave.At && _said[s] != _wave.Place[0]) _wrong[s]++;
-            _wave = null; _nextAt = T + F(1.1f, 1.7f);
+            float u = Clamp((T - c.WalkAt) / c.WalkFor, 0f, 1f); u = u * u * (3f - 2f * u); c.X = c.FromX + (SlotX[c.Slot] - c.FromX) * u; c.Y = c.FromY + (SlotY[c.Slot] - c.FromY) * u;
+        }
+
+        private void Do(Cow c, int act, float time) { c.Act = act; c.ActAt = T; c.ActFor = time; }
+
+        /// Le troupeau se mélange et se replace. Celle qu'on a démasquée est partie : une autre vient du bord. Plus on a de photos, plus elles sont nombreuses.
+        private void Begin()
+        {
+            _no++; _phase = 0; _from = T; _ends = T + Gather; _shot = -1; _order.Clear(); for (int s = 0; s < N; s++) _pick[s] = -1;
+            int count = Math.Min(Herd, 4 + (_done + 1) / 2); if (_good && _no > 0) _cows.RemoveAt(_fake); foreach (Cow c in _cows) { c.Act = Grazes; c.Face = R.Next(2) == 0 ? 1 : -1; }
+            while (_cows.Count < count) { bool left = R.Next(2) == 0; var c = new Cow { Coat = _cows.Count(k => k.Coat == 0) > _cows.Count / 2 ? 1 : 0, X = left ? -220f : 2140f, Y = F(760f, 940f) }; _cows.Insert(R.Next(_cows.Count + 1), c); }
+            List<int> where = Enumerable.Range(0, Slots).ToList(); R.Shuffle(where); for (int k = 0; k < _cows.Count; k++) Send(_cows[k], where[k], Gather); _fake = R.Next(_cows.Count); _good = false;
         }
 
         protected override void Tick(float dt)
         {
-            float part = Length / Phases; int ph = Math.Min(Phases - 1, (int)(T / part));
-            if (ph != _phase) { _phase = ph; _wave = null; _swapAt = T; _nextAt = T + SwapPause; for (int s = 0; s < N; s++) { _flash[s] = _saidAt[s] = -100f; _botAt[s] = 1e9f; } return; }
-            if (_wave != null && (_wave.Gone[0] || T >= _wave.End)) Leave();
-            else if (_wave == null && T >= _nextAt && T < (ph + 1) * part - 2.4f) Rise();
+            foreach (Cow c in _cows) Move(c);
+            if (_no < 0) { Begin(); return; }
+            if (_phase == 0) { if (T < _ends) return; _phase = 1; _from = T; _slipAt = T + (_done == 0 ? 0.6f : F(0.5f, 1.7f)); _fussAt = T + F(0.3f, Fuss); _strollAt = T + F(0.8f, Stroll); return; }
+            Cow she = _cows[_fake];
+            // la photo est prise ; si c'était une vraie vache, la fausse se lève et fait coucou : tout le monde sait où elle était
+            if (_phase == 2) { if (!_good && she.Act == Grazes && T >= _from + Truth) Do(she, Stands, 100f); if (T < _ends) return; if (_done >= Need) Finish(); else Begin(); return; }
+            foreach (Cow c in _cows) if (c.Act != Grazes && T >= c.ActAt + c.ActFor) c.Act = Grazes;
+            if (T >= _slipAt && she.Act == Grazes && !Walks(she)) { float show = LongShow + (ShortShow - LongShow) * Hard * (1f - Clamp((T - _from - Bored) / Bored, 0f, 1f)); Do(she, _done == 0 ? Stands : _done == 1 ? Breathes : 1 + R.Next(4), show); _slips++; _slipAt = T + show + F(RestLow, RestHigh); }
+            // les vraies vaches font des bêtises de vache, dès le deuxième troupeau ; à partir du troisième, l'une ou l'autre va brouter plus loin
+            if (_done > 0 && T >= _fussAt) { _fussAt = T + F(0.6f, 1.4f) * Fuss; Cow c = Idle(false); if (c != null) { bool lies = R.Next(2) == 0; Do(c, lies ? Lies : Hops, lies ? 1.5f : 0.55f); _fusses++; _fussy = _cows.IndexOf(c); } }
+            if (_done > 1 && T >= _strollAt)
+            {
+                _strollAt = T + F(0.6f, 1.4f) * Stroll; Cow c = Idle(true); List<int> free = Enumerable.Range(0, Slots).Where(k => _cows.All(o => o.Slot != k)).ToList();
+                if (c != null && free.Count > 0) { int to = free.OrderBy(k => Len(SlotX[k] - c.X, SlotY[k] - c.Y)).First(); Send(c, to, Clamp(Len(SlotX[to] - c.X, SlotY[to] - c.Y) / Pace, 1.2f, 3f)); }
+            }
+            for (int k = 0; k < _cows.Count; k++) if (T >= _since + Settled && _pick.Count(p => p == k) >= Crew) { Shoot(k); break; }
         }
+
+        /// Une vache qui ne fait rien ; she : la fausse compte aussi.
+        private Cow Idle(bool she) { List<Cow> all = _cows.Where((c, k) => c.Act == Grazes && !Walks(c) && (she || k != _fake)).ToList(); return all.Count == 0 ? null : all[R.Next(all.Count)]; }
 
         protected override void Act(int seat, LiveInput i)
         {
-            if (i.act >= Places || T < _swapAt + 0.9f) return;
-            if (!Shooter(seat)) { if (Bark(seat, Shouts[i.act])) { _said[seat] = i.act; _saidAt[seat] = T; } return; }
-            if (FilmLeft <= 0 || T - _flash[seat] < Recharge) return;
-            _flash[seat] = T; int kind = 0;
-            if (_wave != null) for (int k = 0; k < 3; k++) if (!_wave.Gone[k] && _wave.Place[k] == i.act && T >= _wave.At + _wave.Late[k] && T <= _wave.At + _wave.Late[k] + _wave.Stay + Grace) { kind = _wave.Kind[k]; _wave.Gone[k] = true; }
-            _photos.Add(new PhotoV { seat = seat, place = i.act, kind = kind });
-            if (kind == She) Leave();
-            if (Good >= Need || FilmLeft <= 0) Finish();
+            if (_phase != 1 || i.act < 0 || i.act >= _cows.Count || i.act == _pick[seat]) return;
+            _pick[seat] = i.act; _order.Remove(seat); _order.Add(seat); _since = T;
         }
 
-        /// N : les bonnes photos. M : les autres.
-        public override LiveResult Result => new LiveResult { Level = Good >= Need ? 2 : Good >= NeedHalf ? 1 : 0, N = Good, M = _photos.Count - Good };
+        private void Shoot(int cow)
+        {
+            _shot = cow; _good = cow == _fake; _stamp++; _phase = 2; _from = T; _ends = T + (_good ? Right : Wrong); foreach (Cow c in _cows) c.Act = Grazes;
+            if (_good) { _done++; return; }
+            _bad++; for (int s = 0; s < N; s++) if (_pick[s] == cow) _errors[s]++;
+        }
+
+        /// N : les bonnes photos. M : combien de fois chacun a montré une vraie vache (trois bits par siège), puis les photos de vaches.
+        public override LiveResult Result => new LiveResult { Level = _done >= Need ? 2 : _done >= Need - Half ? 1 : 0, N = _done, M = Enumerable.Range(0, Math.Min(4, N)).Sum(s => Math.Min(7, _errors[s]) << (3 * s)) | _bad << 12 };
 
         protected override void Fill(LiveV v, int seat)
         {
-            ChampV c = v.champ; bool shoot = Shooter(seat);
-            for (int s = 0; s < N; s++) c.roles += Shooter(s) ? '1' : '0';
-            if (!shoot && _wave != null)
-                for (int k = 0; k < 3; k++)
-                {
-                    float u = (T - _wave.At - _wave.Late[k]) / _wave.Stay; if (_wave.Gone[k] || u < 0f || u > 1f) continue;
-                    int kind = _wave.Fooled == seat && k < 2 ? _wave.Kind[1 - k] : _wave.Kind[k];
-                    c.shapes.Add(new ShapeV { place = _wave.Place[k], kind = kind, u = u });
-                }
-            c.photos.AddRange(_photos); c.film = FilmLeft; c.good = Good; c.need = Need; c.stamp = _photos.Count;
-            c.flash = shoot ? Clamp(1f - (T - _flash[seat]) / Recharge, 0f, 1f) : 0f;
-            if (T - _printsAt < PrintsTime) { c.prints = _prints; c.printsU = Clamp((T - _printsAt) / PrintsTime, 0f, 1f); }
-            c.swap = Clamp(1f - (T - _swapAt) / SwapPause, 0f, 1f);
+            ChampV c = v.champ; c.no = _no; c.phase = _phase; c.pick.AddRange(_pick); c.order.AddRange(_order); c.shot = _shot; c.fake = _phase == 2 ? _fake : -1; c.good = _good; c.stamp = _stamp; c.done = _done; c.need = Need; c.crew = Crew;
+            foreach (Cow k in _cows) c.cows.Add(new CowV { x = k.X, y = k.Y, face = k.Face, coat = k.Coat, act = k.Act, u = k.Act == Grazes ? 0f : Clamp((T - k.ActAt) / k.ActFor, 0f, 1f) });
+            if (seat == Possessed && _no >= 0) c.known = _fake; if (_phase == 1) c.lean = Clamp((_cows[_fake].X - 1150f) / 700f, -1f, 1f);
         }
 
-        /// Un témoin loyal crie ce qu'il voit et se trompe de forme une fois sur douze ; le possédé montre un leurre une fois sur deux. Les photographes
-        /// se partagent les cachettes criées, en croyant d'abord le témoin qui s'est le moins trompé ; le possédé vise à côté, ou trop tard.
+        // ------------------------------------------------------------------ les robots
+
+        /// Sur cent : un robot la voit se trahir (au premier troupeau, puis au dernier), prend une vraie vache pour elle, croit celui qui montre ; possédé, il en montre une autre dès qu'il peut, ou joue franc jeu.
+        public static int BotSees = 62, BotSeesLast = 42, BotFooled = 12, BotTrusts = 34, BotLure = 60, BotHonest = 18;
+        public static float BotFast = 0.6f, BotSlow = 1.9f;
+        private sealed class Mind { public int no = -1, slips, fusses, goes = -1, plan; public bool sure; public float at, x = 960f, y = 600f; public readonly HashSet<int> heard = new HashSet<int>(); }
+        private Mind[] _mind = new Mind[0];
+
+        private int Real() { int k = R.Next(_cows.Count - 1); return k >= _fake ? k + 1 : k; }
+
+        /// Un robot loyal montre celle qu'il a vue se trahir, parfois une vraie vache qui a bougé, ou celle qu'un autre montre s'il le croit : moins s'il s'est déjà trompé.
         protected override LiveInput BotHand(int seat, float dt)
         {
-            var hand = new LiveInput(960f, 700f); if (T < _swapAt + 1f || _wave == null) return hand;
-            bool bad = seat == Possessed;
-            if (!Shooter(seat))
+            Mind h = _mind[seat]; bool bad = seat == Possessed; int act = -1;
+            if (_phase == 1)
             {
-                if (_botWave[seat] != _waves)
+                if (h.no != _no) { h.no = _no; h.goes = -1; h.sure = false; h.slips = _slips; h.fusses = _fusses; h.heard.Clear(); int roll = R.Next(100); h.plan = !bad || roll < BotHonest || _done == 0 && roll < 60 ? 0 : roll < BotHonest + BotLure ? 1 : 2; if (h.plan == 1) { h.goes = Real(); h.at = T + F(1f, 3f); } }
+                if (h.plan == 0)
                 {
-                    _botWave[seat] = _waves; int real = _wave.Fooled == seat ? 1 : 0, pick = bad ? (R.Next(2) == 0 ? 1 + R.Next(2) : 0) : R.Next(12) == 0 ? 2 : real;
-                    _botAt[seat] = _wave.At + _wave.Late[pick] + F(1.1f, 2.2f); _botPlace[seat] = _wave.Place[pick];
+                    if (h.slips != _slips) { h.slips = _slips; if (!h.sure && R.Next(100) < BotSees + (BotSeesLast - BotSees) * Hard) { h.sure = true; h.goes = _fake; h.at = T + F(BotFast, BotSlow); } }
+                    if (h.fusses != _fusses) { h.fusses = _fusses; if (!h.sure && h.goes < 0 && _pick[seat] < 0 && R.Next(100) < BotFooled) { h.goes = _fussy; h.at = T + F(BotFast, BotSlow); } }
                 }
-                if (T >= _botAt[seat]) { _botAt[seat] = 1e9f; hand.act = _botPlace[seat]; }
-                return hand;
+                // ce que montrent les autres : le possédé suit ceux qui se trompent ; un loyal qui n'a rien vu les croit, ou pas
+                if (!h.sure) foreach (int s in _order.ToArray())
+                {
+                    int cow = _pick[s], crowd = _pick.Where((p, k) => k != seat && p == cow).Count(); if (s == seat || cow == _pick[seat] || !h.heard.Add(cow * 8 + crowd)) continue;
+                    if (h.plan > 0) { if (cow != _fake) { h.goes = cow; h.at = T + F(0.4f, 1.2f); } }
+                    else if (R.Next(100) < BotTrusts + 25 * (crowd - 1) - 18 * _errors[s] - (_pick[seat] >= 0 ? 20 : 0)) { h.goes = cow; h.at = T + F(0.5f, 1.4f); }
+                }
+                if (h.goes >= 0 && h.goes < _cows.Count && T >= h.at) { act = h.goes; h.goes = -1; }
             }
-            if (T >= _botAt[seat]) { _botAt[seat] = 1e9f; if (FilmLeft > 0) hand.act = _botPlace[seat]; return hand; }
-            if (_botWave[seat] == _waves) return hand;
-            // les cachettes criées depuis qu'elles dépassent, la parole la plus sûre d'abord
-            List<int> told = Enumerable.Range(0, N).Where(s => !Shooter(s) && _saidAt[s] >= _wave.At).OrderBy(s => _wrong[s]).ThenBy(s => _saidAt[s]).Select(s => _said[s]).Distinct().ToList();
-            List<int> crew = Enumerable.Range(0, N).Where(Shooter).ToList(); int me = crew.IndexOf(seat), turn = (_waves + me) % crew.Count;
-            if (turn >= told.Count || T - _flash[seat] < Recharge) return hand;
-            _botWave[seat] = _waves; int aim = told[turn], roll = R.Next(100); float wait = F(0.8f, 1.5f);
-            if (bad) { if (roll < 35) wait += 3f; else if (roll < 60) aim = (aim + 1 + R.Next(Places - 1)) % Places; }
-            _botAt[seat] = T + wait; _botPlace[seat] = aim;
-            return hand;
+            int look = _phase == 1 && h.goes >= 0 && h.goes < _cows.Count ? h.goes : _pick[seat]; float tx = look >= 0 && look < _cows.Count ? _cows[look].X : 960f, ty = look >= 0 && look < _cows.Count ? _cows[look].Y - 90f : 600f, k2 = 1f - (float)Math.Exp(-5f * dt);
+            h.x += (tx - h.x) * k2; h.y += (ty - h.y) * k2; return new LiveInput(h.x, h.y, false, act);
         }
     }
 }

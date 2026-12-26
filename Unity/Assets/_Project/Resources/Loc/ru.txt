@@ -7103,9 +7103,9 @@ LA CHOUETTE !	ФИЛИН!
 LA BAGUE !	КОЛЬЦО!
 LE MIROIR !	ЗЕРКАЛО!
 Aux Frontières du Champ	Скотные материалы
-Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.	На этом поле прячется тварь без рогов и без ушей. Половина стола её видит: кричите, где она. У другой половины камера, и она не видит ничего; потом меняетесь.
-Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.	Видишь её: нажми на её укрытие, чтобы крикнуть. Камера у тебя: нажми на укрытие, чтобы снять его.
-Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule.	Когда видишь её, показывай другое укрытие. Когда камера у тебя, трать плёнку зря.
+Une de ces vaches est fausse : photographiez-la tous ensemble.	Одна из этих коров ненастоящая: сфотографируйте её все вместе.
+Une vache se met debout, ou boit du thé : clique-la.	Корова встала на задние ноги или пьёт чай: нажми на неё.
+Toi, tu sais laquelle est fausse. Montre-en une autre, et jure que tu l'as vue debout.	Ты знаешь, какая из них ненастоящая. Покажи на другую и поклянись, что она стояла на двух ногах.
 Une piste pour toute la table, et {0} pièces chacun.	Зацепка для всего стола и по {0} [монету|монеты|монет] каждому.
 Elle existe. La Taupe achète vos photos : chacun reçoit {0} pièces.	Она существует. Крот покупает ваши снимки: каждый получает {0} [монету|монеты|монет].
 Le dossier	Дело
@@ -7123,45 +7123,21 @@ Un journal les a prises pour sa une.	Газета взяла их на перв�
 Version officielle : c'était un ballon-sonde. Chacun perd {0} PV.	Официальная версия: это был метеозонд. Каждый теряет {0} ОЗ.
 Version officielle : un ballon-sonde.	Официальная версия: метеозонд.
 La vache n'aime pas les flashs.	Корова не любит вспышек.
-Le dossier est refermé. Il sentait la vache.	Дело закрыто. Оно пахло коровой.
-LA GRANGE	АМБАР
-LA GRANGE !	АМБАР!
-LE SILO	СИЛОСНАЯ БАШНЯ
-LE SILO !	СИЛОСНАЯ БАШНЯ!
-LA CABANE	БУДКА
-LA CABANE !	БУДКА!
-LA MEULE	СТОГ СЕНА
-LA MEULE !	СТОГ СЕНА!
-LA VACHE DE GAUCHE	ЛЕВАЯ КОРОВА
-LA VACHE DE GAUCHE !	ЛЕВАЯ КОРОВА!
-LE PUITS	КОЛОДЕЦ
-LE PUITS !	КОЛОДЕЦ!
-LES ÉPOUVANTAILS	ПУГАЛА
-LES ÉPOUVANTAILS !	ПУГАЛА!
-LA VACHE DU MILIEU	СРЕДНЯЯ КОРОВА
-LA VACHE DU MILIEU !	СРЕДНЯЯ КОРОВА!
-LE CAMION	ГРУЗОВИК
-LE CAMION !	ГРУЗОВИК!
-LA VACHE DE DROITE	ПРАВАЯ КОРОВА
-LA VACHE DE DROITE !	ПРАВАЯ КОРОВА!
+Fan de vaches	Лучший друг коров
+Une vraie vache montrée.	Одна настоящая корова.
+{0} vraies vaches montrées.	Настоящих коров: {0}.
 RIEN !	ПУСТО!
-LA VOILÀ !	ВОТ ОНА!
-UN CERF !	ОЛЕНЬ!
-UN OURS !	МЕДВЕДЬ!
-UN LAPIN !	КРОЛИК!
-UNE VACHE !	КОРОВА!
-TU AS L'APPAREIL	КАМЕРА У ТЕБЯ
-TU LA VOIS	ТЫ ЕЁ ВИДИШЬ
-Écoute, puis clique.	Слушай, потом жми.
-Clique pour la crier.	Нажми, чтобы крикнуть.
-BONNES PHOTOS : {0} / {1}	УДАЧНЫХ СНИМКОВ: {0} / {1}
-ON ÉCHANGE !	МЕНЯЕМСЯ!
-On échange !	Меняемся!
-À toi l'appareil. Tu ne vois plus rien.	Камера теперь у тебя. Ты больше ничего не видишь.
-Maintenant, tu la vois. Crie où elle est !	Теперь ты её видишь. Кричи, где она!
 ELLE EXISTE	ОНА СУЩЕСТВУЕТ
 PHOTO FLOUE	СМАЗАННЫЙ СНИМОК
-C'ÉTAIT UNE VACHE	ЭТО БЫЛА КОРОВА
+ELLES ÉTAIENT TOUTES FAUSSES	ВСЕ ДО ОДНОЙ НЕНАСТОЯЩИЕ
+Le troupeau se lève, et rentre à pied.	Стадо встаёт на задние ноги и уходит домой пешком.
+DÉMASQUÉE !	РАЗОБЛАЧЕНА!
+C'EST UNE VRAIE !	ОНА НАСТОЯЩАЯ!
+{0} L'A MONTRÉE EN PREMIER !	ПЕРВЫЙ КЛИК: {0}!
+Encore un clic pour la photo !	До снимка ещё один клик!
+Encore {0} clics pour la photo !	До снимка ещё {0} [клик|клика|кликов]!
+Elle va se trahir : ouvre l'œil !	Она себя выдаст: гляди в оба!
+Se coucher, ça va. Boire du thé, non.	Лежать можно. Пить чай нельзя.
 Le possédé n'est pas celui qui a {0}.	Одержимый — не тот, кто {0}.
 Le possédé est l'un des deux qui ont {0}.	Одержимый — один из двоих, кто {0}.
 La Porte des Étables	Звериные врата
@@ -7339,7 +7315,6 @@ C'EST PLEIN DE PLIS	СПЛОШНЫЕ СКЛАДКИ
 C'EST LOURD	ЭТО ТЯЖЁЛОЕ
 LES MINI-JEUX	МИНИ-ИГРЫ
 La Chambre Rouge : ici, on parle à l'envers.	Красная комната: здесь говорят задом наперёд.
-Aux Frontières du Champ : photographiez-la vite.	Скотные материалы: снимите её, да поскорее.
 La Porte des Étables : des signes à décrire.	Звериные врата: опишите странные знаки.
 Quatre mini-jeux de plus, à toute la table.	Ещё четыре мини-игры для всего стола.
 Seau	Ведро: игра на выживание

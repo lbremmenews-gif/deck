@@ -1758,7 +1758,7 @@ namespace Deck.UI
             "mini_bande", "mini_saut", "mini_telephone", "mini_decroche", "mini_voix", "mini_noir", "mini_lumiere", "mini_projecteur", "mini_sirene", "mini_alerte", "mini_cactus", "mini_pas",
             "mini_boite", "mini_souffle_radio", "mini_touche", "mini_alarme", "mini_radio_top", "mini_radio_bip", "mini_porte_forte", "mini_point", "mini_gros_bouton", "mini_photo", "mini_mue", "mini_foule_oh", "mini_foule_hou", "mini_discours",
             "mini_chambre_vacille", "mini_chambre_double", "mini_chambre_rideau", "mini_chambre_juste", "mini_chambre_faux", "mini_chambre_ouvre",
-            "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_echange",
+            "mini_champ_meuh", "mini_champ_froisse", "mini_champ_polaroid", "mini_champ_prete", "mini_champ_gaffe", "mini_champ_galop", "mini_champ_fuite",
             "mini_etables_tourne", "mini_etables_machoire", "mini_etables_clac", "mini_etables_rate", "mini_etables_tard", "mini_etables_tablette", "mini_etables_alarme", "mini_etables_vague", "mini_etables_goutte", "mini_etables_lessive", "mini_etables_iris", "mini_etables_bong",
             "mini_machin_treuil", "mini_machin_papier", "mini_machin_jeton", "mini_machin_chauffe", "mini_machin_pschit", "mini_machin_bond", "mini_machin_bocal", "mini_machin_calme", "mini_machin_noir", "mini_machin_souffle", "mini_machin_the",
             "mini_seau_prise", "mini_seau_jette", "mini_seau_plouf", "mini_seau_coin", "mini_seau_lance", "mini_seau_ouvre", "mini_seau_dents", "mini_seau_mord", "mini_seau_glisse", "mini_seau_sac", "mini_seau_grince", "mini_seau_splaf", "mini_seau_plumes", "mini_seau_porte", "mini_seau_boude",
@@ -1795,7 +1795,7 @@ namespace Deck.UI
             foreach (string n in new[] { "radio_oeil", "radio_alarme", "radio_bouton", "pape_bouton", "pape_ampoule", "pape_voyant", "pape_oeil" }) { art.Add("mini_" + n + "_0"); art.Add("mini_" + n + "_1"); }
             for (int i = 0; i < 3; i++) art.Add("mini_zone51_jambes_" + i);
             art.AddRange(new[] { "pan", "carton", "fauteuil", "lampe", "cafe", "tarte", "buche", "disque", "chouette", "bague", "miroir", "double_rat", "double_crapaud", "double_hibou", "double_serpent", "double_poisson", "double_chien" }.Select(n => "mini_chambre_" + n)); art.AddRange(new[] { "mini_rond", "mini_lueur", "mini_passager_fleche", "mini_passager_anneau", "mini_cube_croix" });
-            art.AddRange(new[] { "grange", "silo", "cabane", "meule", "vache_0", "puits", "epouvantails", "vache_1", "camion", "vache_2", "forme_1", "forme_2", "forme_3", "forme_4", "photo_0", "photo_1", "photo_2", "photo_3", "photo_4", "photo_5", "pince", "traces", "viseur", "appareil", "temoin", "rayon" }.Select(n => "mini_champ_" + n)); art.Add("mini_lueur");
+            art.AddRange(new[] { "grange", "silo", "cabane", "meule", "epouvantails", "camion", "chose", "fuite_0", "fuite_1", "photo_0", "photo_1", "photo_2", "pince", "viseur", "appareil", "rayon" }.Concat(new[] { "vache", "debout", "masque", "montre", "the", "couchee", "costume" }.SelectMany(n => new[] { n + "_0", n + "_1" })).Select(n => "mini_champ_" + n)); art.Add("mini_lueur");
             art.AddRange(new[] { "cadre", "anneau", "eau", "onde", "socle", "chevron_0", "chevron_1", "machoire_0", "machoire_1", "case", "tablette", "tablette_dos", "vague", "etable", "lessive", "joint", "hublot", "iris", "iris_1", "iris_2", "bosse", "dessin", "loupe" }.Select(n => "mini_etables_" + n)); art.AddRange(Enumerable.Range(0, 41).Select(i => "mini_etables_signe_" + i));
             foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { art.Add("mini_etables_bosse_" + h); art.Add("lien_rond_" + h); }
             art.AddRange(new[] { "fenetre", "bonhomme", "bloc", "glace", "cube", "cube_glace", "pince", "chaine", "etiquette", "coupelle", "coupelle_vide", "aiguille", "vapeur", "sang_0", "sang_1", "sang", "yeux_0", "yeux_1", "yeux_2", "bocal", "bocal_plein", "fiche", "coche", "papier", "papier_dos", "pique", "faux" }.Select(n => "mini_machin_" + n)); art.AddRange(Enumerable.Range(0, Deck.Rules.Flow.LiveMachin.Things.Length).Select(i => "mini_machin_objet_" + i));
@@ -2042,33 +2042,41 @@ namespace Deck.UI
                 }
                 else if (id == "champ")
                 {
-                    // je la vois : un clic sur sa cachette, et je la crie ; j'ai l'appareil : un clic là où un témoin l'a criée, et la photo est prise
-                    bool cried = false, took = false, swapped = false, traces = false; int wave = -1; string[] shouts = Deck.Rules.Flow.LiveChamp.Shouts;
-                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 62f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveChamp field && !field.Over;)
+                    // la fausse vache se trahit : un clic dessus, et mon médaillon s'y pose ; quand toute la table sauf un la montre, la photo part et la chose se sauve
+                    bool mineOn = false, changed = false, lied = false; int no = -1, stamp = 0, shots = 0, real = -1; var acts = new HashSet<int>(); string[] slip = { "", "debout", "tete", "montre", "the" };
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 75f && Screen.DebugLiveView != null && game.LiveNow is Deck.Rules.Flow.LiveChamp field && !field.Over;)
                     {
-                        var c = Screen.DebugLiveView.champ; bool cam = field.Shooter(me); int at = field.SheIsAt;
-                        if (c.swap > 0.3f && !swapped) { swapped = true; yield return new WaitForSecondsRealtime(0.6f); yield return Shot("../mini-jeux/unity_champ_echange.png", false); continue; }
-                        if (c.prints >= 0 && c.printsU > 0.15f && c.printsU < 0.6f && !traces) { traces = true; yield return Shot("../mini-jeux/unity_champ_traces.png", false); continue; }
-                        if (at < 0 || at == wave || (field.Good >= 4 && !swapped)) { yield return null; continue; }   // avant l'échange, je laisse de quoi faire après
-                        Vector2 spot = CombatScreen.DebugChampSpot(at);
-                        if (!cam && c.shapes.Count == 3)
+                        var c = Screen.DebugLiveView.champ;
+                        if (c.phase == 2)
                         {
-                            wave = at; SendMouse(spot, false, false); yield return new WaitForSecondsRealtime(0.35f); if (!cried) yield return Shot("../mini-jeux/unity_champ_temoin.png", false);
-                            yield return Click(spot); yield return new WaitForSecondsRealtime(0.25f);
-                            if (!cried) { cried = true; Check(Screen.DebugLiveView.barks.Any(b => b.seat == me && b.text == shouts[at]), "je la vois, un clic sur sa cachette : je la crie à toute la table"); }
-                            continue;
+                            if (c.stamp == stamp) { yield return null; continue; }
+                            stamp = c.stamp; int kind = c.good ? 1 : 2; if ((shots & kind) != 0) continue; shots |= kind; yield return new WaitForSecondsRealtime(0.45f); yield return Shot("../mini-jeux/unity_champ_" + (c.good ? "costume" : "vraie") + ".png", false);
+                            yield return new WaitForSecondsRealtime(c.good ? 0.3f : 0.9f); yield return Shot("../mini-jeux/unity_champ_" + (c.good ? "fuite" : "coucou") + ".png", false); continue;
                         }
-                        if (cam && c.flash <= 0f && Screen.DebugLiveView.barks.Any(b => b.text == shouts[at]))
+                        if (c.phase != 1 || !field.Asks || c.cows.Count != field.Count) { yield return null; continue; }
+                        if (c.no != no)
                         {
-                            wave = at; SendMouse(spot, false, false); yield return Frames(3); if (!took) yield return Shot("../mini-jeux/unity_champ_viseur.png", false);
-                            int had = c.photos.Count; yield return Click(spot); yield return new WaitForSecondsRealtime(0.35f);
-                            if (!took) { took = true; Check(Screen.DebugLiveView.champ.photos.Skip(had).Any(p => p.seat == me && p.place == at) && Screen.DebugLiveView.champ.shapes.Count == 0, "j'ai l'appareil, un clic là où on l'a criée : la photo est prise, et je ne vois aucune forme"); yield return Shot("../mini-jeux/unity_champ_photo.png", false); }
-                            continue;
+                            no = c.no; if (no > 0) continue; yield return Shot("../mini-jeux/unity_champ_troupeau.png", false);
+                            bool bad = field.Possessed == me; Check((c.known == field.Fake) == bad && c.fake < 0, bad ? "je suis le possédé : je sais laquelle est fausse" : "rien ne me dit laquelle est fausse"); continue;
                         }
-                        yield return null;
+                        if (field.Slips && acts.Add(field.ActOf(field.Fake))) { yield return new WaitForSecondsRealtime(0.25f); yield return Shot("../mini-jeux/unity_champ_" + slip[Screen.DebugLiveView.champ.phase == 1 ? field.ActOf(field.Fake) : 0] + ".png", false); continue; }
+                        if (field.Pick(me) >= 0 && (no != 2 || lied)) { yield return null; continue; }
+                        if (no == 0 && acts.Count == 0) { yield return null; continue; }   // au premier troupeau, j'attends de l'avoir vue
+                        if (no == 2 && !lied)
+                        {
+                            // toute la table montre la même vraie vache : la photo est perdue, et la fausse se lève
+                            lied = true; real = (field.Fake + 1) % field.Count; yield return Click(Screen.DebugChampCow(real)); if (field.No == no && field.Asks) for (int s = 0; s < field.N; s++) if (s != me) field.Input(s, new Deck.Rules.Flow.LiveInput(960f, 640f, false, real)); continue;
+                        }
+                        if (no == 1 && !changed)
+                        {
+                            changed = true; real = (field.Fake + 1) % field.Count; yield return Click(Screen.DebugChampCow(real)); yield return new WaitForSecondsRealtime(0.2f); int before = field.Pick(me); if (field.No != no || !field.Asks) continue;
+                            yield return Click(Screen.DebugChampCow(field.Fake)); yield return new WaitForSecondsRealtime(0.2f); if (field.No == no) Check(before == real && (field.Pick(me) == field.Fake || !field.Asks), "je montre une vraie vache, puis je change d'avis"); continue;
+                        }
+                        int want = field.Fake; SendMouse(Screen.DebugChampCow(want), false, false); yield return new WaitForSecondsRealtime(0.2f); if (field.No != no || !field.Asks) continue;
+                        yield return Click(Screen.DebugChampCow(want)); yield return new WaitForSecondsRealtime(0.12f); if (mineOn) continue;
+                        mineOn = true; Check(field.No != no || field.Pick(me) == want, "un clic sur la fausse vache, et je la montre à toute la table"); yield return Shot("../mini-jeux/unity_champ_clic.png", false);
                     }
-                    bool early = !swapped && Screen.DebugLiveView != null && Screen.DebugLiveView.champ.good >= Screen.DebugLiveView.champ.need;   // les robots ont parfois leurs sept photos avant l'échange : je n'ai jamais l'appareil
-                    Check(cried && (took || early), "j'ai crié, puis photographié : " + (Screen.DebugLiveView != null ? Screen.DebugLiveView.champ.good : 0) + " bonnes photos (échange vu : " + swapped + ", traces vues : " + traces + (early ? ", gagné avant l'échange" : "") + ")");
+                    int done = Screen.DebugLiveView != null ? Screen.DebugLiveView.champ.done : 0; Check(mineOn && lied && done > 2 && acts.Count > 1, done + " photos de la fausse vache, qui s'est trahie de " + acts.Count + " façons (changé d'avis : " + changed + ", une vraie vache prise en photo : " + ((shots & 2) != 0) + ")");
                 }
                 else if (id == "etables")
                 {
