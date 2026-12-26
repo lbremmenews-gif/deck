@@ -1,6 +1,6 @@
 #!/bin/bash
 # ./page.sh [dossier] [numéros…]    la page où Loïc regarde les vidéos : copies légères (720 x 1280), vignettes des couvertures, polices
-# Sans numéro : toutes. Avec : celles-là seulement (./page.sh ~/page-suite 12 13 14), dans l'ordre des jours de la page.
+# Sans numéro : toutes. Avec : celles-là seulement (./page.sh ~/page-suite 12 13 14).
 # Ne refait que ce qui manque ou a changé. Une vidéo neuve : l'ajouter d'abord à la liste V de page/index.html.
 set -e; ICI=$(cd "$(dirname "$0")" && pwd); . "$ICI/env.sh"
 export LIVREES=${LIVREES:-/mnt/project-files/reseaux/videos} P=${1:-$HOME/page-videos}; shift || true
