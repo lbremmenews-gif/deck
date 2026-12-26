@@ -8,7 +8,7 @@
   python3 construire.py verifier         relit le vrai serveur et calcule ce que voit chaque sorte de membre
   python3 construire.py annoncer texte.md [image] [news|playtests|soirees]
                                          Salem publie ce texte dans #announcements ; avec un rôle, il réveille ceux qui l'ont choisi (seulement si Loïc l'a demandé)
-  python3 construire.py coulisse         Salem publie le prochain sneak-peek de la réserve (reserve.py) ; refuse si le dernier a moins de trois jours
+  python3 construire.py coulisse         Salem publie le prochain sneak-peek de la réserve (reserve.py) ; un par jour, il refuse le deuxième
   python3 construire.py coulisse liste   ce qui est parti, ce qui vient et quand
   python3 construire.py coulisse <nom>   celui-là, tout de suite ; s'il est déjà parti, son texte est remis d'après reserve.py
 
@@ -16,7 +16,7 @@ Les images viennent de /mnt/project-files/discord/images (visuels.js) ; les num�
 La clé de Salem n'est écrite nulle part : le nuage l'ajoute lui-même aux demandes envoyées à discord.com (secret réseau de l'environnement « Default »).
 """
 import base64, hashlib, io, json, mimetypes, os, re, sys, time
-from datetime import datetime, timedelta
+from datetime import datetime
 from urllib.parse import quote, unquote
 from zoneinfo import ZoneInfo
 import plan as P, reserve as R, textes as T
@@ -309,7 +309,7 @@ class Chantier:
         self.afficher('bugs', 'bugs', T.BUGS_TITRE, T.BUGS, 'translation'); self.afficher('idees', 'idees', T.IDEES_TITRE, T.IDEES, 'languages'); self.afficher('beta_avis', 'beta_avis', 'À lire d’abord · Read me first', T.BETA_AVIS, T.BETA_ETIQUETTES[2][0])
         print(f"messages : {len(self.e['messages'])}")
 
-    # -------------------------------------------------- un sneak-peek tous les trois jours
+    # -------------------------------------------------- un sneak-peek par jour
     def partis(self):   # ceux de la réserve déjà publiés, et quand : l'heure d'un message se lit dans son numéro
         return {k[8:]: datetime.fromtimestamp(((int(i) >> 22) + 1420070400000) / 1000, PARIS) for k, i in self.e['messages'].items() if k.startswith('reserve_')}
 
@@ -391,19 +391,19 @@ def coulisse(quoi=None):
     dernier = max(partis.values(), default=None)
     if quoi == 'liste':
         for nom, quand in sorted(partis.items(), key=lambda x: x[1]): print('parti', f'{quand:%d/%m/%Y %H:%M}', nom, lien(c.e['messages']['reserve_' + nom]))
-        for jour, p in R.calendrier(partis, (dernier or maintenant).date()): print('prévu', f'{jour:%d/%m/%Y}', p['nom'])
+        prevus = R.calendrier(partis, (dernier or maintenant).date()); [print('prévu', f'{jour:%d/%m/%Y}', p['nom']) for jour, p in prevus]; print('soirs sans rien :', ', '.join(f'{d:%d/%m}' for d in R.trous(prevus)) or 'aucun')
         return
     if quoi: p = next((p for p in R.RESERVE if p['nom'] == quoi), None)
-    elif dernier and maintenant - dernier < timedelta(days=2.5): print(f'Rien à publier : le dernier est parti le {dernier:%d/%m à %H:%M}.'); return
+    elif dernier and (maintenant.date() - dernier.date()).days < R.TOUS_LES: print(f'Rien à publier : le dernier est parti le {dernier:%d/%m à %H:%M}.'); return
     else: p = R.suivant(partis, maintenant.date())
-    if not p: raise SystemExit(f'« {quoi} » n’est pas dans reserve.py' if quoi else 'La réserve est vide : filmer et écrire la suite (coulisses/, reserve.py).')
+    if not p: raise SystemExit(f'« {quoi} » n’est pas dans reserve.py' if quoi else 'Rien de prêt pour ce soir : filmer et écrire la suite (coulisses/, reserve.py).')
     i = c.coulisse(p); c.garder()
     # on relit le message chez Discord : le texte entier, l'image, et les votes
     m = c.d('GET', f'/channels/{salon}/messages/{i}'); image, votes = m['attachments'], [r['emoji'] for r in m.get('reactions', []) if r['me']]
     assert m['content'] == R.texte(p) and len(image) == 1 and image[0]['width'] and image[0]['content_type'] == 'image/gif' and len(votes) >= len(p.get('votes', ())), (m['content'], image, votes)
     prevus = R.calendrier(c.partis(), maintenant.date())
     print(f"{p['nom']} : {lien(i)}\nimage {image[0]['width']} x {image[0]['height']}, {image[0]['size'] / 1e6:.1f} Mo, {len(votes)} vote(s)")
-    print(f"il en reste {len(prevus)}" + (f", le prochain le {prevus[0][0]:%d/%m} ({prevus[0][1]['nom']}), le dernier le {prevus[-1][0]:%d/%m/%Y}" if prevus else ' : filmer et écrire la suite'))
+    print(f"il en reste {len(prevus)}" + (f", le prochain le {prevus[0][0]:%d/%m} ({prevus[0][1]['nom']}), le dernier le {prevus[-1][0]:%d/%m/%Y}, premier soir sans rien : {(R.trous(prevus) or ['aucun'])[0]}" if prevus else ' : filmer et écrire la suite'))
 
 
 def essai_coulisses(c):   # à blanc : toute la réserve, jour après jour, avec les limites de Discord et les mots à ne pas dire
@@ -415,8 +415,8 @@ def essai_coulisses(c):   # à blanc : toute la réserve, jour après jour, avec
     debut = datetime(2026, 12, 26).date(); prevus = R.calendrier({'sacre'}, debut); assert len(prevus) == len(noms) - 1, 'un post ne partirait jamais : ' + str(set(noms) - {p['nom'] for _, p in prevus})
     for jour, p in prevus:
         if 'jour' in p: assert p['jour'] == str(jour), (p['nom'], str(jour))
-    assert R.suivant(noms, debut) is None and R.suivant([n for n in noms if n != 'amoureux'], datetime(2027, 2, 20).date()) is None
-    print(f"sneak-peeks : {len(noms)} dans la réserve, le dernier le {prevus[-1][0]:%d/%m/%Y}")
+    sauf = lambda n: [x for x in noms if x != n]; assert R.suivant(noms, debut) is None and R.suivant(sauf('amoureux'), datetime(2027, 2, 15).date()) is None and R.suivant(sauf('foire'), datetime(2027, 2, 10).date())['nom'] == 'foire'
+    print(f"sneak-peeks : {len(noms)} dans la réserve, le dernier le {prevus[-1][0]:%d/%m/%Y}, {len(R.trous(prevus))} soir(s) sans rien avant")
 
 
 def tables():

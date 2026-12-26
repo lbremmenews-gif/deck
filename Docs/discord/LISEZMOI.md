@@ -44,18 +44,18 @@ Une annonce avec `news`, `playtests` ou `soirees` fait sonner les téléphones :
 Demande de Loïc, 25 décembre : « ajoute des images dans sneak peak », « tu peux mettre d'autres gif si tu as ». Les gifs vont dans `/mnt/project-files/discord/gifs/` (10 Mo au plus chacun), les captures viennent de `/mnt/project-files/steam/captures/`.
 Ajouter un post à la fin de `COULISSES` dans `textes.py` (jamais au milieu : un post est reconnu à son rang), puis `construire messages`. Regarder chaque image avant : ni le Poisson ni le Chien, et « Melchisedec » bien écrit.
 
-## Un sneak-peek tous les trois jours
+## Un sneak-peek par jour
 
-Demande de Loïc, 26 décembre : « ajoute tout les 3 jours un sneak peak dans le discord ».
+Demandes de Loïc, 26 décembre : « ajoute tout les 3 jours un sneak peak dans le discord », puis « passe à un sneak peak par jour ».
 
-- **Le rendez-vous** : une tâche programmée du fil « Créer le Discord du jeu », nommée « Sneak-peek Discord, tous les trois jours ». Elle tombe les 2, 5, 8 … 29 du mois à 18 h 43, heure de Paris (en fin de mois, quatre jours séparent parfois deux posts), et lance `construire.py coulisse`.
-- **La réserve**, `reserve.py` : 31 posts, du 26 décembre 2026 au 29 mars 2027. Ils partent dans l'ordre du fichier. Quatre ont leur jour : le réveillon, l'Épiphanie, la veille de Mardi gras, la Saint-Valentin.
-- **Jamais deux fois** : ce qui est parti est noté dans `etat.json` (`messages`, `reserve_<nom>`), et l'heure d'un message se lit dans son numéro. Le programme refuse de publier si le dernier a moins de deux jours et demi, puis relit chez Discord ce qu'il vient d'envoyer.
+- **Le rendez-vous** : une tâche programmée du fil « Créer le Discord du jeu », nommée « Sneak-peek Discord, tous les jours », chaque soir à 18 h 43, heure de Paris. Elle lance `construire.py coulisse`. Pour changer de rythme, changer `TOUS_LES` dans `reserve.py` (jours entre deux posts) : la tâche peut rester quotidienne, le programme refuse les soirs où ce n'est pas l'heure.
+- **La réserve**, `reserve.py` : les posts partent dans l'ordre du fichier, sauf ceux qui ont leur jour (le réveillon, l'Épiphanie, la pleine lune, la Saint-Valentin…), qui l'attendent. `construire.py coulisse liste` donne le calendrier et les soirs sans rien.
+- **Jamais deux fois** : ce qui est parti est noté dans `etat.json` (`messages`, `reserve_<nom>`), et l'heure d'un message se lit dans son numéro. Le programme refuse un deuxième post le même jour, puis relit chez Discord ce qu'il vient d'envoyer.
 - **Enlever un post** : effacer son entrée dans `reserve.py`. Les suivants avancent d'un cran, ceux qui ont une date la gardent.
 - **Corriger un post déjà parti** : corriger `reserve.py`, puis `construire.py coulisse <nom>`.
 - **La page où Loïc regarde la suite**, privée : https://claude.ai/artifact/3Xgw8c235cXfEyfbDLsp2A. `python3 coulisses/page.py <dossier>` la refabrique, et on republie le dossier à la même adresse. Il peut y laisser un commentaire.
 
-### Remplir la réserve, quand il reste moins de cinq posts
+### Remplir la réserve, quand un soir sans rien arrive dans les dix jours
 
 1. `coulisses/installer.sh` prépare l'atelier hors du dépôt (moins d'une minute) : la dernière bêta du jeu et la caméra du nuage, qui filme le vrai code du jeu sans Unity ni PC.
 2. Choisir des scènes et les écrire dans `coulisses/prises.txt`, une ligne par prise : `nom|cadres|fenêtres|langue|plan et options`. Cadres : `image:x/y/zoom` dans un écran de 1920 x 1080. Fenêtres : les images à garder, à 60 par seconde. Plusieurs lignes du même nom se suivent dans le même gif.
