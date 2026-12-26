@@ -1644,18 +1644,18 @@ La Porte de l'étage est à {0} d'ici. C'est sûr, et c'est inscrit sur la carte
 Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscrit sur ta carte, pour toi seul.	Ты видишь код: до Двери этажа отсюда {0}. Это точно. Это отмечено на твоей карте, только для тебя.
 
 # ArcanaGame.Devil.cs
-Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	Этой ночью в Carole Hotel кто-то толкнул дверь 145 и подписал договор с Дьяволом.
-Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	Он заплатил, чтобы носить в себе Melchisedec. Прежний одержимый освобождён.
-Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	Никто не знает, кто подписал и кто освобождён. Старые досье Крота больше ничего не стоят: их сжигают.
-La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	Дверь этажа сменила место: прежние объявления больше ничего не стоят.
+Quelqu'un a signé le contrat du Diable : l'ancien possédé est délivré, un autre prend sa place.	Кто-то подписал договор с Дьяволом: прежний одержимый свободен, его место занял другой.
+Personne ne sait qui a signé, ni qui a été délivré.	Никто не знает, кто подписал и кто освобождён.
+Les vieilles pistes de la Taupe ne valent plus rien : on les brûle.	Старые зацепки Крота больше ничего не стоят: их сжигают.
+La Porte de l'étage a changé de place.	Дверь этажа сменила место.
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	«Не сегодня. Моё перо ещё дымится. Приходи в следующий раз.»
 Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	Ты подписываешь. Melchisedec входит в тебя. Покидая отель, стол узнает, что кто-то подписал, но не кто.
 Le pacte	Договор
-C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	Это ты подписал. Melchisedec в тебе: ты видишь всю карту и новое место Двери.
+C'est toi qui as signé. Tu vois maintenant toute la carte, et où est la Porte.	Это ты подписал. Теперь ты видишь всю карту и где Дверь.
 C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	Это ты подписал. Melchisedec в тебе: служи ему, не выдавая себя.
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	«По рукам. Ничего не принимаю назад, ничего не возвращаю.»
 Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Пссс… Дьявол продал твоё место: Melchisedec вышел из тебя. Колода, реликвии и флаконы остаются у тебя. Твоя доля: {0} [монета|монеты|монет].
-C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	Он продал именно твоё место. Ты свободен, а твоя доля ждала под дверью: {0} [монета|монеты|монет].
+C'est ta place qu'il a vendue. Te voilà libre, avec {0} pièces pour ta part.	Он продал именно твоё место. Ты свободен, твоя доля: {0} [монета|монеты|монет].
 {0} : 1 place achetée au Diable, celle de {1}.	{0}: куплено у Дьявола 1 место. Чьё: {1}.
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}: мест продано Дьяволом {1}, последнее ему.
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	«Твоё место я продал. Вот твоя доля: {0} [монета|монеты|монет]. Ты свободен. Ну, как и они.»
@@ -1822,7 +1822,7 @@ Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de com
 Champion du festival : {0}, {1} points. Il a pris les {2} pièces.	Чемпион праздника: {0}, очков: {1}. Он взял монеты: {2}.
 
 # ArcanaGame.Inquiry.cs
-Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	Досье Крота говорили о нём. Они больше ничего не стоят: их сжигают.
+Les pistes de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	Зацепки Крота говорили о нём. Они больше ничего не стоят: их сжигают.
 Les vraies pistes laissent toujours deux suspects : le possédé et un innocent.	Верные зацепки всегда оставляют двух подозреваемых: одержимого и невиновного.
 porté le plus de dégâts	нанёс больше всего урона
 donné le plus d'armure et de soins	дал больше всего брони и лечения
@@ -1982,10 +1982,6 @@ Chacun des vainqueurs de {0} reçoit « {1} ». {2}	{0}: каждый из по�
 {0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} терпит поражение. Душа свободна и возвращается к вам с колодой первого дня.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	Его хвост остался у вас в руках. Каждый победитель берёт кусочек: «{0}». {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Все верят в него. Он возлагает на вас руки: каждый восстанавливает {0} ОЗ.
-{0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	Приняли его руки: {0}, они восстанавливают {1} ОЗ. Смотрели в слуховое окно: {2}. Он не говорит кто.
-{0} ont reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	Приняли его руки: {0}, они восстанавливают {1} ОЗ. Смотрели в слуховое окно: {2}. Он не говорит кто.
-{0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	Приняли его руки: {0}, они восстанавливают {1} ОЗ. Смотрели в слуховое окно: {2}. Он не говорит кто.
-{0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	Приняли его руки: {0}, они восстанавливают {1} ОЗ. Смотрели в слуховое окно: {2}. Он не говорит кто.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Он клянётся, что до Двери отсюда {0}. Он прав через раз.
 La Porte est à {0} d'ici. C'est sûr.	До Двери отсюда {0}. Это точно.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	Шар помутнел: следующий Вожак ошибётся на {0} [шаг|шага|шагов].
@@ -2071,7 +2067,7 @@ Mais…	Но…
 Il est encore là	Он всё ещё здесь
 Melchisedec est entré dans l'un de vous.	Melchisedec вошёл в одного из вас.
 La Taupe	Крот
-Fiches brûlées	Досье сожжены
+Pistes brûlées	Зацепки сожжены
 Elles parlaient de l'ancien possédé.	Они говорили о прежнем одержимом.
 Tout le monde	Все
 Ils se retrouvent. Les bouteilles sont vides.	Они встречаются. Бутылки пусты.
@@ -2129,7 +2125,7 @@ Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Ты о
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Избавление. Стол переводит дух и лечится, а каждый из остальных получает могучую реликвию.
 Mais Melchisedec est entré dans une autre âme.	Но Melchisedec вошёл в другую душу.
 Les fiches de la Taupe	Досье Крота
-Les fiches de la Taupe ne valent plus rien : on les brûle.	Досье Крота больше ничего не стоят: их сжигают.
+Les pistes de la Taupe ne valent plus rien : on les brûle.	Зацепки Крота больше ничего не стоят: их сжигают.
 Melchisedec tombe. Le Paradis se referme comme un livre.	Melchisedec падает. Рай закрывается, как книга.
 LA MAIN	РУКА
 COMBAT	БОЙ
@@ -3135,6 +3131,7 @@ Avant {0}	До: {0}
 # CombatScreen.Christ.cs
 Debout sur son lit, il joue de la flûte de Pan pour des singes. Il propose de vous imposer les mains.	Стоя на кровати, он играет на флейте Пана для обезьян. Предлагает возложить на вас руки.
 TOI SEUL, PAR LA LUCARNE	ТОЛЬКО ТЕБЕ, ЧЕРЕЗ СЛУХОВОЕ ОКНО
+POUR TOI SEUL	ТОЛЬКО ДЛЯ ТЕБЯ
 CONTINUER	ДАЛЬШЕ
 
 # CombatScreen.Clues.cs
@@ -3174,7 +3171,7 @@ clique : voir le procès-verbal	нажми: посмотреть протоко�
 La réponse de cette nuit se glissera ici.	Ответ этой ночи появится здесь.
 Dos	Рубашка
 Le tableau d'enquête	Доска расследования
-Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Твои досье, протоколы боёв и кто кого подозревает. Правый клик по игроку воткнёт в него твою булавку.
+Tes pistes, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Твои зацепки, протоколы боёв и кто кого подозревает. Правый клик по игроку воткнёт в него твою булавку.
 Carte de {0}	Карта: {0}
 Nom de {0}	Имя: {0}
 le {0}	{0}
@@ -4262,8 +4259,8 @@ Pas encore de combat gagné. Après chaque victoire, la feuille du combat se ran
 Précédent	Назад
 Suivant	Вперёд
 Chacun peut vérifier une piste dite à voix haute contre ces chiffres.	Любой может сверить сказанную вслух зацепку с этими цифрами.
-Pas encore de fiche dans ton carnet.	В твоём блокноте пока нет досье.
-Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.	Сверь свои досье с протоколами и отметь здесь, кого вычёркиваешь.
+Pas encore de piste dans ton carnet.	В твоём блокноте пока нет зацепок.
+Compare tes pistes aux procès-verbaux, puis note ici qui tu écartes.	Сверь свои зацепки с протоколами и отметь здесь, кого вычёркиваешь.
 Deux	Двое
 Trois	Трое
 Quatre	Четверо
@@ -5613,7 +5610,7 @@ Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut 
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Испытание: здесь выигрывают талоны, чтобы расспросить Крота об одержимом. Прочти правило.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	Посиделки: Крот отвечает тайно, в твоём блокноте. Зацепка может лгать.
 OUVRIR LE TABLEAU	ОТКРЫТЬ ДОСКУ
-Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	Трибунал. Открой доску расследования, вон там наверху: твои досье и подозрения.
+Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes pistes et tes soupçons.	Трибунал. Открой доску расследования, вон там наверху: твои зацепки и подозрения.
 Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	Голосование. Нажми на карту того, кого считаешь одержимым, или на пустой бюллетень.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	Совет: подводят итоги, выбирают Вожака и раздают Козыри. Голосуй кликом.
 Bulle de Salem	Реплика Салема
@@ -6075,10 +6072,10 @@ Le Soupçon : {0}	Подозрение. {0}
 Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le voit (Œil de Nuit).	Никто не знает, что готовит {0}, пока {1} на ногах. Видит только Сова (Ночной глаз).
 Personne	Никто
 {0} carte améliorée	{0} [улучшенная карта|улучшенные карты|улучшенных карт]
-{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} [игрок|игрока|игроков] приняли его руки и восстанавливают {1} ОЗ. {2} [игрок|игрока|игроков] посмотрели в слуховое окно. Он не говорит кто.
-{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0} [игрок|игрока|игроков] приняли его руки и восстанавливают {1} ОЗ. 1 игрок посмотрел в слуховое окно. Он не говорит кто.
-1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1 игрок принял его руки и восстанавливает {0} ОЗ. {1} [игрок|игрока|игроков] посмотрели в слуховое окно. Он не говорит кто.
-1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 игрок принял его руки и восстанавливает {0} ОЗ. 1 игрок посмотрел в слуховое окно. Он не говорит кто.
+{0} joueurs ont reçu ses mains et regagnent {1} PV.	{0} [игрок|игрока|игроков] приняли его руки и восстанавливают {1} ОЗ.
+1 joueur a reçu ses mains et regagne {0} PV.	1 игрок принял его руки и восстанавливает {0} ОЗ.
+{0} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} [игрок|игрока|игроков] посмотрели в слуховое окно. Он не говорит кто.
+1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 игрок посмотрел в слуховое окно. Он не говорит кто.
 Clique deux cartes pour le Flair (il te reste {0} bons).	Нажми на две карты для Нюха (осталось талонов: {0}).
 Clique deux cartes pour le Flair (il te reste {0} bon).	Нажми на две карты для Нюха (остался {0} талон).
 Tu as annoncé	Ты называешь

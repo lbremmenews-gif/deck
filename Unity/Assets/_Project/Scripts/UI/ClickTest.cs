@@ -2657,7 +2657,7 @@ namespace Deck.UI
                     T("relique", "diable_par_la_queue", -1, "Pour chaque vainqueur", "Le Diable par la Queue", "+1 énergie à chaque tour."),
                     T("image", "oeil_perdu", -1, "Melchisedec", "Un œil en moins", "Il n'aura pas L'Œil qui réveille au combat final."),
                     T("image", "oeil_pret", -1, "Mais…", "Il est encore là", "Melchisedec est entré dans l'un de vous."),
-                    T("image", "fiche_mention", -1, "La Taupe", "Fiches brûlées", "Elles parlaient de l'ancien possédé.")) },
+                    T("image", "fiche_mention", -1, "La Taupe", "Pistes brûlées", "Elles parlaient de l'ancien possédé.")) },
                 { "unity_avis_porte.png", N("Derrière la Porte",
                     T("carte", "atout_braise", 0, "Le Rat", "La Braise", "7 dégâts à TOUS les anges, puis elle passe à l'allié choisi. Chacun peut la jouer une fois par tour. En fin de tour, celui qui la tient perd 7 PV."),
                     T("carte", "bouc", 1, "Le Crapaud", "Le Bouc émissaire", "L'allié choisi gagne 14 Armure. Ce tour, il encaisse tous les coups des anges à la place de toute la table."),
@@ -2983,7 +2983,7 @@ namespace Deck.UI
                 // Loïc, 13 décembre : la Porte de l'étage change de place ; l'avis le dit, dans la chambre du Diable (lieu_pacte)
                 var door = game.Grid.Door;
                 var gb = View(buyer).flow.grid;
-                Check(doorWas != null && door != doorWas && fw.grid.lines.Contains(Deck.Rules.Flow.ArcanaGame.PactDoorLine),
+                Check(doorWas != null && door != doorWas && fw.grid.lines.Any(l => l.StartsWith(Deck.Rules.Flow.ArcanaGame.PactDoorLine)),
                     "la Porte de l'étage a changé de place (" + (doorWas != null ? doorWas.X + "," + doorWas.Y : "?") + " → " + door.X + "," + door.Y + ") et l'avis le dit");
                 Check(gb != null && gb.doorX == door.X && gb.doorY == door.Y && fw.grid.doorX < 0,
                     "le nouveau possédé voit la nouvelle place de la Porte, la table ne la voit pas");
@@ -3623,7 +3623,7 @@ namespace Deck.UI
                     foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
                     Check(Screen.DebugChristInfo, "le compte rendu se lit dans la chambre");
-                    Check(Screen.DebugChristPrivate.Contains("lucarne"), "par la lucarne, je lis la vraie distance, moi seul (« " + Screen.DebugChristPrivate + " »)");
+                    Check(Screen.DebugChristPrivate.StartsWith("La Porte est à "), "par la lucarne, je lis la vraie distance, moi seul (« " + Screen.DebugChristPrivate + " »)");
                     Check(View(me).flow.grid.announces.Any(a => a.by == -3), "ma distance « sûre, toi seul » s'inscrit sur ma carte");
                     bool otherLooked = View(other).flow.grid.privateLine.Length > 0;
                     Check(otherLooked || !View(other).flow.grid.announces.Any(a => a.by == -3), "un autre ne voit pas ma distance (sauf s'il a regardé aussi)");

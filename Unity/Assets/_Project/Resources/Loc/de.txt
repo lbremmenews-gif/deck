@@ -1640,18 +1640,18 @@ La Porte de l'étage est à {0} d'ici. C'est sûr, et c'est inscrit sur la carte
 Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscrit sur ta carte, pour toi seul.	Du siehst den Code. Entfernung zur Tür des Stockwerks: {0}. Das ist sicher. Es steht auf deiner Karte, nur für dich.
 
 # ArcanaGame.Devil.cs
-Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	Heute Nacht hat im Carole Hotel jemand die Tür 145 aufgestoßen und den Vertrag des Teufels unterschrieben.
-Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	Er hat bezahlt, um Melchisedec zu tragen. Der alte Besessene ist befreit.
-Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	Niemand weiß, wer unterschrieben hat und wer befreit wurde. Die alten Akten des Maulwurfs sind wertlos: Sie werden verbrannt.
-La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	Die Tür des Stockwerks hat den Platz gewechselt: Frühere Ansagen gelten nicht mehr.
+Quelqu'un a signé le contrat du Diable : l'ancien possédé est délivré, un autre prend sa place.	Jemand hat den Vertrag des Teufels unterschrieben: Der alte Besessene ist befreit, ein anderer nimmt seinen Platz ein.
+Personne ne sait qui a signé, ni qui a été délivré.	Niemand weiß, wer unterschrieben hat und wer befreit wurde.
+Les vieilles pistes de la Taupe ne valent plus rien : on les brûle.	Die alten Spuren des Maulwurfs sind wertlos: Sie werden verbrannt.
+La Porte de l'étage a changé de place.	Die Tür des Stockwerks hat den Platz gewechselt.
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	„Heute nicht. Meine Feder raucht noch. Komm beim nächsten Mal wieder.“
 Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	Du unterschreibst. Melchisedec fährt in dich. Beim Verlassen des Hotels erfährt der Tisch, dass jemand unterschrieben hat: nie wer.
 Le pacte	Der Pakt
-C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	Du hast unterschrieben. Melchisedec ist in dir: Du siehst die ganze Karte und den neuen Platz der Tür.
+C'est toi qui as signé. Tu vois maintenant toute la carte, et où est la Porte.	Du hast unterschrieben. Du siehst jetzt die ganze Karte und wo die Tür ist.
 C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	Du hast unterschrieben. Melchisedec ist in dir: Diene ihm, ohne dich zu zeigen.
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	„Abgemacht. Ich nehme nichts zurück, ich gebe nichts zurück.“
 Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Pssst… Der Teufel hat deinen Platz verkauft: Melchisedec hat dich verlassen. Du behältst Deck, Relikte und Phiolen. Dein Anteil: {0} Münzen.
-C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	Deinen Platz hat er verkauft. Du bist befreit, und dein Anteil lag unter deiner Tür: {0} Münzen.
+C'est ta place qu'il a vendue. Te voilà libre, avec {0} pièces pour ta part.	Deinen Platz hat er verkauft. Du bist frei, und dein Anteil beträgt {0} Münzen.
 {0} : 1 place achetée au Diable, celle de {1}.	{0}: 1 Platz vom Teufel gekauft, der von {1}.
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}: {1} vom Teufel verkaufte Plätze, der letzte an ihn.
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	„Deinen Platz habe ich verkauft. Hier dein Anteil: {0} Münzen. Du bist frei. Na ja, so frei wie die anderen.“
@@ -1817,7 +1817,7 @@ Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de com
 Champion du festival : {0}, {1} points. Il a pris les {2} pièces.	Champion des Festes: {0}, {1} Punkte. Er nahm die {2} Münzen.
 
 # ArcanaGame.Inquiry.cs
-Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	Die Akten des Maulwurfs handelten von ihm. Sie sind wertlos: Sie werden verbrannt.
+Les pistes de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	Die Spuren des Maulwurfs handelten von ihm. Sie sind wertlos: Sie werden verbrannt.
 Les vraies pistes laissent toujours deux suspects : le possédé et un innocent.	Echte Spuren lassen immer zwei Verdächtige übrig: den Besessenen und einen Unschuldigen.
 porté le plus de dégâts	am meisten Schaden verursacht
 donné le plus d'armure et de soins	am meisten Rüstung und Heilung gegeben
@@ -1977,10 +1977,6 @@ Chacun des vainqueurs de {0} reçoit « {1} ». {2}	Lohn des Sieges ({0}): Jeder
 {0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} ist besiegt und befreit und kehrt mit dem Deck des ersten Tages zu euch zurück.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	Sein Schwanz ist euch in den Händen geblieben. Jeder Sieger behält ein Stück: „{0}“. {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Alle glauben an ihn. Er legt euch die Hände auf: Jeder erhält {0} LP zurück.
-{0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} ließen sich die Hände auflegen und erhalten {1} LP zurück. {2} schauten durch die Dachluke. Er sagt nicht, wer.
-{0} ont reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0} ließen sich die Hände auflegen und erhalten {1} LP zurück. {2} schaute durch die Dachluke. Er sagt nicht, wer.
-{0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	{0} ließ sich die Hände auflegen und erhält {1} LP zurück. {2} schaute durch die Dachluke. Er sagt nicht, wer.
-{0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} ließ sich die Hände auflegen und erhält {1} LP zurück. {2} schauten durch die Dachluke. Er sagt nicht, wer.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Er schwört auf diese Entfernung zur Tür: {0}. Jedes zweite Mal hat er recht.
 La Porte est à {0} d'ici. C'est sûr.	Entfernung zur Tür: {0}. Das ist sicher.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	Die Kugel ist getrübt: Der nächste Anführer verliest sich um {0} Schritte.
@@ -2066,7 +2062,7 @@ Mais…	Aber…
 Il est encore là	Er ist noch da
 Melchisedec est entré dans l'un de vous.	Melchisedec ist in einen von euch gefahren.
 La Taupe	Der Maulwurf
-Fiches brûlées	Verbrannte Akten
+Pistes brûlées	Verbrannte Spuren
 Elles parlaient de l'ancien possédé.	Sie handelten vom alten Besessenen.
 Tout le monde	Alle
 Ils se retrouvent. Les bouteilles sont vides.	Sie treffen sich. Die Flaschen sind leer.
@@ -2126,7 +2122,7 @@ Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Du bist
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Erlösung. Der Tisch atmet auf und wird geheilt, und jeder andere erhält ein mächtiges Relikt.
 Mais Melchisedec est entré dans une autre âme.	Doch Melchisedec ist in eine andere Seele gefahren.
 Les fiches de la Taupe	Die Akten des Maulwurfs
-Les fiches de la Taupe ne valent plus rien : on les brûle.	Die Akten des Maulwurfs sind wertlos: Sie werden verbrannt.
+Les pistes de la Taupe ne valent plus rien : on les brûle.	Die Spuren des Maulwurfs sind wertlos: Sie werden verbrannt.
 LA MAIN	DIE HAND
 COMBAT	KAMPF
 LE TRÔNE	DER THRON
@@ -3126,6 +3122,7 @@ Avant {0}	Vor {0}
 # CombatScreen.Christ.cs
 Debout sur son lit, il joue de la flûte de Pan pour des singes. Il propose de vous imposer les mains.	Auf seinem Bett stehend spielt er Panflöte für Affen. Er bietet an, euch die Hände aufzulegen.
 TOI SEUL, PAR LA LUCARNE	NUR DU, DURCH DIE DACHLUKE
+POUR TOI SEUL	NUR FÜR DICH
 CONTINUER	WEITER
 
 # CombatScreen.Clues.cs
@@ -3165,7 +3162,7 @@ clique : voir le procès-verbal	Klick: Protokoll ansehen
 La réponse de cette nuit se glissera ici.	Die Antwort dieser Nacht wird hier liegen.
 Dos	Rückseite
 Le tableau d'enquête	Die Ermittlungstafel
-Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Deine Akten, die Kampfprotokolle und wer wen verdächtigt. Rechtsklick auf einen Spieler steckt deine Nadel hinein.
+Tes pistes, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Deine Spuren, die Kampfprotokolle und wer wen verdächtigt. Rechtsklick auf einen Spieler steckt deine Nadel hinein.
 Carte de {0}	Karte von {0}
 Nom de {0}	Name von {0}
 le {0}	der {0}
@@ -4260,8 +4257,8 @@ Pas encore de combat gagné. Après chaque victoire, la feuille du combat se ran
 Précédent	Zurück
 Suivant	Weiter
 Chacun peut vérifier une piste dite à voix haute contre ces chiffres.	Jeder kann eine laut genannte Spur an diesen Zahlen prüfen.
-Pas encore de fiche dans ton carnet.	Noch keine Akte in deinem Notizbuch.
-Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.	Vergleiche deine Akten mit den Protokollen und notiere hier, wen du ausschließt.
+Pas encore de piste dans ton carnet.	Noch keine Spur in deinem Notizbuch.
+Compare tes pistes aux procès-verbaux, puis note ici qui tu écartes.	Vergleiche deine Spuren mit den Protokollen und notiere hier, wen du ausschließt.
 Deux	Zwei
 Trois	Drei
 Quatre	Vier
@@ -5629,7 +5626,7 @@ Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut 
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Eine Prüfung: Hier gewinnt man Gutscheine, um den Maulwurf über den Besessenen zu befragen. Lies die Regel.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	Die Abendrunde: Der Maulwurf antwortet heimlich, in deinem Notizbuch. Eine Spur kann lügen.
 OUVRIR LE TABLEAU	TAFEL ÖFFNEN
-Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	Das Tribunal. Öffne deine Ermittlungstafel, dort oben: deine Akten und deine Verdächtigungen.
+Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes pistes et tes soupçons.	Das Tribunal. Öffne deine Ermittlungstafel, dort oben: deine Spuren und deine Verdächtigungen.
 Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	Die Abstimmung. Klick auf die Karte dessen, den du für besessen hältst, oder auf den leeren Stimmzettel.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	Der Rat: Man zieht Bilanz, wählt einen Anführer und verteilt Trümpfe. Stimm per Klick ab.
 Bulle de Salem	Sprechblase von Salem
@@ -6114,10 +6111,10 @@ Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le v
 {0} pour {1}	{0} für {1}
 Personne	Niemand
 {0} carte améliorée	{0} verbesserte Karte
-{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} Spieler ließen sich die Hände auflegen und erhalten {1} LP zurück. {2} Spieler schauten durch die Dachluke. Er sagt nicht, wer.
-{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0} Spieler ließen sich die Hände auflegen und erhalten {1} LP zurück. 1 Spieler schaute durch die Dachluke. Er sagt nicht, wer.
-1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1 Spieler ließ sich die Hände auflegen und erhält {0} LP zurück. {1} Spieler schauten durch die Dachluke. Er sagt nicht, wer.
-1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 Spieler ließ sich die Hände auflegen und erhält {0} LP zurück. 1 Spieler schaute durch die Dachluke. Er sagt nicht, wer.
+{0} joueurs ont reçu ses mains et regagnent {1} PV.	{0} Spieler ließen sich die Hände auflegen und erhalten {1} LP zurück.
+1 joueur a reçu ses mains et regagne {0} PV.	1 Spieler ließ sich die Hände auflegen und erhält {0} LP zurück.
+{0} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} Spieler schauten durch die Dachluke. Er sagt nicht, wer.
+1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 Spieler schaute durch die Dachluke. Er sagt nicht, wer.
 Clique deux cartes pour le Flair (il te reste {0} bons).	Klicke auf zwei Karten für den Riecher (dir bleiben {0} Gutscheine).
 Clique deux cartes pour le Flair (il te reste {0} bon).	Klicke auf zwei Karten für den Riecher (dir bleibt {0} Gutschein).
 Tu as annoncé	Du hast angesagt

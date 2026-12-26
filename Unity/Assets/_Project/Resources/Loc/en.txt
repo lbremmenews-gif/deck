@@ -1983,19 +1983,19 @@ La Porte de l'étage est à {0} d'ici. C'est sûr, et c'est inscrit sur la carte
 Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscrit sur ta carte, pour toi seul.	You see the code: the floor's Door is {0} from here. It's certain. It's written on your map, for you alone.
 
 # ArcanaGame.Devil.cs
-Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	Last night, at the Carole Hotel, someone pushed open door 145 and signed the Devil's contract.
-Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	They paid to carry Melchisedec. The former Possessed is delivered.
-Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	No one knows who signed, nor who was delivered. The Mole's old records are worth nothing now: they're burned.
-La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	The floor's Door has moved: the earlier announcements are worthless now.
+Quelqu'un a signé le contrat du Diable : l'ancien possédé est délivré, un autre prend sa place.	Someone signed the Devil's contract: the former Possessed is freed, another takes their place.
+Personne ne sait qui a signé, ni qui a été délivré.	No one knows who signed, nor who was freed.
+Les vieilles pistes de la Taupe ne valent plus rien : on les brûle.	The Mole's old leads are worthless now: they get burned.
+La Porte de l'étage a changé de place.	The floor's Door has moved.
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	"Not tonight. My quill is still smoking. Come back next time."
 Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	You sign. Melchisedec enters you. When you leave the hotel, the table will know someone signed: never who.
 Le pacte	The pact
-C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	You're the one who signed. Melchisedec is in you: you see the whole map, and the Door's new location.
+C'est toi qui as signé. Tu vois maintenant toute la carte, et où est la Porte.	You're the one who signed. You now see the whole map, and where the Door is.
 C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	You're the one who signed. Melchisedec is in you: serve him without showing yourself.
 LA CHAMBRE 145	ROOM 145
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	"Deal's done. I take nothing back, I give nothing back."
 Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Psst… The Devil sold your seat: Melchisedec has left you. You keep your deck, your relics and your vials. Your share is {0} coins.
-C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	It was your seat he sold. You are delivered, and your share was waiting under your door: {0} coins.
+C'est ta place qu'il a vendue. Te voilà libre, avec {0} pièces pour ta part.	It was your place he sold. You're free now, with {0} coins as your share.
 {0} : 1 place achetée au Diable, celle de {1}.	{0}: 1 seat bought from the Devil, {1}'s.
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}: {1} seats sold by the Devil, the last one to them.
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	"Your seat? I sold it. Here's your share: {0} coins. You're free. Well, like them."
@@ -2169,7 +2169,7 @@ Champion du festival : {0}, {1} points. Il a pris les {2} pièces.	Festival cham
 +{0} pièces.	+{0} coins.
 
 # ArcanaGame.Inquiry.cs
-Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	The Mole's records were about them. They are worthless now: they get burned.
+Les pistes de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	The Mole's leads were about them. They are worthless now: they get burned.
 Les vraies pistes laissent toujours deux suspects : le possédé et un innocent.	True leads always leave two suspects: the Possessed and an innocent.
 porté le plus de dégâts	dealt the most damage
 donné le plus d'armure et de soins	gave the most Block and healing
@@ -2346,14 +2346,6 @@ Chacun des vainqueurs de {0} reçoit « {1} ». {2}	Each of the victors over {0}
 {0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	{0} is defeated. They are delivered: they come back among you, with their first-day deck.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	The tail came off in your hands. Each victor keeps a piece: "{0}". {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Everyone believes in him. He lays hands on you: everyone regains {0} HP.
-{0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
-{0} ont reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
-{0} ont reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
-{0} ont reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
-{0} a reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
-{0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
-{0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
-{0} a reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0}: they regain {1} HP. {2} looked through the skylight. He doesn't say who.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	He swears the Door is {0} from here. He's right half the time.
 La Porte est à {0} d'ici. C'est sûr.	The Door is {0} from here. It's certain.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	The ball is clouded: the next Chief will read it wrong by {0} steps.
@@ -2441,7 +2433,7 @@ Mais…	But…
 Il est encore là	He's still here
 Melchisedec est entré dans l'un de vous.	Melchisedec has entered one of you.
 La Taupe	The Mole
-Fiches brûlées	Records burned
+Pistes brûlées	Leads burned
 Elles parlaient de l'ancien possédé.	They spoke of the former Possessed.
 Tout le monde	Everyone
 Ils se retrouvent. Les bouteilles sont vides.	They find each other again. The bottles are empty.
@@ -2511,7 +2503,7 @@ Délivrance. La table souffle, se soigne, et chacun des autres reçoit une reliq
 Mais Melchisedec est entré dans une autre âme.	But Melchisedec has entered another soul.
 La Dîme monte.	The Tithe rises.
 Les fiches de la Taupe	The Mole's records
-Les fiches de la Taupe ne valent plus rien : on les brûle.	The Mole's records are worthless now: they get burned.
+Les pistes de la Taupe ne valent plus rien : on les brûle.	The Mole's leads are worthless now: they get burned.
 Melchisedec tombe. Le Paradis se referme comme un livre.	Melchisedec falls. Paradise closes like a book.
 Les Restes sont tombés. Le pain est servi.	The Remnants have fallen. The bread is served.
 LA MAIN	THE HAND
@@ -3801,6 +3793,7 @@ Avant {0}	Before {0}
 # CombatScreen.Christ.cs
 Debout sur son lit, il joue de la flûte de Pan pour des singes. Il propose de vous imposer les mains.	Standing on his bed, he plays the pan flute for monkeys. He offers to lay his hands on you.
 TOI SEUL, PAR LA LUCARNE	YOU ALONE, THROUGH THE SKYLIGHT
+POUR TOI SEUL	FOR YOU ALONE
 CONTINUER	CONTINUE
 
 # CombatScreen.Clues.cs
@@ -3842,7 +3835,7 @@ La réponse de cette nuit se glissera ici.	Tonight's answer will slip in here.
 Carnet	Notebook
 Dos	Back
 Le tableau d'enquête	The inquiry board
-Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Your records, the combat reports, and who suspects whom. A right-click on a player plants your pin there.
+Tes pistes, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Your leads, the combat reports, and who suspects whom. A right-click on a player plants your pin there.
 Carte de {0}	Card of {0}
 Nom de {0}	Name of {0}
 le {0}	the {0}
@@ -5061,8 +5054,8 @@ Pas encore de combat gagné. Après chaque victoire, la feuille du combat se ran
 Précédent	Previous
 Suivant	Next
 Chacun peut vérifier une piste dite à voix haute contre ces chiffres.	Anyone can check a lead said out loud against these figures.
-Pas encore de fiche dans ton carnet.	No record in your notebook yet.
-Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.	Read your records against the reports, then note here who you rule out.
+Pas encore de piste dans ton carnet.	No lead in your notebook yet.
+Compare tes pistes aux procès-verbaux, puis note ici qui tu écartes.	Compare your leads with the reports, then note here who you rule out.
 Deux	Two
 Trois	Three
 Quatre	Four
@@ -6756,7 +6749,7 @@ Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut 
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	A challenge: you win vouchers to question the Mole about the Possessed. Read the rule.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	The Wake: the Mole answers in secret, in your notebook. A lead can lie.
 OUVRIR LE TABLEAU	OPEN THE BOARD
-Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	The trial. Open your inquiry board, up there: your records and your suspicions.
+Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes pistes et tes soupçons.	The trial. Open your inquiry board, up there: your leads and your suspicions.
 Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	The vote. Click the card of the one you think is possessed, or the blank ballot.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	The Council: you take stock, elect a Chief and give out Trumps. Vote by clicking.
 Bulle de Salem	Salem's bubble
@@ -7231,10 +7224,10 @@ Flamme {0}	Flame {0}
 {0} pour personne.	{0} for no one.
 Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le voit (Œil de Nuit).	No one knows what {0} is preparing as long as {1} is standing. Only the Owl sees it (Night Eye).
 {0} carte améliorée	{0} upgraded card
-{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0} players: they regain {1} HP. {2} players looked through the skylight. He doesn't say who.
-{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	He laid hands on {0} players: they regain {1} HP. 1 player looked through the skylight. He doesn't say who.
-1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	He laid hands on 1 player: they regain {0} HP. {1} players looked through the skylight. He doesn't say who.
-1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	He laid hands on 1 player: they regain {0} HP. 1 player looked through the skylight. He doesn't say who.
+{0} joueurs ont reçu ses mains et regagnent {1} PV.	He laid hands on {0} players: they regain {1} HP.
+1 joueur a reçu ses mains et regagne {0} PV.	He laid hands on 1 player: they regain {0} HP.
+{0} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} players looked through the skylight. He doesn't say who.
+1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 player looked through the skylight. He doesn't say who.
 Clique deux cartes pour le Flair (il te reste {0} bons).	Click two cards for the Nose ({0} vouchers left).
 Clique deux cartes pour le Flair (il te reste {0} bon).	Click two cards for the Nose ({0} voucher left).
 Tu as annoncé	You announced

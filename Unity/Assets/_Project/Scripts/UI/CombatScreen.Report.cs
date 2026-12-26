@@ -90,8 +90,11 @@ namespace Deck.UI
         {
             float one = t.Measure(text, 9999f, 0f).x;
             if (one <= max) return max;
-            float even = one / Mathf.Ceil(one / max) * 1.12f;
-            return even < max && t.Measure(text, even, 0f).y <= t.Measure(text, max, 0f).y + 1f ? even : max;
+            // la plus étroite qui ne demande pas une ligne de plus (un long mot allemand peut vouloir un peu plus large)
+            float tall = t.Measure(text, max, 0f).y + 1f;
+            for (float even = one / Mathf.Ceil(one / max) * 1.12f; even < max; even += max * 0.05f)
+                if (t.Measure(text, even, 0f).y <= tall) return even;
+            return max;
         }
 
         /// <summary>Les cartes des héros en rang, les voix posées au-dessus, le désigné soulevé et tamponné. Rend le bas de la rangée.</summary>

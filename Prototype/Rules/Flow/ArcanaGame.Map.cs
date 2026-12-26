@@ -1020,8 +1020,9 @@ namespace Deck.Rules.Flow
             var lines = new List<string>();
             lines.Add(believers == N ? "Tout le monde croit en lui. Il vous impose les mains : chacun regagne " + ChristHeal + " PV."
                 : believers == 0 ? "Personne ne croit en lui. Il range sa flûte, vexé."
-                : Plural(believers, "joueur") + " " + (believers > 1 ? "ont" : "a") + " reçu ses mains et regagne" + (believers > 1 ? "nt" : "") + " " + ChristHeal + " PV. "
-                  + Plural(lucarne.Count, "joueur") + " " + (lucarne.Count > 1 ? "ont" : "a") + " regardé par la lucarne. Il ne dit pas qui.");
+                : believers == 1 ? "1 joueur a reçu ses mains et regagne " + ChristHeal + " PV." : believers + " joueurs ont reçu ses mains et regagnent " + ChristHeal + " PV.");
+            if (believers > 0 && believers < N)
+                lines.Add(lucarne.Count == 1 ? "1 joueur a regardé par la lucarne. Il ne dit pas qui." : lucarne.Count + " joueurs ont regardé par la lucarne. Il ne dit pas qui.");
             if (believers > 0)
             {
                 MapAnnounce a = Grid.AnnounceChrist();

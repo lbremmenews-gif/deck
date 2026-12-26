@@ -1638,18 +1638,18 @@ La Porte de l'étage est à {0} d'ici. C'est sûr, et c'est inscrit sur la carte
 Tu vois le code : la Porte de l'étage est à {0} d'ici. C'est sûr. C'est inscrit sur ta carte, pour toi seul.	Vedi il codice: la Porta del piano è a {0} da qui. È sicuro. È scritto sulla tua mappa, solo per te.
 
 # ArcanaGame.Devil.cs
-Cette nuit, au Carole Hotel, quelqu'un a poussé la porte 145 et signé le contrat du Diable.	Stanotte, al Carole Hotel, qualcuno ha spinto la porta 145 e firmato il contratto del Diavolo.
-Il a payé pour porter Melchisedec. L'ancien possédé est délivré.	Ha pagato per portare Melchisedec. Il vecchio posseduto è liberato.
-Personne ne sait qui a signé, ni qui a été délivré. Les vieilles fiches de la Taupe ne valent plus rien : on les brûle.	Nessuno sa chi ha firmato, né chi è stato liberato. Le vecchie schede della Talpa non valgono più nulla: si bruciano.
-La Porte de l'étage a changé de place : les annonces d'avant ne valent plus rien.	La Porta del piano ha cambiato posto: gli annunci di prima non valgono più nulla.
+Quelqu'un a signé le contrat du Diable : l'ancien possédé est délivré, un autre prend sa place.	Qualcuno ha firmato il contratto del Diavolo: il vecchio posseduto è libero, un altro prende il suo posto.
+Personne ne sait qui a signé, ni qui a été délivré.	Nessuno sa chi ha firmato, né chi è stato liberato.
+Les vieilles pistes de la Taupe ne valent plus rien : on les brûle.	Le vecchie piste della Talpa non valgono più nulla: si bruciano.
+La Porte de l'étage a changé de place.	La Porta del piano ha cambiato posto.
 « Pas ce soir. Ma plume fume encore. Reviens au prochain passage. »	«Stasera no. La mia penna fuma ancora. Torna al prossimo passaggio.»
 Tu signes. Melchisedec entre en toi. En quittant l'hôtel, la table saura que quelqu'un a signé : jamais qui.	Firmi. Melchisedec entra in te. Lasciando l'hotel, il tavolo saprà che qualcuno ha firmato: mai chi.
 Le pacte	Il patto
-C'est toi qui as signé. Melchisedec est en toi : tu vois toute la carte, et la nouvelle place de la Porte.	Sei tu che hai firmato. Melchisedec è in te: vedi tutta la mappa, e il nuovo posto della Porta.
+C'est toi qui as signé. Tu vois maintenant toute la carte, et où est la Porte.	Sei tu che hai firmato. Ora vedi tutta la mappa, e dov'è la Porta.
 C'est toi qui as signé. Melchisedec est en toi : sers-le sans te montrer.	Sei tu che hai firmato. Melchisedec è in te: servilo senza mostrarti.
 « Marché conclu. Je ne reprends rien, je ne rends rien. »	«Affare fatto. Non riprendo niente, non rendo niente.»
 Pssst… Le Diable a vendu ta place : Melchisedec est sorti de toi. Tu gardes ton deck, tes reliques et tes fioles. Ta part est de {0} pièces.	Pssst… Il Diavolo ha venduto il tuo posto: Melchisedec è uscito da te. Tieni il tuo mazzo, le tue reliquie e le tue fiale. La tua parte è di {0} monete.
-C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : {0} pièces.	È il tuo posto che ha venduto. Sei liberato, e la tua parte ti aspettava sotto la porta: {0} monete.
+C'est ta place qu'il a vendue. Te voilà libre, avec {0} pièces pour ta part.	È il tuo posto che ha venduto. Eccoti libero, con {0} monete per la tua parte.
 {0} : 1 place achetée au Diable, celle de {1}.	{0}: 1 posto comprato dal Diavolo, quello di {1}.
 {0} : {1} places vendues par le Diable, la dernière à lui.	{0}: {1} posti venduti dal Diavolo, l'ultimo a lui.
 « Ta place, je l'ai vendue. Voici ta part : {0} pièces. Tu es libre. Enfin, comme eux. »	«Il tuo posto, l'ho venduto. Ecco la tua parte: {0} monete. Sei libero. Be', come loro.»
@@ -1815,7 +1815,7 @@ Champion du festival : {0}, {1} points. Il a pactisé : il porte l'anneau de com
 Champion du festival : {0}, {1} points. Il a pris les {2} pièces.	Campione del festival: {0}, {1} punti. Ha preso le {2} monete.
 
 # ArcanaGame.Inquiry.cs
-Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	Le schede della Talpa parlavano di lui. Non valgono più nulla: si bruciano.
+Les pistes de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.	Le piste della Talpa parlavano di lui. Non valgono più nulla: si bruciano.
 Les vraies pistes laissent toujours deux suspects : le possédé et un innocent.	Le piste vere lasciano sempre due sospetti: il posseduto e un innocente.
 porté le plus de dégâts	fatto più danni
 donné le plus d'armure et de soins	dato più armatura e cure
@@ -1976,10 +1976,6 @@ Chacun des vainqueurs de {0} reçoit « {1} ». {2}	Ognuno dei vincitori di {0} 
 {0} est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.	Il tavolo sconfigge {0}. La sua anima è libera: torna fra voi, col suo mazzo del primo giorno.
 Sa queue vous est restée dans les mains. Chaque vainqueur en garde un bout : « {0} ». {1}	La sua coda vi è rimasta in mano. Ogni vincitore ne tiene un pezzo: «{0}». {1}
 Tout le monde croit en lui. Il vous impose les mains : chacun regagne {0} PV.	Tutti credono in lui. Vi impone le mani: ognuno recupera {0} PV.
-{0} ont reçu ses mains et regagnent {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	{0} hanno ricevuto le sue mani e recuperano {1} PV. {2} hanno guardato dal lucernario. Non dice chi.
-{0} ont reçu ses mains et regagne {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	Hanno ricevuto le sue mani: {0}, e recuperano {1} PV. Ha guardato dal lucernario: {2}. Non dice chi.
-{0} a reçu ses mains et regagnent {1} PV. {2} a regardé par la lucarne. Il ne dit pas qui.	Ha ricevuto le sue mani: {0}, e recupera {1} PV. Ha guardato dal lucernario: {2}. Non dice chi.
-{0} a reçu ses mains et regagne {1} PV. {2} ont regardé par la lucarne. Il ne dit pas qui.	Ha ricevuto le sue mani: {0}, e recupera {1} PV. Hanno guardato dal lucernario: {2}. Non dice chi.
 Il jure que la Porte est à {0} d'ici. Il a raison une fois sur deux.	Giura che la Porta è a {0} da qui. Ha ragione una volta su due.
 La Porte est à {0} d'ici. C'est sûr.	La Porta è a {0} da qui. È sicuro.
 La boule est troublée : le prochain Chef lira faux de {0} pas.	La sfera è intorbidata: il prossimo Capo leggerà sbagliato di {0} passi.
@@ -2064,7 +2060,7 @@ Mais…	Ma…
 Il est encore là	È ancora qui
 Melchisedec est entré dans l'un de vous.	Melchisedec è entrato in uno di voi.
 La Taupe	La Talpa
-Fiches brûlées	Schede bruciate
+Pistes brûlées	Piste bruciate
 Elles parlaient de l'ancien possédé.	Parlavano del vecchio posseduto.
 Tout le monde	Tutti
 Ils se retrouvent. Les bouteilles sont vides.	Si ritrovano. Le bottiglie sono vuote.
@@ -2123,7 +2119,7 @@ Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.	Sei lib
 Délivrance. La table souffle, se soigne, et chacun des autres reçoit une relique puissante.	Liberazione. Il tavolo respira, si cura, e ognuno degli altri riceve una reliquia potente.
 Mais Melchisedec est entré dans une autre âme.	Ma Melchisedec è entrato in un'altra anima.
 Les fiches de la Taupe	Le schede della Talpa
-Les fiches de la Taupe ne valent plus rien : on les brûle.	Le schede della Talpa non valgono più nulla: si bruciano.
+Les pistes de la Taupe ne valent plus rien : on les brûle.	Le piste della Talpa non valgono più nulla: si bruciano.
 LA MAIN	LA MANO
 COMBAT	SCONTRO
 LE TRÔNE	IL TRONO
@@ -3116,6 +3112,7 @@ Avant {0}	Prima di {0}
 # CombatScreen.Christ.cs
 Debout sur son lit, il joue de la flûte de Pan pour des singes. Il propose de vous imposer les mains.	In piedi sul letto, suona il flauto di Pan per delle scimmie. Si offre di imporvi le mani.
 TOI SEUL, PAR LA LUCARNE	TU SOLO, DAL LUCERNARIO
+POUR TOI SEUL	SOLO PER TE
 CONTINUER	CONTINUA
 
 # CombatScreen.Clues.cs
@@ -3155,7 +3152,7 @@ clique : voir le procès-verbal	clicca: vedere il verbale
 La réponse de cette nuit se glissera ici.	La risposta di stanotte si infilerà qui.
 Dos	Dorso
 Le tableau d'enquête	La bacheca delle indagini
-Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Le tue schede, i verbali dei combattimenti e chi sospetta di chi. Clic destro su un giocatore per piantarci il tuo spillo.
+Tes pistes, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.	Le tue piste, i verbali dei combattimenti e chi sospetta di chi. Clic destro su un giocatore per piantarci il tuo spillo.
 Carte de {0}	Carta di {0}
 Nom de {0}	Nome di {0}
 le {0}	il {0}
@@ -4238,8 +4235,8 @@ Pas encore de combat gagné. Après chaque victoire, la feuille du combat se ran
 Précédent	Precedente
 Suivant	Seguente
 Chacun peut vérifier une piste dite à voix haute contre ces chiffres.	Ognuno può verificare una pista detta ad alta voce con queste cifre.
-Pas encore de fiche dans ton carnet.	Ancora nessuna scheda nel tuo taccuino.
-Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.	Confronta le tue schede con i verbali, poi annota qui chi escludi.
+Pas encore de piste dans ton carnet.	Ancora nessuna pista nel tuo taccuino.
+Compare tes pistes aux procès-verbaux, puis note ici qui tu écartes.	Confronta le tue piste con i verbali, poi annota qui chi escludi.
 Deux	Due
 Trois	Tre
 Quatre	Quattro
@@ -5588,7 +5585,7 @@ Mon bazar vend des cartes, des mentions et des fioles. Tes pièces sont en haut 
 Une épreuve : on y gagne des bons pour interroger la Taupe sur le possédé. Lis la règle.	Una prova: ci si vincono dei buoni per interrogare la Talpa sul posseduto. Leggi la regola.
 La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir.	La Veglia: la Talpa risponde in segreto, nel tuo taccuino. Una pista può mentire.
 OUVRIR LE TABLEAU	APRI LA BACHECA
-Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches et tes soupçons.	Il tribunale. Apri la tua bacheca d'indagine, lassù: le tue schede e i tuoi sospetti.
+Le tribunal. Ouvre ton tableau d'enquête, là-haut : tes pistes et tes soupçons.	Il tribunale. Apri la tua bacheca d'indagine, lassù: le tue piste e i tuoi sospetti.
 Le vote. Clique la carte de celui que tu crois possédé, ou la fiche blanche.	Il voto. Clicca la carta di chi credi posseduto, o la scheda bianca.
 Le Conseil : on fait le bilan, on élit un Chef et on donne des Atouts. Vote en cliquant.	Il Consiglio: si fa il bilancio, si elegge un Capo e si danno delle Briscole. Vota cliccando.
 Bulle de Salem	Fumetto di Salem
@@ -6047,10 +6044,10 @@ Personne ne sait ce que {0} prépare tant que {1} est debout. Seul le Hibou le v
 Personne	Nessuno
 AMÉLIORER UNE CARTE	MIGLIORA UNA CARTA
 {0} carte améliorée	{0} carta migliorata
-{0} joueurs ont reçu ses mains et regagnent {1} PV. {2} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} giocatori hanno ricevuto le sue mani e recuperano {1} PV. {2} giocatori hanno guardato dal lucernario. Non dice chi.
-{0} joueurs ont reçu ses mains et regagnent {1} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	{0} giocatori hanno ricevuto le sue mani e recuperano {1} PV. 1 giocatore ha guardato dal lucernario. Non dice chi.
-1 joueur a reçu ses mains et regagne {0} PV. {1} joueurs ont regardé par la lucarne. Il ne dit pas qui.	1 giocatore ha ricevuto le sue mani e recupera {0} PV. {1} giocatori hanno guardato dal lucernario. Non dice chi.
-1 joueur a reçu ses mains et regagne {0} PV. 1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 giocatore ha ricevuto le sue mani e recupera {0} PV. 1 giocatore ha guardato dal lucernario. Non dice chi.
+{0} joueurs ont reçu ses mains et regagnent {1} PV.	{0} giocatori hanno ricevuto le sue mani e recuperano {1} PV.
+1 joueur a reçu ses mains et regagne {0} PV.	1 giocatore ha ricevuto le sue mani e recupera {0} PV.
+{0} joueurs ont regardé par la lucarne. Il ne dit pas qui.	{0} giocatori hanno guardato dal lucernario. Non dice chi.
+1 joueur a regardé par la lucarne. Il ne dit pas qui.	1 giocatore ha guardato dal lucernario. Non dice chi.
 Clique deux cartes pour le Flair (il te reste {0} bons).	Clicca su due carte per il Fiuto (ti restano {0} buoni).
 Clique deux cartes pour le Flair (il te reste {0} bon).	Clicca su due carte per il Fiuto (ti resta {0} buono).
 Tu as annoncé	Hai annunciato

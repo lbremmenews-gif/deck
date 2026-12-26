@@ -186,7 +186,8 @@ namespace Deck.UI
             SceneLayers(s, false);
             SceneStillPieces(_phase, s, true);
             SceneLayers(s, true);
-            float by = ReportColumn(_phase, g.title, SceneLines(g.lines), null, null, true);
+            string mine = g.privateLine ?? "";   // ce que je suis seul à lire (« Le pacte » : j'ai signé, ou ma place est vendue) a sa feuille
+            float by = ReportColumn(_phase, g.title, SceneLines(g.lines.Where(l => l != mine)), mine, "POUR TOI SEUL", true);
             if (g.acked) ReportWait(WaitFor(f), by);
             else
             {
