@@ -1,0 +1,146 @@
+{
+ "id": "loch",
+ "layout": "objets",
+ "decor": "scene_loch",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_loch_bosse_gauche",
+   "x": 230,
+   "y": 650,
+   "w": 300,
+   "h": 180,
+   "bob": 5,
+   "bobT": 4.2,
+   "phase": 0,
+   "son": "splash"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_loch_bosse_droite",
+   "x": 660,
+   "y": 650,
+   "w": 300,
+   "h": 180,
+   "bob": 5,
+   "bobT": 4.2,
+   "phase": 2.1,
+   "son": "splash"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_loch_brume_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 595,
+   "w": 900,
+   "h": 150,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 17,
+   "bx": 50,
+   "alphaMin": 0.5,
+   "alphaT": 7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_loch_brume_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 685,
+   "w": 900,
+   "h": 150,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 13,
+   "bx": -40,
+   "alphaMin": 0.4,
+   "alphaT": 9,
+   "phase": 3,
+   "devant": true
+  },
+  {
+   "frames": [
+    "",
+    "scene_loch_bulles_0",
+    "scene_loch_bulles_1",
+    ""
+   ],
+   "durees": [
+    5.5,
+    0.3,
+    0.4,
+    1.2
+   ],
+   "sons": [
+    "",
+    "goutte",
+    "",
+    ""
+   ],
+   "volume": 0.25,
+   "x": 450,
+   "y": 680,
+   "w": 100,
+   "h": 80,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    12.8
+   ],
+   "sons": [
+    "vent",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 4,
+   "devant": false
+  }
+ ],
+ "colonne": 1250
+}

@@ -1,0 +1,939 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules.Arcana;
+
+namespace Deck.Rules.Flow
+{
+    /// Les réglages des événements en mini-jeux (les tests et le Sim les changent avant d'y entrer).
+    public sealed class LiveRules
+    {
+        /// Share : la part des événements qui se jouent, en % (0 : jamais). Loïc, 25 décembre 2026 : « pour la prochaine bêta, je veux que la moitié des
+        /// event joués par les joueurs soit interactif », « que ça tombe à 50 / 50 ». Jamais au tout premier pas de la partie (FirstStep), ni à moins
+        /// de MinPlayers joueurs, ni deux fois le même dans une partie tant qu'il en reste d'autres.
+        public int Share = 50, FirstStep = 2, MinPlayers = 3;
+        // La Planche Ouija : le mot entier, une carte rare chacun ; les deux tiers, des pièces ; sinon l'esprit se venge.
+        public int OuijaGold = 25, OuijaHurt = 6;
+        // La Statue : loin toutes les deux, un coffre de reliques ; tenu jusqu'au bout, des pièces ; touché, des PV.
+        public int StatueGold = 30, StatueHurt = 8;
+        // La Garde de Nuit : personne n'est entré, la paie double et une fiole ; une seule intrusion, la paie ; chaque intrusion coûte des PV.
+        public int GardeGold = 25, GardeHurt = 4;
+        // La Cassette Maudite : quatre bonnes réponses sur cinq, des cartes améliorées ; trois, des pièces ; sinon la voix rappelle.
+        public int CassetteUpgrades = 2, CassetteGold = 25, CassetteHurt = 7;
+        // L'Effet Mandela : trois salons sur trois, la double paie et une fiole ; deux, la paie ; sinon la tête tourne.
+        public int MandelaGold = 25, MandelaHurt = 6;
+        // Zone 51 : chacun touche ZoneGold par joueur arrivé ; toute la table, ou presque, ouvre aussi un coffre ; trop peu, les gardes tirent.
+        public int ZoneGold = 10, ZoneHurt = 5;
+        // La Radio des Nombres : le code entier ouvre la porte, et chacun oublie des cartes de départ ; les trois cinquièmes, des pièces ; sinon la voix récite vos noms.
+        public int RadioForget = 2, RadioGold = 25, RadioHurt = 6;
+        // Le Direct du Pape Reptilien : quatre preuves sur six, la double paie ; deux, la paie ; le plus rapide touche en plus le scoop ; sinon la foule se fâche.
+        public int PapeGold = 30, PapeScoop = 25, PapeHurt = 6;
+        // La Chambre Rouge : tous les mots, le double de sa meilleure carte chacun ; un peu plus de la moitié, des pièces ; quatre doubles assis, des PV.
+        public int ChambreGold = 25, ChambreHurt = 6;
+        // Aux Frontières du Champ : assez de bonnes photos, une piste lue à toute la table et des pièces ; un peu plus de la moitié, des pièces ; sinon des PV.
+        public int ChampWin = 40, ChampGold = 25, ChampHurt = 6;
+        // La Porte des Étables : toute l'adresse, une carte de la soucoupe chacun ; un peu plus de la moitié, des pièces ; sinon la porte est fermée de l'autre côté.
+        public int EtablesGold = 25, EtablesHurt = 6;
+        // Le Machin : deux copies trouvées, une carte de départ de chacun se change en carte rare ; une seule, des pièces ; aucune, elle mord tout le monde.
+        public int MachinGold = 25, MachinHurt = 6;
+        // Seau : tout le monde libre, ou tous sauf un, chacun accroche sa meilleure carte à sa main (Marquée) ; la moitié des cadenas, des pièces ; sinon la colle s'arrache.
+        public int SeauGold = 25, SeauHurt = 6;
+        // Le Passager en Trop : Salem et tout l'équipage dans la navette (ou tous sauf un), il s'endort sur la meilleure carte de chacun (Veilleuse) ; l'un ou l'autre, des pièces ; ni l'un ni l'autre, des PV.
+        public int PassagerGold = 25, PassagerHurt = 6;
+        // Le Casse-Tête : quatre salles passées, la table sort avec le plan (les cases à CubeSight pas se retournent pour tout le monde) et des pièces ; deux, des pièces ; sinon des PV.
+        public int CubeSight = 2, CubeWin = 40, CubeGold = 25, CubeHurt = 6;
+        // Au Coin du Bois : assez de film, la Maîtresse note une carte de chacun, et elle a la main lourde (mention « Lourde » : +3) ; la moitié, des pièces ; sinon des lignes à copier.
+        public int BoisGold = 25, BoisHurt = 6;
+        // La Chaîne Fantôme : toutes les chaînes libérées, les chaises suivent la table (ChaineFights combats, une par ange) ; la moitié, des pièces ; sinon on cherche la télécommande.
+        public int ChaineFights = 3, ChaineHit = 12, ChaineGold = 25, ChaineHurt = 6;
+        // Pas Très Brillant : dehors, la table arrive sans bruit au prochain combat (les anges passent leur premier tour) ; la moitié des couloirs, des pièces ; sinon la soupe est brûlante.
+        public int TricycleFights = 1, TricycleGold = 25, TricycleHurt = 6;
+        // Le Trésor du Borgne : toute la carte, la case du Trésor se marque pour toute la table, et des pièces ; un peu plus de la moitié, la case seulement ; sinon des PV.
+        // Un trésor est l'un des rares endroits où l'on se soigne : ce mini-jeu a donc BorgneTickets chances au tirage quand les autres en ont une, et un événement
+        // à lire sur TresorOdds reste la Carte au trésor d'avant, tant que la table n'a pas joué le Borgne dans cette partie.
+        public int BorgneWin = 40, BorgneHurt = 6, BorgneTickets = 3, TresorOdds = 5;
+        // Midsommeil : le dernier debout porte la couronne du Sacre (ArcanaGame.Map.cs) ; le premier endormi finit dans le costume de l'ours, avec un cachet.
+        public int SacreBear = 20;
+    }
+
+    /// Ce que la vue d'un joueur dit du mini-jeu (FlowView.live). La scène elle-même (LiveV) arrive à part, plusieurs fois par seconde.
+    [Serializable]
+    public sealed class LiveInfoV
+    {
+        public bool on;
+        public string id = "";
+        public int serial;                 // monte à chaque mini-jeu : l'écran repart de zéro quand il change
+        public int stage;                  // 0 : la consigne, chacun dit « prêt » ; 1 : on joue
+        public string title = "", rule = "", hand = "";   // le nom, la règle, et ce que fait la souris
+        public string whisper = "";        // ce que Melchisédech souffle au possédé, à lui seul
+        public string prize = "";          // ce qu'on gagne en réussissant
+        public bool ready;
+        public List<bool> readys = new List<bool>();
+    }
+
+    /// Les événements en mini-jeux, dans le déroulé (LiveGame.cs pour les jeux eux-mêmes ; notice Docs/MINI_JEUX.md).
+    /// La consigne d'abord : quand tout le monde est prêt, le jeu part. Chez l'hôte (LiveHeld), il tourne en temps réel et son résultat arrive par
+    /// LiveEnd, qui n'est pas une intention : aucun joueur ne peut l'envoyer. Sans hôte (essais, simulateur), des robots le jouent d'un coup.
+    public sealed partial class ArcanaGame
+    {
+        public readonly LiveRules LiveK = new LiveRules();
+        /// Vrai : quelqu'un fait tourner le mini-jeu en temps réel et donnera le résultat (LiveEnd).
+        public bool LiveHeld;
+        /// Le mini-jeu en cours (null : aucun, ou la consigne est encore à l'écran).
+        public LiveGame LiveNow { get; private set; }
+        public string LiveId { get; private set; } = "";
+        /// Pour le Sim et les tests : chaque mini-jeu joué et son niveau (2 réussi, 1 à moitié, 0 raté).
+        public readonly List<KeyValuePair<string, int>> LivePlayed = new List<KeyValuePair<string, int>>();
+        private bool[] _liveReady = new bool[0];
+        private int _liveSerial;
+
+        /// Ce que dit la consigne d'un mini-jeu : son nom, sa règle, ce que fait la souris, le souffle au possédé.
+        private sealed class LiveText { public string Title, Rule, Hand, Whisper; }
+        private static readonly Dictionary<string, LiveText> LiveTexts = new Dictionary<string, LiveText>
+        {
+            { "ouija", new LiveText { Title = "La Planche Ouija",
+                Rule = "Un esprit pense à un mot de six lettres. Chacun en connaît une partie : dites-la. À la troisième erreur, il s'en va.",
+                Hand = "Tire la goutte sur la bonne lettre. Clique une lettre pour la souffler aux autres.",
+                Whisper = "Toi, tu connais tout le mot. Tire doucement de travers : personne ne sent quel doigt triche." } },
+            { "statue", new LiveText { Title = "La Statue",
+                Rule = "Deux anges de pierre, un par couloir. Ils avancent dès que personne ne les regarde. Vos yeux se fatiguent : relayez-vous.",
+                Hand = "Garde le clic enfoncé pour ouvrir les yeux. Ta souris choisit le couloir. Clic droit : prévenir les autres.",
+                Whisper = "Dis que tu regardes, et garde les yeux fermés. Personne ne voit les tiens." } },
+            { "garde", new LiveText { Title = "La Garde de Nuit",
+                Rule = "Trois mascottes veulent entrer. Chacun n'a qu'une caméra : dites ce que vous voyez. Fermer une porte vide la batterie.",
+                Hand = "Clique une porte pour la fermer, une mascotte pour l'éblouir. Clic droit : crier où elle est.",
+                Whisper = "Crie la mauvaise porte, ou crie trop tard. On croira que tu as mal vu." } },
+            { "cassette", new LiveText { Title = "La Cassette Maudite",
+                Rule = "Regardez bien la bande : une voix vous interrogera. Vos bandes ne sont pas toutes pareilles. La réponse la plus montrée compte.",
+                Hand = "Clique ta réponse : toute la table la voit, et tu peux en changer.",
+                Whisper = "Ta bande est la vraie, toujours. Raconte-leur un autre film." } },
+            { "mandela", new LiveText { Title = "L'Effet Mandela",
+                Rule = "Retenez bien ce salon. La lumière s'éteint trois fois : à chaque fois, un objet change. L'un de vous aura un faux souvenir.",
+                Hand = "Clique l'objet qui a changé : le plus montré est la réponse de la table.",
+                Whisper = "Je te dirai le vrai objet. Défends plutôt le faux souvenir d'un autre." } },
+            { "zone51", new LiveText { Title = "Zone 51",
+                Rule = "Courez jusqu'au hangar. Pris à courir dans la lumière, vous reculez. Un seul a les jumelles et voit bouger le garde : à lui de crier.",
+                Hand = "Garde le clic enfoncé pour courir. Lâche-le pour te cacher. Clic droit : crier « Stop ! ».",
+                Whisper = "Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien." } },
+            { "radio", new LiveText { Title = "La Radio des Nombres",
+                Rule = "Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.",
+                Hand = "Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.",
+                Whisper = "Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé." } },
+            { "pape", new LiveText { Title = "Le Direct du Pape Reptilien",
+                Rule = "Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.",
+                Hand = "Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».",
+                Whisper = "Crie quand il ne se passe rien. Et quand ta caméra montre tout, ne dis rien." } },
+            { "chambre", new LiveText { Title = "La Chambre Rouge",
+                Rule = "Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.",
+                Hand = "Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.",
+                Whisper = "Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects." } },
+            { "champ", new LiveText { Title = "Aux Frontières du Champ",
+                Rule = "Une chose sans cornes ni oreilles se cache dans ce champ. La moitié de la table la voit : criez où elle est. L'autre moitié a l'appareil photo et ne voit rien ; ensuite, on échange.",
+                Hand = "Tu la vois : clique sa cachette pour la crier. Tu as l'appareil : clique une cachette pour la photographier.",
+                Whisper = "Quand tu la vois, montre une autre cachette. Quand tu as l'appareil, gâche la pellicule." } },
+            { "etables", new LiveText { Title = "La Porte des Étables",
+                Rule = "Un seul a la tablette : il décrit le signe, ou le dessine dans l'eau. Les autres le cherchent sur l'anneau et le poussent en haut. Toute l'adresse, et la porte s'ouvre.",
+                Hand = "Avec la tablette, garde le clic enfoncé pour dessiner. Sans elle, garde le clic sur un signe pour le pousser. Clic droit : crier « Non ! » avec la tablette, « Répète ! » sans elle.",
+                Whisper = "Toi, tu vois toujours la tablette. Décris le signe d'à côté, ou pousse celui qui lui ressemble." } },
+            { "machin", new LiveText { Title = "Le Machin",
+                Rule = "Vous voyez tous le même objet dans la glace, sauf la copie : elle ne le sait pas. Décrivez-le sans le nommer. Puis piquez le sang qui n'est pas d'accord.",
+                Hand = "Clique une ligne de la fiche : tu le dis à tous, deux fois par objet. Clique une coupelle de sang pour l'accuser, même la tienne.",
+                Whisper = "Toi, tu sais qui est la copie. Fais piquer quelqu'un d'autre. Mais si on la trouve, un mensonge se voit." } },
+            { "seau", new LiveText { Title = "Seau",
+                Rule = "Un seau de colle et de plumes pend au-dessus de chacun. Tu ne vois que ta serrure, et sa clé est dans la baignoire d'un autre. Criez votre forme, fouillez, et lancez-vous les clés avant la fin.",
+                Hand = "Garde le clic sur un objet pour le prendre. Lâche les clés sur un joueur, et tout le reste hors de la baignoire. Clic droit : crier ta forme ; sur une clé, crier que tu l'as.",
+                Whisper = "Toi, tu vois toutes les serrures. Cache leurs clés sous les canards. Mais après une mauvaise clé, la vraie forme s'affiche pour tous." } },
+            { "passager", new LiveText { Title = "Le Passager en Trop",
+                Rule = "De l'œuf du petit déjeuner est sortie une chose qui saute au visage. Devant l'écran vert, un joueur la voit et prévient les autres. Coincez Salem le chat, puis rentrez tous à la navette avec lui.",
+                Hand = "Clique un endroit du vaisseau : tu y vas. Passe sur Salem pour le prendre, et sur un ami pour décoller la chose. Clic droit : montrer un endroit à toute la table.",
+                Whisper = "Toi, tu vois toujours la chose. Elle ne te touche jamais, et elle va où tu cries." } },
+            { "cube", new LiveText { Title = "Le Casse-Tête",
+                Rule = "Une porte piégée te fait de l'œil : crie laquelle. Chacun voit la sienne : celle dont personne ne parle est la bonne. Passez quatre salles, et méfiez-vous des portes qui mentent.",
+                Hand = "Clique une porte pour y aller. Prends ta botte et lâche-la sur une porte : un piège se montre aussitôt. Clic droit sur une porte : crier qu'elle est piégée.",
+                Whisper = "Toi, tu connais la bonne porte. Mets ta croix dessus : on croira qu'une porte t'a menti." } },
+            { "bois", new LiveText { Title = "Au Coin du Bois",
+                Rule = "Filmez la Maîtresse : seul celui qui tient la caméra la voit. Crac ! Elle est derrière quelqu'un : crie son nom, et il se retourne. Elle n'est nulle part ? C'est qu'elle est derrière toi.",
+                Hand = "Bouge la souris pour garder la Maîtresse dans ton cadre. Clique un ami pour lui lancer la caméra ; sans caméra, clique pour te retourner. Clic droit sur un ami : crier qu'elle est derrière lui.",
+                Whisper = "Toi, tu la vois toujours. Filme à côté, ou crie le mauvais nom. Au coin, personne ne te soupçonne." } },
+            { "chaine", new LiveText { Title = "La Chaîne Fantôme",
+                Rule = "Chaque chaîne a son fantôme : tu ne le vois que s'il bouge, tout près de ta patte. Trouvé ? Crie : il faut presque toutes les pattes dessus. Appuyez en même temps : une patte seule le fait fuir.",
+                Hand = "Bouge la souris pour passer ta patte sur la vitre. Clique sur le fantôme, en même temps que les autres. Clic droit : crier « Ici ! », là où est ta patte.",
+                Whisper = "Toi, tu les vois partout, même arrêtés. Appuie trop tôt, ou crie loin d'eux : dans la neige, tout le monde se trompe." } },
+            { "tricycle", new LiveText { Title = "Pas Très Brillant",
+                Rule = "L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.",
+                Hand = "Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.",
+                Whisper = "Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi." } },
+            { "borgne", new LiveText { Title = "Le Trésor du Borgne",
+                Rule = "Tu tiens tes morceaux de carte à l'envers : seuls les autres les voient. Un seul continue le dessin coupé : criez à son porteur lequel jouer. À chaque erreur, une dalle du sol s'écroule.",
+                Hand = "Clique un de tes morceaux pour le jouer. Clic droit sur celui d'un ami : lui crier de le jouer.",
+                Whisper = "Toi, tu vois aussi les tiens. Crie celui qui ressemble au bon : on croira que tu as mal vu." } },
+            { "sacre", new LiveText { Title = "Midsommeil",
+                Rule = "Saute quand la guirlande passe : à la troisième chute, tu t'endors. Tire le ruban d'un autre : il saute malgré lui, au bon moment ou non. Le dernier debout porte la couronne.",
+                Hand = "Clique pour sauter. Clic droit sur un danseur : tirer son ruban, même si tu dors.",
+                Whisper = "Toi, tu tires les rubans deux fois plus souvent. Fais tomber celui qui a le plus besoin de la couronne." } }
+        };
+
+        /// Ceux qui ont leur propre musique (« mini_ » et l'id) ; les autres gardent celle des zones secrètes.
+        private static readonly string[] LiveMusic = { "chambre", "champ", "etables", "machin", "seau", "passager", "cube", "bois", "chaine", "tricycle", "borgne", "sacre" };
+        public static string LiveTitle(string id) => LiveTexts[id].Title;
+        private string LivePrize(string id)
+        {
+            switch (id)
+            {
+                case "ouija": return "Une carte rare chacun.";
+                case "statue": return "Un coffre de reliques.";
+                case "garde": return LiveK.GardeGold * 2 + " pièces et une fiole chacun.";
+                case "cassette": return LiveK.CassetteUpgrades + " cartes améliorées chacun.";
+                case "mandela": return LiveK.MandelaGold * 2 + " pièces et une fiole chacun.";
+                case "radio": return LiveK.RadioForget + " cartes de départ oubliées chacun.";
+                case "pape": return LiveK.PapeGold * 2 + " pièces chacun, et " + LiveK.PapeScoop + " de plus pour le scoop.";
+                case "chambre": return "Chacun reçoit le double de sa meilleure carte.";
+                case "champ": return "Une piste pour toute la table, et " + LiveK.ChampWin + " pièces chacun.";
+                case "etables": return "Une carte venue d'ailleurs, chacun.";
+                case "machin": return "Une carte de départ de chacun devient une carte rare.";
+                case "seau": return "La meilleure carte de chacun commence en main.";
+                case "passager": return "Une carte de chacun ne quitte plus sa main.";
+                case "cube": return "Le plan des alentours, et " + LiveK.CubeWin + " pièces chacun.";
+                case "bois": return "Une carte de chacun : +3 dégâts ou Armure.";
+                case "chaine": return "Une chaise sur chaque ange, pendant " + LiveK.ChaineFights + " combats.";
+                case "tricycle": return "Les anges passent un tour au prochain combat.";
+                case "borgne": return "La case du Trésor, et " + LiveK.BorgneWin + " pièces chacun.";
+                case "sacre": return "La couronne : +" + SacreMaxHp + " PV max et un soin complet.";
+                default: return LiveK.ZoneGold + " pièces par joueur arrivé, et un coffre.";
+            }
+        }
+
+        /// Les événements de la partie, comptés à mesure : ceux qui se jouent (les mini-jeux, les Backrooms) et ceux où l'on choisit, ou qu'on lit (les
+        /// événements votés, les lieux à vote, la prison, le Péage, la Carte au trésor). Combats, pièges, coffres, hôtels et tribunaux n'en sont pas.
+        public int EventsPlayed { get; private set; }
+        public int EventsChosen { get; private set; }
+
+        private bool LiveOn => Opt.Live && N >= LiveK.MinPlayers && LiveK.Share > 0;
+
+        /// Ce mystère se joue-t-il ? Le côté en retard passe ; à égalité, pile ou face. À tout moment de la partie, un événement sur deux se joue, même
+        /// quand la table vient de croiser des lieux qui ne sont que des choix. Un tirage à part (graine, étage, pas) : le reste de la partie n'y touche pas.
+        private bool MysteryPlays()
+        {
+            if (!LiveOn || Grid.TotalSteps < LiveK.FirstStep) return false;
+            int late = EventsChosen * LiveK.Share - EventsPlayed * (100 - LiveK.Share);
+            return late != 0 ? late > 0 : LiveDice(11).Next(100) < LiveK.Share;
+        }
+
+        private Rng LiveDice(ulong salt) => new Rng(_seed * 1237UL + (ulong)Grid.Floor * 7717UL + (ulong)Grid.Steps * 131UL + salt);
+
+        /// Le mini-jeu de ce mystère : jamais deux fois le même dans une partie, d'abord ceux que cette table n'a pas vus aux parties d'avant, et quand
+        /// elle les a tous vus, un des OldestEvents vus il y a le plus longtemps (la mémoire de l'hôte va du plus ancien au plus récent).
+        private void StartLiveDraw()
+        {
+            List<string> all = LiveGame.Ids.Where(id => Array.IndexOf(LiveGame.Drafts, id) < 0 && Array.IndexOf(LiveGame.Placed, id) < 0 && (id != "borgne" || Grid.CanPlaceTresor)).ToList();
+            List<string> pool = all.Where(id => LivePlayed.All(k => k.Key != id)).ToList();
+            if (pool.Count == 0) pool = all;
+            List<string> fresh = pool.Where(id => Fresh("mini_" + id)).ToList();
+            pool = fresh.Count > 0 ? fresh : pool.OrderBy(id => Opt.RecentEvents.IndexOf("mini_" + id)).Take(OldestEvents).ToList();
+            if (pool.Contains("borgne")) pool.AddRange(Enumerable.Repeat("borgne", LiveK.BorgneTickets - 1));
+            StartLive(pool[LiveDice(17).Next(pool.Count)]);
+        }
+
+        /// Un événement à lire sur combien est la Carte au trésor (0 : aucun) : bien moins souvent quand elle peut aussi se jouer.
+        private int TresorOdds => Grid.K.TresorOdds <= 0 ? 0 : !LiveOn ? Grid.K.TresorOdds : LivePlayed.Any(k => k.Key == "borgne") ? 0 : LiveK.TresorOdds;
+
+        /// Pour les tests, les captures et l'essai direct (-minijeu ouija) : ouvre ce mini-jeu tout de suite, où que soit la table.
+        public void ForceLive(string id) { if (Started && Phase != FlowPhase.Over && Phase != FlowPhase.Bag && Array.IndexOf(LiveGame.Ids, id) >= 0) StartLive(id); }
+
+        private void StartLive(string id)
+        {
+            Phase = FlowPhase.Live;
+            EventsPlayed++;
+            LiveId = id; LiveNow = null; _liveSerial++;
+            _liveReady = new bool[N];
+            if (!_eventsShown.Contains("mini_" + id)) _eventsShown.Add("mini_" + id);
+            Say("evenement", LiveTitle(id) + ".", 0, -1, "mini_" + id);
+        }
+
+        private bool LiveIntent(FlowIntent it)
+        {
+            if (it.Kind != IntentKind.LiveReady || LiveNow != null || _liveReady.Length != N || _liveReady[it.player]) return false;
+            _liveReady[it.player] = true;
+            if (_liveReady.Any(r => !r)) return true;
+            LiveNow = LiveGame.Make(LiveId, N, Run.Possessed, _seed * 31UL + (ulong)_liveSerial * 2654435761UL, _liveSerial, Enumerable.Range(0, N).Select(NameOf));
+            if (!LiveHeld) LiveEnd(LiveNow.PlayOut().Encode());
+            return true;
+        }
+
+        /// Le résultat du mini-jeu, donné par l'hôte (ou rejoué par la sauvegarde). Rend faux si aucun mini-jeu n'est en cours.
+        public bool LiveEnd(string code)
+        {
+            if (Phase != FlowPhase.Live || LiveNow == null) return false;
+            LiveResult r = LiveResult.Decode(code);
+            string id = LiveId;
+            LiveNow = null; LiveId = ""; _liveReady = new bool[0];
+            LivePlayed.Add(new KeyValuePair<string, int>(id, r.Level));
+            var lines = new List<string>(); var tiles = new List<TileV>(); var changes = new List<DeckChangeV>();
+            bool chest = false; int crowned = -1;
+            if (id == "ouija") OuijaEnd(r, lines, tiles);
+            else if (id == "statue") chest = StatueEnd(r, lines, tiles);
+            else if (id == "cassette") CassetteEnd(r, lines, tiles, changes);
+            else if (id == "mandela") MandelaEnd(r, lines, tiles);
+            else if (id == "zone51") chest = ZoneEnd(r, lines, tiles);
+            else if (id == "radio") RadioEnd(r, lines, tiles);
+            else if (id == "pape") PapeEnd(r, lines, tiles);
+            else if (id == "chambre") ChambreEnd(r, lines, tiles);
+            else if (id == "champ") ChampEnd(r, lines, tiles);
+            else if (id == "etables") EtablesEnd(r, lines, tiles);
+            else if (id == "machin") MachinEnd(r, lines, tiles);
+            else if (id == "seau") SeauEnd(r, lines, tiles);
+            else if (id == "passager") PassagerEnd(r, lines, tiles);
+            else if (id == "cube") CubeEnd(r, lines, tiles);
+            else if (id == "bois") BoisEnd(r, lines, tiles);
+            else if (id == "chaine") ChaineEnd(r, lines, tiles);
+            else if (id == "tricycle") TricycleEnd(r, lines, tiles);
+            else if (id == "borgne") BorgneEnd(r, lines, tiles);
+            else if (id == "sacre") crowned = SacreEnd(r, lines, tiles, changes);
+            else GardeEnd(r, lines, tiles);
+            Say("evenement", lines[0], 0, -1, r.Level == 2 ? "mini_gagne" : r.Level == 1 ? "mini_moitie" : "mini_rate");
+            Notice(LiveTitle(id), lines);
+            Tiles(tiles.ToArray());
+            // les cartes améliorées se lisent ensuite, dans leur propre message (ArcanaGame.Changes.cs)
+            if (changes.Count > 0) ChangesNotice(LiveTitle(id), "Voici les cartes améliorées.", changes);
+            if (chest) { _treasureChest = true; if (StartTreasure()) return true; }
+            if (crowned >= 0) { StartReward(false, 1, new List<int> { crowned }, false, true); return true; }   // son paquet de cartes, comme au vote
+            GridOrMapResume();
+            return true;
+        }
+
+        private void LivePay(int gold) { foreach (HeroLoadout l in Run.Party) l.Gold += gold; }
+        private void LiveHurt(int n) { for (int i = 0; i < N; i++) Hurt(i, n); }
+
+        private void OuijaEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string found = r.N + " lettre" + (r.N > 1 ? "s" : "") + " sur 6";
+            if (r.Level == 2)
+            {
+                lines.Add("Le mot est complet. L'esprit tient parole : chacun reçoit une carte rare.");
+                tiles.Add(PictureTile("mini_ouija_planche", "La planche", "Le mot est complet", "L'esprit tient parole."));
+                for (int i = 0; i < N; i++)
+                {
+                    ArcanaCard d = FairCard(i, Rarity.Rare);
+                    if (d == null) continue;
+                    Run.Party[i].Deck.Add(new CardInst { Def = d });
+                    lines.Add(NameOf(i) + " reçoit « " + d.Name + " ».");
+                    tiles.Add(new TileV { kind = "carte", id = d.Id, player = i, tag = NameOf(i), big = d.Name, text = "Elle rejoint son jeu." });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.OuijaGold);
+                lines.Add("L'esprit n'a dit que " + found + ". Il laisse " + LiveK.OuijaGold + " pièces à chacun.");
+                tiles.Add(PictureTile("mini_ouija_planche", "La planche", found, "L'esprit est parti avant la fin."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.OuijaGold + " pièces", "Il les a oubliées sur la table."));
+            }
+            else
+            {
+                LiveHurt(LiveK.OuijaHurt);
+                lines.Add("L'esprit se fâche : chacun perd " + LiveK.OuijaHurt + " PV.");
+                tiles.Add(PictureTile("mini_ouija_planche", "La planche", found, "L'esprit se fâche."));
+                tiles.Add(PictureTile("mini_ouija_bougie_0", "Pour chacun", "-" + LiveK.OuijaHurt + " PV", "La dernière bougie s'est éteinte."));
+            }
+            // ce que la planche a senti : jamais un nom, et rien du tout quand personne n'a insisté
+            if (r.M >= 4)
+            {
+                lines.Add("Un doigt a tiré à l'envers pendant " + r.M + " secondes.");
+                tiles.Add(PictureTile("mini_ouija_goutte", "La goutte a senti", r.M + " secondes à l'envers", "Un doigt tirait contre les autres."));
+            }
+        }
+
+        private bool StatueEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            if (r.Level == 2)
+            {
+                lines.Add("Les deux statues sont restées loin. Elles gardaient un coffre.");
+                tiles.Add(PictureTile("mini_statue_0", "Les statues", "Elles sont restées loin", "Elles gardaient un coffre."));
+                return true;
+            }
+            if (r.Level == 1)
+            {
+                LivePay(LiveK.StatueGold);
+                lines.Add("Vous avez tenu, mais elles étaient tout près. Chacun ramasse " + LiveK.StatueGold + " pièces en fuyant.");
+                tiles.Add(PictureTile("mini_statue_1", "Les statues", "Elles étaient tout près", "Vous avez tenu jusqu'au bout."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.StatueGold + " pièces", "Elles étaient tombées du socle."));
+                return false;
+            }
+            LiveHurt(LiveK.StatueHurt);
+            string side = r.M == 1 ? "de droite" : "de gauche";
+            lines.Add("La statue " + side + " vous a touchés : chacun perd " + LiveK.StatueHurt + " PV.");
+            tiles.Add(PictureTile("mini_statue_2", "Les statues", "Celle " + side, "Personne ne la regardait."));
+            tiles.Add(PictureTile("mini_statue_main", "Pour chacun", "-" + LiveK.StatueHurt + " PV", "Sa main est froide."));
+            return false;
+        }
+
+        private void GardeEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string got = r.N == 0 ? "Personne n'est entré" : r.N == 1 ? "Une intrusion" : r.N + " intrusions";
+            int gold = r.Level == 2 ? LiveK.GardeGold * 2 : r.Level == 1 ? LiveK.GardeGold : 0, hurt = r.N * LiveK.GardeHurt;
+            lines.Add(r.Level == 2 ? "Six heures. Personne n'est entré." : r.N >= LiveGarde.MaxHits ? "C'est la troisième intrusion : la garde s'arrête là." : "Six heures. " + got + " cette nuit.");
+            tiles.Add(PictureTile("mini_garde_masque_" + (r.N % 3), "La nuit", got, r.Level == 2 ? "Les mascottes sont rentrées dormir." : "Elles voulaient juste jouer."));
+            if (hurt > 0)
+            {
+                LiveHurt(hurt);
+                lines.Add("Chacun perd " + hurt + " PV.");
+                tiles.Add(PictureTile("mini_garde_porte", "Pour chacun", "-" + hurt + " PV", "Il fallait fermer la porte."));
+            }
+            if (gold > 0)
+            {
+                LivePay(gold);
+                lines.Add("La Taupe paie la garde : " + gold + " pièces chacun.");
+                tiles.Add(PictureTile("enveloppe_pieces_25", "La paie", gold + " pièces chacun", "La Taupe compte deux fois."));
+            }
+            if (r.Level == 2) LiveFioles(lines, tiles, "Trouvées dans la buanderie.");
+        }
+
+        /// Une fiole au hasard pour chacun ; ceux qui ont les poches pleines n'en ont pas.
+        private void LiveFioles(List<string> lines, List<TileV> tiles, string where)
+        {
+            int full = 0;
+            for (int i = 0; i < N; i++)
+            {
+                Fiole f = Run.RandomFiole();
+                if (f == null || !Run.AddFiole(i, f.Id)) { full++; continue; }
+                lines.Add(NameOf(i) + " reçoit une fiole : " + f.Name + ".");
+            }
+            if (full < N) tiles.Add(PictureTile("manchot_fiole", "En prime", "Une fiole chacun", full > 0 ? "Sauf ceux qui ont les poches pleines." : where));
+        }
+
+        private void CassetteEnd(LiveResult r, List<string> lines, List<TileV> tiles, List<DeckChangeV> changes)
+        {
+            string good = r.N + (r.N > 1 ? " bonnes réponses" : " bonne réponse");
+            if (r.Level == 2)
+            {
+                lines.Add("La voix raccroche, un peu vexée. Chacun améliore " + LiveK.CassetteUpgrades + " cartes.");
+                tiles.Add(PictureTile("mini_cassette_bande", "La cassette", good, "La voix raccroche, un peu vexée."));
+                for (int i = 0; i < N; i++) UpgradeSome(i, LiveK.CassetteUpgrades, changes);
+                tiles.Add(PictureTile("mini_cassette_telephone", "Pour chacun", LiveK.CassetteUpgrades + " cartes améliorées", "Elle voulait juste parler à quelqu'un."));
+                return;
+            }
+            if (r.Level == 1)
+            {
+                LivePay(LiveK.CassetteGold);
+                lines.Add("La voix hésite, puis raccroche. Il y avait " + LiveK.CassetteGold + " pièces pour chacun dans la boîte.");
+                tiles.Add(PictureTile("mini_cassette_bande", "La cassette", good, "La voix hésite, puis raccroche."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.CassetteGold + " pièces", "Elles étaient dans la boîte."));
+                return;
+            }
+            LiveHurt(LiveK.CassetteHurt);
+            lines.Add("« Il vous reste sept jours. » Chacun perd " + LiveK.CassetteHurt + " PV, et les jours commencent.");
+            tiles.Add(PictureTile("mini_cassette_bande", "La cassette", good, "« Il vous reste sept jours. »"));
+            tiles.Add(PictureTile("mini_cassette_telephone", "Pour chacun", "-" + LiveK.CassetteHurt + " PV", "Elle a votre numéro, maintenant."));
+        }
+
+        private void MandelaEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string found = r.N + (r.N > 1 ? " objets retrouvés" : " objet retrouvé");
+            if (r.Level == 2)
+            {
+                LivePay(LiveK.MandelaGold * 2);
+                lines.Add("Vos souvenirs sont les bons. Chacun reçoit " + LiveK.MandelaGold * 2 + " pièces.");
+                tiles.Add(PictureTile("mini_mandela_portrait_1", "Le salon", found, "Il a toujours eu ce monocle."));
+                tiles.Add(PictureTile("enveloppe_pieces_50", "Pour chacun", LiveK.MandelaGold * 2 + " pièces", "Vous vous souveniez de 40."));
+                LiveFioles(lines, tiles, "Elles ont toujours été là.");
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.MandelaGold);
+                lines.Add("Deux salons sur trois. Chacun reçoit " + LiveK.MandelaGold + " pièces.");
+                tiles.Add(PictureTile("mini_mandela_portrait_0", "Le salon", found, "Il n'a jamais eu de monocle."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.MandelaGold + " pièces", "Vous vous souveniez de 50."));
+            }
+            else
+            {
+                LiveHurt(LiveK.MandelaHurt);
+                lines.Add("Personne ne se souvient de la même chose : chacun perd " + LiveK.MandelaHurt + " PV.");
+                tiles.Add(PictureTile("mini_mandela_portrait_0", "Le salon", found, "Il n'a jamais eu de monocle."));
+                tiles.Add(PictureTile("mini_mandela_horloge_0", "Pour chacun", "-" + LiveK.MandelaHurt + " PV", "La tête vous tourne."));
+            }
+        }
+
+        private bool ZoneEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string home = r.N == 0 ? "Personne n'est entré" : r.N == 1 ? "Un seul est entré" : r.N >= N ? "Vous êtes tous entrés" : r.N + " sont entrés";
+            int gold = r.N * LiveK.ZoneGold;
+            tiles.Add(PictureTile("mini_zone51_hangar", "Le hangar", home, r.Level == 2 ? "Ils ne pouvaient pas tous vous arrêter." : "Ils pouvaient presque tous vous arrêter."));
+            lines.Add(home + (r.Level == 2 ? " : ils ne pouvaient pas tous vous arrêter." : "."));
+            if (r.Level == 0)
+            {
+                LiveHurt(LiveK.ZoneHurt);
+                lines.Add("Les gardes tirent du gros sel : chacun perd " + LiveK.ZoneHurt + " PV.");
+                tiles.Add(PictureTile("mini_zone51_jumelles_1", "Pour chacun", "-" + LiveK.ZoneHurt + " PV", "Les gardes tirent du gros sel."));
+            }
+            if (gold > 0)
+            {
+                LivePay(gold);
+                lines.Add("Chacun reçoit " + gold + " pièces, frappées d'une petite tête verte.");
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Le butin", gold + " pièces chacun", LiveK.ZoneGold + " par joueur arrivé."));
+            }
+            return r.Level == 2;
+        }
+
+        private void RadioEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string code = r.N + (r.N > 1 ? " chiffres" : " chiffre") + " sur " + N * LiveRadio.Each;
+            if (r.Level == 2)
+            {
+                lines.Add("La porte s'ouvre, et vous vous réveillez. Chacun a oublié " + LiveK.RadioForget + " cartes de départ.");
+                tiles.Add(PictureTile("mini_radio_porte_1", "La porte", "Elle s'est ouverte", "Derrière, il y avait la même pièce, et la même radio."));
+                for (int i = 0; i < N; i++)
+                {
+                    var gone = new List<CardInst>();
+                    for (int k = 0; k < LiveK.RadioForget; k++) { int at = Run.BasicIndex(i); if (at < 0) break; gone.Add(Run.Party[i].Deck[at]); Run.Party[i].Deck.RemoveAt(at); }
+                    if (gone.Count == 0) continue;
+                    string first = gone[0].Def.Name, second = gone.Count > 1 ? gone[1].Def.Name : null;
+                    lines.Add(second == null ? NameOf(i) + " oublie « " + first + " »."
+                        : second == first ? NameOf(i) + " oublie deux fois « " + first + " »."
+                        : NameOf(i) + " oublie « " + first + " » et « " + second + " ».");
+                    tiles.Add(new TileV
+                    {
+                        kind = "carte", id = gone[0].Def.Id, player = i, tag = NameOf(i), big = first,
+                        text = second == null ? "Elle est oubliée." : second == first ? "Elle est oubliée deux fois." : "Elle est oubliée, avec « " + second + " ».",
+                    });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.RadioGold);
+                lines.Add("La voix s'est tue avant la fin. Chacun trouve " + LiveK.RadioGold + " pièces dans le tiroir de la radio.");
+                tiles.Add(PictureTile("mini_radio_poupee", "Le code", code, "La voix s'est tue avant la fin."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.RadioGold + " pièces", "Elles étaient dans le tiroir de la radio."));
+            }
+            else
+            {
+                LiveHurt(LiveK.RadioHurt);
+                lines.Add("La voix récite vos noms, maintenant. Chacun perd " + LiveK.RadioHurt + " PV.");
+                tiles.Add(PictureTile("mini_radio_poupee", "Le code", code, "La voix récite vos noms, maintenant."));
+                tiles.Add(PictureTile("mini_radio_alarme_1", "Pour chacun", "-" + LiveK.RadioHurt + " PV", "Vous aviez déjà entendu cette voix."));
+            }
+        }
+
+        private void PapeEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string proofs = r.N == 0 ? "Aucune preuve" : r.N + (r.N > 1 ? " preuves" : " preuve"); int first = r.M % 10 - 1; bool angry = r.M / 10 >= LivePape.MaxScandals;
+            if (r.Level == 0)
+            {
+                LiveHurt(LiveK.PapeHurt);
+                lines.Add((angry ? "Trois scandales : la foule se fâche. " : "Le monde n'a rien vu, et la foule se fâche. ") + "Chacun perd " + LiveK.PapeHurt + " PV.");
+                tiles.Add(PictureTile("mini_pape_oeil_0", "À l'antenne", proofs, "Le monde entier a regardé un vieux monsieur lire."));
+                tiles.Add(PictureTile("mini_pape_chaise", "Pour chacun", "-" + LiveK.PapeHurt + " PV", "La foule lance ses chaises pliantes."));
+                return;
+            }
+            int gold = r.Level == 2 ? LiveK.PapeGold * 2 : LiveK.PapeGold; LivePay(gold);
+            lines.Add((r.Level == 2 ? "Le monde entier a vu les écailles." : "Les images sont floues, mais elles se vendent.") + " Chacun reçoit " + gold + " pièces.");
+            tiles.Add(PictureTile("mini_pape_oeil_1", "À l'antenne", proofs, r.Level == 2 ? "Le Vatican parle d'un problème d'éclairage." : "Les experts y voient une serviette mouillée."));
+            tiles.Add(PictureTile("enveloppe_pieces_50", "Pour chacun", gold + " pièces", "Toutes les télés ont payé."));
+            if (first < 0 || first >= N) return;
+            Run.Party[first].Gold += LiveK.PapeScoop;
+            lines.Add(NameOf(first) + " a le scoop : " + LiveK.PapeScoop + " pièces de plus.");
+            tiles.Add(new TileV { kind = "heros", player = first, tag = "Le scoop", big = "+" + LiveK.PapeScoop + " pièces", text = NameOf(first) + " cliquait avant tout le monde." });
+        }
+
+        private void ChambreEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string words = r.N + (r.N > 1 ? " mots justes" : " mot juste"), sat = r.M == 0 ? "Aucun double assis" : r.M == 1 ? "Un double assis" : r.M + " doubles assis";
+            if (r.Level == 2)
+            {
+                lines.Add("Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.");
+                tiles.Add(PictureTile("mini_chambre_cafe", "Le rideau", "Il s'est ouvert", words + ". " + sat + "."));
+                for (int i = 0; i < N; i++)
+                {
+                    CardInst best = BestCard(i); if (best == null) continue;
+                    Run.Party[i].Deck.Add(new CardInst { Def = best.Def, Up = best.Up, Mention = best.Mention, Perm = best.Perm });
+                    lines.Add(NameOf(i) + " reçoit le double de « " + best.Def.Name + " ».");
+                    tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = best.Up ? "La même, déjà améliorée." : "La même, exactement." });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.ChambreGold);
+                lines.Add("Vous passez en rampant sous le rideau. Chacun ramasse " + LiveK.ChambreGold + " pièces dans les plis.");
+                tiles.Add(PictureTile("mini_chambre_fauteuil", "Les fauteuils", sat, words + ". Le rideau s'est arrêté à mi-hauteur."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.ChambreGold + " pièces", "Elles étaient dans les plis du rideau."));
+            }
+            else
+            {
+                LiveHurt(LiveK.ChambreHurt);
+                lines.Add(r.M >= LiveChambre.Chairs ? "Vos doubles sortent à votre place un moment. Chacun perd " + LiveK.ChambreHurt + " PV." : "Le rideau retombe. Derrière, il y en avait un autre. Chacun perd " + LiveK.ChambreHurt + " PV.");
+                tiles.Add(PictureTile("mini_chambre_fauteuil", "Les fauteuils", sat, words + "."));
+                tiles.Add(PictureTile("mini_chambre_miroir", "Pour chacun", "-" + LiveK.ChambreHurt + " PV", "Personne n'a vu la différence."));
+            }
+        }
+
+        private void ChampEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string good = r.N == 0 ? "Aucune bonne photo" : r.N + (r.N > 1 ? " bonnes photos" : " bonne photo");
+            if (r.Level == 2)
+            {
+                LivePay(LiveK.ChampWin);
+                lines.Add("Elle existe. La Taupe achète vos photos : chacun reçoit " + LiveK.ChampWin + " pièces.");
+                tiles.Add(PictureTile("mini_champ_photo_1", "Le dossier", good, "Elle marche debout, et elle n'a pas un poil."));
+                tiles.Add(PictureTile("enveloppe_pieces_50", "Pour chacun", LiveK.ChampWin + " pièces", "La Taupe achète vos photos."));
+                // une vraie piste, au dos d'une photo ; s'il n'y a plus rien de neuf à dire, la Taupe paie le dérangement
+                if (ShowPublicPiste())
+                {
+                    Fiche f = _publicPistes[_publicPistes.Count - 1];
+                    lines.Add("Au dos d'une photo, il y a une piste pour toute la table.");
+                    lines.Add(FicheText(f.Kind, f.A, f.B, f.Answer));
+                    tiles.Add(PisteTile(f, "Une piste pour tous", "mini_champ_appareil"));
+                }
+                else { LivePay(ClueConsolation); lines.Add("La Taupe n'a rien de neuf à dire. Elle paie le dérangement : " + ClueConsolation + " pièces chacun."); }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.ChampGold);
+                lines.Add("Les photos sont floues, mais elles se vendent. Chacun reçoit " + LiveK.ChampGold + " pièces.");
+                tiles.Add(PictureTile("mini_champ_photo_0", "Le dossier", good, "On voit une forme. Ou un doigt sur l'objectif."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.ChampGold + " pièces", "Un journal les a prises pour sa une."));
+            }
+            else
+            {
+                LiveHurt(LiveK.ChampHurt);
+                lines.Add("Version officielle : c'était un ballon-sonde. Chacun perd " + LiveK.ChampHurt + " PV.");
+                tiles.Add(PictureTile("mini_champ_photo_5", "Le dossier", good, "Version officielle : un ballon-sonde."));
+                tiles.Add(PictureTile("mini_champ_vache_1", "Pour chacun", "-" + LiveK.ChampHurt + " PV", "La vache n'aime pas les flashs."));
+            }
+        }
+
+        private void EtablesEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string good = r.N == 0 ? "Aucun signe engagé" : r.N + (r.N > 1 ? " signes engagés" : " signe engagé");
+            if (r.Level == 2)
+            {
+                lines.Add("La porte s'ouvre. De l'autre côté, il y a une étable, et une soucoupe garée dedans.");
+                tiles.Add(PictureTile("mini_etables_etable", "De l'autre côté", "Une étable", "Une soucoupe y est garée depuis 1947."));
+                // les cartes de la soucoupe, une différente chacun ; sauf « Le Membre Neuf », qui va avec un membre qu'on n'a pas perdu
+                List<ArcanaCard> saucer = Cat.Cards.Values.Where(c => c.Archetype == "ovni" && c.Id != "implant").OrderBy(c => c.Id, StringComparer.Ordinal).ToList(); Rng.Shuffle(saucer);
+                for (int i = 0; i < N && saucer.Count > 0; i++)
+                {
+                    ArcanaCard d = saucer[i % saucer.Count]; Run.Party[i].Deck.Add(new CardInst { Def = d });
+                    lines.Add(NameOf(i) + " reçoit « " + d.Name + " ».");
+                    tiles.Add(new TileV { kind = "carte", id = d.Id, player = i, tag = NameOf(i), big = d.Name, text = "Elle était dans la soucoupe." });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.EtablesGold);
+                lines.Add("L'adresse était presque bonne. Vous sortez par une machine à laver, avec " + LiveK.EtablesGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_etables_hublot", "De l'autre côté", "La buanderie", good + ". Vous sortez par une machine à laver."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.EtablesGold + " pièces", "Elles tournaient avec les chaussettes."));
+            }
+            else
+            {
+                LiveHurt(LiveK.EtablesHurt);
+                lines.Add("La porte était fermée de l'autre côté. Bong. Chacun perd " + LiveK.EtablesHurt + " PV.");
+                tiles.Add(PictureTile("mini_etables_iris", "L'adresse", good, "La porte était fermée de l'autre côté."));
+                tiles.Add(PictureTile("mini_etables_bosse", "Pour chacun", "-" + LiveK.EtablesHurt + " PV", "Bong. Bong. Bong. Bong."));
+            }
+        }
+
+        private void MachinEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string found = r.N == 0 ? "Aucune copie trouvée" : r.N + (r.N > 1 ? " copies trouvées" : " copie trouvée");
+            if (r.Level == 2)
+            {
+                lines.Add("Les copies sont en bocal. Elles imitent encore : une carte de départ de chacun devient rare.");
+                tiles.Add(PictureTile("mini_machin_bocal_plein", "En bocal", found, "Elles font semblant d'être des cornichons."));
+                for (int i = 0; i < N; i++)
+                {
+                    ArcanaCard d = FairCard(i, Rarity.Rare); if (d == null) continue;
+                    int at = Run.BasicIndex(i); string was = at < 0 ? "" : Run.Party[i].Deck[at].Def.Name; if (at >= 0) Run.Party[i].Deck.RemoveAt(at);
+                    Run.Party[i].Deck.Add(new CardInst { Def = d });
+                    lines.Add(at < 0 ? NameOf(i) + " reçoit « " + d.Name + " »." : NameOf(i) + " : « " + was + " » devient « " + d.Name + " ».");
+                    tiles.Add(new TileV { kind = "carte", id = d.Id, player = i, tag = NameOf(i), big = d.Name, text = at < 0 ? "Elle rejoint son jeu." : "Avant, c'était « " + was + " »." });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.MachinGold);
+                lines.Add("Une seule copie est en bocal. Elle rend " + LiveK.MachinGold + " pièces à chacun : elle les avait avalées.");
+                tiles.Add(PictureTile("mini_machin_bocal_plein", "En bocal", found, "Les autres courent encore dans la station."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.MachinGold + " pièces", "La copie les avait avalées."));
+            }
+            else
+            {
+                LiveHurt(LiveK.MachinHurt);
+                lines.Add("Aucune copie n'est en bocal. La nuit, quelqu'un mord : chacun perd " + LiveK.MachinHurt + " PV.");
+                tiles.Add(PictureTile("mini_machin_bocal", "En bocal", found, "Le bocal est vide. Ou bien il imite un bocal vide."));
+                tiles.Add(PictureTile("mini_machin_sang", "Pour chacun", "-" + LiveK.MachinHurt + " PV", "La nuit, quelqu'un mord."));
+            }
+        }
+
+        private void SeauEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string open = r.N == 0 ? "Aucun cadenas ouvert" : r.N + (r.N > 1 ? " cadenas ouverts" : " cadenas ouvert");
+            if (r.Level == 2)
+            {
+                lines.Add("La porte s'ouvre, et vous gardez les chaînes : chacun accroche une carte à sa main.");
+                tiles.Add(PictureTile("mini_seau_cadenas_1", "Les cadenas", open, "La marionnette boude. Elle avait prévu d'autres seaux."));
+                Mention marked = Cat.Mentions["marquee"];
+                for (int i = 0; i < N; i++)
+                {
+                    CardInst best = BestCard(i, c => c.Mention == null && ArcanaRun.MentionFits(c.Def, marked)); if (best == null) continue;
+                    Run.SetMention(i, Run.Party[i].Deck.IndexOf(best), marked.Id);
+                    lines.Add(NameOf(i) + " : « " + best.Def.Name + " » sera toujours en main au début d'un combat.");
+                    tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Marquée : en main au début de chaque combat." });
+                }
+                for (int i = 0; i < N; i++) if ((r.M >> i & 1) == 1) lines.Add(NameOf(i) + " reçoit quand même son seau. Les plumes, ça tient chaud.");
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.SeauGold);
+                lines.Add("La moitié des cadenas a sauté. La marionnette paie la serpillière : " + LiveK.SeauGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_seau_cadenas_1", "Les cadenas", open, "Les autres seaux se sont renversés."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.SeauGold + " pièces", "C'est pour la serpillière."));
+            }
+            else
+            {
+                LiveHurt(LiveK.SeauHurt);
+                lines.Add("Les seaux se renversent. La colle s'arrache d'un coup : chacun perd " + LiveK.SeauHurt + " PV.");
+                tiles.Add(PictureTile("mini_seau_seau_1", "Les seaux", open, "Des plumes partout. De loin, on dirait des anges."));
+                tiles.Add(PictureTile("mini_seau_plume_0", "Pour chacun", "-" + LiveK.SeauHurt + " PV", "La colle s'arrache d'un coup."));
+            }
+        }
+
+        private void PassagerEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            bool cat = (r.M & 256) == 0; string hugs = r.N == 0 ? "Aucun câlin" : r.N + (r.N > 1 ? " câlins" : " câlin");
+            if (r.Level == 2)
+            {
+                lines.Add("Salem est sauvé. Il s'endort sur une carte de chacun, et elle ne bouge plus.");
+                tiles.Add(PictureTile("mini_passager_salem_0", "Salem", "À bord", "Il ne dit pas merci. Il ronronne."));
+                Mention kept = Cat.Mentions["veilleuse"];
+                for (int i = 0; i < N; i++)
+                {
+                    CardInst best = BestCard(i, c => c.Mention == null && ArcanaRun.MentionFits(c.Def, kept)); if (best == null) continue;
+                    Run.SetMention(i, Run.Party[i].Deck.IndexOf(best), kept.Id);
+                    lines.Add(NameOf(i) + " : « " + best.Def.Name + " » restera en main d'un tour à l'autre.");
+                    tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Veilleuse : reste en main d'un tour à l'autre." });
+                }
+                for (int i = 0; i < N; i++) if ((r.M >> i & 1) == 1) lines.Add(NameOf(i) + " rentre à pied. Dans l'espace, c'est long.");
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.PassagerGold);
+                lines.Add(cat ? "Salem est sauvé, mais il en manque au départ. Il paie le taxi du retour : " + LiveK.PassagerGold + " pièces chacun." : "La navette part sans Salem. Il y avait une caisse à bord : " + LiveK.PassagerGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_passager_salem_" + (cat ? 0 : 2), "Salem", cat ? "À bord" : "Resté là-haut", cat ? "Il ne dit pas merci. Il ronronne." : "Il vous regarde partir. Il s'en souviendra."));
+                tiles.Add(PictureTile("mini_passager_chose_0", "La chose", hugs, "Au visage, et sans demander."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.PassagerGold + " pièces", cat ? "C'est pour le taxi." : "La caisse de bord."));
+            }
+            else
+            {
+                LiveHurt(LiveK.PassagerHurt);
+                lines.Add("La navette part sans vous. La chose est très affectueuse : chacun perd " + LiveK.PassagerHurt + " PV.");
+                tiles.Add(PictureTile("mini_passager_chose_0", "La chose", hugs, "Au visage, et sans demander."));
+                tiles.Add(PictureTile("mini_passager_oeuf", "Pour chacun", "-" + LiveK.PassagerHurt + " PV", "Demain, pas d'œuf au petit déjeuner."));
+            }
+        }
+
+        private void CubeEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string rooms = r.N == 0 ? "Aucune salle passée" : r.N + (r.N > 1 ? " salles passées" : " salle passée");
+            if (r.Level == 2)
+            {
+                LivePay(LiveK.CubeWin); int shown = Grid != null ? Grid.ShowAround(LiveK.CubeSight) : 0;
+                lines.Add("Vous sortez de la boîte, et le plan était imprimé dessous. Chacun trouve aussi " + LiveK.CubeWin + " pièces.");
+                tiles.Add(PictureTile("mini_cube_jouet_0", "La sortie", rooms, "Dehors, quelqu'un jouait avec la boîte."));
+                if (shown > 0)
+                {
+                    lines.Add(shown > 1 ? shown + " cases autour de vous se retournent pour toute la table." : "Une case autour de vous se retourne pour toute la table.");
+                    tiles.Add(PictureTile("mini_cube_plan", "Le plan", shown + (shown > 1 ? " cases retournées" : " case retournée"), "S'il reste un trou, ce n'est pas une erreur."));
+                }
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.CubeWin + " pièces", "Coincées entre deux salles."));
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.CubeGold);
+                lines.Add("La boîte se lasse et vous recrache. Chacun ramasse " + LiveK.CubeGold + " pièces, un peu carrées.");
+                tiles.Add(PictureTile("mini_cube_jouet_0", "La boîte", rooms, "Elle se lasse et vous recrache."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.CubeGold + " pièces", "Elles sont un peu carrées."));
+            }
+            else
+            {
+                LiveHurt(LiveK.CubeHurt);
+                lines.Add("Quelqu'un remélange la boîte, et vous êtes dedans : chacun perd " + LiveK.CubeHurt + " PV.");
+                tiles.Add(PictureTile("mini_cube_jouet_1", "La boîte", rooms, "Quelqu'un la remélange."));
+                tiles.Add(PictureTile("mini_cube_botte", "Pour chacun", "-" + LiveK.CubeHurt + " PV", "Et une botte dans la figure."));
+            }
+        }
+
+        private void BoisEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string film = r.N + (r.N > 1 ? " secondes filmées" : " seconde filmée");
+            if (r.Level == 2)
+            {
+                lines.Add("Elle s'est vue dans le film, et file au coin. Elle note une carte chacun : elle a la main lourde.");
+                tiles.Add(PictureTile("mini_bois_punie", "La Maîtresse", "Au coin", "Elle n'aime pas du tout son profil."));
+                Mention heavy = Cat.Mentions["lourde"];
+                for (int i = 0; i < N; i++)
+                {
+                    CardInst best = BestCard(i, c => c.Mention == null && ArcanaRun.MentionFits(c.Def, heavy)); if (best == null) continue;
+                    Run.SetMention(i, Run.Party[i].Deck.IndexOf(best), heavy.Id);
+                    lines.Add(NameOf(i) + " : « " + best.Def.Name + " » fait 3 de plus, pour toujours.");
+                    tiles.Add(new TileV { kind = "carte", id = best.Def.Id, player = i, tag = NameOf(i), big = best.Def.Name, text = "Lourde : +3 dégâts ou Armure." });
+                }
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.BoisGold);
+                lines.Add("Le film s'arrête au milieu. Elle a oublié sa boîte de bons points : " + LiveK.BoisGold + " pièces chacun.");
+                tiles.Add(PictureTile("mini_bois_cassette", "Le film", film, "On y voit surtout des arbres, et un nez."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.BoisGold + " pièces", "Contre dix bons points."));
+            }
+            else
+            {
+                LiveHurt(LiveK.BoisHurt);
+                lines.Add("Toute la classe est punie : cent lignes à copier. Chacun perd " + LiveK.BoisHurt + " PV, surtout au poignet.");
+                tiles.Add(PictureTile("mini_bois_cassette", "Le film", film, "On y voit surtout des arbres, et un nez."));
+                tiles.Add(PictureTile("mini_bois_regle", "Pour chacun", "-" + LiveK.BoisHurt + " PV", "Cent lignes à copier, sans rature."));
+            }
+            // le bonnet d'âne : qui y est allé le plus souvent
+            int Times(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, N).OrderByDescending(Times).First();
+            if (Times(worst) > 0) tiles.Add(PictureTile("mini_bois_bonnet", "Le bonnet d'âne", NameOf(worst), Times(worst) == 1 ? "Une fois au coin." : Times(worst) + " fois au coin."));
+        }
+
+        private void ChaineEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string freed = r.N == 0 ? "Aucune chaîne libérée" : r.N + (r.N > 1 ? " chaînes libérées" : " chaîne libérée"); int chairs = r.M >> 12;
+            if (r.Level == 2)
+            {
+                Run.ChairFights = LiveK.ChaineFights; Run.ChairHit = LiveK.ChaineHit;
+                lines.Add("Toutes les chaînes remarchent. Les chaises ont pris goût au voyage : elles vous suivent.");
+                lines.Add("Pendant " + LiveK.ChaineFights + " combats, une chaise tombe sur chaque ange : " + LiveK.ChaineHit + " dégâts.");
+                tiles.Add(PictureTile("mini_chaine_linge", "La télé", freed, "Il n'y a rien à voir, mais c'est net."));
+                tiles.Add(PictureTile("mini_chaine_chaise", "Pour toute la table", "Les chaises vous suivent", LiveK.ChaineFights + " combats : " + LiveK.ChaineHit + " dégâts à chaque ange."));
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.ChaineGold);
+                lines.Add("Une chaîne sur deux remarche, et c'est de la publicité. Chacun trouve " + LiveK.ChaineGold + " pièces dans le canapé.");
+                tiles.Add(PictureTile("mini_chaine_linge", "La télé", freed, "Surtout de la publicité."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.ChaineGold + " pièces", "Elles étaient dans le canapé."));
+            }
+            else
+            {
+                LiveHurt(LiveK.ChaineHurt);
+                lines.Add("Les fantômes gardent la télé, et la télécommande. Chacun perd " + LiveK.ChaineHurt + " PV à la chercher.");
+                tiles.Add(PictureTile("mini_chaine_linge", "La télé", freed, "Ils regardent la neige. Ils adorent."));
+                tiles.Add(PictureTile("mini_chaine_telecommande", "Pour chacun", "-" + LiveK.ChaineHurt + " PV", "Elle était sous un meuble. Vous aussi."));
+            }
+            if (chairs > 0 && r.Level < 2) tiles.Add(PictureTile("mini_chaine_chaise", "Tombées de la télé", chairs + (chairs > 1 ? " chaises" : " chaise"), chairs > 1 ? "Elles se sont empilées toutes seules." : "Elle est montée sur la table toute seule."));
+            // la patte la plus pressée : qui a appuyé le premier, avant que les autres soient là
+            int Early(int s) => r.M >> (3 * s) & 7; int worst = Enumerable.Range(0, N).OrderByDescending(Early).First();
+            if (Early(worst) > 0) tiles.Add(PictureTile("mini_chaine_jus_0", "La patte la plus pressée", NameOf(worst), Early(worst) == 1 ? "Une fois trop tôt." : Early(worst) + " fois trop tôt."));
+        }
+
+        private void TricycleEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string ridden = r.N == 0 ? "Aucun couloir passé" : r.N + (r.N > 1 ? " couloirs passés" : " couloir passé"); int dinners = r.M & 7, bumps = r.M >> 3 & 15;
+            if (r.Level == 2)
+            {
+                Run.QuietFights = LiveK.TricycleFights;
+                lines.Add("Vous êtes dehors. Derrière vous, la soupe a gelé en pleine vague.");
+                lines.Add("Au prochain combat, vous arrivez en tricycle, sur la moquette : les anges passent leur premier tour.");
+                tiles.Add(PictureTile("mini_tricycle_tricycle", "La course", ridden, "Il manque deux pédales et une roue."));
+                tiles.Add(PictureTile("mini_tricycle_moquette", "Pour toute la table", "Sans un bruit", "Au prochain combat, les anges passent leur premier tour."));
+            }
+            else if (r.Level == 1)
+            {
+                LivePay(LiveK.TricycleGold);
+                lines.Add("La soupe vous porte jusqu'au hall. Chacun y repêche " + LiveK.TricycleGold + " pièces, un peu collantes.");
+                tiles.Add(PictureTile("mini_tricycle_tricycle", "La course", ridden, "La soupe a fait le reste du chemin."));
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.TricycleGold + " pièces", "Elles étaient au fond du bol."));
+            }
+            else
+            {
+                LiveHurt(LiveK.TricycleHurt);
+                lines.Add("La soupe vous rattrape. Elle est brûlante, et les jumelles ont sorti les cuillères : chacun perd " + LiveK.TricycleHurt + " PV.");
+                tiles.Add(PictureTile("mini_tricycle_tricycle", "La course", ridden, "La soupe allait plus vite."));
+                tiles.Add(PictureTile("mini_tricycle_bol", "Pour chacun", "-" + LiveK.TricycleHurt + " PV", "Il fallait souffler dessus."));
+            }
+            if (dinners > 0) tiles.Add(PictureTile("mini_tricycle_jumelles", "Chez les jumelles", dinners + (dinners > 1 ? " dîners" : " dîner"), "Elles ont gardé vos serviettes."));
+            if (bumps > 0) tiles.Add(PictureTile("mini_tricycle_chariot", "Dans le décor", bumps + (bumps > 1 ? " chocs" : " choc"), "Le personnel de l'hôtel a tout noté."));
+            // qui a crié le plus souvent le mauvais côté
+            int Lies(int s) => r.M >> (7 + 2 * s) & 3; int worst = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Lies).First();
+            if (Lies(worst) > 0) tiles.Add(PictureTile("mini_tricycle_lampe", "La voix la plus sûre d'elle", NameOf(worst), Lies(worst) == 1 ? "Une fois du mauvais côté." : Lies(worst) + " fois du mauvais côté."));
+        }
+
+        /// La croix est trouvée : la case du Trésor se marque sur la carte de tous, comme avec la Carte au trésor (TreasureMap). Rend faux s'il n'y a plus de place où la mettre.
+        private bool BorgneCross(List<string> lines, List<TileV> tiles, string found, string note)
+        {
+            MapCase t = Grid.PlaceTresor(); if (t == null) return false;
+            TreasureMaps++; string far = "à " + Pas(GrandMap.Dist(t, Grid.Pos)) + " d'ici";
+            lines.Add(found + far + ", marqué sur la carte de tous.");
+            lines.Add("Là-bas, chacun gagnera " + TresorHeal + " PV et une carte améliorée, et la table une relique.");
+            tiles.Add(PictureTile("mini_borgne_croix", "Le Trésor", char.ToUpperInvariant(far[0]) + far.Substring(1), note));
+            tiles.Add(PictureTile("tresor_coffre", "Là-bas", "+" + TresorHeal + " PV chacun", "Une carte améliorée chacun, et une relique pour la table."));
+            return true;
+        }
+
+        private void BorgneEnd(LiveResult r, List<string> lines, List<TileV> tiles)
+        {
+            string placed = r.N == 0 ? "Aucun morceau posé" : r.N + (r.N > 1 ? " morceaux posés" : " morceau posé") + " sur " + LiveBorgne.Goal; int lies = r.M >> 12 & 15; bool fell = (r.M >> 16 & 1) != 0;
+            if (r.Level == 2)
+            {
+                int gold = LiveK.BorgneWin; if (!BorgneCross(lines, tiles, "« Merci ! Mais le trésor est sur une autre case » : ", "C'était écrit sur la pancarte.")) { lines.Add("« Merci ! Mais le trésor est sur une autre case. » Vous la connaissiez déjà."); gold += LiveK.BorgneWin / 2; }
+                LivePay(gold);
+                lines.Add("Sous la pancarte, chacun ramasse " + gold + " pièces.");
+                tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", gold + " pièces", "Le Borgne ne les a pas vues tomber."));
+            }
+            else if (r.Level == 1)
+            {
+                if (!BorgneCross(lines, tiles, "La carte a des trous, mais on devine le trésor : ", "Il manque des morceaux, mais on devine.")) { LivePay(LiveK.BorgneWin / 2); lines.Add("Vous connaissiez déjà la croix. Chacun ramasse " + LiveK.BorgneWin / 2 + " pièces en partant."); tiles.Add(PictureTile("enveloppe_pieces_25", "Pour chacun", LiveK.BorgneWin / 2 + " pièces", "Le Borgne ne les a pas vues tomber.")); }
+            }
+            else
+            {
+                LiveHurt(LiveK.BorgneHurt);
+                lines.Add((fell ? "Le sol s'est écroulé" : "La marée est montée") + " avant la fin : chacun perd " + LiveK.BorgneHurt + " PV.");
+                tiles.Add(PictureTile("mini_borgne_morceau_0", "La carte", placed, "Le reste est au fond de l'eau."));
+                tiles.Add(PictureTile("mini_borgne_dalle_0", "Pour chacun", "-" + LiveK.BorgneHurt + " PV", fell ? "Il n'y avait plus de sol." : "Il fallait savoir nager."));
+            }
+            // les mauvais conseils : combien, jamais de qui
+            if (lies >= 2) { lines.Add(lies + " fois, un mauvais morceau a été joué parce qu'on l'avait crié."); tiles.Add(PictureTile("mini_borgne_perroquet_0", "Les cris", lies + " mauvais conseils", "Le perroquet n'y est pour rien.")); }
+        }
+
+        /// Quelqu'un gagne toujours : rend son siège. Les autres n'ont rien, sauf le premier endormi, qui a porté l'ours.
+        private int SacreEnd(LiveResult r, List<string> lines, List<TileV> tiles, List<DeckChangeV> changes)
+        {
+            int win = Math.Min(N - 1, r.N & 7), bear = r.N >> 3 & 7; Crown(win, changes);
+            lines.Add(NameOf(win) + " porte la couronne : +" + SacreMaxHp + " PV max, un soin complet et un paquet de cartes.");
+            tiles.Add(PictureTile("mini_sacre_couronne", "La couronne", NameOf(win), "+" + SacreMaxHp + " PV max, un soin complet et " + SacreUpgrades + " cartes améliorées."));
+            if (bear < N && bear != win)
+            {
+                Run.Party[bear].Gold += LiveK.SacreBear;
+                lines.Add(NameOf(bear) + " finit dans le costume de l'ours, pour " + LiveK.SacreBear + " pièces. Personne n'en parle.");
+                tiles.Add(PictureTile("mini_sacre_costume", "Dans l'ours", NameOf(bear), LiveK.SacreBear + " pièces de cachet. Personne n'en parle."));
+            }
+            // qui a tiré le plus de rubans, et combien de fois quelqu'un en est tombé
+            int Pulled(int s) => r.M >> (4 * s) & 15; int Tripped(int s) => r.M >> (16 + 3 * s) & 7; int most = Enumerable.Range(0, Math.Min(4, N)).OrderByDescending(Pulled).First(), fell = Tripped(most);
+            if (Pulled(most) > 1) tiles.Add(PictureTile("mini_sacre_ruban", "La patte la plus baladeuse", NameOf(most), Pulled(most) + " rubans tirés, et " + (fell == 0 ? "personne n'est tombé." : fell + (fell > 1 ? " chutes." : " chute."))));
+            return win;
+        }
+
+        /// La meilleure carte d'un joueur : la plus rare, améliorée si possible, au hasard entre les égales. Jamais une malédiction, un Atout ou un jeton.
+        private CardInst BestCard(int seat, Func<CardInst, bool> also = null)
+        {
+            List<CardInst> ok = Run.Party[seat].Deck.Where(c => (also == null || also(c)) && !c.Token && c.Def.Kind != CardKind.Malediction && c.Def.Rarity != Rarity.Atout && c.Def.Rarity != Rarity.Jeton && c.Def.Rarity != Rarity.Interdit).ToList();
+            if (ok.Count == 0) return null;
+            int Worth(CardInst c) => ArcanaCombat.RarityRank(c.Def.Rarity) * 2 + (c.Up ? 1 : 0);
+            int top = ok.Max(Worth); List<CardInst> best = ok.Where(c => Worth(c) == top).ToList();
+            return best[Rng.Next(best.Count)];
+        }
+
+        private void FillLive(FlowView v, int seat)
+        {
+            LiveInfoV l = v.live;
+            l.on = Phase == FlowPhase.Live && LiveId.Length > 0;
+            if (!l.on) return;
+            l.id = LiveId; l.serial = _liveSerial; l.stage = LiveNow == null ? 0 : 1;
+            l.title = LiveTitle(LiveId); l.rule = LiveTexts[LiveId].Rule; l.hand = LiveTexts[LiveId].Hand; l.prize = LivePrize(LiveId);
+            if (seat == Run.Possessed) l.whisper = LiveTexts[LiveId].Whisper;
+            l.ready = _liveReady.Length > seat && _liveReady[seat];
+            l.readys = _liveReady.ToList();
+        }
+    }
+}

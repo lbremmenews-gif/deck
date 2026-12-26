@@ -1,0 +1,146 @@
+{
+ "id": "page_blanche",
+ "layout": "objets",
+ "decor": "scene_page_blanche",
+ "objets": [
+  {
+   "option": 1,
+   "sprite": "scene_page_blanche_porte",
+   "x": 270,
+   "y": 600,
+   "w": 200,
+   "h": 260,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "toc"
+  },
+  {
+   "option": 0,
+   "sprite": "scene_page_blanche_crayon",
+   "x": 540,
+   "y": 695,
+   "w": 320,
+   "h": 190,
+   "bob": 1.5,
+   "bobT": 0.35,
+   "phase": 0,
+   "son": "plume"
+  },
+  {
+   "option": 2,
+   "sprite": "scene_page_blanche_gomme",
+   "x": 730,
+   "y": 815,
+   "w": 180,
+   "h": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_flamme_2",
+    "scene_flamme_3",
+    "scene_flamme_0",
+    "scene_flamme_1"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 820,
+   "y": 302.48,
+   "w": 37.12,
+   "h": 58,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 820,
+   "y": 318,
+   "w": 240,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.55,
+   "alphaT": 1.4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 710,
+   "y": 310,
+   "w": 340,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 8,
+   "rotT": 24,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.25,
+   "alphaT": 4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_blanc"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 460,
+   "y": 670,
+   "w": 600,
+   "h": 360,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  }
+ ],
+ "colonne": 1250
+}

@@ -1,0 +1,198 @@
+{
+ "id": "phalene",
+ "layout": "heros",
+ "decor": "scene_phalene",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 318,
+   "y": 640,
+   "w": 400,
+   "h": 400,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 1.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_1",
+    "scene_flamme_2",
+    "scene_flamme_3",
+    "scene_flamme_0"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 318,
+   "y": 649.76,
+   "w": 29.44,
+   "h": 46,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 318,
+   "y": 620,
+   "w": 440,
+   "h": 440,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 10,
+   "rotT": 20,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_phalene_phalene_0",
+    "scene_phalene_phalene_1",
+    "scene_phalene_phalene_2",
+    "scene_phalene_phalene_1"
+   ],
+   "durees": [
+    0.12,
+    0.1,
+    0.12,
+    0.1
+   ],
+   "sons": [
+    "plume",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.08,
+   "x": 260,
+   "y": 430,
+   "w": 480,
+   "h": 360,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 5,
+   "rotT": 3.6,
+   "bob": 16,
+   "bobT": 2.8,
+   "bx": 26,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_phalene_petite_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 318,
+   "y": 600,
+   "w": 180,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 12,
+   "bobT": 0.9,
+   "bx": 18,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_phalene_petite_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 318,
+   "y": 600,
+   "w": 180,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 9,
+   "bobT": 1.1,
+   "bx": 14,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    6.8
+   ],
+   "sons": [
+    "feuilles",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 3,
+   "devant": false
+  }
+ ],
+ "colonne": 1250
+}

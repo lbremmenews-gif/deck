@@ -1,0 +1,41 @@
+MELCHISEDEC
+[[bêta]] (versión [[version]])
+
+Un juego de cartas para 4: subís juntos los pisos del Paraíso, pero uno de vosotros está poseído y trabaja en secreto para llevaros a la perdición.
+
+
+PARA ABRIR EL JUEGO
+
+1. Saca toda la carpeta del zip (clic derecho, «Extraer todo»). El juego no funciona desde dentro del zip.
+2. Abre Melchisedec.exe.
+   Windows puede mostrar un aviso, porque es un juego en desarrollo, todavía sin firmar. Si confías en quien te lo ha enviado: «Más información» y luego «Ejecutar de todas formas».
+3. El juego habla siete idiomas. Usa el de tu ordenador; para cambiarlo: [[RÉGLAGES]] y luego [[LANGUE]]. En la misma mesa, cada cual puede tener el suyo.
+4. Reuníos en un canal de voz de Discord antes de empezar. El juego no tiene chat de voz, y todo se juega hablando: se discute, se acusa, se miente.
+   El Discord del juego, para encontraros o buscar jugadores: el botón [[REJOINDRE LE DISCORD]] de la pantalla de inicio, o https://discord.gg/myTv5FXJMW
+
+
+PARA JUGAR JUNTOS
+
+- Un solo jugador abre la mesa: [[JOUER À PLUSIEURS]] y luego [[CRÉER]]. El código de la mesa aparece arriba a la izquierda (seis letras y cifras). Lo copia ([[COPIER]]) y se lo envía a los demás.
+- Los demás: [[JOUER À PLUSIEURS]] y luego [[REJOINDRE]]. Escriben el código o lo pegan ([[COLLER LE CODE]]).
+- Cada cual escribe su nombre a la izquierda («[[Ton nom]]») y luego hace clic en su clase, abajo: la Rata, el Sapo, el Búho o la Serpiente (una clase por jugador).
+- Dos héroes siguen ocultos tras un «?». Os toca descubrir cómo hacerlos venir.
+- Cuando termines, haz clic en la marca verde de la derecha («[[prêt]]»). La partida empieza sola cuando todo el mundo está listo.
+- Se juega de 2 a 4. Los robots ocupan los sitios vacíos.
+- Todo el mundo debe tener exactamente la misma versión del juego. Está escrita abajo a la derecha en la pantalla de inicio. Si no es la misma, el juego rechaza la mesa.
+
+
+CONVIENE SABER
+
+- Una partida dura unos 45 minutos. Reservad ese tiempo.
+- Las reglas están al final de este archivo, y en el juego: [[COLLECTION]] y luego «[[Comment jouer]]».
+- Para probarlo a solas: [[JOUER SEUL]]. Los robots ocupan los demás sitios.
+- Esc abre el menú.
+- En el mapa de un piso se puede dibujar con rotulador: mantén pulsado el botón izquierdo del ratón. Todo el mundo ve los trazos. Clic derecho: borras tu último trazo.
+- Si quien abrió la mesa cierra el juego, la partida se detiene para todos, pero queda guardada: vuelve a abrir el juego, [[JOUER À PLUSIEURS]] y luego [[REPRENDRE]], y da el nuevo código a los demás.
+- Si otro jugador se desconecta, un robot juega en su lugar. Puede volver: espera 30 segundos, abre de nuevo el juego y escribe el mismo código.
+
+
+ESTO ES UNA PRUEBA
+
+No está todo terminado. Contadnos qué os ha hecho reír, qué se ha hecho largo y qué no habéis entendido: es justo lo que queremos saber.

@@ -1,0 +1,308 @@
+{
+ "id": "lieu_prison",
+ "layout": "objets",
+ "decor": "scene_lieu_prison",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_lieu_prison_boulet_0",
+   "x": 120,
+   "y": 908,
+   "w": 216,
+   "h": 132,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "chaine"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_lieu_prison_boulet_1",
+   "x": 312,
+   "y": 908,
+   "w": 216,
+   "h": 132,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0.8,
+   "son": "chaine"
+  },
+  {
+   "option": 2,
+   "sprite": "scene_lieu_prison_boulet_2",
+   "x": 504,
+   "y": 908,
+   "w": 216,
+   "h": 132,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 1.6,
+   "son": "chaine"
+  },
+  {
+   "option": 3,
+   "sprite": "scene_lieu_prison_boulet_3",
+   "x": 696,
+   "y": 908,
+   "w": 216,
+   "h": 132,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 2.4000000000000004,
+   "son": "chaine"
+  },
+  {
+   "option": 9,
+   "sprite": "scene_lieu_prison_cle",
+   "x": 552,
+   "y": 596,
+   "w": 96,
+   "h": 220,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "cles"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_prison_garde_0",
+    "scene_lieu_prison_garde_1",
+    "scene_lieu_prison_garde_2",
+    "scene_lieu_prison_garde_1",
+    "scene_lieu_prison_garde_0"
+   ],
+   "durees": [
+    3.6,
+    0.07,
+    0.12,
+    0.07,
+    1.7
+   ],
+   "sons": [
+    "",
+    "paupiere",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 764,
+   "y": 331,
+   "w": 176,
+   "h": 210,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_prison_toit"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 760,
+   "y": 231,
+   "w": 240,
+   "h": 110,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_or"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 552,
+   "y": 590,
+   "w": 220,
+   "h": 220,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 2.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_rais"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 530,
+   "y": 184,
+   "w": 1240,
+   "h": 1240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 5,
+   "rotT": 23,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nuage"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 185,
+   "y": 113,
+   "w": 250,
+   "h": 94,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 47,
+   "bx": 260,
+   "alphaMin": 0.75,
+   "alphaT": 11,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 610,
+   "w": 820,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 26,
+   "bobT": 13,
+   "bx": 30,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 520,
+   "w": 700,
+   "h": 640,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -30,
+   "bobT": 17,
+   "bx": -24,
+   "alphaMin": 0.2,
+   "alphaT": 7,
+   "phase": 3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    8.8
+   ],
+   "sons": [
+    "chaine",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    12.8
+   ],
+   "sons": [
+    "vent",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 5,
+   "devant": false
+  }
+ ],
+ "colonne": 1250,
+ "decorInfo": "scene_lieu_prison_info"
+}

@@ -1,0 +1,158 @@
+MESURES — intégration du 13 décembre 2026 sur claude/project-thread-fcrwoc
+Fait par Claude sur le PC de Loïc, le dimanche 13 décembre 2026, de 06 h 45 à 08 h 30 environ.
+Les journaux et toutes les captures brutes sont sur le PC : C:\Users\lbrem\claude\Essais\integ-13dec\
+
+
+1. FUSIONS
+----------
+Départ : claude/project-thread-fcrwoc 6ae862a4 (identique à origin).
+- origin/claude/project-thread-r8ieqm (0d19e973) fusionnée -> 95133d1c, sans conflit.
+  596 fichiers : 416 modifiés (films réencodés), 176 déplacés (planches flip_*/evt_* de Art/Cards vers Resources/CardFlips,
+  décors de Art/Decors vers Resources/Decors, mêmes GUID), 4 ajoutés (LISEZMOI.txt et leur .meta).
+- origin/claude/project-thread-gx74gm, PR 34 (301cbaca) fusionnée -> cffbcc26, sans conflit.
+- Non fusionnées, comme demandé : claude/integration-13dec-1797122155 (dépassée), claude/project-thread-5u2fa6 (nouvelles musiques
+  à télécharger : on garde les anciennes).
+- Aucune erreur de compilation après les fusions : aucun code corrigé, aucun commit de correction.
+
+
+2. BUILD WINDOWS (cffbcc26)
+---------------------------
+- Unity 6000.3.30f1, trois commandes en mode batch avec -logFile : scène Greybox 61 s, scène Reseau 18 s, BuildWindows 242 s,
+  code de sortie 0 pour les trois, 0 « error CS » dans les journaux (seulement des avertissements de licence).
+- [BUILD] Succeeded · 0 erreur(s) · 1634 Mo. « Total compressed size 410.5 MB. Total uncompressed size 2.45 GB. »
+- Taille du dossier Build : 1 635 Mo (610 fichiers), contre 4 132 Mo (623 fichiers) pour la bêta 5 : 2,5 fois plus léger (−60 %).
+    données du jeu : data.unity3d 410,5 Mo (compressé LZ4HC), au lieu de resources.assets.resS 1 558,8 Mo
+                     + sharedassets0.assets.resS 929,0 Mo dans la bêta 5
+    films (StreamingAssets, 406 fichiers) : 1 089 Mo, contre 1 498 Mo
+    sons (resources.resource) : 39,2 Mo (39,0 Mo dans la bêta 5)
+- Fichiers réécrits par Unity pendant le build (non commités, laissés dans l'arbre de travail) :
+    Unity/Assets/Settings/PC_RPAsset.asset
+    Unity/Assets/_Project/Materials/Possession.mat (couleurs _Eye0/_Eye1)
+    Unity/Assets/_Project/Prefabs/Table.prefab (ligne « GrandMap: 0 »)
+    Unity/Assets/_Project/Resources/Fonts & Materials/Carte Texte Gras SDF.asset, Carte Texte SDF.asset, Carte Titre SDF.asset
+    Unity/Assets/_Project/Resources/build.txt (« 2026-12-13 06:52 »)
+    Unity/Assets/_Project/Scenes/Greybox.unity, Unity/Assets/_Project/Scenes/Reseau.unity
+  Aucun .meta modifié.
+
+
+3. TESTS (tous sur le nouveau build, hors écran)
+------------------------------------------------
+EditMode : 19 / 19 réussis (72 s).
+
+Test de clic complet : 376 OK, 2 échecs (677 s).
+  ÉCHEC lot TR : chez le révélé, le coup d'une ombre est un coup de héros, celui de la carte jouée («  », meute), venu de la gauche,
+                 sans coup de la Main
+  ÉCHEC lot TR : le révélé a une attaque à jouer sur la table (tour de la table)
+  Ligne des planches : « [CLIC] planches robot chargées : 1, 11,9 Mo ; mémoire totale réservée 397 Mo, textures 0 Mo (pilote graphique) »
+  Lot TR relancé seul : 35 OK, 2 échecs, les deux mêmes.
+  Ces deux contrôles viennent du commit 11c78ce2 (13/12 01:23, « Duel de la Révélation… »), déjà sur fcrwoc avant les fusions.
+  Les fusions ne touchent aucun fichier du combat ni des règles : r8ieqm ne change dans le code que les chemins de chargement
+  des images (GreyboxArt, DecorTex, flip_possede) et l'option de compression du build, la PR 34 ajoute 4 lignes de curseur dans
+  TitleMenu. Ces échecs ne viennent donc pas des fusions (je n'ai pas reconstruit 6ae862a4 pour le montrer en plus). Non corrigés.
+  Ce qu'ils disent : au premier, aucun coup de héros ne s'est dessiné chez le révélé dans les 5 s après l'attaque du loyal
+  (carte « meute », nom du coup vide) ; au second, 4 s après la fin du tour des loyaux, la table était encore « en train
+  d'annoncer », le révélé n'avait donc pas d'attaque à jouer.
+
+Lots filmés (-deck-films) :
+  DEBUT : 23 OK, 0 échec (la carte du possédé, flip_possede, s'affiche à l'écran du rôle)
+  A     : 23 OK, 0 échec (deuxième passage : au premier, le test s'est arrêté sur « DirectoryNotFoundException …\animations\… » :
+          il écrit ses captures dans des sous-dossiers qu'il ne crée pas ; dossiers créés à l'avance, puis 23/0)
+  V     : 65 OK, 2 échecs, tous deux juste après un film ou une cinématique (le même lot passe sans films dans le test complet) :
+          ÉCHEC CONTINUER referme le lieu (« LE GARDIEN PARLE »)
+          ÉCHEC le Chef ne touche pas la boule : décompte vu (15 s), puis le sort désigne un autre Chef (siège 3 → 3), la boule l'attend
+  G     : 63 OK, 0 échec (films de défaite, fin en victoire ; le film de fusion est sauté exprès)
+  M     : 42 OK, 1 échec : « ÉCHEC lot M : un Tri au clic » (les 4 films de la Révélation passent, sans bruitage, la musique reprend)
+          relancé sans films : 30 OK, 1 échec, le même : la partie des robots (graine 31) finit avant d'offrir un paquet à Tri.
+  Films : les avertissements du lecteur vidéo (« not encoded with the baseline profile », « Color primaries 0 is unknown ») sont
+  les mêmes qu'avec les films de la bêta 5 (H.264 profil High 4.1 dans les deux builds).
+
+Écran titre (-deck-title-shots) : tout OK.
+  message du vocal à l'écran True, Livre ouvert dessous False — OK
+  « C'EST COMPRIS » mène à la couverture True, Livre ouvert False — OK
+  clic à 400 px de l'œil — Livre ouvert False, s'ouvre False, devant la couverture True, l'œil a cligné True — OK
+  clic sur l'œil — le Livre s'ouvre True, ouvert True, page Title — OK
+  le Livre se referme : couverture à 116°, livre à 0,82 — OK
+  Échap devant le menu — devant la couverture True, ouvert False — OK
+  le Livre s'ouvre : 0,45 s couverture à 56° ; 0,72 s 113° ; 0,84 s 141° ; 1,00 s 171° ; 1,40 s 180° (livre à 0,99)
+  Livre ouvert : True, page Title, 5 choix
+  -> Demande de Loïc (« quand on clique sur l'œil il faut qu'il s'ouvre comme un livre pour arriver sur le menu ») : vérifiée dans
+     le jeu construit, captures ArtDirection/beau/apres/menu_livre_s_ouvre_1 à 5 et menu_demarrage.
+
+Lot BEAU : 59 OK, 0 échec, 133 captures ; 2 sautés : « tri (aucun paquet à Tri sur ces parties) »,
+  « fond_ch4_c (la rencontre n'est pas venue sur ces parties) ».
+Lot L (chaque événement dans son lieu) : 71 OK, 0 échec, 21 captures (décors, réponses et calques de tous les lieux se chargent).
+
+LANCEMENT ET MÉMOIRE (Melchisedec.exe lancé sans aucune option, même méthode pour les deux exe, 3 essais chacun en alternance,
+rien d'autre ne tournait) :
+  Repère : la ligne « [SON] musique « menu » » du Player.log, écrite 2 s après le début de la musique de l'accueil (Livre fermé
+  sur la table, message « Pour jouer, il faut être en vocal sur Discord » par-dessus) ; Livre fermé = repère − 2 s.
+  Mémoire : Get-Process 10 s après le repère (WorkingSet64, PrivateMemorySize64), puis fermeture du jeu par sa croix.
+                    fenêtre   1re scène   Livre fermé   WorkingSet64   PrivateMemorySize64   pointe WorkingSet
+  nouveau, essai 1   2,8 s     3,0 s       3,8 s         614 Mo         1 068 Mo              798 Mo
+  bêta 5,  essai 1   3,3 s     5,4 s       7,1 s         598 Mo         1 944 Mo              779 Mo
+  nouveau, essai 2   3,3 s     3,2 s       4,2 s         605 Mo         1 056 Mo              786 Mo
+  bêta 5,  essai 2   3,2 s     5,3 s       6,9 s         603 Mo         1 953 Mo              781 Mo
+  nouveau, essai 3   3,4 s     3,6 s       4,9 s         610 Mo         1 060 Mo              789 Mo
+  bêta 5,  essai 3   3,2 s     5,3 s       6,9 s         598 Mo         1 956 Mo              779 Mo
+  Médianes : Livre fermé 4,2 s contre 6,9 s (2,7 s de moins) ; mémoire privée 1 060 Mo contre 1 953 Mo (−46 %, environ 0,9 Go
+  de moins) ; WorkingSet pareil (environ 610 Mo contre 600 Mo).
+  Captures de la fenêtre du jeu à ce moment : lancement_livre_ferme_nouveau_jeu.jpg et lancement_livre_ferme_beta_5.jpg.
+  Le dossier de la bêta 5 n'a pas bougé (645 entrées, mêmes tailles et dates avant et après).
+
+ESSAI EN LIGNE À 2 (facultatif, fait) : deux Melchisedec.exe hors écran, -deck-autotest host / join -deck-players 2,
+connexion par le relais Unity (code 7CBH6W).
+  hôte : code de sortie 0, 95 s ; invité : code de sortie 0, 87 s. La partie va jusqu'au bout chez les deux :
+  « FIN : PRÊTRE POUR TOUJOURS. Les Restes sont tombés. Le Serpent portait Melchisédech… », hôte siège 0 (bouffon) 303 intentions,
+  3 889 lignes de journal ; invité siège 1 (guerrier) 245 intentions, 3 887 lignes ; « fuite de secret détectée : non » chez les deux.
+  Bruit sans conséquence : 7 et 2 « Action refusée » (robot en retard d'une phase), et chez l'hôte une SessionException « player is
+  already a member of the session » au début : en mode essai, l'hôte tente aussi de rejoindre sa propre partie par le code
+  (OnlineGame.cs, inchangé depuis le 11 décembre, donc déjà dans la bêta 5).
+
+
+4. CONTRÔLES À L'ŒIL (captures de ce dossier)
+---------------------------------------------
+Aucune image manquante vue (ni rectangle vide, ni rose, ni noir) sur les 133 captures BEAU, les 21 lieux du lot L, les captures
+du test complet et des lots filmés.
+  cartes_animees_heros_et_anges_au_combat.jpg   les héros (Rat, Crapaud, Hibou, Serpent) et les anges dessinés et animés au combat
+  carte_du_possede_flip_possede.jpg             la carte du possédé (flip_possede) à l'écran du rôle
+  possede_revele_forme_demoniaque_au_combat.jpg la forme démoniaque du révélé (flip_hibou_demon) au duel de la Révélation
+  evenement_le_fez_dans_son_lieu.jpg            le Fez dans son lieu (portemanteau et fez dessinés)
+  lieu_du_fez_lot_L.jpg                         le même lieu vu par le lot L
+  carte_du_chapitre_decor_carte_echelle.jpg     la carte du chapitre, planche animée decor_carte_echelle derrière les étapes
+  lavis_du_choix_des_heros.jpg                  le lavis du choix des héros (identique à la capture d'avant les fusions)
+  fond_de_l_hotel.jpg                           le hall de l'hôtel sur fond_hotel
+  fond_du_vote_page_de_la_carte.jpg             le papier fond_vote (double page du Livre) sous la carte et le vote de direction
+  vote_du_tribunal.jpg                          le vote du tribunal
+  fond_de_combat_dans_le_livre_ch5_boss.jpg     un des 33 fonds de combat « dans le Livre » (PR 33, « pas encore vu dans Unity ») :
+                                                il s'affiche bien
+  lancement_livre_ferme_nouveau_jeu.jpg         la fenêtre du nouveau jeu au moment de la mesure (Livre fermé, message Discord)
+  lancement_livre_ferme_beta_5.jpg              la même chose avec la bêta 5
+  Cartes d'événements (evt_*) : depuis le 10 décembre chaque événement se joue dans son lieu, la planche evt_<id> n'est plus
+  dessinée sur ces écrans (le Fez montre son portemanteau) ; elle ne sert plus que pour les lieux secrets (evt_secret_*) et
+  pour le fez vide.
+  Le fez vide (evt_fez_vide, montré pendant l'envol du fez après le vote) : aucun lot d'essai ne le capture, je n'ai donc pas
+  d'image ; la planche est bien dans Resources/CardFlips et le code la lit par ce chemin (EventSheet -> Resources/CardFlips/evt_…),
+  le même que pour les planches des héros, qui, elles, s'affichent.
+
+Écarts visibles par rapport aux captures « apres » du 12 décembre 22 h 47 (tous expliqués par des commits de fcrwoc
+antérieurs aux fusions, pas par les fusions) :
+  - fonds de combat : double page du Livre avec le ciel en vignette (PR 33) au lieu des fonds peints plein écran ;
+  - compte rendu des votes en images sur fond nuit (PR 31) au lieu de la feuille de texte sur la carte ;
+  - salle du Jugement repeinte (PR 31), duel de la Révélation (11c78ce2), écran du Grand Oubli (7b22bba4), « Qui sera Chef ? » refait ;
+  - parcours des robots différent : combat_06/07 (Salem) inversés, fond_ch4_a et fond_ch6_c nouveaux, fond_ch4_c pas venu.
+
+
+5. AUTRES REMARQUES
+-------------------
+- Au départ, l'arbre de travail de fcrwoc contenait le bruit Unity d'un build de 01:43 (scènes, polices, PC_RPAsset, Table.prefab,
+  build.txt) : je l'ai mis de côté (git stash, « integ-13dec: bruit Unity du build de 01:43 laissé sur fcrwoc… », et une copie en
+  patch sur le PC) avant de fusionner. Cinq captures non suivies ArtDirection/beau/avant/debut_*.jpg, écrites vers 01:00 par une
+  autre session, sont laissées telles quelles et ne sont pas dans ce commit.
+- Le lot BEAU écrit par défaut dans ArtDirection/beau/avant : je lui ai toujours passé -deck-beau-dossier vers un dossier d'essai.
+- Les fenêtres du jeu de ce PC s'ouvrent hors de l'écran : dans le registre (HKCU\Software\DefaultCompany\Melchisedec), la position
+  de fenêtre enregistrée est x = −3993, en mode fenêtré 1920 × 1080, laissée par des essais plus anciens (c'était déjà le cas avant
+  moi, et la bêta 5 lit la même clé). Si Loïc lance le jeu sur ce PC et ne voit rien : Alt+Entrée, ou effacer les valeurs
+  « Screenmanager Window Position » de cette clé. Je n'y ai pas touché.
+- Les deux Player.log par défaut (LocalLow\DefaultCompany\Melchisedec) ont été remis comme avant mes lancements sans option.
+- Rien n'a été écrit dans le dossier de la bêta 5, dans Partage\, dans les zips ni dans Beta\prep-* ; aucun téléchargement,
+  aucune installation, pas de nouveau zip, volume de Windows inchangé.

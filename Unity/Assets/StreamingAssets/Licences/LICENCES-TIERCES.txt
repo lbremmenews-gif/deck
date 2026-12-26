@@ -1,0 +1,97 @@
+MELCHISEDEC — LICENCES TIERCES / THIRD-PARTY NOTICES
+=====================================================
+
+Ce fichier accompagne le jeu. Il liste ce que le jeu contient et qui ne vient pas
+de son auteur, avec la licence de chaque élément. Les textes complets des licences
+sont dans ce même dossier.
+
+This file ships with the game. It lists the third-party material the game contains
+and its licence. Full licence texts are in this folder.
+
+
+1. POLICES / FONTS
+------------------
+
+Grenze (Medium, Bold) — modifiées sous le nom « Melchisedec Texte »
+  Copyright 2019 The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze)
+  SIL Open Font License 1.1 — OFL-Grenze.txt
+  Modification : chiffres alignés par défaut, nom de famille changé.
+  Modified: lining figures by default, family name changed.
+
+Grenze Gotisch (SemiBold) — modifiée sous le nom « Melchisedec Titre »
+  Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch)
+  SIL Open Font License 1.1 — OFL-GrenzeGotisch.txt
+  Modification : chiffres alignés par défaut, nom de famille changé.
+
+UnifrakturCook (Bold)
+  Copyright 2010 j. 'mach' wust, copyright 2009 Peter Wiegel
+  SIL Open Font License 1.1 — OFL-UnifrakturCook.txt
+
+Alegreya (cyrillique, Medium et Bold) — sous les noms « Melchisedec Cyrillique » et « Melchisedec Cyrillique Gras »
+  Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+  SIL Open Font License 1.1 — OFL-Alegreya.txt
+  Modification : seulement les lettres cyrilliques, nom de famille changé.
+  Modified: Cyrillic letters only, family name changed.
+
+Ruslan Display (cyrillique) — sous le nom « Melchisedec Cyrillique Lettrine »
+  Copyright 2011 Oleg Snarsky, Denis Masharov, Vladimir Rabdu
+  SIL Open Font License 1.1 — OFL-RuslanDisplay.txt
+  Modification : seulement les lettres cyrilliques, nom de famille changé.
+  Modified: Cyrillic letters only, family name changed.
+
+LXGW WenKai (Bold) — sous le nom « Melchisedec Chinois »
+  Copyright 2021-2023 LXGW (https://github.com/lxgw/LxgwWenKai)
+  Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+  SIL Open Font License 1.1 — OFL-LXGWWenKai.txt
+  Modification : caractères courants seulement, nom de famille changé.
+  Modified: common characters only, family name changed.
+
+DejaVu Serif (Regular, Bold)
+  Copyright 2003 Bitstream, Inc. (Bitstream Vera). DejaVu changes are in the public domain.
+  Glyphs imported from Arev fonts: copyright 2006 Tavmjong Bah.
+  Bitstream Vera / Arev licence — LICENCE-DejaVu.txt
+
+Liberation Sans (police par défaut de TextMesh Pro / TextMesh Pro default font)
+  Copyright 2010 Google Corporation, copyright 2012 Red Hat, Inc.
+  SIL Open Font License 1.1 — OFL-LiberationSans.txt
+
+
+2. MOTEUR ET BIBLIOTHÈQUES / ENGINE AND LIBRARIES
+-------------------------------------------------
+
+Unity 6 (6000.3) — Made with Unity. Unity est une marque de Unity Technologies.
+  Utilisé sous les conditions de Unity (Unity Terms of Service).
+Paquets Unity / Unity packages : TextMesh Pro (uGUI), Input System,
+  Netcode for GameObjects, Unity Gaming Services Multiplayer (Relay, Lobby),
+  Universal Render Pipeline, Timeline, Cinemachine.
+  Unity Companion License / Unity Terms of Service — https://unity.com/legal
+
+Emojis d'exemple de TextMesh Pro / TextMesh Pro sample emojis
+  EmojiOne artwork (https://www.emojione.com, now JoyPixels), Creative Commons
+  Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+
+Symbole de Discord (bouton « Rejoindre le Discord ») / Discord symbol ("Join our Discord" button)
+  Discord est une marque de Discord Inc. Le jeu n'est ni fait ni approuvé par Discord.
+  Discord is a trademark of Discord Inc. This game is not made or endorsed by Discord.
+  Tracé non modifié de Simple Icons (CC0 1.0) / Unmodified path from Simple Icons — https://simpleicons.org
+
+
+3. CONTENU CRÉÉ AVEC L'AIDE DE L'IA / AI-ASSISTED CONTENT
+---------------------------------------------------------
+
+Musique : générée avec le modèle Eleven Music (ElevenLabs) par la plateforme
+  Higgsfield, à partir de consignes écrites pour le jeu, puis découpée et mise en
+  boucle. Deux morceaux (la Fête foraine, les Backrooms) sont calculés par programme.
+Music: generated with the Eleven Music model (ElevenLabs) through the Higgsfield
+  platform, from prompts written for this game, then edited and looped. Two pieces
+  (the Fair, the Backrooms) are synthesized by code.
+
+Dessins, animations, films et bruitages : dessinés ou calculés par des programmes
+  écrits pour le jeu (aucun générateur d'images, aucune banque de sons).
+Drawings, animations, films and sound effects: drawn or synthesized by programs
+  written for the game (no image-generation model, no stock assets).
+
+Code et textes : écrits avec l'aide de Claude (Anthropic), assistant IA, sous la
+  direction de l'auteur du jeu.
+Code and writing: produced with the help of Claude (Anthropic), an AI assistant,
+  under the direction of the game's author.

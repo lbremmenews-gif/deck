@@ -1,0 +1,132 @@
+{
+ "id": "photomaton",
+ "layout": "objets",
+ "decor": "scene_photomaton",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_photomaton_bande",
+   "x": 705,
+   "y": 610,
+   "w": 130,
+   "h": 420,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "clic"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_photomaton_gobelet",
+   "x": 196,
+   "y": 687,
+   "w": 160,
+   "h": 150,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "or"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "",
+    "scene_photomaton_flash",
+    "",
+    "scene_photomaton_flash",
+    "",
+    "scene_photomaton_flash",
+    "",
+    "scene_photomaton_flash"
+   ],
+   "durees": [
+    4.2,
+    0.09,
+    0.85,
+    0.09,
+    0.85,
+    0.09,
+    0.85,
+    0.09
+   ],
+   "sons": [
+    "",
+    "clic",
+    "",
+    "clic",
+    "",
+    "clic",
+    "",
+    "clic"
+   ],
+   "volume": 0.3,
+   "x": 395,
+   "y": 630,
+   "w": 222,
+   "h": 468,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_photomaton_rideau"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 600,
+   "w": 152,
+   "h": 428,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_photomaton_ampoules_0",
+    "scene_photomaton_ampoules_1"
+   ],
+   "durees": [
+    0.5,
+    0.5
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 311,
+   "y": 338,
+   "w": 450,
+   "h": 84,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ],
+ "colonne": 1250
+}

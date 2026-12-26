@@ -1,0 +1,155 @@
+{
+ "id": "atlantide",
+ "layout": "objets",
+ "decor": "scene_atlantide",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_atlantide_escalier",
+   "x": 420,
+   "y": 641,
+   "w": 560,
+   "h": 578,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "splash"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_atlantide_serviette",
+   "x": 670,
+   "y": 365,
+   "w": 260,
+   "h": 90,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "goutte"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_atlantide_ondes_0",
+    "scene_atlantide_ondes_1",
+    "scene_atlantide_ondes_2"
+   ],
+   "durees": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 442,
+   "y": 622,
+   "w": 884,
+   "h": 200,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.4,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_or"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 740,
+   "y": 870,
+   "w": 180,
+   "h": 180,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.4,
+   "alphaT": 1.8,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_atlantide_poisson_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 560,
+   "y": 640,
+   "w": 120,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 8,
+   "bobT": 9,
+   "bx": 120,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_atlantide_poisson_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 680,
+   "y": 780,
+   "w": 120,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 6,
+   "bobT": 7,
+   "bx": -90,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_atlantide_bulles"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 750,
+   "y": 710,
+   "w": 100,
+   "h": 300,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 40,
+   "bobT": 4,
+   "bx": 0,
+   "alphaMin": 0.1,
+   "alphaT": 4,
+   "phase": 0,
+   "devant": false
+  }
+ ],
+ "colonne": 1250
+}

@@ -1,0 +1,54 @@
+{
+ "id": "lieu_pacte",
+ "layout": "objets",
+ "decor": "diable_chambre",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "diable_contrat_signe"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 590,
+   "y": 500,
+   "w": 400,
+   "h": 448,
+   "px": 0.5,
+   "py": 0.06,
+   "rot": 1.2,
+   "rotT": 6.5,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "diable_ampoule"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 590,
+   "y": 126,
+   "w": 173,
+   "h": 260,
+   "px": 0.5,
+   "py": 0.0,
+   "rot": 6,
+   "rotT": 3.93,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

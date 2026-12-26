@@ -1,0 +1,89 @@
+# L'essai au clic, l'essai des menus et l'essai en ligne, sans le PC
+
+Fait passer les vrais essais du jeu sur une machine Linux, sans Unity ni carte graphique : l'essai au clic (`UI/ClickTest.cs`, celui de
+`-deck-click-test`), les menus (`UI/TitleMenu.cs`, celui de `-deck-title-shots`) et la partie en ligne à deux machines (`Net/`, celle de
+`-deck-autotest`). La souris de l'essai clique, les robots jouent, chaque contrôle s'écrit dans le journal et chaque photo est peinte. Le PC de Loïc
+chauffe : tout ce qui passe ici n'est plus à lancer chez lui.
+
+## L'essai au clic
+
+- `clic.sh <nom> [lots] [options]` compile le jeu de ce dépôt puis lance l'essai. Exemples : `./clic.sh mj MJ`, `./clic.sh deux MJ -deck-mj sacre,borgne`,
+  `./clic.sh mj5 MJ -deck-seed 5` (un autre possédé, un autre tirage), `./clic.sh tout` (l'essai complet).
+- Il affiche le compte, puis les échecs à regarder. Journal : `/tmp/clic-du-nuage/<nom>.log`. Photos : `/tmp/clic-du-nuage/<nom>/photos` (du JPEG sous un nom en `.png`).
+- Une autre version du jeu : `DEPOT=/autre/depot ./clic.sh …`, utile pour savoir si un échec existait déjà avant un changement.
+- Il faut .NET 8 et la **caméra du nuage** (`Docs/outils/camera-du-nuage`, le petit moteur qui remplace Unity). Si elle n'est pas dans ce dépôt, le script en
+  prend une version précise de la branche `claude/project-thread-wz5vjs` (écrite dans `compile.sh`), et dit quoi taper si elle manque. Il travaille sur une
+  copie : la caméra elle-même n'est pas touchée.
+- Une autre langue : `./clic.sh mots_en MP -deck-en` (les mots peints dans les images ; aussi `-deck-es`, `-deck-it`, `-deck-de`, `-deck-ru`, `-deck-zh`).
+  La planche à regarder : `/tmp/clic-du-nuage/mots_en/photos/langues/unity_mots_en.png`.
+- Tous les lots se jouent dans une autre langue avec la même option. À la fin, `/tmp/clic-du-nuage/<nom>/reglages/langue_manquants.txt` donne les textes
+  restés en français, et `langue_serres_de.txt` ceux qu'il a fallu rapetisser. À ne pas compter : les lignes de l'essai lui-même (« Partie courte (graine 3) »,
+  « +5 EPINES » sans accent) et ce que seul l'ancien jeu à chapitres affiche (le Conseil, la Dîme).
+- `compile.sh` fait cette copie et la compile avec le jeu ; `adapte.py` y ajoute ce que les essais demandent en plus (souris et clavier virtuels, photos,
+  volume qui sort, réseau) ; `Plans.Clic.cs` lance le jeu comme le fait le jeu exporté.
+
+Vitesse : un mini-jeu prend une vingtaine de secondes, un lot de une à trois minutes, l'essai complet une dizaine. Mémoire : autour de 1 Go, même pour les vingt
+mini-jeux à la suite. L'essai complet montait à 8 Go avant que l'outil relâche les images qui ne servent plus ; il n'a pas été repesé depuis : avec 16 Go, pas
+plus de deux à la fois. Quand la mémoire manque, Linux arrête un programme sans rien dire : le journal s'interrompt sans sa ligne « fin », et le script ne rend
+pas 0. Le lot ENL n'est pas un essai : il enregistre un film, image par image. Le laisser de côté.
+
+## Une partie entière, seul
+
+`seul.sh <nom> [options]` joue une partie du début à la fin, seul avec trois robots, sur la grande carte (`UI/SoloTest.cs`, celui de `-deck-solo-test`). Une
+minute, un seul cœur : `./seul.sh partie`, ou `./seul.sh partie_ru -deck-class serpent -deck-ru -deck-seed 12`. Changer de héros, de langue et de graine à chaque
+fois : c'est ce qui trouve les défauts.
+
+- Il rend 0 si la partie va au bout sans erreur et si rien ne traîne d'un combat à l'autre : un ange mort sous un vivant, un bandeau ou un mot resté sur la
+  carte. Chaque reste donne une ligne « [SOLO] DÉFAUT » et une photo `solo_defaut_n.png`.
+- Les robots jouent sans s'arrêter : les coups s'empilent bien plus que dans une vraie partie. Une photo chargée au milieu d'un tour n'est pas un défaut.
+
+## L'essai des menus
+
+`menu.sh <nom> [langue]` lance ensemble les deux essais, en moins de deux minutes. `./menu.sh menus`, ou `./menu.sh menus_de de` en allemand. La Collection
+montre des centaines de cartes d'affilée : 3,5 Go de mémoire en français, 5 dans une autre langue. Avec 16 Go, deux langues à la fois au plus.
+
+- **jeu** : l'essai des menus écrit dans le jeu (`-deck-title-shots`). Il ouvre et referme le Livre, passe par l'accueil, les réglages, toute la Collection, le
+  choix du héros, les notes de chaque bêta et les codes de triche : 95 lignes « [TITRE] », « (ÉCHEC) » sur celle qui rate (image absente, texte qui déborde),
+  et 90 photos.
+- **souris** : un vrai lancement, comme chez un joueur, sans aucun argument d'essai. Le message du vocal, les notes, la couverture, l'accueil, « Jouer à
+  plusieurs », puis une vraie table créée, tout à la souris. À chaque arrêt il clique « Rejoindre le Discord » : l'adresse demandée au navigateur doit être
+  l'invitation publique, demandée une seule fois, et la page ne doit pas bouger.
+
+La case du nom à la table (`-deck-nom-test`) reste pour le PC : ici, un champ de texte ne s'écrit pas lettre à lettre.
+
+## L'essai en ligne, à deux ou à quatre
+
+`enligne.sh <nom> [mini-jeux] [options]` lance deux programmes, l'hôte et l'invité, qui passent par le vrai salon du jeu (créer, taper le code, choisir son
+héros, prêt) et jouent la même partie, au même pas. Les deux autres sièges sont tenus par les robots de l'hôte ; `JOUEURS=4 ./enligne.sh …` : quatre
+joueurs, chacun dans son programme (toute la machine y passe : rien d'autre en même temps).
+
+- `./enligne.sh deux ouija,garde` : ces mini-jeux **en temps réel** chez les deux (`tous` : les vingt). Avant le premier, chacun ouvre le menu Échap et y
+  clique DISCORD. Puis il vérifie la consigne, le bouton PRÊT, que la scène de l'hôte arrive chez l'invité, qu'elle glisse sans s'arrêter, que la main de
+  l'invité est au bon endroit chez l'hôte, la fin, et le retour à la partie.
+  Une photo pendant et une à la fin, chez chacun : `/tmp/clic-du-nuage/<nom>/hote` et `invite`.
+- `--rejoue 1` : la partie finie, REJOUER dans le même salon, puis encore un mini-jeu. C'est là que tout restait figé jusqu'à la bêta 14.
+- `--retard 8 --accroc 7` : une mauvaise connexion. Les messages arrivent huit images plus tard (130 ms), et toutes les sept secondes plus rien n'arrive
+  pendant une demi-seconde.
+- `LANGUES=fr,en ./enligne.sh …` : chacun joue dans sa langue.
+- `--coupure 1` : l'invité perd Internet en plein mini-jeu, un robot prend sa place, il revient avec le même code et retrouve la scène en cours.
+- Sans mini-jeux (`""`) : la partie entière, jouée par l'essai automatique du jeu. `-deck-clickguest /tmp/clics` : l'invité joue à la souris ;
+  `-deck-full 1` : une longue partie ; `-deck-rejouer 1` : REJOUER, puis une deuxième partie. Les mini-jeux y sont joués d'un coup par des robots.
+- Le journal finit par le poids des messages. Un message de plus de 1 200 octets part en plusieurs paquets : la scène d'un mini-jeu, douze fois par
+  seconde et par invité, doit rester en dessous (`Prototype/Rules.Tests/EnLigneTests.cs` le vérifie aussi).
+
+Comment ça marche : `Reseau.cs` refait Netcode, les sessions et le relais, juste assez pour ce jeu ; une prise locale relie les deux programmes, qui
+s'attendent à chaque image. `adapte.py` prend une copie de `Scripts/Net` et ajoute au début de chaque `[Rpc]` l'appel qui l'envoie à l'autre machine, ce que
+Netcode fait en compilant. `Json.cs` écrit et lit comme le `JsonUtility` d'Unity : ce qu'Unity laisserait tomber se perd ici aussi. `Plans.EnLigne.cs` monte
+la scène du menu et joue les mini-jeux.
+
+## Ce qu'il ne dit pas
+
+Ce n'est pas Unity. Une bêta se vérifie encore une fois sur le PC, mais en court : le démarrage, un combat, un mini-jeu, une partie en ligne à deux.
+
+- Le vrai relais de Unity, les vrais comptes et le salon Steam ne passent pas : `Reseau.cs` les remplace.
+- Les effets sur l'image entière (`ImageFx`) ne passent pas : deux échecs attendus au lot PO, que le script met à part.
+- Les films ne se jouent pas : les lots A et G (`-deck-films`) restent pour le PC.
+- Pas de vrai son : « on l'entend vraiment » veut dire ici qu'une musique joue avec un volume au-dessus de zéro.
+- L'heure avance d'un soixantième de seconde par image, quel que soit le temps de calcul : un essai donne toujours le même résultat, mais deux gestes que
+  sépare un long calcul sur le PC se suivent ici sans attendre.
+- `Deck/Possession` et `Deck/AngelEyes` sont peints en blanc, et la vitesse d'affichage ne se mesure pas.

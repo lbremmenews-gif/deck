@@ -1,0 +1,18 @@
+{
+    "name": "Deck.Net",
+    "rootNamespace": "Deck.Net",
+    "references": [
+        "Deck.Rules",
+        "Deck.Authority",
+        "Deck.UI",
+        "Unity.Netcode.Runtime",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.Multiplayer",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "com.rlabrecque.steamworks.net"
+    ],
+    "autoReferenced": true
+}

@@ -1,0 +1,537 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Authority;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using F = Deck.Rules.Flow;
+using FK = Deck.Rules.Flow.IntentKind;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// L'enquête à l'écran : le procès-verbal d'après combat et la piste glissée à un joueur (écran de Victoire), les épingles de
+    /// soupçon (clic droit sur la carte ou le portrait d'un joueur, visibles de tous), le tableau d'enquête (à la place du carnet :
+    /// cartes en rang avec les épingles, tampon « écarté × n », mes fiches en billets, procès-verbaux à feuilleter).
+    /// Papier clair, billets, tampons, épingles. Repères : Docs/maquette-vfx/README.md, « L'enquête à l'écran ».
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        private static readonly Color StampGreen = UiKit.Hex(0x4f7d55), SheetPaper = UiKit.Hex(0xfaf6ea), NightPaper = UiKit.Hex(0xf3e6bf);
+        private static readonly string[] StatHeads = { "dégâts", "aide", "PV perdus", "cartes", "énergie" };
+
+        private int _boardPage = -1;                       // tableau : le procès-verbal ouvert (-1 : le dernier)
+        private int _carnetPage;                           // tableau : la première fiche du carnet montrée (3 par page)
+        private int _boardFocus = -1;                      // tableau : la colonne soulignée (la statistique dont parle la piste cliquée), -1 aucune
+        private int _boardFocusReport = -1;
+        public int DebugBoardFocus => _boardFocus;
+        public int DebugCarnetPage => _carnetPage;
+        private float _pvShownAt = -1f;                    // Victoire : quand le procès-verbal s'est posé (le billet vole ensuite)
+        private int _pvNumber = -1;
+
+        /// <summary>Pour le test : le tableau d'enquête est ouvert ; le dernier geste d'épingle envoyé.</summary>
+        public bool DebugBoardOpen => _boardOpen && _popupOpen && DebugClueScreen == "tableau";
+        private bool _boardOpen; // vrai seulement entre OpenBoard et la fermeture de la fenêtre (ClosePopup)
+        public int DebugLastPin = -2;
+        public bool DebugPvShown;
+        public void DebugOpenBoard() => OpenBoard();
+        public void DebugClosePopup() => ClosePopup();
+        /// <summary>Tests : épingle (ou retire) mon soupçon sur ce joueur, comme un clic droit sur sa carte.</summary>
+        public void DebugTogglePin(int player) => TogglePin(player);
+
+        // ------------------------------------------------------------------ épingles
+
+        private F.SeatV SeatOf(F.FlowView f, int player) => f?.seats.FirstOrDefault(s => s.player == player);
+
+        private string _boardPins = "";
+
+        /// <summary>Le tableau ouvert se redessine quand une épingle change (la mienne revient de l'hôte, ou celle d'un autre).</summary>
+        private void RefreshBoardPins(PlayerView v)
+        {
+            if (v == null || !v.hasFlow || v.flow == null) return;
+            string sig = string.Join(",", v.flow.seats.Select(s => s.pin)) + "|" + string.Join(",", v.flow.board.Select(b => b.noted ? 1 : 0));
+            bool changed = sig != _boardPins;
+            _boardPins = sig;
+            if (changed && DebugBoardOpen) OpenBoard();
+        }
+
+        private void TogglePin(int target)
+        {
+            F.FlowView f = Flow;
+            if (f == null || _v == null || !f.clues || target == _v.playerId) return;
+            F.SeatV me = SeatOf(f, _v.playerId);
+            int a = me != null && me.pin == target ? -1 : target;
+            DebugLastPin = a;
+            Sfx.Play(a < 0 ? "onglet" : "marteau", 0.6f, a < 0 ? 1f : 1.4f);
+            PlayFlow(FK.Pin, a);
+        }
+
+        /// <summary>Pour le test : la dernière note « écarté » envoyée (joueur), -2 si aucune.</summary>
+        public int DebugLastNote = -2;
+        public void DebugToggleNote(int player) => ToggleNote(player);
+
+        /// <summary>Je note pour moi seul que j'écarte ce joueur (ou je l'efface). Personne d'autre ne le voit ; le jeu ne coche rien à ma place.</summary>
+        private void ToggleNote(int target)
+        {
+            F.FlowView f = Flow;
+            if (f == null || _v == null || !f.clues || target == _v.playerId) return;
+            DebugLastNote = target;
+            Sfx.Play("onglet", 0.6f, 1.2f);
+            PlayFlow(FK.Note, target);
+        }
+
+        /// <summary>Un clic droit sur cette image fait l'action (sans gêner le clic gauche déjà posé).</summary>
+        private static void RightClick(Image im, Action a)
+        {
+            im.raycastTarget = true;
+            var tr = im.gameObject.GetComponent<EventTrigger>();
+            if (tr == null) tr = im.gameObject.AddComponent<EventTrigger>();   // pas de « ?? » sur un composant Unity
+            var e = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            e.callback.AddListener(d => { if (d is PointerEventData p && p.button == PointerEventData.InputButton.Right) a(); });
+            tr.triggers.Add(e);
+        }
+
+        /// <summary>Une épingle : tête ronde à la couleur du joueur qui soupçonne, cernée d'encre, et son aiguille.</summary>
+        private void PinHead(Transform parent, float cx, float cy, Color col, float d, float lean)
+        {
+            RectTransform holder = UiKit.Rect("Épingle", parent);
+            Place(holder, cx, cy, d, d * 1.9f);
+            holder.localEulerAngles = new Vector3(0, 0, lean);
+            InkStrokeLocal(holder, d * 0.08f, d * 0.55f, d * 0.95f, Mathf.Max(2f, d * 0.09f), 90f);
+            Image rim = Img(holder, "pastille_nombre", "Bord"); rim.color = UiKit.Ink; Local(rim.rectTransform, 0, -d * 0.4f, d, d);
+            Image head = Img(holder, "pastille_nombre", "Tête"); head.color = col; Local(head.rectTransform, 0, -d * 0.4f, d * 0.82f, d * 0.82f);
+            Image shine = Img(holder, "pastille_nombre", "Reflet"); shine.color = new Color(1f, 1f, 1f, 0.55f); Local(shine.rectTransform, -d * 0.16f, -d * 0.55f, d * 0.22f, d * 0.22f);
+            foreach (Graphic g in holder.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+        }
+
+        /// <summary>Les épingles plantées sur un joueur, en haut à droite de sa carte (cx, cy : le coin), une par joueur qui le soupçonne.</summary>
+        private void PinsOn(Transform parent, F.FlowView f, int player, float cx, float cy, float d)
+        {
+            if (f == null || !f.clues) return;
+            var by = f.seats.Where(s => s.pin == player).ToList();
+            for (int k = 0; k < by.Count; k++)
+                PinHead(parent, cx - k * d * 0.95f, cy, ClassInk(by[k].classId), d, -8f + k * 9f);
+        }
+
+        /// <summary>Le clic droit d'épingle sur une carte de joueur, et ses épingles. hit : la zone de clic déjà posée, s'il y en a une.</summary>
+        private void PinnableCard(Transform parent, F.FlowView f, int me, int player, float cx, float cy, float w, float h, Image hit)
+        {
+            if (f == null || !f.clues) return;
+            PinsOn(parent, f, player, cx + w * 0.42f, cy - h * 0.5f + 4f, Mathf.Clamp(w * 0.2f, 22f, 40f));
+            if (player == me) return;
+            if (hit == null)
+            {
+                hit = Img(parent, "__aucun", "Épingler"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
+                Place(hit.rectTransform, cx, cy, w + 10f, h + 10f);
+            }
+            int pl = player;
+            RightClick(hit, () => TogglePin(pl));
+        }
+
+        // ------------------------------------------------------------------ fiches et procès-verbaux en papier
+
+        private static string FicheHead(F.FicheV fi)
+        {
+            if (fi.kind == 3) return fi.nightly ? "Nuit " + fi.night + " · piste de nuit" : "Piste du combat n° " + fi.answer;
+            return "Nuit " + fi.night + " · " + fi.title;
+        }
+
+        /// <summary>Le texte d'une piste sans « Combat n° k : » devant (déjà dans le titre du billet).</summary>
+        private static string FicheBody(F.FicheV fi)
+        {
+            string t = fi.text ?? "";
+            if (fi.kind == 3) { int c = t.IndexOf(" : ", StringComparison.Ordinal); if (c >= 0 && c < 18) t = t.Substring(c + 3); if (t.Length > 0) t = char.ToUpper(t[0]) + t.Substring(1); }
+            return t;
+        }
+
+        /// <summary>Une fiche de mon carnet en billet : une piste de nuit, sur papier plus jaune, porte « encre fraîche possible ».</summary>
+        private RectTransform FicheTicket(Transform parent, F.FicheV fi, string sub, float cx, float cy, float w, float h, float tilt, Action click)
+        {
+            string s = sub;
+            if (fi.nightly && string.IsNullOrEmpty(s)) s = "encre fraîche possible";
+            RectTransform t = Ticket(parent, FicheHeadFull(fi), FicheBody(fi), s, cx, cy, w, h, tilt, click);
+            if (fi.nightly) { Image bg = t.Find("Papier")?.GetComponent<Image>(); if (bg != null) bg.color = NightPaper; }
+            // trouvée sous la porte : le billet le dit, et sa bulle rappelle qu'elle est sûre
+            if (fi.slipped) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Sous ta porte", DoorTip); }
+            // remise par la Taupe après un combat : sa bulle rappelle que le possédé a pu l'échanger
+            else if (fi.kind == 3 && !fi.nightly) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Piste de la Taupe", PisteTip); }
+            return t;
+        }
+
+        /// <summary>Une petite feuille de registre « n° k » (le procès-verbal d'un combat), à cliquer.</summary>
+        private RectTransform ReportSheet(Transform parent, int number, float cx, float cy, float w, float h, float tilt, Action click, bool dim)
+        {
+            RectTransform holder = UiKit.Rect("Procès-verbal n° " + number, parent);
+            Place(holder, cx, cy, w, h);
+            holder.localEulerAngles = new Vector3(0, 0, -tilt);
+            Image shade = Img(holder, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.18f); Local(shade.rectTransform, 4, 5, w, h);
+            Image bg = Img(holder, "__aucun", "Papier"); bg.sprite = null; bg.color = SheetPaper; Local(bg.rectTransform, 0, 0, w, h);
+            UiKit.InkOutline(bg.gameObject, 2f);
+            for (int k = 0; k < 4; k++) { Image l = Img(holder, "__aucun", "Ligne"); l.sprite = null; l.color = new Color(0.43f, 0.4f, 0.35f, 0.4f); Local(l.rectTransform, 0, -h * 0.12f + k * h * 0.13f, w - 14f, 1.5f); }
+            TextMeshProUGUI n = Txt(holder, "n° " + number, 17, UiKit.Ink, true, TextAlignmentOptions.Center);
+            Local(n.rectTransform, 0, -h * 0.32f, w, 22f);
+            if (dim) { var cg = holder.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.42f; cg.blocksRaycasts = false; }
+            else if (click != null) { PressClick(bg, click); HoverLift.Add(bg, holder, new Vector2(0f, -8f)); }
+            return holder;
+        }
+
+        /// <summary>
+        /// Le procès-verbal d'un combat : une feuille de registre un peu de travers, une ligne par joueur, colonnes dégâts, aide, PV perdus,
+        /// cartes, énergie laissée. Renvoie le centre de chaque ligne (pour poser un billet sur un joueur). circle : les cases à cercler.
+        /// </summary>
+        public int DebugReportCols;
+        private Dictionary<int, Vector2> ReportTable(Transform parent, F.FlowView f, F.FightReportV r, int me, float x, float y, float w, float tilt, HashSet<(int player, int stat)> circle = null, int focus = -1)
+        {
+            var rowAt = new Dictionary<int, Vector2>();
+            // Même dessin que la feuille de l'écran de Victoire (9 décembre) : un picto et un petit mot par colonne, le chiffre,
+            // et dessous une barre de la couleur de la colonne, longue comme la part du joueur. Les colonnes « attente » et « a couvert »
+            // ne viennent que si une valeur n'est pas nulle.
+            List<PvCol> cols = PvColumns(r);
+            int nc = cols.Count;
+            DebugReportCols = nc;
+            float nameW = w * (nc > 5 ? 0.24f : 0.3f), colW = (w - nameW - 30f) / nc;
+            float headY = y + 22f, row0 = y + 72f, rowH = 54f;
+            float x0 = x + 18f;
+            int[] maxs = new int[nc];
+            for (int c = 0; c < nc; c++) { int st = cols[c].stat; maxs[c] = Mathf.Max(1, r.rows.Max(q => PvValue(q, st))); }
+            for (int c = 0; c < nc; c++)
+            {
+                PvCol col = cols[c];
+                float cx = x0 + nameW + colW * (c + 0.5f);
+                bool told = circle != null && circle.Any(k => k.stat == col.stat);   // une de mes pistes parle de cette colonne
+                Image ic = PvImg(parent, col.icon, "Picto " + col.label, UiKit.Ink);
+                Place(ic.rectTransform, cx, headY - 14f, 26f, 26f);
+                TipOnText(ic.rectTransform, col.title, col.tip);
+                TextMeshProUGUI hh = Txt(parent, col.label, 12, told ? UiKit.Red : CountGrey, true, TextAlignmentOptions.Center, 0); // sans interlettre : à six colonnes, « ÉNERGIE » et « A COUVERT » se touchaient
+                hh.enableAutoSizing = true; hh.fontSizeMin = 7; hh.textWrappingMode = TextWrappingModes.NoWrap; hh.fontSizeMax = 12;
+                Place(hh.rectTransform, cx, headY + 9f, colW - 10f, 16f);
+                hh.raycastTarget = false;
+                if (focus >= 0 && col.stat == focus)
+                {
+                    // la colonne de la piste cliquée : soulignée à l'encre rouge sous son en-tête (et son en-tête écrit en rouge)
+                    Image u = Img(parent, "__aucun", "Colonne soulignée"); u.sprite = null; u.color = UiKit.Red;
+                    Place(u.rectTransform, cx, headY + 19f, colW * 0.8f, 3f);
+                    // (revue PC 25 : le second trait, sous les chiffres, se lisait comme un trait de trop sous la dernière barre : retiré)
+                }
+            }
+            InkStroke(parent, x0, headY + 24f, w - 36f, 2.5f, -tilt * 0.3f);
+            for (int i = 0; i < r.rows.Count; i++)
+            {
+                F.FightRowV row = r.rows[i];
+                float ry = row0 + i * rowH;
+                TextMeshProUGUI nm = Txt(parent, ClueName(f, row.player, me), 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 24;
+                PlaceTL(nm.rectTransform, x0 + 4f, ry - 18f, nameW - 8f, 36f);
+                for (int c = 0; c < nc; c++)
+                {
+                    float vx = x0 + nameW + colW * (c + 0.5f);
+                    int val = PvValue(row, cols[c].stat);
+                    bool toldCol = circle != null && circle.Contains((row.player, cols[c].stat));
+                    TextMeshProUGUI vt = Txt(parent, val.ToString(), toldCol ? 27 : 24, UiKit.Ink, toldCol, TextAlignmentOptions.Center);
+                    Place(vt.rectTransform, vx, ry - 4f, colW, 34f);
+                    // la barre : un rail gris pâle, et la part du joueur à la couleur de la colonne
+                    float railW = Mathf.Max(24f, colW - 22f);
+                    Image rail = Img(parent, "__aucun", "Rail"); rail.sprite = null; rail.color = new Color(0.43f, 0.4f, 0.35f, 0.18f); rail.raycastTarget = false;
+                    Place(rail.rectTransform, vx, ry + 16f, railW, 3f);
+                    if (val > 0)
+                    {
+                        float bw = Mathf.Max(4f, railW * val / maxs[c]);
+                        Image bar = Img(parent, "__aucun", "Barre"); bar.sprite = null; bar.color = cols[c].bar; bar.raycastTarget = false;
+                        Place(bar.rectTransform, vx - railW * 0.5f + bw * 0.5f, ry + 16f, bw, 5f);
+                    }
+                }
+                Image l = Img(parent, "__aucun", "Ligne"); l.sprite = null; l.color = new Color(0.43f, 0.4f, 0.35f, 0.45f);
+                PlaceTL(l.rectTransform, x0, ry + rowH * 0.5f - 2f, w - 36f, 1.5f);
+                rowAt[row.player] = new Vector2(x0 + 4f, ry);
+            }
+            return rowAt;
+        }
+
+        /// <summary>La feuille sous le tableau : ombre, papier, cerne d'encre.</summary>
+        private RectTransform SheetBack(Transform parent, string name, float x, float y, float w, float h, float tilt)
+        {
+            RectTransform sheet = UiKit.Rect(name, parent);
+            PlaceTL(sheet, x, y, w, h);
+            sheet.localEulerAngles = new Vector3(0, 0, -tilt);
+            Image shade = Img(sheet, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.18f); Local(shade.rectTransform, 9, 10, w, h);
+            Image bg = Img(sheet, "__aucun", "Feuille"); bg.sprite = null;
+            // 20 décembre (polir) : le même papier dessiné que les billets (billet_papier, neuf tranches) au lieu d'un aplat cerné
+            Sprite paper = _art != null ? _art.Ui("billet_papier") : null;
+            if (paper != null)
+            {
+                shade.enabled = false;   // l'ombre est dans le dessin
+                bg.sprite = paper; bg.type = Image.Type.Sliced; bg.color = Color.white;
+                Local(bg.rectTransform, 0, 0, w + 16f, h + 18f);
+                return sheet;
+            }
+            bg.color = SheetPaper; Local(bg.rectTransform, 0, 0, w, h);
+            UiKit.InkOutline(bg.gameObject, 3f);
+            return sheet;
+        }
+
+        /// <summary>
+        /// Les colonnes d'un procès-verbal dont parlent mes pistes de ce combat (toute la colonne, pour chaque joueur). Le jeu ne désigne
+        /// plus personne (Loïc, 8 décembre : « il ne faut pas donner la réponse au joueur ») : il montre où lire, le joueur trouve qui.
+        /// </summary>
+        private HashSet<(int, int)> PisteCircles(F.FlowView f, int number)
+        {
+            var set = new HashSet<(int, int)>();
+            foreach (F.FicheV fi in f.fiches.Where(x => x.kind == 3 && x.answer == number))
+            {
+                if (fi.a < 0 || fi.a > 6) continue;
+                foreach (F.SeatV s in f.seats) set.Add((s.player, fi.a));
+            }
+            return set;
+        }
+
+        private string HolderLine(F.FlowView f, F.FightReportV r, int me, bool past)
+        {
+            if (r.holder < 0) return "La Taupe a balayé ce combat, et n'a rien trouvé.";
+            if (r.holder == me) return past ? "La Taupe t'a glissé la piste de ce combat." : "La Taupe te glisse une piste.";
+            return (past ? "La Taupe a glissé la piste de ce combat " : "La Taupe glisse une piste ") + ToWhom(ClueName(f, r.holder, me)) + ".";
+        }
+
+        // L'écran de Victoire (procès-verbal et piste glissée) : CombatScreen.Victory.cs.
+
+        /// <summary>Un billet plié (un petit rectangle crème cerné d'encre, la pliure en travers).</summary>
+        private RectTransform FoldedNote(Transform parent, float cx, float cy)
+        {
+            RectTransform holder = UiKit.Rect("Billet plié", parent);
+            Place(holder, cx, cy, 64f, 42f);
+            Image shade = Img(holder, "__aucun", "Ombre"); shade.sprite = null; shade.color = new Color(0.114f, 0.102f, 0.137f, 0.2f); Local(shade.rectTransform, 4, 5, 64, 42);
+            Image bg = Img(holder, "__aucun", "Papier"); bg.sprite = null; bg.color = TicketPaper; Local(bg.rectTransform, 0, 0, 64, 42);
+            UiKit.InkOutline(bg.gameObject, 2f);
+            InkStrokeLocal(holder, 0f, 0f, 70f, 2f, 33f);
+            foreach (Graphic gr in holder.GetComponentsInChildren<Graphic>()) gr.raycastTarget = false;
+            return holder;
+        }
+
+        // ------------------------------------------------------------------ le tableau d'enquête
+
+        // une fiche de joueur punaisée au liège : son papier, puis la carte et le nom posés dessus (décor : Docs/maquette-vfx/liege.js)
+        private const float BoTop = 298f, BoPaperW = 200f, BoPaperH = 330f, BoCardY = 442f, BoNameY = 598f, BoHintY = 252f;
+
+        private void OpenBoard()
+        {
+            if (_v == null || !_v.hasFlow || _v.flow == null) return;
+            F.FlowView f = _v.flow;
+            int me = _v.playerId;
+            ClosePopup();
+            MarkCarnetRead();
+            _popupOpen = true;
+            DebugClueScreen = "tableau";
+            _boardOpen = true;
+            DebugPopupTitle = "Le tableau d'enquête";
+            // un vrai panneau de liège (24 décembre, « trop austère »), opaque : rien de l'écran du dessous ne se lit au travers ;
+            // écran plus large que 16/9 : le bois du cadre continue de chaque côté
+            Image wood = Img(_popup, "__aucun", "Bois"); wood.sprite = null; wood.color = UiKit.Hex(0x7d4c2b); wood.raycastTarget = true;
+            PlaceTL(wood.rectTransform, -400f, -400f, StageW + 800f, StageH + 800f);
+            if (!SceneBack(_popup, "tableau_liege")) PaperVeil(_popup, 1f);
+            TextMeshProUGUI t = Txt(_popup, "Le tableau d'enquête", 64, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
+            Place(t.rectTransform, 960, 180, 1000, 76);
+            Gothic(t, "Le tableau d'enquête");
+            TextMeshProUGUI st = Txt(_popup, "Clic gauche : tu l'écartes, pour toi seul. Clic droit : tu épingles ton soupçon, vu de tous.", 22, UiKit.Ink, false, TextAlignmentOptions.Center);
+            st.fontStyle = FontStyles.Italic;
+            Place(st.rectTransform, 650, BoHintY, 1010, 34);
+            st.enableAutoSizing = true; st.fontSizeMin = 14; st.fontSizeMax = 22; st.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI esc = Txt(_popup, "Échap : refermer", 22, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
+            esc.fontStyle = FontStyles.Italic;
+            Place(esc.rectTransform, 1640, 186, 300, 30);
+            Image cross = Img(_popup, "__aucun", "Croix"); cross.sprite = null; cross.color = new Color(1f, 1f, 1f, 0.004f); cross.canvasRenderer.cullTransparentMesh = false;
+            Place(cross.rectTransform, 1834, 186, 60, 60);
+            InkStrokeLocal(cross.rectTransform, 0, 0, 42, 6, 45f); InkStrokeLocal(cross.rectTransform, 0, 0, 42, 6, -45f);
+            MakeClickable(cross, ClosePopup);
+
+            // les cartes en rang, avec les épingles
+            int n = f.seats.Count;
+            const float cw = 156f, ch = 244f, cy = BoCardY;
+            float step = n <= 4 ? 236f : 944f / Mathf.Max(1, n - 1);
+            float x0 = 650f - step * (n - 1) * 0.5f;
+            F.SeatV mine = SeatOf(f, me);
+            int most = f.seats.Max(s => s.pinnedBy);
+            bool shunnedOne = most >= 2 && f.seats.Count(s => s.pinnedBy == most) == 1;
+            for (int i = 0; i < n; i++)
+            {
+                F.SeatV s = f.seats[i];
+                float cx = x0 + i * step;
+                Texture2D tex = _art != null ? _art.HeroCard(s.classId, out _) : null;
+                SheetBack(_popup, "Fiche " + s.classId, cx - BoPaperW * 0.5f, BoTop, BoPaperW, BoPaperH, i % 2 == 0 ? -0.6f : 0.7f);
+                RectTransform card = UiKit.Rect("Carte " + s.classId, _popup);
+                Place(card, cx, cy, cw, ch);
+                card.localEulerAngles = new Vector3(0, 0, i % 2 == 0 ? 0.6f : -0.7f);
+                var ri = card.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false;
+                if (tex == null) ri.color = UiKit.Muted;
+                UiKit.InkOutline(card.gameObject, 3f);
+                TextMeshProUGUI nm = Txt(_popup, ClueName(f, s.player, me), 30, UiKit.Ink, true, TextAlignmentOptions.Center);
+                Place(nm.rectTransform, cx, BoNameY, BoPaperW - 16f, 42f);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 16; nm.fontSizeMax = 30; nm.textWrappingMode = TextWrappingModes.NoWrap;
+                Image nail = Img(_popup, "fiche_punaise", "Punaise"); nail.raycastTarget = false; nail.enabled = nail.sprite != null;
+                Place(nail.rectTransform, cx, BoTop + 4f, 32f, 32f); nail.preserveAspect = true;
+                string sub = ""; // le nom dit déjà « Toi »
+                if (s.pinnedBy > 0)
+                {
+                    sub = Plural(s.pinnedBy, "soupçon");
+                    if (mine != null && mine.pin == s.player) sub += s.pinnedBy == 1 ? " : le tien" : ", dont le tien";
+                }
+                if (shunnedOne && s.pinnedBy == most) sub += (sub.Length > 0 ? "\n" : "") + "plus de piste pour lui";
+                if (sub.Length > 0)
+                {
+                    TextMeshProUGUI sb = Txt(_popup, sub, 20, UiKit.Ink, false, TextAlignmentOptions.Top);
+                    sb.fontStyle = FontStyles.Italic;
+                    PlaceTL(sb.rectTransform, cx - 116f, BoTop + BoPaperH + 14f, 232f, 58f);
+                    sb.enableAutoSizing = true; sb.fontSizeMin = 13; sb.fontSizeMax = 20;
+                }
+                F.BoardRowV row = f.board.FirstOrDefault(b => b.player == s.player);
+                // le tampon « écarté » est posé par le joueur (clic gauche), jamais par le jeu
+                if (row != null && row.noted && s.player != me) Stamp(_popup, "écarté", cx, cy + 62f, -8f);
+                Image hit = null;
+                if (s.player != me)
+                {
+                    hit = Img(_popup, "__aucun", "Épingler " + s.name); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
+                    Place(hit.rectTransform, cx, cy, cw + 16f, ch + 16f);
+                    int pl = s.player;
+                    MakeClickable(hit, () => { ToggleNote(pl); });
+                    HoverLift.Add(hit, card, new Vector2(0f, -8f));
+                }
+                PinnableCard(_popup, f, me, s.player, cx, cy, cw, ch, hit);
+            }
+            TextMeshProUGUI sum = Txt(_popup, BoardSummary(f, me), 25, UiKit.Ink, false, TextAlignmentOptions.Center);
+            sum.fontStyle = FontStyles.Italic;
+            Place(sum.rectTransform, 650, 752, 1000, 40);
+            sum.enableAutoSizing = true; sum.fontSizeMin = 16; sum.fontSizeMax = 25;
+
+            // mon carnet, en billets
+            TextMeshProUGUI ch2 = Txt(_popup, "Ton carnet", 32, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(ch2.rectTransform, 150, 812, 400, 44);
+            InkStroke(_popup, 150, 857, 930, 2.5f, 0f);
+            var fiches = f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
+            if (fiches.Count == 0)
+                Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste à l'un de vous. Une fois par étage, le possédé peut l'échanger contre une fausse.", "", 470, 955, 600, 120, -0.6f, null);
+            if (_carnetPage >= fiches.Count) _carnetPage = Mathf.Max(0, (fiches.Count - 1) / 3 * 3);
+            for (int i = _carnetPage; i < fiches.Count && i < _carnetPage + 3; i++)
+            {
+                F.FicheV fi = fiches[i];
+                int slot = i - _carnetPage;
+                // une piste : un clic ouvre à droite le procès-verbal de son combat, la colonne dont elle parle soulignée
+                // y 876 à 1016 : la bande du Lecteur (y 1020) reste libre sous les fiches
+                Action open = fi.kind == 3 ? () => FocusPiste(fi) : (Action)null;
+                string sub = fi.kind == 3 ? "clique : voir le procès-verbal" : "";
+                RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 940f, 300f, 134f, ((i * 37) % 5 - 2) * 0.5f, open);
+                DebugTarget("board:fiche" + slot, tk.Find("Papier")?.GetComponent<Image>());
+            }
+            if (fiches.Count > 3)
+            {
+                int last = Mathf.Min(fiches.Count, _carnetPage + 3);
+                TextMeshProUGUI pg = Txt(_popup, (_carnetPage + 1) + "–" + last + " / " + fiches.Count, 22, UiKit.Ink, true, TextAlignmentOptions.Center);
+                Place(pg.rectTransform, 880, 836, 120, 32);
+                void CarnetArrow(float ax, int dir, bool on)
+                {
+                    TextMeshProUGUI a = Txt(_popup, dir < 0 ? "◀" : "▶", 24, on ? UiKit.Ink : new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.25f), false, TextAlignmentOptions.Center);
+                    Place(a.rectTransform, ax, 836, 40, 40);
+                    if (!on) return;
+                    Image hit = Img(_popup, "__aucun", dir < 0 ? "Carnet : précédent" : "Carnet : suivant"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
+                    Place(hit.rectTransform, ax, 836, 50, 50);
+                    MakeClickable(hit, () => { _carnetPage = Mathf.Max(0, _carnetPage + dir * 3); OpenBoard(); });
+                }
+                CarnetArrow(800, -1, _carnetPage > 0);
+                CarnetArrow(960, 1, _carnetPage + 3 < fiches.Count);
+            }
+
+            // à droite : les procès-verbaux, à feuilleter
+            DrawBoardReport(f, me);
+        }
+
+        /// <summary>Une piste cliquée : le procès-verbal de son combat à droite, sa colonne soulignée. C'est au joueur de lire qui elle écarte.</summary>
+        private void FocusPiste(F.FicheV fi)
+        {
+            F.FlowView f = Flow;
+            if (f == null) return;
+            int k = f.reports.FindIndex(r => r.number == fi.answer);
+            if (k < 0) return;
+            _boardPage = k; _boardFocus = fi.a; _boardFocusReport = fi.answer;
+            Sfx.Play("onglet", 0.6f);
+            OpenBoard();
+        }
+
+        /// <summary>Pour le test : cliquer la première piste du carnet.</summary>
+        public bool DebugFocusFirstPiste()
+        {
+            F.FicheV fi = Flow?.fiches.FirstOrDefault(x => x.kind == 3);
+            if (fi == null) return false;
+            FocusPiste(fi);
+            return true;
+        }
+
+        private void DrawBoardReport(F.FlowView f, int me)
+        {
+            RectTransform layer = UiKit.Rect("Procès-verbal (tableau)", _popup);
+            UiKit.Stretch(layer);
+            const float x = 1236f, y = 300f, w = 610f, h = 640f;
+            SheetBack(layer, "Feuille", x, y, w, h, -0.5f);
+            Image nail = Img(layer, "fiche_punaise", "Punaise"); nail.raycastTarget = false; nail.enabled = nail.sprite != null; nail.preserveAspect = true;
+            Place(nail.rectTransform, x + w * 0.5f, y + 6f, 34f, 34f);
+            TextMeshProUGUI head = Txt(layer, "Procès-verbal", 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(head.rectTransform, x + 34f, y + 26f, 330f, 44f);
+            if (f.reports.Count == 0)
+            {
+                TextMeshProUGUI e = Txt(layer, "Pas encore de combat gagné. Après chaque victoire, la feuille du combat se range ici.", 22, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                e.fontStyle = FontStyles.Italic; e.textWrappingMode = TextWrappingModes.Normal;
+                PlaceTL(e.rectTransform, x + 34f, y + 110f, w - 68f, 120f);
+                return;
+            }
+            int page = _boardPage < 0 || _boardPage >= f.reports.Count ? f.reports.Count - 1 : _boardPage;
+            F.FightReportV r = f.reports[page];
+            TextMeshProUGUI sub = Txt(layer, "combat n° " + r.number, 22, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+            sub.fontStyle = FontStyles.Italic;
+            PlaceTL(sub.rectTransform, x + 36f, y + 70f, 300f, 30f);
+            TextMeshProUGUI pg = Txt(layer, (page + 1) + " / " + f.reports.Count, 24, UiKit.Ink, true, TextAlignmentOptions.Center);
+            Place(pg.rectTransform, x + w - 112f, y + 50f, 90f, 34f);
+            void Arrow(float ax, int dir, bool on)
+            {
+                TextMeshProUGUI a = Txt(layer, dir < 0 ? "◀" : "▶", 24, on ? UiKit.Ink : new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.25f), false, TextAlignmentOptions.Center);
+                Place(a.rectTransform, ax, y + 50f, 40f, 40f);
+                if (!on) return;
+                Image hit = Img(layer, "__aucun", dir < 0 ? "Précédent" : "Suivant"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
+                Place(hit.rectTransform, ax, y + 50f, 50f, 50f);
+                int to = page + dir;
+                MakeClickable(hit, () => { _boardPage = to; UiKit.Clear(layer); Destroy(layer.gameObject); DrawBoardReport(f, me); });
+            }
+            Arrow(x + w - 176f, -1, page > 0);
+            Arrow(x + w - 48f, 1, page < f.reports.Count - 1);
+            ReportTable(layer, f, r, me, x + 12f, y + 128f, w - 24f, -0.5f, PisteCircles(f, r.number), _boardFocusReport == r.number ? _boardFocus : -1);
+            float after = y + 128f + 72f + r.rows.Count * 54f + 34f;
+            TextMeshProUGUI hl = Txt(layer, HolderLine(f, r, me, true), 23, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            hl.fontStyle = FontStyles.Italic; hl.textWrappingMode = TextWrappingModes.Normal;
+            PlaceTL(hl.rectTransform, x + 34f, after, w - 68f, 64f);
+            TextMeshProUGUI ck = Txt(layer, "Chacun peut vérifier une piste dite à voix haute contre ces chiffres.", 20, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            ck.fontStyle = FontStyles.Italic; ck.textWrappingMode = TextWrappingModes.Normal;
+            PlaceTL(ck.rectTransform, x + 34f, after + 70f, w - 68f, 60f);
+        }
+
+        /// <summary>Un mode d'emploi, tant que le joueur n'a rien noté ; ensuite rien. La phrase qui récapitulait qui il avait écarté et qui il restait
+        /// faisait la déduction à sa place (Loïc, 21 décembre : « ça je veux que ça disparaisse »).</summary>
+        private string BoardSummary(F.FlowView f, int me)
+            => f.board.Any(b => b.player != me && b.noted) ? ""
+                : f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.";
+
+        private static string Number(int n) => n == 2 ? "Deux" : n == 3 ? "Trois" : n == 4 ? "Quatre" : n.ToString();
+
+        /// <summary>Un tampon vert, en travers d'une fiche (« écarté »).</summary>
+        private void Stamp(Transform parent, string word, float cx, float cy, float tilt)
+        {
+            RectTransform holder = UiKit.Rect("Tampon " + word, parent);
+            float w = 30f + word.Length * 13f;
+            Place(holder, cx, cy, w, 44f);
+            holder.localEulerAngles = new Vector3(0, 0, -tilt);
+            Image bg = Img(holder, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Hex(0xdfe5cf);   // un papier opaque : il est posé en travers de la carte
+            Local(bg.rectTransform, 0, 0, w, 44f);
+            void Edge(float x, float y, float ew, float eh) { Image e = Img(holder, "__aucun", "Bord"); e.sprite = null; e.color = StampGreen; Local(e.rectTransform, x, y, ew, eh); }
+            Edge(0, -22f, w, 4f); Edge(0, 22f, w, 4f); Edge(-w * 0.5f, 0, 4f, 44f); Edge(w * 0.5f, 0, 4f, 44f);
+            TextMeshProUGUI t = Txt(holder, word, 24, StampGreen, true, TextAlignmentOptions.Center);
+            Local(t.rectTransform, 0, 0, w - 8f, 40f);
+            foreach (Graphic gr in holder.GetComponentsInChildren<Graphic>()) gr.raycastTarget = false;
+        }
+    }
+}
