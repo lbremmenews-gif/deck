@@ -85,13 +85,17 @@ const V = [
   ['20', 'Un seul tricycle', '4 players. ONE tricycle.', 'mélange', 34, 34],
   ['21', 'Un feutre chacun', 'I gave my players ONE marker…', 'mélange', 33, 33],
   ['22', 'La tierlist des anges', 'I RANKED my game’s angels… they HEARD me', 'mélange', 33, 35],
+  ['23', 'Personne ne lit les tutos', 'NOBODY reads the tutorial…', 'mélange', 41, 42],
+  ['24', 'Mon jeu quand le budget baisse', 'My game when the BUDGET drops', 'mélange', 48, 49],
+  ['25', 'Ne scrolle pas', 'DON’T scroll.', 'mélange', 39, 40],
+  ['26', 'Les anges notent mon jeu', 'HEAVEN reviewed my game', 'mélange', 32, 33],
 ].map(v => ({ n: v[0], fr: v[1], en: v[2], famille: v[3], duree: { fr: v[4], en: v[5] } }));
 const MONTRE = []; // page.sh y écrit les numéros demandés ; vide : toutes les vidéos
-const NEUVES = 12; // à partir de ce numéro, « nouvelle » sous l'image, sur la page entière
+const NEUVES = 23; // à partir de ce numéro, « nouvelle » sous l'image, sur la page entière
 const P = MONTRE.length ? V.filter(v => MONTRE.includes(v.n)) : V;
 const CASE = (lien, dedans, titre, petit) => `<li><a href="${lien}"><div class="textes">${dedans}</div><span>${titre}<small>${petit}</small></span></a></li>`;
 const FIN = CASE('https://claude.ai/artifact/MVgkGaymU8qZX5XugWeZke', 'Les textes à copier', 'Titres, légendes', 'et ordre de publication')
-  + (MONTRE.length ? CASE('https://claude.ai/artifact/5SMyXjUbQzki5dUJFrDGrq', 'Toutes les vidéos', 'Les vingt-deux vidéos', 'sur une seule page') : '');
+  + (MONTRE.length ? CASE('https://claude.ai/artifact/5SMyXjUbQzki5dUJFrDGrq', 'Toutes les vidéos', 'Les vingt-six vidéos', 'sur une seule page') : '');
 const $ = i => document.getElementById(i), grille = $('grille'), lecteur = $('lecteur'), film = $('film');
 let langue = 'fr', k = 0;
 const dessine = () => {

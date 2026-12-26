@@ -63,6 +63,15 @@
     { nom: L('21-one-marker', '21-un-feutre'), film: 'feutre', f: () => quand('feutre', 'qui', 40), d: (c, f) => { nu(c, 'feutre', f, { y: 60 }); titre(c, [L('I GAVE THEM', 'JE LEUR AI DONNÉ'), L('*A MARKER.*', '*UN FEUTRE.*')], 1366, L([150, 206], [118, 206]), 180); } },
     // 22. le classement, et la main de Dieu qui y range le Rat
     { nom: L('22-angel-tier-list', '22-tierlist-des-anges'), film: 'tier', f: () => quand('tier', 'quoi', 84), d: (c, f) => { nu(c, 'tier', f, { y: -24 }); titre(c, [L('ANGEL *TIER LIST*', '*TIERLIST* DES ANGES')], 1572, L(156, 132), 0); } },
+    // 23. personne ne lit les tutos : il est en feu, et il a compris
+    { nom: L('23-nobody-reads-tutorials', '23-personne-ne-lit-les-tutos'), film: 'tuto', f: () => quand('tuto', 'bon2', -6), d: (c, f) => { D.rayons(c, 540, 1500, 18, '#c8452f', '#a33525', 0.1, 2400); c.save(); c.beginPath(); c.rect(0, 0, 1080, 1040); c.clip(); const [pa, le] = [V.papier, TR.lettres]; V.papier = (c, w, h, ...r) => h === 64 ? 0 : pa(c, w, h, ...r); TR.lettres = (s, ...r) => s === L('THE TOAD', 'LE CRAPAUD') ? 0 : le(s, ...r); try { nu(c, 'tuto', f, { z: 1.66, y: 632 }); } finally { V.papier = pa; TR.lettres = le; } c.restore(); c.fillStyle = INK; c.fillRect(0, 1032, 1080, 20); voile(c, 640, 0, 0.6);
+      c.save(); c.translate(540, 1480); c.rotate(-0.02); V.papier(c, L(560, 760), 176, C.YELLOW, 5, { trait: 15, dec: 16 }); TR.lettres(L('GOT IT', 'J’AI COMPRIS'), 0, 4, L(124, 112), { police: 'MelTexte', trait: 0, col: INK }); c.restore(); V.curseur(c, L(760, 850), 1490, 3.6, 0); titre(c, [L('NOBODY READS', 'PERSONNE NE LIT')], 322, L(142, 128), 0); titre(c, [L('*TUTORIALS*', '*LES TUTOS*')], 1206, L(196, 204), 0); } },
+    // 24. le jeu à un euro : une patate, neuf yeux
+    { nom: L('24-when-the-budget-drops', '24-quand-le-budget-baisse'), film: 'budget', f: () => quand('budget', 'mignon', L(16, 40)), d: (c, f) => { nu(c, 'budget', f, { z: 1.1, y: -120 }); titre(c, [L('MY *$1* GAME', 'MON JEU À *1 €*')], 1500, L(196, 170), 0); } },
+    // 25. ne scrolle pas : ils la retiennent, cette vidéo
+    { nom: L('25-dont-scroll', '25-ne-scrolle-pas'), film: 'scrolle', f: () => quand('scrolle', 'mieux', 20), d: (c, f) => { nu(c, 'scrolle', f, { y: 26, z: 1.06, garde: ['bandeau'] }); } },
+    // 26. les anges notent le jeu : une étoile
+    { nom: L('26-heaven-reviewed-my-game', '26-les-anges-notent-mon-jeu'), film: 'avis', f: () => quand('avis', 'rude', 0), d: (c, f) => { nu(c, 'avis', f, { y: 40 }); titre(c, [L('HEAVEN *REVIEWED* IT', 'LE PARADIS *ME NOTE*')], 1590, L(124, 124), 0); } },
   ];
   V.COUV = COUV.map(q => q.nom); // les mêmes noms que les vidéos
   V.film('couvertures', { images: COUV.length,

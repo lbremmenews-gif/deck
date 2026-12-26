@@ -27,7 +27,7 @@
     { id: 'note', nom: L('THE RAT', 'LE RAT'), sous: L('verified traitor', 'traître vérifié'), n: 5, texte: L(['I need new friends. 10/10'], ['J’ai plus d’amis. 10/10']) }];
   AVIS.forEach(a => { a.f0 = t[a.id]; }); AVIS[0].f0 = -12; // la première image montre déjà une étoile qui tombe
   const SOMME = AVIS.map((_, i) => AVIS.slice(0, i + 1).reduce((s, a) => s + a.n, 0) / (i + 1));
-  const COUPS = [{ f0: t.coup1, p: 'u_serpent', n0: 178, v: 0.68, paire: 1, a: 0 }, { f0: t.coup2, p: 'g_seraphin', n0: 53, v: 0.76, a: 1 }, { f0: t.coup3, p: 'c_roue', n0: 53, v: 0.8, a: 2 }, { f0: t.coup4, p: 'v_justice', n0: 46, v: 1, a: 3 }, { f0: t.coup5, p: 'v_amour', n0: 45, v: 0.62, a: 4 }], DUREE = [52, 50, 46, 52, 46];
+  const COUPS = [{ f0: t.coup1, p: 'u_serpent', n0: 178, v: 1, paire: 1, a: 0 }, { f0: t.coup2, p: 'g_seraphin', n0: 53, v: 1, a: 1 }, { f0: t.coup3, p: 'c_roue', n0: 53, v: 1, a: 2 }, { f0: t.coup4, p: 'v_justice', n0: 46, v: 1, a: 3 }, { f0: t.coup5, p: 'v_amour', n0: 45, v: 1, a: 4 }], DUREE = [52, 50, 46, 52, 46];
   const coupA = F => { const i = COUPS.findIndex((q, k) => F >= q.f0 && F < q.f0 + DUREE[k]); return i < 0 ? null : [COUPS[i], i]; }, imageDe = (q, F) => q.n0 + (F - q.f0) * q.v;
 
   // le texte qui se tape, lettre après lettre. d0 : images après l'arrivée de l'avis ; rend la phrase déjà écrite

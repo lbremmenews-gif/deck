@@ -4,8 +4,9 @@
 # Ne refait que ce qui manque ou a changé. Une vidéo neuve : l'ajouter d'abord à la liste V de page/index.html.
 set -e; ICI=$(cd "$(dirname "$0")" && pwd); . "$ICI/env.sh"
 export LIVREES=${LIVREES:-/mnt/project-files/reseaux/videos} P=${1:-$HOME/page-videos}; shift || true
-# une page en ligne pèse 256 Mio au plus, tout compris. Trop lourd : monter « crf » d'un cran (environ 10 % de moins)
-export REGLAGE=${REGLAGE:-"-preset medium -tune animation -crf 28.5 -maxrate 2800k -bufsize 5600k -profile:v high -level 4.0 -g 240"}
+# une page en ligne pèse 256 Mio au plus, tout compris. Trop lourd : monter « crf » d'un cran (environ 7 % de moins) et refaire les plus lourdes en effaçant leurs copies (v/<n>-<langue>.mp4)
+# Une copie plus récente que la vidéo livrée est gardée, quel que soit le réglage avec lequel elle a été faite
+export REGLAGE=${REGLAGE:-"-preset medium -tune animation -crf 32 -maxrate 2800k -bufsize 5600k -profile:v high -level 4.0 -g 240"}
 TOUS=$(grep -oE "^  \['[0-9]{2}'" "$ICI/page/index.html" | grep -oE '[0-9]{2}'); N=${*:-$TOUS}
 mkdir -p "$P"/{c,f,v,.images}; cp "$ICI/page/OFL.txt" "$P/f/"
 sed "s/^const MONTRE = \[\]/const MONTRE = [$([ $# = 0 ] || printf "'%s'," "$@")]/" "$ICI/page/index.html" > "$P/index.html"
@@ -13,8 +14,8 @@ cp "$UNITY/Art/Fonts/MelchisedecTitre-SemiBold.ttf" "$P/f/titre.ttf"; cp "$UNITY
 nom() { local b; b=$(basename "$1"); b=${b%.*}; echo "${b%%-*}-${b##*.}"; }   # 04-l-epee-trop-forte.fr.mp4 : 04-fr
 image() { ffmpeg -v error -i "$1" -map 0:v -c copy -f md5 - </dev/null; }                      # l'empreinte des images seules
 video() {   # $1 : la vidéo livrée. Si seul le son a changé, on garde les images de la copie et on ne refait que le son
-  local n o m; n=$(nom "$1"); o="$P/v/$n.mp4"; [ -s "$o" ] && [ ! "$1" -nt "$o" ] && grep -qF -- "$REGLAGE" "$P/.images/$n" 2>/dev/null && return 0; m="$(image "$1") $REGLAGE"
-  if [ -s "$o" ] && [ "$m" = "$(cat "$P/.images/$n" 2>/dev/null)" ]; then ffmpeg -v error -y -i "$o" -i "$1" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -ar 48000 -movflags +faststart "$o.part.mp4" </dev/null && mv "$o.part.mp4" "$o"; return; fi
+  local n o m; n=$(nom "$1"); o="$P/v/$n.mp4"; [ -s "$o" ] && [ ! "$1" -nt "$o" ] && return 0; m="$(image "$1") $REGLAGE"
+  if [ -s "$o" ] && [ "${m%% *}" = "$(cut -d' ' -f1 "$P/.images/$n" 2>/dev/null)" ]; then ffmpeg -v error -y -i "$o" -i "$1" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -ar 48000 -movflags +faststart "$o.part.mp4" </dev/null && mv "$o.part.mp4" "$o"; return; fi
   ffmpeg -v error -y -threads 1 -i "$1" -vf "scale=720:1280:flags=lanczos,format=yuv420p" -c:v libx264 -threads 2 $REGLAGE \
     -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a aac -b:a 128k -ar 48000 -movflags +faststart "$o.part.mp4" </dev/null && mv "$o.part.mp4" "$o" && echo "$m" > "$P/.images/$n"
 }

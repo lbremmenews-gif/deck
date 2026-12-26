@@ -1,0 +1,15 @@
+# 27. « Compte les yeux ». Aucune voix neuve : des répliques reprises aux autres vidéos.
+yeux|s9|12.09|13.04|lecteur|1.0|0||12.09 _THE EYES._
+quatre|s5|15.48|16.06|lecteur|1.08|0||15.48 *FOUR.*
+quinze|s5|29.28|30.16|lecteur|1.04|2.5||29.28 *FIFTEEN.*
+deux|s5|12.96|13.56|rat|1.0|1||12.96 _TWO._
+huit|s5|21.54|22.46|lecteur|1.1|0||21.54 *EIGHT* EYES.
+nb|s5|41.66|42.66|lecteur|1.1|0||41.66 *TWENTY-NINE.*
+tout|s5|57.04|58.00|rat|1.1|0||57.04 THAT’S IT?
+quoi|s6|46.16|46.95|rat|1.0|1||46.16 _WHAT?!_
+rat|s6|42.63|44.11|hibou|1.12|0||42.63 YEP.|43.39 THE *RAT.*
+oh|s1|30.02|30.68|hibou|1.0|2||30.02 OH.
+plus|s5|58.38|59.58|lecteur|1.0|0||58.38 PLUS|58.90 _TWO._
+vu|s8|3.10|4.48|hibou|1.04|0||3.10 DIDN’T SEE ME,|3.78 *DID YOU?*
+wish|s8|5.00|6.18|hibou|1.0|0||5.00 WISHLIST IT|5.46 ON STEAM.
+chut|s3|39.29|40.20|hibou|0.94|5||39.29 _DON’T_|39.64 _TELL THEM._

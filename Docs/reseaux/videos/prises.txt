@@ -22,7 +22,7 @@ c_seraphin|1080x1920|0:1430/545/3.4||Jeu --rencontre ch4_boss --heros hibou --pr
 c_heros|1080x960|0:462/560/2.5|38-90|Jeu --rencontre ch1_elite --heros rat --propre --souris 1915/5 --main babiole,babiole,trois_gobelets+,final+ --pouvoirs BabioleAoe=1 --energie 9 --pv 900,900 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@20,tous,@45,trois_gobelets+:0,@62,tous,@100,final+:0" --apres 0.8
 c_duo|1080x960|0:1430/500/2.5|38-90|Jeu --rencontre ch1_elite --heros rat --propre --souris 1915/5 --main babiole,babiole,trois_gobelets+,final+ --pouvoirs BabioleAoe=1 --energie 9 --pv 900,900 --pause 0 --vite 0.45 --avant 0.05 --pas-carte 6 --joue "@20,tous,@45,trois_gobelets+:0,@62,tous,@100,final+:0" --apres 0.8
 c_main|1080x1920|0:1400/545/3.4|44-90|Jeu --rencontre ch4_main --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 60 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0,@60,tous" --apres 0.8
-c_roue|1080x1920|0:1430/545/3.4|50-90|Jeu --rencontre ch1_elite --heros serpent --propre --souris 1915/5 --main boa+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,boa+:0,@60,tous" --apres 0.8
+c_roue|1080x1920|0:1430/545/3.4|50-100|Jeu --rencontre ch1_elite --heros serpent --propre --souris 1915/5 --main boa+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,boa+:0,@60,tous" --apres 1.8
 c_paquets|2250x1920|0:975/545/1.536|370-412|Paquets
 c_proces|2250x1920|0:1030/545/1.536|118-262|Proces
 c_revele|1080x1920|0:1512/545/3.4|396-572|Revele
@@ -31,10 +31,10 @@ g_normale|1080x1920|0:1506/545/3.4|30-92|Jeu --rencontre ch1_boss --heros crapau
 g_forge|1080x1920|0:733/530/3.4|34-204|Jeu --rencontre ch1_boss --heros crapaud --propre --souris 1915/5 --main coup_d_enclume,fourneau,epee_nenuphar,main_sur_la_garde,epee --forge 0 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@10,coup_d_enclume:0,@60,fourneau,@110,epee_nenuphar" --apres 1.2
 g_main|1080x1920|0:1400/545/3.4|46-92|Jeu --rencontre ch4_main --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 9999 --energie 9 --pv 99999,99999 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0" --apres 0.8
 g_lune|1080x1920|0:1420/545/3.4|48-92|Jeu --rencontre ch2_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 9999 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0" --apres 0.8
-g_seraphin|1080x1920|0:1430/545/3.4|48-92|Jeu --rencontre ch4_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 9999 --pouvoirs SwordAoe=1 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0" --apres 0.8
+g_seraphin|1080x1920|0:1430/545/3.4|48-104|Jeu --rencontre ch4_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+ --forge 9999 --pouvoirs SwordAoe=1 --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@30,epee:0" --apres 1.8
 # ---- 23. on sabote mon jeu (23-sabotage). s_chats* et s_tetes* se filment avec le jeu trafiqué : ./truque.sh puis JEU=$HOME/film/jeux/chats/ (ou hibou/)
 s_boss|1080x1920|0:1506/545/3.4|18-96|Jeu --rencontre ch1_boss --heros hibou --propre --souris 1915/5 --main serres+,serres+,benediction,coup_de_bec,aube --energie 9 --pv 300000,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,serres+:0,@50,serres+:0,@70,autres" --apres 0.8
-s_vote|2250x1920|0:1030/545/1.536,440:860/545/1.536|28-110,262-326,450-520|Proces --heros hibou --accuse 0
+s_vote|2250x1920|0:1030/545/1.536,440:860/545/1.536|28-326,450-560|Proces --heros hibou --accuse 0 --sec 8
 s_vote2|2250x1920|0:1165/545/1.95|262-320|Proces --heros hibou --accuse 1
 s_chats|2250x1920|0:975/545/1.536|346-412|Paquets
 s_chats_jeu|1080x1920|0:960/545/3.4|14-76|Jeu --rencontre ch1_boss --heros crapaud --propre --souris 1915/5 --main epee,bond+,gifle,langue,fourneau --energie 9 --pv 400,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@14,epee:0,@34,gifle:0,@54,langue:0" --apres 0.8
@@ -64,8 +64,8 @@ u_langue_a|1080x930|0:1506/518/3.038|10-100|Tour --propre --souris 1915/5 --pvma
 u_langue_b|1080x990|0:750/675/2.2857|10-100|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros crapaud --main langue_collante+,epee+,bond+ --yeux 0 --pv 324 --joue "@24,langue_collante+:0:0.4" --apres 1.2
 u_hibou_a|1080x930|0:1506/518/3.038|10-200|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros hibou --main confession+,confession+,longue_veille+,dies_irae+ --yeux 0 --vise 1 --pv 324 --joue "@24,confession+:0:0.4,@48,confession+:0:0.4,@84,longue_veille+:0:0.4,@132,dies_irae+:-1:0.4" --apres 1.2
 u_hibou_b|1080x990|0:750/675/2.2857|10-200|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros hibou --main confession+,confession+,longue_veille+,dies_irae+ --yeux 0 --vise 1 --pv 324 --joue "@24,confession+:0:0.4,@48,confession+:0:0.4,@84,longue_veille+:0:0.4,@132,dies_irae+:-1:0.4" --apres 1.2
-u_serpent_a|1080x930|0:1506/518/3.038|10-216|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros serpent --main venin+,venin+,venin+,catalyseur+,combustion+ --yeux 0 --vise 1 --pv 144 --joue "@24,venin+:0:0.3,@48,venin+:0:0.3,@72,venin+:0:0.3,@96,catalyseur+:0:0.3,@144,combustion+:0:0.3" --apres 1.2
-u_serpent_b|1080x990|0:750/675/2.2857|10-216|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros serpent --main venin+,venin+,venin+,catalyseur+,combustion+ --yeux 0 --vise 1 --pv 144 --joue "@24,venin+:0:0.3,@48,venin+:0:0.3,@72,venin+:0:0.3,@96,catalyseur+:0:0.3,@144,combustion+:0:0.3" --apres 1.2
+u_serpent_a|1080x930|0:1506/518/3.038|10-232|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros serpent --main venin+,venin+,venin+,catalyseur+,combustion+ --yeux 0 --vise 1 --pv 144 --joue "@24,venin+:0:0.3,@48,venin+:0:0.3,@72,venin+:0:0.3,@96,catalyseur+:0:0.3,@144,combustion+:0:0.3" --apres 2
+u_serpent_b|1080x990|0:750/675/2.2857|10-232|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros serpent --main venin+,venin+,venin+,catalyseur+,combustion+ --yeux 0 --vise 1 --pv 144 --joue "@24,venin+:0:0.3,@48,venin+:0:0.3,@72,venin+:0:0.3,@96,catalyseur+:0:0.3,@144,combustion+:0:0.3" --apres 2
 u_fin_a|1080x930|0:1506/518/3.038|0-100|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros crapaud --main epee+,bond+,dos_rond+,ventre_dur+ --energie 4 --forge 12 --yeux 0 --pv 4 --joue "@20,survole/epee+/0.3,@96,@97,va/1470/600/0.9,@180,bouton/0.7,@250,clic,@330,clic,@640" --apres 0.2
 u_fin_b|1080x990|0:750/675/2.2857|0-100|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros crapaud --main epee+,bond+,dos_rond+,ventre_dur+ --energie 4 --forge 12 --yeux 0 --pv 4 --joue "@20,survole/epee+/0.3,@96,@97,va/1470/600/0.9,@180,bouton/0.7,@250,clic,@330,clic,@640" --apres 0.2
 u_suit|1080x1920|0:640/540/3.4|90-240|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros crapaud --main epee+,bond+,dos_rond+,ventre_dur+ --energie 4 --forge 12 --yeux 0 --pv 4 --joue "@20,survole/epee+/0.3,@96,suit/3.4,@97,va/1470/600/0.9,@180,bouton/0.7,@250,clic,@330,clic,@640" --apres 0.2
@@ -91,7 +91,7 @@ k_nibiru|1706x1920|0:480/540/2.0|60-130|Evt --propre --id nibiru --seul 1 --avan
 k_dome|1706x1920|0:480/540/2.0|60-130|Evt --propre --id dome --seul 1 --avant 3 --fin 0.2
 k_triangle|1706x1920|0:480/540/2.0|60-130|Evt --propre --id triangle --seul 1 --avant 3 --fin 0.2
 # ---- short 10 (les anges) : un coup différent pour chacun
-v_amour|1080x1920|0:1430/545/3.4|43-74|Jeu --rencontre ch3_elite --heros crapaud --propre --souris 1915/5 --main bond+,gifle+,epee --forge 40 --energie 9 --pv 400,120 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@20,bond+:0,@50,autres" --apres 0.8
+v_amour|1080x1920|0:1430/545/3.4|43-92|Jeu --rencontre ch3_elite --heros crapaud --propre --souris 1915/5 --main bond+,gifle+,epee --forge 40 --energie 9 --pv 400,120 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@5,autres,@20,bond+:0,@50,autres" --apres 1.8
 v_gabriel2|1080x1920|0:1430/545/3.4|44-74|Jeu --rencontre ch1_boss --heros serpent --propre --souris 1915/5 --main deluge+,braise+ --energie 9 --pv 400,200 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,deluge+:0,@60,tous" --apres 0.8
 # ---- 26. « tu es un cactus » (26-appel) : une partie de Zone 51 mise en scène (Zone, dans camera/Plans.Reseaux.cs), à filmer avec CAMERA=/root/film/camera3
 y_cactus|1080x1500||0-130,150-240,260-350,370-410,480-565|Zone --vue 0 --court 0,1,2,3 --x 28,19,49,38 --tours 2,3,1,1 --suit "2.6/560/=830" --ordre "2:vite/2|30:court/|34:lumiere|150:cam/7.6/836/=800|260:cam/8/757/=984|370:cam/8.8/690/=678|480:cam/17/648/=668" --sec 9.6
@@ -108,8 +108,11 @@ n_melchi|1080x1920|0:1395/520/3.4|0-72|Jeu --rencontre ch6_boss --heros crapaud 
 x_roi|1080x1920|0:1512/530/7.0|0-2,924-1012|TroneFort --force 5 --heros rat --siege 0 --lit 0.35 --entre 0.25 --silence 0.2 --apres 6 --joue oeil_frappe/0,caprice/0,petite_main,petite_main,hote_dette/0
 x_table|1620x1620|0:516/500/3.0|926-1172|TroneFort --force 5 --heros rat --siege 0 --lit 0.35 --entre 0.25 --silence 0.2 --apres 6 --joue oeil_frappe/0,caprice/0,petite_main,petite_main,hote_dette/0
 x_revele|1080x1080|0:960/545/1.79|34-112|ReveleQui --heros hibou --possede 0 --vu 2
-f_carte|2160x2160|0:450/583/2.4|0-2|Carte --heros hibou --pas-carte 5
+f_carte|2160x2160|0:450/583/2.4|0-100|Carte --heros hibou --pas-carte 5
 t_haut|1080x1240|0:900/545/2.05|40-100,150-215,386-500,676-720,800-930,1395-1480,1700-1830,1940-2012,2130-2205,3030-3200|Live --id tricycle --robot 1 --sec 60
 t_plein|1080x1920|0:760/540/3.17,600:970/540/3.17,790:900/540/3.17,1690:1000/540/3.17,1764:958/540/3.17,1930:900/540/3.17,3040:1080/540/3.17|150-188,676-712,800-872,1700-1800,1940-2012,3050-3098|Live --id tricycle --robot 1 --sec 60
 # ---- 23. personne ne lit les tutos (23-tuto) : la vraie page du traître, en grand pour pouvoir s'en approcher ; à filmer avec CAMERA=/root/film/camera5
-tu_role|2880x1620||300-411|Role
+tu_role|2400x1350||50-290|Role
+s_proces|1200x1024|0:1030/545/1.536|20-600|Proces --heros hibou --accuse 0 --avant 12 --sec 1
+s_suite|1200x1024|0:1030/545/1.536,440:860/545/1.536|540-880|Proces --heros hibou --accuse 0 --sec 8
+u_dort|1080x1920|0:1512/540/3.4|60-200|Tour --propre --souris 1915/5 --pvmax 820 --vies 31,24,19,27 --frappe 115 --possede 1 --heros crapaud --main epee+,bond+,dos_rond+,ventre_dur+ --energie 4 --forge 12 --yeux 0 --pv 4 --joue "@20,va/1915/5/0.1,@300" --apres 0.2
