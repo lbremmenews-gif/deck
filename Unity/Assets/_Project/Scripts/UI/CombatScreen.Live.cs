@@ -135,7 +135,7 @@ namespace Deck.UI
             else if (a.id == "cube") CuTeaser(world, f);
             else if (a.id == "bois") BoTeaser(world, f);
             else if (a.id == "chaine") ChTeaser(world, f);
-            else if (a.id == "tricycle") TcTeaser(world);
+            else if (a.id == "tricycle") TcTeaser(world, f);
             else if (a.id == "borgne") BgTeaser(world, f);
             else if (a.id == "sacre") SaTeaser(world, f);
             else if (a.id == "manon") MnTeaser(world, f);

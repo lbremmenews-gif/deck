@@ -1759,7 +1759,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Lot MJ, les événements en mini-jeux (demande de Loïc du 24 décembre) : la consigne, PRÊT au clic, chaque jeu en temps réel avec la souris de
-        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée, une croix sur une porte et une botte dans une autre, la Maîtresse filmée, un nom crié et la caméra lancée, un fantôme trouvé dans la neige et tiré de la télé à plusieurs pattes, une poignée tirée, des pédales, une sonnette et un côté crié sur un tricycle, un morceau de carte crié à un ami, le mien joué, juste puis faux, un saut par-dessus une guirlande, un ruban tiré et une chute exprès, un clic sur un M, un W crié, puis un clic exprès sur un W), la fin et son compte rendu. Pour finir, au combat suivant, les chaises de la télé qui tombent sur les anges, et le tricycle qui passe sous leur nez.
+        /// l'essai (une lettre soufflée, les yeux ouverts puis le clic droit, une porte fermée puis le flash, un chiffre tapé à deux, l'écaille montrée à l'antenne, un mot dit à l'endroit, une cachette criée puis photographiée, un signe dessiné dans l'eau puis poussé en haut de l'anneau, deux lignes dites puis un sang accusé, une clé sortie de la baignoire et lancée, la chose vue à l'écran puis montrée, une croix sur une porte et une botte dans une autre, la Maîtresse filmée, un nom crié et la caméra lancée, un fantôme trouvé dans la neige et tiré de la télé à plusieurs pattes, une poignée puis une pédale sur un tricycle, un morceau de carte crié à un ami, le mien joué, juste puis faux, un saut par-dessus une guirlande, un ruban tiré et une chute exprès, un clic sur un M, un W crié, puis un clic exprès sur un W), la fin et son compte rendu. Pour finir, au combat suivant, les chaises de la télé qui tombent sur les anges, et le tricycle qui passe sous leur nez.
         /// Les autres sièges sont des robots. Sur demande seulement (-deck-click-lots MJ), environ une minute par jeu. Captures ArtDirection/mini-jeux/.
         /// </summary>
         private IEnumerator LotMiniJeux(int me)
@@ -1792,8 +1792,8 @@ namespace Deck.UI
             art.AddRange(new[] { "arbre_0", "arbre_1", "arbre_2", "feu_0", "feu_1", "feu_2", "pierres", "sac", "sac_dos", "bonnet", "maitresse_0", "maitresse_1", "maitresse_2", "maitresse_3", "maitresse_4", "maitresse_5" }.SelectMany(n => new[] { "mini_bois_" + n, "mini_bois_" + n + "_n" }));   // le bois, puis le même vu à la caméra
             art.AddRange(new[] { "bobine", "cadre", "camera_0", "cassette", "champignon", "compteur", "crac", "doigts", "fumee_0", "fumee_1", "lampe", "punie", "regle", "tournis_0", "tournis_1" }.Select(n => "mini_bois_" + n));
             art.AddRange(new[] { "cadre", "calme", "anneau", "pupille", "contour", "prise", "drap_0", "drap_1", "drap_2", "fuyard_0", "fuyard_1", "bouton_0", "bouton_1", "jus_0", "jus_1", "chaise", "molette", "poupee", "trace", "main", "telecommande", "linge" }.Select(n => "mini_chaine_" + n));
-            art.AddRange(new[] { "battant_0", "battant_1", "chariot", "plateau", "salem_0", "salem_1", "soeurs_0", "soeurs_1", "table_0", "table_1", "vague_0", "vague_1", "giclee_0", "giclee_1", "giclee_2", "guidon", "lueur", "pedale", "pancarte_0", "pancarte_1", "pancarte_2", "pancarte_3", "pancarte_4", "retro", "bandeau", "ico_ascenseur", "ico_sortie", "ico_tricycle", "ico_soupe", "radeau",
-                "tricycle", "moquette", "bol", "lampe", "jumelles", "cadre", "roue_0", "roue_1", "patin", "rouleau" }.Concat(Enumerable.Range(0, 10).Select(i => "reflet_" + i)).Select(n => "mini_tricycle_" + n));
+            art.AddRange(new[] { "battant_0", "battant_1", "chariot", "plateau", "salem_0", "salem_1", "soeurs_0", "soeurs_1", "table_0", "table_1", "vague_0", "vague_1", "giclee_0", "giclee_1", "giclee_2", "guidon", "lueur", "pedale", "pedale_lum", "pancarte_0", "pancarte_1", "pancarte_2", "pancarte_3", "pancarte_4", "retro", "bandeau", "ico_ascenseur", "ico_sortie", "ico_tricycle", "ico_soupe", "radeau", "fleche",
+                "tricycle", "moquette", "bol", "poignee", "jumelles", "cadre", "roue_0", "roue_1", "patin", "rouleau" }.Concat(Enumerable.Range(0, 10).Select(i => "reflet_" + i)).Select(n => "mini_tricycle_" + n));
             art.AddRange(new[] { "chemin_0", "chemin_1", "bateau", "croix", "meule", "planche", "pilier", "eau", "perroquet_0", "perroquet_1", "iris", "souffle", "etiquette", "pancarte" }.Concat(Enumerable.Range(0, 2 * Deck.Rules.Flow.LiveBorgne.Pictures).Select(i => "dessin_" + i)).Concat(Enumerable.Range(0, 4).SelectMany(i => new[] { "morceau_" + i, "blague_" + i })).Concat(Enumerable.Range(0, 3).SelectMany(i => new[] { "dos_" + i, "dent_" + i, "dalle_" + i })).Select(n => "mini_borgne_" + n));
             art.AddRange(new[] { "bobine", "cercle", "coiffe", "costume", "couronne", "crocs", "croix", "dodo", "jupe", "mat", "ours_0", "ours_1", "pied", "robe", "robe_dos", "ruban", "vie_0", "vie_1", "vie_3" }.Concat(Enumerable.Range(0, 3).SelectMany(i => new[] { "ange_" + i + "0", "ange_" + i + "1", "bouquet_" + i + "0", "bouquet_" + i + "1", "petale_" + i })).Concat(Enumerable.Range(0, 4).SelectMany(i => new[] { "fleur_" + i, "touffe_" + i }))
                 .Concat(new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }.SelectMany(h => new[] { "danseur_" + h, "jambe_" + h + "_0", "jambe_" + h + "_1" })).Select(n => "mini_sacre_" + n));
@@ -2272,54 +2272,38 @@ namespace Deck.UI
                 }
                 else if (id == "tricycle")
                 {
-                    // je fais ce que dit ma pancarte : tirer sur ma poignée du bon côté, pédaler, ou crier où sont les jumelles et sonner ; à chaque virage, les commandes changent de pattes
-                    const int left = Deck.Rules.Flow.LiveTricycle.Left, right = Deck.Rules.Flow.LiveTricycle.Right, pedals = Deck.Rules.Flow.LiveTricycle.Pedals, lamp = Deck.Rules.Flow.LiveTricycle.Lamp, cat = Deck.Rules.Flow.LiveTricycle.Cat;
-                    bool bend = false, twins = false, cried = false, rang = false, pulled = false, pushed = false, table = false, wax = false, word = false, soup = false; int mine = -1, room = -1, laps = 0; float pedal = 0f, shout = 0f; var mid = new Vector2(960f, 540f); var jobs = new HashSet<int>();
+                    // je me sers de ma commande : une voie à gauche, une voie à droite, ou un coup de pédale quand la mienne s'allume ; à chaque virage, les commandes changent de pattes
+                    const int left = Deck.Rules.Flow.LiveTricycle.Left, foot = Deck.Rules.Flow.LiveTricycle.LeftFoot, feet = Deck.Rules.Flow.LiveTricycle.BothFeet, rolls = Deck.Rules.Flow.LiveTricycle.Roll, cat = Deck.Rules.Flow.LiveTricycle.Cat; var mid = new Vector2(960f, 540f); var jobs = new HashSet<int>();
+                    bool bend = false, table = false, parquet = false, word = false, soup = false, arrow = false, salem = false, turned = false, pushed = false, card = false; int mine = -1, room = -1, laps = 0; float next = 0f;
                     yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../mini-jeux/unity_tricycle_jeu.png", false);
                     for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 66f && Screen.DebugLiveView != null && !Screen.DebugLiveView.over && game.LiveNow is Deck.Rules.Flow.LiveTricycle tv;)
                     {
                         var c = Screen.DebugLiveView.tricycle; float now = Time.realtimeSinceStartup;
-                        if (c.phase == Deck.Rules.Flow.LiveTricycle.Bend && !bend) { bend = true; SendMouse(mid, false, false); yield return new WaitForSecondsRealtime(0.3f); yield return Shot("../mini-jeux/unity_tricycle_virage.png", false); continue; }
-                        if (c.phase == Deck.Rules.Flow.LiveTricycle.Table && !table) { table = true; SendMouse(mid, false, false); yield return new WaitForSecondsRealtime(1.1f); yield return Shot("../mini-jeux/unity_tricycle_table.png", false); continue; }
-                        if (c.mine != mine) { if (c.room != room) laps++; room = c.room; mine = c.mine; jobs.Add(mine); SendMouse(mid, false, false); yield return Frames(4); continue; }   // une nouvelle commande : on lâche d'abord, un clic déjà tenu ne compte pas
-                        if (c.phase != Deck.Rules.Flow.LiveTricycle.Roll) { SendMouse(mid, false, false); yield return null; continue; }
-                        if (Deck.Rules.Flow.LiveTricycle.Wax(c.room) && c.s > 5f && !wax) { wax = true; yield return Shot("../mini-jeux/unity_tricycle_parquet.png", false); continue; }
+                        if (c.phase == Deck.Rules.Flow.LiveTricycle.Bend && !bend) { bend = true; yield return new WaitForSecondsRealtime(0.3f); yield return Shot("../mini-jeux/unity_tricycle_virage.png", false); continue; }
+                        if (c.phase == Deck.Rules.Flow.LiveTricycle.Table && !table) { table = true; yield return new WaitForSecondsRealtime(1.1f); yield return Shot("../mini-jeux/unity_tricycle_table.png", false); continue; }
+                        if (c.mine != mine) { if (c.room != room) laps++; room = c.room; mine = c.mine; jobs.Add(mine); if (laps == 2 && !card) { card = true; yield return new WaitForSecondsRealtime(1.2f); yield return Shot("../mini-jeux/unity_tricycle_change.png", false); } continue; }   // une nouvelle commande : la pancarte vient au milieu
+                        if (c.phase != rolls || now < next) { yield return null; continue; }
+                        if (Deck.Rules.Flow.LiveTricycle.Wax(c.room) && c.s > 5f && !parquet) { parquet = true; yield return Shot("../mini-jeux/unity_tricycle_parquet.png", false); continue; }
+                        if (c.way != 0 && c.len - c.s < 6f && !arrow) { arrow = true; Check(c.way == tv.WayOf(tv.Room), "la flèche du bout montre le bon côté"); yield return Shot("../mini-jeux/unity_tricycle_fleche.png", false); continue; }
                         if (c.room == 3 && c.len - c.s < 7f && !word) { word = true; yield return Shot("../mini-jeux/unity_tricycle_mot.png", false); continue; }   // le mot peint au fond du quatrième couloir, à l'envers dans le miroir
+                        if (c.things.Any(q => q.kind == cat && !q.gone && q.s - c.s > 1.5f && q.s - c.s < 5f) && !salem) { salem = true; yield return Shot("../mini-jeux/unity_tricycle_salem.png", false); continue; }
                         if (c.gap < 4f && !soup) { soup = true; yield return Shot("../mini-jeux/unity_tricycle_soupe.png", false); continue; }
-                        if (mine == lamp)
+                        if (mine >= foot)
                         {
-                            if (c.twins != 0 && !twins) { twins = true; Check(c.twins == tv.TwinsOf(tv.Room), "ma lampe porte jusqu'au bout : je vois les jumelles, du bon côté"); yield return Shot("../mini-jeux/unity_tricycle_jumelles.png", false); continue; }
-                            if (c.twins != 0 && now - shout > 3f)
-                            {
-                                shout = now; int side = c.twins; string said = side < 0 ? "PAS À GAUCHE !" : "PAS À DROITE !"; yield return Click(new Vector2(960f + 500f * side, 540f), true); yield return new WaitForSecondsRealtime(0.25f); if (cried || Screen.DebugLiveView == null) continue;
-                                cried = Screen.DebugLiveView.barks.Any(q => q.seat == me && q.text == said); Check(cried, "clic droit du côté des jumelles : je crie « " + said + " »"); yield return Shot("../mini-jeux/unity_tricycle_cri.png", false); continue;
-                            }
-                            if (!rang || tv.Things.Any(q => q.kind == cat && !q.gone && q.s > c.s && q.s - c.s < Deck.Rules.Flow.LiveTricycle.Reach - 1f))
-                            {
-                                int rings = c.rings; yield return Click(mid); yield return new WaitForSecondsRealtime(0.2f); if (rang || Screen.DebugLiveView == null) continue;
-                                rang = true; Check(Screen.DebugLiveView.tricycle.rings > rings, "un clic : la sonnette sonne"); yield return Shot("../mini-jeux/unity_tricycle_sonnette.png", false); continue;
-                            }
+                            if (mine != feet && c.foot != mine - foot) { yield return null; continue; }   // pas encore mon tour : elle est éteinte
+                            int pushes = c.pushes; yield return Click(mid); next = now + 0.2f; if (pushed) continue; yield return new WaitForSecondsRealtime(0.15f); if (Screen.DebugLiveView == null) break;
+                            pushed = true; Check(Screen.DebugLiveView.tricycle.pushes > pushes, "ma pédale est allumée, un clic : elle descend"); yield return Shot("../mini-jeux/unity_tricycle_pedales.png", false); continue;
                         }
-                        else if (mine == pedals && now - pedal > 0.22f)
-                        {
-                            pedal = now; int pushes = c.pushes; yield return Click(mid); if (pushed) continue; yield return new WaitForSecondsRealtime(0.12f); if (Screen.DebugLiveView == null) break;
-                            pushed = true; Check(Screen.DebugLiveView.tricycle.pushes > pushes, "un clic : je pédale"); yield return Shot("../mini-jeux/unity_tricycle_pedales.png", false); continue;
-                        }
-                        else if (mine == left || mine == right)
-                        {
-                            if (!pulled)
-                            {
-                                SendMouse(mid, true, false); yield return new WaitForSecondsRealtime(0.3f); if (Screen.DebugLiveView == null) break; c = Screen.DebugLiveView.tricycle; if (c.mine != mine || c.phase != Deck.Rules.Flow.LiveTricycle.Roll) continue;
-                                pulled = true; Check(mine == left ? c.pullL : c.pullR, "clic tenu : je tire sur ma poignée, et elle s'allume pour tout le monde"); yield return Shot("../mini-jeux/unity_tricycle_poignee.png", false); continue;
-                            }
-                            // je contourne la première chose en travers, puis je vais du côté où elles ne sont pas
-                            var thing = tv.Things.Where(q => !q.gone && q.kind != cat && q.s > c.s - 0.25f && q.s - c.s < 6.8f).OrderBy(q => q.s).FirstOrDefault(); float good = -0.6f * tv.TwinsOf(tv.Room), aim = thing != null && c.len - c.s > 5f ? (Mathf.Abs(thing.x) > 0.1f ? (thing.x > 0f ? -0.5f : 0.5f) : good < 0f ? -0.6f : 0.6f) : good;
-                            SendMouse(mid, mine == left ? aim < c.x - 0.1f : aim > c.x + 0.1f, false);
-                        }
-                        yield return null;
+                        // je tiens une poignée : si la route est barrée, ou si la flèche est de mon côté, un clic
+                        var thing = tv.Things.Where(q => !q.gone && q.s > tv.S - 0.2f).OrderBy(q => q.s).FirstOrDefault(); bool ahead = thing != null && thing.s - tv.S < 6.5f; int lane = tv.LaneNow, way = mine == left ? -1 : 1;
+                        bool Free(int l) => !ahead || !tv.Things.Any(q => !q.gone && Mathf.Abs(q.s - thing.s) < 0.6f && Mathf.Abs(l * Deck.Rules.Flow.LiveTricycle.Lane - q.x) < Deck.Rules.Flow.LiveTricycle.HalfOf(q.kind) + Deck.Rules.Flow.LiveTricycle.Wide);
+                        bool go = Mathf.Abs(lane + way) <= 1 && (ahead ? !Free(lane) && (Free(lane + way) || lane == -way) : c.way == way && lane != way && c.len - c.s < 9f); if (!go) { yield return null; continue; }
+                        int turns = c.lefts + c.rights; yield return Click(mid); next = now + 0.4f; if (turned) continue; yield return new WaitForSecondsRealtime(0.2f); if (Screen.DebugLiveView == null) break;
+                        c = Screen.DebugLiveView.tricycle; if (c.phase != rolls || c.room != room || c.mine != mine) continue;   // un virage ou un mur est passé avant mon clic
+                        turned = true; Check(c.lefts + c.rights > turns, "un clic : on change de voie, et ma poignée s'allume pour tout le monde"); yield return Shot("../mini-jeux/unity_tricycle_poignee.png", false);
                     }
                     SendMouse(new Vector2(960f, 40f), false, false);
-                    Check(laps > 1 && jobs.Count > 1, "on a changé de couloir, et ma commande a changé (commandes tenues : " + jobs.Count + ", couloirs : " + laps + ", poignée : " + pulled + ", pédales : " + pushed + ", sonnette : " + rang + ", jumelles vues : " + twins + ", côté crié : " + cried + ", virage : " + bend + ", dîner : " + table + ")");
+                    Check(laps > 1 && jobs.Count > 1 && (turned || pushed), "on a changé de couloir, et ma commande a changé (commandes tenues : " + jobs.Count + ", couloirs : " + laps + ", poignée : " + turned + ", pédale : " + pushed + ", flèche : " + arrow + ", Salem : " + salem + ", virage : " + bend + ", dîner : " + table + ", soupe tout près : " + soup + ")");
                 }
                 else if (id == "borgne")
                 {

@@ -7473,9 +7473,9 @@ La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Metà dei ca
 RENDEZ LA TÉLÉCOMMANDE	RIDATECI IL TELECOMANDO
 Les fantômes ont gardé la télé, et presque tous vos meubles.	I fantasmi si sono tenuti la TV, e quasi tutti i vostri mobili.
 Pas Très Brillant	Non Molto Brillante
-L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	L'ascensore ha traboccato: fuggite dalla zuppa su un solo triciclo. Ognuno ha un comando, e a ogni curva passano di zampa. In fondo, evitate le gemelle: le vede solo chi ha la lampada.
-Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Tieni premuto il clic per tirare la manopola che hai in zampa. Clicca veloce per pedalare, e una volta per suonare. Clic destro su un lato dello schermo: gridare di non andarci.
-Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	Tu vedi sempre le gemelle. Tira al momento sbagliato, o grida il lato sbagliato: non si vede chi tiene cosa.
+Fuyez la soupe : chacun tient une commande du tricycle.	Fuggite dalla zuppa: ognuno ha un comando del triciclo.
+Clique pour utiliser ta commande : elle change à chaque virage.	Clicca per usare il tuo comando: cambia a ogni curva.
+Toi, tourne au mauvais moment, ou pédale mollement : on ne voit jamais qui tient quoi.	Tu, sterza al momento sbagliato o pedala fiaccamente: non si vede mai chi ha cosa.
 Les anges passent un tour au prochain combat.	Gli angeli saltano un turno al prossimo combattimento.
 Aucun couloir passé	Nessun corridoio superato
 {0} couloirs passés	{0} corridoi superati
@@ -7500,21 +7500,18 @@ Dans le décor	Contro i mobili
 {0} chocs	{0} urti
 {0} choc	{0} urto
 Le personnel de l'hôtel a tout noté.	Il personale dell'hotel ha annotato tutto.
-La voix la plus sûre d'elle	La voce più sicura di sé
-Une fois du mauvais côté.	Una volta, dal lato sbagliato.
-{0} fois du mauvais côté.	{0} volte, dal lato sbagliato.
-PAS À GAUCHE !	NON A SINISTRA!
-PAS À DROITE !	NON A DESTRA!
-TU AS LA GAUCHE	TU GIRI A SINISTRA
-TU AS LA DROITE	TU GIRI A DESTRA
-TU AS LES PÉDALES	TU PEDALI
-TU AS LA LAMPE	TU HAI LA LAMPADA
-TU ES DERRIÈRE	TU SEI DIETRO
-Garde le clic : on tourne à gauche.	Tieni premuto il clic: si gira a sinistra.
-Garde le clic : on tourne à droite.	Tieni premuto il clic: si gira a destra.
+Le pire coup de guidon	La peggior sterzata
+Un choc, juste après son coup de guidon.	Un urto, subito dopo una sterzata.
+{0} chocs, juste après ses coups de guidon.	{0} urti, subito dopo le sue sterzate.
+POIGNÉE GAUCHE	MANOPOLA SINISTRA
+POIGNÉE DROITE	MANOPOLA DESTRA
+PÉDALE GAUCHE	PEDALE SINISTRO
+PÉDALE DROITE	PEDALE DESTRO
+LES PÉDALES	I DUE PEDALI
+Un clic : on passe à gauche.	Un clic: passiamo a sinistra.
+Un clic : on passe à droite.	Un clic: passiamo a destra.
 Clique vite : c'est toi le moteur.	Clicca veloce: il motore sei tu.
-Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	Tu vedi le gemelle, gli altri no. Un clic suona e sveglia Salem.
-Tiens-toi bien, et crie ce que tu vois.	Tieniti forte, e grida quello che vedi.
+Clique dès qu'elle s'allume.	Clicca appena si illumina.
 DZING !	DRIN!
 MRAOU !	MIAO!
 BADABOUM !	BADABUM!

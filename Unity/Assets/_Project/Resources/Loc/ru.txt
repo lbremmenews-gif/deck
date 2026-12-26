@@ -7499,9 +7499,9 @@ La moitié des chaînes remarche. Les fantômes gardent les bonnes.	Полови
 RENDEZ LA TÉLÉCOMMANDE	ВЕРНИТЕ ПУЛЬТ
 Les fantômes ont gardé la télé, et presque tous vos meubles.	Призраки оставили себе телевизор и почти всю вашу мебель.
 Pas Très Brillant	Так себе сияние
-L'ascenseur a débordé : fuyez la soupe sur un seul tricycle. Chacun a une commande, et elles changent de pattes à chaque virage. Au bout, évitez les jumelles : seul celui qui a la lampe les voit.	Лифт переполнился: удирайте от супа на одном трёхколёсном велосипеде. У каждого своя ручка, и на каждом повороте они переходят в другие лапы. В конце объезжайте близняшек: их видит только тот, у кого лампа.
-Garde le clic pour tirer sur la poignée que tu tiens. Clique vite pour pédaler, et une fois pour sonner. Clic droit d'un côté de l'écran : crier de ne pas y aller.	Удерживай кнопку, чтобы тянуть за свою ручку. Нажимай быстро, чтобы крутить педали, и один раз, чтобы позвонить. Правая кнопка с одной стороны экрана: крикнуть, что туда нельзя.
-Toi, tu vois toujours les jumelles. Tire au mauvais moment, ou crie le mauvais côté : on ne voit pas qui tient quoi.	Ты всегда видишь близняшек. Потяни не вовремя или крикни не ту сторону: никто не видит, кто что держит.
+Fuyez la soupe : chacun tient une commande du tricycle.	Удирайте от супа: у каждого своя ручка или педаль.
+Clique pour utiliser ta commande : elle change à chaque virage.	Нажимай, чтобы действовать: на каждом повороте роли меняются.
+Toi, tourne au mauvais moment, ou pédale mollement : on ne voit jamais qui tient quoi.	А ты поворачивай не вовремя или крути педали вполсилы: никто не видит, у кого что.
 Les anges passent un tour au prochain combat.	В следующем бою ангелы пропустят ход.
 Aucun couloir passé	Ни одного коридора
 {0} couloirs passés	Коридоров пройдено: {0}
@@ -7526,21 +7526,18 @@ Dans le décor	По мебели
 {0} chocs	Ударов: {0}
 {0} choc	Ударов: {0}
 Le personnel de l'hôtel a tout noté.	Персонал отеля всё записал.
-La voix la plus sûre d'elle	Самый уверенный голос
-Une fois du mauvais côté.	Один раз не в ту сторону.
-{0} fois du mauvais côté.	Не в ту сторону: {0} [раз|раза|раз].
-PAS À GAUCHE !	НЕ НАЛЕВО!
-PAS À DROITE !	НЕ НАПРАВО!
-TU AS LA GAUCHE	РУЛИШЬ НАЛЕВО
-TU AS LA DROITE	РУЛИШЬ НАПРАВО
-TU AS LES PÉDALES	ТЫ НА ПЕДАЛЯХ
-TU AS LA LAMPE	У ТЕБЯ ЛАМПА
-TU ES DERRIÈRE	ТЫ СЗАДИ
-Garde le clic : on tourne à gauche.	Удерживай кнопку: едем налево.
-Garde le clic : on tourne à droite.	Удерживай кнопку: едем направо.
+Le pire coup de guidon	Худший поворот руля
+Un choc, juste après son coup de guidon.	Один удар, сразу после поворота руля.
+{0} chocs, juste après ses coups de guidon.	Ударов сразу после поворота руля: {0}.
+POIGNÉE GAUCHE	ЛЕВАЯ РУЧКА
+POIGNÉE DROITE	ПРАВАЯ РУЧКА
+PÉDALE GAUCHE	ЛЕВАЯ ПЕДАЛЬ
+PÉDALE DROITE	ПРАВАЯ ПЕДАЛЬ
+LES PÉDALES	ОБЕ ПЕДАЛИ
+Un clic : on passe à gauche.	Один клик: сдвигаемся влево.
+Un clic : on passe à droite.	Один клик: сдвигаемся вправо.
 Clique vite : c'est toi le moteur.	Нажимай быстро: мотор здесь ты.
-Tu vois les jumelles, pas les autres. Un clic sonne et réveille Salem.	Ты видишь близняшек, остальные нет. Нажми: звонок разбудит Салема.
-Tiens-toi bien, et crie ce que tu vois.	Держись крепче и кричи, что видишь.
+Clique dès qu'elle s'allume.	Нажимай, как только загорится.
 DZING !	ДЗИНЬ!
 MRAOU !	МЯУ!
 BADABOUM !	БАБАХ!

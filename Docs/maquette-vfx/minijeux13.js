@@ -152,6 +152,14 @@
     K.shape(c, r, [[540, 84], [606, 84], [606, 62], [652, 98], [606, 134], [606, 112], [540, 112]], '#f6f3e4', 0); teinter(c, 0.24, 0.4);
   }
 
+  // le panneau pendu au plafond, au bout du couloir (660 sur 388, soit 1,5 sur 0,88) : la même bête, et une grosse flèche ; dessiné tourné à droite, l'écran le retourne
+  function fleche(c, r) {
+    P.halo(c, 330, 236, 320, '120,235,150', 0.8, 0.62); [120, 540].forEach(x => { K.line(c, r, [[x, -10], [x, 110]], 17, INK, 0.3); K.line(c, r, [[x, -10], [x, 110]], 8, LAITON, 0.3); });
+    K.shape(c, r, arrondi(26, 104, 634, 372, 26), '#2c8a55', 11); K.shape(c, r, arrondi(48, 126, 612, 350, 16), '#37a267', 0); const B = '#fbf8e8';
+    at(c, 176, 236, 1.72, () => { K.blob(c, r, 26, -28, 13, 13, B, 0); K.shape(c, r, [[16, -36], [12, -50], [25, -41]], B, 0); K.line(c, r, [[16, -14], [-6, 10]], 20, B, 0.4); K.line(c, r, fil([[14, -12], [36, -2], [50, -14]]), 9, B, 0.3); K.line(c, r, fil([[10, -10], [-14, -14], [-24, 4]]), 9, B, 0.3); K.line(c, r, fil([[-6, 10], [16, 22], [12, 44]]), 10, B, 0.3); K.line(c, r, fil([[-6, 10], [-22, 28], [-46, 26]]), 10, B, 0.3); K.line(c, r, fil([[-10, 8], [-40, 0], [-52, -20], [-66, -16]]), 6, B, 0.4); });
+    K.shape(c, r, [[306, 198], [448, 198], [448, 138], [594, 238], [448, 338], [448, 278], [306, 278]], B, 8); grain(c);
+  }
+
   // l'ascenseur : la cage (0), fermé (1 : le même, les deux portes par-dessus) ; les portes s'ouvrent en glissant, l'écran les pose à part
   const CAGE = { x: 192, y: 250, w: 640, h: HM - 250 };
   function ascenseur(c, r) {
@@ -300,7 +308,7 @@
   function lueurPoignee(c, r) {   // 260 sur 200 : la poignée qu'on tire s'allume
     P.halo(c, 130, 100, 128, '255,222,120', 0.95, 0.75); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; K.line(c, r, [pol(130, 100, 74, a), pol(130, 100, 98, a)].map(p => [130 + (p[0] - 130) * 1.15, 100 + (p[1] - 100) * 0.86]), 8, INK, 0.3); K.line(c, r, [pol(130, 100, 76, a), pol(130, 100, 96, a)].map(p => [130 + (p[0] - 130) * 1.15, 100 + (p[1] - 100) * 0.86]), 3.6, '#ffe28a', 0.3); }
   }
-  function pedale(c, r) { tube(c, r, [[95, 66], [95, 146]], 15, CHROME); K.shape(c, r, arrondi(18, 28, 172, 88, 14), OCRE, 7); [44, 76, 108, 140].forEach(x => K.line(c, r, [[x, 40], [x, 76]], 7, INK, 0.3)); K.shape(c, r, carre(24, 48, 14, 22), '#ff7a50', 3.4); K.shape(c, r, carre(152, 48, 14, 22), '#ff7a50', 3.4); grain(c); }
+  function pedale(c, r, lum) { tube(c, r, [[95, 66], [95, 146]], 15, CHROME); K.shape(c, r, arrondi(18, 28, 172, 88, 14), lum ? '#fff0a8' : OCRE, 7); [44, 76, 108, 140].forEach(x => K.line(c, r, [[x, 40], [x, 76]], 7, INK, 0.3)); K.shape(c, r, carre(24, 48, 14, 22), '#ff7a50', 3.4); K.shape(c, r, carre(152, 48, 14, 22), '#ff7a50', 3.4); grain(c); }
 
   // le tricycle entier (620 sur 500), de trois quarts : pour l'affiche, les fins et le compte rendu ; nu : sans roues ni pédales, elles tournent à part (au combat)
   function roue(c, r, x, y, q) { K.blob(c, r, x, y, q, q, '#1b1822', 7); K.blob(c, r, x, y, q * 0.76, q * 0.76, '#fbf3dd', 5); for (let i = 0; i < 9; i++) K.line(c, r, [[x, y], pol(x, y, q * 0.74, i / 9 * TAU + 0.2)], 5, INK, 0.3); K.blob(c, r, x, y, q * 0.2, q * 0.2, LAITON, 5); }
@@ -319,14 +327,17 @@
   function petitPatin(c, r) { patin(c, r, 45, 22); grain(c); }
   function boutRouleau(c, r) { K.blob(c, r, 85, 85, 76, 76, '#8a3a2a', 7); const s = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 2.6; s.push(pol(85, 85, 10 + 54 * i / 60, a)); } K.line(c, r, s, 7.5, '#e0953a', 0.5); grain(c); }
 
-  // la pancarte pendue à la poignée de la porte (330 sur 440) ; k : la commande qu'on tient, avec son dessin ; en bas, la place du texte
+  // la pancarte pendue à la poignée de la porte (330 sur 440) ; k : la commande qu'on tient (0 la gauche, 1 la droite, 2 et 3 une pédale, 4 les deux), avec son dessin ; en bas, la place du texte
   function pancarte(c, r, k) {
-    const col = [COBALT, RED, OCRE, SAUGE, '#8a7a92'][k], X = 165; K.shape(c, r, arrondi(18, 60, 312, 428, 26), '#fbf3dd', 7); c.save(); c.beginPath(); c.rect(0, 0, 330, 236); c.clip(); K.shape(c, r, arrondi(18, 60, 312, 300, 26), col, 7); c.restore(); K.line(c, r, [[20, 236], [310, 236]], 7, INK, 0.5); K.blob(c, r, X, 66, 45, 45, '#fbf3dd', 7);
+    const col = [COBALT, RED, OCRE, OCRE, OCRE][k], X = 165; K.shape(c, r, arrondi(18, 60, 312, 428, 26), '#fbf3dd', 7); c.save(); c.beginPath(); c.rect(0, 0, 330, 236); c.clip(); K.shape(c, r, arrondi(18, 60, 312, 300, 26), col, 7); c.restore(); K.line(c, r, [[20, 236], [310, 236]], 7, INK, 0.5); K.blob(c, r, X, 66, 45, 45, '#fbf3dd', 7);
     c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(X, 66, 31, 0, TAU); c.fill(); c.restore(); K.line(c, r, ferme(rond(X, 66, 31, 31, 24)), 6, INK, 0.4);
     const Y = 174, B = '#fffaf0'; if (k < 2) { const s = k ? 1 : -1; tube(c, r, [[X - s * 104, Y + 26], [X - s * 4, Y - 2]], 34, k ? '#ff7f5e' : '#5f8fe6'); [0, 1, 2].forEach(i => K.line(c, r, [[X - s * (84 - i * 27), Y + 6 - i * 7], [X - s * (78 - i * 27), Y + 35 - i * 7]], 5, INK, 0.3)); K.shape(c, r, [[X + s * 24, Y - 24], [X + s * 62, Y - 24], [X + s * 62, Y - 48], [X + s * 112, Y - 4], [X + s * 62, Y + 40], [X + s * 62, Y + 16], [X + s * 24, Y + 16]], B, 6); }
-    else if (k === 2) { K.blob(c, r, X, Y - 2, 21, 21, B, 6); [[-1, -1], [1, 1]].forEach(q => { tube(c, r, [[X + q[0] * 16, Y - 2 + q[1] * 10], [X + q[0] * 62, Y - 2 + q[1] * 27]], 11, B); K.shape(c, r, carre(X + q[0] * 74 - 34, Y - 2 + q[1] * 30 - 12, 68, 24), '#ffd98a', 6); }); [0, PI].forEach(a => { K.line(c, r, arc(X, Y - 2, 118, 52, a - 0.95, a - 0.15, 9), 8, INK, 0.4); }); }
-    else if (k === 3) { K.blob(c, r, X - 52, Y - 4, 40, 38, '#c3dcb6', 6); K.shape(c, r, [[X - 24, Y - 34], [X - 2, Y - 46], [X - 2, Y + 38], [X - 24, Y + 24]], LAITON, 5); alpha(c, 0.9, () => K.shape(c, r, [[X + 2, Y - 40], [X + 54, Y - 56], [X + 54, Y + 46], [X + 2, Y + 32]], '#fff0a8', 0)); K.shape(c, r, arc(X + 92, Y + 4, 36, 34, PI, TAU, 14).concat([[X + 138, Y + 14], [X + 46, Y + 14]]), LAITON, 6); K.blob(c, r, X + 92, Y + 24, 9, 9, INK, 0); [-1, 1].forEach(s => K.line(c, r, [[X + 92 + s * 34, Y - 34], [X + 92 + s * 46, Y - 48]], 6, INK, 0.3)); }
-    else { K.shape(c, r, lisse([[X - 62, Y + 44], [X - 54, Y - 14], [X, Y - 36], [X + 54, Y - 14], [X + 62, Y + 44]], 4), '#c9bcd0', 6); K.line(c, r, fil([[X + 56, Y + 36], [X + 104, Y + 26], [X + 104, Y - 18], [X + 82, Y - 22]]), 15, INK, 0.4); K.line(c, r, fil([[X + 56, Y + 36], [X + 104, Y + 26], [X + 104, Y - 18], [X + 82, Y - 22]]), 7, '#c9bcd0', 0.4); }
+    else [0, 1].forEach(q => {   // les deux pédales, vues de la selle : la mienne est allumée, et une flèche dit d'appuyer
+      const x = X + (q * 2 - 1) * 66, on = k === 4 || k === 2 + q, y = on ? Y + 26 : Y + 14;
+      if (on) { P.halo(c, x, y, 84, '255,250,220', 0.95, 0.8); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.35; if (Math.sin(a) > -0.75 && Math.sin(a) < 0.55) K.line(c, r, [[x + Math.cos(a) * 60, y + Math.sin(a) * 42], [x + Math.cos(a) * 74, y + Math.sin(a) * 54]], 6, B, 0.3); } }
+      K.shape(c, r, arrondi(x - 45, y - 17, x + 45, y + 17, 8), on ? '#fff0a8' : '#c98d2c', 6); [-26, -9, 9, 26].forEach(d => K.line(c, r, [[x + d, y - 9], [x + d, y + 9]], 5, INK, 0.3));
+      if (on) K.shape(c, r, [[x - 12, y - 78], [x + 12, y - 78], [x + 12, y - 52], [x + 28, y - 52], [x, y - 24], [x - 28, y - 52], [x - 12, y - 52]], B, 5);
+    });
     P.matiere(c, { atop: true, pigment: 0.3, grain: 0.45 });
   }
 
@@ -340,13 +351,17 @@
   function petitTricycle(c, r) { at(c, 2, 4, 0.17, () => tricycle(c, r)); }
   function teteSoupe(c, r) { K.shape(c, r, lisse([[2, 14], [34, 8], [62, 22], [74, 46], [60, 40], [50, 44], [58, 58], [44, 74], [2, 74]], 4), '#e04a2e', 5.4); K.line(c, r, fil([[12, 22], [36, 20], [54, 32]]), 6, '#ffd9b0', 0.4); }
 
-  // les images du compte rendu (300 sur 300) : un bout de moquette roulé, un bol, la lampe
+  // les images du compte rendu (300 sur 300) : un bout de moquette roulé, un bol, une poignée tirée au mauvais moment
   function rouleauMoquette(c, r) {
     P.ombre(c, 150, 268, 126, 16, 0.5); const T = lisse([[40, 120], [230, 72], [272, 176], [250, 222], [72, 262]], 3); K.shape(c, r, T, '#4b1d23', 6); dedans(c, T, () => { for (let j = 0; j < 4; j++) for (let i = -1; i < 5; i++) { const x = 40 + i * 66 + (j % 2) * 33 + j * 8, y = 92 + j * 52 - i * 12, h = q => [[x, y - 34 * q], [x + 32 * q, y - 18 * q], [x + 32 * q, y + 18 * q], [x, y + 34 * q], [x - 32 * q, y + 18 * q], [x - 32 * q, y - 18 * q]]; K.shape(c, r, h(1), '#e0953a', 0); K.shape(c, r, h(0.8), '#4b1d23', 0); K.shape(c, r, h(0.66), '#b8402c', 0); K.blob(c, r, x, y, 13, 7, '#e0953a', 0); K.blob(c, r, x, y, 5, 5.4, '#4b1d23', 0); } }); K.line(c, r, ferme(T), 6, INK, 0.6);
     K.blob(c, r, 56, 190, 40, 74, '#8a3a2a', 6); K.line(c, r, arc(56, 190, 24, 50, 0, TAU * 0.8, 18), 6, '#e0953a', 0.5); K.line(c, r, arc(56, 190, 10, 26, 0.6, TAU * 0.8, 14), 6, '#e0953a', 0.5); grain(c);
   }
   function bolSoupe(c, r) { P.ombre(c, 150, 262, 112, 15, 0.5); K.shape(c, r, arc(150, 150, 122, 104, 0, PI, 22), degrade(c, 28, 0, 272, 0, '#a9c4e4', '#8fb0d8', '#6d8fbd'), 7); K.shape(c, r, [[112, 250], [188, 250], [198, 270], [102, 270]], '#8fb0d8', 6); K.blob(c, r, 150, 150, 122, 34, '#fffaf0', 7); K.blob(c, r, 150, 152, 102, 24, '#d8402a', 5); nouille(c, r, 'M', 106, 150, 34, -0.2); nouille(c, r, 'E', 150, 158, 34, 0.3); nouille(c, r, 'S', 190, 148, 34, -0.1); basilic(c, r, 132, 144, 0.42, 1.2); alpha(c, 0.65, () => [-44, 0, 44].forEach((d, i) => K.line(c, r, fil([[150 + d, 108], [160 + d, 84], [142 + d, 60], [152 + d, 34 + i * 6]]), 9, '#fff2dc', 0.8))); at(c, 214, 154, 0.9, () => { K.line(c, r, [[0, 0], [54, -112]], 17, INK, 0.3); K.line(c, r, [[0, 0], [54, -112]], 8, '#cfd8dc', 0.3); }); K.line(c, r, arc(150, 176, 70, 44, 0.5, PI - 0.5, 12), 7, '#fffaf0', 0.4); grain(c); }
-  function lampeSeule(c, r) { alpha(c, 0.9, () => { const g = c.createLinearGradient(150, 0, 20, 0); g.addColorStop(0, 'rgba(255,240,168,0.95)'); g.addColorStop(1, 'rgba(255,240,168,0)'); c.fillStyle = g; chemin(c, [[138, 84], [6, 20], [6, 268], [138, 208]]); c.fill(); }); K.shape(c, r, lisse([[150, 70], [216, 66], [268, 104], [272, 180], [222, 222], [150, 222]], 4), SAUGE, 7); K.shape(c, r, lisse([[128, 62], [158, 62], [164, 146], [158, 232], [128, 232], [120, 146]], 4), LAITON, 7); K.blob(c, r, 136, 146, 17, 62, '#fff7d6', 5); K.line(c, r, fil([[190, 92], [232, 100], [250, 128]]), 8, '#c3dcb6', 0.5); K.shape(c, r, [[196, 220], [226, 220], [234, 278], [188, 278]], RED, 6); grain(c); }
+  function poigneeSeule(c, r) {
+    c.translate(34, 24); c.scale(0.8, 0.8);
+    const X = 172, Y = 112, e = []; for (let i = 0; i < 22; i++) e.push(pol(X, Y, i % 2 ? 62 : 112 + 14 * (i % 4 ? 1 : -1), i / 22 * TAU - 0.2)); K.shape(c, r, e, '#f3ca3c', 7); K.shape(c, r, e.map(p => [lerp(X, p[0], 0.62), lerp(Y, p[1], 0.62)]), '#fff6d2', 0);
+    P.ombre(c, 150, 276, 104, 12, 0.4); rubans(c, r, 62, 168, -1); tube(c, r, [[176, 118], [262, 74]], 26, CHROME); tube(c, r, [[62, 168], [186, 112]], 50, RED); [0.16, 0.34, 0.52, 0.7, 0.88].forEach(t => { const x = lerp(62, 186, t), y = lerp(168, 112, t); K.line(c, r, [[x - 9, y - 22], [x + 9, y + 21]], 5.4, INK, 0.3); }); grain(c);
+  }
 
   // ================================================================== LES QUATRE TABLEAUX (1920 sur 1080)
   // l'affiche : l'ascenseur, sa flaque, le tricycle qui attend. Les battants sont posés par l'écran : ils tremblent. cv : le couloir, peint par tricycle3d.js, l'horizon au même endroit.
@@ -415,5 +430,5 @@
   }
   function radeau(c, r) { K.blob(c, r, 130, 96, 124, 30, 'rgba(120,28,20,0.55)', 0); K.shape(c, r, lisse([[18, 52], [60, 26], [204, 22], [246, 54], [232, 92], [128, 108], [26, 90]], 4), OCRE, 7); K.shape(c, r, lisse([[18, 52], [60, 26], [204, 22], [246, 54], [140, 70]], 4), '#f3cf7c', 6); [[80, 44], [130, 38], [182, 46], [124, 56]].forEach(q => K.blob(c, r, q[0], q[1], 9, 5, '#c98a3a', 0)); grain(c); }
 
-  Object.assign(window.minijeux, { AFFICHE, afficheTricycle: affiche, dehorsTricycle: dehors, hallTricycle: hall, fondDuBol: fond, radeauCrouton: radeau, guidonTricycle: guidon, lueurPoignee, pedaleTricycle: pedale, poigneeTricycle: poignee, tricycleEntier: tricycle, grandeRoueTricycle: grandeRoue, petiteRoueTricycle: petiteRoue, patinTricycle: petitPatin, boutRouleau, pancarteTricycle: pancarte, retroTricycle: retro, bandeauTricycle: bandeau, petitAscenseur, petiteSortie, petitTricycle, teteSoupe, rouleauMoquette, bolSoupe, lampeSeule, nouille, crouton, basilic, jumelleTricycle: jumelle, chariotTricycle: chariot, plateauTricycle: plateau, salemLong, salemSaut, jumellesTricycle: jumelles, dinerTricycle: diner, vagueSoupe, gicleeTricycle: giclee, portraitTricycle: portrait, sortieTricycle: sortie, ascenseurTricycle: ascenseur, battantTricycle: battant, moquette, parquet, plafondTricycle: plafond, murGauche, murDroit, TRICYCLE: { U, HM, CAGE } });
+  Object.assign(window.minijeux, { AFFICHE, afficheTricycle: affiche, dehorsTricycle: dehors, hallTricycle: hall, fondDuBol: fond, radeauCrouton: radeau, guidonTricycle: guidon, lueurPoignee, pedaleTricycle: pedale, poigneeTricycle: poignee, tricycleEntier: tricycle, grandeRoueTricycle: grandeRoue, petiteRoueTricycle: petiteRoue, patinTricycle: petitPatin, boutRouleau, pancarteTricycle: pancarte, retroTricycle: retro, bandeauTricycle: bandeau, petitAscenseur, petiteSortie, petitTricycle, teteSoupe, rouleauMoquette, bolSoupe, poigneeSeule, flecheTricycle: fleche, nouille, crouton, basilic, jumelleTricycle: jumelle, chariotTricycle: chariot, plateauTricycle: plateau, salemLong, salemSaut, jumellesTricycle: jumelles, dinerTricycle: diner, vagueSoupe, gicleeTricycle: giclee, portraitTricycle: portrait, sortieTricycle: sortie, ascenseurTricycle: ascenseur, battantTricycle: battant, moquette, parquet, plafondTricycle: plafond, murGauche, murDroit, TRICYCLE: { U, HM, CAGE } });
 })();
