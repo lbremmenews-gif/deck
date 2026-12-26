@@ -59,7 +59,7 @@
   "miniature": "/mnt/project-files/steam/trailer/vignette-EN-1920x1080.jpg"
  },
  "titre_page": "Tes pages, prêtes à ouvrir",
- "chapeau_page": "Voici ce que verront les joueurs. Le pseudo est le même partout : <code>melchisedecgame</code>. Les images sont déjà sur ton PC, dans Documents, dossier <span class=\"nw\">« Melchisedec - pages »</span>.",
+ "chapeau_page": "Voici ce que verront les joueurs. Le pseudo est le même partout : <code>melchisedecgame</code>. Les images sont dans Documents, dossier <span class=\"nw\">« Melchisedec - pages »</span>.",
  "etat": {
   "youtube": {
    "adresse": "",
@@ -71,11 +71,11 @@
   },
   "instagram": {
    "adresse": "",
-   "a_faire": "Après ton inscription, je remplis le nom, la bio et le lien. Il te reste à choisir la photo de profil dans Documents."
+   "a_faire": "Après ton inscription, je remplis la bio. Il te reste la photo de profil, à choisir dans Documents, et le lien : Instagram ne l'accepte que depuis l'application du téléphone (Modifier le profil, Liens)."
   },
   "x": {
    "adresse": "",
-   "a_faire": "X interdit à un programme de toucher à son site. Clique sur « Éditer le profil », choisis banniere-x et photo-de-profil dans Documents, puis colle ces quatre textes."
+   "a_faire": "X interdit à un programme de toucher à son site. Clique sur « Éditer le profil », choisis la bannière X et la photo de profil dans Documents, puis colle ces quatre textes."
   }
  },
  "liens": {

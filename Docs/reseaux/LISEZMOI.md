@@ -33,6 +33,8 @@ YouTube et Instagram parlent anglais, TikTok parle français : il choisit son pu
 - YouTube, bannière vidéo (depuis le 15 décembre 2026) : une vidéo horizontale de la chaîne, publique ou non répertoriée, 6 à 30 secondes en boucle, sans le son. La télévision garde l'image fixe.
 - X, 1500 x 500 : la photo de profil couvre le bas à gauche. Le nom du jeu est décalé à droite pour ça.
 - X interdit de piloter son site par un programme : la page X se remplit à la main.
+- Instagram : la bio se règle sur ordinateur, le lien seulement dans l'application du téléphone (Modifier le profil, Liens).
+- TikTok : le pseudo ne se change qu'une fois tous les 30 jours, le nom affiché tous les 7 jours.
 
 ## Ce que YouTube bloque sur une chaîne neuve (aide de YouTube, lue le 26 décembre 2026)
 
