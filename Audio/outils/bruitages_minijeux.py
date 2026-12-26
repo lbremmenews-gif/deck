@@ -137,8 +137,6 @@ S['mini_chambre_rideau'] = pose(0.75, [(0.03 + 0.05 * k + 0.012 * (k % 3), env(t
 def lame(f, n, tau): return env((ton(f, n, tau, (1, 0.0, 0.0, 0.28)) + 0.12 * ton(f * 10, n, tau * 0.12)) * (0.8 + 0.2 * np.sin(2 * np.pi * 5.2 * t(n))), 0.003, 0.1)
 S['mini_chambre_juste'] = pose(1.2, [(0.0, lame(587.3, 1.1, 0.5), 0.6), (0.09, lame(880.0, 1.1, 0.5), 0.6), (0.18, lame(1174.7, 1.0, 0.45), 0.45)])
 S['mini_chambre_faux'] = pose(1.3, [(0.0, (lame(277.2, 0.8, 0.3) + lame(293.7, 0.8, 0.3) + lame(415.3, 0.8, 0.3))[::-1], 0.6), (0.8, env(glisse(110, 58, 0.45, (1, 0.6, 0.3)) * decay(0.45, 0.15)), 0.8)])
-# la main touche une chose que personne n'a dite : elle s'engourdit
-S['mini_chambre_crampe'] = env(filtre(bruit(0.4, 510), 300, 2600) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 31 * t(0.4)))) * decay(0.4, 0.14), 0.004, 0.1)
 # le rideau s'ouvre pour de bon : une longue glissade d'anneaux, le vent dans les sapins, une chouette
 S['mini_chambre_ouvre'] = pose(3.6, [(0.05 * k + 0.0009 * k * k, env(ton(1900 + 410 * (k % 5), 0.18, 0.04, (1, 0.6, 0.3))), 0.2) for k in range(24)] + [(0.0, env(filtre(bruit(1.5, 512), 250, 3000) * np.sin(np.pi * np.linspace(0, 1, int(1.5 * SR))) ** 1.2, 0.1, 0.4), 0.6),
                                      (0.9, env(filtre(bruit(2.6, 513), 180, 1100) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.55 * t(2.6))), 0.6, 0.9), 0.5)] + [(x, env(glisse(f, f * 0.94, d, (1, 0.12)) * (1 + 0.05 * np.sin(2 * np.pi * 7 * t(d))), 0.05, 0.12), 0.35) for x, f, d in ((1.7, 392, 0.26), (2.05, 392, 0.16), (2.27, 392, 0.55))])

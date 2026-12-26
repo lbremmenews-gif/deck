@@ -45,11 +45,13 @@ namespace Deck.UI
             set { _pencil = value; if (Instance == null || !Instance.Active) Cursor.visible = !value; }
         }
 
-        private static int _overFrame = -10, _holdFrame = -10, _aimFrame = -10;
+        private static int _overFrame = -10, _holdFrame = -10, _aimFrame = -10, _awayFrame = -10;
         /// <summary>Un écran qui fait ses propres survols (les cartes de la main en combat) le signale à chaque image.</summary>
         public static void Over() => _overFrame = Time.frameCount;
         /// <summary>On tient quelque chose (une carte qu'on fait glisser).</summary>
         public static void Hold() => _holdFrame = Time.frameCount;
+        /// <summary>Un jeu qui montre lui-même où va la main, ailleurs que la souris (la patte de la Chambre Rouge), le signale à chaque image : la main d'ange s'efface.</summary>
+        public static void Away() => _awayFrame = Time.frameCount;
         /// <summary>On vise un ange ou un héros valable avec une carte : les rayons rougissent.</summary>
         public static void Aim() { _aimFrame = Time.frameCount; _overFrame = Time.frameCount; }
 
@@ -182,7 +184,7 @@ namespace Deck.UI
 
             // un film qui passe : la main s'efface quand on ne bouge plus
             bool film = FilmPlayer.Playing && now - _lastMove > 2f;
-            bool visible = focused && inside && !_pencil && !film;
+            bool visible = focused && inside && !_pencil && !film && Time.frameCount - _awayFrame > 1;
             Show(true);
             _hand.enabled = _iris.enabled = _lid.enabled = visible;
             if (!visible) _rays.enabled = false;

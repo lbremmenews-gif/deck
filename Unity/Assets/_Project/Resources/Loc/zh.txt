@@ -7012,9 +7012,9 @@ Elle est oubliée, avec « {0} ».	它和“{0}”一起被遗忘了。
 Elle est oubliée deux fois.	这张牌被遗忘了两次。
 {0} oublie deux fois « {1} ».	{0}忘掉了两张“{1}”。
 La Chambre Rouge	红房间
-Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	你会收到一个倒着的词：把它正过来。它是给别人的：告诉他，由他去碰那样东西。每错一次，就有一个分身坐下；坐满四个就结束。
-Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	点击一样东西就是碰它。右键点一样东西：把这个词告诉等着它的人。
-Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	把你的词念错，或者碰错东西。房间永远会指出两个可疑的人。
+Un mot s'écrit à l'envers : touchez tous le bon objet.	出现一个倒着写的词：每个人都要摸对那件东西。
+Clique l'objet du mot. Attention : ta patte aussi va à l'envers !	点击这个词说的东西。小心：你的爪子也是反着动的！
+Toi, ta patte va droit. Si l'un d'eux se trompe, trompe-toi aussi : à deux erreurs, le mot est perdu.	你的爪子是正着动的。只要有人错了，你也跟着错：错两个，这个词就丢了。
 Chacun reçoit le double de sa meilleure carte.	每人得到自己最好那张牌的分身。
 Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	帘子拉开了。你们的分身临走时，给你们留下了一点东西。
 {0} reçoit le double de « {1} ».	{0}得到“{1}”的分身。
@@ -7023,6 +7023,8 @@ Il s'est ouvert	拉开了
 {0} mots justes. Aucun double assis.	{0}个词说对了。没有分身坐下。
 {0} mots justes. Un double assis.	{0}个词说对了。坐下了一个分身。
 {0} mots justes. {1} doubles assis.	{0}个词说对了。坐下了{1}个分身。
+{0} mots justes. {1} : une erreur.	答对了{0}个词。{1}错了一次。
+{0} mots justes. {1} : {2} erreurs.	答对了{0}个词。{1}错了{2}次。
 La même, déjà améliorée.	同一张，已经升级了。
 La même, exactement.	一模一样的一张。
 Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	你们从帘子底下爬过去。每人在帘子边捡到{0}枚金币。
@@ -7033,7 +7035,9 @@ Un double assis	坐下了一个分身
 {0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0}个词说对了。帘子升到一半就停了。
 Elles étaient dans les plis du rideau.	它们藏在帘子里。
 Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	你们的分身替你们出去了一会儿。每人失去{0}点生命。
-Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	帘子落下了。后面还有一道。每人失去{0}点生命。
+Aucun mot juste.	一个词也没答对。
+Le plus à l'envers	错得最多
+Une erreur.	一次失误。
 {0} mots justes.	{0}个词说对了。
 {0} mot juste.	{0}个词说对了。
 Personne n'a vu la différence.	没人看出区别。
@@ -7044,21 +7048,22 @@ LE DISQUE	唱片
 LA CHOUETTE	标本
 LA BAGUE	戒指
 LE MIROIR	镜子
-Clic droit sur la chose : lui dire ce mot.	右键点那样东西：把词告诉他。
-C'ÉTAIT {0}.	答案是{0}。
-{0} l'entendait, et c'était pour {1}.	听到的是{0}，要告诉的是{1}。
+Ta patte va à l'envers de ta souris !	你的爪子跟鼠标反着动！
+Ta patte va droit. Celle des autres, non.	你的爪子正着动，别人的不是。
+Tu peux encore changer d'avis.	你还可以改主意。
+Tout a changé de place !	东西全换了地方！
+SAUF {0} !	{0}没摸对！
+ERREUR : {0}.	错了：{0}。
+ERREURS : {0} ET {1}.	错了：{0}和{1}。
+TROIS ERREURS !	错了三个！
+TOUT LE MONDE A FAUX !	大家全错了！
 TROP TARD !	太晚了！
-Personne ne te parlait : ta main s'endort.	没人在跟你说话：你的手麻了。
-On a un mot pour toi. Écoute !	有一个词是给你的。听！
-La pièce se tait un instant.	房间安静了一会儿。
 LE RIDEAU S'OUVRE	帘子拉开了
 LE RIDEAU HÉSITE	帘子犹豫了
 ILS SONT QUATRE	他们有四个
-LE RIDEAU RETOMBE	帘子落下了
 Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	外面过了二十五分钟。也可能是二十五年。
 Vous passez dessous, en rampant.	你们从底下爬了过去。
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	你们的分身站了起来。他们长得很像你们。
-Derrière, il y avait un autre rideau.	后面还有一道帘子。
 LE CAFÉ !	咖啡！
 LA TARTE !	樱桃派！
 LA BÛCHE !	木头！

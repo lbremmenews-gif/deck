@@ -7020,9 +7020,9 @@ Elle est oubliée, avec « {0} ».	Queda olvidada, junto con «{0}».
 Elle est oubliée deux fois.	Queda olvidada dos veces.
 {0} oublie deux fois « {1} ».	{0} olvida dos veces «{1}».
 La Chambre Rouge	La Habitación Roja
-Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	Te llega una palabra al revés: dale la vuelta. Es para otro: dísela, y tocará el objeto. Con cada error se sienta un doble; al cuarto, se acabó.
-Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Haz clic en un objeto para tocarlo. Clic derecho en un objeto: decir esa palabra a quien la espera.
-Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Lee mal tu palabra, o toca lo que no es. La habitación siempre mostrará a dos sospechosos.
+Un mot s'écrit à l'envers : touchez tous le bon objet.	Aparece una palabra al revés: tocad todos el objeto correcto.
+Clique l'objet du mot. Attention : ta patte aussi va à l'envers !	Haz clic en el objeto de esa palabra. ¡Ojo: tu pata también va al revés!
+Toi, ta patte va droit. Si l'un d'eux se trompe, trompe-toi aussi : à deux erreurs, le mot est perdu.	Tu pata va derecha. Si uno de ellos falla, falla tú también: con dos errores, la palabra se pierde.
 Chacun reçoit le double de sa meilleure carte.	Cada uno recibe un doble de su mejor carta.
 Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	El telón se abre. Vuestros dobles os dejan algo al marcharse.
 {0} reçoit le double de « {1} ».	{0} recibe un doble de «{1}».
@@ -7031,6 +7031,8 @@ Il s'est ouvert	Se ha abierto
 {0} mots justes. Aucun double assis.	{0} palabras acertadas. Ningún doble sentado.
 {0} mots justes. Un double assis.	{0} palabras acertadas. Un doble sentado.
 {0} mots justes. {1} doubles assis.	{0} palabras acertadas. {1} dobles sentados.
+{0} mots justes. {1} : une erreur.	{0} palabras acertadas. {1}: un error.
+{0} mots justes. {1} : {2} erreurs.	{0} palabras acertadas. {1}: {2} errores.
 La même, déjà améliorée.	La misma, ya mejorada.
 La même, exactement.	Exactamente la misma.
 Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	Pasáis a rastras bajo el telón. Cada uno recoge {0} monedas entre los pliegues.
@@ -7041,7 +7043,9 @@ Un double assis	Un doble sentado
 {0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0} palabras acertadas. El telón se paró a media altura.
 Elles étaient dans les plis du rideau.	Estaban entre los pliegues del telón.
 Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	Vuestros dobles salen en vuestro lugar un rato. Cada uno pierde {0} PV.
-Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	El telón cae. Detrás había otro. Cada uno pierde {0} PV.
+Aucun mot juste.	Ninguna palabra acertada.
+Le plus à l'envers	Más al revés que nadie
+Une erreur.	Un error.
 {0} mots justes.	{0} palabras acertadas.
 {0} mot juste.	{0} palabra acertada.
 Personne n'a vu la différence.	Nadie ha notado la diferencia.
@@ -7052,21 +7056,22 @@ LE DISQUE	EL DISCO
 LA CHOUETTE	LA LECHUZA
 LA BAGUE	EL ANILLO
 LE MIROIR	EL ESPEJO
-Clic droit sur la chose : lui dire ce mot.	Clic derecho en la cosa: decirle esa palabra.
-C'ÉTAIT {0}.	ERA {0}.
-{0} l'entendait, et c'était pour {1}.	{0} la oía, y era para {1}.
+Ta patte va à l'envers de ta souris !	¡Tu pata va al revés que tu ratón!
+Ta patte va droit. Celle des autres, non.	Tu pata va derecha. Las demás, no.
+Tu peux encore changer d'avis.	Aún puedes cambiar de idea.
+Tout a changé de place !	¡Todo ha cambiado de sitio!
+SAUF {0} !	¡MENOS {0}!
+ERREUR : {0}.	ERROR: {0}.
+ERREURS : {0} ET {1}.	ERRORES: {0} Y {1}.
+TROIS ERREURS !	¡TRES ERRORES!
+TOUT LE MONDE A FAUX !	¡HABÉIS FALLADO TODOS!
 TROP TARD !	¡TARDE!
-Personne ne te parlait : ta main s'endort.	Nadie te hablaba: se te duerme la mano.
-On a un mot pour toi. Écoute !	Hay una palabra para ti. ¡Escucha!
-La pièce se tait un instant.	La habitación calla un instante.
 LE RIDEAU S'OUVRE	EL TELÓN SE ABRE
 LE RIDEAU HÉSITE	EL TELÓN DUDA
 ILS SONT QUATRE	SON CUATRO
-LE RIDEAU RETOMBE	EL TELÓN CAE
 Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Fuera han pasado veinticinco minutos. O veinticinco años.
 Vous passez dessous, en rampant.	Pasáis por debajo, a rastras.
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Vuestros dobles se levantan. Se os parecen mucho.
-Derrière, il y avait un autre rideau.	Detrás había otro telón.
 LE CAFÉ !	¡EL CAFÉ!
 LA TARTE !	¡LA TARTA!
 LA BÛCHE !	¡EL TRONCO!

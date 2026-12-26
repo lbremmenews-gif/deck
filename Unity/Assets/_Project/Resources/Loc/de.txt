@@ -7085,9 +7085,9 @@ Elle est oubliée, avec « {0} ».	Sie ist vergessen, zusammen mit „{0}“.
 Elle est oubliée deux fois.	Sie ist zweimal vergessen.
 {0} oublie deux fois « {1} ».	{0} vergisst zweimal „{1}“.
 La Chambre Rouge	Der Rote Raum
-Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	Bei dir kommt ein Wort rückwärts an: Dreh es um. Es ist für jemand anderen: Sag es weiter, dann berührt er den Gegenstand. Bei jedem Fehler setzt sich ein Doppelgänger; beim vierten ist Schluss.
-Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Klicke einen Gegenstand an, um ihn zu berühren. Rechtsklick auf einen Gegenstand: dieses Wort dem sagen, der darauf wartet.
-Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Lies dein Wort falsch, oder greif daneben. Der Raum zeigt immer zwei Verdächtige.
+Un mot s'écrit à l'envers : touchez tous le bon objet.	Ein Wort erscheint verkehrt herum: Berührt alle den richtigen Gegenstand.
+Clique l'objet du mot. Attention : ta patte aussi va à l'envers !	Klick den Gegenstand an, den das Wort nennt. Achtung: Auch deine Pfote läuft verkehrt herum!
+Toi, ta patte va droit. Si l'un d'eux se trompe, trompe-toi aussi : à deux erreurs, le mot est perdu.	Deine Pfote läuft richtig herum. Irrt sich jemand, irr dich auch: Bei zwei Fehlern ist das Wort verloren.
 Chacun reçoit le double de sa meilleure carte.	Jeder bekommt ein Doppel seiner besten Karte.
 Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	Der Vorhang öffnet sich. Eure Doppelgänger lassen euch beim Gehen etwas da.
 {0} reçoit le double de « {1} ».	{0} bekommt ein Doppel von „{1}“.
@@ -7096,6 +7096,8 @@ Il s'est ouvert	Er ging auf
 {0} mots justes. Aucun double assis.	{0} richtige Wörter. Kein Doppelgänger sitzt.
 {0} mots justes. Un double assis.	{0} richtige Wörter. Ein Doppelgänger sitzt.
 {0} mots justes. {1} doubles assis.	{0} richtige Wörter. {1} Doppelgänger sitzen.
+{0} mots justes. {1} : une erreur.	{0} richtige Wörter. {1}: ein Fehler.
+{0} mots justes. {1} : {2} erreurs.	{0} richtige Wörter. {1}: {2} Fehler.
 La même, déjà améliorée.	Dieselbe, schon verbessert.
 La même, exactement.	Ganz genau dieselbe.
 Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	Ihr kriecht unter dem Vorhang durch. Jeder sammelt {0} Münzen aus den Falten.
@@ -7106,7 +7108,9 @@ Un double assis	Ein Doppelgänger sitzt
 {0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0} richtige Wörter. Der Vorhang blieb auf halber Höhe stehen.
 Elles étaient dans les plis du rideau.	Sie steckten in den Falten des Vorhangs.
 Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	Eure Doppelgänger gehen eine Weile für euch hinaus. Jeder verliert {0} LP.
-Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	Der Vorhang fällt. Dahinter war noch einer. Jeder verliert {0} LP.
+Aucun mot juste.	Kein richtiges Wort.
+Le plus à l'envers	Am verkehrtesten
+Une erreur.	Ein Fehler.
 {0} mots justes.	{0} richtige Wörter.
 {0} mot juste.	{0} richtiges Wort.
 Personne n'a vu la différence.	Niemand hat den Unterschied bemerkt.
@@ -7117,21 +7121,22 @@ LE DISQUE	DIE PLATTE
 LA CHOUETTE	DER UHU
 LA BAGUE	DER RING
 LE MIROIR	DER SPIEGEL
-Clic droit sur la chose : lui dire ce mot.	Rechtsklick auf das Ding: ihm das Wort sagen.
-C'ÉTAIT {0}.	ES WAR {0}.
-{0} l'entendait, et c'était pour {1}.	{0} hat es gehört, und es war für {1}.
+Ta patte va à l'envers de ta souris !	Deine Pfote läuft verkehrt herum!
+Ta patte va droit. Celle des autres, non.	Deine Pfote läuft richtig herum. Ihre nicht.
+Tu peux encore changer d'avis.	Du kannst dich noch umentscheiden.
+Tout a changé de place !	Alles steht jetzt woanders!
+SAUF {0} !	NUR {0} NICHT!
+ERREUR : {0}.	FEHLER: {0}.
+ERREURS : {0} ET {1}.	FEHLER: {0} UND {1}.
+TROIS ERREURS !	DREI FEHLER!
+TOUT LE MONDE A FAUX !	ALLE LIEGEN FALSCH!
 TROP TARD !	ZU SPÄT!
-Personne ne te parlait : ta main s'endort.	Niemand sprach mit dir: Deine Hand schläft ein.
-On a un mot pour toi. Écoute !	Jemand hat ein Wort für dich. Hör zu!
-La pièce se tait un instant.	Der Raum schweigt einen Augenblick.
 LE RIDEAU S'OUVRE	DER VORHANG GEHT AUF
 LE RIDEAU HÉSITE	DER VORHANG ZÖGERT
 ILS SONT QUATRE	SIE SIND ZU VIERT
-LE RIDEAU RETOMBE	DER VORHANG FÄLLT
 Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Draußen sind fünfundzwanzig Minuten vergangen. Oder fünfundzwanzig Jahre.
 Vous passez dessous, en rampant.	Ihr kriecht unten durch.
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Eure Doppelgänger stehen auf. Sie sehen euch sehr ähnlich.
-Derrière, il y avait un autre rideau.	Dahinter war noch ein Vorhang.
 LE CAFÉ !	DER KAFFEE!
 LA TARTE !	DER KUCHEN!
 LA BÛCHE !	DER BAUMSTAMM!

@@ -8182,9 +8182,9 @@ Elle est oubliée, avec « {0} ».	It is forgotten, along with "{0}".
 Elle est oubliée deux fois.	It is forgotten twice.
 {0} oublie deux fois « {1} ».	{0} forgets "{1}" twice.
 La Chambre Rouge	The Red Room
-Un mot arrive chez toi, à l'envers : remets-le à l'endroit. Il est pour un autre : dis-le-lui, il touchera l'objet. À chaque erreur, un double s'assoit ; au quatrième, c'est fini.	A word reaches you backwards: turn it around. It is for someone else: tell them, and they touch the object. With each mistake, a double sits down; at the fourth, it's over.
-Clique un objet pour le toucher. Clic droit sur un objet : dire ce mot à celui qui l'attend.	Click an object to touch it. Right-click an object: say that word to the one waiting for it.
-Lis ton mot de travers, ou touche à côté. La pièce montrera toujours deux suspects.	Misread your word, or touch the wrong thing. The room will always show two suspects.
+Un mot s'écrit à l'envers : touchez tous le bon objet.	A word appears backwards: all of you, touch the right object.
+Clique l'objet du mot. Attention : ta patte aussi va à l'envers !	Click the object the word names. Careful: your paw goes backwards too!
+Toi, ta patte va droit. Si l'un d'eux se trompe, trompe-toi aussi : à deux erreurs, le mot est perdu.	Your paw goes the right way. If one of them gets it wrong, get it wrong too: two mistakes and the word is lost.
 Chacun reçoit le double de sa meilleure carte.	Each of you gets a double of your best card.
 Le rideau s'ouvre. Vos doubles vous laissent quelque chose en partant.	The curtain opens. Your doubles leave you something on their way out.
 {0} reçoit le double de « {1} ».	{0} gets a double of "{1}".
@@ -8193,6 +8193,8 @@ Il s'est ouvert	It opened
 {0} mots justes. Aucun double assis.	{0} right words. No double sat down.
 {0} mots justes. Un double assis.	{0} right words. One double sat down.
 {0} mots justes. {1} doubles assis.	{0} right words. {1} doubles sat down.
+{0} mots justes. {1} : une erreur.	{0} right words. {1}: one mistake.
+{0} mots justes. {1} : {2} erreurs.	{0} right words. {1}: {2} mistakes.
 La même, déjà améliorée.	The same one, already upgraded.
 La même, exactement.	The very same one.
 Vous passez en rampant sous le rideau. Chacun ramasse {0} pièces dans les plis.	You crawl under the curtain. Each of you picks up {0} coins from the folds.
@@ -8203,7 +8205,9 @@ Un double assis	One double sat down
 {0} mots justes. Le rideau s'est arrêté à mi-hauteur.	{0} right words. The curtain stopped halfway up.
 Elles étaient dans les plis du rideau.	They were in the folds of the curtain.
 Vos doubles sortent à votre place un moment. Chacun perd {0} PV.	Your doubles go out in your place for a while. Each of you loses {0} HP.
-Le rideau retombe. Derrière, il y en avait un autre. Chacun perd {0} PV.	The curtain falls. There was another one behind it. Each of you loses {0} HP.
+Aucun mot juste.	No right words.
+Le plus à l'envers	The most backwards
+Une erreur.	One mistake.
 {0} mots justes.	{0} right words.
 {0} mot juste.	{0} right word.
 Personne n'a vu la différence.	Nobody noticed the difference.
@@ -8214,21 +8218,22 @@ LE DISQUE	THE RECORD
 LA CHOUETTE	THE BARN OWL
 LA BAGUE	THE RING
 LE MIROIR	THE MIRROR
-Clic droit sur la chose : lui dire ce mot.	Right-click the object: tell them that word.
-C'ÉTAIT {0}.	IT WAS {0}.
-{0} l'entendait, et c'était pour {1}.	{0} heard it, and it was for {1}.
+Ta patte va à l'envers de ta souris !	Your paw goes the opposite way!
+Ta patte va droit. Celle des autres, non.	Your paw goes the right way. Theirs don't.
+Tu peux encore changer d'avis.	You can still change your mind.
+Tout a changé de place !	Everything has moved!
+SAUF {0} !	EXCEPT {0}!
+ERREUR : {0}.	MISTAKE: {0}.
+ERREURS : {0} ET {1}.	MISTAKES: {0} AND {1}.
+TROIS ERREURS !	THREE MISTAKES!
+TOUT LE MONDE A FAUX !	EVERYONE GOT IT WRONG!
 TROP TARD !	TOO LATE!
-Personne ne te parlait : ta main s'endort.	Nobody was talking to you: your hand falls asleep.
-On a un mot pour toi. Écoute !	Someone has a word for you. Listen!
-La pièce se tait un instant.	The room goes quiet for a moment.
 LE RIDEAU S'OUVRE	THE CURTAIN OPENS
 LE RIDEAU HÉSITE	THE CURTAIN HESITATES
 ILS SONT QUATRE	THERE ARE FOUR OF THEM
-LE RIDEAU RETOMBE	THE CURTAIN FALLS
 Dehors, il s'est passé vingt-cinq minutes. Ou vingt-cinq ans.	Outside, twenty-five minutes went by. Or twenty-five years.
 Vous passez dessous, en rampant.	You go under it, crawling.
 Vos doubles se lèvent. Ils vous ressemblent beaucoup.	Your doubles stand up. They look a lot like you.
-Derrière, il y avait un autre rideau.	Behind it, there was another curtain.
 LE CAFÉ !	THE COFFEE!
 LA TARTE !	THE PIE!
 LA BÛCHE !	THE LOG!
