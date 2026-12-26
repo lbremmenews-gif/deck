@@ -243,6 +243,7 @@ namespace Deck.Rules.Flow
             // nouvel étage : on réélit tout de suite, sauf un Chef à vie (la place achetée à Napoléon, ArcanaGame.Suite.cs)
             if (chief >= 0) { Grid.Appoint(chief); if (chief != ChiefForLife) Grid.Since = k.Mandate; }
             OpenPrison();   // un nouvel étage : le prisonnier est libre (ArcanaGame.Prison.cs)
+            CatsLeave();    // et les chats s'en vont (ArcanaGame.Cats.cs)
             CloseConclaves();   // un Chef à vie : pas de Conclave à cet étage non plus
             _gNightSaid = false; _gStage = 0;
             _strokes.Clear();
@@ -551,6 +552,7 @@ namespace Deck.Rules.Flow
                     else if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
                     else if (!LiveOn && BackroomsNow) StartBackrooms();   // sans mini-jeux (à deux joueurs), ils viennent comme avant
+                    else if (CatsDue) StartCats();   // La Boîte de Schrödinger, une fois par partie (ArcanaGame.Cats.cs)
                     else if (PrisonDue && Rng.Next(PrisonOdds) == 0) StartPrison();   // la prison de Guantanamen, une fois par partie (ArcanaGame.Prison.cs)
                     else if (Grid.Quest == null && TresorOdds > 0 && Rng.Next(TresorOdds) == 0 && TreasureMap()) EventsChosen++;
                     else if (Rng.Next(BrokenBreadOdds) == 0) { BrokenBread(); EventsChosen++; }
@@ -805,6 +807,7 @@ namespace Deck.Rules.Flow
                     }
                     break;
                 case PrisonPlace: CloseCell(win); break;
+                case CatsPlace: CatsOut(win == 0); break;
                 case "peage":
                     if (win == TollPay)
                     {

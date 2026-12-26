@@ -1,0 +1,833 @@
+{
+ "id": "lieu_chats",
+ "layout": "objets",
+ "decor": "scene_lieu_chats",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_chats_pendu"
+   ],
+   "durees": [],
+   "sons": [
+    ""
+   ],
+   "volume": 0.4,
+   "x": 360,
+   "y": 310,
+   "w": 320,
+   "h": 640,
+   "px": 0.5,
+   "py": 0,
+   "rot": 5,
+   "rotT": 3.4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_liquide_0",
+    "scene_lieu_chats_liquide_1"
+   ],
+   "durees": [
+    2.6,
+    0.14
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 147,
+   "y": 403,
+   "w": 126,
+   "h": 226,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_prof_0",
+    "scene_lieu_chats_prof_1"
+   ],
+   "durees": [
+    3.4,
+    0.14
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 794,
+   "y": 640,
+   "w": 260,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1.1,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_queue_tableau"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 615,
+   "y": 208,
+   "w": 110,
+   "h": 180,
+   "px": 0.69,
+   "py": 0.11,
+   "rot": 5,
+   "rotT": 4.4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_dort"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 705,
+   "y": 98,
+   "w": 250,
+   "h": 176,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 1.6,
+   "bobT": 3.6,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_z0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 812.5,
+   "y": 72.5,
+   "w": 29,
+   "h": 29,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 4,
+   "bobT": 3.2,
+   "bx": 0,
+   "alphaMin": 0,
+   "alphaT": 3.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_z1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 840.5,
+   "y": 48.5,
+   "w": 33,
+   "h": 33,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 4,
+   "bobT": 3.2,
+   "bx": 0,
+   "alphaMin": 0,
+   "alphaT": 3.2,
+   "phase": -0.55,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_z2"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 877,
+   "y": 19,
+   "w": 38,
+   "h": 38,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 4,
+   "bobT": 3.2,
+   "bx": 0,
+   "alphaMin": 0,
+   "alphaT": 3.2,
+   "phase": -1.1,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_pousse_0",
+    "scene_lieu_chats_pousse_1",
+    "scene_lieu_chats_pousse_2",
+    "scene_lieu_chats_pousse_1",
+    "scene_lieu_chats_pousse_0"
+   ],
+   "durees": [
+    1.7,
+    0.3,
+    0.9,
+    0.24,
+    1.1
+   ],
+   "sons": [
+    "",
+    "mini_touche",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 80,
+   "y": 673,
+   "w": 240,
+   "h": 226,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_sort_0_0",
+    "scene_lieu_chats_sort_0_1"
+   ],
+   "durees": [
+    2.4,
+    0.14
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 262,
+   "y": 589,
+   "w": 148,
+   "h": 138,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 7,
+   "bobT": 2.2,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_sort_1_0",
+    "scene_lieu_chats_sort_1_1"
+   ],
+   "durees": [
+    3.0999999999999996,
+    0.14
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 462,
+   "y": 587,
+   "w": 148,
+   "h": 138,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 7,
+   "bobT": 2.7,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1.4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_sort_2_0",
+    "scene_lieu_chats_sort_2_1"
+   ],
+   "durees": [
+    3.3,
+    0.14
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 365,
+   "y": 611,
+   "w": 178,
+   "h": 150,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 4,
+   "bobT": 3.1,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_boite"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 365,
+   "y": 796,
+   "w": 430,
+   "h": 312,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_queue_boite"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 565,
+   "y": 775,
+   "w": 170,
+   "h": 170,
+   "px": 0.14,
+   "py": 0.86,
+   "rot": 9,
+   "rotT": 2.1,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_carte_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 500,
+   "y": 352,
+   "w": 120,
+   "h": 148,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 6,
+   "rotT": 5.27,
+   "bob": 11,
+   "bobT": 3.1,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_carte_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 586,
+   "y": 500,
+   "w": 120,
+   "h": 148,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 6,
+   "rotT": 4.42,
+   "bob": 11,
+   "bobT": 2.6,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.9,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_carte_2"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 654,
+   "y": 632,
+   "w": 120,
+   "h": 148,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 6,
+   "rotT": 6.29,
+   "bob": 11,
+   "bobT": 3.7,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1.8,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_biblique_0",
+    "scene_lieu_chats_biblique_1"
+   ],
+   "durees": [
+    3.6,
+    0.16
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1745,
+   "y": 255,
+   "w": 246,
+   "h": 210,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 8,
+   "bobT": 5.2,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_croisee"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1744,
+   "y": 352,
+   "w": 264,
+   "h": 424,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_fenetre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1845,
+   "y": 495,
+   "w": 150,
+   "h": 150,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_pain_0",
+    "scene_lieu_chats_pain_1"
+   ],
+   "durees": [
+    2.9,
+    0.14
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1005,
+   "y": 628,
+   "w": 210,
+   "h": 136,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_vapeur_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1000,
+   "y": 577,
+   "w": 28,
+   "h": 58,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 5,
+   "bobT": 2.2,
+   "bx": 0,
+   "alphaMin": 0.1,
+   "alphaT": 2.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_vapeur_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1030,
+   "y": 577,
+   "w": 28,
+   "h": 58,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 5,
+   "bobT": 2.2,
+   "bx": 0,
+   "alphaMin": 0.1,
+   "alphaT": 2.2,
+   "phase": 0.7,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_vapeur_2"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1062,
+   "y": 577,
+   "w": 28,
+   "h": 58,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 5,
+   "bobT": 2.2,
+   "bx": 0,
+   "alphaMin": 0.1,
+   "alphaT": 2.2,
+   "phase": 1.5,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_bagarre_0",
+    "scene_lieu_chats_bagarre_1",
+    "scene_lieu_chats_bagarre_2",
+    "scene_lieu_chats_bagarre_1"
+   ],
+   "durees": [
+    0.16,
+    0.14,
+    0.17,
+    0.15
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1595,
+   "y": 626,
+   "w": 230,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_long_0",
+    "scene_lieu_chats_long_1",
+    "scene_lieu_chats_long_0",
+    "scene_lieu_chats_long_1"
+   ],
+   "durees": [
+    2.9,
+    0.14,
+    0.5,
+    0.14
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1230,
+   "y": 920,
+   "w": 1380,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_long_queue"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 80,
+   "y": 930,
+   "w": 220,
+   "h": 200,
+   "px": 0.1,
+   "py": 0.8,
+   "rot": 6,
+   "rotT": 2.4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_chats_pres_0",
+    "scene_lieu_chats_pres_1"
+   ],
+   "durees": [
+    4.2,
+    0.18
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1831,
+   "y": 780,
+   "w": 230,
+   "h": 360,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 6,
+   "bx": 5,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": true
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 370,
+   "y": 660,
+   "w": 520,
+   "h": 560,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 24,
+   "bobT": 13,
+   "bx": 22,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    9.3
+   ],
+   "sons": [
+    "miaou",
+    ""
+   ],
+   "volume": 0.22,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1.2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    12.8
+   ],
+   "sons": [
+    "mini_passager_miaou",
+    ""
+   ],
+   "volume": 0.2,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 5,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    7.8
+   ],
+   "sons": [
+    "mini_passager_ronron",
+    ""
+   ],
+   "volume": 0.4,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 3,
+   "devant": false
+  }
+ ],
+ "colonne": 1250,
+ "decorInfo": "scene_lieu_chats_info"
+}

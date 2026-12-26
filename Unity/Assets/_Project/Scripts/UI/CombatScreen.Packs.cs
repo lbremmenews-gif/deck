@@ -146,6 +146,7 @@ namespace Deck.UI
                 RawImage pic = ar.gameObject.AddComponent<RawImage>();
                 pic.texture = art; pic.raycastTarget = false;
                 CardTint.Back(pic, CardTint.Of(o.kind));
+                CatFace(pic, false);
             }
             else
             {

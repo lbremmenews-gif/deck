@@ -5,6 +5,7 @@
 #   ./enligne.sh loin cube --retard 8 --accroc 7  comme par une mauvaise connexion : 130 ms de retard, une demi-seconde de silence toutes les 7 s
 #   ./enligne.sh partie "" -deck-clickguest /tmp/clics   une partie courte entière : l'hôte est un robot, l'invité clique à la souris (UI/NetClickGuest.cs)
 #   ./enligne.sh longue "" -deck-full 1          une longue partie entière, deux robots (« -deck-autotest », Net/OnlineGame.cs)
+#   ./enligne.sh chats "" --chats 1 -deck-full 1  la Boîte de Schrödinger sort dans la partie : chacun voit sa main devenir des chats
 #   ./enligne.sh retour bois --coupure 1         l'invité perd Internet en plein mini-jeu, puis revient avec le même code
 #   JOUEURS=4 ./enligne.sh quatre sacre,cube     quatre joueurs, chacun sur sa machine
 #   LANGUES=fr,en ./enligne.sh mixte bois        l'hôte en français, l'invité en anglais

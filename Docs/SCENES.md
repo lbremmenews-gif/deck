@@ -165,6 +165,8 @@ anges couverts d'yeux, écriteau) est dans `scenes/_carte.js` (`window.CARTE`), 
 - La prison de Guantanamen (24 décembre, `Docs/PRISON.md`) : `lieu_prison` (vote et refus : un boulet par joueur, la clé au clou = Refuser, la
   case 9) et `lieu_cle` (compte rendu de la clé : la nuit, le geôlier endormi). L'entrée en prison est un avis en vignettes : un avis qui a des
   vignettes ne passe pas par `DrawNoticeScene`, même si son titre a un lieu.
+- La Boîte de Schrödinger (26 décembre, `Docs/CHATS.md`) : `lieu_boite` (vote : la boîte = Ouvrir, le rouleau de ruban = Refermer) et `lieu_chats`
+  (compte rendu « Des chats partout »). Les deux partagent leur décor, `scenes/_labo.js`.
 - Test au clic : lot Y (`-deck-click-lots Y`) ; le Péage est aussi vérifié au lot M. Sans les images d'un lieu, l'écran d'avant reprend.
 
 ## Le compte rendu d'un vote en images (12 décembre, au soir)

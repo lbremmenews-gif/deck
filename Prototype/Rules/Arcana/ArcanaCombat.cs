@@ -1313,6 +1313,7 @@ namespace Deck.Rules.Arcana
 
         private void Down(HeroUnit h)
         {
+            if (LandsOnFeet(h)) return;   // les cartes sont des chats (ArcanaCats.cs)
             h.Armor = 0; h.Ended = true; h.Familiar = null; h.Jailed = 0; h.Bubbles.Clear(); h.Slip = 0;
             h.Gage = 0; h.Burn = 0; h.DarkBubble = 0;
             if (BossPrey == h.Id) BossPrey = -1;

@@ -68,7 +68,7 @@ function readEvents() {
   await p.evaluate(async src => { window.__heros = await Promise.all(src.map(async u => { const i = new Image(); i.src = u; await i.decode(); return i; })); }, MOCKS ? ['rat', 'crapaud', 'hibou', 'serpent'].map(h => 'data:image/png;base64,' + fs.readFileSync(path.join(UNITY, 'Resources/CardFlips/flip_' + h + '.png')).toString('base64')) : []);
   // les signes des héros et le voile de la colonne des PV, pour les mêmes maquettes
   await p.evaluate(async o => { window.__signes = {}; for (const k in o) { const i = new Image(); i.src = o[k]; await i.decode(); if (k === 'voile') window.__voile = i; else window.__signes[k] = i; } }, MOCKS ? Object.fromEntries([['rat', 'signe_rat'], ['crapaud', 'signe_crapaud'], ['hibou', 'signe_hibou'], ['serpent', 'signe_serpent'], ['voile', 'voile_papier']].map(q => [q[0], path.join(UNITY, q[0] === 'voile' ? 'Resources/Ui' : 'Art/UI', q[1] + '.png')]).filter(q => fs.existsSync(q[1])).map(q => [q[0], 'data:image/png;base64,' + fs.readFileSync(q[1]).toString('base64')])) : {});
-  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'scenekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
+  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'familiersanim.js', 'cardart.js', 'cardchats.js', 'scenekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
   for (const f of fs.readdirSync(path.join(HERE, 'scenes')).filter(f => f.endsWith('.js')).sort()) await p.addScriptTag({ path: path.join(HERE, 'scenes', f) });
   await p.evaluate(v => { window.__vote = v; }, !!process.env.VOTE);
   const events = readEvents();

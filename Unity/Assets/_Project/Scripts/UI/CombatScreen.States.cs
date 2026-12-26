@@ -81,6 +81,7 @@ namespace Deck.UI
                 case "ombre": return "OMBRE";
                 case "bras_droit": return "SANS BRAS";
                 case "mauvais_oeil": return "VISÉ";
+                case "neuf_vies": return "À L'ABRI";
                 default: return Caps(s.name ?? "");
             }
         }

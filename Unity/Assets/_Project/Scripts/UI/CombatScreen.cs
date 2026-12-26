@@ -435,6 +435,7 @@ namespace Deck.UI
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             KeepFoeIntents(_v);
             _v = view;
+            CatsSync(view, newLines, animate && !seatChanged); // les cartes sont-elles des chats ? avant d'en dessiner une (CombatScreen.Cats.cs)
             PreloadStrikes();
             if (seatChanged) { _finaleUntil = -10f; _lastWasCombat = false; }
             // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
@@ -722,6 +723,7 @@ namespace Deck.UI
             public float actStart = -10f, recoilStart = -10f;
             public float squashStart = -10f, liftStart = -10f, recoilAmp = 10f;
             public float hopStart = -10f; // petit saut de joie quand un ange tombe (CombatScreen.Emanata.cs)
+            public float catAt = -10f;    // il retombe sur ses pattes (CombatScreen.Cats.cs)
             public float squashX = 0.07f, squashY = -0.08f, squashLife = 0.16f, recoilLife = 0.3f;
             public int actKind; // 0 attaque, 1 parade, 2 pouvoir
             public Vector2 actOff;
@@ -870,6 +872,7 @@ namespace Deck.UI
                 {
                     uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
                     uw.dyingPending = true;
+                    CatEars.Down(uw.body, uw.dyingStart);
                     _dying.Add(uw);
                     // sa règle et ses états s'effacent tout de suite : les vivants se resserrent et écrivent les leurs au même endroit (24 décembre)
                     DestroyChildren(uw.root, "Règle de l'ange");
@@ -1028,6 +1031,7 @@ namespace Deck.UI
                 uw.blockT.margin = new Vector4(0, 0, 0, 6);
             }
             _unitsById[u.id] = uw;
+            if (_catsOn && _catsTurn == 0) TableEars(uw, Mathf.Max(Now, uw.enterAt) + 0.5f); // les cartes sont des chats : la sienne a des oreilles (CombatScreen.Cats.cs)
             return uw;
         }
 
@@ -1284,6 +1288,7 @@ namespace Deck.UI
                 }
                 order.Add(c);
             }
+            if (animate && drawn > 0) CatsTurn(order); // la première main d'après la boîte : ses cartes se retournent en chats (CombatScreen.Cats.cs)
             _handOrder = order;
             _aimTextOn = int.MinValue;   // la vue a changé : la carte qui vise relit ce qu'elle fera à l'ange (TickAimText)
             for (int i = 0; i < order.Count; i++) order[i].order = i;
@@ -1344,6 +1349,7 @@ namespace Deck.UI
             var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, body = _faceBody, scale = HandCardW / FaceW };
             c.shadow = ShadowOf(cv);
             Glance(c);
+            if (_catsTurn == 0 && IsCat(HandArt(c)?.texture)) HandEars(c, Now - 9f); // une carte-chat a des oreilles qui dépassent (CombatScreen.Cats.cs)
             return c;
         }
 
@@ -1381,6 +1387,7 @@ namespace Deck.UI
                 var ri = ar.gameObject.AddComponent<RawImage>();
                 ri.texture = art; ri.raycastTarget = false;
                 CardTint.Back(ri, CardTint.Of(type)); // la couleur de la sorte, sous le dessin détouré
+                CatFace(ri, true); // une carte-chat a des yeux qui suivent la souris (CatEyes.cs)
                 // L'étiquette du type du cadre (112..272 × 288..324) repasse par-dessus le bas de l'image : le même cadre, vu par cette fenêtre.
                 RectTransform win = UiKit.Rect("Étiquette", frame.transform);
                 Local(win, 192 - 192, 306 - 300, 160, 36);
@@ -1601,8 +1608,15 @@ namespace Deck.UI
 
         private static readonly Dictionary<string, Texture2D> CardArtCache = new Dictionary<string, Texture2D>();
 
-        /// <summary>Illustration Resources/CardArt/&lt;id&gt; (mise en cache) ; une carte améliorée prend l'image de sa carte de base. Null s'il n'y en a pas.</summary>
+        /// <summary>L'image d'une carte telle qu'elle est en ce moment : son chat quand « La Boîte de Schrödinger » est passée (CombatScreen.Cats.cs), son dessin sinon.</summary>
         private static Texture2D CardArt(string id)
+        {
+            Texture2D cat = CatArt(id);
+            return cat != null ? cat : PlainArt(id);
+        }
+
+        /// <summary>Illustration Resources/CardArt/&lt;id&gt; (mise en cache) ; une carte améliorée prend l'image de sa carte de base. Null s'il n'y en a pas.</summary>
+        private static Texture2D PlainArt(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
             if (CardArtCache.TryGetValue(id, out Texture2D t)) return t;
@@ -1944,6 +1958,7 @@ namespace Deck.UI
             c.flyTo = FlyTarget(target >= 0 ? target : ShadowTarget(c));
             c.parked = false;
             _pendingPlay.Add(c.data.instanceId);
+            CatSays(c);
             if (!_leaving.Contains(c)) _leaving.Add(c); // elle s'envole au clic, sans attendre la réponse de l'hôte (en ligne : un aller-retour)
             if (_hover == c) _hover = null;
             if (IAmBoss) { Emit(PlayerIntent.Flow(_v.playerId, Deck.Rules.Flow.IntentKind.BossPlay, c.data.instanceId, target, 0)); return; }
@@ -2433,6 +2448,17 @@ namespace Deck.UI
                         HeroFallAt(l.targetId, hit); // la carte du héros bascule à l'heure du coup
                         feelAt = hit;
                         break;
+                    case "Revived":
+                        if (l.vfx == "neuf_vies")
+                        {
+                            // les cartes sont des chats : 0 PV à l'impact, un tour en l'air, et ses 9 PV quand il retombe sur ses pattes (CombatScreen.Cats.cs)
+                            int cat = l.targetId; float jump = Mathf.Max(hit, now) + 0.16f, ground = jump + CatSpinLife;
+                            At(jump, () => CatLands(cat));
+                            StepAt(cat, l.amount, 0, ground);
+                            Pop(cat, "+" + l.amount, UiKit.Green, "picto_coeur", ground, false);
+                            feelAt = ground;
+                        }
+                        break;
                     case "ressenti": case "MarksConsumed":
                         feelAt = hit;
                         break;
@@ -2751,6 +2777,7 @@ namespace Deck.UI
             }
             if (NoticeOpen) Juice.TakeBand(); // une page à lire couvre tout : ni tampon (« ENCHAÎNEMENT ×5 ») ni bilan de tour sur son titre
             FitStage(); // après le réglage de Juice.OffScreen : la secousse d'un combat fini ne passe plus une image de trop
+            TickCats();
             if (!Application.isPlaying) Juice.Tick();
             float now = Now;
             float dt = Application.isPlaying ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 1f;
@@ -2963,6 +2990,7 @@ namespace Deck.UI
             uw.body.anchoredPosition = new Vector2(uw.actOff.x + shake, -uw.actOff.y); // seul le corps de la carte bouge : barre et nombres restent en place
             if (uw.cage != null) TickCage(uw, now, boil); // en prison : la cage ne bouge pas, c'est lui qui bouge derrière (CombatScreen.Prison.cs)
             TickHeroFall(uw, now);
+            TickCatLanding(uw, now);
             // Barre de vie : elle rattrape la valeur par à-coups.
             // Elle tombe vite ; la traînée ocre reste un quart de seconde puis fond.
             if (uw.target < uw.shown - 0.001f && uw.trailShown <= uw.shown + 0.001f) uw.trailWait = now + 0.25f;

@@ -1,6 +1,6 @@
 // Le jeu en ligne sans Unity : la scène du menu (Net/Editor/NetSceneBuilder.cs), l'essai automatique du jeu (« -deck-autotest », Net/OnlineGame.cs)
 // et, par-dessus, les mini-jeux joués en temps réel par les deux machines. À lancer par enligne.sh, un programme par joueur.
-//   nuage EnLigne --parle --role hote|invite --port 47100 [--mj ouija,garde] [--retard 4] [--accroc 20] -deck-autotest host|join -deck-codefile f
+//   nuage EnLigne --parle --role hote|invite --port 47100 [--mj ouija,garde] [--chats 1] [--retard 4] [--accroc 20] -deck-autotest host|join -deck-codefile f
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -61,17 +61,49 @@ public static class Ligne
         Moteur.EachFrame.Insert(0, Prise.Image);
         Accueil();
         IEnumerator suite = Film.O("mj") != null ? MiniJeux(Film.O("mj")) : null;
+        bool chats = Film.O("chats") != null;
+        if (chats) { ArcanaGame.CatsOdds = 1; ArcanaGame.CatsSteps = 99; }   // la boîte sort dès qu'un mystère s'y prête
         float max = Film.N("max", 3600), dit = 0f; var montre = System.Diagnostics.Stopwatch.StartNew();
         while (!Application.Fini && Time.unscaledTime < max)
         {
             if (suite != null && !suite.MoveNext()) { suite = null; break; }
             yield return null;
+            if (chats) RegardeLesChats();
             if (Time.unscaledTime > dit + 30f) { dit = Time.unscaledTime; Dit("à " + dit.ToString("0") + " s jouées, en " + montre.Elapsed.TotalSeconds.ToString("0") + " s"); }
         }
         if (!Application.Fini && Time.unscaledTime >= max) Juge(false, "essai coupé à " + max + " s");
+        if (chats) Juge(_chats > 0 && _mainEnChats > 0, "les chats de la Boîte de Schrödinger : " + (_chats == 0 ? "la boîte n'est pas sortie, relancer" : _mainEnChats + " cartes de ma main changées en chats sous mes yeux"));
         foreach (var w in Fil.Weight) Dit("poids " + w.Key + " : " + w.Value.n + " messages, " + w.Value.bytes / w.Value.n + " octets en moyenne, " + w.Value.most + " au plus");
         Dit("fin : " + _bons + " OK, " + _rates + " échecs, " + Moteur.Errors + " erreurs du jeu");
     }
+
+    /// <summary>--chats 1 : chez chacun, une fois les chats sortis, la première main se retourne et ne montre plus que des chats (Docs/CHATS.md).
+    /// Chez l'hôte, jusque-là : un combat, puis rien que des mystères autour de la table, qui ne meurt pas en chemin.</summary>
+    private static void RegardeLesChats()
+    {
+        PlayerView v = Vue; CombatScreen e = Ecran;
+        if (v == null || e == null || v.over) return;
+        if (v.phase == "Combat") _combat = true;
+        ArcanaGame g = _hote ? Hote?.Game : null;
+        if (_chats == 0 && g != null && g.Grid != null && v.flow.phase == (int)FlowPhase.GrandMap)
+        {
+            for (int i = 0; i < g.Run.Party.Count; i++) g.Run.Party[i].Hp = g.Run.MaxHpOf(i);
+            for (int d = 0; d < 4; d++)
+            {
+                MapCase la = g.Grid.At(g.Grid.Pos.X + GrandMap.Dx[d], g.Grid.Pos.Y + GrandMap.Dy[d]);
+                if (la != null && la != g.Grid.Door && !la.Done) la.Kind = la.Mask = _combat ? CaseKind.Event : CaseKind.Combat;
+            }
+        }
+        if (_chats == 0 && v.flow.cats) { _chats = 1; Dit("les chats sont sortis"); }
+        if (_chats == 0 || v.phase != "Combat" || _attente < 0f) return;
+        // le robot jouerait la main avant qu'elle ait fini d'arriver : comme un joueur, il la regarde d'abord
+        if (_attente == 0f) { _attente = Time.unscaledTime + 20f; Robot(false); }
+        bool vu = e.DebugCatTurns > 0 && e.DebugCatTurns >= v.hand.Count && e.DebugCatHand.cats > 0 && e.DebugCatHand.plain == 0;
+        if (!vu && Time.unscaledTime < _attente) return;
+        _attente = -1f; Robot(true); if (!vu) return;
+        _mainEnChats = e.DebugCatTurns; Film.Photo("chats_" + (_hote ? "hote" : "invite"));
+    }
+    private static int _chats, _mainEnChats; private static bool _combat; private static float _attente;
 
     // ------------------------------------------------------------------ les mini-jeux, à deux machines
 

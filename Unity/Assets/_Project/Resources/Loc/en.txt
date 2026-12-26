@@ -10825,3 +10825,26 @@ III  ·  {0}	III  ·  {0}
 IV  ·  {0}	IV  ·  {0}
 V  ·  {0}	V  ·  {0}
 VI  ·  {0}	VI  ·  {0}
+
+# La Boîte de Schrödinger (26 décembre) : ArcanaGame.Cats.cs, ArcanaCats.cs, CombatScreen.Cats.cs
+La Boîte de Schrödinger	Schrödinger's Box
+Dans un vieux laboratoire, une boîte ronronne. L'étiquette : « Chat mort et vivant. Ne pas vérifier. »	In an old laboratory, a box is purring. The label: "Cat both dead and alive. Do not check."
+Ouvrir la boîte	Open the box
+Juste pour voir.	Just to see.
+Refermer la boîte	Close the box again
+Trois tours de ruban adhésif, et on n'en parle plus.	Three turns of duct tape, and we never speak of it again.
+Des chats partout	Cats Everywhere
+Le chat est vivant. Tous les autres aussi.	The cat is alive. So are all the others.
+Trois tours de ruban. Le chat sort par l'autre côté, avec tous les autres.	Three turns of tape. The cat walks out the other side, with all the others.
+Jusqu'à la fin de l'étage, toutes les cartes sont des chats. Elles font la même chose qu'avant.	Until the end of the floor, all the cards are cats. They do the same thing as before.
+Un chat retombe sur ses pattes : le premier héros qui tombe se relève avec {0} PV.	A cat lands on its feet: the first hero to fall gets back up with {0} HP.
+Toutes les cartes sont des chats.	All the cards are cats.
+Les cartes sont des chats : à cet étage, le premier héros qui tombe se relève avec {0} PV.	The cards are cats: on this floor, the first hero to fall gets back up with {0} HP.
+Neuf vies	Nine Lives
+{0} retombe sur ses pattes, avec {1} PV.	{0} lands on its feet, with {1} HP.
+Sur ses pattes	On its feet
+Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le prochain tour.	They just landed on their feet: no blow from an angel reaches them before next turn.
+À l'abri	Safe
+Les chats sont partis. Un seul est resté, sur une carte de chacun.	The cats have left. Only one stayed behind, on a card of each player.
+Les chats sont partis. Un seul est resté, sur une de tes cartes.	The cats have left. Only one stayed behind, on one of your cards.
+Les chats sont partis.	The cats have left.

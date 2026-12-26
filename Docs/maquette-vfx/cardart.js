@@ -5,6 +5,9 @@
 (function () {
   const K = window.inkKit, INK = K.INK, CREAM = K.CREAM, RED = K.RED, GREEN = K.GREEN, BLUE = K.BLUE, YELLOW = K.YELLOW, FLESH = K.FLESH;
   const NIGHT = '#45424d', PAPER = '#f1e7cf', DUSK = '#786c98', W = 324, H = 224, G = 180;   // G : la ligne du sol
+  // La Boîte de Schrödinger (26 décembre) : la même scène, jouée par un chat. cardchats.js remplit CAT avec un chat par héros (mêmes repères,
+  // mêmes options) ; tant que CAT.on vaut 0, rien ne change ici.
+  const CAT = window.cardCats = { on: 0 };
   const at = (ctx, x, y, rot, k, fn) => { ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (k && k !== 1) ctx.scale(k, k); fn(); ctx.restore(); };
   const limb = (ctx, r, pts, w, col) => { K.line(ctx, r, pts, w + 5, INK, 0.3); K.line(ctx, r, pts, w, col, 0.3); };
   const dot = (ctx, r, x, y, k, col) => K.blob(ctx, r, x, y, k, k, col || INK, 0);
@@ -51,12 +54,14 @@
     for (let i = 1; i < n; i++) { const cx = a[0] + (b[0] - a[0]) * i / n, cy = a[1] + (b[1] - a[1]) * i / n; K.line(ctx, r, [[cx - uy * w * 0.5, cy + ux * w * 0.5], [cx + uy * w * 0.5, cy - ux * w * 0.5]], 3.6, INK, 0.1); }
   }
   function arm(ctx, r, x, y, ang, len, col, hand, hold) {
+    if (CAT.on) return CAT.arm(ctx, r, x, y, ang, len, col, hand, hold);
     const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
     if (col === 'raye') rayeLimb(ctx, r, [[x, y], [ex, ey]], 9); else limb(ctx, r, [[x, y], [ex, ey]], 7, col); K.blob(ctx, r, ex, ey, 5.5, 5.5, hand, 2.5);
     if (hold) at(ctx, ex, ey, ang, 1, () => hold(ctx, r));
   }
   // Le Rat : museau à droite. o : lean, head, step, legL, legR, armR, armL, hold, holdL, mad
   function rat(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.rat(ctx, r, x, y, k, o);
     o = o || {};
     at(ctx, x, y, o.lean || 0, k, () => {
       K.line(ctx, r, [[-16, -24], [-38, -12], [-54, -26], [-46, -42]], 5, INK, 0.5); K.line(ctx, r, [[-16, -24], [-38, -12], [-54, -26], [-46, -42]], 2, FLESH, 0.5);
@@ -83,6 +88,7 @@
   }
   // Le Crapaud : o : lean, mouth (ouverte), tongue ([x, y] du bout), armR, hold, crown (inclinaison), squash, back (vu de dos, en boule)
   function toad(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.toad(ctx, r, x, y, k, o);
     o = o || {};
     at(ctx, x, y, o.lean || 0, k, () => {
       const q = o.squash || 0;
@@ -109,6 +115,7 @@
   }
   // Le Hibou : o : lean, wingL, wingR (angle, 0 = repliée le long du corps), staff, shut (yeux fermés), mad, peck
   function owl(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.owl(ctx, r, x, y, k, o);
     o = o || {};
     at(ctx, x, y, o.lean || 0, k, () => {
       [[-12, 0], [12, 0]].forEach(f => tri(ctx, r, [f[0] - 8, 0], [f[0], -10], [f[0] + 8, 0], YELLOW, 3));
@@ -128,6 +135,7 @@
   }
   // Le Serpent : o.path (le corps, de la queue à la tête), mouth (gueule ouverte), noHat, ghost (peau vide, en pointillés)
   function snake(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.snake(ctx, r, x, y, k, o);
     o = o || {};
     const p = o.path || [[-44, -6], [8, -8], [34, -28], [8, -50], [-22, -60], [-26, -86], [-2, -106], [28, -104]];
     at(ctx, x, y, o.lean || 0, k, () => {
@@ -167,7 +175,7 @@
   const palm = (ctx, r) => K.shape(ctx, r, [[0, -6], [16, -22], [22, -8], [34, -8], [26, 4], [32, 16], [18, 12], [8, 20], [0, 6]], GREEN, 3);
   const hide = (ctx, r) => { K.shape(ctx, r, [[4, -20], [30, -26], [44, -8], [40, 26], [22, 20], [10, 30], [0, 14]], GREEN, 3.5); [[18, -8], [30, 6], [16, 12]].forEach(q => K.blob(ctx, r, q[0], q[1], 4, 3.5, null, 2)); };
   const wing = (ctx, r) => K.shape(ctx, r, [[0, 4], [26, -22], [24, 0], [34, 12], [20, 16], [4, 14]], CREAM, 3.5);
-  const handPic = (ctx, r, x, y, rot, k) => at(ctx, x, y, rot, k, () => K.shape(ctx, r, [[-30, -8], [0, -10], [10, -18], [16, -8], [26, -6], [26, 2], [16, 6], [20, 12], [6, 14], [-30, 10]], FLESH, 3));
+  const handPic = (ctx, r, x, y, rot, k) => CAT.on ? CAT.handPic(ctx, r, x, y, rot, k) : at(ctx, x, y, rot, k, () => K.shape(ctx, r, [[-30, -8], [0, -10], [10, -18], [16, -8], [26, -6], [26, 2], [16, 6], [20, 12], [6, 14], [-30, 10]], FLESH, 3));
   const dart = (ctx, r, x, y, rot) => at(ctx, x, y, rot, 1, () => { K.line(ctx, r, [[-18, 0], [12, 0]], 3, INK, 0.1); tri(ctx, r, [10, -4], [22, 0], [10, 4], CREAM, 2); tri(ctx, r, [-22, -7], [-12, 0], [-22, 7], RED, 2); });
   const spiky = (ctx, r, x, y, k) => { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; tri(ctx, r, [x + Math.cos(a - 0.35) * 7 * k, y + Math.sin(a - 0.35) * 7 * k], [x + Math.cos(a) * 15 * k, y + Math.sin(a) * 15 * k], [x + Math.cos(a + 0.35) * 7 * k, y + Math.sin(a + 0.35) * 7 * k], CREAM, 2); } bauble(ctx, r, x, y, k); };
   const wave = (ctx, r, x, y, k, col) => at(ctx, x, y, 0, k, () => { K.shape(ctx, r, [[-70, 0], [-56, -40], [-20, -72], [26, -78], [56, -56], [60, -30], [40, -40], [22, -30], [30, 0]], col || GREEN, 4); [[-30, -44], [0, -56], [-44, -20]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 18, q[1] - 6]], 2.5, CREAM, 0.3)); [[62, -66], [74, -44], [70, -20]].forEach(q => drop(ctx, r, q[0], q[1], 0.7, col || GREEN)); });
@@ -526,6 +534,7 @@
   // ----- Les cartes de Melchisédech (combat final) : des habits vides sur une chaise haute, un œil qui flotte, une couronne trop grande -----
   // melch : o.armL / o.armR = où va la manchette (repère du personnage, sol en 0, il fait 210 de haut), mad (l'œil rayonne), noCrown, noEye
   function melch(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.melch(ctx, r, x, y, k, o);
     o = o || {};
     at(ctx, x, y, 0, k, () => {
       [-1, 1].forEach(sd => K.shape(ctx, r, [[sd * 30, -70], [sd * 21, -70], [sd * 38, 0], [sd * 48, 0]], INK, 3));
@@ -582,23 +591,23 @@
   // ----- Les cartes d'hôte (12 décembre) : au combat final, Melchisédech joue aussi deux cartes du héros qu'il porte. -----
   // Une idée par vignette : ce qu'il a pris au héros (son dos, ses doigts, ses yeux, sa langue…) sort des habits vides.
   // la serre du Hibou : la patte part de l'origine vers le bas, trois doigts, trois griffes
-  const talon = (ctx, r, x, y, rot, k) => at(ctx, x, y, rot, k || 1, () => {
+  const talon = (ctx, r, x, y, rot, k) => CAT.on ? CAT.talon(ctx, r, x, y, rot, k) : at(ctx, x, y, rot, k || 1, () => {
     limb(ctx, r, [[0, -22], [0, 0]], 5, YELLOW);
     [[-15, 15, -11, 5], [0, 21, 0, 8], [15, 15, 11, 5]].forEach(t => { limb(ctx, r, [[0, 0], [t[2], t[3]], [t[0], t[1]]], 4, YELLOW); tri(ctx, r, [t[0] - 3.5, t[1]], [t[0] + 3.5, t[1]], [t[0], t[1] + 10], INK, 0); });
   });
   // le museau du Chien, qui sort d'une manche ou du col (origine : là où il sort), tourné vers la droite ; hold : ce qu'il tient dans la gueule
-  const muzzle = (ctx, r, x, y, rot, k, hold) => at(ctx, x, y, rot || 0, k || 1, () => {
+  const muzzle = (ctx, r, x, y, rot, k, hold) => CAT.on ? CAT.muzzle(ctx, r, x, y, rot, k, hold) : at(ctx, x, y, rot || 0, k || 1, () => {
     K.shape(ctx, r, [[-4, -11], [14, -13], [38, -5], [40, 7], [12, 11], [-4, 9]], FLESH, 3.5);
     dot(ctx, r, 39, -2, 4.4); K.line(ctx, r, [[16, 6], [28, 8], [38, 5]], 2.2, INK, 0.2);
     if (hold) at(ctx, 34, 12, 0, 1, () => hold(ctx, r));
   });
   // la main du Crapaud, ouverte : quatre doigts aux bouts ronds (origine : le poignet, doigts vers le haut)
-  const toadHand = (ctx, r, x, y, rot, k) => at(ctx, x, y, rot || 0, k || 1, () => {
+  const toadHand = (ctx, r, x, y, rot, k) => CAT.on ? CAT.toadHand(ctx, r, x, y, rot, k) : at(ctx, x, y, rot || 0, k || 1, () => {
     [[-0.95, 15], [-0.32, 18], [0.32, 18], [0.95, 15]].forEach(f => { const ex = Math.sin(f[0]) * f[1], ey = -4 - Math.cos(f[0]) * f[1]; limb(ctx, r, [[0, -4], [ex, ey]], 3.2, GREEN); K.blob(ctx, r, ex, ey, 3.6, 3.6, GREEN, 2.2); });
     K.blob(ctx, r, 0, -2, 9, 7.5, GREEN, 3);
   });
   // la tête du Chien seule (celle de dogH, oreille bleue, casquette à hélice), museau à droite ; o : mouth, noHat, hold
-  const dogHead = (ctx, r, x, y, rot, k, o) => at(ctx, x, y, rot || 0, k || 1, () => {
+  const dogHead = (ctx, r, x, y, rot, k, o) => CAT.on ? CAT.dogHead(ctx, r, x, y, rot, k, o) : at(ctx, x, y, rot || 0, k || 1, () => {
     o = o || {};
     if (o.mouth) { K.shape(ctx, r, [[6, 8], [34, 8], [28, 24], [10, 18]], INK, 3); K.blob(ctx, r, 22, 17, 6, 4, RED, 0); }
     K.shape(ctx, r, [[-13, -15], [12, -16], [36, -5], [37, 8], [8, 11], [-13, 8]], FLESH, 4);
@@ -725,19 +734,21 @@
   // Sans familiersanim.js, faux : la scène garde alors l'ancien dessin (couleuvre, hydre, basilic ci-dessous).
   const fam = (ctx, id, clip, f, x, y, k, flip) => {
     const A = window.famAnim;
-    if (!A) return false;
+    if (!A || CAT.on) return false;   // en chats : couleuvre, hydre et basilic de cardchats.js
     ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.scale(k, k); ctx.translate(-A.frame / 2, -A.ground); A.draw(ctx, id, clip, f); ctx.restore();
     return true;
   };
   // L'ancien dessin des familiers (avant le 10 décembre), gardé pour les outils qui ne chargent pas familiersanim.js.
   // La Couleuvre : petite, dressée comme un point d'interrogation, très fière d'elle.
   function couleuvre(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.couleuvre(ctx, r, x, y, k, o);
     o = o || {};
     const p = o.path || [[-22, -4], [6, -5], [16, -18], [4, -32], [-6, -46], [6, -60], [24, -58]];
     at(ctx, x, y, o.lean || 0, k, () => { limb(ctx, r, p, 8, GREEN); const e = endDir(p); at(ctx, e[0], e[1], e[2], 1, () => famHead(ctx, r, o)); });
   }
   // L'Hydre : trois têtes sur un seul corps emmêlé, chacune tournée ailleurs ; elles se disputent.
   function hydre(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.hydre(ctx, r, x, y, k, o);
     o = o || {};
     at(ctx, x, y, 0, k, () => {
       limb(ctx, r, [[-44, -4], [-12, -6], [14, -18], [-8, -30], [-26, -18], [-6, -8], [30, -6]], 11, GREEN);
@@ -747,6 +758,7 @@
   }
   // Le Basilic : un gros serpent couronné d'une crête de coq ; un œil fermé, l'autre fait peur même au Serpent.
   function basilic(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.basilic(ctx, r, x, y, k, o);
     o = o || {};
     const p = o.path || [[-50, -6], [2, -8], [30, -26], [6, -50], [-20, -68], [-10, -98], [22, -110]];
     at(ctx, x, y, o.lean || 0, k, () => {
@@ -788,6 +800,7 @@
   // La Taupe du Carole Hotel, en petit, tournée vers la droite : ronde, sombre, gilet rouge, museau rose, deux coutures à la place des yeux.
   // o.cane : [x, y] du bout de sa canne (repère de la Taupe, pieds en 0)
   function taupe(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.taupe(ctx, r, x, y, k, o);
     o = o || {};
     at(ctx, x, y, o.lean || 0, k, () => {
       [[-16, -3], [18, -3]].forEach(f => K.blob(ctx, r, f[0], f[1], 13, 6, FLESH, 3));
@@ -1021,6 +1034,7 @@
   const bub = (ctx, r, x, y, rad, col) => { K.blob(ctx, r, x, y, rad, rad, col || GLASS, rad < 9 ? 1.8 : 3); if (rad >= 9) K.line(ctx, r, [[x - rad * 0.5, y - rad * 0.1], [x - rad * 0.15, y - rad * 0.5]], 2, INK, 0.2); };
   // Le poisson seul, museau à droite. o : mad, mouth (bouche en rond), noHat
   function fishBody(ctx, r, x, y, k, rot, o) {
+    if (CAT.on) return CAT.fishBody(ctx, r, x, y, k, rot, o);
     o = o || {};
     at(ctx, x, y, rot || 0, k, () => {
       tri(ctx, r, [-20, 0], [-38, -13], [-35, 13], YELLOW, 3);
@@ -1034,6 +1048,7 @@
   }
   // Le Poisson dans son bocal à pattes. o : lean, step, out (le poisson n'est pas dedans), fish (options du poisson), tilt (penche du poisson), empty
   function fishH(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.fishH(ctx, r, x, y, k, o);
     o = o || {};
     at(ctx, x, y, o.lean || 0, k, () => {
       const st = o.step || 0;
@@ -1047,6 +1062,7 @@
   }
   // Le Chien, de profil, museau à droite. o : lean, head, mouth (gueule ouverte), mad, tail (angle), noHat, hold (dans la gueule), step
   function dogH(ctx, r, x, y, k, o) {
+    if (CAT.on) return CAT.dogH(ctx, r, x, y, k, o);
     o = o || {};
     at(ctx, x, y, o.lean || 0, k, () => {
       const st = o.step || 0, ta = o.tail === undefined ? -1.0 : o.tail;
@@ -1183,7 +1199,7 @@
   const wiggle = (ctx, r, x, y, k) => [[-1, -1], [1, -1], [1, 1]].forEach((d, i) => K.line(ctx, r, [[x + d[0] * 14 * k, y + d[1] * 10 * k], [x + d[0] * 22 * k, y + d[1] * 16 * k]], 2.5, INK, 0.3));
   const bump = (ctx, r, x, y, w, h) => { K.blob(ctx, r, x, y, w, h, BLUE, 4); dot(ctx, r, x - w * 0.4, y - 2, 3.2, YELLOW); dot(ctx, r, x + w * 0.35, y + 1, 3.2, YELLOW); };
   const tally = (ctx, r, x, y, n) => { for (let i = 0; i < n; i++) { const g = Math.floor(i / 5), j = i % 5; if (j < 4) K.line(ctx, r, [[x + g * 34 + j * 6, y], [x + g * 34 + j * 6 + 1, y + 20]], 2, INK, 0.2); else K.line(ctx, r, [[x + g * 34 - 3, y + 16], [x + g * 34 + 24, y + 4]], 2, INK, 0.2); } };
-  const fist = (ctx, r, x, y, k) => at(ctx, x, y, 0, k || 1, () => { K.blob(ctx, r, 0, 0, 22, 18, FLESH, 3.5); [-10, -2, 6].forEach(yy => K.line(ctx, r, [[-18, yy], [-6, yy + 1]], 2, INK, 0.2)); K.shape(ctx, r, [[14, -12], [60, -14], [60, 14], [14, 12]], CREAM, 3.5); });
+  const fist = (ctx, r, x, y, k) => CAT.on ? CAT.fist(ctx, r, x, y, k) : at(ctx, x, y, 0, k || 1, () => { K.blob(ctx, r, 0, 0, 22, 18, FLESH, 3.5); [-10, -2, 6].forEach(yy => K.line(ctx, r, [[-18, yy], [-6, yy + 1]], 2, INK, 0.2)); K.shape(ctx, r, [[14, -12], [60, -14], [60, 14], [14, 12]], CREAM, 3.5); });
   const lectern = (ctx, r, x, k) => at(ctx, x, G, 0, k || 1, () => { K.line(ctx, r, [[0, 0], [0, -58]], 5, INK, 0.3); K.line(ctx, r, [[-16, 0], [16, 0]], 5, INK, 0.3); K.shape(ctx, r, [[-26, -58], [26, -70], [28, -62], [-24, -50]], NIGHT, 3); K.shape(ctx, r, [[-18, -64], [18, -74], [20, -66], [-16, -56]], RED, 3); });
   const napkin = (ctx, r, x, y, rot) => at(ctx, x, y, rot, 1, () => { K.shape(ctx, r, [[-16, -4], [16, -4], [0, 30]], CREAM, 3); K.blob(ctx, r, -16, -6, 5, 5, CREAM, 2.5); K.blob(ctx, r, 16, -6, 5, 5, CREAM, 2.5); });
   const stone = (ctx, r, x, y, k, rot) => at(ctx, x, y, rot || 0, k || 1, () => K.shape(ctx, r, [[-44, 0], [-36, -26], [-6, -36], [30, -30], [46, -8], [40, 0]], '#9aa3ad', 4));
@@ -1511,6 +1527,10 @@
     combine(ctx, r, 126, 98, 0.12, 0.9); combine(ctx, r, 220, 121, -Math.PI / 2 + 0.06, 0.86);
     orb(ctx, r, 166, 98, 1.15); };
 
+  // les outils et les scènes, pour cardchats.js (les mêmes cartes, jouées par des chats)
+  window.cardArtKit = { S, G, NIGHT, PAPER, DUSK, KR, SHADE, WATER, GLASS, at, limb, dot, tri, paper, speed, bang, slash, drop, flame, shieldPic, angel, arm, raye, rayeLimb, knife, bauble, ticket, card, ring,
+    spear, note, wheel, omen, arrowTo, zig, arc, spark, flip, hourglass, candle, heart, orb, feather, flask, cauldron, bolt, aveu, gift, lantern, cross, puff, sword, cierge, anvil, lily, sack, crown,
+    coin, bub, bone, wavy, dashed, ember, omenEye: eyeWheel, minis, noOrb, stone, envelope, cup, censer, rat, toad, owl, snake, melch, fishBody, fishH, dogH, taupe };
   window.cardArtNames = Object.keys(S);
   window.drawCardArt = function (ctx, id, seed) { const f = S[id]; if (!f) return false; ctx.save(); f(ctx, K.rnd(seed || 41)); ctx.restore(); K.shape(ctx, K.rnd(77), FRAME, null, 4.5); return true; };
   window.cardArtSize = [W, H];

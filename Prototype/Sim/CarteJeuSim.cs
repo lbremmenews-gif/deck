@@ -139,6 +139,8 @@ namespace Deck.Sim
                 if (Environment.GetEnvironmentVariable("PRISON") == "0") opt.Prison = false;
                 // MINIJEUX=0 : sans les événements en mini-jeux (24 décembre)
                 if (Environment.GetEnvironmentVariable("MINIJEUX") == "0") opt.Live = false;
+                // CHATS=0 : sans la Boîte de Schrödinger (Loïc, 26 décembre), pour mesurer ce que vaut sa vie de chat
+                if (Environment.GetEnvironmentVariable("CHATS") == "0") opt.Cats = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("CLE"), out int cleDist)) ArcanaGame.BotsCleDist = cleDist;
                 if (int.TryParse(Environment.GetEnvironmentVariable("CURIOS"), out int curios)) opt.Map.Curios = curios;
                 if (fleeGain != -99) opt.Map.FleeGain = fleeGain;

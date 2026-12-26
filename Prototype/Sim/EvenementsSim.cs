@@ -22,11 +22,14 @@ namespace Deck.Sim
             // PEAGE=4 : un combat sur 4 propose le Péage ; PEAGE_ETAGE=1 : un Péage par étage au plus (0 : sans plafond)
             if (int.TryParse(Environment.GetEnvironmentVariable("PEAGE"), out int pg)) ArcanaGame.TollOdds = pg;
             if (int.TryParse(Environment.GetEnvironmentVariable("PEAGE_ETAGE"), out int pe)) ArcanaGame.TollPerFloor = pe;
+            // BOITE=2 : tant qu'elle n'est pas sortie, un mystère à choix sur 2 est la Boîte de Schrödinger (0 : jamais) ; BOITE_PAS=6 : dans les 6 premiers pas d'un étage
+            if (int.TryParse(Environment.GetEnvironmentVariable("BOITE"), out int bo)) ArcanaGame.CatsOdds = bo;
+            if (int.TryParse(Environment.GetEnvironmentVariable("BOITE_PAS"), out int bp)) ArcanaGame.CatsSteps = bp;
             string[] classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
             var moments = new SortedDictionary<string, int>(StringComparer.Ordinal); var ordinary = new Dictionary<string, int>();
-            int games = 0, won = 0, ordCount = 0, redites1 = 0, redites3 = 0, gamesNoOrd = 0, ordTotal = 0, played = 0, chosen = 0, votes = 0, votes3 = 0; long steps = 0, fights = 0;
+            int games = 0, won = 0, ordCount = 0, redites1 = 0, redites3 = 0, gamesNoOrd = 0, ordTotal = 0, played = 0, chosen = 0, votes = 0, votes3 = 0, cats = 0; long steps = 0, fights = 0, catFights = 0;
             var distinctAfter = new long[serie]; var votesAfter = new long[serie];
-            bool Voted(string id) => !id.StartsWith("mini_") && id != ArcanaGame.BackroomsId;
+            bool Voted(string id) => !id.StartsWith("mini_") && id != ArcanaGame.BackroomsId && id != ArcanaGame.CatsMemory;
             for (int t = 0; t < tables; t++)
             {
                 var recent = new List<string>(); var past = new List<List<string>>(); var all = new HashSet<string>();
@@ -59,7 +62,7 @@ namespace Deck.Sim
                                     if (!ok && g.Phase == FlowPhase.Hotel) g.Apply(FlowIntent.Of(seat, IntentKind.HotelReady));
                                 }
                             }
-                            bool now = g.Phase == FlowPhase.Combat; if (now && !inFight) fights++; inFight = now;
+                            bool now = g.Phase == FlowPhase.Combat; if (now && !inFight) { fights++; if (g.Run.Cats.On) catFights++; } inFight = now;
                             // ce que la table croise hors combat : événements votés, lieux à vote, lieux à lire, épreuves
                             string key = null;
                             if (g.Phase == FlowPhase.Event) key = "événement : " + (g.EventId ?? "?");
@@ -70,7 +73,7 @@ namespace Deck.Sim
                             last = g.Phase; lastKey = key;
                         }
                     }
-                    games++; if (g.Run.Outcome == RunOutcome.Table) won++; played += g.EventsPlayed; chosen += g.EventsChosen;
+                    games++; cats += g.CatsSeen; if (g.Run.Outcome == RunOutcome.Table) won++; played += g.EventsPlayed; chosen += g.EventsChosen;
                     if (g.Grid != null) steps += g.Grid.TotalSteps;
                     List<string> shown = g.EventsShown.ToList();
                     ordCount += shown.Count; if (shown.Count == 0) gamesNoOrd++;
@@ -91,6 +94,7 @@ namespace Deck.Sim
             Console.WriteLine("  événements différents vus   : " + string.Join(", ", Enumerable.Range(0, serie).Select(i => "après " + (i + 1) + " : " + (distinctAfter[i] / (double)tables).ToString("0.0"))));
             Console.WriteLine("  joués et à choix            : " + (played / (double)games).ToString("0.00") + " joués et " + (chosen / (double)games).ToString("0.00") + " à choix ou à lire par partie (" + 100 * played / Math.Max(1, played + chosen) + " % joués)");
             Console.WriteLine("  dont récits votés           : " + (votes / (double)games).ToString("0.00") + " par partie, sur " + ordinary.Keys.Count(Voted) + " différents sortis ; " + (100.0 * votes3 / Math.Max(1, votes)).ToString("0.0") + " % déjà vus dans les trois parties d'avant ; différents vus : " + string.Join(", ", Enumerable.Range(0, serie).Select(i => "après " + (i + 1) + " : " + (votesAfter[i] / (double)tables).ToString("0.0"))));
+            Console.WriteLine("  la Boîte de Schrödinger     : dans " + (100 * cats / games) + " % des parties, " + (catFights / (double)Math.Max(1, cats)).ToString("0.0") + " combats avec des chats");
             Console.WriteLine("  hors combat, par partie :");
             foreach (var kv in moments.OrderByDescending(x => x.Value).Where(x => !x.Key.StartsWith("événement : ") || !ordinary.ContainsKey(x.Key.Substring(12))))
                 Console.WriteLine("    " + kv.Key.PadRight(44) + (kv.Value / (double)games).ToString("0.00"));

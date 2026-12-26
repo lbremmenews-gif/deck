@@ -66,6 +66,8 @@ joueurs, chacun dans son programme (toute la machine y passe : rien d'autre en m
   pendant une demi-seconde.
 - `LANGUES=fr,en ./enligne.sh …` : chacun joue dans sa langue.
 - `--coupure 1` : l'invité perd Internet en plein mini-jeu, un robot prend sa place, il revient avec le même code et retrouve la scène en cours.
+- `--chats 1`, sans mini-jeux et avec `-deck-full 1` : la Boîte de Schrödinger sort dans la partie, et chacun doit voir sa main devenir des chats
+  (photo `chats_*.png`). Si la table meurt avant la boîte, le dire et relancer.
 - Sans mini-jeux (`""`) : la partie entière, jouée par l'essai automatique du jeu. `-deck-clickguest /tmp/clics` : l'invité joue à la souris ;
   `-deck-full 1` : une longue partie ; `-deck-rejouer 1` : REJOUER, puis une deuxième partie. Les mini-jeux y sont joués d'un coup par des robots.
 - Le journal finit par le poids des messages. Un message de plus de 1 200 octets part en plusieurs paquets : la scène d'un mini-jeu, douze fois par

@@ -2031,6 +2031,7 @@ namespace Deck.Rules.Flow
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.fez = Run.Fez; v.bicorne = ChiefForLife; v.chief = Chief; v.watched = Watched; v.chairs = Run.ChairFights; v.chairHit = Run.ChairHit; v.quiet = Run.QuietFights;
+            v.cats = Run.Cats.On; v.catLife = Run.Cats.On && Run.Cats.Life; v.catCard = me.CatCard;
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };

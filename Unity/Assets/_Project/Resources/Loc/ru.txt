@@ -7803,3 +7803,26 @@ III  ·  {0}	III  ·  {0}
 IV  ·  {0}	IV  ·  {0}
 V  ·  {0}	V  ·  {0}
 VI  ·  {0}	VI  ·  {0}
+
+# La Boîte de Schrödinger (26 décembre) : ArcanaGame.Cats.cs, ArcanaCats.cs, CombatScreen.Cats.cs
+La Boîte de Schrödinger	Коробка Шрёдингера
+Dans un vieux laboratoire, une boîte ronronne. L'étiquette : « Chat mort et vivant. Ne pas vérifier. »	В старой лаборатории мурлычет коробка. На этикетке: «Кот и мёртв, и жив. Не проверять.»
+Ouvrir la boîte	Открыть коробку
+Juste pour voir.	Просто посмотреть.
+Refermer la boîte	Закрыть коробку
+Trois tours de ruban adhésif, et on n'en parle plus.	Три оборота скотча, и больше ни слова об этом.
+Des chats partout	Повсюду коты
+Le chat est vivant. Tous les autres aussi.	Кот жив. Все остальные тоже.
+Trois tours de ruban. Le chat sort par l'autre côté, avec tous les autres.	Три оборота скотча. Кот выходит с другой стороны, а с ним и все остальные.
+Jusqu'à la fin de l'étage, toutes les cartes sont des chats. Elles font la même chose qu'avant.	До конца этажа все карты стали котами. Делают они то же, что и раньше.
+Un chat retombe sur ses pattes : le premier héros qui tombe se relève avec {0} PV.	Кот всегда падает на лапы: первый герой, который упадёт, поднимется с {0} ОЗ.
+Toutes les cartes sont des chats.	Все карты стали котами.
+Les cartes sont des chats : à cet étage, le premier héros qui tombe se relève avec {0} PV.	Карты стали котами: на этом этаже первый герой, который упадёт, поднимется с {0} ОЗ.
+Neuf vies	Девять жизней
+{0} retombe sur ses pattes, avec {1} PV.	{0} приземляется на лапы: {1} ОЗ.
+Sur ses pattes	На лапы
+Il vient de retomber sur ses pattes : aucun coup d'ange ne l'atteint avant le prochain tour.	Кот приземлился на лапы: до следующего хода удары ангелов его не достанут.
+À l'abri	В укрытии
+Les chats sont partis. Un seul est resté, sur une carte de chacun.	Коты ушли. Остался только один, у каждого на одной из карт.
+Les chats sont partis. Un seul est resté, sur une de tes cartes.	Коты ушли. Остался только один, на одной из твоих карт.
+Les chats sont partis.	Коты ушли.
