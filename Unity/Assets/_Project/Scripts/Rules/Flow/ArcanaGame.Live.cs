@@ -24,7 +24,7 @@ namespace Deck.Rules.Flow
         public int MandelaGold = 25, MandelaHurt = 6;
         // Zone 51 : chacun touche ZoneGold par joueur arrivé ; toute la table, ou presque, ouvre aussi un coffre ; trop peu, les gardes tirent.
         public int ZoneGold = 10, ZoneHurt = 5;
-        // La Radio des Nombres : le code entier ouvre la porte, et chacun oublie des cartes de départ ; les trois cinquièmes, des pièces ; sinon la voix récite vos noms.
+        // La Radio des Nombres : le code entier ouvre la porte, et chacun oublie des cartes de départ ; cinq chiffres sur huit, des pièces ; sinon la voix récite vos noms.
         public int RadioForget = 2, RadioGold = 25, RadioHurt = 6;
         // Le Direct du Pape Reptilien : quatre preuves sur six, la double paie ; deux, la paie ; le plus rapide touche en plus le scoop ; sinon la foule se fâche.
         public int PapeGold = 30, PapeScoop = 25, PapeHurt = 6;
@@ -118,9 +118,9 @@ namespace Deck.Rules.Flow
                 Hand = "Garde le clic pour courir, lâche-le pour te cacher.",
                 Whisper = "Quand tu as les jumelles, tais-toi. Et crie « Stop ! » quand il n'y a rien." } },
             { "radio", new LiveText { Title = "La Radio des Nombres",
-                Rule = "Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.",
-                Hand = "Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.",
-                Whisper = "Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé." } },
+                Rule = "La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.",
+                Hand = "Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.",
+                Whisper = "Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont." } },
             { "pape", new LiveText { Title = "Le Direct du Pape Reptilien",
                 Rule = "Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.",
                 Hand = "Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».",
@@ -483,7 +483,7 @@ namespace Deck.Rules.Flow
 
         private void RadioEnd(LiveResult r, List<string> lines, List<TileV> tiles)
         {
-            string code = r.N + (r.N > 1 ? " chiffres" : " chiffre") + " sur " + N * LiveRadio.Each;
+            string code = r.N + (r.N > 1 ? " chiffres" : " chiffre") + " sur " + LiveRadio.Code;
             if (r.Level == 2)
             {
                 lines.Add("La porte s'ouvre, et vous vous réveillez. Chacun a oublié " + LiveK.RadioForget + " cartes de départ.");

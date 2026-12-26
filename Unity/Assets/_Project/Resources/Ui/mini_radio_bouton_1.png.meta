@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 86a5435a6040de76a32704d2f7eeebfd
+guid: e5c6a86f212b41ee19d08904f40b6f2a
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: -958869953354504051
-    second: mini_radio_touche_0
+    second: mini_radio_bouton_1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:

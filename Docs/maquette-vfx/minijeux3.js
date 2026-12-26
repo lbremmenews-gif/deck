@@ -29,7 +29,7 @@
 
   // ================================================================== LA RADIO DES NOMBRES
   // l'abri n° 6 : le gros poste de bois sur la table, la feuille devant, la porte blindée et son clavier à droite
-  const RADIO = { cadran: [170, 390, 1070, 660], oeil: [620, 350], poupee: [142, 82, 252, 336], feuille: [118, 716, 1122, 900], touches: [1555, 480, 146, 124], code: [1555, 193], alarmes: [1425, 1555, 1685, 806] };
+  const RADIO = { cadran: [170, 390, 1070, 660], oeil: [620, 350], poupee: [142, 82, 252, 336], feuille: [118, 716, 1122, 900], bouton: [1555, 481, 380, 361], code: [1555, 193], alarmes: [1425, 1555, 1685, 806] };
   function radio(c, r) {
     if (window.foirePapier) c.drawImage(window.foirePapier, 0, 0, 1920, 1080);
     // le béton coffré : de grandes banches, les trous des tirants, une coulure de rouille
@@ -53,12 +53,12 @@
     K.shape(c, r, bat, null, 9); [[1248, 874], [1248, 938]].forEach(p => K.line(c, r, [p, [1872, p[1]]], 5, INK, 1));
     for (let i = 0; i < 9; i++) [1274, 1846].forEach(x => { K.blob(c, r, x, 172 + i * 84, 9, 9, '#c4d0b8', 3.5); K.blob(c, r, x - 2, 169 + i * 84, 3, 3, '#f4f8e8', 0); });
     [250, 760].forEach(y => { P.forme(c, r, [[1860, y - 60], [1908, y - 60], [1908, y + 60], [1860, y + 60]], '#7f8f86', '#3f4d49', 6); [-28, 0, 28].forEach(d => K.line(c, r, [[1862, y + d], [1906, y + d]], 4, INK, 0.5)); });
-    // la poignée, à gauche du clavier
+    // la poignée, à gauche du gros bouton
     box(c, r, 1288, 392, 1312, 416, '#2a3330', 5); box(c, r, 1288, 556, 1312, 580, '#2a3330', 5); K.limb(c, r, [[1300, 384], [1300, 588]], 18, '#c5412d');
-    // la réglette du code, au-dessus ; le bâti du clavier ; la consigne émaillée ; le socle des trois alarmes
+    // la réglette du code, au-dessus ; le bâti du gros bouton ; la consigne émaillée ; le socle des trois alarmes
     rond(c, r, 1276, 142, 1834, 246, 16, '#2b3336', 7); box(c, r, 1290, 154, 1820, 234, '#0e1417', 4);
     P.portee(c, x => x.fillRect(1326, 288, 458, 388), 6, 10, 10, 0.45); rond(c, r, 1328, 288, 1782, 674, 22, '#39444a', 7); rond(c, r, 1340, 300, 1770, 662, 16, '#232c31', 4); [[1346, 306], [1764, 306], [1346, 656], [1764, 656]].forEach(p => { K.blob(c, r, p[0], p[1], 7, 7, '#9aa5a0', 3); K.line(c, r, [[p[0] - 4, p[1] - 3], [p[0] + 4, p[1] + 3]], 2.2, INK, 0); });
-    L.plaque(c, 9021, 1555, 710, 452, 48, 'DEUX DOIGTS PAR TOUCHE', { size: 22, spacing: 2 });
+    L.plaque(c, 9021, 1555, 710, 452, 48, 'UNE SEULE PATTE CHACUN', { size: 22, spacing: 2 });
     rond(c, r, 1352, 836, 1758, 866, 12, '#39444a', 6);
     // la table : de grosses planches, un sous-main de cuir vert
     P.forme(c, r, [[-20, 694], [1196, 694], [1240, 1100], [-20, 1100]], '#8a5832', '#4d2f1e', 9); for (let i = 0; i < 26; i++) { const y = 712 + r() * 360, x = r() * 1000; c.save(); c.globalAlpha = 0.22; K.line(c, r, [[x, y], [x + 120 + r() * 160, y + 3]], 2.6, '#2c1810', 2); c.restore(); } [820, 940].forEach(y => K.line(c, r, [[-20, y], [1212, y]], 3, '#33201a', 2));
@@ -116,8 +116,16 @@
     if (on) P.lueur(c, 80, 78, 78, '255,90,60', 0.85); box(c, r, 24, 128, 136, 158, '#2b3336', 6); box(c, r, 36, 114, 124, 132, LAITON, 5);
     const p = [[42, 116], [42, 66], [54, 38], [80, 26], [106, 38], [118, 66], [118, 116]]; P.forme(c, r, p, on ? '#ff8a66' : '#8d3a30', on ? '#d92c1c' : '#4d1c1c', 7); K.shape(c, r, [[64, 112], [64, 74], [80, 62], [96, 74], [96, 112]], on ? '#fff0c0' : '#6a2a26', 4); K.line(c, r, [[54, 100], [54, 64], [64, 46]], 6, on ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.35)', 1);
   }
-  // une touche (260 x 220) : de la bakélite, un bord de laiton ; le chiffre est écrit par l'écran
-  function touche(c, r) { K.shape(c, r, rondPts(10, 20, 250, 214, 34), '#4d3a22', 8); P.forme(c, r, rondPts(14, 8, 246, 188, 32), '#fffaf0', '#dccfae', 8); K.shape(c, r, rondPts(34, 24, 226, 168, 24), null, 3.5); K.line(c, r, [[44, 40], [120, 34], [200, 37]], 6, 'rgba(255,255,255,0.95)', 1); }
+  // le gros bouton rouge (400 x 380), de face : un collier rayé de noir et de jaune, un dôme ; sous les pattes, il s'enfonce et s'allume
+  function grosBouton(c, r, on) {
+    K.shape(c, r, K.ellipsePts(208, 204, 184, 170, 48), 'rgba(0,0,0,0.45)', 0); P.forme(c, r, K.ellipsePts(200, 190, 184, 172, 48), '#f3c84b', '#c08a22', 9);
+    c.save(); c.beginPath(); c.ellipse(200, 190, 180, 168, 0, 0, TAU); c.clip(); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, p = (b, q) => [200 + Math.cos(b) * 190 * q, 190 + Math.sin(b) * 178 * q]; K.shape(c, r, [p(a, 0.7), p(a + 0.1, 1.02), p(a + 0.33, 1.02), p(a + 0.23, 0.7)], INK, 0); } c.restore();
+    K.shape(c, r, K.ellipsePts(200, 190, 184, 172, 48), null, 9); K.shape(c, r, K.ellipsePts(200, 192, 146, 136, 44), '#2a1512', 7);
+    if (on) P.lueur(c, 200, 192, 150, '255,120,70', 0.55);
+    const y = on ? 200 : 180, w = on ? 126 : 134, h = on ? 116 : 124; if (!on) K.shape(c, r, K.ellipsePts(200, 200, 134, 124, 44), '#8d2118', 7);
+    P.forme(c, r, K.ellipsePts(200, y, w, h, 44), on ? '#ff9468' : '#f0604a', on ? '#dd3a22' : '#b52d20', 9); K.shape(c, r, K.ellipsePts(200, y, w - 26, h - 24, 40), null, 3.5);
+    K.line(c, r, [[116, y - 34], [140, y - 70], [186, y - 90], [226, y - 90]], 13, on ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.55)', 1.5); K.blob(c, r, 262, y - 76, 9, 7, on ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.55)', 0);
+  }
   // le doigt de quelqu'un (200 x 260) : un gant blanc, sans nom
   function gant(c, r) {
     P.forme(c, r, [[62, 262], [66, 196], [142, 196], [150, 262]], '#2b2430', '#0f0b14', 6); K.shape(c, r, [[56, 212], [58, 188], [148, 188], [152, 212]], OS, 6);
@@ -319,5 +327,5 @@
   // une chaise pliante, en plein vol (340 x 340)
   function chaise(c, r) { at(c, 170, 172, 1, () => { [[-120, 118, 40, -128], [-76, 128, 84, -118]].forEach(l => K.limb(c, r, [[l[0], l[1]], [l[2], l[3]]], 15, '#8d97a0')); [[96, 124, -34, -30], [138, 112, 8, -40]].forEach(l => K.limb(c, r, [[l[0], l[1]], [l[2], l[3]]], 15, '#6d7680')); P.forme(c, r, [[-62, 6], [70, -16], [100, 22], [-34, 46]], '#e9b56a', '#a8692f', 7); [[-48, 20, 84, -2], [-40, 34, 92, 10]].forEach(l => K.line(c, r, [[l[0], l[1]], [l[2], l[3]]], 3, '#6d3f1c', 1)); [[8, -126, 92, -138, 82, -112, 0, -100], [-8, -92, 74, -104, 64, -78, -18, -66]].forEach(q => P.forme(c, r, [[q[0], q[1]], [q[2], q[3]], [q[4], q[5]], [q[6], q[7]]], '#e9b56a', '#c08444', 6)); }, -0.28); [[34, 60, 78, 74], [22, 104, 60, 112], [262, 292, 300, 312], [284, 254, 318, 264]].forEach(l => K.line(c, r, [[l[0], l[1]], [l[2], l[3]]], 7, OS, 1)); }
 
-  Object.assign(window.minijeux, { RADIO, radio, oeilMagique, poupee, alarme, touche, gant, porteOuverte, porteBunker, PAPE, regie, balcon, gros, bouton2: bouton, ampoule, voyant, petitPoste, chaise });
+  Object.assign(window.minijeux, { RADIO, radio, oeilMagique, poupee, alarme, grosBouton, gant, porteOuverte, porteBunker, PAPE, regie, balcon, gros, bouton2: bouton, ampoule, voyant, petitPoste, chaise });
 })();

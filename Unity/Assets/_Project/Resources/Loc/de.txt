@@ -6931,9 +6931,9 @@ IMAGE {0} SUR {1}	BILD {0} VON {1}
 {0} cartes améliorées	{0} verbesserte Karten
 Elle voulait juste parler à quelqu'un.	Sie wollte nur mit jemandem reden.
 La Radio des Nombres	Der Zahlensender
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	Eine Kinderstimme sagt einen Code auf. Jeder hört nur zwei Ziffern: Sagt sie. Jede Taste braucht zwei Finger.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Halt die Maustaste auf deiner Skala gedrückt, um die Stimme zu suchen. Klick eine Taste an, um sie zu drücken. Rechtsklick auf eine Taste: diese Ziffer rufen.
-Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Du kennst den ganzen Code. Drück vor den anderen eine falsche Ziffer: Niemand sieht, wessen Finger es war.
+La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	Die Puppe sagt eine Zahl: Genau so viele Pfoten müssen auf den Knopf.
+Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	Halte die Maustaste gedrückt, um deine Pfote aufzulegen. Lass los, wenn ihr zu viele seid.
+Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	Leg deine Pfote im letzten Moment auf, oder zieh sie weg. Niemand sieht, wem sie gehört.
 Le Direct du Pape Reptilien	Der Reptilienpapst live
 Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Der Papst spricht live, und seine Haut verrutscht. Eine Schuppe auf deiner Kamera? Ruf, und klickt fast alle zusammen. Ein Klick umsonst ist ein Skandal.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Linksklick: auf Sendung gehen. Rechtsklick: „Jetzt!“ rufen.
@@ -6974,7 +6974,7 @@ LA PORTE S'OUVRE	DIE TÜR GEHT AUF
 TROIS ALARMES	DREI ALARME
 LA VOIX SE TAIT	DIE STIMME VERSTUMMT
 Derrière, il y a la même pièce, et la même radio.	Dahinter liegt derselbe Raum, mit demselben Radio.
-Le clavier ne répond plus.	Das Tastenfeld reagiert nicht mehr.
+Le bouton ne répond plus.	Der Knopf reagiert nicht mehr.
 Le code est resté incomplet.	Der Code blieb unvollständig.
 ANTENNE COUPÉE	SENDUNG ABGEBROCHEN
 LE MONDE A VU	DIE WELT HAT ES GESEHEN
@@ -6983,16 +6983,19 @@ IL A FINI SON DISCOURS	ER HAT ZU ENDE GEREDET
 La moitié du monde y croit déjà.	Die halbe Welt glaubt es schon.
 Trois scandales, et la foule se lève.	Drei Skandale, und die Menge steht auf.
 Personne n'a rien remarqué.	Niemand hat etwas bemerkt.
-KCHHH…	KRRRCH…
-Clic droit sur une touche : crier ce chiffre.	Rechtsklick auf eine Taste: diese Ziffer rufen.
+BIP !	PIEP!
+Il manquait une patte.	Eine Pfote hat gefehlt.
+Il manquait {0} pattes.	{0} Pfoten haben gefehlt.
+Il y avait une patte de trop.	Da war eine Pfote zu viel.
+Il y avait {0} pattes de trop.	Da waren {0} Pfoten zu viel.
 ALARME !	ALARM!
-Dis tes deux chiffres aux autres, avec leur place.	Sag den anderen deine zwei Ziffern und ihre Plätze.
-Ne bouge plus : la voix parle.	Nicht bewegen: Die Stimme spricht.
-Tu chauffes : l'œil vert se ferme.	Wärmer: Das grüne Auge schließt sich.
-Garde le clic sur le cadran, et cherche la voix.	Halte die Maustaste auf der Skala gedrückt und such die Stimme.
-Le clavier est bloqué.	Das Tastenfeld ist gesperrt.
-Il manque le 1er chiffre.	Die 1. Ziffer fehlt.
-Il manque le {0}e chiffre.	Die {0}. Ziffer fehlt.
+Il manque une patte !	Eine Pfote fehlt!
+Il manque {0} pattes !	{0} Pfoten fehlen!
+Une patte de trop !	Eine Pfote zu viel!
+{0} pattes de trop !	{0} Pfoten zu viel!
+Le compte est bon : ne bougez plus !	Die Zahl stimmt: Nicht mehr bewegen!
+Zéro : que personne ne touche !	Null: Niemand fasst ihn an!
+Bien ! Un chiffre de plus sur la porte.	Gut! Eine Ziffer mehr an der Tür.
 « Mes frères, mes sœurs, gardons notre sang-froid. »	„Brüder, Schwestern, bewahren wir kaltes Blut.“
 « On dit des choses sur moi. Cela glisse sur ma peau. »	„Man redet über mich. Das gleitet an meiner Haut ab.“
 « Aimez-vous les uns les autres. Surtout les mouches. »	„Liebet einander. Vor allem die Fliegen.“
@@ -7013,20 +7016,10 @@ CAMÉRA 1 : L'ŒIL	KAMERA 1: DAS AUGE
 CAMÉRA 2 : LA MAIN	KAMERA 2: DIE HAND
 CAMÉRA 3 : LA BOUCHE	KAMERA 3: DER MUND
 CAMÉRA 4 : LA MITRE	KAMERA 4: DIE MITRA
-UN !	EINS!
-DEUX !	ZWEI!
-TROIS !	DREI!
-QUATRE !	VIER!
-CINQ	FÜNF
-CINQ !	FÜNF!
-SIX	SECHS
-SIX !	SECHS!
-SEPT	SIEBEN
-SEPT !	SIEBEN!
-HUIT	ACHT
-HUIT !	ACHT!
-NEUF	NEUN
-NEUF !	NEUN!
+MOI !	ICH!
+ZÉRO	NULL
+TOUT LE MONDE	ALLE
+TOUT LE MONDE SAUF UN	ALLE AUSSER EINEM
 {0} oublie « {1} » et « {2} ».	{0} vergisst „{1}“ und „{2}“.
 {0} oublie « {1} ».	{0} vergisst „{1}“.
 Elle est oubliée, avec « {0} ».	Sie ist vergessen, zusammen mit „{0}“.

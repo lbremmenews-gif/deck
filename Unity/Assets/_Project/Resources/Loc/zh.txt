@@ -6858,9 +6858,9 @@ IMAGE {0} SUR {1}	第{0}幅，共{1}幅
 {0} cartes améliorées	升级{0}张牌
 Elle voulait juste parler à quelqu'un.	它只是想找人说说话。
 La Radio des Nombres	数字电台
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	一个孩子的声音在念密码。每人只听得到两个数字：说出来。每个键要两个人一起按。
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	在你的刻度盘上按住左键，寻找那个声音。点击一个键就是按下它。右键点一个键：喊出这个数字。
-Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	你知道整个密码。抢先按一个错误的数字：没人看得出是谁的手指。
+La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	娃娃说一个数字：按钮上必须正好有这么多只爪子。
+Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	按住鼠标，放上你的爪子。爪子太多就松开。
+Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	在最后一刻放上或收回你的爪子。谁也看不出是谁的。
 Le Direct du Pape Reptilien	蜥蜴教皇直播
 Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	教皇正在直播讲话，他的皮在往下滑。你的画面里露出鳞片？快喊，大家几乎同时点击。白点一场就是丑闻。
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	左键：切上直播。右键：大喊“就是现在！”
@@ -6901,7 +6901,7 @@ LA PORTE S'OUVRE	门开了
 TROIS ALARMES	三次警报
 LA VOIX SE TAIT	声音停了
 Derrière, il y a la même pièce, et la même radio.	门后是同一个房间，同一台收音机。
-Le clavier ne répond plus.	键盘不再有反应。
+Le bouton ne répond plus.	按钮没有反应了。
 Le code est resté incomplet.	密码没有输完。
 ANTENNE COUPÉE	直播中断
 LE MONDE A VU	全世界都看见了
@@ -6910,16 +6910,19 @@ IL A FINI SON DISCOURS	他讲完了
 La moitié du monde y croit déjà.	半个世界已经信了。
 Trois scandales, et la foule se lève.	三次丑闻，人群站了起来。
 Personne n'a rien remarqué.	谁也没有发现什么。
-KCHHH…	沙沙……
-Clic droit sur une touche : crier ce chiffre.	右键点一个键：喊出这个数字。
+BIP !	嘀！
+Il manquait une patte.	少了一只爪子。
+Il manquait {0} pattes.	少了{0}只爪子。
+Il y avait une patte de trop.	多了一只爪子。
+Il y avait {0} pattes de trop.	多了{0}只爪子。
 ALARME !	警报！
-Dis tes deux chiffres aux autres, avec leur place.	把你的两个数字和它们的位置告诉大家。
-Ne bouge plus : la voix parle.	别动：声音在说话。
-Tu chauffes : l'œil vert se ferme.	越来越近了：绿眼睛正在合上。
-Garde le clic sur le cadran, et cherche la voix.	在刻度盘上按住左键，寻找声音。
-Le clavier est bloqué.	键盘锁住了。
-Il manque le 1er chiffre.	还差第1个数字。
-Il manque le {0}e chiffre.	还差第{0}个数字。
+Il manque une patte !	还差一只爪子！
+Il manque {0} pattes !	还差{0}只爪子！
+Une patte de trop !	多了一只爪子！
+{0} pattes de trop !	多了{0}只爪子！
+Le compte est bon : ne bougez plus !	数目正好：都别动！
+Zéro : que personne ne touche !	零：谁都别碰！
+Bien ! Un chiffre de plus sur la porte.	很好！门上又多了一个数字。
 « Mes frères, mes sœurs, gardons notre sang-froid. »	“兄弟姐妹们，让我们保持冷血……我是说，冷静。”
 « On dit des choses sur moi. Cela glisse sur ma peau. »	“有人说我的闲话。那些话都从我皮上滑过去了。”
 « Aimez-vous les uns les autres. Surtout les mouches. »	“要彼此相爱。尤其要爱苍蝇。”
@@ -6940,20 +6943,10 @@ CAMÉRA 1 : L'ŒIL	摄像头1：眼睛
 CAMÉRA 2 : LA MAIN	摄像头2：手
 CAMÉRA 3 : LA BOUCHE	摄像头3：嘴
 CAMÉRA 4 : LA MITRE	摄像头4：法冠
-UN !	一！
-DEUX !	二！
-TROIS !	三！
-QUATRE !	四！
-CINQ	五
-CINQ !	五！
-SIX	六
-SIX !	六！
-SEPT	七
-SEPT !	七！
-HUIT	八
-HUIT !	八！
-NEUF	九
-NEUF !	九！
+MOI !	我！
+ZÉRO	零
+TOUT LE MONDE	所有人
+TOUT LE MONDE SAUF UN	只差一个
 {0} oublie « {1} » et « {2} ».	{0}忘掉了“{1}”和“{2}”。
 {0} oublie « {1} ».	{0}忘掉了“{1}”。
 Elle est oubliée, avec « {0} ».	它和“{0}”一起被遗忘了。

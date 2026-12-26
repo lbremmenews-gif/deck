@@ -6890,9 +6890,9 @@ IMAGE {0} SUR {1}	КАДР {0} ИЗ {1}
 {0} cartes améliorées	{0} [улучшенная карта|улучшенные карты|улучшенных карт]
 Elle voulait juste parler à quelqu'un.	Ему просто хотелось с кем-то поговорить.
 La Radio des Nombres	Номерная радиостанция
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	Детский голос читает код. Каждый слышит только две цифры: назовите их. На каждую клавишу нужно два пальца.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Удерживай кнопку на своей шкале, чтобы найти голос. Нажми на клавишу, чтобы прижать её. Правая кнопка на клавише: выкрикнуть эту цифру.
-Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Ты знаешь весь код. Нажми раньше других неверную цифру: никто не увидит, чей это был палец.
+La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	Кукла называет число: на кнопке должно быть ровно столько лап.
+Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	Держи кнопку мыши, чтобы положить лапу. Отпусти, если вас слишком много.
+Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	Положи или убери лапу в последний момент. Никто не видит, где чья.
 Le Direct du Pape Reptilien	Папа-рептилоид в прямом эфире
 Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Папа говорит в прямом эфире, и его кожа сползает. На твоей камере чешуя? Кричи, и жмите почти все вместе. Нажать зря — это скандал.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Левая кнопка: выйти в эфир. Правая кнопка: крикнуть «Сейчас!».
@@ -6933,7 +6933,7 @@ LA PORTE S'OUVRE	ДВЕРЬ ОТКРЫВАЕТСЯ
 TROIS ALARMES	ТРИ ТРЕВОГИ
 LA VOIX SE TAIT	ГОЛОС УМОЛКАЕТ
 Derrière, il y a la même pièce, et la même radio.	За ней та же комната и то же радио.
-Le clavier ne répond plus.	Клавиатура больше не отвечает.
+Le bouton ne répond plus.	Кнопка больше не отвечает.
 Le code est resté incomplet.	Код так и остался неполным.
 ANTENNE COUPÉE	ЭФИР ПРЕРВАН
 LE MONDE A VU	МИР УВИДЕЛ
@@ -6942,16 +6942,19 @@ IL A FINI SON DISCOURS	ОН ДОЧИТАЛ РЕЧЬ
 La moitié du monde y croit déjà.	Полмира уже верит.
 Trois scandales, et la foule se lève.	Три скандала, и толпа встаёт.
 Personne n'a rien remarqué.	Никто ничего не заметил.
-KCHHH…	КШШШ…
-Clic droit sur une touche : crier ce chiffre.	Правая кнопка на клавише: выкрикнуть эту цифру.
+BIP !	БИП!
+Il manquait une patte.	Не хватило одной лапы.
+Il manquait {0} pattes.	Не хватило лап: {0}.
+Il y avait une patte de trop.	Была одна лишняя лапа.
+Il y avait {0} pattes de trop.	Лишних лап было: {0}.
 ALARME !	ТРЕВОГА!
-Dis tes deux chiffres aux autres, avec leur place.	Назови остальным свои две цифры и их места.
-Ne bouge plus : la voix parle.	Замри: голос говорит.
-Tu chauffes : l'œil vert se ferme.	Теплее: зелёный глаз закрывается.
-Garde le clic sur le cadran, et cherche la voix.	Удерживай кнопку на шкале и ищи голос.
-Le clavier est bloqué.	Клавиатура заблокирована.
-Il manque le 1er chiffre.	Не хватает 1-й цифры.
-Il manque le {0}e chiffre.	Не хватает {0}-й цифры.
+Il manque une patte !	Не хватает одной лапы!
+Il manque {0} pattes !	Не хватает лап: {0}!
+Une patte de trop !	Одна лапа лишняя!
+{0} pattes de trop !	Лишних лап: {0}!
+Le compte est bon : ne bougez plus !	Счёт верный: не двигайтесь!
+Zéro : que personne ne touche !	Ноль: никому не трогать!
+Bien ! Un chiffre de plus sur la porte.	Хорошо! Ещё одна цифра на двери.
 « Mes frères, mes sœurs, gardons notre sang-froid. »	«Братья, сёстры, сохраним хладнокровие.»
 « On dit des choses sur moi. Cela glisse sur ma peau. »	«Обо мне говорят разное. С моей кожи всё соскальзывает.»
 « Aimez-vous les uns les autres. Surtout les mouches. »	«Любите друг друга. Особенно мух.»
@@ -6972,20 +6975,10 @@ CAMÉRA 1 : L'ŒIL	КАМЕРА 1: ГЛАЗ
 CAMÉRA 2 : LA MAIN	КАМЕРА 2: РУКА
 CAMÉRA 3 : LA BOUCHE	КАМЕРА 3: РОТ
 CAMÉRA 4 : LA MITRE	КАМЕРА 4: МИТРА
-UN !	ОДИН!
-DEUX !	ДВА!
-TROIS !	ТРИ!
-QUATRE !	ЧЕТЫРЕ!
-CINQ	ПЯТЬ
-CINQ !	ПЯТЬ!
-SIX	ШЕСТЬ
-SIX !	ШЕСТЬ!
-SEPT	СЕМЬ
-SEPT !	СЕМЬ!
-HUIT	ВОСЕМЬ
-HUIT !	ВОСЕМЬ!
-NEUF	ДЕВЯТЬ
-NEUF !	ДЕВЯТЬ!
+MOI !	Я!
+ZÉRO	НОЛЬ
+TOUT LE MONDE	ВСЕ
+TOUT LE MONDE SAUF UN	ВСЕ, КРОМЕ ОДНОГО
 {0} oublie « {1} » et « {2} ».	{0} забывает «{1}» и «{2}».
 {0} oublie « {1} ».	{0} забывает «{1}».
 Elle est oubliée, avec « {0} ».	Она забыта вместе с картой «{0}».

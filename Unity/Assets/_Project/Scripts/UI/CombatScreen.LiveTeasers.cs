@@ -11,7 +11,7 @@ namespace Deck.UI
     /// <summary>
     /// À gauche de la consigne, le jeu se joue tout seul, en boucle, en cinq ou six secondes : on voit le geste et ce qu'il fait avant d'avoir lu
     /// (demande de Loïc du 26 décembre : des jeux faciles à comprendre). La feuille commence à x 1168 : tout ce qui compte se passe avant.
-    /// Ici les six premiers jeux et la Radio ; les autres ont leur scène dans leur propre fichier.
+    /// Ici les premiers jeux ; les autres ont leur scène dans leur propre fichier.
     /// </summary>
     public sealed partial class CombatScreen
     {

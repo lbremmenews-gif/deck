@@ -6864,9 +6864,9 @@ IMAGE {0} SUR {1}	IMMAGINE {0} DI {1}
 {0} cartes améliorées	{0} carte migliorate
 Elle voulait juste parler à quelqu'un.	Voleva solo parlare con qualcuno.
 La Radio des Nombres	La Radio dei Numeri
-Une voix d'enfant récite un code. Chacun n'en entend que deux chiffres : dites-les. Il faut deux doigts sur chaque touche.	Una voce di bambino recita un codice. Ognuno sente solo due cifre: ditele. Servono due dita su ogni tasto.
-Garde le clic enfoncé sur ton cadran pour chercher la voix. Clique une touche pour appuyer. Clic droit sur une touche : crier ce chiffre.	Tieni premuto sulla tua scala per cercare la voce. Clicca un tasto per premerlo. Clic destro su un tasto: gridare quella cifra.
-Toi, tu connais tout le code. Appuie avant les autres sur un faux chiffre : personne ne voit quel doigt a appuyé.	Tu conosci tutto il codice. Premi prima degli altri una cifra falsa: nessuno vede di chi è il dito.
+La poupée dit un nombre : il faut pile ce nombre de pattes sur le bouton.	La bambola dice un numero: mettete esattamente quel numero di zampe sul pulsante.
+Garde le clic enfoncé pour poser ta patte. Relâche si vous êtes trop.	Tieni premuto il clic per posare la tua zampa. Lascia se siete in troppi.
+Pose ou retire ta patte au dernier moment. Personne ne voit à qui elles sont.	Metti o togli la zampa all'ultimo momento. Nessuno vede di chi sono.
 Le Direct du Pape Reptilien	La Diretta del Papa Rettiliano
 Le Pape parle en direct, et sa peau glisse. Une écaille sur ta caméra ? Crie, et cliquez presque tous ensemble. Cliquer pour rien fait scandale.	Il Papa parla in diretta, e gli scivola la pelle. Una squama sulla tua telecamera? Grida, e cliccate quasi tutti insieme. Cliccare per niente fa scandalo.
 Clic gauche : passer à l'antenne. Clic droit : crier « Maintenant ! ».	Clic sinistro: andare in onda. Clic destro: gridare «Adesso!».
@@ -6907,7 +6907,7 @@ LA PORTE S'OUVRE	LA PORTA SI APRE
 TROIS ALARMES	TRE ALLARMI
 LA VOIX SE TAIT	LA VOCE TACE
 Derrière, il y a la même pièce, et la même radio.	Dietro c'è la stessa stanza, e la stessa radio.
-Le clavier ne répond plus.	Il tastierino non risponde più.
+Le bouton ne répond plus.	Il pulsante non risponde più.
 Le code est resté incomplet.	Il codice è rimasto incompleto.
 ANTENNE COUPÉE	TRASMISSIONE INTERROTTA
 LE MONDE A VU	IL MONDO HA VISTO
@@ -6916,16 +6916,19 @@ IL A FINI SON DISCOURS	HA FINITO IL DISCORSO
 La moitié du monde y croit déjà.	Mezzo mondo ci crede già.
 Trois scandales, et la foule se lève.	Tre scandali, e la folla si alza.
 Personne n'a rien remarqué.	Nessuno si è accorto di niente.
-KCHHH…	KSSSH…
-Clic droit sur une touche : crier ce chiffre.	Clic destro su un tasto: gridare quella cifra.
+BIP !	BIP!
+Il manquait une patte.	Mancava una zampa.
+Il manquait {0} pattes.	Mancavano {0} zampe.
+Il y avait une patte de trop.	C'era una zampa di troppo.
+Il y avait {0} pattes de trop.	C'erano {0} zampe di troppo.
 ALARME !	ALLARME!
-Dis tes deux chiffres aux autres, avec leur place.	Di' agli altri le tue due cifre, con il loro posto.
-Ne bouge plus : la voix parle.	Non muoverti: la voce sta parlando.
-Tu chauffes : l'œil vert se ferme.	Fuochino: l'occhio verde si chiude.
-Garde le clic sur le cadran, et cherche la voix.	Tieni premuto il clic sul quadrante, e cerca la voce.
-Le clavier est bloqué.	Il tastierino è bloccato.
-Il manque le 1er chiffre.	Manca la 1ª cifra.
-Il manque le {0}e chiffre.	Manca la {0}ª cifra.
+Il manque une patte !	Manca una zampa!
+Il manque {0} pattes !	Mancano {0} zampe!
+Une patte de trop !	Una zampa di troppo!
+{0} pattes de trop !	{0} zampe di troppo!
+Le compte est bon : ne bougez plus !	Il conto torna: non muovetevi!
+Zéro : que personne ne touche !	Zero: nessuno lo tocchi!
+Bien ! Un chiffre de plus sur la porte.	Bene! Una cifra in più sulla porta.
 « Mes frères, mes sœurs, gardons notre sang-froid. »	«Fratelli, sorelle, manteniamo il sangue freddo.»
 « On dit des choses sur moi. Cela glisse sur ma peau. »	«Si dicono cose su di me. Mi scivolano sulla pelle.»
 « Aimez-vous les uns les autres. Surtout les mouches. »	«Amatevi gli uni gli altri. Soprattutto le mosche.»
@@ -6946,20 +6949,10 @@ CAMÉRA 1 : L'ŒIL	TELECAMERA 1: L'OCCHIO
 CAMÉRA 2 : LA MAIN	TELECAMERA 2: LA MANO
 CAMÉRA 3 : LA BOUCHE	TELECAMERA 3: LA BOCCA
 CAMÉRA 4 : LA MITRE	TELECAMERA 4: LA MITRA
-UN !	UNO!
-DEUX !	DUE!
-TROIS !	TRE!
-QUATRE !	QUATTRO!
-CINQ	CINQUE
-CINQ !	CINQUE!
-SIX	SEI
-SIX !	SEI!
-SEPT	SETTE
-SEPT !	SETTE!
-HUIT	OTTO
-HUIT !	OTTO!
-NEUF	NOVE
-NEUF !	NOVE!
+MOI !	IO!
+ZÉRO	ZERO
+TOUT LE MONDE	TUTTI
+TOUT LE MONDE SAUF UN	TUTTI TRANNE UNO
 {0} oublie « {1} » et « {2} ».	{0} dimentica «{1}» e «{2}».
 {0} oublie « {1} ».	{0} dimentica «{1}».
 Elle est oubliée, avec « {0} ».	È dimenticata, insieme a «{0}».
