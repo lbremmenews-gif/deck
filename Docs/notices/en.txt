@@ -1,5 +1,5 @@
 MELCHISEDEC
-Beta version: [[version]]
+[[bêta]] (version [[version]])
 
 A card game for 4: you climb the floors of Paradise together, but one of you is possessed and is secretly working to bring you all down.
 
