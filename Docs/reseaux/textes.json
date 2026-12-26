@@ -59,7 +59,7 @@
   "miniature": "/mnt/project-files/steam/trailer/vignette-EN-1920x1080.jpg"
  },
  "titre_page": "Tes pages, prêtes à ouvrir",
- "chapeau_page": "Voici ce que verront les joueurs. Le pseudo est le même partout : <code>melchisedecgame</code>. Les images sont dans Documents, dossier <span class=\"nw\">« Melchisedec - pages »</span>.",
+ "chapeau_page": "Voici ce que verront les joueurs. Le pseudo est le même partout : <code>melchisedecgame</code>. Les images sont sur ton ordinateur, dans le dossier <span class=\"nw\">« Melchisedec - pages »</span>.",
  "etat": {
   "youtube": {
    "adresse": "",
@@ -67,15 +67,15 @@
   },
   "tiktok": {
    "adresse": "",
-   "a_faire": "Après ton inscription, je remplis le nom et la bio, en français comme les vidéos prévues ici. Il te reste à choisir la photo de profil dans Documents. TikTok ne donne un lien cliquable qu'à partir de 1 000 abonnés : d'ici là, l'adresse est écrite dans la bio."
+   "a_faire": "Après ton inscription, je remplis le nom et la bio, en français comme les vidéos prévues ici. Il te reste à choisir la photo de profil. TikTok ne donne un lien cliquable qu'à partir de 1 000 abonnés : d'ici là, l'adresse est écrite dans la bio."
   },
   "instagram": {
    "adresse": "",
-   "a_faire": "Après ton inscription, je remplis la bio. Il te reste la photo de profil, à choisir dans Documents, et le lien : Instagram ne l'accepte que depuis l'application du téléphone (Modifier le profil, Liens)."
+   "a_faire": "Après ton inscription, je remplis la bio. Il te reste la photo de profil, et le lien : Instagram ne l'accepte que depuis l'application du téléphone (Modifier le profil, Liens)."
   },
   "x": {
    "adresse": "",
-   "a_faire": "X interdit à un programme de toucher à son site. Clique sur « Éditer le profil », choisis la bannière X et la photo de profil dans Documents, puis colle ces quatre textes."
+   "a_faire": "X interdit à un programme de toucher à son site. Clique sur « Éditer le profil », choisis la bannière X et la photo de profil, puis colle ces quatre textes."
   }
  },
  "liens": {
