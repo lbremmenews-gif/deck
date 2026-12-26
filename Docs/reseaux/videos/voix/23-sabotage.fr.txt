@@ -1,0 +1,29 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Même nombre de groupes qu’en anglais, sauf mention : les films s’accrochent aux groupes.
+sabote|s3|0.09|1.48|hibou|1.08|0||0.09 QUELQU’UN|0.46 _SABOTE_|0.86 MON JEU !
+quatre|s3|1.84|2.72|hibou|1.08|0||1.84 ON EST|2.08 *QUATRE.*
+un|s3|3.07|4.18|hibou|1.12|0||3.07 ET L’UN DE NOUS…
+traitre|s3|4.70|5.73|hibou|1.06|0||4.70 EST UN|5.00 _TRAÎTRE._
+vie|s3|6.16|9.43|hibou|1.12|0||6.16 CETTE NUIT,|6.96 QUELQU’UN A MIS|7.50 AU BOSS|7.88 *300 000*|8.68 *POINTS DE VIE !*
+vote|s3|9.68|11.03|hibou|1.2|0||9.68 ALORS ON A VOTÉ.
+vire1|s3|11.33|12.42|hibou|1.15|0||11.33 ET ON A|11.76 VIRÉ…
+rat|s3|12.83|13.48|hibou|1.0|0||12.83 *LE RAT.*
+pasmoi|s3|13.83|15.95|rat|1.0|0||13.83 C’ÉTAIT PAS|14.92 _MOIIII !_
+oups1|s3|16.29|17.20|hibou|1.0|2||16.29 …OUPS.
+lendemain|s3|17.71|18.53|hibou|1.08|0||17.71 LE LENDEMAIN,
+cartes|s3|18.80|19.88|hibou|1.06|0||18.80 *TOUTES LES CARTES…*
+chat|s3|20.34|21.34|hibou|1.08|0||20.34 ÉTAIENT DES|20.80 *CHATS !*
+vire2|s3|21.59|23.36|hibou|1.16|0||21.59 ALORS ON A|22.28 VIRÉ|22.66 *LE CRAPAUD.*
+taper|s3|23.66|25.12|crapaud|1.0|0||23.66 JE SAIS MÊME|24.26 PAS _TAPER !_
+oups2|s3|25.56|26.35|hibou|1.0|2||25.56 …OUPS.
+tete|s3|26.86|29.03|hibou|1.10|0||26.86 ENSUITE,|27.66 Y AVAIT|27.92 *MA TÊTE*|28.26 PARTOUT !
+which|s3|29.43|30.41|hibou|1.2|0||29.43 CE QUI…
+honnete|s4|6.13|7.00|hibou|1.06|0||6.13 FRANCHEMENT ?
+mieux|s3|32.43|33.27|hibou|1.0|0||32.43 *BIEN MIEUX.*
+bref|s3|33.62|34.15|hibou|1.0|0||33.62 BREF !
+byebye|s3|34.73|35.96|hibou|1.12|0||34.73 AU REVOIR,|35.38 *SERPENT !*
+serieux|s3|36.27|37.76|serpent|1.0|0||36.27 SSSÉRIEUSEMENT ?
+okay|s3|37.76|38.87|hibou|1.0|1||38.27 OKAY.
+seul|s3|39.37|40.30|hibou|1.0|2||39.37 Y A PLUS QUE|39.92 *MOI.*
+monjeu|s3|40.83|41.70|hibou|1.0|2||40.83 MON JEU…
+sur|s3|42.08|43.00|hibou|1.0|3||42.08 EST *SAUVÉ.*
+chut|s6|0.10|0.98|hibou|0.92|5||0.12 _T’AS_|0.28 _RIEN VU._

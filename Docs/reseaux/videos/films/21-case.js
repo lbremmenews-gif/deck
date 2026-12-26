@@ -7,6 +7,7 @@
   const t = S.t, fin = S.fin, N = S.N, X = [-1.95, -0.65, 0.65, 1.95];
   // un saut : hauteur et écrasement d'une capsule, d images de long, à partir de l'image a
   const saut = (f, a, d, h) => { const u = (f - a) / d; if (u < 0 || u > 1.4) return [0, 1]; if (u > 1) return [0, 1 - 0.22 * Math.sin((u - 1) / 0.4 * Math.PI)]; return [h * 4 * u * (1 - u), 1 + 0.12 * Math.sin(u * Math.PI)]; };
+  const QUI = V.mot(S, 'quatre', L(3, 4));                            // « is EVIL », « UN TRAÎTRE »
   const CHOC = V.mot(S, 'ange', 2);                                   // le cube touche le sol sur « ANGEL! »
   const PLUS = [t.plus1 + 8, t.plus2 + 6, t.plus3 + 4];
   V.NYEUX = V.nyeux ? V.nyeux() : 380; const yeux = f => f < t.fine + 6 ? 0 : f < PLUS[0] ? Math.min(1, (f - t.fine - 6) / 5) : f < PLUS[1] ? 1 + 7 * seg(f, PLUS[0], PLUS[0] + 34) : f < PLUS[2] ? 8 + 52 * E.io2(seg(f, PLUS[1], PLUS[1] + 50)) : 60 + (V.NYEUX - 60) * E.in2(seg(f, PLUS[2], fin.stop - 20));
@@ -16,8 +17,8 @@
   const CAM = [ // [image, x, y, z, cible x, y, z, angle] ; « / » dans la 9e case : coupe franche
     [0, 0.7, 1.7, 12.0, 0, 1.2, 0, 44], [t.okay - 2, 0.2, 1.8, 11.4, 0, 1.25, 0, 44],
     [t.okay, -2.6, 1.3, 5.6, -0.4, 1.2, 0, 44, 1], [t.quatre - 6, -2.1, 1.3, 5.2, -0.4, 1.25, 0, 44],
-    [t.quatre - 4, 4.6, 2.2, 9.4, 0.2, 0.9, 0, 44, 1], [t.quatre + 70, 1.0, 2.0, 9.8, 0, 0.9, 0, 46], [V.mot(S, 'quatre', 3) - 4, -2.4, 1.7, 9.0, 0, 0.95, 0, 46],
-    [V.mot(S, 'quatre', 3), 0, 1.5, 7.4, 0, 1.15, 0, 50, 1], [t.lequel - 3, 0, 1.45, 6.7, 0, 1.15, 0, 50],
+    [t.quatre - 4, 4.6, 2.2, 9.4, 0.2, 0.9, 0, 44, 1], [t.quatre + 70, 1.0, 2.0, 9.8, 0, 0.9, 0, 46], [QUI - 4, -2.4, 1.7, 9.0, 0, 0.95, 0, 46],
+    [QUI, 0, 1.5, 7.4, 0, 1.15, 0, 50, 1], [t.lequel - 3, 0, 1.45, 6.7, 0, 1.15, 0, 50],
     [t.lequel - 2, 0, 2.1, 12.2, 0, 1.0, 0, 44, 1], [t.lejeu - 1, 0.3, 2.1, 12.0, 0, 1.0, 0, 44], [t.lejeu, 2.8, 0.7, 7.2, 0.2, 1.7, 0, 50, 1], [t.ange - 2, 2.4, 0.7, 6.8, 0.2, 1.7, 0, 50],
     [t.ange, -1.6, 1.7, 16.2, 0, 2.6, -1.6, 44, 1], [CHOC, -0.6, 1.8, 16.0, 0, 2.7, -1.6, 44], [t.cube - 1, 0, 1.9, 15.4, 0, 2.6, -1.6, 44],
     [t.cube, 0, 1.55, 12.6, 0, 3.0, -1.6, 44, 1], [t.ailes - 2, 0, 1.55, 12.0, 0, 3.0, -1.6, 44],
@@ -32,7 +33,7 @@
       let [y, s] = [0, 1], tourne = 0, penche = 0, avant = 0, x = X[i], z = 0;
       if (f < t.okay) { const u = (f - chute[i]) / 11; if (u < 1) { y = lerp(9, 0, E.in2(clamp(u, 0, 1))); s = 1.18; } else { s = 1 - 0.34 * Math.exp(-(f - chute[i] - 11) / 6) * Math.cos((f - chute[i] - 11) * 0.6); } penche = 0.05 * Math.sin(f * 0.1 + i * 2) * seg(f, 40, 60); }
       else if (f < t.quatre - 4) { tourne = lerp(0, -0.42, E.back(seg(f, t.okay + 3 * i, t.okay + 3 * i + 9))); avant = -0.1 * seg(f, t.okay, t.okay + 9); const r = seg(f, t.rude + 1, t.rude + 6); avant += 0.16 * E.back(r); s = 1 - 0.1 * Math.sin(r * Math.PI); }
-      else if (f < t.lequel - 2) { const a = V.mot(S, 'quatre', 1) - 2 + i * 7; [y, s] = saut(f, a, 16, 0.9); if (f >= V.mot(S, 'quatre', 3) - 2) { [y, s] = [0, 1]; penche = 0.012 * Math.sin(f * 1.9 + i * 1.7); } }
+      else if (f < t.lequel - 2) { const a = V.mot(S, 'quatre', 1) - 2 + i * 7; [y, s] = saut(f, a, 16, 0.9); if (f >= QUI - 2) { [y, s] = [0, 1]; penche = 0.012 * Math.sin(f * 1.9 + i * 1.7); } }
       else if (f < t.lejeu) { const u = f - t.lequel; tourne = [1.2, -1.2, 1.2, -1.2][i] * E.io2(seg(u, 2 + 2 * i, 12 + 2 * i)) * (1 - 2 * E.io2(seg(u, 28 + i, 38 + i))); }
       else if (f < t.ange) { [y, s] = saut(f, t.lejeu + 14 + (i % 2) * 5, 20, 1.5); if (!y) [y, s] = saut(f, t.lejeu + 42 + (i % 2) * 5, 18, 0.8); }
       else { z = 2.1; x = [-2.62, -1.4, 1.4, 2.62][i]; tourne = Math.PI + [-0.55, -0.3, 0.3, 0.55][i] * (f < CHOC ? 1 : 1); if (f < CHOC) { avant = -0.24 * seg(f, t.ange + 8, t.ange + 26); } else { const [yy, ss] = saut(f, CHOC + 1 + i % 2, 24 + 3 * i, 1.7); y = yy; s = ss; penche = [-1, 1, -1, 1][i] * 0.3 * Math.sin(clamp((f - CHOC) / (24 + 3 * i), 0, 1) * Math.PI); }
@@ -48,7 +49,7 @@
       const h = f - CHOC - 14; e.halo = h < 0 ? { u: 0 } : { u: 1, y: y + (h < 9 ? lerp(8, 3.75, E.in2(h / 9)) : 3.75 + 0.22 * Math.exp(-(h - 9) / 10) * Math.abs(Math.cos((h - 9) * 0.3))), penche: 0.06 * Math.sin(f * 0.13) + 0.3 * Math.exp(-Math.max(0, h - 9) / 12) * Math.sin(h * 0.5) };
     } else e.cube = { vu: false };
     e.yeux = yeux(f); e.fou = clamp(seg(f, PLUS[1], PLUS[2]) * 0.4 + seg(f, PLUS[2], fin.stop) * 0.6, 0, 1) * (f < fin.stop ? 1 : 0); e.regard = f < PLUS[0] ? [0.36 * Math.sin((f - t.fine) * 0.16), -0.1] : [0, 0];
-    const m = V.mot(S, 'quatre', 3); e.rouge = f >= m && f < t.lequel - 2 ? (f - m < 4 || f - m > 9 ? 1 : 0.2) : 0; return e;
+    const m = QUI; e.rouge = f >= m && f < t.lequel - 2 ? (f - m < 4 || f - m > 9 ? 1 : 0.2) : 0; return e;
   };
   // ================================================================ après le clic : le vrai jeu, coupé sur les temps
   const O = t.oh, b = k => Math.round(O + k * B), MEUX = V.mot(S, 'mieux', 3), MAL = V.mot(S, 'toujours', 1), YEUX = V.mot(S, 'troppp', 1), NOIR = b(18);
@@ -73,7 +74,7 @@
     if (F >= t.beau) { V.comm(c, F, t.beau - 2, { qui: 'crapaud', nom: L('Toad', 'Crapaud'), texte: L('nice game', 'joli jeu'), ta: 112, likes: L('4 likes (all his)', '4 j’aime (les siens)'), y: 420, b: V.bouche(S, 'crapaud', F), pose: { demon: 1, dents: 0.7, mechant: 1, sourire: 1 } }); if (F >= t.carton) { V.noirPlein(c, 0.42 * seg(F, t.carton, t.carton + 8)); V.comm(c, F, t.beau - 2, { qui: 'crapaud', nom: L('Toad', 'Crapaud'), texte: L('nice game', 'joli jeu'), ta: 112, likes: L('4 likes (all his)', '4 j’aime (les siens)'), y: 420, pose: { demon: 1, dents: 0.7, mechant: 1, sourire: 1 } }); V.carton(c, F, t.carton, 1300); } }
   };
   // les secousses de toute l'image
-  const SEC = [[13, 7], [16, 7], [t.rude + 2, 9], [V.mot(S, 'quatre', 3), 16], [CHOC, 34], [t.yeux + 52, 14], [t.fine + 6, 16], [t.plus1 + 8, 8], [t.plus2 + 6, 14], [t.plus3 + 4, 22]];
+  const SEC = [[13, 7], [16, 7], [t.rude + 2, 9], [QUI, 16], [CHOC, 34], [t.yeux + 52, 14], [t.fine + 6, 16], [t.plus1 + 8, 8], [t.plus2 + 6, 14], [t.plus3 + 4, 22]];
   // ================================================================ les sons
   // les images où un œil de plus éclôt, pour un « plop » chacun
   const eclos = (a, z, pas) => { const R = []; let n = yeux(a), der = -99; for (let f = a; f < z; f++) { const m = yeux(f); if (Math.floor(m) > Math.floor(n) && f - der >= pas) { R.push([f, m]); der = f; } n = m; } return R; };
@@ -83,7 +84,7 @@
     [['pilules', 0], ['lequel', 0], ['cube', 0], ['yeux', 0]].forEach(([id]) => { sn(t[id], 'glisse', -13, 0, 5, 0.16); sn(t[id] + 5, 'pop', -9, 0, 7); });
     [0, 1, 2, 3].forEach(i => sn(t.okay + 3 * i + 2, 'couic', -15, X[i] * 0.3, i * 2)); sn(t.rude + 2, 'choc', -7, 0, 3);
     [0, 1, 2, 3].forEach(i => { const a = V.mot(S, 'quatre', 1) - 2 + i * 7; sn(a, 'pop', -9, X[i] * 0.3, i * 3); sn(a + 16, 'sourd', -12, X[i] * 0.3, i * 2); });
-    sn(V.mot(S, 'quatre', 3), 'braam', -7, 0, 0, 1.1); [0, 1, 2, 3].forEach(i => { sn(t.lequel + 6 + 2 * i, 'couic', -16, X[i] * 0.3, 2 + i); sn(t.lequel + 32 + i, 'couic', -16, X[i] * 0.3, 5 + i); });
+    sn(QUI, 'braam', -7, 0, 0, 1.1); [0, 1, 2, 3].forEach(i => { sn(t.lequel + 6 + 2 * i, 'couic', -16, X[i] * 0.3, 2 + i); sn(t.lequel + 32 + i, 'couic', -16, X[i] * 0.3, 5 + i); });
     [0, 5].forEach(k => { sn(t.lejeu + 14 + k, 'pop', -9, 0, 4 + k); sn(t.lejeu + 34 + k, 'sourd', -10); });
     sn(CHOC, 'aspire', -8, 0, 0, 0.75); sn(CHOC, 'fracas', -2); sn(CHOC, 'sourd', 0, 0, -4); sn(CHOC + 23, 'tinte', -8, 0, 5); [0, 1, 2, 3].forEach(i => sn(CHOC + 26 + 3 * i, 'sourd', -13, X[i] * 0.3, 4));
     const A = V.mot(S, 'ailes', 1); sn(A, 'claque', -6, -0.4); sn(A + 2, 'claque', -7, 0.4, -2); [0, 1, 2, 3, 4, 5].forEach(i => sn(t.ailes + 26 + i * 15, 'claque', -15, i % 2 ? 0.3 : -0.3, -5)); sn(t.yeux + 52, 'sourd', -2); sn(t.yeux + 52, 'claque', -7, 0, -6);
@@ -102,7 +103,7 @@
   V.film('case', { images: N, S, sons, musique, jeu, prises: F => F < O ? [] : F < t.joueurs ? V.prises(P)(F) : F < t.cartes ? [['c_duo', 40 + F - t.joueurs], ['c_heros', 40 + F - t.joueurs]] : F < t.troppp ? [['c_paquets', 376 + (F - t.cartes) * 0.8]] : F >= t.ami && F < t.toujours ? [['c_proces', 120 + F - t.ami]] : F >= t.toujours && F < MAL ? [['c_proces', 220 + F - t.toujours]] : F >= t.beau ? [['c_revele', 400 + F - t.beau]] : [], dessine: (c, F) => {
     if (F < t.noir) { const [sx, sy] = SEC.reduce((p, q) => { const s = V.sec(F, q[0], q[1], 16); return [p[0] + s[0], p[1] + s[1]]; }, [0, 0]); c.save(); c.translate(540 + sx, 960 + sy); c.scale(1.03, 1.03); c.translate(-540, -960); V.blocs(c, etat(F)); c.restore();
       const montre = F >= t.attends - 8; if (montre) { c.fillStyle = 'rgba(12,12,16,' + 0.55 * seg(F, t.attends - 8, t.attends + 4) + ')'; c.fillRect(0, 0, 1080, 1920); }
-      V.editeur(c, F, { fps: fps(F) + (fps(F) > 100 ? 3 * Math.sin(F * 0.7) : 0), fpsK: 1 + 0.5 * seg(F, PLUS[2], fin.stop) }); const cc = (id, texte, likes, f1) => V.comm(c, F, t[id] - 3, { brut: 1, qui: 'crapaud', nom: L('Toad', 'Crapaud'), texte, likes, y: 420, fin: f1 }); cc('pilules', L(['your game looks like', 'a box of pills'], ['ton jeu ressemble à', 'une boîte de pilules']), L('1 like (his own)', '1 j’aime (le sien)'), t.okay + 4); cc('lequel', L('which one??', 'lequel ??'), L('1 like (his own)', '1 j’aime (le sien)'), t.lejeu); cc('cube', L('that’s a cube.', 'c’est un cube.'), L('2 likes (both his)', '2 j’aime (les siens)'), t.ailes); cc('yeux', L('angels have eyes', 'un ange, ça a des yeux'), L('3 likes (all his)', '3 j’aime (les siens)'), t.fine);
+      V.editeur(c, F, { fps: fps(F) + (fps(F) > 100 ? 3 * Math.sin(F * 0.7) : 0), fpsK: 1 + 0.5 * seg(F, PLUS[2], fin.stop) }); const cc = (id, texte, likes, f1) => V.comm(c, F, t[id] - 3, { brut: 1, qui: 'crapaud', nom: L('Toad', 'Crapaud'), texte, likes, y: 420, fin: f1 }); cc('pilules', L(['your game looks like', 'a box of pills'], ['ton jeu, on dirait', 'une boîte de médocs']), L('1 like (his own)', '1 j’aime (le sien)'), t.okay + 4); cc('lequel', L('which one??', 'lequel ??'), L('1 like (his own)', '1 j’aime (le sien)'), t.lejeu); cc('cube', L('that’s a cube.', 'c’est un cube.'), L('2 likes (both his)', '2 j’aime (les siens)'), t.ailes); cc('yeux', L('angels have eyes', 'un ange, ça a des yeux'), L('3 likes (all his)', '3 j’aime (les siens)'), t.fine);
       if (montre) { const cl = F >= t.clic + 2; V.inspecteur(c, F, t.attends - 8, { titre: L('Game Settings', 'Réglages du jeu'), y: 560, survol: F >= t.ca + 20 ? 3 : -1, cases: [[L('Physics', 'Physique'), 1], [L('Cards', 'Cartes'), 1], [L('Betrayal', 'Trahison'), 1], [L('Art', 'Dessins'), cl]] }); const u = E.io3(seg(F, t.ca - 6, t.ca + 28)); V.curseur(c, lerp(900, 176, u), lerp(1560, 560 + 118 + 3 * 122 + 60, u) - 90 * Math.sin(u * Math.PI), 2.6, F >= t.clic && F < t.clic + 5); } }
     else if (F < t.oh) V.ecran(c, F, t.noir, t.oh - t.noir, null);
     else suite(c, F);

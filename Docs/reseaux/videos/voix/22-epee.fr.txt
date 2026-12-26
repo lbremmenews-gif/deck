@@ -1,0 +1,26 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Même nombre de groupes qu’en anglais, sauf mention : les films s’accrochent aux groupes.
+petite|s2|0.05|1.92|crapaud|1.06|0||0.05 MON ÉPÉE|0.80 EST TROP|1.20 *PETITE.*
+normale|s2|2.33|3.79|hibou|1.06|0||2.33 C’EST UNE|2.78 *ÉPÉE*|3.04 *NORMALE.*
+curedent|s2|4.16|5.52|crapaud|1.06|0||4.16 C’EST UN|4.64 _CURE-DENT._
+fine|s2|5.98|8.05|hibou|1.25|0||6.58 BON…|7.40 D’ACCORD.
+regle|s2|8.33|9.27|hibou|1.2|0||8.33 *NOUVELLE RÈGLE :*
+forge|s2|9.73|11.12|hibou|1.15|0||9.73 CHAQUE FOIS|10.22 QU’IL LA FORGE,
+grandit|s2|11.19|12.09|hibou|1.08|0||11.19 ELLE *GRANDIT !*
+mieux|s2|12.52|13.18|hibou|1.0|0||12.52 C’EST MIEUX ?
+gros1|s2|13.55|14.60|crapaud|1.08|0||13.55 PLUS GRANDE.
+la|s2|14.98|15.66|hibou|1.0|0||14.98 ET LÀ ?
+gros2|s2|16.31|17.38|crapaud|1.0|0||16.31 *PLUS GRANDE !*
+assez1|s2|17.94|19.23|hibou|1.25|0||17.94 LÀ, C’EST…
+assez2|s2|19.66|20.89|hibou|1.04|0||19.66 ÇA|19.86 *SUFFIT,* CRAPAUD !
+gros3|s2|21.40|22.78|crapaud|0.86|1||21.40 _PLUS GRAAANDE !!_
+okay|s2|23.29|23.93|hibou|1.0|0||23.29 OKAY.
+imbattable|s2|24.41|25.73|hibou|1.0|0||24.41 ON EST|24.72 *IMBATTABLES !*
+rire|s2|26.05|27.04|hibou|1.0|0||
+souci|s2|27.76|30.87|hibou|1.2|1||27.76 Y A JUSTE|28.86 *UN TOUT PETIT*|30.22 *PROBLÈME.*
+quatre|s2|31.27|32.71|hibou|1.04|2||31.27 L’UN DES|31.64 *QUATRE JOUEURS…*
+traitre|s2|33.07|34.17|hibou|1.0|2||33.07 EST LE|33.32 _TRAÎTRE._
+pitie|s2|34.57|38.83|hibou|1.4|4||34.57 PITIÉ PAS LE CRAPAUD|35.93 PITIÉ PAS LE CRAPAUD|37.51 *PITIÉ PAS LE CRAPAUD*
+ohnon|s2|39.23|40.05|hibou|1.0|3||39.23 OH NON.
+cours|s5|2.98|4.52|hibou|1.2|0||2.98 _ON SE_|3.50 _TIRE !!_
+bouclier|s2|42.11|44.24|crapaud|1.05|3|demon|42.11 JE PEUX AVOIR|42.72 UN *BOUCLIER*|43.72 MAINTENANT ?
+non|s2|44.80|45.77|hibou|1.0|0||44.80 _NON !!_

@@ -41,3 +41,7 @@ s_chats_jeu|1080x1920|0:960/545/3.4|14-76|Jeu --rencontre ch1_boss --heros crapa
 s_tetes_jeu|1080x1920|0:290/545/3.4,50:1506/545/3.4|18-49,52-96|Jeu --rencontre ch1_boss --heros hibou --propre --souris 1915/5 --main serres+,benediction,sermon,coup_de_bec,aube --energie 9 --pv 400,90 --pause 0 --vite 0.5 --avant 0.05 --pas-carte 6 --joue "@20,autres,@52,serres+:0,@70,anges" --apres 0.8
 s_tetes_proces|2250x1920|0:1030/545/1.536|118-164|Proces --heros hibou
 s_non2|2250x1920|0:1000/545/1.536|522-590|Proces --heros hibou --accuse 1 --retour 3 --possede 3
+# ---- 06. la statue (06-statue, jeu pur). Plans mis en scène : camera/Plans.Reseaux.cs. En très grand : on recadre au montage
+p_statue|3840x2160||0-1070|Couloir --clins "74/3.4/0.5,46/2.2/0.5,20/4.2/4" --cris "500:1:JE PRENDS LA GAUCHE !|985:1:JE FERME À GAUCHE !" --apres 4
+# ---- 07. le salon (07-salon, jeu pur) : au troisième salon, c'est toi qui as le faux souvenir (les livres changent, le poisson n'a jamais bougé), et le Serpent l'appuie
+p_salon|3264x1836||125-665,925-1262,1430-1540,1790-2165,2310-2430|Salon --objets 0,3,7 --faux 6,5,8 --dupe -1,2,0 --etat 000000001 --votes "1.0.9,3.0.13,2.0.17,0.0.21;2.5.8,1.3.12,0.3.17,3.3.21;0.8.8,3.8.14,2.7.20,1.7.24" --sec 42

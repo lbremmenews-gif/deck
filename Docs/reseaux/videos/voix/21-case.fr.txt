@@ -1,0 +1,26 @@
+# id|fichier|début|fin|qui|vitesse|dB|effet|sous-titres : « seconde du fichier TEXTE », séparés par des barres ; *jaune* _rouge_. Même nombre de groupes qu’en anglais, sauf mention : les films s’accrochent aux groupes.
+pilules|s1|0.09|2.62|crapaud|1.1|0||0.09 TON JEU,|1.05 ON DIRAIT|1.46 UNE BOÎTE DE|1.98 *MÉDOCS.*
+okay|s1|3.04|4.10|hibou|1.2|0||3.04 OKAY.
+rude|s1|4.60|5.50|hibou|1.15|0||4.60 _SYMPA._
+quatre|s1|5.78|10.28|hibou|1.26|0||5.78 ÇA, C’EST|6.44 *QUATRE JOUEURS*|7.45 ET PARMI EUX|8.46 IL Y A|9.43 _UN TRAÎTRE._
+lequel|s1|10.66|11.30|crapaud|1.0|0||10.66 LEQUEL ?
+lejeu|s1|11.66|13.22|hibou|1.15|0||11.66 C’EST ÇA,|12.50 *LE JEU !*
+ange|s1|13.60|15.55|hibou|1.06|0||13.60 ET ÇA…|14.55 C’EST UN|14.96 *ANGE !*
+cube|s1|16.00|17.06|crapaud|1.04|0||16.00 C’EST|16.22 UN _CUBE._
+ailes|s1|17.46|18.42|hibou|1.06|0||17.46 IL A|17.70 *DES AILES !*
+yeux|s1|18.90|20.98|crapaud|1.2|0||18.90 UN ANGE,|20.00 ÇA A *DES YEUX.*
+fine|s1|21.28|22.60|hibou|1.2|0||21.92 D’ACCORD.
+plus1|s1|22.96|24.10|crapaud|1.06|0||22.96 ENCORE DES YEUX.
+plus2|s1|24.48|25.78|crapaud|1.0|0||24.48 *ENCORE DES YEUX !*
+plus3|s1|26.20|27.38|crapaud|0.72|1||26.20 _ENCOOORE !!_
+stop|s1|27.80|30.05|hibou|1.06|0||27.80 STOP !|28.42 STOP, STOP !|29.42 _STOP !_
+attends|s1|30.48|30.98|hibou|1.0|2||30.48 ATTENDS.
+ca|s1|31.52|32.42|hibou|1.0|2||31.52 IL FAIT QUOI,|32.04 *LUI ?*
+oh|s1|32.98|33.38|hibou|1.0|2||32.98 OH.
+mieux|s1|33.96|37.38|hibou|1.15|0||33.96 *OHHH !*|34.88 C’EST|35.40 BEAUCOUP|36.18 *MIEUX !*
+joueurs|s1|37.75|38.94|hibou|1.2|0||37.75 *QUATRE JOUEURS !*
+cartes|s1|39.26|40.30|hibou|1.15|0||39.26 *DES CARTES !*
+troppp|s1|40.67|42.16|hibou|1.06|0||40.67 BEAUCOUP TROP|41.46 *D’YEUX !*
+ami|s1|42.63|43.95|hibou|1.1|1||42.63 ET L’UN DE|43.12 TES POTES…
+toujours|s1|44.27|45.82|hibou|1.08|1||44.27 EST TOUJOURS|44.86 _UN TRAÎTRE._
+beau|s1|46.22|47.10|crapaud|1.0|0||46.22 *JOLI JEU.*
